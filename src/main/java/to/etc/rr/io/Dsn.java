@@ -317,23 +317,30 @@ public final class Dsn {
       if (pts.size() == 1) { // a round pad (KiCad writes an oval of equal sides so)
         return new Shape(Pad.circlePolygon(pts.get(0)[0], pts.get(0)[1], half, flat), layer, half);
       }
-      // Its round ends and corners circumscribed, as circles are (Pad.circlePolygon):
-      // a polygon inside the true copper would let a trace come too close.
-      List<Geometry> parts = new ArrayList<>();
-      parts.add(
-          Geo.buffer(
-              line(pts),
-              half,
-              Geo.QUAD_SEGS,
-              BufferParameters.CAP_FLAT,
-              BufferParameters.JOIN_BEVEL,
-              5.0));
-      for (double[] p : pts) {
-        parts.add(Pad.circlePolygon(p[0], p[1], half, flat));
-      }
-      return new Shape(Geo.union(parts), layer, null);
+      return new Shape(pathCopper(pts, half, flat), layer, null);
     }
     return null;
+  }
+
+  /**
+   * The copper of a trace through {@code pts} (two or more, no two alike in a row), {@code half} its
+   * half-width: its round ends and corners circumscribed, as circles are ({@link Pad#circlePolygon}):
+   * a polygon inside the true copper would let a trace come too close.
+   */
+  public static Geometry pathCopper(List<double[]> pts, double half, boolean flat) {
+    List<Geometry> parts = new ArrayList<>();
+    parts.add(
+        Geo.buffer(
+            line(pts),
+            half,
+            Geo.QUAD_SEGS,
+            BufferParameters.CAP_FLAT,
+            BufferParameters.JOIN_BEVEL,
+            5.0));
+    for (double[] p : pts) {
+      parts.add(Pad.circlePolygon(p[0], p[1], half, flat));
+    }
+    return Geo.union(parts);
   }
 
   /** A LineString of the points (an empty one for none). */

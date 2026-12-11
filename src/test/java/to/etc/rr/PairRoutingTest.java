@@ -98,7 +98,9 @@ class PairRoutingTest {
     assertEquals(3, r.stats.routed);
     Pairs.Report rep = r.pairs.get(0);
     assertTrue(rep.routed());
-    assertEquals("routed as a pair", rep.how());
+    assertEquals("routed as a pair, laid alone first and kept", rep.how());
+    assertTrue(r.pairsFailed.isEmpty(), () -> String.join("; ", r.pairsFailed));
+    assertFalse(r.stopped);
     assertTrue(rep.share() > 0.9, () -> "coupled " + rep.share());
     assertTrue(rep.differ() < 0.05, () -> "skew " + rep.differ());
     assertApart(board, r);
@@ -148,6 +150,7 @@ class PairRoutingTest {
     Board board = pairBoard(true, false);
     Options o = new Options();
     o.pairs = true;
+    o.pairsAlone = false; // (the routing of the pairs among the rest: the stop is below)
     o.vias = false;
     RoutingResult r = RouterTest.route(board, o);
     Pairs.Report rep = r.pairs.get(0);
@@ -300,18 +303,33 @@ class PairRoutingTest {
     }
   }
 
-  /** A pair whose pads are not side by side is not routed, and reported with why. */
+  /**
+   * A pair whose pads are not side by side is not a pair the router lays as one: its two nets are
+   * routed as two loose nets, and the run has failed, saying which pair, where and why (T8).
+   */
   @Test
-  void aPairThatCannotBeLaidAsOneIsLeftOutAndReported() {
+  void aPairThatCannotBeLaidAsOneIsRoutedAsTwoNetsAndTheRunFails() {
     Board board = pairBoard(false, false);
     // N's pad at x = 25 moved far from P's (9 mm: a port is no use there either)
     board.pads.set(3, Pad.rect(3, 25, 19, 0.6, 0.4, 1, 0.0, "U1-2", Set.of(0)));
     RoutingResult r = route(board);
     Pairs.Report rep = r.pairs.get(0);
-    assertFalse(rep.routed());
-    assertTrue(rep.how().startsWith("not routed: U1-1 and U1-2 are "), rep.how());
+    assertTrue(rep.routed());
+    assertTrue(rep.how().startsWith("routed as two loose nets, the run has failed: U1-1 and U1-2 are "), rep.how());
     assertEquals(3, r.stats.connections);
-    assertEquals(1, r.stats.routed);
+    assertEquals(3, r.stats.routed);
+    assertFalse(r.stopped);
+    assertEquals(1, r.pairsFailed.size());
+    assertTrue(
+        r.pairsFailed.get(0).startsWith("D (P J1-1, U1-1; N J1-2, U1-2): not a pair the router lays as one, routed as two loose nets: U1-1 and U1-2 are "),
+        r.pairsFailed.get(0));
+    // the routing of the pairs among the rest leaves it out and reports it
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsAlone = false;
+    RoutingResult among = RouterTest.route(board, o);
+    assertTrue(among.pairs.get(0).how().startsWith("not routed: U1-1 and U1-2 are "), among.pairs.get(0).how());
+    assertEquals(1, among.stats.routed);
     PairNets.Joined loose = PairNets.join(board, true);
     assertTrue(loose.fats().isEmpty() && loose.left().size() == 1);
     assertTrue(loose.board() == board); // (nothing to change: the two nets routed as any two)
@@ -330,9 +348,74 @@ class PairRoutingTest {
     board.pads.set(3, Pad.rect(3, 6, 10.4, 0.6, 0.4, 1, 0.0, "U1-2", back));
     RoutingResult r = route(board);
     Pairs.Report rep = r.pairs.get(0);
-    assertTrue(rep.how().startsWith("routed as two loose nets, a warning: "), rep.how());
+    assertTrue(rep.how().startsWith("routed as two loose nets, the run has failed: a pair this short (its pads within "), rep.how());
     assertEquals(3, r.stats.connections);
     assertEquals(3, r.stats.routed);
+    assertEquals(1, r.pairsFailed.size()); // (the user, 2026-12-10: "route them not as a pair, but still fail the routing")
+    assertFalse(r.stopped);
+  }
+
+  /**
+   * T8, the pairs laid first: a pair that is tried and cannot be laid (P and N would cross at an
+   * end, on one layer) stops the run after the pairs. Nothing is routed then, not even the single
+   * net S, and the message names the pair, its ends and why. With the stop off the rest is routed
+   * all the same, the pair as two loose nets, and the run has failed.
+   */
+  @Test
+  void aPairThatCannotBeLaidStopsTheRun() {
+    Board board = pairBoard(true, false);
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    RoutingResult r = RouterTest.route(board, o);
+    assertTrue(r.stopped);
+    assertTrue(r.polylines.isEmpty() && r.vias.isEmpty(), () -> "copper " + r.wireNet.values());
+    assertEquals(1, r.pairsFailed.size());
+    assertTrue(
+        r.pairsFailed.get(0).startsWith("D (P J1-1, U1-1; N J1-2, U1-2): not laid as a pair: P and N would cross at an end: left open"),
+        r.pairsFailed.get(0));
+    o.pairsStop = false;
+    RoutingResult on = RouterTest.route(board, o);
+    assertFalse(on.stopped);
+    assertEquals(1, on.pairsFailed.size());
+    assertTrue(on.pairsFailed.get(0).endsWith("; routed as two loose nets (-Dwe.pairs.stop=false)"), on.pairsFailed.get(0));
+    assertTrue(on.wireNet.containsValue(2)); // (S is routed)
+  }
+
+  /**
+   * T8: the pair laid first is kept as it was laid, and the rest goes round it. A net T whose pads
+   * lie on either side of the pair, on the front only, cannot cross it there: it goes round the
+   * pair's end or takes the back, the pair's traces stay those stage 1 laid, every clearance kept.
+   */
+  @Test
+  void theRestIsRoutedRoundThePairLaidFirst() throws Exception {
+    Board board = pairBoard(false, false);
+    board.netNames.put(3, "T");
+    Set<Integer> front = Set.of(0);
+    board.pads.add(Pad.rect(6, 15, 8, 0.6, 0.4, 3, 0.0, "J2-1", front));
+    board.pads.add(Pad.rect(7, 15, 12, 0.6, 0.4, 3, 0.0, "J2-2", front));
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsAlone = false;
+    RoutingResult among = RouterTest.route(board, o);
+    o.pairsAlone = true;
+    RoutingResult r = RouterTest.route(board, o);
+    assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted);
+    assertTrue(r.pairsFailed.isEmpty(), () -> String.join("; ", r.pairsFailed));
+    assertEquals(4, r.stats.connections); // (the pair's two, S and T)
+    assertEquals(4, r.stats.routed);
+    assertEquals("routed as a pair, laid alone first and kept", r.pairs.get(0).how());
+    assertApart(board, r);
+    // the pair's traces lie as the pairs alone laid them: straight along y 9.6 and 10.4
+    for (var e : r.polylines.entrySet()) {
+      int net = r.wireNet.get(e.getKey());
+      if (net == 0 || net == 1) {
+        for (double[] q : e.getValue()) {
+          assertEquals(net == 0 ? 9.6 : 10.4, q[1], 0.35, "the pair's trace off its line at " + q[0]);
+        }
+      }
+    }
+    assertTrue(among.unrouted.isEmpty());
   }
 
   /**

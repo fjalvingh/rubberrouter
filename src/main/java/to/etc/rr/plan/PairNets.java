@@ -246,6 +246,21 @@ public final class PairNets {
     }
   }
 
+  /**
+   * What became of a pair given to the routing ({@link #split}): laid as a pair, whole and clean
+   * ({@code LAID}); tried as a pair and not laid so ({@code FAILED}: open, its pieces not joined, a
+   * rule broken, P and N crossed); or not a pair the router lays as one ({@code NOT_A_PAIR}: too
+   * short, more than two ends, its ends not side by side; {@link Left}).
+   */
+  public enum Outcome {
+    LAID,
+    FAILED,
+    NOT_A_PAIR
+  }
+
+  /** A pair's {@link Outcome}, with the net it was routed as (its wide net; -1 if none). */
+  public record Laid(Outcome outcome, int net) {}
+
   /** The board with the pairs joined, the pairs so routed, and those left out (or loose). */
   public record Joined(Board board, List<Fat> fats, List<Left> left, boolean loose, Map<Integer, Integer> realNet, Board given) {
     public Joined(Board board, List<Fat> fats, List<Left> left, boolean loose) {
@@ -2295,6 +2310,14 @@ public final class PairNets {
       reports.add(rep.withHow(laid.getOrDefault(pair.p(), "")));
     }
     out.pairs = List.copyOf(reports);
+    Map<String, Laid> outcomes = new LinkedHashMap<>();
+    for (Fat f : j.fats()) {
+      outcomes.put(f.pair().name(), new Laid(lost.contains(f.pair().p()) ? Outcome.FAILED : Outcome.LAID, f.net()));
+    }
+    for (Left l : j.left()) {
+      outcomes.put(l.pair().name(), new Laid(l.why().equals(STAYED_OPEN) ? Outcome.FAILED : Outcome.NOT_A_PAIR, -1));
+    }
+    out.pairLaid = java.util.Collections.unmodifiableMap(outcomes);
     return out;
   }
 

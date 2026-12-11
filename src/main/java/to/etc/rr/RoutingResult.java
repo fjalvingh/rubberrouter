@@ -73,6 +73,22 @@ public final class RoutingResult implements Ses.Routed {
   /** The names of the pairs routed as one wide net that are not routed in full ({@code PairNets.lost}). */
   public java.util.Set<String> lostPairs = java.util.Set.of();
 
+  /** Pair name -> what became of it where pairs are routed as pairs ({@code PairNets.split}); empty otherwise. */
+  public Map<String, to.etc.rr.plan.PairNets.Laid> pairLaid = Map.of();
+
+  /**
+   * T8, the pairs laid first ({@link PairsFirst}): a line for each pair that is not as asked, which,
+   * where and why; the run has failed when there is one, though what could be routed is. Empty when
+   * every pair was laid.
+   */
+  public List<String> pairsFailed = List.of();
+
+  /**
+   * T8: the run stopped after the pairs were laid alone, as a pair could not be ({@link PairsFirst}):
+   * the result holds the pairs that were laid and nothing else.
+   */
+  public boolean stopped;
+
   /**
    * T24: what the routing leaves of each plane net that has a pour, counted as the CAD tool will
    * (its fill cut by the traces and vias, the groups its pads then fall into; {@code plan.Planes}).
@@ -232,6 +248,9 @@ public final class RoutingResult implements Ses.Routed {
     r.why = why;
     r.pairs = pairs;
     r.lostPairs = lostPairs;
+    r.pairLaid = pairLaid;
+    r.pairsFailed = pairsFailed;
+    r.stopped = stopped;
     r.planes = planes;
     r.escapes = escapes;
     r.stuck = stuck;

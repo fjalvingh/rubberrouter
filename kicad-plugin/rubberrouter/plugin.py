@@ -195,7 +195,7 @@ class RunDialog(wx.Dialog):
             self.status.SetLabel("The router's window was closed without bringing the routing back; nothing was changed.")
         else:
             self.status.SetLabel("Router: %s (exit status %d)." % (core.STATUS.get(rc, "it ended with an error"), rc))
-            if rc in (0, 1, 3) and os.path.isfile(self.ses):
+            if rc in (0, 1, 3, 4) and os.path.isfile(self.ses):
                 self.take.Enable()
                 if rc == 3:
                     self.take.SetLabel("Import anyway")

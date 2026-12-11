@@ -283,6 +283,14 @@ public final class Router {
    * Session} for the event types).
    */
   public static RoutingResult routeBoard(Board board, Args a) {
+    // T8: the pairs laid alone first and kept, then the rest (PairsFirst, -Dwe.pairs.alone)
+    if (PairsFirst.applies(board, a.options != null ? a.options : new Options())) {
+      if (a.resume != null) {
+        throw new IllegalArgumentException(
+            "a routing whose pairs were laid first cannot be gone on from yet: route the board again");
+      }
+      return PairsFirst.route(board, a);
+    }
     RoutingResult best = routeBoard(board, a, Set.of());
     if (!PairNets.AGAIN || a.resume != null) {
       return best;
@@ -304,6 +312,11 @@ public final class Router {
       best = last;
     }
     return best;
+  }
+
+  /** One routing of {@code board}, without the pairs routed again as loose nets ({@link PairsFirst}'s stages). */
+  static RoutingResult routeOnce(Board board, Args a) {
+    return routeBoard(board, a, Set.of());
   }
 
   private static RoutingResult routeBoard(Board board, Args a, Set<String> apart) {

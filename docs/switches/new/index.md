@@ -14,6 +14,14 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-11
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.alone`](../routing/index.md#we-pairs-alone) | on | candidate | With `pairs`: the pairs are laid first, alone on the board, and kept; the rest is routed round them. |
+| [`we.pairs.stop`](../routing/index.md#we-pairs-stop) | on | candidate | With `pairs.alone`: a pair that cannot be laid stops the run after the pairs, saying which, where and why. |
+| [`we.pairs.only`](../routing/index.md#we-pairs-only) | off | tool | With `pairs.alone`: the run ends after the pairs are laid, its SES the laid pairs alone. |
+
 ## 2026-12-10
 
 | Switch | Default | Status | What it does |

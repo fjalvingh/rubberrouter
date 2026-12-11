@@ -2151,3 +2151,45 @@ nets whose tracks broke the hole clearance in `glasgow-n10-hv`, `day11/hole.nets
 | `day11/rr-a.jar` (the mend) | 410 / 411 | **1** (H5's own, as always) | 54 | 586 s |
 
 The router says "the hole clearance kept from 68 kept vias with a narrow ring" (the DSN's 68 locked vias).
+
+### 2026-12-11, 10:00 to 21:40: T8 steps 1 to 3, the pairs laid first (`PairsFirst`), the stop, the pairs not laid as one
+
+The user (10:00): "Yes" to steps 1 to 3 as proposed, the stop on by default with `-Dwe.pairs`.
+
+Built (`to.etc.rr.PairsFirst`, `Options.pairsAlone` / `pairsStop` from `-Dwe.pairs.alone` / `-Dwe.pairs.stop`,
+both on; the trial `-Dwe.pairs.only`):
+
+- `PairNets.split` says per pair what became of it (`RoutingResult.pairLaid`, `PairNets.Outcome`): LAID (whole,
+  checked), FAILED (tried: open, pieces not joined, a rule broken, P and N crossed; or open as a pair in the
+  first routing of `pairs.again`), NOT_A_PAIR (a `Left`: too short, more than two ends, ends not side by side).
+- Stage 1: the board with every pad of a net that is neither a pair's nor a plane's made netless (as the
+  scratch `RouteSome` did), one routing (`Router.routeOnce`, no `pairs.again`). The laid pairs' traces (at the
+  widths the SES writes them, `PairsFirst.runs` as `Ses.writeSes`; `Dsn.pathCopper` as a fixed DSN trace),
+  teardrops and vias (T32's clearance) become wired obstacles. Stage 2: the board with them, `pairs` off, the
+  rest routed; the result is stage 2's with the pairs' copper added (wire and pad numbers of its own), the
+  pairs' report lines stage 1's ("..., laid alone first and kept"), the laid pairs' connections counted.
+- A FAILED pair with the stop on: the run ends after stage 1, the result the laid pairs alone,
+  `RoutingResult.stopped`, one line per pair (which, its pads, why, where its routing stayed open) under
+  `STOPPED`; with the stop off it is routed in stage 2 as two loose nets. A NOT_A_PAIR pair is routed in
+  stage 2 as two loose nets. Either way `pairsFailed` is not empty and the exit status is 4 (new; the plugin
+  offers the import for it).
+- Not yet: going on from such a routing (the window's "go on") is refused with a message.
+
+Checked: the mainboard, seed 0, the neck on (as `own/pN`), stage 1 in the router (`-Dwe.pairs.only`) against
+the old routing of the 18 pair nets alone (`RouteSome`, `-Dwe.pairs.alone=false`): **the pair nets' 95 wires
+and vias the same**, 9 of 9 laid, 133 s against 134 (`day11/t8/s1.sh`, `sescmp.py`). Tests: `PairRoutingTest`
+(four tests to the new behaviour, the old routing kept under test with `pairsAlone=false`; new: the stop and
+the stop off, the rest routed round a pair laid first), 345 pass.
+
+Glasgow (the corrected board, `boards-large/glasgow`), stage 1 alone (`-Dwe.pairs.only`, `rr-c.jar`, seed 0,
+4 workers, 8 variants, 6 GB; `day11/t8/gl*.log`):
+
+| Run | Switches beside `pairs` | Routed | Laid, of 29 | Time | Outcome |
+|---|---|---|---|---|---|
+| `gl` | none | 164 / 208 | 9 (13 of the 16 LVDS pairs not) | 1199 s | STOPPED, 14 tried and not laid, 6 not pairs |
+| `gl2` | `pairs.loose`, `pairs.boneFirst`, `pairs.viaAhead=-0.5` (as `day10/glown/gy`) | 197 / 206 (as `gy`) | 20 (15 LVDS whole) | 199 s | STOPPED: Z6 (a lead to U8-R1 open), Vin of banks A and C (P and N would cross); the 6 ADC pairs not pairs |
+
+The stop and its lines work on a real board; with `gy`'s switches stage 1 gives `gy`'s figures. **Without
+`boneFirst` and `viaAhead` 13 of the 16 LVDS pairs are not laid and stage 1 takes six times as long**: both
+are candidates, off; to be judged as defaults of the pairs stage (the mainboard's stage 1 lays 9 of 9 without
+them).

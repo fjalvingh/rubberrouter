@@ -22,6 +22,9 @@ that a later change can be measured against them again.
 | `we.pairs` | off | candidate | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
 | `we.pairs.short` | 5 | default | With `pairs`: a pair that cannot be laid as one, all of whose pads lie within this many mm of each other, is routed as two loose nets with a warning instead of being left open (0: never). See below. |
+| `we.pairs.alone` | on | candidate | With `pairs`: the pairs are laid first, alone on the board, and kept; the rest is routed round them ([see below](#we-pairs-alone)). Off, the pairs are routed among the other nets. |
+| `we.pairs.stop` | on | candidate | With `pairs.alone`: a pair that cannot be laid stops the run after the pairs, saying which, where and why ([see below](#we-pairs-stop)). |
+| <a id="we-pairs-only"></a>`we.pairs.only` | off | tool | With `pairs.alone`: the run ends after the pairs are laid, its SES the laid pairs alone, to compare ways of laying them in minutes. |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
 | <a id="we-pairs-portreach"></a>`we.pairs.portReach` | 8 | knob | With `pairs`: mm past an end's pads a port is looked for. |
@@ -252,7 +255,7 @@ Where the route turns sharply at a change of layer, the two vias are set farther
 where a side leaves the room the routing kept, it is still laid if it keeps the clearance from all other
 copper as routed. A route that turns back at a via cannot be laid as a pair.
 
-A pair that cannot be laid is left open, both nets, and said why (unless it is short, below): its pads at an end too far apart, no place
+Routed among the other nets (`pairs.alone` off; with it on, [the run stops](#we-pairs-stop)), a pair that cannot be laid is left open, both nets, and said why (unless it is short, below): its pads at an end too far apart, no place
 near an end (unless `pairs.loose`), its two ends too near to lay a pair between them (where they share no
 layer, too near for a pair of vias), the wide route open, or the two traces not fitting where the wide
 one turns tighter than half the pitch (round its own end, or back at a via, where P and N would otherwise
@@ -268,6 +271,58 @@ front of the balls, a USB pair of six pads a net from ports at both ends), four 
 stage, is not laid now: its port finds no place); not
 laid: one whose diodes at the far end lie 15 mm apart, and two USB pairs 3 mm and 0.4 mm long between a
 connector on the front and resistors on the back. The traces of a pair are written at the pair's width (`diff_pair_width`), not the net's.
+
+### <a id="we-pairs-alone"></a>The pairs laid first: `pairs.alone` (on with `pairs`, 2026-12-11)
+
+**What it answers.** Routed among the other nets, the pairs lose: on the whole mainboard 5 to 9 of its 9 were
+laid, run by run, and a pair left open is of no use. Laid alone first they all are, and the question becomes
+what they cost the rest, which can be measured and worked on.
+
+**What it does.** The run has two stages. Stage 1 routes the pair nets alone: every other net's pads are
+copper of no net (the plane nets stay, so the pairs leave room for their vias). A pair laid whole and clean is
+kept: its traces and vias become locked copper of its nets, as a DSN's wiring of type fix is, its vias with
+what the hole clearance asks of a narrow ring. Stage 2 routes the rest of the board round it, the pairs no
+longer pairs. Nothing else of stage 1 is kept: the plane vias and dog-bones are laid again in stage 2. The SES
+holds both stages, and each laid pair's line says "laid alone first and kept".
+
+```plantuml title="The two stages, and where a run stops"
+start
+:Stage 1: the pair nets alone;
+if (every pair laid whole and clean?) then (yes)
+elseif (a pair tried and not laid,\nand pairs.stop on?) then (yes)
+  :STOPPED: the SES holds the laid pairs;
+  :exit status 4;
+  stop
+else (no)
+endif
+:the laid pairs kept as locked copper;
+:Stage 2: the rest routed round them\n(pairs not laid: two loose nets);
+if (every pair laid?) then (yes)
+  :exit status 0, 1 or 3 as before;
+else (no)
+  :FAILED: the pairs named;
+  :exit status 4;
+endif
+stop
+```
+
+<a id="we-pairs-stop"></a>**A pair that cannot be laid** (`pairs.stop`, on). A pair that was tried and could not be laid (its
+route open, its pieces not joined, a rule broken, P and N crossing at an end) stops the run after stage 1. The
+SES then holds the pairs that were laid and nothing else, and the lines under `STOPPED` say for each pair that
+was not which it is, its pads, why, and where its routing stayed open: lay it by hand (or change the
+placement), lock it with the others, and route again. With `-Dwe.pairs.stop=false` the rest is routed all the
+same, such a pair as two loose nets, and the run has failed. A pair the router does not lay as one (too short,
+more than two ends, its ends not side by side) does not stop the run: its nets are routed in stage 2 as two
+loose nets and the lines under `FAILED` name it. Either way the exit status is 4 (the KiCad plugin offers the
+import).
+
+!i A run that stopped, or a `pairs.only` run, cannot be gone on from (the window's "go on"): route the board
+!i again.
+
+**On the boards.** The mainboard, seed 0: stage 1 lays all nine pairs in 133 s, the same copper, byte for byte,
+as the pair nets routed alone before. The locked form measured by hand on the night of 2026-12-10, five seeds a
+side: with the router's own pairs kept KiCad finds 29.8 connections open, with the designer's 19.0; where the
+router lays the pairs is what is to be worked on next.
 
 ### The pair's other switches, one by one
 

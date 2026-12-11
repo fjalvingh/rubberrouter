@@ -56,6 +56,7 @@ The exit status says how the run ended, for scripts:
 | 1 | the SES is clean, but a connection is open or a pad cannot be reached; or the board could not be read |
 | 2 | a wrong command line |
 | 3 | the written SES breaks a rule (the last line says `VIOLATIONS`): not to be used as it is |
+| 4 | the SES is clean, but a differential pair is not laid as asked (with `-Dwe.pairs`): the run stopped after the pairs, its SES holding the pairs that were laid, or a pair was routed as two loose nets; the lines under `STOPPED` or `FAILED` say which, where and why |
 
 ### Differential pairs
 

@@ -277,6 +277,8 @@ public final class DumpRoute {
       pairs.add(m);
     }
     dump.put("pairs", pairs);
+    dump.put("pairs_failed", result.pairsFailed);
+    dump.put("stopped", result.stopped);
     // (plan.Escape)
     List<Object> escapes = new ArrayList<>();
     for (to.etc.rr.plan.Escape.Made e : result.escapes) {

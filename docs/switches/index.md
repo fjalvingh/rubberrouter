@@ -122,6 +122,9 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs` | off | candidate | [routing](routing/index.md#we-pairs) |
 | `we.pairs.loose` | off | knob | [routing](routing/index.md#we-pairs-loose) |
 | `we.pairs.short` | 5 | default | [routing](routing/index.md#we-pairs-short) |
+| `we.pairs.alone` | on | candidate | [routing](routing/index.md#we-pairs-alone) |
+| `we.pairs.stop` | on | candidate | [routing](routing/index.md#we-pairs-stop) |
+| `we.pairs.only` | off | tool | [routing](routing/index.md#we-pairs-only) |
 | `we.pairs.fan` | on | knob | [routing](routing/index.md#we-pairs-fan) |
 | `we.pairs.ports` | on | knob | [routing](routing/index.md#we-pairs-ports) |
 | `we.pairs.portReach` | 8 | knob | [routing](routing/index.md#we-pairs-portreach) |

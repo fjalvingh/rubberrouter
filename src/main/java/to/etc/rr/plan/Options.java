@@ -119,6 +119,15 @@ public final class Options {
   public boolean pairs = PairNets.ON;
 
   /**
+   * T8, with {@link #pairs}: the pairs laid alone first and kept, then the rest routed round them
+   * ({@code to.etc.rr.PairsFirst}; {@code -Dwe.pairs.alone}, on).
+   */
+  public boolean pairsAlone = !"false".equals(System.getProperty("we.pairs.alone"));
+
+  /** T8: a pair that cannot be laid stops the run after the pairs ({@code -Dwe.pairs.stop}, on). */
+  public boolean pairsStop = !"false".equals(System.getProperty("we.pairs.stop"));
+
+  /**
    * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) has its room back
    * before the last fill, which keeps only what is drawn clean.
    */
@@ -228,6 +237,8 @@ public final class Options {
     o.sortPours = sortPours;
     o.planeJoin = planeJoin;
     o.pairs = pairs;
+    o.pairsAlone = pairsAlone;
+    o.pairsStop = pairsStop;
     o.giveBack = giveBack;
     o.breakout = breakout;
     o.dogboneDepth = dogboneDepth;

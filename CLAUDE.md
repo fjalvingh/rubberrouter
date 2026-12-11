@@ -74,9 +74,12 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **Not committed:** `boards-large/glasgow` replaced by the corrected copy (the designers' via and pair size),
   the day's decisions in the notes; T32 done (a kept via keeps the hole clearance, Glasgow's subset 143 errors
   to 1; 343 tests).
-- **Next:** T8's pairs-first stage (the pairs routed alone and kept, the stop with its
-  message, the too-short rule), with the crossing measure to choose where the MPU's pairs lie (ETH_TRD0 at
-  J1603 first). T31: a night that evaluates itself, to build and try in the day.
+- **T8 steps 1 to 3 built, not committed** (`PairsFirst`, `-Dwe.pairs.alone` / `.stop` on, `.only` a trial;
+  exit status 4; 345 tests): stage 1 = the pairs-alone routing byte for byte on the mainboard; Glasgow stops
+  as it should (Z6, Vin A and C), but lays 20 of 29 only with `pairs.boneFirst` and `pairs.viaAhead=-0.5`
+  (9 without). Owed: stage 2 on the mainboard against the night's locked runs (whole runs: ask).
+- **Next:** step 4, where the pairs lie (the crossing measure as a cost in stage 1, the neck only where
+  needed); `boneFirst` / `viaAhead` as defaults of stage 1. T31: to build and try in the day.
 - **Decided 2026-12-11:** the corrected Glasgow is `boards-large/glasgow`; the neck goes into T8's pairs stage
   as a neck only where a pair needs it (no default by an area's name).
 

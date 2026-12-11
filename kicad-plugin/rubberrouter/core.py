@@ -183,4 +183,6 @@ STATUS = {
     1: "the result is clean, but some connections are open (or the board could not be read)",
     2: "the router was given a wrong command line",
     3: "the result breaks a design rule: check it before you keep it",
+    4: "a differential pair is not laid as asked (the log says which, where and why): if the run stopped"
+       " after the pairs, the result holds the pairs that were laid; lay the rest by hand, lock them and route again",
 }
