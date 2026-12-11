@@ -2125,3 +2125,29 @@ PCIE_MPU_TX) at J1603: the same four or five nets open across them on nearly eve
 ranks the two placements as the open counts do and takes seconds, not a night: it can judge the variants of the
 pairs stage (T8) before any full run. Glasgow: the corrected board's baseline 3 open (`glasgow-n10-v`), 10 with
 the designers' 29 pairs locked (`-hv`); the locked vias' hole clearance is a defect to fix (above).
+
+### 2026-12-11, 09:00 to 09:42: T32, a kept via's hole clearance; Glasgow replaced; the neck into T8
+
+The user (morning): "Ok on replacing Glasgow" (`boards-large/glasgow.kicad_pro` and `.dsn` are now `day10/glv`'s,
+the `.kicad_pcb` was the same byte for byte) and the neck as proposed (no default by an area's name; a neck
+only where a pair needs it, built into T8's pairs stage).
+
+**T32.** Why: a via of type fix in a DSN was read as an `Obstacle` with its copper outline and no drill, so it
+asked of other nets' copper the clearance only; and `Kicad.apply` (which sets the hole clearance) runs before
+the DSN's wiring is read. Mended: `Dsn` keeps a kept via's diameter and drill (from its padstack's name,
+`Obstacle.viaDiameter`, `viaDrill`) and gives it `Rules.viaClearanceFor(diameter, drill)` as its clearance, as
+the router's own vias of that size get; the line of what was taken from the KiCad files counts them ("the hole
+clearance kept from N kept vias with a narrow ring"). Boards without kept vias are not touched (none of the
+bench boards has wiring of type fix or protect). Test `KeptWiringTest.aKeptViaWithANarrowRingKeepsTheHoleClearance`
+(fails without the mend: the trace 0.50 mm from the via's centre, 0.55 asked). 343 tests pass.
+
+The check on Glasgow (`day11/hole.sh`, the board with the designers' 29 pairs locked, `day10/glpv`; only the 25
+nets whose tracks broke the hole clearance in `glasgow-n10-hv`, `day11/hole.nets`; seed 0, 2 workers, 4 GB,
+`RouteSome` compiled into `day11/cls`; KiCad's check by `check_fixed2.sh`):
+
+| jar | routed (of the subset) | KiCad hole clearance | starved thermal | time |
+|---|---|---|---|---|
+| `day10/rr-z.jar` (last night's) | 398 / 401 | **143** | 62 | 520 s |
+| `day11/rr-a.jar` (the mend) | 410 / 411 | **1** (H5's own, as always) | 54 | 586 s |
+
+The router says "the hole clearance kept from 68 kept vias with a narrow ring" (the DSN's 68 locked vias).

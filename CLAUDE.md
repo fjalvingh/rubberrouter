@@ -71,12 +71,14 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   MPU's pairs at J1603, and the crossing measure ranks the two as the open counts do, so it can judge T8's
   variants in seconds. Glasgow corrected: 3 open, 10 with its pairs locked; locked vias break the hole
   clearance (T32). Nothing is running.
-- **Not committed:** the night's notes (`11-pairs.md`, `state.md`, `todo.md`, this list).
-- **Next:** T32 (small), then T8's pairs-first stage (the pairs routed alone and kept, the stop with its
+- **Not committed:** `boards-large/glasgow` replaced by the corrected copy (the designers' via and pair size),
+  the day's decisions in the notes; T32 done (a kept via keeps the hole clearance, Glasgow's subset 143 errors
+  to 1; 343 tests).
+- **Next:** T8's pairs-first stage (the pairs routed alone and kept, the stop with its
   message, the too-short rule), with the crossing measure to choose where the MPU's pairs lie (ETH_TRD0 at
   J1603 first). T31: a night that evaluates itself, to build and try in the day.
-- **Open with the user:** whether the corrected Glasgow becomes the test board in `boards-large/`; the neck as
-  a default without `NECK_U1`.
+- **Decided 2026-12-11:** the corrected Glasgow is `boards-large/glasgow`; the neck goes into T8's pairs stage
+  as a neck only where a pair needs it (no default by an area's name).
 
 **Standing:** T10 is parked (start no run for it). A waiter tests for a run by its pid or its end file, never by
 `pgrep -f` on a text. The documentation and the comments do not refer to the Python, nor to other programs or

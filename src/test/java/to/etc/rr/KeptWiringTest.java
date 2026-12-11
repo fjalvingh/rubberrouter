@@ -1,13 +1,19 @@
 package to.etc.rr;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.locationtech.jts.geom.Point;
+import to.etc.rr.board.Obstacle;
+import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Dsn;
@@ -90,6 +96,61 @@ class KeptWiringTest {
     assertEquals(
         "D: on the board already, its traces kept as they are (not measured)",
         to.etc.rr.cli.Cli.pairNote(result.pairs.get(0), result.board));
+  }
+
+  /**
+   * T32: a kept via whose ring is narrow (0.3 / 0.2 mm, a ring of 0.05) under a hole clearance of 0.35
+   * asks 0.30 of other nets' copper, more than the clearance of 0.2: A's trace, which would pass 0.25
+   * from its copper and so 0.30 from its hole, goes round it.
+   */
+  @Test
+  void aKeptViaWithANarrowRingKeepsTheHoleClearance() throws Exception {
+    Path dsn = tmp.resolve("hole.dsn");
+    Files.writeString(
+        dsn,
+        DSN.replace("(pcb kept", "(pcb hole")
+            .replace("(via \"Via[0-1]_600:300_um\")", "(via \"Via[0-1]_600:300_um\" \"Via[0-1]_300:200_um\")")
+            .replace(
+                "(attach off))\n  )",
+                "(attach off))\n    (padstack \"Via[0-1]_300:200_um\" (shape (circle F.Cu 300)) (shape (circle B.Cu 300)) (attach off))\n  )")
+            .replace("(wiring)", "(wiring (via \"Via[0-1]_300:200_um\" 9000 5500 (net B)(type fix)))"),
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        tmp.resolve("hole.kicad_pcb"),
+        "(kicad_pcb (version 20240108) (generator \"pcbnew\") (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal)))",
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        tmp.resolve("hole.kicad_pro"),
+        "{\"board\": {\"design_settings\": {\"rules\": {\"min_hole_clearance\": 0.35}}}}",
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dsn.toString());
+    Obstacle via = null;
+    for (Obstacle o : design.board.obstacles) {
+      if (o.viaDrill > 0.0) {
+        via = o;
+      }
+    }
+    assertNotNull(via);
+    assertEquals(0.3, via.viaDiameter, 1e-9);
+    assertEquals(0.2, via.viaDrill, 1e-9);
+    assertEquals(0.30, via.clearance, 1e-9);
+    assertTrue(design.kicad.contains("1 kept vias with a narrow ring"), design.kicad);
+    RoutingResult result = Router.routeBoard(design.board);
+    assertTrue(result.unrouted.isEmpty());
+    Point centre = via.shape.getCentroid();
+    int a = design.netIds.get("A");
+    double least = Double.POSITIVE_INFINITY;
+    for (Map.Entry<Integer, List<double[]>> e : result.polylines.entrySet()) {
+      if (result.wireNet.get(e.getKey()) != a) {
+        continue;
+      }
+      List<double[]> pl = e.getValue();
+      for (int i = 1; i < pl.size(); i++) {
+        least = Math.min(least, Geo.line(pl.get(i - 1), pl.get(i)).distance(centre));
+      }
+    }
+    // the hole's radius, the hole clearance, half the trace
+    assertTrue(least >= 0.1 + 0.35 + 0.1 - 1e-6, "A's centre line " + least + " mm from the via's centre");
   }
 
   /** 30 x 10 mm, two layers; A: three pads on F.Cu at y 5; B: a pad on F.Cu and one on B.Cu at y 8. */

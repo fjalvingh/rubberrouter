@@ -38,7 +38,10 @@ T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
   against 24; `state.md`). Glasgow with `pairs.loose` as well: not a gain (2026-12-08 night, KiCad 30 open against 19). **`pairs.neck`**
   lays ETH_TRD3 on every seed and four more pairs over five, but costs 2 connections a seed, **all of them plain
   nets at U1** (2026-12-09, `11-pairs.md`: with an end at U1 33 open against 15 over five runs; elsewhere none
-  lost). Next, when wanted: the neck in every area but `NECK_U1` (a scratch property), five whole seeds, a night.
+  lost). Without the neck in `NECK_U1` (a scratch property, the night of 2026-12-09) the board counts are those of
+  no neck and ETH_TRD3 stays laid. **Decided 2026-12-11:** no default by an area's name; the neck is built into
+  T8's pairs stage as a neck only where a pair needs it to reach its pads (full width tried first), judged
+  there by the crossing measure, then whole seeds.
   **2026-12-10, the design (the user, `decisions.md`):** pairs first on the nearly empty board; a pair that
   cannot be laid ends the run with a message that says which, where and why (a switch turns that off), the
   pairs that worked going back to KiCad; a pair too short to be laid as one is routed as two nets and the run
@@ -153,7 +156,8 @@ T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
   writes the journal and may queue the next runs; it exits. Continuity in a night log; a lock so one session at
   a time; the script enforces memory and the end time; no commits, no pushes; code changes only after a first
   night has shown it behaves. About half a day; try it on a short run in the day first.
-- **T32. A fixed via's hole clearance against traces** (2026-12-11, `11-pairs.md`, the night of 12-10/11). On
+- **T32. A fixed via's hole clearance against traces** (done 2026-12-11: `Dsn` gives a kept via
+  `Rules.viaClearanceFor` its size; Glasgow's subset 143 errors to 1, `11-pairs.md`). Found the night of 12-10/11. On
   Glasgow with the designers' 29 pairs locked (`glasgow-n10-hv`) KiCad finds 195 hole-clearance errors: the
   router's traces 0.151 to 0.159 mm from the hole of a locked 0.3 / 0.2 via, the rule 0.16. The router's own vias
   of that size keep it (`glasgow-n10-v`: none). A fixed via's site is to keep other nets' traces max(copper

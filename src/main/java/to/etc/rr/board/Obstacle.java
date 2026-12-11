@@ -37,6 +37,14 @@ public final class Obstacle {
    */
   public boolean wired;
 
+  /**
+   * A kept via (a DSN's via of type fix or protect): its diameter and drill, mm, where its padstack's
+   * name gives them; 0 for anything else. What the hole clearance asks of it where its ring is narrow
+   * is in {@link #clearance}, as for the router's own vias of that size ({@link Rules#viaClearanceFor}).
+   */
+  public double viaDiameter;
+  public double viaDrill;
+
   public Obstacle(Polygon shape) {
     this.shape = shape;
   }
@@ -55,6 +63,8 @@ public final class Obstacle {
     o.tied = tied;
     o.tracesOnly = tracesOnly;
     o.wired = wired;
+    o.viaDiameter = viaDiameter;
+    o.viaDrill = viaDrill;
     return o;
   }
 

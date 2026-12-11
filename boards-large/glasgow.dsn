@@ -108,7 +108,7 @@
             167050 -117450))
     (plane +1V1 (polygon In3.Cu 0  165050 -108968  165550 -109713  165550 -110573  162800 -110573
             162800 -106504  165050 -106504  165050 -108968))
-    (via "Via[0-5]_450:300_um")
+    (via "Via[0-5]_300:200_um")
     (rule
       (width 90)
       (clearance 100)
@@ -4407,13 +4407,13 @@
       (shape (rect F.Cu -875 -875 875 875))
       (attach off)
     )
-    (padstack "Via[0-5]_450:300_um"
-      (shape (circle F.Cu 450))
-      (shape (circle In1.Cu 450))
-      (shape (circle In2.Cu 450))
-      (shape (circle In3.Cu 450))
-      (shape (circle In4.Cu 450))
-      (shape (circle B.Cu 450))
+    (padstack "Via[0-5]_300:200_um"
+      (shape (circle F.Cu 300))
+      (shape (circle In1.Cu 300))
+      (shape (circle In2.Cu 300))
+      (shape (circle In3.Cu 300))
+      (shape (circle In4.Cu 300))
+      (shape (circle B.Cu 300))
       (attach off)
     )
   )
@@ -6429,7 +6429,7 @@
       "unconnected-(U8B-PT29A-PadA7)" "unconnected-(U8C-PT53A-PadA11)" "unconnected-(U8E-PR32B-PadP15)"
       "unconnected-(U8E-PR35D-PadN14)" "unconnected-(U8E-PR44C-PadM12)" "unconnected-(U9-~{WP}{slash}IO_{2}-Pad3)"
       (circuit
-        (use_via "Via[0-5]_450:300_um")
+        (use_via "Via[0-5]_300:200_um")
       )
       (rule
         (width 90)

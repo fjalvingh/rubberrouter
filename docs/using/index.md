@@ -209,7 +209,10 @@ holds the last one brought back.
 **Tracks and vias that are on the board already.** Those that are locked are kept: the router routes round
 them, and the pads they join count as joined, so no connection is made between them a second time (a pair
 or a clock laid by hand first, then locked). Those that are not locked are left out and their connections
-routed afresh; the router says how many it left out.
+routed afresh; the router says how many it left out. A locked via whose ring is narrower than the hole
+clearance less the clearance (a 0.3 / 0.2 mm via under a hole clearance of 0.16) is kept as far from other
+nets' tracks as the hole clearance asks, as the router's own vias of that size are; this needs the `.kicad_pro`
+beside the DSN, and the line that says what was taken from it counts such vias.
 
 !w A KiCad file beside the DSN that is there and cannot be read is named in a line starting
 !w `WARNING:`, with what the board is then routed without. Such a routing is on other rules than

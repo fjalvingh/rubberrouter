@@ -1185,6 +1185,7 @@ public final class Dsn {
         }
       }
     }
+    int narrowVias = 0;
     for (List<Object> v : children(wiring, "via")) {
       if (!fixed(v)) {
         continue;
@@ -1192,13 +1193,19 @@ public final class Dsn {
       int netId = netOf(v, design);
       List<Geometry> parts = new ArrayList<>();
       Object stackName = v.get(1);
+      double diameter = 0.0;
       for (Object d :
           stackName instanceof String s ? padstacks.getOrDefault(s, List.of()) : List.of()) {
         Shape g = shape(d, scale, flat);
         if (g != null) {
           parts.add(g.geom());
         }
+        List<Object> sd = asList(d);
+        if ("circle".equals(sd.get(0)) && sd.size() > 2) {
+          diameter = Math.max(diameter, Num.parse(sd.get(2)) * scale);
+        }
       }
+      Matcher size = stackName instanceof String s ? VIA_NAME.matcher(s) : null;
       if (!parts.isEmpty()) {
         Geometry shape =
             Geo.translate(
@@ -1207,8 +1214,23 @@ public final class Dsn {
                 Num.parse(v.get(3)) * scale);
         Obstacle o = new Obstacle(polygonOrHull(shape), netId, null);
         o.wired = netId >= 0;
+        if (diameter > 0.0 && size != null && size.find()) { // (a round via whose drill its name gives)
+          o.viaDiameter = diameter;
+          o.viaDrill = Num.parse(size.group(2)) / 1000.0;
+          // What the hole clearance (from the project, Kicad.apply above) asks where its ring is
+          // narrow, as of the router's own vias of that size (T32).
+          double need = board.rules.viaClearanceFor(o.viaDiameter, o.viaDrill);
+          if (need > board.rules.clearance(netId) + 1e-9) {
+            narrowVias++;
+          }
+          o.clearance = Math.max(o.clearance, need);
+        }
         board.obstacles.add(o);
       }
+    }
+    if (narrowVias > 0) {
+      String what = "the hole clearance kept from " + narrowVias + " kept vias with a narrow ring";
+      design.kicad = design.kicad == null || design.kicad.isEmpty() ? what : design.kicad + ", " + what;
     }
     return design;
   }

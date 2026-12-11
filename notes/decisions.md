@@ -187,4 +187,8 @@ the day has the reasons and the measurements.
   judged by the open count of the rest against the designer's pairs locked: "that is debatable. Single traces
   are usually a lot more easy to route than pairs, and I really do not know what would be an alternative.
   Idea's?"
+- **2026-12-11: Glasgow and the neck.** "Ok on replacing Glasgow": `boards-large/glasgow` is the corrected
+  copy (the designers' via 0.3 / 0.2 and pair 0.09 / gap 0.1 in the class; the old one is in git before that
+  commit). The neck: "I agree with your proposal": no default that names an area (`NECK_U1`); the neck goes
+  into T8's pairs stage as a neck only where a pair needs it to reach its pads, judged there.
 

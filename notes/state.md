@@ -66,7 +66,7 @@ open counts do: it is to judge the variants of T8's pairs stage before full runs
 | PCBWorld-Bench (109 small real boards) | `pw/n5-v46` | 108 clean, 2 open (0024, 0086) |
 | The mainboard | `mb-n7-d0`, `mb-n7-d1` (`night7/base.sh`: `--heat 8`, `-Xmx16g`, 1:41 a seed) | 1224 / 1225 of 1243, 216 / 195 a variant, KiCad 18 / 16 open of 2358; KiCad's only errors the pairs' skew (8, 9: the pairs routed as single nets) |
 | ulx3s from its KiCad source (`boards-large/ulx3s.*`) | `ulx3s/n5-v46` | 488 of 488 (463 signals and the plane joins), KiCad 1 open, 14 min |
-| Glasgow (corrected: the designers' via 0.3 / 0.2 and pair size, `day10/glv`) | `glasgow-n10-v` (seed 0, heat 8, 2026-12-11) | 1323 of 1326, KiCad 3 open; the pairs, each net by itself, no pairs (coupled 7 %). With the designers' 29 pairs locked (`-hv`): 10 open, and 195 hole-clearance errors at the locked vias (T32). The old board (`glasgow-n5-v`): KiCad 19 open |
+| Glasgow (corrected: the designers' via 0.3 / 0.2 and pair size; `boards-large/glasgow` since 2026-12-11, was `day10/glv`) | `glasgow-n10-v` (seed 0, heat 8, 2026-12-11) | 1323 of 1326, KiCad 3 open; the pairs, each net by itself, no pairs (coupled 7 %). With the designers' 29 pairs locked (`-hv`): 10 open, and 195 hole-clearance errors at the locked vias (T32, mended 2026-12-11: the subset of those nets 143 to 1). The old board (`glasgow-n5-v`): KiCad 19 open |
 | CPArti (not in git) | `cparti-n5-v` | 443 of 513, 556 a variant, KiCad 61 open |
 | PocketBeagle | `pbt/f-d40` (`pbt/pbfull.sh`, three seeds) | 115 open per variant (before the recent defaults) |
 
@@ -103,12 +103,12 @@ signals and KiCad's count.
 
 ## Waiting for the user
 
-- **Glasgow's figures are of the wrong sizes** (found 2026-12-10, `11-pairs.md`): the router took the net
+- **Glasgow's figures before 2026-12-11 are of the wrong sizes** (found 2026-12-10, `11-pairs.md`): the router took the net
   class's via (0.45 / 0.3) and pair (0.2 wide, gap 0.25), the designers used 0.3 / 0.2 for 1500 of 1532 vias and
   pairs 0.09 wide (0.28 mm over all, which is what passes between two balls of U8). The baseline
   `glasgow-n5-v` and every pairs result on Glasgow are to be measured again with the designers' sizes before
   anything is concluded from that board. The copy with those sizes: `day10/glv` (`glpv` with the designers'
-  29 pairs locked); `boards-large/` is as it was. **Its 29 pairs alone at those sizes** (2026-12-10, four
+  29 pairs locked); **since 2026-12-11 that copy is `boards-large/glasgow`** (the user: "Ok on replacing Glasgow"). **Its 29 pairs alone at those sizes** (2026-12-10, four
   mends: `11-pairs.md`): all 16 pairs of the FPGA laid as pairs (15 whole, Z6 a lead-in open), 197 of 206,
   measured clean; 12 before the mends, 3 with the class's sizes. Left: Z6's lead-in, Vin of banks A and C
   ("P and N would cross at an end").

@@ -15,7 +15,9 @@ change, and they are too large for them.
   Its routed source is `~/hobby/git/omnibone/kicad/mainboard/` (never written to; a copy in `ref/mainboard-designers.*`).
 - **Glasgow revD1** (0BSD), from `~/git/routing/examples/glasgow/hardware/boards/glasgow/revD1` (7211 tracks and
   1532 vias taken off): 6 layers (In1, In4 planes), 2557 pads, a BGA-256 at 0.8 mm and two BGA-24, 29 pairs. Its one
-  net class set on the copy to 0.09 / 0.1 mm (the class said 0.2; the original routing is mostly 0.09).
+  net class set on the copy to 0.09 / 0.1 mm (the class said 0.2; the original routing is mostly 0.09), and since
+  2026-12-11 to the designers' via 0.3 / 0.2 and pair 0.09 wide with a gap of 0.1 (the class said 0.45 / 0.3 and
+  0.2 / 0.25; `day10/glv`, the DSN exported again). Figures before that date are of the old sizes.
 - **CPArti** (no licence stated: ignored by git), from `~/git/routing/examples/CPArti-FPGA-Development-Board`
   (files renamed from "CPArti FPGA dev board"; 6487 tracks, 1785 arcs, 1149 vias off): 4 layers (In1, In2
   planes), 1535 pads, an Artix-7 FTG256 at 1.0 mm, six net classes, 10 plane nets, pours on the routed layers.
