@@ -50,6 +50,14 @@ against 1221.2, 20.8, 35 without any neck. The neck at the connectors is a gain 
 another pair's wide net narrow in its neck too (T30, done; it was latent). `faceApart`
 (no effect on any test, the SES the same) was taken out on 2026-12-09 (the user; `tried.md`).
 
+**Pairs kept, the rest routed (the night of 2026-12-10/11, `11-pairs.md`):** the mainboard with the nine pairs
+locked, five seeds each: the designer's pairs KiCad 16, 18, 22, 19, 20 open (mean 19.0), the router's own (laid
+alone by the pairs phase) 23, 33, 35, 26, 32 (mean 29.8); the ranges do not overlap. The router's placement
+costs about 11 open connections, at the MPU's pairs at J1603 (ETH_TRD0, MPU_PCIE_CLK, MPU_PCIE_RX, PCIE_MPU_TX:
+6 to 8 open nets cross them on every seed, 1 to 3 with the designer's). The quick measure (`cli.PairBlock`:
+lines of the other nets crossing a kept pair, 67 / 54 against 50 / 38, the same on every seed) ranks them as the
+open counts do: it is to judge the variants of T8's pairs stage before full runs.
+
 ## The baselines, at today's defaults
 
 | Board | Run | Result |
@@ -58,7 +66,7 @@ another pair's wide net narrow in its neck too (T30, done; it was latent). `face
 | PCBWorld-Bench (109 small real boards) | `pw/n5-v46` | 108 clean, 2 open (0024, 0086) |
 | The mainboard | `mb-n7-d0`, `mb-n7-d1` (`night7/base.sh`: `--heat 8`, `-Xmx16g`, 1:41 a seed) | 1224 / 1225 of 1243, 216 / 195 a variant, KiCad 18 / 16 open of 2358; KiCad's only errors the pairs' skew (8, 9: the pairs routed as single nets) |
 | ulx3s from its KiCad source (`boards-large/ulx3s.*`) | `ulx3s/n5-v46` | 488 of 488 (463 signals and the plane joins), KiCad 1 open, 14 min |
-| Glasgow | `glasgow-n5-v` (seed 0, heat 4) | 1313 of 1334, 247 a variant, KiCad 19 open; 95 starved thermal reliefs (T23) |
+| Glasgow (corrected: the designers' via 0.3 / 0.2 and pair size, `day10/glv`) | `glasgow-n10-v` (seed 0, heat 8, 2026-12-11) | 1323 of 1326, KiCad 3 open; the pairs, each net by itself, no pairs (coupled 7 %). With the designers' 29 pairs locked (`-hv`): 10 open, and 195 hole-clearance errors at the locked vias (T32). The old board (`glasgow-n5-v`): KiCad 19 open |
 | CPArti (not in git) | `cparti-n5-v` | 443 of 513, 556 a variant, KiCad 61 open |
 | PocketBeagle | `pbt/f-d40` (`pbt/pbfull.sh`, three seeds) | 115 open per variant (before the recent defaults) |
 

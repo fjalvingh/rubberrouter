@@ -153,6 +153,12 @@ T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
   writes the journal and may queue the next runs; it exits. Continuity in a night log; a lock so one session at
   a time; the script enforces memory and the end time; no commits, no pushes; code changes only after a first
   night has shown it behaves. About half a day; try it on a short run in the day first.
+- **T32. A fixed via's hole clearance against traces** (2026-12-11, `11-pairs.md`, the night of 12-10/11). On
+  Glasgow with the designers' 29 pairs locked (`glasgow-n10-hv`) KiCad finds 195 hole-clearance errors: the
+  router's traces 0.151 to 0.159 mm from the hole of a locked 0.3 / 0.2 via, the rule 0.16. The router's own vias
+  of that size keep it (`glasgow-n10-v`: none). A fixed via's site is to keep other nets' traces max(copper
+  clearance + ring, hole clearance) from its centre's ring, as the router's own vias do. Small; a test with a
+  fixed via of a narrow ring.
 - **T29. `--ses PATH` for the router's window** (done 2026-12-09: `MainWindow.sesPath`, the plugin passes it;
   `13-kicad-plugin.md`). Still open from it: the window's settings when run from the plugin (`settings.json`
   beside the jar, lost on a reinstall through the manager).

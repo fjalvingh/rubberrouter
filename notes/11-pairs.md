@@ -2030,3 +2030,98 @@ seed 0: the router lays the nine pairs nearly alike on every seed, so the gap to
 the router's placement, not of a seed. Glasgow with its designers' 29 pairs kept (`glpv`): 244 of 1130 lines
 cross, 21 on a layer of both ends (most of its pairs run on inner layers).
 
+
+`mb-n10-h1` (`day10/mbp`, the designer's nine pairs locked, seed 1, `--heat 4`, `-Xmx8g`, `rr-t.jar`; 21:47 to
+about 23:58, 2:10:32): **1207 of 1226 routed, KiCad 18 open in 16 nets (all signal, none in a plane net)**,
+against `mb-n10-h0` (seed 0) 1209 and 16 in 14. The crossing measure is the board's, the same as h0's (50 lines
+crossing a pair, 38 on a layer of both ends). Of the 16 open nets one crosses a kept pair, MPU_3V3 (as on seed
+0). With the designer's pairs the open nets lie off the pairs on both seeds; the router's own pairs (`mb-n10-o0`:
+23 open, 7 of 20 nets crossing a pair) are left to the night's seeds.
+
+### The night of 2026-12-10/11 (`night10.sh 0730`, started 00:08:36 at the user's word, 50 GB available)
+
+First pair of runs (both at heat 8, `-Xmx16g`, 00:08 to 01:42; `day10/nightreport.py`):
+
+| run | routed | KiCad open (signal / plane) | time | lines crossing a pair (on a layer of both ends) | open nets crossing a kept pair |
+|---|---|---|---|---|---|
+| `mb-n10-o1` (the router's own pairs of seed 1, `own/mb1`) | 1192 / 1228 | **33 in 27 nets** (32 / 1) | 1:33:28 | 67 (55) | 7 of 27 |
+| `glasgow-n10-hv` (the designers' 29 pairs locked, `glpv`, `rr-z.jar`) | 1234 / 1246 | **10 in 8 nets** (7 / 2) | 1:22:16 | 244 (21) | 6 of 7 |
+
+`mb-n10-o1` against `-o0` (23 in 20): the router's own pairs move more between seeds than the designer's (h0 16,
+h1 18). The seven open nets crossing a pair are again at the MPU's pairs (ETH_TRD0, MPU_PCIE_CLK, MPU_PCIE_RX,
+the PCIe TX pairs): MPU_FPGA_INIT, MPU_JTAG_TCK, MPU_PCIE_WAKE, MPU_SPI0_MOSI, DBG3, FPGA_MODE_SLAVE, MGTAVCC
+(four of them as on seed 0).
+
+`glasgow-n10-hv`: 10 open is the lowest Glasgow figure yet (the old board's baseline `glasgow-n5-v` 19), but six
+of the seven open signal nets (D3, D4, D6, D7, FLAGB, FPGA_DONE) cross the LVDS pairs Z0…Z15, nearly all on
+another layer than the pair (their lines need a via or a way round, not a crossing). Coupling of the kept pairs
+is the designers' (63 % coupled, skew median 1.32 mm).
+
+**A defect the corrected board shows: 196 hole-clearance errors in KiCad** (every earlier Glasgow run: 1, H5's
+own pads). 195 are a track of the router's within 0.1508…0.1594 mm of a via's hole, the rule 0.16 (board setup).
+The vias are the locked pairs' (19 nets: USB_P 27, Z11_N 23, Z1_P 21, A1_N 20, A4_P 17, …), 0.3 / 0.2 mm: a ring
+of 0.05, so a track at the copper clearance (about 0.1 from the ring) is 0.15 from the hole. With the old
+0.45 / 0.3 via the ring was 0.075 and copper clearance covered the hole clearance. The router does not keep
+tracks the hole clearance from a via's hole (`rr-z.jar` keeps two nets' via holes apart, not a track from a
+hole). Many of the tracks are stubs 0.0001 to 0.0003 mm long (72 + 35 + 4) at a joint, others 0.117 mm.
+`glasgow-n10-v` (the router's own vias of 0.3 / 0.2) will show whether its own vias have the same. To be fixed:
+the hole clearance as a clearance of the via site for traces of other nets, max(copper clearance + ring, hole
+clearance).
+
+Second pair of runs (01:43 to 03:47):
+
+| run | routed | KiCad open (signal / plane) | time | lines crossing a pair (on a layer of both ends) | open nets crossing a kept pair |
+|---|---|---|---|---|---|
+| `mb-n10-o2` (the router's own pairs of seed 2, `own/mb2`) | 1190 / 1227 | **35 in 29 nets** (33 / 2) | 2:02:18 | 67 (54) | 6 of 29 |
+| `glasgow-n10-v` (the corrected board, no pair locked, each net by itself) | 1323 / 1326 | **3 in 3 nets** | 1:17:44 | – | – |
+
+The router's own pairs on the mainboard: seeds 0, 1, 2 give 23, 33, 35 open; the designer's 16, 18. The open nets
+crossing a pair are the same few at the MPU's pairs on every seed (MPU_FPGA_INIT, MPU_PCIE_WAKE, MPU_SPI0_MOSI,
+MGTAVCC on all three; MPU_3V3, MPU_JTAG_*).
+
+`glasgow-n10-v` is the corrected Glasgow's new baseline: **3 open** (the old board's 19), its hole clearance 1
+(H5's own, as always): **the router's own 0.3 / 0.2 vias keep the hole clearance; the defect of `-hv` is with the
+locked (fixed) vias of the DSN only**, whose site does not get the hole clearance against traces. The pairs, each
+net by itself, are no pairs (coupled 7 %, 24 of 29 under 20 %, skew median 13 mm). So on Glasgow the designers'
+29 pairs kept cost 7 open connections (3 to 10), six of the seven at the LVDS pairs.
+
+Third pair of runs (03:47 to 05:18):
+
+| run | routed | KiCad open (signal / plane) | time | lines crossing a pair (on a layer of both ends) | open nets crossing a kept pair |
+|---|---|---|---|---|---|
+| `mb-n10-o3` (the router's own pairs of seed 3) | 1199 / 1228 | **26 in 23 nets** (24 / 2) | 1:29:34 | 67 (55) | 8 of 23 |
+| `mb-n10-h2` (the designer's pairs, seed 2) | 1203 / 1227 | **22 in 20 nets** (20 / 2) | 1:30:11 | 50 (38) | 3 of 20 |
+
+So far, KiCad open: the designer's pairs 16, 18, 22 (seeds 0 to 2, mean 18.7); the router's own 23, 33, 35, 26
+(seeds 0 to 3, mean 29.3). The open nets crossing a pair: designer's 1, 1, 3; router's 7, 7, 6, 8. On seed 3 the
+SD card nets (SD_CLK_J, SD_CMD_J, SD_DAT0_J) are new among them, crossing ETH_TRD1…3.
+
+Fourth pair of runs (05:18 to 06:52; `mb-n10-h4` started 06:53:15, alone, before the last start 07:30):
+
+| run | routed | KiCad open (signal / plane) | time | lines crossing a pair (on a layer of both ends) | open nets crossing a kept pair |
+|---|---|---|---|---|---|
+| `mb-n10-h3` (the designer's pairs, seed 3) | 1206 / 1227 | **19 in 17 nets** (19 / 0) | 1:33:05 | 50 (38) | 1 of 17 |
+| `mb-n10-o4` (the router's own pairs of seed 4) | 1193 / 1228 | **32 in 29 nets** (31 / 1) | 1:32:31 | 67 (54) | 7 of 29 |
+
+**The router's own pairs, seeds 0 to 4: 23, 33, 35, 26, 32 open (mean 29.8); the designer's, seeds 0 to 3: 16,
+18, 22, 19 (mean 18.8).** The ranges do not overlap. Open nets crossing a kept pair: router's 7, 7, 6, 8, 7;
+designer's 1, 1, 3, 1. MPU_FPGA_INIT, MPU_PCIE_WAKE, MPU_SPI0_MOSI and MGTAVCC are among them on four or five of
+the router's seeds: the router's MPU pairs (ETH_TRD0, MPU_PCIE_CLK, MPU_PCIE_RX, PCIE_MPU_TX) lie across them.
+
+`mb-n10-h4` (the designer's pairs, seed 4; 06:53 to 08:10, 1:16:36): 1205 / 1226, **KiCad 20 open in 19 nets**
+(all signal), 2 of 19 crossing a kept pair (MPU_3V3, MPU_JTAG_TDI). Night over 08:11:11, every run rc 0, none
+skipped.
+
+**The night's conclusion (the mainboard, the rest at the defaults, heat 4 or 8):**
+
+| the nine pairs kept | seeds | KiCad open | mean | open nets crossing a kept pair | lines crossing a pair (on a layer of both ends) |
+|---|---|---|---|---|---|
+| the designer's (`mbp`) | 0…4 | 16, 18, 22, 19, 20 | **19.0** | 1, 1, 3, 1, 2 | 50 (38) |
+| the router's own, laid alone by the pairs phase (`own/mbN`) | 0…4 | 23, 33, 35, 26, 32 | **29.8** | 7, 7, 6, 8, 7 | 67 (54 or 55) |
+
+The router's placement of the nine pairs costs about 11 open connections against the designer's, on every seed
+(the ranges do not overlap), and the cost lies at the MPU's pairs (ETH_TRD0, MPU_PCIE_CLK, MPU_PCIE_RX,
+PCIE_MPU_TX) at J1603: the same four or five nets open across them on nearly every seed. The crossing measure
+ranks the two placements as the open counts do and takes seconds, not a night: it can judge the variants of the
+pairs stage (T8) before any full run. Glasgow: the corrected board's baseline 3 open (`glasgow-n10-v`), 10 with
+the designers' 29 pairs locked (`-hv`); the locked vias' hole clearance is a defect to fix (above).

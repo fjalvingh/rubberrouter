@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-10, 23:30)
+## Now (2026-12-11, 08:20)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -65,21 +65,16 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **The goal** (the user, 2026-12-10): pairs laid acceptably first (T8), then a negotiation that moves a pair
   only if it reconnects properly (T8b). "Acceptable": every pair whole and clean, or the run stops saying
   which, where and why; coupling and skew as now; what the pairs cost the rest is measured by the other nets'
-  lines crossing a kept pair (`day10/tools` `cli.PairBlock`), to be checked against the night's open counts.
-- **Committed and not pushed:** 5bcea82 (`PairFit`, `--pair`), 661d8fe (the trial `we.pairs.turn`, off),
-  910f92a (notes). The user pushes and rebuilds the site.
-- **Running: `mb-n10-h1`** (the designer's pairs locked, seed 1, heat 4, 9.5 GB, from 21:47, about 0:10; end
-  file `build/eval-2026-11-17/mb-n10-h1/fixed.end`).
-- **The night starts on the user's word** ("you can run until 9:00"): `build/eval-2026-11-17/day10/night10.sh
-  HHMM`, HHMM the last start of a pair of runs (0730 or earlier); `date`, `free -g`, `pgrep java` first. Runs:
-  `mb-n10-o1` + `glasgow-n10-hv`; `glasgow-n10-v` + `mb-n10-o2`; `-h2` + `-o3`; `-h3` + `-o4`; `-h4`. End file
-  `day10/night10.end`. **Watch it cheaply:** one background waiter per pair of runs (on the runs' `fixed.end`
-  files), and at each wake-up one call: `python3 -I build/eval-2026-11-17/day10/nightreport.py RUN...` (routed,
-  KiCad open signal/plane, time, the crossing measure, the open nets that cross a kept pair). Evaluate and act
-  on it as before; write each result into `notes/11-pairs.md`.
-- **Next:** T8's pairs-first stage (the pairs routed alone and kept, the stop with its message, the too-short
-  rule), then Glasgow's remaining failures and where the pairs lie (ETH_TRD0 at J1603 first). T31: a night
-  that evaluates itself (a script starts `claude -p` when runs end), to build and try in the day.
+  lines crossing a kept pair (`day10/tools` `cli.PairBlock`).
+- **The night of 12-10/11 is done** (`night10.sh 0730`, 00:08 to 08:11, every run ended): the mainboard with
+  the designer's pairs locked KiCad 19.0 open over five seeds, with the router's own 29.8; the cost lies at the
+  MPU's pairs at J1603, and the crossing measure ranks the two as the open counts do, so it can judge T8's
+  variants in seconds. Glasgow corrected: 3 open, 10 with its pairs locked; locked vias break the hole
+  clearance (T32). Nothing is running.
+- **Not committed:** the night's notes (`11-pairs.md`, `state.md`, `todo.md`, this list).
+- **Next:** T32 (small), then T8's pairs-first stage (the pairs routed alone and kept, the stop with its
+  message, the too-short rule), with the crossing measure to choose where the MPU's pairs lie (ETH_TRD0 at
+  J1603 first). T31: a night that evaluates itself, to build and try in the day.
 - **Open with the user:** whether the corrected Glasgow becomes the test board in `boards-large/`; the neck as
   a default without `NECK_U1`.
 
