@@ -66,7 +66,10 @@ public final class PairTune {
   /**
    * Lengthens the shorter of a pair's two nets by {@code by} mm: one of {@code shortWires} (the wires
    * of the pair's width) gets the bumps. {@code partner}: the other net's wires. Returns how much
-   * was added (0 where nothing fits).
+   * was added (0 where nothing fits). A skew too small for one bump of the lowest height ({@link
+   * #LEAST_HIGH}) gets one of that height when what it adds too much is within {@code limit} (a skew
+   * between the limit and twice the lowest height was never tuned before: mainboard ETH_TRD2 at
+   * 0.165 mm, limit 0.15, 2026-12-12).
    */
   static double lengthen(
       Board given,
@@ -74,7 +77,8 @@ public final class PairTune {
       int other,
       double width,
       double clearance,
-      double by,
+      double skew,
+      double limit,
       List<Integer> shortWires,
       List<Integer> partner,
       Map<Integer, List<double[]>> lines,
@@ -84,6 +88,7 @@ public final class PairTune {
       Map<Integer, List<List<double[]>>> drops,
       List<Pad> vias) {
     Rules rules = given.rules;
+    double by = skew < 2.0 * LEAST_HIGH && 2.0 * LEAST_HIGH - skew <= limit ? 2.0 * LEAST_HIGH : skew;
     // legs apart by a trace and its clearance (to itself, a hair more)
     double s = width + clearance + 1e-3;
     // the net's own pads and vias: a bump on them KiCad does not count (a trace inside its pad or via

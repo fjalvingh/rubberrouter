@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-12
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.others`](../routing/index.md#we-pairs-others) | 0 (off) | candidate | With `pairs.alone`, a trial: the pairs, laid first, pay for each straight line of the other nets they cross on a layer both its ends are on. |
+
 ## 2026-12-11
 
 | Switch | Default | Status | What it does |

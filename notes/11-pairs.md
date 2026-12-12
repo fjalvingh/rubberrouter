@@ -2260,3 +2260,165 @@ The router's own measure of the sessions: smallest gaps 0.1500 trace-pad and 0.1
 gone; two seeds, within the ±few of one run's noise. Stage 1 depends on the seed (PCIE_FPGA_TX 18.508 mm on
 seed 1, 18.020 on seed 2), where the locked runs all had seed 0's pairs. With the pairs laid first the whole
 run takes 1:24, against 1:33 and 2:02 for the locked runs (alone on the machine; `a2` beside `a1` took 1:51).
+
+### 2026-12-12, 10:00 to 10:20: T8 step 4 begun: the crossing measure in the router, and a price for it in stage 1
+
+The user (morning): "Start on T8 step 4".
+
+Built (not committed):
+
+- `plan.OtherLines`: the scratch `cli.PairBlock` in the router. For every net with two pads or more that is
+  neither a pair's nor a plane's, the lines of the shortest tree over its pads' centres; counted after stage 1,
+  the lines that cross a laid pair's copper on any layer and on a layer both their ends are on, by pair.
+  Stage 1's line (`stats.paired`) now ends with it ("66 of 1220 lines of the other nets cross a laid pair, 54 on
+  a layer of both their ends; by pair: ...").
+- `-Dwe.pairs.others=W` (`Options.pairsOthers`, 0: off; a trial): stage 1's maps carry those lines
+  (`PlanarMap.others`, `topo.Others`), and a gate costs W median pad pitches for each line that crosses it on
+  its layer where both ends of the line are on that layer. The search adds it as it adds a penalty
+  (`Kernel.Query.penalty`); an edge's price is worked out when first wanted and again when the edge changes
+  (`edgeChanged`). Stage 2 does not have it. Test `aPairLaidFirstGoesRoundTheOtherNetsLinesWhenTheyArePriced`
+  (five nets across a pair's straight way: 5 on a layer of both ends at 0, none at 10, all routed).
+
+The mainboard, stage 1 alone (`-Dwe.pairs.only`, the neck on, seed 0, 2 workers, 8 variants, 4 GB; `day12/s4.sh`,
+`day12/rr-o1.jar`, `day12/w*.log`). At 0 the SES is `day11/t8/s1.ses` byte for byte, and the measure agrees
+with `cli.PairBlock` on `own/mb0` (54 on a layer of both ends; 66 crossing against 67).
+
+| W (pitches a line) | laid | lines crossing (on a layer of both ends) | ETH_TRD0 | MPU_PCIE_RX | PCIE_MPU_TX | MPU_PCIE_CLK | skew over the limit | time |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 9 of 9 | 66 (54) | 26 | 20 | 15 | 17 | none | 133 s |
+| 1 | 9 of 9 | 57 (43) | 3 | 1 | 15 | 12 | ETH_TRD2 (0.165 mm, limit 0.15) | 128 s |
+| 3 | **8 of 9**: STOPPED, PCIE_MPU_TX "the via it needs does not fit" | 57 (28) | 1 | 17 | open | 8 | ETH_TRD2, ETH_TRD3 | 209 s |
+| 10 | 9 of 9 | 61 (**27**) | 1 | 1 | 5 | 16 | ETH_TRD2 (0.165), ETH_TRD3 (0.190) | 201 s |
+| the designer's pairs (`mbp`) | | 50 (38) | 12 | 17 | 20 | 18 | | |
+
+The price does what it is for: at 10 the lines across the pairs on a layer of both ends fall from 54 to 27,
+below the designer's 38; ETH_TRD0, the pair crossed most (26), is crossed once, laid with a pair of vias. Two
+costs: more pairs change layer (ETH_TRD0, MPU_PCIE_RX, PCIE_MPU_TX with vias at 10), and ETH_TRD2 and ETH_TRD3
+are left with their skew over the limit ("no room beside the shorter trace for its meander"); at 3 PCIE_MPU_TX
+was not laid at all (its via did not fit). Whether the lower count gives fewer open connections is for whole
+runs to say.
+
+Seeds 1 and 2 (`day12/s4b.sh`, the same at 0 and 10): at 0, 66 (55) and 66 (54); at 10, 61 (27) on both, all
+nine laid, the pairs alike on the three seeds (stage 1 hardly depends on the seed here), ETH_TRD2 and ETH_TRD3
+again over the skew limit.
+
+**The skew left over was a fault of the meander, not of the price.** `PairTune.lengthen` starts with one bump
+of height skew / 2 and stops at once when that is under `LEAST_HIGH` (0.1 mm, against many tiny bumps): a skew
+between the pair's limit (0.15) and 0.2 mm was never tuned, and the pair's line said "no room beside the
+shorter trace". Mended: such a skew gets one bump of 0.1 mm where what it adds too much stays within the limit
+(ETH_TRD2: 0.2 added for 0.165, 0.035 left). Test `PairTuneTest.aSkewJustOverTheLimitGetsOneLowBump` (0.165 at
+0.15 gets 0.2; 0.03 at 0.02 nothing). Only runs with pairs change. Jar `day12/rr-o2.jar`.
+
+`mb-n12-o2` (`day12/whole.sh mb-n12-o2 2`, the user: "You can start one now"): the whole mainboard, seed 2,
+`pairs.others=10`, the neck, heat 8, `-Xmx16g`, `rr-o2.jar`; started 10:15:27 with 38 GB available; against
+`mb-n11-b2` (KiCad 30 open, no error).
+
+### 2026-12-12, 10:45 to 10:55: the neck in stage 1: used by every pair, needed by none here
+
+The user (10:45): the machine until 15:00 ("night-like work"), the neck only where needed to be discussed after
+15:00. `day12/day.sh` runs the bench, the suite, stage-1 runs and whole runs (seed 1, then 0) until then.
+
+How much of each pair is narrow with `pairs.neck` (stage 1 alone, seed 0; the SES's widths summed by net,
+scratch `widths.py`): every one of the nine, 3 to 26 mm a net at 0.100 against 0.205 elsewhere (at price 0
+ETH_TRD3 20 mm, ETH_TRD2 19, ETH_TRD1 14, REFCLK 15; at 10 ETH_TRD0 26, REFCLK 14): the wide net is narrow in
+an area's whole core wherever it passes, not only where it must be to reach its pins.
+
+Stage 1 without the neck (`day12/noneck.sh`, `rr-o3.jar`, seed 0, 4 GB):
+
+| Run | neck | price | laid | lines crossing (on a layer of both ends) | skew over the limit |
+|---|---|---|---|---|---|
+| `w0` | on | 0 | 9 of 9 | 66 (54) | none |
+| `n0` | off | 0 | **9 of 9** | 67 (54) | none |
+| `w10` | on | 10 | 9 of 9 | 61 (27) | ETH_TRD2, ETH_TRD3 (before the meander's mend) |
+| `n10` | off | 10 | **9 of 9** | 60 (26) | PCIE_REFCLK: 15.139 mm (P 43.871 against N 28.732, from a port) |
+
+With the pairs laid alone first, ETH_TRD3 (the pair the neck was built for: not laid in whole runs without it)
+is laid whole at full width; so is every other pair. The price works as well without the neck. PCIE_REFCLK's
+15 mm at `n10`: P's lead from the port at its U-end runs 5.4 mm north, through a via, and 9.3 mm back south on
+B.Cu (P 43.9 against N 28.7, from the SES); the same detour is in `n0` (3.4 + 7.7 mm), where N took about 10 mm
+of meander to match it, and at `n10` there was no room for that. An older fault of REFCLK's port end (its
+coupling has been 50 to 64 % throughout), not of the price. From a picture of the SES (`day12/refclk-n10.png`,
+scratch `day12/sesbox.py`): where the pair changes layer its two vias are not side by side, P's at (143.77,
+-128.71) and N's at (148.95, -135.15), 8 mm apart (`n0`: 143.31, -130.55 against the same N via); P goes down at
+its own place and loops round on B.Cu to meet N. To look into (a "1 via pairs" whose vias are apart).
+Both runs report U10-5 as reachable by no trace, as the runs with the neck do.
+
+### 2026-12-12, 10:48 to 11:12: the day's first results (`day12/day.sh`, `rr-o3.jar`)
+
+- The bench byte for byte (`bench15.sh` against `day10/bench11`): **9 of 9 the same** (pairs off: `pairs.others`,
+  the meander's low bump and the via site's own refusal change nothing there; the narrowed catch never met another
+  argument error on the bench).
+- The whole suite with 2 forks: **349 tests, all pass** (347 and today's two).
+- `boneFirst` and `viaAhead=-0.5` in stage 1 (the mainboard, seed 0, the neck on, 4 GB):
+
+| Run | switches | price | laid | lines crossing (on a layer of both ends) | skew | time |
+|---|---|---|---|---|---|---|
+| `w0` | | 0 | 9 of 9 | 66 (54) | all 0 | 133 s |
+| `bv0` | boneFirst, viaAhead | 0 | 9 of 9 | 56 (40) | all 0 | 119 s |
+| `w10` | | 10 | 9 of 9 | 61 (27) | ETH_TRD2, ETH_TRD3 over (old jar) | 201 s |
+| `bv10` | boneFirst, viaAhead | 10 | 9 of 9 | 53 (**22**) | all 0.000 | 143 s |
+
+The two switches alone take the count from 54 to 40 (ETH_TRD0 0, laid with a pair of vias), and with the
+price to 22, the lowest yet (the designer's 38); every pair tuned to 0 (ETH_TRD2 and ETH_TRD3 with the
+meander's mend), PCIE_REFCLK whole and tuned with 2 crossing. Four pairs change layer at `bv10` (ETH_TRD0,
+ETH_TRD2, MPU_PCIE_RX, PCIE_MPU_TX).
+
+Glasgow, stage 1 alone (`boards-large/glasgow`, `gl2`'s switches: `loose`, `boneFirst`, `viaAhead=-0.5`; seed 0,
+4 workers, 6 GB):
+
+| Run | price | laid of 29 | lines crossing (on a layer of both ends) | not laid | time |
+|---|---|---|---|---|---|
+| `glp0` | 0 | 20 (as `gl2`) | 159 of 1130 (27) | Z6 (a pad not reached), Vin of banks A and C (P and N would cross at an end); 6 ADC pairs not pairs | 224 s |
+| `glp10` | 10 | **21** | 183 of 1130 (**19**) | Z6, Vin of bank C; the same 6 | 255 s |
+| the designers' 29 kept (`glpv`) | | | 244 of 1130 (21) | | |
+
+The price lays bank A's Vin as well, and the lines across the pairs on a layer of both ends fall below the
+designers' count; on any layer more cross (Glasgow's pairs run mostly on inner layers, where a crossing costs
+little). Both stop, as they should, for Z6 and a Vin.
+
+`day12/bv.sh` (11:20 to 11:27): `boneFirst`, `viaAhead=-0.5` and price 10 in stage 1, the mainboard: seeds 1 and 2
+with the neck 53 (22), as seed 0 (`bv10`), all nine laid, no skew over the limit (138 s each); seed 0 without
+the neck (`bvn10`) 57 (22), all nine laid, no skew over, 159 s. Stage 1 gives the same count on every seed, with
+or without the neck.
+
+**`mb-n12-o2`** (the whole mainboard, seed 2, price 10 in stage 1, the neck, heat 8, `-Xmx16g`, `rr-o2.jar`; 10:15
+to 12:03, 1:47:53 beside the day's other runs and the user's work; 18.1 GB resident):
+
+| Run | price | routed | KiCad errors | KiCad open | lines crossing (on a layer of both ends) |
+|---|---|---|---|---|---|
+| `mb-n11-b2` | 0 | 1213 / 1245 | none | 30 in 26 nets | (54) |
+| `mb-n12-o2` | 10 | 1220 / 1243 | **none** | **22 in 19 nets** | 61 (27) |
+| `mb-n10-h2` (the designer's pairs locked) | | | none | 22 | 50 (38) |
+
+On seed 2 the price takes 8 connections off KiCad's open count, to the designer's pairs' figure on that seed.
+One seed: the noise of one run is a few connections. KiCad: 1966 vias against 1891 (the pairs' 16 vias against
+6), track_dangling 9 against 7, via_dangling 10 against 11. The pairs: coupled 92 % (93), every skew within its
+limit by the router's measure and KiCad's DRC (`tools/pairs.py`'s raw track lengths give 0.60 for ETH_TRD0, 0.56
+ETH_TRD2, 0.45 PCIE_MPU_TX: the pairs with vias, as `mb-n11-b1`'s 0.54; not a rule broken).
+`mb-n12-o1` (seed 1) started 12:05:17 (44 GB available).
+
+`day12/bv2.sh` (12:10 to 12:17): the price swept with `boneFirst`, `viaAhead=-0.5` and the neck, seed 0, stage 1:
+
+| price | 0 (`bv0`) | 3 | 5 | 10 (`bv10`) | 20 |
+|---|---|---|---|---|---|
+| lines crossing (on a layer of both ends) | 56 (40) | 47 (20) | 54 (22) | 53 (22) | 51 (24) |
+| pairs with a pair of vias | 2 | 5 | 6 | 5 | 5 |
+
+All nine laid at every price, no skew over the limit, 119 to 143 s. Flat from 3 to 20: the price's size matters
+little once it is there (without `boneFirst` and `viaAhead`, 3 stopped on PCIE_MPU_TX's via).
+
+**`mb-n12-o1`** (the whole mainboard, seed 1, price 10 in stage 1, the neck, heat 8, `-Xmx16g`, `rr-o2.jar`;
+12:05 to 13:37, 1:31:23; 18.1 GB resident):
+
+| Run | seed | price | routed | KiCad errors | KiCad open | vias |
+|---|---|---|---|---|---|---|
+| `mb-n11-b1` | 1 | 0 | 1208 / 1245 | none | 35 in 32 nets | 1902 |
+| `mb-n12-o1` | 1 | 10 | 1218 / 1243 | **none** | **24 in 22 nets** | 1933 |
+| `mb-n11-b2` | 2 | 0 | 1213 / 1245 | none | 30 in 26 nets | 1891 |
+| `mb-n12-o2` | 2 | 10 | 1220 / 1243 | none | 22 in 19 nets | 1966 |
+| `mb-n10-h1` (the designer's pairs locked, heat 4) | 1 | | 1207 / 1226 | none | 18 in 16 nets | |
+
+Two seeds, both better at 10: 35 to 24 and 30 to 22 (mean 32.5 to 23). Seed 1 stays 6 above the designer's
+pairs on that seed (at heat 4). Stage 1 as on every seed: 61 lines crossing, 27 on a layer of both ends.
+KiCad: track_dangling 6 (9), via_dangling 13 (13). The pairs: coupled 92 %, every skew within its limit
+(ETH_TRD2 0.035, the low bump). Seed 0 not run (`day.sh` thread B: too late to end by 15:00).

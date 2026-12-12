@@ -634,3 +634,19 @@ other whole runs did not meet it, and the race left the variant out with its `WA
 overlay gives nothing, the place is the middle of the shortest line between the two pieces
 (`Drc.crossingAt`, used by both checks). A run that does not meet the case is unchanged by it. No test: the
 case needs two lines the predicate and the overlay disagree on, which I could not construct by hand.
+
+### 2026-12-12: T3's catch narrowed: a via site with no room is a refusal of its own
+
+The user (10:30): "Take 2" (of two items proposed while `mb-n12-o2` ran). Over every whole mainboard run with
+`-Dwe.check.local` (`mb-n10-h0`…`-h4`, `-o0`…`-o4`, …) the only argument error `Context.commit` took for a refused
+plan was "no room for a via site at this point of the triangle", 8,180 to 11,601 a run. Now `Sites` throws it as
+`Sites.NoRoom` (still an `IllegalArgumentException` for callers that take any, without a stack trace), and the
+commit catches `Refused | Sites.NoRoom` only: any other argument error in a commit is a fault and stops the
+variant (left out with its line, as a failing variant is) instead of passing for a refused plan. The
+`-Dwe.check.local` count at the end now reads "plans commit refused for a via site with no room".
+
+Tests: `SitesTest.siteCarriesTheWiresOfItsTriangle` asks for `NoRoom` and no stack trace at the sliver;
+`randomOperationsKeepTheInvariants` catches `NoRoom` only, which showed at once that it took "not a triangle of
+the map (an unused slot)" too: the test's own draw of a freed slot (the router asks only for triangles it has
+just located). It now skips a freed slot after its random draws, so its sequence is as before. Owed: the bench
+byte for byte (`day12/bench15.sh`, `rr-o3.jar`, against `day10/bench11`), and the whole suite.

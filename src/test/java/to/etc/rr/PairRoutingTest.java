@@ -490,6 +490,35 @@ class PairRoutingTest {
   }
 
   /**
+   * T8, step 4 ({@code pairsOthers}): five nets T1 to T5, each with a pad above and below the pair's
+   * straight way on the front only. Laid straight, the pair crosses all five of their lines on a
+   * layer both their ends are on; with the gates priced for those lines it goes round their ends
+   * and crosses none, and the rest is routed all the same.
+   */
+  @Test
+  void aPairLaidFirstGoesRoundTheOtherNetsLinesWhenTheyArePriced() {
+    Board board = pairBoard(false, false);
+    Set<Integer> front = Set.of(0);
+    for (int k = 0; k < 5; k++) {
+      board.netNames.put(3 + k, "T" + (k + 1));
+      board.pads.add(Pad.rect(6 + 2 * k, 11 + 2 * k, 8, 0.6, 0.4, 3 + k, 0.0, "J" + (k + 2) + "-1", front));
+      board.pads.add(Pad.rect(7 + 2 * k, 11 + 2 * k, 12, 0.6, 0.4, 3 + k, 0.0, "J" + (k + 2) + "-2", front));
+    }
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsOthers = 0.0;
+    RoutingResult plain = RouterTest.route(board, o);
+    assertTrue(plain.stats.paired.contains("6 lines of the other nets cross a laid pair, 5 on a layer of both their ends")
+        || plain.stats.paired.contains("5 of 6 lines of the other nets cross a laid pair, 5 on a layer"), plain.stats.paired);
+    o.pairsOthers = 10.0;
+    RoutingResult priced = RouterTest.route(board, o);
+    assertTrue(priced.stats.paired.contains("0 on a layer of both their ends"), priced.stats.paired);
+    assertTrue(priced.pairsFailed.isEmpty(), () -> String.join("; ", priced.pairsFailed));
+    assertTrue(priced.unrouted.isEmpty(), () -> "open " + priced.unrouted);
+    assertApart(board, priced);
+  }
+
+  /**
    * At x = 5 the pair's two pins have a third between them, of net G (a connector's ground pin,
    * pitch 0.5 mm): no straight way out of the two. The end is fanned in: each net leaves its pin by
    * a short lead of its own to a place where the pair meets at its pitch. The pair is laid, the

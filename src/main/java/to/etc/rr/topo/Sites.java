@@ -199,6 +199,23 @@ public final class Sites {
 
   // ---- creating a site ----
 
+  /**
+   * The point is too close to an edge of its triangle to hold a via site: a refusal, not a fault (a
+   * plan whose via does not fit there is refused). Thrown thousands of times a routing (the mainboard:
+   * 8,000 to 11,600 a run), so without a stack trace. An {@code IllegalArgumentException}, as it
+   * was, for callers that take any.
+   */
+  public static final class NoRoom extends IllegalArgumentException {
+    NoRoom() {
+      super("no room for a via site at this point of the triangle");
+    }
+
+    @Override
+    public synchronized Throwable fillInStackTrace() {
+      return this; // (no stack trace: see above)
+    }
+  }
+
   public static Site create(PlanarMap pmap, TopoState state, int t, double[] point) {
     return create(pmap, state, t, point, null, SITE_RADIUS, true);
   }
@@ -217,8 +234,8 @@ public final class Sites {
    * Puts a dormant site at {@code point} inside triangle {@code t} and returns it.
    *
    * <p>{@code state} is the topological state on this map; its wires through {@code t} are carried
-   * over. Throws IllegalArgumentException if the point is too close to an edge of the triangle to
-   * hold the hole. {@code settle} false leaves the edges round the site as they are (the caller
+   * over. Throws {@link NoRoom} if the point is too close to an edge of the triangle to hold the
+   * hole. {@code settle} false leaves the edges round the site as they are (the caller
    * calls {@link #legalise} when it is ready: until then every path planned on the map before the
    * site is still good outside that one triangle).
    */
@@ -535,7 +552,7 @@ public final class Sites {
       throw new IllegalArgumentException("not a triangle of the map (an unused slot)");
     }
     if (room(pmap, t, point) < MIN_ROOM * radius) {
-      throw new IllegalArgumentException("no room for a via site at this point of the triangle");
+      throw new NoRoom();
     }
     int[] a = Arrays.copyOfRange(pmap.triV, 3 * t, 3 * t + 3);
     int[] outerEdges = Arrays.copyOfRange(pmap.triE, 3 * t, 3 * t + 3);
@@ -569,7 +586,7 @@ public final class Sites {
     for (int i = 0; i < 3; i++) {
       int j = (i + 1) % 3;
       if (cross(corners[i], corners[j], holeXy[j]) <= 0.0 || cross(corners[i], holeXy[j], holeXy[i]) <= 0.0) {
-        throw new IllegalArgumentException("no room for a via site at this point of the triangle");
+        throw new NoRoom();
       }
     }
 

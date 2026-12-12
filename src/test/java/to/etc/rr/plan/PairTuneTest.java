@@ -40,7 +40,7 @@ class PairTuneTest {
     wireLayer.put(2, 0);
     double before = PairTune.length(List.of(1), lines);
     double added =
-        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
     assertEquals(1.0, added, 1e-9);
     assertEquals(before + 1.0, PairTune.length(List.of(1), lines), 1e-9);
     assertEquals(PairTune.length(List.of(2), lines), PairTune.length(List.of(1), lines), 1e-9);
@@ -64,6 +64,33 @@ class PairTuneTest {
     }
   }
 
+  /**
+   * A skew just over the limit (0.165 mm, limit 0.15) is too small for one bump of the lowest height
+   * (0.1 mm, adding 0.2): it gets that bump all the same, and the lengths end 0.035 apart, within the
+   * limit. Before, nothing was tried. A skew whose bump would overshoot by more than the limit (0.03
+   * over a limit of 0.02) is left as it is.
+   */
+  @Test
+  void aSkewJustOverTheLimitGetsOneLowBump() {
+    for (double[] c : new double[][] {{0.165, 0.15, 0.2}, {0.03, 0.02, 0.0}}) {
+      Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+      Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
+      Map<Integer, Integer> wireNet = new HashMap<>();
+      Map<Integer, Integer> wireLayer = new HashMap<>();
+      lines.put(1, new ArrayList<>(List.of(new double[] {3, 10}, new double[] {20, 10})));
+      wireNet.put(1, 0);
+      wireLayer.put(1, 0);
+      lines.put(2, new ArrayList<>(List.of(new double[] {3 - c[0], 10.4}, new double[] {20, 10.4})));
+      wireNet.put(2, 1);
+      wireLayer.put(2, 0);
+      double added =
+          PairTune.lengthen(board, 0, 1, 0.2, 0.2, c[0], c[1], List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+      assertEquals(c[2], added, 1e-9, "skew " + c[0] + ", limit " + c[1]);
+      double skew = Math.abs(PairTune.length(List.of(2), lines) - PairTune.length(List.of(1), lines));
+      assertTrue(skew <= c[1] + 1e-9 || c[2] == 0.0, "left " + skew);
+    }
+  }
+
   /** Where no stretch has room for the bumps, nothing changes. */
   @Test
   void withNoRoomNothingChanges() {
@@ -76,7 +103,7 @@ class PairTuneTest {
     Map<Integer, Integer> wireNet = Map.of(1, 0, 2, 1);
     Map<Integer, Integer> wireLayer = Map.of(1, 0, 2, 0);
     double added =
-        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
     assertEquals(0.0, added);
     assertEquals(2, lines.get(1).size());
   }
@@ -97,7 +124,7 @@ class PairTuneTest {
     Map<Integer, Integer> wireNet = Map.of(1, 0, 2, 1);
     Map<Integer, Integer> wireLayer = Map.of(1, 0, 2, 0);
     double added =
-        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
     assertEquals(1.0, added, 1e-9);
     List<double[]> l = lines.get(1);
     assertTrue(l.size() > 4, "no bumps");

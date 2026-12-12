@@ -128,6 +128,13 @@ public final class Options {
   public boolean pairsStop = !"false".equals(System.getProperty("we.pairs.stop"));
 
   /**
+   * T8, step 4, a trial ({@code -Dwe.pairs.others=W}, 0: off): while the pairs are laid first, a gate
+   * costs W median pad pitches for each straight line of the other nets' connections that crosses it
+   * on a layer both ends of the line are on ({@link OtherLines}, {@code topo.Others}).
+   */
+  public double pairsOthers = Double.parseDouble(System.getProperty("we.pairs.others", "0"));
+
+  /**
    * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) has its room back
    * before the last fill, which keeps only what is drawn clean.
    */
@@ -239,6 +246,7 @@ public final class Options {
     o.pairs = pairs;
     o.pairsAlone = pairsAlone;
     o.pairsStop = pairsStop;
+    o.pairsOthers = pairsOthers;
     o.giveBack = giveBack;
     o.breakout = breakout;
     o.dogboneDepth = dogboneDepth;

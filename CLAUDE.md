@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-12, 03:10)
+## Now (2026-12-12, 13:45)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -65,18 +65,15 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **The goal** (the user, 2026-12-10): pairs laid acceptably first (T8), then a negotiation that moves a pair
   only if it reconnects properly (T8b). "Acceptable": every pair whole and clean, or the run stops saying
   which, where and why; coupling and skew as now; what the pairs cost the rest is measured by the other nets'
-  lines crossing a kept pair (`day10/tools` `cli.PairBlock`).
-- **T8 steps 1 to 3 committed (b1df3b8)** (`PairsFirst`, `-Dwe.pairs.alone` / `.stop` on, `.only` a trial; exit
-  status 4): stage 1 = the pairs-alone routing byte for byte on the mainboard; Glasgow stops as it should, but
-  lays 20 of 29 only with `pairs.boneFirst` and `pairs.viaAhead=-0.5` (9 without).
-- **The night of 12-11/12** (`day11/night11.sh`): seed 1 killed for memory (two 16 GB runs side by side are too
-  many: one at a time); seed 2 KiCad 26 open but 299 clearance errors at the kept pairs. **Two faults of stage
-  2, fixed, not committed** (kept traces one obstacle a segment, as KiCad checks an area rule; at stage 1's
-  widths; two tests, 347 pass): the subset's errors at the pairs 374 to 0 (`11-pairs.md`).
-- **The rerun is done** (`day11/night11b.sh`, 00:14 to 03:05, the fixed jar): KiCad no error, 30 and 35 open
-  on seeds 2 and 1 (`mb-n11-b2`, `-b1`) against the locked runs' 35 and 33; 1:24 a run. Nothing is running.
-- **Next:** read the night; then step 4, where the pairs lie (the crossing measure as a cost in stage 1, the
-  neck only where needed); `boneFirst` / `viaAhead` as defaults of stage 1. T31: the user is thinking about it.
+  lines crossing a kept pair (now in the router: stage 1's line, `plan.OtherLines`).
+- **T8 steps 1 to 3 committed** (b1df3b8, 88ad75b): the pairs laid alone first and kept, the stop, exit status 4.
+- **Step 4 begun 2026-12-12, not committed** (349 tests pass, the bench byte for byte): the trial
+  `-Dwe.pairs.others=W` (a price on stage 1's gates for the other nets' lines), the meander's low bump, and
+  (the user's pick while a run went) T3's catch narrowed to `Sites.NoRoom`. Stage 1: 54 crossing to 22 with
+  `boneFirst` and `viaAhead`; the whole mainboard at 10, seeds 2 and 1 (`mb-n12-o2`, `-o1`): KiCad 22 and 24 open
+  against 30 and 35.
+- **After 15:00, with the user:** the neck only where needed (stage 1 lays all nine without it); more seeds and
+  the variant with `boneFirst` / `viaAhead`; committing the day's work. T31: the user is thinking about it.
 - **Decided 2026-12-11:** the corrected Glasgow is `boards-large/glasgow`; the neck goes into T8's pairs stage
   as a neck only where a pair needs it (no default by an area's name).
 

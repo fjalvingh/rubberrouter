@@ -123,6 +123,14 @@ public final class Router {
     public MapBuilder maps = PlanarMap::build;
 
     /**
+     * T8, step 4: the other nets' lines, priced on the gates they cross at {@code othersEach} median
+     * pad pitches a line ({@link to.etc.rr.topo.Others}); null: none. Given to the pairs laid first.
+     */
+    public List<to.etc.rr.plan.OtherLines.Line> others;
+
+    public double othersEach;
+
+    /**
      * Cost parameters to set by name ({@link CostParams#set}) on top of {@code params}, or of the
      * defaults for the board when {@code params} is null (a perturbed run of the bench).
      */
@@ -495,6 +503,18 @@ public final class Router {
             ? null
             : (phase, done, total) -> outer.report("pass 1: " + phase, done, total);
     planeLayers(board, given, layers);
+    if (a.others != null && a.othersEach > 0.0) {
+      double each = a.othersEach * to.etc.rr.topo.Costs.medianPadPitch(layers.get(0).pmap);
+      for (Layer l : layers) {
+        List<double[]> on = new ArrayList<>();
+        for (to.etc.rr.plan.OtherLines.Line line : a.others) {
+          if (line.on(l.index)) {
+            on.add(new double[] {line.ax(), line.ay(), line.bx(), line.by()});
+          }
+        }
+        l.pmap.others = on.isEmpty() ? null : new to.etc.rr.topo.Others(on, each);
+      }
+    }
     Context ctx =
         new Context(board, layers, pairs, runParams, options, a.seed, workers, progress, a.events);
     ctx.stop = a.stop;

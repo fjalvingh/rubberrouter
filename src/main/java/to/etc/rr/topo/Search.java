@@ -523,11 +523,14 @@ public final class Search {
       return new Found(null, null, true);
     }
     Kernel.Query q = new Kernel.Query();
+    double[] others = pmap.others != null ? pmap.others.costs(pmap) : null;
     if (o.penalty != null && !o.penalty.isEmpty()) {
-      q.penalty = new double[pmap.numEdges];
+      q.penalty = others != null ? Arrays.copyOf(others, pmap.numEdges) : new double[pmap.numEdges];
       for (var e : o.penalty.entrySet()) {
-        q.penalty[e.getKey()] = e.getValue();
+        q.penalty[e.getKey()] += e.getValue();
       }
+    } else {
+      q.penalty = others; // (null without: no penalty)
     }
     if (o.mode.equals("corridor")) {
       q.corridor = new boolean[pmap.numEdges];

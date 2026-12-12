@@ -1220,12 +1220,12 @@ public final class Context {
   }
 
   /**
-   * With {@code -Dwe.check.local=true}: what {@link #commit} took for a refused plan that was not
-   * thrown as one (an {@code IllegalArgumentException} from the map or the sites), by its message
-   * with the numbers left out, and how often. Some are refusals in all but name (no room for a via
-   * site at a point); one that says the map or a wire is not what the code believes is a fault
-   * that passes for a refusal. Written to standard error when the program ends: a count to read,
-   * not a part of the routing.
+   * With {@code -Dwe.check.local=true}: how often {@link #commit} refused a plan because a via site
+   * found no room at its point ({@link Sites.NoRoom}), by message. Written to standard error when
+   * the program ends: a count to read, not a part of the routing. (Until 2026-12-12 the commit took
+   * any {@code IllegalArgumentException} for a refusal and this counted them by message; over every
+   * whole mainboard run with the check on, the only one was this, so the catch takes it alone: any
+   * other is a fault and is not hidden as a refused plan.)
    */
   private static final Map<String, java.util.concurrent.atomic.LongAdder> TOOK = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -1244,7 +1244,7 @@ public final class Context {
   static String tookReport() {
     List<Map.Entry<String, java.util.concurrent.atomic.LongAdder>> all = new ArrayList<>(TOOK.entrySet());
     all.sort((a, b) -> a.getValue().sum() != b.getValue().sum() ? Long.compare(b.getValue().sum(), a.getValue().sum()) : a.getKey().compareTo(b.getKey()));
-    StringBuilder out = new StringBuilder("local state check: commit took " + all.size() + " kinds of argument error for a refused plan\n");
+    StringBuilder out = new StringBuilder("local state check: plans commit refused for a via site with no room\n");
     for (var e : all) {
       out.append("  ").append(e.getValue().sum()).append(" x ").append(e.getKey()).append('\n');
     }
@@ -1716,7 +1716,7 @@ public final class Context {
       if (within != null && !within.test(pieces)) {
         throw new Refused("not what was asked for");
       }
-    } catch (Refused | IllegalArgumentException ex) {
+    } catch (Refused | Sites.NoRoom ex) {
       if (PlanarMap.TRACK && !(ex instanceof Refused)) {
         took(ex);
       }

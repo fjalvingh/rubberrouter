@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). State of 2026-12-08, evening. Run directories are
+Rewritten when something changes; not a diary (the journal is). State of 2026-12-12, midday. Run directories are
 under `build/eval-2026-11-17/` unless they start with `build/perturb/`; they survive a reset, not `./gradlew clean`.
 "Per variant" is the sum of open connections over the eight raced variants, the fairer comparison; "KiCad" is
 KiCad's count of open connections with the zones filled.
@@ -58,13 +58,20 @@ costs about 11 open connections, at the MPU's pairs at J1603 (ETH_TRD0, MPU_PCIE
 lines of the other nets crossing a kept pair, 67 / 54 against 50 / 38, the same on every seed) ranks them as the
 open counts do: it is to judge the variants of T8's pairs stage before full runs.
 
-**T8's two stages in the router (`PairsFirst`, b1df3b8; the night of 2026-12-11/12):** stage 1 lays the pairs
-as the pairs-alone routing did, byte for byte. Stage 2 had two faults, fixed and not yet committed (kept
-traces one obstacle a segment, as KiCad checks an area rule; at stage 1's widths): b1df3b8 gave KiCad 299
-clearance errors at the kept pairs on seed 2 (26 open), the subset with the fixes none. With the fixes the whole
-mainboard (`mb-n11-b2`, `-b1`, 1:24 each) is clean in KiCad, 30 and 35 open on seeds 2 and 1 against the locked
-runs' 35 and 33: stage 2 in the router gives what locking the pairs by hand gave. What is left is where the
-pairs lie (the designer's placement: 19.0).
+**T8's two stages in the router (`PairsFirst`, b1df3b8, 88ad75b):** stage 1 lays the pairs as the pairs-alone
+routing did, byte for byte; stage 2 routes the rest round them, clean in KiCad (`mb-n11-b2`, `-b1`: 30 and 35
+open against the locked runs' 35 and 33).
+
+**Step 4, where the pairs lie (2026-12-12, not committed; `11-pairs.md`):** stage 1's line now gives the
+crossing measure (`plan.OtherLines`: the other nets' lines across a laid pair, on a layer of both ends). The
+trial `-Dwe.pairs.others=W` prices those lines on the gates in stage 1. The mainboard's stage 1, every seed
+alike: 54 at 0, 27 at 10, **22 with `boneFirst` and `viaAhead`** (flat from 3 to 20), all nine laid, every skew
+within the limit (with the meander's mend of the day); the designer's pairs 38. Glasgow's stage 1 at 10: 21 of
+29 laid against 20 (bank A's Vin too), 19 against 27. **The whole mainboard at 10, two seeds: KiCad 22 and 24
+open, no error, against 30 and 35 at 0** (`mb-n12-o2`/`-o1` against `mb-n11-b2`/`-b1`); the designer's pairs
+22 and 18 on those seeds. **The neck:** with the pairs laid first, all nine are laid without it too (ETH_TRD3
+included), and with it every pair runs narrow for 3 to 26 mm wherever it passes a `NECK_*` area: to be
+discussed with the user (the neck only where needed).
 
 ## The baselines, at today's defaults
 
@@ -101,6 +108,7 @@ round pads turned, `cornerCut`, `grownBase`, `endsLeast`, `endsAlways`, `viaWide
 | `-Dwe.pairs.viaAhead=COS` | with pairs: no via point behind the pad (a turn sharper than COS) | the corner: time down 36 to 44 %, the result as before | as `again` |
 | `-Dwe.pairs.loose` (knob) | with pairs: a pair that cannot be routed as one is routed as two nets | Glasgow's ADC: 192 / 193 as without pairs (182 without it) | the whole Glasgow with the four switches: not a gain (KiCad 30 open against 19, 2026-12-08 night) |
 | `-Dwe.pairs.neck` | with pairs: inside a rule area whose rules give the pair a narrower width or gap (the mainboard's `NECK_*`), the wide net is routed narrow (0.301 against 0.614) in the area less a band, the sides move in at 45 degrees in the band and are drawn narrow inside the area | the J1604 subset: all 9 laid against 8, +2 routed a seed; the whole mainboard, five seeds: ETH_TRD3 laid in all, but 2 fewer routed and 2.2 more open by KiCad with the check mended (above); without the neck in `NECK_U1` (a scratch property) the board counts are those of no neck and ETH_TRD3 stays laid | the neck taken only where it helps (not in the FPGA's area), as a feature; then five seeds again |
+| `-Dwe.pairs.others=W` | with the pairs laid first: a gate costs W pitches a line of the other nets across it on a layer of both its ends (T8 step 4, 2026-12-12) | stage 1: 54 to 22 with `boneFirst` and `viaAhead`, every seed, all laid; the whole mainboard at 10, seeds 1 and 2: KiCad 24 and 22 against 35 and 30 | more seeds, and with `boneFirst` and `viaAhead` as a variant |
 | `-Dwe.pairs.first` | with pairs: a pair's connection placed before single nets | the whole mainboard, one run: 4 pairs laid, KiCad 33 (without: 7, 26) | more runs if it is to be judged |
 | `-Dwe.replan.more=N` | N more vias where each saves `replan.worth` (30) pitches | ALU 36 vias for 10 % less copper, omnibone-bareboard -8 vias for +31 %, km11g-big worse; the mainboard not worse | a knob, off (the user, 2026-12-08): no runs planned |
 | `-Dwe.wideNarrow=1` | a wide wire pays for gates that take only a base trace | PCBWorld 107 either way; bench neutral; mainboard no gain | a knob, off (the user, 2026-12-08): no runs planned |
@@ -148,11 +156,11 @@ signals and KiCad's count.
 
 ## Owed, not urgent
 
-- From 2026-12-09 (`12-review-fixes.md`): the argument errors `commit` takes for a refused plan are one kind
-  on every whole run of the night ("no room for a via site at this point of the triangle", 6800 to 9300 a run):
-  T3's catch can be narrowed to it (make it a `Refused`; a speed-only change, the bench to compare). With pairs,
-  the note "a pair routed as one would turn back at it" was in none of the five neck runs: still unseen.
-  Whether a pair's reported lengths move (now measured with the given board's pads) is not looked at.
+- With pairs, the note "a pair routed as one would turn back at it" was in none of the five neck runs: still
+  unseen. (T3's catch is narrowed to `Sites.NoRoom` since 2026-12-12, not committed: `12-review-fixes.md`.)
+- PCIE_REFCLK's pair of vias at its port end stands 8 mm apart (P loops round on B.Cu; coupled 36 to 64 %):
+  `11-pairs.md`, 2026-12-12, `day12/refclk-n10.png`.
+- Whether a pair's reported lengths move (now measured with the given board's pads) is not looked at.
 - The router's own drawing check and an area's edge: the independent check now takes a trace's areas from its
   copper, as KiCad does (2026-12-09); whether the drawing check takes them by the centre line is not looked at (it
   matters only where an area asks more than elsewhere).

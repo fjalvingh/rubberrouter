@@ -2243,6 +2243,7 @@ public final class PairNets {
                 f.width(),
                 f.clearance(),
                 by,
+                f.pair().skewLimit(),
                 sw.get(pShort ? 0 : 1),
                 sw.get(pShort ? 3 : 2),
                 lines,

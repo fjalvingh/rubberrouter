@@ -18,6 +18,7 @@ import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Dsn;
 import to.etc.rr.plan.Diagnosis;
 import to.etc.rr.plan.Options;
+import to.etc.rr.plan.OtherLines;
 import to.etc.rr.plan.PairNets;
 import to.etc.rr.plan.Pairs;
 import to.etc.rr.util.Num;
@@ -76,7 +77,15 @@ public final class PairsFirst {
         alone.pads.add(q);
       }
     }
-    RoutingResult first = Router.routeOnce(alone, a);
+    List<OtherLines.Line> others = OtherLines.of(board, pairNets);
+    Router.Args firstArgs = a;
+    double price = (a.options != null ? a.options : new Options()).pairsOthers;
+    if (price > 0.0) {
+      firstArgs = copy(a);
+      firstArgs.others = others;
+      firstArgs.othersEach = price;
+    }
+    RoutingResult first = Router.routeOnce(alone, firstArgs);
     double firstSeconds = (System.nanoTime() - t0) / 1e9;
 
     Map<Integer, List<String>> padNames = new TreeMap<>();
@@ -119,6 +128,7 @@ public final class PairsFirst {
     }
 
     Copper copper = Copper.of(first, keptNets);
+    String crossed = crossed(board, others, copper, price);
     if ((!failed.isEmpty() && stop) || ONLY) {
       RoutingResult out = copper.alone(first);
       out.pairsFailed = List.copyOf(said);
@@ -131,7 +141,9 @@ public final class PairsFirst {
               + (laid.size() + failed.size() + notPairs.size())
               + (out.stopped
                   ? ", the run stopped there (-Dwe.pairs.stop=false routes the rest all the same)"
-                  : ", the run ends there (-Dwe.pairs.only)");
+                  : ", the run ends there (-Dwe.pairs.only)")
+              + "; "
+              + crossed;
       out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
       return out;
     }
@@ -176,9 +188,26 @@ public final class PairsFirst {
             + laid.size()
             + " of "
             + (laid.size() + failed.size() + notPairs.size())
-            + (said.isEmpty() ? "" : "; the run has failed: " + said.size() + " not as asked");
+            + (said.isEmpty() ? "" : "; the run has failed: " + said.size() + " not as asked")
+            + "; "
+            + crossed;
     out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
     return out;
+  }
+
+  /** What the laid pairs leave the rest: the other nets' lines across them ({@link OtherLines}), by pair. */
+  private static String crossed(Board board, List<OtherLines.Line> others, Copper copper, double price) {
+    Map<Integer, String> pairOf = new TreeMap<>();
+    for (Pair p : board.pairs) {
+      pairOf.put(p.p(), p.name());
+      pairOf.put(p.n(), p.name());
+    }
+    OtherLines.Crossed c = OtherLines.count(others, board.layers.size(), copper.obstacles(board.rules), pairOf);
+    List<String> by = new ArrayList<>();
+    for (var e : c.perPair().entrySet()) {
+      by.add(e.getKey() + " " + e.getValue()[1]);
+    }
+    return c.said() + (price > 0.0 ? " (priced at " + Num.fixed(price, 2) + " pitches a line)" : "") + (by.isEmpty() ? "" : "; by pair: " + String.join(", ", by));
   }
 
   /** What became of the pair, as its report says (without the coupling, which says nothing here). */
@@ -239,6 +268,8 @@ public final class PairsFirst {
     c.stop = a.stop;
     c.maps = a.maps;
     c.overrides = a.overrides;
+    c.others = a.others;
+    c.othersEach = a.othersEach;
     return c;
   }
 

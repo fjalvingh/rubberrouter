@@ -263,6 +263,9 @@ public final class PlanarMap {
    */
   public Set<Integer> movedWires = new LinkedHashSet<>();
 
+  /** A price on the gates for the other nets' lines, or null ({@link Others}; T8's pairs laid first). */
+  public Others others;
+
   private PlanarMap() {}
 
   /**
@@ -358,6 +361,7 @@ public final class PlanarMap {
     }
     m.freeSlots = new ArrayList<>(freeSlots);
     m.movedWires = new LinkedHashSet<>(movedWires);
+    m.others = others == null ? null : others.copy();
     return m;
   }
 

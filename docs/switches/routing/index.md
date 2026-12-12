@@ -25,6 +25,7 @@ that a later change can be measured against them again.
 | `we.pairs.alone` | on | candidate | With `pairs`: the pairs are laid first, alone on the board, and kept; the rest is routed round them ([see below](#we-pairs-alone)). Off, the pairs are routed among the other nets. |
 | `we.pairs.stop` | on | candidate | With `pairs.alone`: a pair that cannot be laid stops the run after the pairs, saying which, where and why ([see below](#we-pairs-stop)). |
 | <a id="we-pairs-only"></a>`we.pairs.only` | off | tool | With `pairs.alone`: the run ends after the pairs are laid, its SES the laid pairs alone, to compare ways of laying them in minutes. |
+| `we.pairs.others` | 0 (off) | candidate | With `pairs.alone`, a trial: while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
 | <a id="we-pairs-portreach"></a>`we.pairs.portReach` | 8 | knob | With `pairs`: mm past an end's pads a port is looked for. |
@@ -229,7 +230,9 @@ clearance from all other copper and from the pair's other trace (`pairs.joinNear
 **The skew** (`pairs.tune`, on): where the two traces of a pair of two pads a net differ in length by more
 than the pair's limit (the fan-in of an end, a bend), the shorter gets a meander on a straight stretch of it:
 bumps outward, away from its partner, as many as needed (at most 1 mm high, `pairs.tune.high`; none
-lower than 0.1 mm), each as high as makes the two lengths equal. A meander goes only where its copper keeps
+lower than 0.1 mm), each as high as makes the two lengths equal. A skew too small for one bump of 0.1 mm (under
+0.2 mm) gets one bump of 0.1 mm where what it adds too much stays within the limit (since 2026-12-12: before,
+a skew just over the limit was never tuned). A meander goes only where its copper keeps
 the clearance from all other copper of the finished routing (traces, teardrops, pads, vias, keepouts, the
 board's edge), and off the net's own pads and vias (KiCad measures a trace inside them straight from
 their centre, so a bump there would not count); where no stretch has the room, the skew stays and is reported. The pair's line then says
@@ -317,6 +320,26 @@ same, such a pair as two loose nets, and the run has failed. A pair the router d
 more than two ends, its ends not side by side) does not stop the run: its nets are routed in stage 2 as two
 loose nets and the lines under `FAILED` name it. Either way the exit status is 4 (the KiCad plugin offers the
 import).
+
+<a id="we-pairs-others"></a>**What the pairs leave the rest, and a price for it** (`pairs.others`, a trial, off;
+2026-12-12). Laid alone, a pair sees the other nets' pads as copper of no net and takes the shortest way,
+across the places the rest will need. What that costs the rest is seen in a simple measure: for every other
+net, the straight lines of the shortest tree over its pads; a line that crosses a pair on a layer both its
+ends are on needs a via or a way round there. Every run with the pairs laid first counts these lines after
+stage 1 and says so on the pairs' line of the log ("66 of 1220 lines of the other nets cross a laid pair, 54 on
+a layer of both their ends; by pair: ..."). On the mainboard the measure ranks the placements of the nine pairs
+as the open counts of whole runs do (the designer's pairs 38, the router's 54).
+
+With `-Dwe.pairs.others=W` the pairs pay for those lines while they are laid: each gate of a layer's map costs
+W median pad pitches for every line that crosses it on that layer where both ends of the line are on it. A
+pair then goes round the ends of the lines, or changes layer, where the way across them is dear.
+
+!i On the mainboard's nine pairs (stage 1 alone, the same on every seed): 54 lines across the pairs on a layer
+!i of both ends at 0, 27 at 10, and 22 with `pairs.boneFirst` and `pairs.viaAhead` as well (about the same
+!i from 3 to 20); the designer's pairs have 38. All nine are laid, every skew within its limit; five or six pairs
+!i then change layer by a pair of vias, against two. On the whole mainboard at 10 (two seeds so far) KiCad finds
+!i 22 and 24 connections open against 30 and 35 at 0; with the designer's pairs locked, 22 and 18. Glasgow's stage 1 at 10
+!i lays one pair more (21 of 29). It stays off until more seeds have been run.
 
 !i A run that stopped, or a `pairs.only` run, cannot be gone on from (the window's "go on"): route the board
 !i again.

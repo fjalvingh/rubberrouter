@@ -48,7 +48,12 @@ T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
   still fails; a laid pair may be moved but never left open. The locked form is measured first (the night of
   2026-12-10). Built that evening: the warning before any routing for pairs wider than the balls they start
   among stand apart (`plan.PairFit`), the pair's width and gap from the command line (`--pair WIDTH GAP`).
-  To build after the night: the two stages, the stop and its message. Known and open: a lead-in of a
+  Steps 1 to 3 done (b1df3b8, 88ad75b: the two stages, the stop and its message). **Step 4, where the pairs lie
+  (begun 2026-12-12, not committed):** the crossing measure in stage 1's line (`plan.OtherLines`); the trial
+  `-Dwe.pairs.others=W` (stage 1: 54 to 22 with `boneFirst` and `viaAhead`; the whole mainboard at 10, seed 2,
+  KiCad 22 against 30); the meander's low bump (a skew just over the limit was never tuned). Left in step 4:
+  more whole seeds, `boneFirst` / `viaAhead` as defaults of stage 1, the neck only where needed (to be
+  discussed: stage 1 lays all nine without it), PCIE_REFCLK's via pair 8 mm apart. Known and open: a lead-in of a
   fanned-in end laid in front of another end's way out (Glasgow's Z10 before `pairs.wayOn`); **a pair
   twisted between its ends** (Glasgow's Z6): the trial `pairs.turn` (off, 2026-12-10) turns one lead round
   the other's pad at a fanned-in end; Z6 and Z10 laid whole, but Z11, Z9, Z8 then open on the 29 pairs alone

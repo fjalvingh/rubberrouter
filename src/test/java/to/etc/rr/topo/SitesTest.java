@@ -278,8 +278,9 @@ class SitesTest {
     }
     assertNotNull(Search.route(pmap, state, 0, 99));
     int sliver = site.tris[3];
-    assertThrows(IllegalArgumentException.class, // a sliver beside the hole has no room
+    Sites.NoRoom none = assertThrows(Sites.NoRoom.class, // a sliver beside the hole has no room: a refusal
         () -> Sites.create(pmap, state, sliver, new double[] {pmap.triCen[2 * sliver], pmap.triCen[2 * sliver + 1]}));
+    assertEquals(0, none.getStackTrace().length, "a refusal is thrown without a stack trace");
   }
 
   /**
@@ -575,10 +576,13 @@ class SitesTest {
           u * pmap.vy[va] + (v - u) * pmap.vy[vb] + (1 - v) * pmap.vy[vc]
         };
         int edges = pmap.numEdges;
+        if (pmap.vx[va] >= Sites.FAR) {
+          continue; // (a slot freed when a site was taken away: no triangle; checked after the draws, which stay as they were)
+        }
         Site site;
         try {
           site = Sites.create(pmap, state, t, point);
-        } catch (IllegalArgumentException ex) {
+        } catch (Sites.NoRoom ex) { // (any other is a fault)
           continue;
         }
         // A sleeping site keeps half a pitch on each spoke: put within a pitch of another one with
