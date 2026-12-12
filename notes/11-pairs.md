@@ -2422,3 +2422,177 @@ Two seeds, both better at 10: 35 to 24 and 30 to 22 (mean 32.5 to 23). Seed 1 st
 pairs on that seed (at heat 4). Stage 1 as on every seed: 61 lines crossing, 27 on a layer of both ends.
 KiCad: track_dangling 6 (9), via_dangling 13 (13). The pairs: coupled 92 %, every skew within its limit
 (ETH_TRD2 0.035, the low bump). Seed 0 not run (`day.sh` thread B: too late to end by 15:00).
+
+### 2026-12-12, 16:00 to 16:30: the neck only where needed, discussed; tonight's two runs without the neck
+
+Committed the day's work (e8dd211). The user asked what the neck only where needed does to the plain nets. From
+the night of 2026-12-09 (before the pairs were laid first): the neck everywhere cost the plain nets at U1 (36 open
+with an end at U1 over five seeds, against 15 without the neck); likeliest a narrow pair passing between U1's balls
+and taking the plain nets' ways out. Laid first, a pair sees nothing of those ways out, so today's whole runs (the
+neck on) may carry that loss. On the mainboard the neck only where needed is the neck off (all nine laid at full
+width in stage 1). The user: "Yes" to two whole runs tonight without the neck, at price 10, seeds 1 and 2
+(`day12/night12.sh`, `rr-o2.jar`, `mb-n12-k1`, `-k2`, one after the other, about 3:15), against `mb-n12-o1`, `-o2`.
+
+### 2026-12-12, 16:35 to 16:40: the neck only where needed, built and tried on a test board: nothing for it to do
+
+`mb-n12-k1` started 16:31 (`day12/night12.sh`, the user: "You can start one now, the other one when it finishes").
+Built, not committed: `Board.pairNecks` (a pair's neck limited to a shape), `PairNets.necks(..., where)`,
+`PairsFirst.neckWhereNeeded` (stage 1 at full width; a pair FAILED gets a neck at its end nearest its open
+connection, inside that part's pin field grown by the pair's width and the pair's rule areas, and stage 1 again),
+`-Dwe.pairs.neckNeeded` (on). Test board (`PairRoutingTest.aPairNecksDownOnlyAtTheEndWhereItCannotGetOut`, files
+also in the session scratch `neck/`): pair D 0.2 / 0.2 in the middle of a pin field 1.0 mm apart, an area rule
+0.1 / 0.1 over the field and over a band across the way.
+
+- Three rows, 0.6 mm gaps: the pair is laid at full width; each side leaves by a lead of its own (0.2 at 0.2).
+- 0.55 mm gaps: laid at full width from a port outside the field; the leads to the port are drawn 0.1 (the area
+  rule narrows each lead as a trace of its own).
+- 19 rows (wider than `pairs.portReach`, 8 mm): the pair is left out before the routing ("U1-190 lies in the way
+  out of U1-1 and U1-2, and no place near them to meet, and no place near them for the pair to start") and routed
+  as two loose nets; so it is with `-Dwe.pairs.neck=true` as well (scratch jar): an end is judged at the pair's
+  full width before any neck is made.
+
+So a pin field within 8 mm is left by a port with narrowed leads, and one beyond is not left as a pair at all,
+neck or not: a pair FAILED for its width at an end, which the loop answers, did not come about. The neck in
+stage 1 only ever narrowed pairs that had got out already (the mainboard: all nine laid at full width).
+
+### 2026-12-12, 16:45 to 17:30: the neck where pairs crowd (the user: "I do not get it ... a real use case"; "Agreed")
+
+Explained: at the pins a pair leaves by two leads, which the area rule narrows (so the single-pair test board needs
+no pair neck); the need is crowding, as ETH_TRD1 and ETH_TRD3 at J1603 on 2026-12-08 (ETH_TRD3 "no room in 3
+gaps ... a trace of ETH_TRD1 (pair) in the way"; 0 of 5 laid without the neck on 2026-12-09, 5 of 5 with).
+The test replaced by `aPairNecksDownOnlyAtTheEndWhereThePairsCrowd`: pairs A, B, C (0.2 / 0.2) leave J1, a row at
+0.5 mm (G P N G P N G P N G), through a channel between J1's walls; NECK_J round J1, NECK_MID a pinless band
+across the way, both 0.1 / 0.1 / 0.1.
+
+- Channel 2.0 mm, area 1.5 mm short of the design's margin: C necked, not laid (its core ended at the channel's
+  mouth). The pin field now grown by twice the pair's width, the area as the design's (pins' extent + 1.5 mm).
+- Then C necked and still "a trace of B (pair)" in its way: the loop now also necks a pair named in the way of a
+  pair already necked at that part. B necked and laid, C broke a clearance at the wall's corner (0.1 mm slack).
+- Channel 2.3 mm: without the neck the run stops; with it C at J1, then A at J1 (in C's way), all three laid,
+  B at full width throughout, every pair full width across NECK_MID; the pairs laid again 2 times, 0.4 s. Picture:
+  `docs/switches/routing/sw-pairs-neckneeded.png`.
+
+The pair test classes pass (45). Owed (memory: the night run beside the user's work): the mainboard's stage 1
+with `-Dwe.pairs.neckNeeded` (nothing fails there, so the same as `n10`) and the J1604 subset; the full suite.
+
+### 2026-12-12, 17:35 to 17:50: PCIE_REFCLK's "vias 8 mm apart": the port on the wrong layer without `boneFirst`
+
+From `day12/n10.ses` (stage 1, no neck, price 10, seed 0): the pair runs coupled on F.Cu from its far end to its
+port at (144.30 / 144.70, -136.55), 5 mm north of its U1 balls (144.5, -141.5 / -142.5). The balls are deep in U1
+and reached through their dog-bone vias (144, -141 / -142) on B.Cu. The port stands on F.Cu (`PairNets.portOn`:
+the pads' layer, unless `boneFirst` asks for the far outer layer), so each lead (a net of its own, port to ball)
+changes layer by a via of its own: P's goes 5.4 mm north on F.Cu to room for its via (143.77, -128.71) and 9.3 mm
+back south on B.Cu, N's 3.8 mm east to its via (148.95, -135.15). The two "vias 8 mm apart" are the leads', not
+a via pair of the pair; the "2 vias" of each side are its lead's via and its ball's dog-bone.
+
+REFCLK by run: without `boneFirst` coupled 35 to 50 % (n0 35, w0 50, w10 36, n10 not tuned, 15.1 mm skew; the
+whole runs `mb-n12-o1`, `-o2` 36 %, 2 vias a side); with `boneFirst` and `viaAhead` (bv0, bv10, bvn10) the port
+is on B.Cu, the leads come from the dog-bones with no via, the pair changes layer by one via pair, coupled 79 to
+80 %, together 93 to 95 %. No other pair differs between w10 and bv10 but for the meander's mend (PCIE_FPGA_TX,
+also from a port, 74 / 73 %). No change of code: it is one more reason for `boneFirst` (and `viaAhead`) as stage
+1's defaults, which want whole runs.
+
+### 2026-12-12, 17:50 to 18:00: `boneFirst` and `viaAhead=-0.5` on by default with pairs (the user: "Do both")
+
+`PairNets.BONE_FIRST` on unless `-Dwe.pairs.boneFirst=false`; `Paths.VIA_AHEAD` -0.5 unless set (NaN: off). Both
+act only where pairs are routed as one (`-Dwe.pairs`, off by default), so runs without pairs and the bench are
+untouched; with `pairs.alone=false` (the pairs among the rest) they now hold too. The pair test classes pass
+with the new defaults (45). From the stage-1 runs: 22 crossing against 27, REFCLK 80 % against 36 %, all nine
+laid, every skew within. Owed: whole mainboard runs with both (the night's `mb-n12-k*` have them off).
+
+### 2026-12-12, 17:50: Glasgow's Z6 looked at again (the user: "Let's look at Z6 first"; the runs: "Yes")
+
+Today's `glp10` (stage 1, rr-o3): Z6 from a port at U8, N's lead U8-R1' -> U8-R1 "no way but across other
+traces ... a trace of Z6_P": the pair twisted between its ends (P1 above R1 at U8, P the lower pin at J6), the
+run stops for it. `pairs.turn` (off) on the 29 pairs alone, 2026-12-10 (`gt4`): Z6 and Z10 whole without vias,
+but Z11 and Z9 "no room in 4 gaps ... between pad J6-31 and pad J6-MP; traces of Z13, Z15 in the way" and Z8
+(a via of Z7): pairs crowding at J6 (no neck rules on Glasgow); the join 687 s against 324. Not tried since the
+pairs are laid first, nor with `boneFirst` / `viaAhead` as defaults, the price, or the check by copper.
+`day12/z6.sh` (after `checks.sh`): Glasgow's stage 1 with rr-o4, `pairs.loose`, price 10, seed 0, without
+(`z6/g0`) and with `pairs.turn` (`z6/gt`), 2 x 6 GB.
+
+### 2026-12-12, 19:40: the whole mainboard without the neck (`day12/night12.sh`, rr-o2, price 10)
+
+| Seed | Neck | Run | Routed | KiCad open (nets) | KiCad errors | Vias | Time |
+|---|---|---|---|---|---|---|---|
+| 1 | on | `mb-n12-o1` | 1218 / 1243 | 24 (22) | none | 1933 | 1:31 |
+| 1 | off | `mb-n12-k1` | 1211 / 1243 | 31 (23) | skew_out_of_range 1 | 1890 | 1:41 |
+| 2 | on | `mb-n12-o2` | 1220 / 1243 | 22 (19) | none | 1966 | 1:47 |
+| 2 | off | `mb-n12-k2` | 1211 / 1243 | 30 (24) | skew_out_of_range 1 | 1933 | 1:24 |
+
+Without the neck: 30.5 open against 23 with it, on both seeds 7 to 8 more. Stage 1 lays all nine both ways and
+the crossings hardly differ (26 on a layer of both ends against 27). The open ones are not at U1 (by first item:
+MGTAVCC tracks, R50, U10, J1603, MPU_3V3 ... spread out), so the 2026-12-09 pattern (the neck cost the plain nets
+at U1, before the pairs were laid first) does not repeat. The KiCad skew error is PCIE_REFCLK: without the neck
+(and without `boneFirst`, rr-o2) its leads take their own vias, P 43.9 mm against N 28.7, skew 15.1 mm, coupled
+42 %; with the neck it was within its limit. So with the pairs laid first, narrowing the pairs in the `NECK_*`
+areas *helps* the rest by about 7 open on two seeds, by a way not yet understood (narrow pairs take less room in
+U1's and the connectors' fields where the plain nets come out?). Consequence: `pairs.neckNeeded` on the
+mainboard is the neck off, so it may cost what this shows; the next whole runs with rr-o4 need the neck on and
+off side by side.
+
+### 2026-12-12, 19:45: why the neck helps the rest (`mb-n12-o*` against `-k*`)
+
+The open connections ending at a part (the router's "unrouted" lines): neck on J1603 5 and 3, U1 10 and 11;
+neck off J1603 7 and 10, U1 14 and 11. The gap is mostly at J1603 (the MPU module's connector, two columns of 50
+pads at 0.4 mm, x 108.4 and 111.5, y 83.2 to 102.8; `NECK_M1_ETH` is only its top, 6.7 x 4.8 mm). The pair copper
+by area (mm, P and N together): neck on: NECK_JACK 109 at 0.1, NECK_U1 43 at 0.1, NECK_M1_ETH 20 at 0.1,
+NECK_M1_PCIE 22 at 0.1, outside 927 at 0.205; neck off: NECK_JACK 111, NECK_U1 34 at 0.1 (the lead rule) and 14 at
+0.205, NECK_M1_ETH 22 and NECK_M1_PCIE 16 at 0.205, outside 859. Picture `build/eval-2026-11-17/day12/j1603-neck.png`
+(left on, right off; pairs red F.Cu / blue B.Cu, plain nets pale, KiCad's open connections black): with the neck
+the four Ethernet pairs reach their pins inside the area at the connector's top end, and the channel between the
+two columns (where the plain nets of pins 21 to 62 come out by vias) stays free. Without it the full-width pairs
+can't turn onto their pins in that space: the F.Cu pair goes down into the channel and the B.Cu pairs cross the
+channel diagonally lower (y 87 to 90), taking the room the plain nets come out by: 4 to 7 more open there. Stage 1
+can't see this (the plain nets are not there), nor can the price (lines between pads, not the ways out of a
+pin field), so `neckNeeded` (a pair not laid) never fires for it. The designer's areas are where the designer
+allowed the neck; with them a pair's end is compact.
+
+### 2026-12-12, 20:30: the checks; the check by copper made a piece of one point; Glasgow's Z6
+
+**Checks (`day12/checks.sh`, rr-o4):** the suite 352 tests, none failing; the bench 9 of 9 byte for byte against
+`day10/bench11`. **But the mainboard's stage 1 (`chk/s1`) laid 8 of 9**: PCIE_REFCLK "no room in 1 gap (1 narrowed
+after a rule was broken there, the first on B.Cu between pad C1556-1 and pad C1555-1)"; `neckNeeded` necked it at
+U1, still not laid; the run stopped. The J1604 subset (`j4`) stopped the same way (`j3`, rr-o3: 111/118). Night13
+was held (its waiters stopped) before it started. rr-o4 with the old `Drc.java` (`rr-o4h`, `chk/s1h`): 9 of 9
+(57 crossing, 22 on a layer of both ends, REFCLK 80 %). A scratch jar printing the violations the repair sees
+(`chk/s1x`): REFCLK's wide net "outline", distance 92.15 mm, required 0.608, at (147.1, 182.9) on B.Cu. The
+cause: `Drc.pieces` now splits a trace where its copper's areas change; a segment of no length (a point twice
+over) has a disc for copper, which can be wholly in an area its neighbours are only partly in, so it became a
+piece of its own: a line of one point, which `board.outline.contains` does not hold: an "outline" violation 92 mm
+inside the edge, and the gate there narrowed. (The old code could do the same where the centre-line mask changed
+at such a point, rarely.) Fix: a segment of no length is skipped (it goes with its neighbours); test
+`LocalRulesTest.aTracesPointTwiceOverIsNoPieceOfItsOwn` (fails without the fix: "a piece of no length"; 19 of 19
+with it). rr-o5 (the fix): stage 1 9 of 9, the SES byte for byte that of the old check (`chk/s15` = `chk/s1h`).
+Night13 now uses rr-o5, after the suite and the J1604 subset (`day12/prenight.sh`).
+
+**Glasgow's Z6 (`day12/z6`, rr-o4, `pairs.loose`, price 10, seed 0; no rule areas on Glasgow, so the check fix
+does not touch it):**
+
+| | Laid | Not laid as a pair | Crossing (on a layer of both ends) | Time |
+|---|---|---|---|---|
+| without the turn (`g0`) | 21 of 29 | Z6 (N's lead at U8-R1 blocked by Z6_P's lead), Vin ("P and N would cross at an end") | 183 (19) | 222 s |
+| with `pairs.turn` (`gt`) | 21 of 29 | Z13 (J6-31 / J6-MP, traces in the way), Z1 (J6-30, "8 too narrow") | 197 (19) | 565 s |
+
+As on 2026-12-10: the turn lays Z6 (and Vin), and two others are lost at J6 for it, in the same place (between
+J6-30/31 and J6-MP). The rest of today's code (pairs first, `boneFirst`, `viaAhead`, the price) did not change
+that. The time 2.5 times.
+
+### 2026-12-12, 20:35: Glasgow's J6, the designers' pairs against ours (the user: "Do both")
+
+Picture `build/eval-2026-11-17/day12/z6/j6.png` (the designers from the original revD1 board, `g0`, `gt`; pairs
+by layer: F.Cu red, In2 orange, In3 green, B.Cu blue; other nets pale; J6 the DF12 2 x 30 at 0.5 mm, rotated:
+pins 1 to 30 the column away from U8, 31 to 60 the column facing it, an MP pad at each end). The designers' 16 Z
+pairs follow one rule: **a pair whose pins are in the column facing U8 runs on F.Cu with no via (Z0, 2, ..., 14);
+a pair whose pins are in the far column runs on In2, under the near column, and comes up by a via pair in the
+channel between the columns, beside its pins (Z1, 3, ..., 15, two vias each)**. They leave U8 as one bus, straight
+west, in the order of the pins. None goes round a connector end. Ours (`g0`): the even pairs as often on In3 or
+B.Cu as on F.Cu with two vias (Z0, Z4, Z8, Z12), the odd ones spread over F.Cu, In3 and B.Cu; long diagonal ways
+from U8, and some round the connector's ends (between J6-30 or J6-31 and an MP pad). That end is where `gt` loses
+Z13 (pins 9, 10, far column: "between pad J6-31 and pad J6-MP") and Z1 (pins 27, 28, far column: at J6-30). So
+the J6 losses are not a lack of room: the far column's pairs try to reach their pins round the end instead of
+under the near column and up in the channel.
+
+2026-12-12, 20:39 (`day12/prenight.sh`, rr-o5): the suite 353 tests, none failing; the J1604 subset (`chk/j5`)
+113/118, all its pairs laid and kept, coupled 94 %, against 111/118 with rr-o3 (`j3`). Night13 started 20:38
+(`mb-n13-d1` first).

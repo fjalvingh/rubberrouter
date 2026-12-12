@@ -135,6 +135,15 @@ public final class Options {
   public double pairsOthers = Double.parseDouble(System.getProperty("we.pairs.others", "0"));
 
   /**
+   * T8, step 4 ({@code -Dwe.pairs.neckNeeded}, on with the pairs laid first): the pairs are laid at
+   * their full width; a pair that cannot be laid so and has a rule area at an end where it may be
+   * narrower (a neck-down at the pins) is laid again, narrowed there only within that end's pin
+   * field ({@code to.etc.rr.PairsFirst}). {@code -Dwe.pairs.neck} narrows every pair in every such
+   * area instead.
+   */
+  public boolean pairsNeckNeeded = !"false".equals(System.getProperty("we.pairs.neckNeeded"));
+
+  /**
    * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) has its room back
    * before the last fill, which keeps only what is drawn clean.
    */
@@ -247,6 +256,7 @@ public final class Options {
     o.pairsAlone = pairsAlone;
     o.pairsStop = pairsStop;
     o.pairsOthers = pairsOthers;
+    o.pairsNeckNeeded = pairsNeckNeeded;
     o.giveBack = giveBack;
     o.breakout = breakout;
     o.dogboneDepth = dogboneDepth;

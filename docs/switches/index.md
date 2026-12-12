@@ -143,10 +143,11 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.noTurnBack` | on | default | [routing](routing/index.md#we-pairs-noturnback) |
 | `we.pairs.again` | off | candidate | [routing](routing/index.md#we-pairs-again) |
 | `we.pairs.again.passes` | 2 | knob | [routing](routing/index.md#we-pairs-again-passes) |
-| `we.pairs.boneFirst` | off | candidate | [routing](routing/index.md#we-pairs-bonefirst) |
-| `we.pairs.viaAhead` | off | candidate | [routing](routing/index.md#we-pairs-viaahead) |
+| `we.pairs.boneFirst` | on | candidate | [routing](routing/index.md#we-pairs-bonefirst) |
+| `we.pairs.viaAhead` | -0.5 | candidate | [routing](routing/index.md#we-pairs-viaahead) |
 | `we.pairs.faceApart` | off | out | [routing](routing/index.md#we-pairs-faceapart) |
 | `we.pairs.neck` | off | candidate | [routing](routing/index.md#we-pairs-neck) |
+| `we.pairs.neckNeeded` | on | candidate | [routing](routing/index.md#we-pairs-neckneeded) |
 | `we.pairs.wrap` | on | default | [routing](routing/index.md#we-pairs-wrap) |
 | `we.pairs.joinNear` | on | default | [routing](routing/index.md#we-pairs-joinnear) |
 | `we.pairs.keepExits` | on | default | [routing](routing/index.md#we-pairs-keepexits) |

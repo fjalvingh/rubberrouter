@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-12, 13:45)
+## Now (2026-12-12, 20:45)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -67,15 +67,18 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   which, where and why; coupling and skew as now; what the pairs cost the rest is measured by the other nets'
   lines crossing a kept pair (now in the router: stage 1's line, `plan.OtherLines`).
 - **T8 steps 1 to 3 committed** (b1df3b8, 88ad75b): the pairs laid alone first and kept, the stop, exit status 4.
-- **Step 4 begun 2026-12-12, not committed** (349 tests pass, the bench byte for byte): the trial
-  `-Dwe.pairs.others=W` (a price on stage 1's gates for the other nets' lines), the meander's low bump, and
-  (the user's pick while a run went) T3's catch narrowed to `Sites.NoRoom`. Stage 1: 54 crossing to 22 with
-  `boneFirst` and `viaAhead`; the whole mainboard at 10, seeds 2 and 1 (`mb-n12-o2`, `-o1`): KiCad 22 and 24 open
-  against 30 and 35.
-- **After 15:00, with the user:** the neck only where needed (stage 1 lays all nine without it); more seeds and
-  the variant with `boneFirst` / `viaAhead`; committing the day's work. T31: the user is thinking about it.
+- **Step 4 committed 2026-12-12** (e8dd211 and the evening's commit): the price `-Dwe.pairs.others=W` (trial;
+  the whole mainboard at 10, two seeds: KiCad 23 open against 32.5); `boneFirst` and `viaAhead` on with pairs;
+  `pairs.neckNeeded`; the drawing check by a trace's copper (and its fix: a segment of no length).
+- **The neck** (`11-pairs.md` 19:40, 19:45): off cost 7 open on two seeds (rr-o2): at J1603 the full-width
+  pairs take the channel the plain nets come out by; `neckNeeded` never fires for that. The night of 2026-12-12
+  (`day12/night13.sh`, rr-o5, two workers from 23:00, no run after 07:15): the neck off and on, seeds 1, 2, 0, 3,
+  `mb-n13-d*` / `-n*`, decides the default.
+- **Glasgow's J6** (`11-pairs.md` 20:35): the designers run pairs to the near column on F.Cu, to the far column
+  on In2 under it and up by a via pair in the channel; ours try the far column round the ends (Z13, Z1 lost
+  with `pairs.turn`). Open: why stage 1 does not take the way under. T31: the user is thinking about it.
 - **Decided 2026-12-11:** the corrected Glasgow is `boards-large/glasgow`; the neck goes into T8's pairs stage
-  as a neck only where a pair needs it (no default by an area's name).
+  as a neck only where a pair needs it (no default by an area's name; the night's runs test that).
 
 **Standing:** T10 is parked (start no run for it). A waiter tests for a run by its pid or its end file, never by
 `pgrep -f` on a text. The documentation and the comments do not refer to the Python, nor to other programs or
@@ -111,7 +114,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- `./gradlew -q test fatJar` runs the tests (347 on 2026-12-12, all passing; about 6 minutes) and builds the jar.
+- `./gradlew -q test fatJar` runs the tests (353 on 2026-12-12, all passing; about 6 minutes) and builds the jar.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with
   `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/javac`. A tool that needs package-private API (for example

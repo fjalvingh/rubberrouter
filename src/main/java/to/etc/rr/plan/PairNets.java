@@ -194,8 +194,15 @@ public final class PairNets {
    * Pair#areaGap}), the width and the clearance the rules give its two nets' traces there; where the
    * pair is narrower so, the area's core as an area of the local rules of its own, in which the wide
    * net {@code net} narrows ({@code Locals.fixedNecks}). The caller prepares the local rules again.
+   *
+   * @param where null: the whole of each area; else only the part of an area inside it (the neck
+   *     where needed: {@link Board#pairNecks}), as the neck's area, its core that less the band
    */
   static List<Neck> necks(Rules rules, Pair pair, int net, double half, double width) {
+    return necks(rules, pair, net, half, width, null);
+  }
+
+  static List<Neck> necks(Rules rules, Pair pair, int net, double half, double width, Geometry where) {
     to.etc.rr.board.Locals l = rules.locals;
     if (l == null || pair.areaGap().isEmpty()) {
       return List.of();
@@ -220,13 +227,17 @@ public final class PairNets {
           // nearly all taken: Router.neck still adds its own after the join)
           continue;
         }
-        Geometry core = Geo.buffer(a.shape, -((half - h) + width));
+        Geometry shape = where == null ? a.shape : Geo.buffer(a.shape.intersection(where), 0.0);
+        if (shape.isEmpty()) {
+          continue;
+        }
+        Geometry core = Geo.buffer(shape, -((half - h) + width));
         if (core.isEmpty()) {
           continue;
         }
         int at = l.area("pair neck-down in " + a.name, core, a.layers);
         narrow.put(at, 2.0 * h + w);
-        out.add(new Neck(a.name, a.shape, core, a.layers, h, w, g));
+        out.add(new Neck(a.name, shape, core, a.layers, h, w, g));
       }
     }
     if (!narrow.isEmpty()) {
@@ -712,7 +723,9 @@ public final class PairNets {
         rules.netClass.put(net, cls);
       }
       inLocals(rules, pair.p(), net);
-      List<Neck> necks = NECK ? necks(rules, pair, net, half, width) : List.of();
+      Geometry neckWhere = board.pairNecks.get(pair.name());
+      List<Neck> necks =
+          NECK ? necks(rules, pair, net, half, width) : neckWhere != null ? necks(rules, pair, net, half, width, neckWhere) : List.of();
       neckedAny |= !necks.isEmpty();
       fats.add(new Fat(pair, net, made[0], made[1], half, width, viaHalf, viaD, drill, between, leadNets, (ps.size() - 1) + (ns.size() - 1), necks, viaClear));
       if (Boolean.getBoolean("we.pairs.debug")) {
@@ -1027,16 +1040,18 @@ public final class PairNets {
   static final boolean LOCALS = !"false".equals(System.getProperty("we.pairs.locals"));
 
   /**
-   * T8, being tried ({@code -Dwe.pairs.boneFirst=true}, off): an end of a pair whose balls lie in a
+   * T8 ({@code -Dwe.pairs.boneFirst}, on with pairs since 2026-12-12; off: as before): an end of a pair whose balls lie in a
    * ball array, one of them {@link Dogbone#DEPTH} rings deep or more, does not start on the balls'
    * layer. There a way out is one trace wide between two balls, and the lead-ins of every pair of
    * the corner want the same few (Glasgow at U8, 2026-12-07: 18 of 20 lead-ins open, and the leads
    * of the ends fanned in on the top layer stood in the gaps the others' dog-bones need). Such an
    * end starts at a port on the far outer layer instead, outside the array, and both its balls get
    * a dog-bone ({@link Pad#boneAlways}), as any ball that deep gets one: the lead-ins run from the
-   * dog-bones' vias to the port on the layers below.
+   * dog-bones' vias to the port on the layers below. (Without it such a port stands on the balls'
+   * layer while the balls are reached on another, and each lead changes layer by a via of its own:
+   * the mainboard's PCIE_REFCLK coupled 36 % against 80 % with it.)
    */
-  static final boolean BONE_FIRST = Boolean.getBoolean("we.pairs.boneFirst");
+  static final boolean BONE_FIRST = !"false".equals(System.getProperty("we.pairs.boneFirst"));
 
   /** Per ball of an area array, by pad id, the ring it is in (1 the outer row). */
   static Map<Integer, Integer> rings(Board board) {

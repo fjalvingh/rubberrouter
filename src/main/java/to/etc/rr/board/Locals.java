@@ -296,6 +296,36 @@ public final class Locals {
   }
 
   /**
+   * The areas a trace's segment from {@code a} to {@code b}, {@code half} its width on each side,
+   * has copper in ({@code in}) and lies wholly in ({@code whole}), as {@link #of}: KiCad holds a
+   * track to an area's rule wherever any of its copper is in the area, not only where its centre
+   * line is. The segment's outline is made only where an area is near.
+   */
+  public long[] ofSegment(double[] a, double[] b, double half, int layer) {
+    Envelope box = new Envelope(a[0], b[0], a[1], b[1]);
+    box.expandBy(half);
+    Geometry shape = null;
+    long in = 0;
+    long whole = 0;
+    for (int i = 0; i < areas.size(); i++) {
+      Area r = areas.get(i);
+      if (!r.on(layer) || !r.haloBox.intersects(box)) {
+        continue;
+      }
+      if (shape == null) {
+        shape = Geo.buffer(Geo.line(a, b), half);
+      }
+      if (r.exact.intersects(shape)) {
+        in |= 1L << i;
+        if (r.exact.covers(shape)) {
+          whole |= 1L << i;
+        }
+      }
+    }
+    return new long[] {in, whole};
+  }
+
+  /**
    * A place in a plan: where the item and the copper that may come near it are: for a point, the
    * areas whose shrunk shape holds it surely, those whose grown one does maybe; for a shape, its own
    * areas exactly and the same for what is near.

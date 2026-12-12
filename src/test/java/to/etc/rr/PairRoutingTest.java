@@ -25,6 +25,8 @@ import to.etc.rr.plan.Pairs;
 
 /** Differential pairs routed as pairs ({@link PairNets}). */
 class PairRoutingTest {
+  @org.junit.jupiter.api.io.TempDir java.nio.file.Path tmp;
+
   /**
    * The pair D (nets 0 and 1, gap 0.2) from two pads at x = 5 to two at x = 25, front only, pads
    * 0.6 x 0.4 at y = 9.6 and 10.4 (P below); {@code swapped}: at x = 25 N is below. With {@code
@@ -516,6 +518,137 @@ class PairRoutingTest {
     assertTrue(priced.pairsFailed.isEmpty(), () -> String.join("; ", priced.pairsFailed));
     assertTrue(priced.unrouted.isEmpty(), () -> "open " + priced.unrouted);
     assertApart(board, priced);
+  }
+
+  /**
+   * T8, step 4: the neck only where a pair needs it. Three pairs A, B and C (a class DP, 0.2 mm
+   * traces 0.2 apart) leave J1, a row of pins 0.5 mm apart (G P N G P N G P N G), and must pass a
+   * channel 2.0 mm wide between J1's walls before they part for J2, J3 and J4. A rule lets the pairs
+   * be 0.1 mm traces 0.1 apart, 0.1 from other copper, in two areas: NECK_J round J1, and NECK_MID, a
+   * band across the board with no pins in it. Three pairs at full width need 2.2 mm in the channel,
+   * with one narrowed 1.9. Without the neck where needed a pair is not laid and the run stops; with
+   * it the pair is laid again narrow at J1, while across NECK_MID every pair keeps its full width.
+   */
+  @Test
+  void aPairNecksDownOnlyAtTheEndWhereThePairsCrowd() throws Exception {
+    Design design = crowdBoard();
+    Board board = design.board;
+    assertEquals(3, board.pairs.size());
+    assertEquals(Set.of("NECK_J", "NECK_MID"), board.pairs.get(0).areaGap().keySet());
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    o.pairsNeckNeeded = false;
+    RoutingResult wide = RouterTest.route(board, o);
+    assertTrue(wide.stopped, () -> wide.stats.paired);
+    o.pairsNeckNeeded = true;
+    RoutingResult r = RouterTest.route(board, o);
+    assertFalse(r.stopped, () -> r.stats.paired + " | " + String.join("; ", r.pairsFailed));
+    assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted);
+    Map<String, Double> narrow = new java.util.TreeMap<>();
+    for (int w : r.polylines.keySet()) {
+      String name = design.board.netNames.getOrDefault(r.wireNet.get(w), "");
+      if (!name.matches("[ABC]_[PN]")) {
+        continue;
+      }
+      for (PairsFirst.Run run : PairsFirst.runs(r, board.rules, w)) {
+        for (int k = 0; k + 1 < run.points().size(); k++) {
+          double[] a = run.points().get(k);
+          double[] b = run.points().get(k + 1);
+          double my = (a[1] + b[1]) / 2.0;
+          double len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          if (my > -15.5 && my < -12.5) {
+            assertEquals(0.2, run.width(), 1e-6, "a side of " + name + " across NECK_MID at y " + my);
+          }
+          if (my < -18.0 && run.width() < 0.15) {
+            narrow.merge(name.substring(0, 1), len, Double::sum);
+          }
+        }
+      }
+    }
+    // (C, then A in C's way: B between them is left at its full width)
+    String said = r.stats.paired;
+    assertTrue(said.contains("necked down where needed: ") && !said.contains("(not laid)"), said);
+    assertTrue(narrow.size() < 3, () -> "narrow at J1: " + narrow);
+    for (String pair : List.of("A", "B", "C")) {
+      boolean necked = said.contains(pair + " at J1 (laid)");
+      assertEquals(necked, narrow.getOrDefault(pair, 0.0) > 2.0, () -> pair + " narrow at J1 " + narrow + " | " + said);
+    }
+  }
+
+  /** The board of {@link #aPairNecksDownOnlyAtTheEndWhereThePairsCrowd}, from a DSN with its KiCad board and rules. */
+  private Design crowdBoard() throws Exception {
+    java.nio.file.Path dir = java.nio.file.Files.createDirectories(tmp.resolve("crowd"));
+    StringBuilder pins = new StringBuilder();
+    String[] row = {"G", "A_P", "A_N", "G", "B_P", "B_N", "G", "C_P", "C_N", "G"};
+    for (int i = 0; i < row.length; i++) {
+      pins.append("(pin PIN ").append(i + 1).append(' ').append(-2250 + 500 * i).append(" 0) ");
+    }
+    // the walls: behind the row, at its sides, and the channel's (inner edges at x = -1.15 and 1.15)
+    pins.append("(pin WB 11 0 -800) (pin WS 12 -2900 850) (pin WS 13 2900 850) ");
+    pins.append("(pin WT 14 -2025 2650) (pin WT 15 2025 2650) (pin WC 16 -1300 3900) (pin WC 17 1300 3900) ");
+    String dsn =
+        """
+        (pcb crowd
+          (parser (host_cad weaveengine))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 30000 0 30000 -30000 0 -30000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component ROW (place J1 15000 -25000 front 0))
+            (component TWO (place J2 7000 -3000 front 0) (place J3 15000 -3000 front 0) (place J4 23000 -3000 front 0))
+          )
+          (library
+            (image ROW %s)
+            (image TWO (pin PIN 1 -250 0) (pin PIN 2 250 0))
+            (padstack PIN (shape (polygon F.Cu 0 -125 -400 125 -400 125 400 -125 400 -125 -400)) (attach off))
+            (padstack WB (shape (polygon F.Cu 0 -3050 -150 3050 -150 3050 150 -3050 150 -3050 -150)) (attach off))
+            (padstack WS (shape (polygon F.Cu 0 -150 -1800 150 -1800 150 1800 -150 1800 -150 -1800)) (attach off))
+            (padstack WT (shape (polygon F.Cu 0 -875 -150 875 -150 875 150 -875 150 -875 -150)) (attach off))
+            (padstack WC (shape (polygon F.Cu 0 -150 -1400 150 -1400 150 1400 -150 1400 -150 -1400)) (attach off))
+          )
+          (network
+            (net A_P (pins J1-2 J2-1))
+            (net A_N (pins J1-3 J2-2))
+            (net B_P (pins J1-5 J3-1))
+            (net B_N (pins J1-6 J3-2))
+            (net C_P (pins J1-8 J4-1))
+            (net C_N (pins J1-9 J4-2))
+            (class DP A_P A_N B_P B_N C_P C_N (rule (width 200) (clearance 200)))
+          )
+          (wiring)
+        )
+        """
+            .formatted(pins);
+    java.nio.file.Files.writeString(dir.resolve("crowd.dsn"), dsn);
+    java.nio.file.Files.writeString(
+        dir.resolve("crowd.kicad_pcb"),
+        """
+        (kicad_pcb (version 20240108) (generator "test")
+          (layers (0 "F.Cu" signal))
+          (zone (net 0) (net_name "") (layers "F.Cu") (name "NECK_J")
+            (keepout (tracks allowed) (vias allowed) (pads allowed) (copperpour allowed) (footprints allowed))
+            (polygon (pts (xy 11.5 18) (xy 18.5 18) (xy 18.5 26.5) (xy 11.5 26.5))))
+          (zone (net 0) (net_name "") (layers "F.Cu") (name "NECK_MID")
+            (keepout (tracks allowed) (vias allowed) (pads allowed) (copperpour allowed) (footprints allowed))
+            (polygon (pts (xy 0 12) (xy 30 12) (xy 30 16) (xy 0 16))))
+        )
+        """);
+    java.nio.file.Files.writeString(
+        dir.resolve("crowd.kicad_dru"),
+        """
+        (version 1)
+        (rule "neck"
+          (condition "A.hasNetclass('DP') && (A.intersectsArea('NECK_J') || A.intersectsArea('NECK_MID'))")
+          (constraint track_width (min 0.1mm) (opt 0.1mm))
+          (constraint diff_pair_gap (min 0.1mm) (opt 0.1mm))
+          (constraint clearance (min 0.1mm)))
+        """);
+    return Dsn.readDsn(dir.resolve("crowd.dsn").toString());
   }
 
   /**

@@ -513,7 +513,7 @@ public final class Paths {
   }
 
   /**
-   * T8, being tried ({@code -Dwe.pairs.viaAhead=COS}, off): a pair routed as one wide net may not
+   * T8 ({@code -Dwe.pairs.viaAhead=COS}, -0.5 since 2026-12-12; NaN: off): a pair routed as one wide net may not
    * turn back at a via ({@code Context.turnsBack}), and a plan that does is refused when it is
    * placed and planned again without that point: in Glasgow's corner at U8 12 229 of 14 626 refused
    * plans were refused for it, 58 % of the run's time. With the switch the search does not offer
@@ -521,7 +521,7 @@ public final class Paths {
    * to the goal turn sharper than COS (their cosine: 0 a quarter turn, -1 nothing left out). The
    * straight lines stand for the routes, which are not known yet, so the test at placing stays.
    */
-  static final double VIA_AHEAD = Double.parseDouble(System.getProperty("we.pairs.viaAhead", "NaN"));
+  static final double VIA_AHEAD = Double.parseDouble(System.getProperty("we.pairs.viaAhead", "-0.5"));
 
   /** {@code pts} without the points {@link #VIA_AHEAD} leaves out for this connection; null if none. */
   static Points ahead(Context ctx, Connection conn, double[] goal, Points pts) {

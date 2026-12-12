@@ -160,22 +160,38 @@ public final class Drc {
     List<Piece> out = new ArrayList<>();
     int from = 0;
     long mask = -1;
+    long[] copper = null;
     for (int s = 0; s + 1 < line.size(); s++) {
       double[] a = line.get(s);
       double[] b = line.get(s + 1);
+      // the width where its centre line is; the rules it is held to by the areas its copper is in,
+      // as KiCad holds a track (an area that asks more holds a trace whose centre line is just
+      // outside it)
+      if (a[0] == b[0] && a[1] == b[1]) {
+        // a segment of no length goes with its neighbours: as a piece of its own (its copper a
+        // disc, in other areas than theirs) it is a line of one point, which the board outline
+        // does not "contain"
+        continue;
+      }
       long m = rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, layer);
-      if (s > 0 && m != mask) {
-        out.add(piece(rules, wire, net, line.subList(from, s + 1), layer, mask));
+      long[] c = rules.locals.ofSegment(a, b, rules.widthIn(net, layer, m) / 2.0, layer);
+      if (copper != null && (m != mask || c[0] != copper[0] || c[1] != copper[1])) {
+        out.add(piece(rules, wire, net, line.subList(from, s + 1), layer, mask, copper));
         from = s;
       }
       mask = m;
+      copper = c;
     }
-    out.add(piece(rules, wire, net, line.subList(from, line.size()), layer, mask));
+    if (copper == null) { // all of it one point
+      long m = rules.maskAt(line.get(0)[0], line.get(0)[1], layer);
+      return List.of(piece(rules, wire, net, line, layer, m, new long[] {m, m}));
+    }
+    out.add(piece(rules, wire, net, line.subList(from, line.size()), layer, mask, copper));
     return out;
   }
 
-  private static Piece piece(Rules rules, int wire, int net, List<double[]> pts, int layer, long mask) {
-    return new Piece(wire, net, Geo.line(pts), rules.widthIn(net, layer, mask) / 2.0, Rules.track(net, layer, mask));
+  private static Piece piece(Rules rules, int wire, int net, List<double[]> pts, int layer, long mask, long[] copper) {
+    return new Piece(wire, net, Geo.line(pts), rules.widthIn(net, layer, mask) / 2.0, Rules.side(net, Locals.TRACK, layer, copper));
   }
 
   /** What a trace keeps from foreign copper: the rules' clearance, or what the copper asks of its own. */

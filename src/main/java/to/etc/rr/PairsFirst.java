@@ -1,6 +1,7 @@
 package to.etc.rr;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,6 +87,12 @@ public final class PairsFirst {
       firstArgs.othersEach = price;
     }
     RoutingResult first = Router.routeOnce(alone, firstArgs);
+    String necked = "";
+    if ((a.options != null ? a.options : new Options()).pairsNeckNeeded && !PairNets.NECK) {
+      Necked n = neckWhereNeeded(board, alone, firstArgs, first);
+      first = n.result();
+      necked = n.said();
+    }
     double firstSeconds = (System.nanoTime() - t0) / 1e9;
 
     Map<Integer, List<String>> padNames = new TreeMap<>();
@@ -142,6 +149,7 @@ public final class PairsFirst {
               + (out.stopped
                   ? ", the run stopped there (-Dwe.pairs.stop=false routes the rest all the same)"
                   : ", the run ends there (-Dwe.pairs.only)")
+              + necked
               + "; "
               + crossed;
       out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
@@ -189,9 +197,201 @@ public final class PairsFirst {
             + " of "
             + (laid.size() + failed.size() + notPairs.size())
             + (said.isEmpty() ? "" : "; the run has failed: " + said.size() + " not as asked")
+            + necked
             + "; "
             + crossed;
     out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
+    return out;
+  }
+
+  /** Stage 1 as it ended with the neck where needed, and what that said ("" if no pair needed it). */
+  record Necked(RoutingResult result, String said) {}
+
+  /** An end of a pair where it may neck down: the part's name and its pin field in the pair's rule areas. */
+  record NeckEnd(String name, Geometry shape) {}
+
+  /**
+   * The neck only where a pair needs it ({@link Options#pairsNeckNeeded}). Stage 1 was routed with
+   * every pair at its full width. Each pair that could not be laid gets a neck at one end more, the
+   * end nearest where its routing stayed open of those it has one at ({@link #neckEnds}), and stage
+   * 1 is routed again; a pair necked at an end and still not laid there for another pair's trace in
+   * its way has that pair necked at the same part as well (pairs crowding at a connector). So until
+   * every pair is laid or nothing is left to neck. A pair so
+   * narrows only inside the pin field of a part it ends at, not wherever it passes a rule area that
+   * would let it (the mainboard, 2026-12-12: with the neck in every area each of the nine pairs ran
+   * 3 to 26 mm narrow, where all nine are laid at full width).
+   */
+  static Necked neckWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first) {
+    Map<String, Geometry> granted = new TreeMap<>();
+    Map<String, List<String>> grantedAt = new LinkedHashMap<>();
+    Map<String, List<NeckEnd>> endsOf = new HashMap<>();
+    int again = 0;
+    long t0 = System.nanoTime();
+    while (true) {
+      boolean more = false;
+      Map<Integer, Pair> pairOf = new HashMap<>();
+      for (Pair q : board.pairs) {
+        pairOf.put(q.p(), q);
+        pairOf.put(q.n(), q);
+        PairNets.Laid ql = first.pairLaid.get(q.name());
+        if (ql != null && ql.net() >= 0) {
+          pairOf.put(ql.net(), q);
+        }
+      }
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l == null || l.outcome() != PairNets.Outcome.FAILED) {
+          continue;
+        }
+        List<NeckEnd> ends = endsOf.computeIfAbsent(p.name(), k -> neckEnds(board, p));
+        List<String> had = grantedAt.computeIfAbsent(p.name(), k -> new ArrayList<>());
+        List<String> before = List.copyOf(had);
+        List<Geometry> open = new ArrayList<>();
+        Set<Pair> inWay = new java.util.LinkedHashSet<>();
+        for (Diagnosis.Open o : first.why) {
+          if (!o.planePad() && (o.net() == p.p() || o.net() == p.n() || o.net() == l.net())) {
+            if (Double.isFinite(o.x()) && Double.isFinite(o.y())) {
+              open.add(Geo.point(o.x(), o.y()));
+            }
+            for (Diagnosis.Blocker b : o.blockers()) {
+              Pair q = pairOf.get(b.net());
+              if (q != null && q != p) {
+                inWay.add(q);
+              }
+            }
+          }
+        }
+        // (necked at an end and still not laid for another pair's trace in the way: the pairs crowd
+        // there, and each pair in its way narrows at that part too)
+        for (Pair q : inWay) {
+          List<String> qHad = grantedAt.computeIfAbsent(q.name(), k -> new ArrayList<>());
+          for (NeckEnd e : endsOf.computeIfAbsent(q.name(), k -> neckEnds(board, q))) {
+            if (before.contains(e.name()) && !qHad.contains(e.name())) {
+              qHad.add(e.name());
+              granted.merge(q.name(), e.shape(), Geometry::union);
+              more = true;
+            }
+          }
+        }
+        NeckEnd best = null;
+        double near = Double.POSITIVE_INFINITY;
+        for (NeckEnd e : ends) {
+          if (had.contains(e.name())) {
+            continue;
+          }
+          double d = Double.POSITIVE_INFINITY;
+          for (Geometry q : open) {
+            d = Math.min(d, e.shape().distance(q));
+          }
+          if (best == null || d < near - 1e-9) {
+            best = e;
+            near = d;
+          }
+        }
+        if (best != null) {
+          had.add(best.name());
+          granted.merge(p.name(), best.shape(), Geometry::union);
+          more = true;
+        }
+      }
+      if (!more) {
+        break;
+      }
+      alone.pairNecks = Map.copyOf(granted);
+      first = Router.routeOnce(alone, args);
+      again++;
+    }
+    if (granted.isEmpty()) {
+      return new Necked(first, "");
+    }
+    List<String> each = new ArrayList<>();
+    for (var e : grantedAt.entrySet()) {
+      if (e.getValue().isEmpty()) {
+        continue;
+      }
+      PairNets.Laid l = first.pairLaid.get(e.getKey());
+      each.add(e.getKey() + " at " + String.join(" and ", e.getValue())
+          + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
+    }
+    return new Necked(first, "; necked down where needed: " + String.join(", ", each) + " (the pairs laid again "
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * The ends of a pair where it may neck down: for each part its pads are on (a pad of no part: the
+   * pads in the same rule area), that part's pads' hull grown by twice the pair's width, inside the rule
+   * areas where a rule gives the pair another gap ({@link Pair#areaGap}). An end in none of those
+   * areas is not one.
+   */
+  static List<NeckEnd> neckEnds(Board board, Pair p) {
+    to.etc.rr.board.Locals l = board.rules.locals;
+    if (l == null || p.areaGap().isEmpty()) {
+      return List.of();
+    }
+    List<Geometry> areas = new ArrayList<>();
+    for (to.etc.rr.board.Locals.Area a : l.areas) {
+      if (p.areaGap().containsKey(a.name)) {
+        areas.add(a.shape);
+      }
+    }
+    if (areas.isEmpty()) {
+      return List.of();
+    }
+    Geometry where = Geo.union(areas);
+    Map<Integer, Pad> byId = new HashMap<>();
+    for (Pad q : board.pads) {
+      byId.put(q.padId, q);
+    }
+    Map<Integer, to.etc.rr.board.Component> partOf = new HashMap<>();
+    for (to.etc.rr.board.Component c : board.components) {
+      for (int id : c.pads) {
+        partOf.putIfAbsent(id, c);
+      }
+    }
+    double w = board.rules.width(p.p());
+    double gap = Double.isNaN(p.gap()) ? board.rules.clearance : p.gap();
+    // (twice the pair's width: past the last pin the neck's core reaches beyond the band where the
+    // sides move apart again, so the pair is out of the field before it widens)
+    double grow = 2.0 * (2.0 * Math.max(w, Double.isNaN(p.width()) ? 0.0 : p.width()) + gap);
+    Map<String, List<Geometry>> fields = new LinkedHashMap<>();
+    for (Pad q : board.pads) {
+      if ((q.netId != p.p() && q.netId != p.n()) || q.isVia || q.boneOf >= 0) {
+        continue;
+      }
+      to.etc.rr.board.Component c = partOf.get(q.padId);
+      String name = c != null ? c.reference : q.name;
+      if (fields.containsKey(name)) {
+        continue;
+      }
+      List<Geometry> field = new ArrayList<>();
+      if (c != null) {
+        for (int id : c.pads) {
+          Pad r = byId.get(id);
+          if (r != null) {
+            field.add(r.shape);
+          }
+        }
+      } else {
+        for (Geometry a : areas) {
+          if (a.intersects(q.shape)) {
+            for (Pad r : board.pads) {
+              if (!r.isVia && a.intersects(r.shape)) {
+                field.add(r.shape);
+              }
+            }
+          }
+        }
+        field.add(q.shape);
+      }
+      fields.put(name, field);
+    }
+    List<NeckEnd> out = new ArrayList<>();
+    for (var e : fields.entrySet()) {
+      Geometry shape = Geo.buffer(Geo.union(e.getValue()).convexHull(), grow).intersection(where);
+      if (!shape.isEmpty() && shape.getArea() > 1e-9) {
+        out.add(new NeckEnd(e.getKey(), shape));
+      }
+    }
     return out;
   }
 

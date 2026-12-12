@@ -650,3 +650,25 @@ Tests: `SitesTest.siteCarriesTheWiresOfItsTriangle` asks for `NoRoom` and no sta
 the map (an unused slot)" too: the test's own draw of a freed slot (the router asks only for triangles it has
 just located). It now skips a freed slot after its random draws, so its sequence is as before. Owed: the bench
 byte for byte (`day12/bench15.sh`, `rr-o3.jar`, against `day10/bench11`), and the whole suite.
+
+### 2026-12-12, 17:00 to 17:30: the router's drawing check takes a trace's areas from its copper (the user: "Do both")
+
+The owed point of 2026-12-09 looked at: `Drc.pieces` (the router's own check of its drawing, and the pieces the
+room map `Room`, the rule repair `Relax`, `Smooth` and `Teardrop` work on) cut a trace at the areas' edges by its
+centre line and held each piece to the areas at its midpoint. KiCad holds a track to an area's rule where any of
+its copper is in it (`Check.measureLocal` since 2026-12-09). Now each segment keeps its width by the centre line
+and is held to the areas its copper is in (`Locals.ofSegment`: the segment's outline is made only where an area's
+box is near). Tests (both fail on the old check): `LocalRulesTest.theDrawingCheckTakesATracesAreasFromItsCopper`
+(the mainboard, NECK_JACK's edge: the old check called 0.105 apart a violation where KiCad's 0.1 holds) and
+`theDrawingCheckHoldsATraceToAStricterAreaItsCopperIsIn` (an area asking 0.5: a trace with its copper 0.05 in it
+and 0.3 from another was let through). `LocalRulesTest` 18 of 18.
+
+It changes the routing only on boards with rule areas (the mainboard, Glasgow; no bench board has KiCad rules).
+Owed: the full suite, the bench byte for byte (expected), the time and the result on whole mainboard runs.
+
+**2026-12-12, 20:30, the check by copper made a piece of one point.** A segment of no length (a point twice over)
+has a disc for copper, wholly inside an area its neighbours are only partly in, so `Drc.pieces` made it a piece
+of its own: a line of one point, which the board outline does not "contain": an "outline" violation 92 mm inside
+the edge, the gate there narrowed, and on the mainboard PCIE_REFCLK not laid in stage 1 (`11-pairs.md`, same
+day). Such a segment is now skipped; `LocalRulesTest.aTracesPointTwiceOverIsNoPieceOfItsOwn`. With it stage 1's
+SES is byte for byte that of the check by the centre line.

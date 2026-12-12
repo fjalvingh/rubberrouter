@@ -107,6 +107,123 @@ class LocalRulesTest {
     }
   }
 
+  /**
+   * The router's own check of its drawing holds a trace to an area's rule where its copper is in the
+   * area, as KiCad and the check of a session do ({@link #theCheckTakesATracesAreasFromItsCopper}):
+   * the same two traces at the top edge of NECK_JACK, whose 0.1 holds for the pair's trace with its
+   * centre line 0.01 outside, not with it 0.12 outside.
+   */
+  @Test
+  void theDrawingCheckTakesATracesAreasFromItsCopper() throws Exception {
+    Design design = Dsn.readDsn("boards-large/omnibone-mainboard.dsn");
+    int pair = design.netIds.get("/mpu/ETH_TRD1_N");
+    int other = design.netIds.get("Net-(J1601-MXCT2)");
+    for (double out : new double[] {0.01, 0.12}) {
+      double y = -68.88 + out;
+      double y2 = y + 0.105 + 0.2025;
+      java.util.Map<Integer, List<double[]>> lines = new java.util.LinkedHashMap<>();
+      lines.put(1, List.of(new double[] {40, y}, new double[] {41, y}));
+      lines.put(2, List.of(new double[] {40, y2}, new double[] {41, y2}));
+      java.util.Map<Integer, Integer> nets = java.util.Map.of(1, pair, 2, other);
+      boolean apart = Drc.checkExact(design.board, lines, nets, 0).stream()
+          .noneMatch(v -> v.wires.length == 2 && v.kind.equals("spacing"));
+      assertEquals(out < 0.1, apart, "centre line " + out + " outside");
+    }
+  }
+
+  /**
+   * The same where an area asks more: inside HV (above y = -5) 0.5 mm from other copper, elsewhere
+   * 0.2. A trace of A has its centre line 0.05 below the area's edge and its copper 0.05 in it; a
+   * trace of B runs below it, outside the area, 0.3 from it. KiCad holds A to the area's 0.5: so must
+   * the router's check, which by the centre line held it to 0.2 and let it through.
+   */
+  @Test
+  void theDrawingCheckHoldsATraceToAStricterAreaItsCopperIsIn() throws Exception {
+    Path dir = hvBoard();
+    Design design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    assertTrue(design.board.rules.local(), design.kicad);
+    java.util.Map<Integer, List<double[]>> lines = new java.util.LinkedHashMap<>();
+    lines.put(1, List.of(new double[] {3, -5.05}, new double[] {17, -5.05}));
+    lines.put(2, List.of(new double[] {3, -5.55}, new double[] {17, -5.55}));
+    java.util.Map<Integer, Integer> nets = java.util.Map.of(1, design.netIds.get("A"), 2, design.netIds.get("B"));
+    List<Drc.Violation> found = Drc.checkExact(design.board, lines, nets, 0);
+    assertTrue(found.stream().anyMatch(v -> v.wires.length == 2 && v.kind.equals("spacing") && v.required > 0.45), found::toString);
+  }
+
+  /**
+   * A trace with a point twice over (a segment of no length) where it enters an area: that segment
+   * is in other areas than its neighbours (its copper a disc wholly inside), and as a piece of its
+   * own it was a line of one point, which the board outline does not "contain": an "outline"
+   * violation 92 mm inside the edge, which shut PCIE_REFCLK's way on the mainboard (2026-12-12).
+   */
+  @Test
+  void aTracesPointTwiceOverIsNoPieceOfItsOwn() throws Exception {
+    Path dir = hvBoard();
+    Design design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    List<double[]> line = List.of(new double[] {3, -7}, new double[] {10, -4}, new double[] {10, -4}, new double[] {17, -7});
+    int a = design.netIds.get("A");
+    for (Drc.Piece p : Drc.pieces(design.board.rules, 1, a, line, 0)) {
+      assertTrue(p.line().getLength() > 0.0, "a piece of no length");
+    }
+    List<Drc.Violation> found = Drc.checkExact(design.board, java.util.Map.of(1, line), java.util.Map.of(1, a), 0);
+    assertTrue(found.stream().noneMatch(v -> v.kind.equals("outline")), found::toString);
+  }
+
+  /** A board 20 x 10 with nets A and B and an area HV (board y above -5) asking 0.5 mm. */
+  private Path hvBoard() throws Exception {
+    Path dir = Files.createDirectories(tmp.resolve("hv"));
+    Files.writeString(
+        dir.resolve("hv.dsn"),
+        """
+        (pcb hv
+          (parser (host_cad weaveengine))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -10000 0 -10000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component IMG (place P1 1000 -5050 front 0) (place P2 19000 -5050 front 0)
+                           (place P3 1000 -5550 front 0) (place P4 19000 -5550 front 0))
+          )
+          (library
+            (image IMG (pin SQ 1 0 0))
+            (padstack SQ (shape (polygon F.Cu 0 -100 -100 100 -100 100 100 -100 100 -100 -100)) (attach off))
+          )
+          (network
+            (net A (pins P1-1 P2-1))
+            (net B (pins P3-1 P4-1))
+            (class kicad_default A B (rule (width 200) (clearance 200)))
+          )
+          (wiring)
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("hv.kicad_pcb"),
+        """
+        (kicad_pcb (version 20240108) (generator "test")
+          (layers (0 "F.Cu" signal))
+          (zone (net 0) (net_name "") (layers "F.Cu") (name "HV")
+            (keepout (tracks allowed) (vias allowed) (pads allowed) (copperpour allowed) (footprints allowed))
+            (polygon (pts (xy 0 0) (xy 20 0) (xy 20 5) (xy 0 5))))
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("hv.kicad_dru"),
+        """
+        (version 1)
+        (rule "hv"
+          (condition "A.intersectsArea('HV')")
+          (constraint clearance (min 0.5mm)))
+        """,
+        StandardCharsets.UTF_8);
+    return dir;
+  }
+
   /** The omnibone mainboard's own rules: clearances relaxed in the FPGA's courtyard and escape area. */
   @Test
   void theMainboardsRulesHoldWhereTheySay() throws Exception {

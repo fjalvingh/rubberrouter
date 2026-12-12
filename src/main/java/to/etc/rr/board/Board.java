@@ -81,6 +81,14 @@ public final class Board {
    */
   public Set<Integer> prized = Set.of();
 
+  /**
+   * Where a pair may neck down, by the pair's name ({@code -Dwe.pairs.neckNeeded}): inside its rule
+   * areas, only within this shape. Set by the stage that lays the pairs first, for a pair that could
+   * not be laid at full width; a pair not named here keeps its full width (unless {@code
+   * -Dwe.pairs.neck} narrows every pair in every such area).
+   */
+  public Map<String, Geometry> pairNecks = Map.of();
+
   public Board(Polygon outline) {
     this.outline = outline;
   }
@@ -116,6 +124,7 @@ public final class Board {
     b.components = components;
     b.pairs = pairs;
     b.prized = prized;
+    b.pairNecks = pairNecks;
     return b;
   }
 

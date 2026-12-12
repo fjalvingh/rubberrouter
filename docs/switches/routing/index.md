@@ -43,10 +43,11 @@ that a later change can be measured against them again.
 | `we.pairs.noTurnBack` | on | default | With `pairs`: a pair's route may not turn by more than 90 degrees at a via (the sharpest turn its two vias are spaced for), judged by the trace pulled taut through the route's gates; the search plans again without that via. |
 | `we.pairs.again` | off | candidate | With `pairs`: where pairs routed as one wide net stay open, the board is routed again with those pairs as two loose nets each, and the routing with the fewest connections open is kept. |
 | <a id="we-pairs-again-passes"></a>`we.pairs.again.passes` | 2 | knob | With `pairs.again`: at most N further routings ([see below](#we-pairs-again)). |
-| `we.pairs.boneFirst` | off | candidate | With `pairs`: an end of a pair whose balls lie in a ball array, one of them three rings deep or more, starts at a port on a layer below, and both balls get a dog-bone; the lead-ins run from the dog-bones' vias to the port. |
-| `we.pairs.viaAhead` | off | candidate | With `pairs`: COS (-1 to 1) keeps the search from offering a pair's wide net a via point at which the straight way in from its pad and the straight way on to the goal turn sharper than that cosine, so that fewer plans are made only to be refused by `pairs.noTurnBack`. |
+| `we.pairs.boneFirst` | on (since 2026-12-12) | candidate | With `pairs`: an end of a pair whose balls lie in a ball array, one of them three rings deep or more, starts at a port on a layer below, and both balls get a dog-bone; the lead-ins run from the dog-bones' vias to the port. |
+| `we.pairs.viaAhead` | -0.5 (since 2026-12-12; NaN: off) | candidate | With `pairs`: COS (-1 to 1) keeps the search from offering a pair's wide net a via point at which the straight way in from its pad and the straight way on to the goal turn sharper than that cosine, so that fewer plans are made only to be refused by `pairs.noTurnBack`. |
 | `we.pairs.faceApart` | off | out | Taken out on 2026-12-09: it changed no routing. It was: with `pairs`, K (in widths across of the pair) keeps a pair's ends from facing another pair's end straight across within K widths, where the other way serves ([see below](#we-pairs-faceapart)). |
 | `we.pairs.neck` | off | candidate | With `pairs`: inside a rule area whose custom rules let the pair's traces be narrower or closer together (the mainboard's `NECK_*`), the pair is routed and drawn narrower there ([see below](#we-pairs-neck)). |
+| `we.pairs.neckNeeded` | on | candidate | With `pairs.alone` and without `pairs.neck`: a pair that cannot be laid at its full width is laid again, narrowed at one end only, inside that part's pin field, where a rule area lets it; pairs in its way there too ([see below](#we-pairs-neckneeded)). |
 | `we.pairs.wrap` | on | default | With `pairs`: where a pair turns at a via, the side on the outside of the turn, which passes the other net's via, is bent round that via at the clearance. |
 | `we.pairs.joinNear` | on | default | With `pairs`: a port's lead left open whose two ends lie at most 1 mm apart is joined by a straight piece where that keeps the clearance (see below). |
 | `we.pairs.keepExits` | on | default | With `pairs`: the vias to the planes, placed on the empty board, keep out of the way the pair's trace leaves each end (its width, as far as its width), else no trace could leave a fanned end among ground pins. |
@@ -454,7 +455,7 @@ heap in its third routing; under `-Xmx20g` it took 22.6 GB of memory. With 1 a b
 twice the time of one routing, not three times; what it gives up are the pairs that open only in the second routing
 (the mainboard, seed 0: MPU_PCIE_CLK, open as a pair in the routing that was kept).
 
-<a id="we-pairs-bonefirst"></a>**`pairs.boneFirst` (off): a pair leaves a ball array as a ball does.** A ball three rings deep in
+<a id="we-pairs-bonefirst"></a>**`pairs.boneFirst` (on with pairs since 2026-12-12): a pair leaves a ball array as a ball does.** A ball three rings deep in
 an array leaves through a dog-bone: a via in the gap beside it, put there before the routing, and a trace from
 the via on a layer below. A pair whose balls lie that deep was nevertheless brought out on the balls' own layer:
 fanned in to a spot outside the array, or by two lead-ins to a port there. On that layer one trace fits between two
@@ -469,7 +470,14 @@ open against 36 and three pairs laid whole against one, in half as much time aga
 !w A first trial: the corner without pairs has 3 open. Ten of the sixteen pairs still do not get from their
 !w port to the connector; the ports stand close together at the array's corner.
 
-<a id="we-pairs-viaahead"></a>**`pairs.viaAhead=COS` (off): no via point behind the pad.** The rule above is tested when a plan is
+!i On by default since 2026-12-12, with `viaAhead` at -0.5, from the mainboard's pairs laid alone first (three
+!i seeds alike): 22 lines of the other nets across the pairs on a layer of both ends against 27 (with
+!i `pairs.others` at 10), all nine laid, every skew within its limit, and PCIE_REFCLK coupled 80 % against 36 %.
+!i Without the switch that pair's port stood on the balls' layer while its balls are reached through their
+!i dog-bones on the layer below, so each lead changed layer by a via of its own, one of them 15 mm round. Whole
+!i mainboard runs with both are still owed. `-Dwe.pairs.boneFirst=false` gives the old way.
+
+<a id="we-pairs-viaahead"></a>**`pairs.viaAhead=COS` (-0.5 with pairs since 2026-12-12): no via point behind the pad.** The rule above is tested when a plan is
 placed, on the trace pulled taut through its gates. A plan that fails it is refused and planned again without that
 via point, eight plans at most, and where a pair leaves a crowded array most of them fail in turn: in the corner
 of Glasgow at U8 (50 nets, 16 of them pairs) 12 229 of the 14 626 refused plans of the pairs were refused for
@@ -482,7 +490,8 @@ refused for turning back fell to 2102 (COS 0) and 3386 (COS -0.5), the run took 
 result stayed where it was (158 of 194 routed against 159, 35 and 36 open against 37, 6 and 7 pairs laid against 5).
 
 !i One corner on one seed: it is not judged yet over perturbed runs, and the corner still loses more with pairs
-!i than without, for another reason.
+!i than without, for another reason. On by default at -0.5 since 2026-12-12 with `pairs.boneFirst` (see there);
+!i `-Dwe.pairs.viaAhead=NaN` turns it off.
 
 <a id="we-pairs-faceapart"></a>**`pairs.faceApart=K` (taken out): no end facing another pair's end.** A pair's two ends face
 one side or the other of the line through their pads, both turned together, so that P stays on the left; of the
@@ -525,9 +534,28 @@ when it crosses the line of the two pads beyond them, not a pitch beyond the out
 
 ![A pair entering a neck-down area, to scale: the sides narrow at the area's edge, move in at 45 degrees in the band, and keep the narrow pitch in the core](sw-pairs-neck.svg)
 
-!w Not yet judged: no routing has been run with it. On the mainboard each of the nine pairs is 0.301 mm wide in
-!w the four areas' cores (the join alone, no routing). The ends of a pair are still made at the full pitch: an end
-!w inside a core has its sides move in from the pads.
+!i On the whole mainboard, with the pairs routed among the other nets (five seeds, 2026-12-09), it laid ETH_TRD3
+!i at J1603 in every run, against none without it, and cost about two connections a run, all of plain nets at U1;
+!i without the neck in `NECK_U1` alone that cost was gone. With the pairs laid first (`pairs.alone`) all nine are
+!i laid at full width, and the switch then narrows every pair wherever it crosses an area, 3 to 26 mm of each.
+!i The ends of a pair are still made at the full pitch: an end inside a core has its sides move in from the pads.
+
+<a id="we-pairs-neckneeded"></a>**`pairs.neckNeeded` (on with `pairs.alone`): the neck only where a pair needs
+it.** At the pins themselves a pair seldom needs it: the stretch from its two pins to where the pair begins is
+drawn as two leads, and a rule area narrows each lead as a trace of its own. Where it is needed is where pairs
+crowd: two or three pairs leaving a fine-pitch connector side by side, through room that holds them narrowed but
+not at their full width (the mainboard's ETH_TRD1 and ETH_TRD3 at J1603 on 2026-12-08). With the pairs laid first,
+every pair is laid at its full width. A pair that is not gets a neck at one of its ends: the end nearest where its
+routing stayed open, of those whose part lies in one of the pair's rule areas. The neck holds only inside that
+part's pin field (the hull of its pads, grown by twice the pair's width) within the area, and the pairs are laid
+again. If the pair is still not laid there and another pair's trace stood in its way, that pair narrows at the same
+part too. So on until every pair is laid or nothing is left to narrow. Stage 1's line says which pair was narrowed
+where, and how many times the pairs were laid again.
+
+![Three pairs leave a row of pins at a 0.5 mm pitch through a 2.3 mm channel: the outer two narrow from their pins to past the channel, the middle one keeps its full width, as does every pair beyond; the magenta lines are the edges of the rule areas, the lowest that of the area round the pins](sw-pairs-neckneeded.png)
+
+!i On the mainboard no pair needs it (all nine are laid at full width), so a run there is the same as without any
+!i neck. It acts only where the pairs are laid first; `pairs.neck` narrows every pair in every area instead.
 
 <a id="we-pairs-wrap"></a>**`pairs.wrap` (on): the outer side round the inner via.** At a turn the side on the outside passes the other
 net's via. The spacing of the two vias keeps that clear only up to about 53 degrees: at PCIE_MPU_TX's

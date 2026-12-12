@@ -194,3 +194,12 @@ the day has the reasons and the measurements.
 - **2026-12-11 (21:55):** T8 steps 1 to 3: "Commit the changes, and the mainboard runs are OK for the night"
   (b1df3b8; `day11/night11.sh`, seeds 1 and 2 of the two stages against `mb-n10-o1`, `-o2`). Code changes
   made during the night by the night's own sessions (T31): "I will need to think about that."
+- **2026-12-12:** "Commit today's work" (e8dd211). The neck only where needed: asked what it does to the plain
+  nets; "Yes" to two whole mainboard runs tonight without the neck (price 10, seeds 1 and 2) before it is built.
+- 2026-12-12 evening: after the neck off cost 7 open on two seeds (the pairs' ends at J1603 take the channel the
+  plain nets come out by), the whole mainboard with the new code, the neck off (`neckNeeded`) and on, seeds 1 and
+  2, tonight after the Glasgow Z6 runs (`day12/night13.sh`, 4 x 1.5 h). The user: "Yes".
+- 2026-12-12 evening, the user: "You will be able to run more in parallel when I'm done with the PC, which I
+  expect will be around 23:00. You will then be able to use it until around 9:00". `night13` became a list of
+  eight (the neck off and on, seeds 1, 2, 0, 3) for two workers, the second from 23:00 if 22 GB are free; no run
+  starts after 07:15.
