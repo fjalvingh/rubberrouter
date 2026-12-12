@@ -243,7 +243,7 @@ public final class PairsFirst {
   }
 
   /** The copper of the laid pairs in stage 1's result: its traces (as they are written) and vias. */
-  private record Copper(
+  record Copper(
       RoutingResult from,
       List<Integer> wires,
       List<Pad> vias) {
@@ -313,15 +313,21 @@ public final class PairsFirst {
       for (int w : r.connections.keySet()) {
         next = Math.max(next, w + 1);
       }
+      // (each run of one width a trace of its own at that width: a lead of a pair is drawn as its
+      // lead net, whose rules only stage 1's board has; stage 2's would draw it at the class width)
       for (int w : wires) {
-        int id = next++;
-        lines.put(id, from.polylines.get(w));
-        wireNet.put(id, from.wireNet.get(w));
-        wireLayer.put(id, from.wireLayer.get(w));
-        copyIf(from.teardrops, drops, w, id);
-        copyIf(from.wireCap, caps, w, id);
-        copyIf(from.wireWidth, widths, w, id);
-        copyIf(from.widthNet, widthNet, w, id);
+        boolean first = true;
+        for (Run run : runs(from, from.board.rules, w)) {
+          int id = next++;
+          lines.put(id, new ArrayList<>(run.points()));
+          wireNet.put(id, from.wireNet.get(w));
+          wireLayer.put(id, from.wireLayer.get(w));
+          widths.put(id, run.width());
+          if (first) {
+            copyIf(from.teardrops, drops, w, id);
+            first = false;
+          }
+        }
       }
       int nextPad = 0;
       for (Pad p : r.board.pads) {
@@ -364,8 +370,8 @@ public final class PairsFirst {
       for (int w : wires) {
         int net = from.wireNet.get(w);
         int layer = from.wireLayer.getOrDefault(w, 0);
-        for (Run run : runs(from, rules, w)) {
-          add(out, Dsn.pathCopper(run.points(), run.width() / 2.0, to.etc.rr.board.Pad.FLAT_ON_AXES), net, Set.of(layer));
+        for (Run run : runs(from, from.board.rules, w)) { // (stage 1's rules: they know its lead nets)
+          out.addAll(trace(run, net, layer));
         }
         for (List<double[]> poly : from.teardrops.getOrDefault(w, List.of())) {
           if (poly.size() >= 3) {
@@ -384,6 +390,20 @@ public final class PairsFirst {
           o.clearance = rules.viaClearanceFor(d, drill);
           out.add(o);
         }
+      }
+      return out;
+    }
+
+    /**
+     * A kept trace as locked copper: one obstacle a segment, as KiCad has the tracks. A board's own
+     * rule that holds for copper in an area (a pair's neck-down at the pins: 0.1 mm) then holds for
+     * the segments in the area only, as KiCad checks it, and not for a whole run that ends there.
+     */
+    static List<Obstacle> trace(Run run, int net, int layer) {
+      List<Obstacle> out = new ArrayList<>();
+      List<double[]> pts = run.points();
+      for (int k = 0; k + 1 < pts.size(); k++) {
+        add(out, Dsn.pathCopper(pts.subList(k, k + 2), run.width() / 2.0, Pad.FLAT_ON_AXES), net, Set.of(layer));
       }
       return out;
     }

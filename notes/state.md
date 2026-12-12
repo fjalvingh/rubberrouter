@@ -58,6 +58,14 @@ costs about 11 open connections, at the MPU's pairs at J1603 (ETH_TRD0, MPU_PCIE
 lines of the other nets crossing a kept pair, 67 / 54 against 50 / 38, the same on every seed) ranks them as the
 open counts do: it is to judge the variants of T8's pairs stage before full runs.
 
+**T8's two stages in the router (`PairsFirst`, b1df3b8; the night of 2026-12-11/12):** stage 1 lays the pairs
+as the pairs-alone routing did, byte for byte. Stage 2 had two faults, fixed and not yet committed (kept
+traces one obstacle a segment, as KiCad checks an area rule; at stage 1's widths): b1df3b8 gave KiCad 299
+clearance errors at the kept pairs on seed 2 (26 open), the subset with the fixes none. With the fixes the whole
+mainboard (`mb-n11-b2`, `-b1`, 1:24 each) is clean in KiCad, 30 and 35 open on seeds 2 and 1 against the locked
+runs' 35 and 33: stage 2 in the router gives what locking the pairs by hand gave. What is left is where the
+pairs lie (the designer's placement: 19.0).
+
 ## The baselines, at today's defaults
 
 | Board | Run | Result |

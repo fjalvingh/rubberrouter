@@ -2193,3 +2193,70 @@ The stop and its lines work on a real board; with `gy`'s switches stage 1 gives 
 `boneFirst` and `viaAhead` 13 of the 16 LVDS pairs are not laid and stage 1 takes six times as long**: both
 are candidates, off; to be judged as defaults of the pairs stage (the mainboard's stage 1 lays 9 of 9 without
 them).
+
+### The night of 2026-12-11/12: stage 2 on the whole mainboard, two faults in it, fixed
+
+`day11/night11.sh` (21:57, the user: "the mainboard runs are OK for the night"): the mainboard with `-Dwe.pairs`
+(two stages, b1df3b8, `day11/rr-pf.jar`) and the neck, `--workers 8 --heat 8`, `-Xmx16g`, seeds 1 and 2 side by
+side, against the night before's runs with the same pairs locked through KiCad (`mb-n10-o1` / `-o2`: KiCad 33
+and 35 open, no error).
+
+- `mb-n11-a1` (seed 1): **killed by the kernel's out-of-memory killer at 22:24** (27 min, 18.1 GB resident; the
+  two runs together 36 GB beside the desktop). No result. Two 16 GB mainboard runs side by side are too many on
+  this machine with the desktop open: one at a time.
+- `mb-n11-a2` (seed 2, 1:51, 18.1 GB): 1216 / 1243 routed, 9 of 9 pairs laid alone first (114 s) and kept;
+  KiCad **26 open in 22 nets, but 299 clearance errors** and 5 solder-mask bridges (the locked run: 35 open, no
+  error). The errors: other nets' tracks 0.10 mm from the kept pairs where DiffPair-100 asks 0.2 (DBG1 beside
+  MPU_PCIE_RX_N 145, DBG3 beside PCIE_FPGA_TX_N 85, SD_DAT1(_J) beside ETH_TRD0_N 38, ...), and 3 inside a
+  pair (PCIE_MPU_TX_P's track 0.05 from U1-A8, N's ball). Its open count does not count.
+
+Found on a subset (`day11/clr*`, `RouteSome`, the 18 pair nets and the 8 nets KiCad named, seed 2, about 6
+min; `day11/pairclr.py` counts KiCad's clearance errors between a pair's copper and copper the run routed, the
+pads the subset made netless left out):
+
+1. **A kept trace was one obstacle a run; KiCad checks its tracks one by one.** The board's rule "Diff-pair
+   neck-down at the pins" gives pair copper 0.1 mm where it touches one of the four NECK areas. The router
+   judges a fixed item's areas from its whole shape (`Locals.placeOf`), so a run ending in a neck area was 0.1
+   all along. Locked wiring from a DSN comes a track at a time, which is why the locked runs were clean. Now
+   one obstacle a segment (`PairsFirst.Copper.trace`); the pairs' 1,900 segments are as many as the 1,949
+   locked tracks of the night before.
+2. **A pair's leads were drawn at the board's default width in the merged result.** A lead from a port to a
+   pad is routed as a lead net (`widthNet`) that only stage 1's board knows (`PairNets.join` copies the rules);
+   the session writer and the obstacles looked it up in stage 2's rules and drew it 0.2 where it was laid 0.1
+   (PCIE_MPU_TX_P at U1-A8). Now the kept traces are taken at stage 1's rules and given to the merged result
+   a trace a run, each at its own width.
+
+| Subset run | Jar | KiCad clearance errors | Of them pair against routed copper |
+|---|---|---|---|
+| `clr` | b1df3b8 | 451 | 374 (326 against tracks at 0.2, 13 against pads, 35 inside a pair) |
+| `clr2` | fix 1 | 128 | 52 (14 against pads, 38 inside a pair) |
+| `clr4` | fixes 1 and 2 (`rr-pf4.jar`) | 75 | **0** (the 75 all against pads made netless by the subset) |
+| `clr3` | stage 1 alone (`-Dwe.pairs.only`) | 0 | 0 |
+
+Each subset also has 3 Ethernet skew errors (KiCad 0.4 to 1.3 mm), stage 1 alone too, and the whole run
+`mb-n11-a2` none: from the subset, not looked into further.
+
+Tests: `aKeptTraceKeepsItsClassClearanceOutsideANeckArea` (the mainboard's rules: a kept trace from NECK_U1 to
+15 mm outside, the far segment 0.2, the near one 0.1, the whole as one obstacle 0.1) and
+`aPairLaidFirstFromAPortKeepsItsWidth` (a pair of a 0.15 class with diode pads at a port: the traces to the
+diodes drawn 0.15; with stage 2's rules 0.2, checked failing); 347 pass. Seen on the way, older and not
+changed: a port's own lead is drawn 0.2 (`End.leadWidth`) in a pair of a 0.15 class, with or without the
+pairs laid first (only wider than asked, no error; on the mainboard the class is as wide as the default).
+
+`day11/night11b.sh` (00:14, the same agreed night, one seed at a time, `rr-pf4.jar`): `mb-n11-b2`, then
+`mb-n11-b1`, about 3:45 in all; end file `day11/night11b.end`.
+
+The rerun ended at 03:05 (both runs whole, one at a time, 50 GB available at each start, 18.1 / 18.3 GB
+resident). KiCad on the board with the session imported:
+
+| Run | Seed | Routed (router) | Pairs laid alone and kept | KiCad errors | KiCad open | The locked run, same seed (`mb-n10-o`) | Time |
+|---|---|---|---|---|---|---|---|
+| `mb-n11-b2` | 2 | 1213 / 1245 | 9 of 9 (108.7 s) | **none** | **30 in 26 nets** | 35 in 29 | 1:24:04 |
+| `mb-n11-b1` | 1 | 1208 / 1245 | 9 of 9 (104.1 s) | **none** | **35 in 32 nets** | 33 in 27 | 1:24:00 |
+
+The router's own measure of the sessions: smallest gaps 0.1500 trace-pad and 0.1501 trace-trace, OK (`a2`:
+0.051, violations). Pairs: coupled 93 % of the length, skew 0.00 (the 0.54 "most" of `b1` is as `o1`'s).
+**Stage 2 in the router gives what the locked runs gave**: 32.5 open on average against 34.0, every error
+gone; two seeds, within the ±few of one run's noise. Stage 1 depends on the seed (PCIE_FPGA_TX 18.508 mm on
+seed 1, 18.020 on seed 2), where the locked runs all had seed 0's pairs. With the pairs laid first the whole
+run takes 1:24, against 1:33 and 2:02 for the locked runs (alone on the machine; `a2` beside `a1` took 1:51).

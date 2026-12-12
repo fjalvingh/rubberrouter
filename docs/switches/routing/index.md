@@ -281,7 +281,9 @@ what they cost the rest, which can be measured and worked on.
 **What it does.** The run has two stages. Stage 1 routes the pair nets alone: every other net's pads are
 copper of no net (the plane nets stay, so the pairs leave room for their vias). A pair laid whole and clean is
 kept: its traces and vias become locked copper of its nets, as a DSN's wiring of type fix is, its vias with
-what the hole clearance asks of a narrow ring. Stage 2 routes the rest of the board round it, the pairs no
+what the hole clearance asks of a narrow ring. Its traces are kept a track at a time and at the widths stage 1
+laid them at, as KiCad has them: a custom rule for an area (a pair's neck-down at the pins) then holds for the
+tracks in the area only, as KiCad checks it, and not for a whole trace that ends there. Stage 2 routes the rest of the board round it, the pairs no
 longer pairs. Nothing else of stage 1 is kept: the plane vias and dog-bones are laid again in stage 2. The SES
 holds both stages, and each laid pair's line says "laid alone first and kept".
 
@@ -321,8 +323,10 @@ import).
 
 **On the boards.** The mainboard, seed 0: stage 1 lays all nine pairs in 133 s, the same copper, byte for byte,
 as the pair nets routed alone before. The locked form measured by hand on the night of 2026-12-10, five seeds a
-side: with the router's own pairs kept KiCad finds 29.8 connections open, with the designer's 19.0; where the
-router lays the pairs is what is to be worked on next.
+side: with the router's own pairs kept KiCad finds 29.8 connections open, with the designer's 19.0. The two stages in the
+router, the whole mainboard, seeds 1 and 2: KiCad finds no error, and 35 and 30 connections open, against 33 and
+35 with the router's pairs locked by hand (the same seeds); a run takes 1:24. Where the router lays the pairs is what is to be
+worked on next.
 
 ### The pair's other switches, one by one
 

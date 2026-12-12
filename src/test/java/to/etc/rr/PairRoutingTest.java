@@ -11,11 +11,14 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.LineString;
 import to.etc.rr.board.Board;
+import to.etc.rr.board.Locals;
 import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Pair;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
+import to.etc.rr.io.Design;
+import to.etc.rr.io.Dsn;
 import to.etc.rr.plan.Options;
 import to.etc.rr.plan.PairNets;
 import to.etc.rr.plan.Pairs;
@@ -380,6 +383,74 @@ class PairRoutingTest {
     assertEquals(1, on.pairsFailed.size());
     assertTrue(on.pairsFailed.get(0).endsWith("; routed as two loose nets (-Dwe.pairs.stop=false)"), on.pairsFailed.get(0));
     assertTrue(on.wireNet.containsValue(2)); // (S is routed)
+  }
+
+  /**
+   * T8: a kept trace is held to an area's rule only where it is in the area, as KiCad checks its
+   * tracks one by one. On the mainboard a pair necks down to 0.1 mm with 0.1 mm clearance in
+   * NECK_U1 and keeps its class's 0.2 mm outside it. A kept trace of a pair from inside the area to
+   * 15 mm outside it is locked copper a segment at a time: the segment far outside asks 0.2 of
+   * other copper. As one obstacle the whole trace would touch the area and ask only 0.1 along all
+   * of it (the night of 2026-12-11: 299 clearance errors at the kept pairs).
+   */
+  @Test
+  void aKeptTraceKeepsItsClassClearanceOutsideANeckArea() throws Exception {
+    Design design = Dsn.readDsn("boards-large/omnibone-mainboard.dsn");
+    Rules rules = design.board.rules;
+    int pair = design.netIds.get("/mpu/ETH_TRD0_N");
+    int plain = design.netIds.get("/+15");
+    assertEquals(0.1, rules.widthIn(pair, 0, rules.maskAt(144, -140, 0)), 1e-9); // (in NECK_U1)
+    assertEquals(0.205, rules.widthIn(pair, 0, rules.maskAt(144, -125, 0)), 1e-9); // (outside it)
+    List<double[]> line = new ArrayList<>();
+    for (int k = 0; k <= 15; k++) {
+      line.add(new double[] {144, -140 + k});
+    }
+    List<Obstacle> kept = PairsFirst.Copper.trace(new PairsFirst.Run(line, 0.205), pair, 0);
+    assertEquals(15, kept.size());
+    Locals.Place far = rules.locals.placeOf(kept.get(kept.size() - 1).shape, 0);
+    assertEquals(0.2, rules.pair(Rules.track(pair, 0, far.ownIn()), Rules.track(plain, 0, far.ownIn())), 1e-9);
+    Locals.Place near = rules.locals.placeOf(kept.get(0).shape, 0);
+    assertEquals(0.1, rules.pair(Rules.track(pair, 0, near.ownIn()), Rules.track(plain, 0, near.ownIn())), 1e-9);
+    Locals.Place whole = rules.locals.placeOf(Dsn.pathCopper(line, 0.1025, false), 0);
+    assertEquals(0.1, rules.pair(Rules.track(pair, 0, whole.ownIn()), Rules.track(plain, 0, whole.ownIn())), 1e-9);
+  }
+
+  /**
+   * T8: a pair laid first from a port is kept at the width it was laid at. The traces from its port
+   * to the other pads of its nets (here a protection diode's) are routed as lead nets, which only
+   * stage 1's board knows; kept in stage 2's result they are drawn at their own width, not at the
+   * board's default (the mainboard, 2026-12-11: PCIE_MPU_TX_P's lead at U1 drawn 0.2 where it was
+   * laid 0.1, 0.05 mm from N's ball). The pair's nets are of a class 0.15 wide, the board's 0.2.
+   */
+  @Test
+  void aPairLaidFirstFromAPortKeepsItsWidth() {
+    Board board = pairBoard(false, false);
+    board.pads.add(Pad.rect(6, 21, 6.5, 0.6, 0.4, 0, 0.0, "D1-1", Set.of(0)));
+    board.pads.add(Pad.rect(7, 21, 13.5, 0.6, 0.4, 1, 0.0, "D2-1", Set.of(0)));
+    board.pairs = new ArrayList<>(List.of(new Pair("D", 0, 1, 0.15, 0.2, Double.NaN, Map.of())));
+    board.rules.netWidth.put(0, 0.15);
+    board.rules.netWidth.put(1, 0.15);
+    Options o = new Options();
+    o.pairs = true;
+    RoutingResult r = RouterTest.route(board, o);
+    assertTrue(r.pairs.get(0).how().contains("from a port") && r.pairs.get(0).how().endsWith("laid alone first and kept"), r.pairs.get(0).how());
+    assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted + " " + r.why);
+    int toDiodes = 0;
+    for (int w : r.polylines.keySet()) {
+      int net = r.wireNet.get(w);
+      List<double[]> l = r.polylines.get(w);
+      double[] end = l.get(l.size() - 1);
+      boolean diode = (net == 0 || net == 1) && (Math.hypot(end[0] - 21, end[1] - (net == 0 ? 6.5 : 13.5)) < 0.3
+          || Math.hypot(l.get(0)[0] - 21, l.get(0)[1] - (net == 0 ? 6.5 : 13.5)) < 0.3);
+      if (diode) {
+        for (PairsFirst.Run run : PairsFirst.runs(r, r.board.rules, w)) { // (as the session writes it)
+          assertEquals(0.15, run.width(), 1e-9, "the trace of " + board.netNames.get(net) + " to its diode");
+        }
+        toDiodes++;
+      }
+    }
+    assertTrue(toDiodes >= 2, "the traces to the two diodes: " + toDiodes);
+    assertApart(board, r);
   }
 
   /**

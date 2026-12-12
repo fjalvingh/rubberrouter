@@ -191,4 +191,6 @@ the day has the reasons and the measurements.
   copy (the designers' via 0.3 / 0.2 and pair 0.09 / gap 0.1 in the class; the old one is in git before that
   commit). The neck: "I agree with your proposal": no default that names an area (`NECK_U1`); the neck goes
   into T8's pairs stage as a neck only where a pair needs it to reach its pads, judged there.
-
+- **2026-12-11 (21:55):** T8 steps 1 to 3: "Commit the changes, and the mainboard runs are OK for the night"
+  (b1df3b8; `day11/night11.sh`, seeds 1 and 2 of the two stages against `mb-n10-o1`, `-o2`). Code changes
+  made during the night by the night's own sessions (T31): "I will need to think about that."
