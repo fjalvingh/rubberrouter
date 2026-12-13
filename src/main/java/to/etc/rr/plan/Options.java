@@ -144,6 +144,15 @@ public final class Options {
   public boolean pairsNeckNeeded = !"false".equals(System.getProperty("we.pairs.neckNeeded"));
 
   /**
+   * T8 ({@code -Dwe.pairs.turnNeeded}, on with the pairs laid first): the pairs are laid with no lead
+   * turned; a pair that cannot be laid so is laid again with a lead turned round the other net's pad
+   * at a fanned-in end where its two nets would otherwise cross (a pair twisted between its ends:
+   * Glasgow's Z6 and Z10), and so on until no pair left open was laid without the turn ({@code
+   * to.etc.rr.PairsFirst}). {@code -Dwe.pairs.turn} turns every pair's ends instead.
+   */
+  public boolean pairsTurnNeeded = !"false".equals(System.getProperty("we.pairs.turnNeeded"));
+
+  /**
    * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) has its room back
    * before the last fill, which keeps only what is drawn clean.
    */
@@ -257,6 +266,7 @@ public final class Options {
     o.pairsStop = pairsStop;
     o.pairsOthers = pairsOthers;
     o.pairsNeckNeeded = pairsNeckNeeded;
+    o.pairsTurnNeeded = pairsTurnNeeded;
     o.giveBack = giveBack;
     o.breakout = breakout;
     o.dogboneDepth = dogboneDepth;

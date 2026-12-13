@@ -576,6 +576,54 @@ class PairRoutingTest {
     }
   }
 
+  /**
+   * T8: the turn only where a pair needs it ({@code pairsTurnNeeded}). One layer; J1 a column of
+   * pins 1.6 x 0.3 at 0.5 mm with a wall behind it, U1 a block of balls 0.32 across at 0.8 mm, three
+   * columns, both pairs on its outer column (0.1 mm traces 0.1 apart). Pair X is twisted between its
+   * ends: at J1 N is below P, at U1 P below N; pair Y is not. Its sides can change only by a lead
+   * turned round the other's ball, behind it, between the block's columns. Without the turn X is not
+   * laid and the run stops; with the turn where needed X is laid, turned, and Y, which needs none, is
+   * laid as before.
+   */
+  @Test
+  void aTwistedPairIsLaidWithALeadTurnedOnlyWhereItNeedsIt() {
+    Board board = Board.rectangle(24, 20, new Rules(0.1, 0.1), List.of("F.Cu"));
+    Set<Integer> front = Set.of(0);
+    String[] names = {"X_P", "X_N", "Y_P", "Y_N"};
+    for (int k = 0; k < names.length; k++) {
+      board.netNames.put(k, names[k]);
+    }
+    int id = 0;
+    // J1 at x = 5, from y = 8.5: G, X_N, X_P, G, Y_P, Y_N, G (G: a pin of no net)
+    int[] j1 = {-1, 1, 0, -1, 2, 3, -1};
+    for (int i = 0; i < j1.length; i++) {
+      board.pads.add(Pad.rect(id++, 5, 8.5 + 0.5 * i, 1.6, 0.3, j1[i], 0.0, "J1-" + (i + 1), front));
+    }
+    board.addKeepout(RouterTest.pts(new double[] {3.7, 0}, new double[] {4.0, 0}, new double[] {4.0, 20}, new double[] {3.7, 20}), front);
+    // U1 at x = 15, 15.8, 16.6, from y = 8.0: the outer column G, X_P, X_N, G, Y_P, Y_N, G; the others G
+    int[] u1 = {-1, 0, 1, -1, 2, 3, -1};
+    for (int c = 0; c < 3; c++) {
+      for (int i = 0; i < u1.length; i++) {
+        board.pads.add(Pad.circle(id++, 15 + 0.8 * c, 8.0 + 0.8 * i, 0.16, c == 0 ? u1[i] : -1, "U1-" + (char) ('A' + i) + (c + 1), front, false));
+      }
+    }
+    board.pairs = new ArrayList<>(List.of(new Pair("X", 0, 1, 0.1, 0.1, Double.NaN, Map.of()), new Pair("Y", 2, 3, 0.1, 0.1, Double.NaN, Map.of())));
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    o.pairsTurnNeeded = false;
+    RoutingResult plain = RouterTest.route(board, o);
+    assertTrue(plain.stopped, () -> plain.stats.paired);
+    assertTrue(String.join("; ", plain.pairsFailed).startsWith("X "), () -> String.join("; ", plain.pairsFailed));
+    o.pairsTurnNeeded = true;
+    RoutingResult r = RouterTest.route(board, o);
+    assertFalse(r.stopped, () -> r.stats.paired + " | " + String.join("; ", r.pairsFailed));
+    assertTrue(r.pairsFailed.isEmpty(), () -> String.join("; ", r.pairsFailed));
+    assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted);
+    assertTrue(r.stats.paired.contains("turned where needed: X (laid) (the pairs laid again 1 time"), r.stats.paired);
+    assertApart(board, r);
+  }
+
   /** The board of {@link #aPairNecksDownOnlyAtTheEndWhereThePairsCrowd}, from a DSN with its KiCad board and rules. */
   private Design crowdBoard() throws Exception {
     java.nio.file.Path dir = java.nio.file.Files.createDirectories(tmp.resolve("crowd"));

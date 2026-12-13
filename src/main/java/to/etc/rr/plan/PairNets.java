@@ -546,17 +546,18 @@ public final class PairNets {
                 double ty = there[1] - here[1];
                 double tl = Math.hypot(tx, ty);
                 double[] toward = tl < 1e-9 ? new double[] {1, 0} : new double[] {tx / tl, ty / tl};
-                Fanned fd = fanIn(work, p, n, shared, sigma, i == 1, toward, half, width, between, width);
+                boolean turnHere = TURN || board.pairTurns.contains(pair.name());
+                Fanned fd = fanInTurned(work, p, n, shared, sigma, i == 1, toward, half, width, between, width, turnHere);
                 double narrow = Math.min(rules.drawn(pair.p()), rules.drawn(pair.n()));
                 if (fd == null && narrow < width - 1e-9) {
                   // (the leads necked down to the nets' own width, as between the balls of a grid)
-                  fd = fanIn(work, p, n, shared, sigma, i == 1, toward, half, width, between, narrow);
+                  fd = fanInTurned(work, p, n, shared, sigma, i == 1, toward, half, width, between, narrow, turnHere);
                 }
                 double onPad = Math.min(least(p), least(n)) - 2.0 * rules.margin - 1e-4;
                 if (fd == null && onPad < Math.min(width, narrow) - 1e-9 && onPad >= LEAST_LEAD) {
                   // (no wider than the narrower pad, less the margin, as any trace ends on a pad: a
                   // connector's pins as narrow as the gaps between them, mainboard 0.2 mm at 0.4 mm)
-                  fd = fanIn(work, p, n, shared, sigma, i == 1, toward, half, width, between, onPad);
+                  fd = fanInTurned(work, p, n, shared, sigma, i == 1, toward, half, width, between, onPad, turnHere);
                 }
                 if (fd != null) {
                   e = fd.end();
@@ -1296,10 +1297,10 @@ public final class PairNets {
    * pads, the two leads and the start of the pair (not their hull: a pin between them stays out). Null
    * where no place is free.
    */
-  static Fanned fanIn(
-      Board board, Pad p, Pad n, Set<Integer> layers, int sigma, boolean atB, double[] toward, double half, double width, double clearance, double leadWidth) {
+  static Fanned fanInTurned(
+      Board board, Pad p, Pad n, Set<Integer> layers, int sigma, boolean atB, double[] toward, double half, double width, double clearance, double leadWidth, boolean turnHere) {
     Fanned fd = fanIn(board, p, n, layers, sigma, atB, toward, half, width, clearance, leadWidth, false);
-    if (TURN && (fd == null || away(fd, toward))) {
+    if (turnHere && (fd == null || away(fd, toward))) {
       // (the pads in the other order than the pair asks here: with a lead turned round a pad)
       Fanned t = fanIn(board, p, n, layers, sigma, atB, toward, half, width, clearance, leadWidth, true);
       if (t != null && !away(t, toward)) {
@@ -1603,14 +1604,14 @@ public final class PairNets {
   }
 
   /**
-   * A trial ({@code -Dwe.pairs.turn=true}, off): where a fan-in's two leads would cross, its pads
+   * A trial ({@code -Dwe.pairs.turn=true}, off; for the pairs that need it {@link Board#pairTurns}): where a fan-in's two leads would cross, its pads
    * standing in the other order than their places in the pair, one lead goes round the other net's
    * pad, behind it (on the side away from the way the pair leaves) and past its far side, to its
    * place. On one layer that is the only way two traces change sides: a pair whose ends ask its two
    * nets on other sides (Glasgow's Z6: P above N at the connector and below it at the FPGA, its
    * designers' P round N's ball) is turned at an end. See {@link #turned}.
    */
-  static final boolean TURN = Boolean.getBoolean("we.pairs.turn");
+  public static final boolean TURN = Boolean.getBoolean("we.pairs.turn");
 
   /** With {@link #TURN}, fan-in places up to this many steps of 0.25 mm to either side of the line out of the middle. */
   static final int TURN_SIDE = Integer.getInteger("we.pairs.turnSide", 6);

@@ -18,6 +18,7 @@ that a later change can be measured against them again.
 | <a id="we-neg-stall"></a>`we.neg.stall` | 8 | default | The main negotiation stops after this many rounds without a better state. 40, with `t1.cap=1000`: PocketBeagle settled a quarter fewer open, the mainboard no gain and 2.5 to 4 times slower. `plan.Ripup`. |
 | <a id="we-neg-longfirst"></a>`we.neg.longFirst` | off | out | The main negotiation reroutes the longer connections first. PocketBeagle 172 open over three seeds against 153. |
 | `we.holesApart` | on | default | A via's hole keeps the hole-to-hole distance from the holes of other nets' vias, where their rings are so narrow that the copper's clearance does not ([see below](#we-holesapart)). |
+| `we.holesMoved` | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does ([see below](#we-holesmoved)). |
 | <a id="we-t9-ownvias"></a>`we.t9.ownVias` | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). `plan.Context`. |
 | `we.pairs` | off | candidate | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
@@ -48,6 +49,7 @@ that a later change can be measured against them again.
 | `we.pairs.faceApart` | off | out | Taken out on 2026-12-09: it changed no routing. It was: with `pairs`, K (in widths across of the pair) keeps a pair's ends from facing another pair's end straight across within K widths, where the other way serves ([see below](#we-pairs-faceapart)). |
 | `we.pairs.neck` | off | candidate | With `pairs`: inside a rule area whose custom rules let the pair's traces be narrower or closer together (the mainboard's `NECK_*`), the pair is routed and drawn narrower there ([see below](#we-pairs-neck)). |
 | `we.pairs.neckNeeded` | on | candidate | With `pairs.alone` and without `pairs.neck`: a pair that cannot be laid at its full width is laid again, narrowed at one end only, inside that part's pin field, where a rule area lets it; pairs in its way there too ([see below](#we-pairs-neckneeded)). |
+| `we.pairs.turnNeeded` | on | candidate | With `pairs.alone` and without `pairs.turn`: a pair that cannot be laid is laid again with a lead turned round the other net's pad at a fanned-in end; so on until no pair left open was laid without the turn ([see below](#we-pairs-turnneeded)). |
 | `we.pairs.wrap` | on | default | With `pairs`: where a pair turns at a via, the side on the outside of the turn, which passes the other net's via, is bent round that via at the clearance. |
 | `we.pairs.joinNear` | on | default | With `pairs`: a port's lead left open whose two ends lie at most 1 mm apart is joined by a straight piece where that keeps the clearance (see below). |
 | `we.pairs.keepExits` | on | default | With `pairs`: the vias to the planes, placed on the empty board, keep out of the way the pair's trace leaves each end (its width, as far as its width), else no trace could leave a fanned end among ground pins. |
@@ -186,6 +188,14 @@ byte for byte).
 It was found on Glasgow routed with the via its designers used, 0.3 / 0.2 mm under a hole-to-hole rule of
 0.25: a routed via stood 0.443 mm from a plane via, their holes 0.243 apart. `-Dwe.holesApart=false`
 gives the old behaviour.
+
+<a id="we-holesmoved"></a>**`holesMoved` (on): a via moved keeps its hole apart too.** A new via is placed by
+the rule above, but the routing also moves vias that stand (to give a trace room, to set a pair's vias for its
+turn), and that move kept only the copper apart: the two radii, the widest clearance and 0.02 mm. For two of
+Glasgow's pairs, whose vias are a wide via each, that let the centres come to 0.891 mm where the holes ask 0.912:
+Z3_P's via and Z1_N's in the channel of the connector J6, their holes 0.23 mm apart where 0.25 is asked
+(2026-12-13). With `holesMoved` a move is refused where a new via would be. On a board whose vias have rings wide
+enough the routing is the same byte for byte. `-Dwe.holesMoved=false` gives the old behaviour.
 
 ## <a id="we-pairs"></a>Differential pairs as pairs: `pairs`
 
@@ -412,6 +422,24 @@ balls where the pair cannot: on Glasgow 0.09 mm with 0.1 on each side is 0.29 mm
 !i vias. But Z11, Z9 and Z8 are then left open, their way to the connector taken: 191 of 205 connections
 !i routed against 197 of 206. With the switch off the routing is byte for byte as before. It stays a trial
 !i until the pairs are routed first on their own (T8), where a pair that cannot be laid stops the run.
+
+<a id="we-pairs-turnneeded"></a>**`pairs.turnNeeded` (on with `pairs.alone`): the turn only where a pair needs
+it.** Given to every pair, the turn changes the ends of pairs that need none: on Glasgow with the pairs laid first
+(2026-12-12) Z6 and both banks' Vin were laid, but Z13 and Z1 were lost at the connector's ends, whose room the
+changed pairs took first. With `pairs.turnNeeded` the pairs are laid first with no lead turned. A pair that is not
+laid may then turn a lead at a fanned-in end, and the pairs are laid again; a pair still not laid, or newly not
+laid, gets the turn in the next round, until every pair left open has had it. Stage 1's line says which pairs were
+turned, whether each was laid, and how many times the pairs were laid again.
+
+On Glasgow (seed 0, 2026-12-13) the first round gives the turn to Z6 (twisted between U8 and J6) and to both
+banks' Vin; Z6's turned lead then takes the way out of Z10's ball beside it, and Z10, which is twisted the same
+way, gets the turn in the second round. Both are laid on the front layer with no via, as the designers laid them,
+and all 16 of the FPGA's pairs are laid: 22 of the 29 pairs, against 21 without the turn and 21 with it everywhere.
+The two further rounds cost 10 minutes there (stage 1 853 s against 240).
+
+!i A pair whose wide trace arrives at an end from the side that puts P on N's pad ("P and N would cross at an
+!i end", Glasgow's Bank C Vin) is not mended by it: that is decided after the routing, not at the fan-in. On the
+!i mainboard no pair fails, so a run there is the same as without it.
 
 <a id="we-pairs-locals"></a>**`pairs.locals` (on): the custom rules for the nets a pair is made of.** For the routing a pair becomes a
 wide net, and an end at a port gets lead nets. Those nets did not exist when the board's custom rules were

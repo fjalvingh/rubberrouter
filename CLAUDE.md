@@ -72,7 +72,8 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   `pairs.neckNeeded`; the drawing check by a trace's copper (and its fix: a segment of no length).
 - **The night of 2026-12-12** (`11-pairs.md`, 2026-12-13): the whole mainboard on the new code (rr-o5) at price
   10, five seeds: KiCad 18.0 open with the neck off (the default), 19.6 with it on; against 30.5 / 23 on rr-o2.
-  The neck stays a trial. Not measured: the new code at price 0 (whether the price is still needed).
+  The neck stays a trial: `viaAhead` took its gain at J1603, its cost at U1 is left (2026-12-13 10:30).
+  Next (agreed 2026-12-13): Glasgow's J6 by day; the new code at price 0, five seeds, a night.
 - **Glasgow's J6** (`11-pairs.md` 20:35): the designers run pairs to the near column on F.Cu, to the far column
   on In2 under it and up by a via pair in the channel; ours try the far column round the ends (Z13, Z1 lost
   with `pairs.turn`). Open: why stage 1 does not take the way under. T31: the user is thinking about it.

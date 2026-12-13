@@ -148,6 +148,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.faceApart` | off | out | [routing](routing/index.md#we-pairs-faceapart) |
 | `we.pairs.neck` | off | candidate | [routing](routing/index.md#we-pairs-neck) |
 | `we.pairs.neckNeeded` | on | candidate | [routing](routing/index.md#we-pairs-neckneeded) |
+| `we.pairs.turnNeeded` | on | candidate | [routing](routing/index.md#we-pairs-turnneeded) |
 | `we.pairs.wrap` | on | default | [routing](routing/index.md#we-pairs-wrap) |
 | `we.pairs.joinNear` | on | default | [routing](routing/index.md#we-pairs-joinnear) |
 | `we.pairs.keepExits` | on | default | [routing](routing/index.md#we-pairs-keepexits) |
@@ -220,6 +221,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.newOpen` | off | tool | [tools](tools/index.md#we-t9-newopen) |
 | `we.t9.ownVias` | on | default | [routing](routing/index.md#we-t9-ownvias) |
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
+| `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
 | `we.t9.repLegal` | `try` (`rip` with `--fast`) | default | [drawing](drawing/index.md#we-t9-replegal) |
 | `we.t9.repRip` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-reprip) |
 | `we.t9.repOrder` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-reporder) |

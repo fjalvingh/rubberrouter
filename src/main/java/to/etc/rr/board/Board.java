@@ -89,6 +89,13 @@ public final class Board {
    */
   public Map<String, Geometry> pairNecks = Map.of();
 
+  /**
+   * The pairs, by name, whose fanned-in ends may have a lead turned round the other net's pad
+   * ({@code -Dwe.pairs.turnNeeded}): set by the stage that lays the pairs first, for a pair that
+   * could not be laid without (unless {@code -Dwe.pairs.turn} turns every pair's).
+   */
+  public Set<String> pairTurns = Set.of();
+
   public Board(Polygon outline) {
     this.outline = outline;
   }
@@ -125,6 +132,7 @@ public final class Board {
     b.pairs = pairs;
     b.prized = prized;
     b.pairNecks = pairNecks;
+    b.pairTurns = pairTurns;
     return b;
   }
 

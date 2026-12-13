@@ -93,6 +93,11 @@ public final class PairsFirst {
       first = n.result();
       necked = n.said();
     }
+    if ((a.options != null ? a.options : new Options()).pairsTurnNeeded && !PairNets.TURN) {
+      Necked t = turnWhereNeeded(board, alone, firstArgs, first);
+      first = t.result();
+      necked += t.said();
+    }
     double firstSeconds = (System.nanoTime() - t0) / 1e9;
 
     Map<Integer, List<String>> padNames = new TreeMap<>();
@@ -314,6 +319,47 @@ public final class PairsFirst {
           + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
     }
     return new Necked(first, "; necked down where needed: " + String.join(", ", each) + " (the pairs laid again "
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * The turn only where a pair needs it ({@link Options#pairsTurnNeeded}). Stage 1 was routed with no
+   * lead turned. Each pair that could not be laid, and was not yet allowed it, may now have a lead
+   * turned round the other net's pad at a fanned-in end ({@link Board#pairTurns}), and stage 1 is
+   * routed again; so until no pair left open was routed without the turn. A pair twisted between its
+   * ends (Glasgow's Z6: N above P at the connector, P above N at the FPGA) is laid so; one whose way
+   * out the turned lead then takes (Z10, beside Z6) is turned in the next round. Given to every pair
+   * ({@code -Dwe.pairs.turn}) the turn changes the ends of pairs that need none, and on Glasgow two
+   * pairs were lost for it at a connector's ends (2026-12-12).
+   */
+  static Necked turnWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first) {
+    Set<String> granted = new java.util.TreeSet<>();
+    int again = 0;
+    long t0 = System.nanoTime();
+    while (true) {
+      boolean more = false;
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l != null && l.outcome() == PairNets.Outcome.FAILED && granted.add(p.name())) {
+          more = true;
+        }
+      }
+      if (!more) {
+        break;
+      }
+      alone.pairTurns = Set.copyOf(granted);
+      first = Router.routeOnce(alone, args);
+      again++;
+    }
+    if (granted.isEmpty()) {
+      return new Necked(first, "");
+    }
+    List<String> each = new ArrayList<>();
+    for (String name : granted) {
+      PairNets.Laid l = first.pairLaid.get(name);
+      each.add(name + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
+    }
+    return new Necked(first, "; turned where needed: " + String.join(", ", each) + " (the pairs laid again "
         + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
   }
 

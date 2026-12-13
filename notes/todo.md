@@ -61,21 +61,25 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   2026-12-10). Built that evening: the warning before any routing for pairs wider than the balls they start
   among stand apart (`plan.PairFit`), the pair's width and gap from the command line (`--pair WIDTH GAP`).
   Steps 1 to 3 done (b1df3b8, 88ad75b: the two stages, the stop and its message). **Step 4, where the pairs lie
-  (begun 2026-12-12, not committed):** the crossing measure in stage 1's line (`plan.OtherLines`); the trial
-  `-Dwe.pairs.others=W` (stage 1: 54 to 22 with `boneFirst` and `viaAhead`; the whole mainboard at 10, seed 2,
-  KiCad 22 against 30); the meander's low bump (a skew just over the limit was never tuned). Left in step 4:
-  more whole seeds, `boneFirst` / `viaAhead` as defaults (made so 2026-12-12, not committed; whole runs owed), the neck only where needed (built
-  2026-12-12 as `pairs.neckNeeded`, its checks owed; the whole mainboard without the neck tonight),
-  PCIE_REFCLK's "via pair 8 mm apart" (explained 2026-12-12: without `boneFirst` its port is on F.Cu while its
+  (e8dd211, 0f9d10f):** the crossing measure in stage 1's line (`plan.OtherLines`); the trial
+  `-Dwe.pairs.others=W`; the meander's low bump; `boneFirst` / `viaAhead` default with pairs; the neck only where
+  needed (`pairs.neckNeeded`, on with `pairs.alone`). The whole mainboard at price 10, five seeds (the night of
+  2026-12-12): KiCad 18.0 open, all nine laid, coupled 94 %; `pairs.neck` 19.6, stays a trial (2026-12-13:
+  `viaAhead` took its gain at J1603, its cost at U1 is left). **Left in step 4:** the same at price 0 (whether
+  the price is needed; a night), and Glasgow's J6 (below). PCIE_REFCLK's "via pair 8 mm apart" (explained 2026-12-12: without `boneFirst` its port is on F.Cu while its
   balls are reached on B.Cu, so each lead takes a via of its own; with `boneFirst` coupled 80 % against 36 %). Known and open: a lead-in of a
   fanned-in end laid in front of another end's way out (Glasgow's Z10 before `pairs.wayOn`); **a pair
-  twisted between its ends** (Glasgow's Z6): the trial `pairs.turn` (off, 2026-12-10) turns one lead round
+  twisted between its ends** (Glasgow's Z6): **mended 2026-12-13 by `pairs.turnNeeded`** (the turn only for a
+  pair not laid without it: Z6 and Z10 laid on F.Cu as the designers', all 16 FPGA pairs, 22 of 29; with it, the
+  via hole fix `holesMoved`; not committed). Before: the trial `pairs.turn` (off, 2026-12-10) turns one lead round
   the other's pad at a fanned-in end; Z6 and Z10 laid whole, but Z11, Z9, Z8 then open on the 29 pairs alone
   (`notes/11-pairs.md` 22:20). With the pairs first (2026-12-12, `day12/z6`): the same, Z6 and Vin laid,
   Z13 and Z1 lost between J6-30/31 and J6-MP, 565 s against 222. The designers (`11-pairs.md`
   2026-12-12 20:35): pairs to J6's near column on F.Cu, to its far column on In2 under the near column and
-  up by a via pair in the channel; ours try the far column round the connector's ends: the question is why
-  stage 1 does not take the way under the near column (then the join time). Vin of Glasgow's banks A and C: "P and N would cross at an end".
+  up by a via pair in the channel; ours try the far column round the connector's ends. Why (2026-12-13): not the via
+  price (Z1 alone goes round the end with no via at 46 and at 10 pitches); stage 1 lays one pair at a time, the
+  pairs near an end take the room round it, and nothing sees the group at one connector. Whether it costs the
+  rest is not measured (Glasgow whole with the pairs stage, `pairs.stop=false`). Vin of Glasgow's banks A and C: "P and N would cross at an end".
 - **T8b. A negotiation in which a pair is changed only if it reconnects properly** (the user, 2026-12-10: after
   T8 has the pairs at an acceptable state). In the routing of the rest a laid pair may be moved (ripped up and
   laid again) only where it is whole and coupled again afterwards; otherwise it stays as it is.

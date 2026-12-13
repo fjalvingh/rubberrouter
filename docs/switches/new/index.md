@@ -14,6 +14,13 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-13
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.turnNeeded`](../routing/index.md#we-pairs-turnneeded) | on | candidate | With `pairs.alone`: a pair that cannot be laid is laid again with a lead turned round the other net's pad at a fanned-in end, until no pair left open was laid without the turn. |
+| [`we.holesMoved`](../routing/index.md#we-holesmoved) | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does. |
+
 ## 2026-12-12
 
 | Switch | Default | Status | What it does |

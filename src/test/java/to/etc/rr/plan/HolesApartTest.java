@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Rules;
+import to.etc.rr.topo.Site;
 
 /** A via's hole keeps the hole-to-hole distance from the holes of other nets' vias ({@link Legal#holesApart}). */
 class HolesApartTest {
@@ -49,6 +50,52 @@ class HolesApartTest {
     assertFalse(legal.exactly(10, 5.44), "0.44 mm from the via");
     assertTrue(legal.exactly(10.47, 5), "0.47 mm from the via");
     assertTrue(legal.exactly(10, 5.47), "0.47 mm from the via");
+  }
+
+  /**
+   * A routed via moved keeps its hole from another routed via's as a new one does ({@link
+   * Context#HOLES_MOVED}): two nets, each from a pad on the front to one on the back at the same
+   * place, so each takes a via of 0.3 / 0.2 beside its pads. One via moved towards the other a step
+   * of 0.01 mm at a time stops where the holes would come nearer than 0.25 (the centres 0.45 apart),
+   * not where only the copper would (0.42 with the widest clearance and the move's margin).
+   */
+  @Test
+  void aViaMovedKeepsItsHoleFromAnothersHole() {
+    Board board = Board.rectangle(12, 8, new Rules(0.09, 0.1), List.of("F.Cu", "B.Cu"));
+    board.rules.viaDiameter = 0.3;
+    board.rules.viaDrill = 0.2;
+    board.rules.holeToHole = 0.25;
+    board.netNames.put(0, "A");
+    board.netNames.put(1, "B");
+    board.pads.add(Pad.rect(0, 4, 4, 0.4, 0.4, 0, 0.0, "J1-1", Set.of(0)));
+    board.pads.add(Pad.rect(1, 4, 4, 0.4, 0.4, 0, 0.0, "J2-1", Set.of(1)));
+    board.pads.add(Pad.rect(2, 7, 4, 0.4, 0.4, 1, 0.0, "J1-2", Set.of(0)));
+    board.pads.add(Pad.rect(3, 7, 4, 0.4, 0.4, 1, 0.0, "J2-2", Set.of(1)));
+    Context ctx = ContextTest.routed(board);
+    Site a = null;
+    Site b = null;
+    for (Site s : ctx.layers.get(0).pmap.sites.values()) {
+      if (s.active() && s.net == 0 && a == null) {
+        a = s;
+      } else if (s.active() && s.net == 1 && b == null) {
+        b = s;
+      }
+    }
+    assertTrue(a != null && b != null, "each net has a via");
+    double[] from = b.centre.clone();
+    double[] to = a.centre.clone();
+    double d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    double[] u = {(to[0] - from[0]) / d, (to[1] - from[1]) / d};
+    double last = d;
+    for (int k = 1; last > 0.3; k++) {
+      double t = d - 0.01 * k;
+      if (!ctx.moveVia(a.pad, new double[] {from[0] + t * u[0], from[1] + t * u[1]})) {
+        break;
+      }
+      last = t;
+    }
+    assertTrue(d > 0.6, "the vias start apart: " + d);
+    assertTrue(last >= 0.45 - 1e-9 && last < 0.47, "the last place the via moved to: " + last + " mm from the other");
   }
 
   /** With the ring of 0.075 the copper keeps the holes apart: the place is ruled by the copper, as before. */

@@ -1042,26 +1042,33 @@ public final class Context {
       if (!legal(net).exactly(point[0], point[1])) {
         return false;
       }
-      // (centre to centre: the two radii, the widest clearance and a little)
+      // (centre to centre: the two radii, the widest clearance and a little; and where the rings
+      // are narrow, the holes apart as a new via's are (Legal.holesApart): Glasgow's wide vias of
+      // two pairs moved to 0.891 mm, their copper clear, their holes 0.23 apart where 0.25 is asked)
       double mine = rules.viaDiameter(net) / 2.0;
+      double myDrill = rules.viaDrill(net);
       List<double[]> others = new ArrayList<>();
       List<Double> radii = new ArrayList<>();
+      List<Double> holes = new ArrayList<>();
       for (Site s : layers.get(0).pmap.sites.values()) {
         if (s.active() && s.pad != pad) {
           others.add(s.centre);
           radii.add(rules.viaDiameter(s.net) / 2.0);
+          holes.add(HOLES_MOVED ? Legal.holesApart(rules, 2.0 * mine, myDrill, rules.viaDiameter(s.net), rules.viaDrill(s.net)) : 0.0);
         }
       }
       for (Pad p : board.pads) {
         if (p.isVia) {
           others.add(p.centre());
           radii.add(p.radius != null ? p.radius : rules.viaDiameter(p.netId) / 2.0);
+          holes.add(0.0); // (the board's own vias: out of the legal region already)
         }
       }
       double widest = rules.widestAny(); // (a walk over the classes and the local rules: once, not per via)
       for (int k = 0; k < others.size(); k++) {
         double[] c = others.get(k);
-        if (Geo.hypot(point[0] - c[0], point[1] - c[1]) < mine + radii.get(k) + widest + 0.02) {
+        double d = Geo.hypot(point[0] - c[0], point[1] - c[1]);
+        if (d < mine + radii.get(k) + widest + 0.02 || d < holes.get(k) - 1e-9) {
           return false;
         }
       }
@@ -1840,6 +1847,13 @@ public final class Context {
    * again with its two vias 0.176 mm apart, the holes overlapping).
    */
   public static final boolean OWN_VIAS = !"false".equals(System.getProperty("we.t9.ownVias"));
+
+  /**
+   * A via moved keeps its hole from the routed vias' holes as a new one does ({@link
+   * Legal#holesApart}; {@code -Dwe.holesMoved=false}: the old way, only its copper kept from
+   * theirs). Changes nothing where the vias' rings are wide enough that copper keeps the holes apart.
+   */
+  public static final boolean HOLES_MOVED = !"false".equals(System.getProperty("we.holesMoved"));
 
   private final Set<String> viaToldPairs = new HashSet<>();
 

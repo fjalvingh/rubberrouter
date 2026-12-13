@@ -2643,3 +2643,115 @@ errors, 1915 vias. Pairs 9 of 9 on both.
 By seed, on minus off: -2, 0, +7, -2, +5 (mean +1.6). No gain from the neck on the new code; it stays off, a
 trial. Every run here had the price at 10; the new code at price 0 is not measured, so the price is not yet shown
 to be needed on top of boneFirst / viaAhead / the copper check.
+
+### 2026-12-13, 10:30: why the neck no longer helps
+
+The router's open connections of the night (`unrouted:` lines; ends at J1603, at U1, elsewhere), mean of five seeds:
+the neck off 3.8 / 7.4 / 6.4, on 3.4 / 9.2 / 7.0. On rr-o2 (seeds 1, 2): off 7, 10 at J1603 (14, 11 at U1), on 5, 3
+(10, 11). **At J1603 the neck off no longer costs (3.8 against 3.4); at U1 the neck on still costs (9.2 against
+7.4), as on 2026-12-09.**
+
+Pair copper inside J1603's channel (x 108.6..111.3, between the two columns; stage 1 is the same on every seed):
+rr-o2 neck off: ETH_TRD0 and ETH_TRD3 (each about 7 mm on B.Cu, by a via pair in the channel); rr-o2 neck on:
+ETH_TRD0; rr-o5 neck off: ETH_TRD3 only; rr-o5 neck on: none. Picture `day12/j1603-new.png` (k1, d1, n1; pairs
+by colour, B.Cu dashed): on rr-o5 ETH_TRD0 and ETH_TRD2 leave J1603 northward on F.Cu at full width (TRD0 79 mm
+against 97 on rr-o2) instead of turning back into the channel by a via.
+
+What moved ETH_TRD0: stage 1 on rr-o5 with `-Dwe.pairs.viaAhead=NaN` (`day12/va/off`): ETH_TRD0 not laid at all
+(8 of 9, the run stops; `neckNeeded` necks PCIE_MPU_TX); with it (`va/on`) as the night. So `viaAhead` (no via
+point where the pair turns back) is what keeps ETH_TRD0 out of the channel; the copper check alone does not.
+
+So: the neck helped on rr-o2 because two full-width pairs turned back into J1603's channel and took the plain
+nets' way out; `viaAhead` now keeps one of them out, one pair there costs little, and the neck's old cost at U1
+(narrow pairs between the balls, NECK_U1) is left over.
+
+### 2026-12-13, 10:37 to 10:50: Glasgow's J6, why stage 1 does not take the way under (the user: "Yes")
+
+Glasgow's stage 1 (rr-o5, `pairs.loose`, price 10, seed 0; `build/eval-2026-11-17/day13/j6.sh`): the control
+`c0` is `day12/z6/g0` byte for byte (240 s); with `-Dwe.viaPitches=10` (`v10`, 276 s) 22 of 29 laid against 21
+(Bank C's Vin too; Z6 still open at U8). The J6 pairs, `c0` against `v10`: 15 of 16 laid in both, P's lengths
+summed 251.6 against 251.7 mm, 29 against 26 vias, crossing 183 (19) against 184 (15). Z1 (pins 27/28) takes the
+way under in `v10` (a via pair in the channel, In3 under the near column), in `c0` it dives to B.Cu only to pass
+round the bottom end. Pictures `day13/j6/j6-v10.png`, `day13/j6/bottom.png`.
+
+**Z1 alone** (`day13/one.sh`, RouteSome, the other pads without net; 32 s): at 46 and at 10 the same SES: round
+the bottom end on F.Cu between pins 30/60 and the MP pad, no via (`day13/j6/z1.png`). So for one pair the way
+round is its cheapest and no via price makes the way under win; the via price is not the cause. The cause is the
+order: stage 1 lays one pair at a time, each the cheapest way left. The pairs near a connector's end take the room
+round it first (no via); the ones after them get what is left: B.Cu round the end, or (with `pairs.turn`, which
+moves leads at the ends) nothing (Z13, Z1 lost on 2026-12-12). The designers' rule (every far-column pair under the
+near column by a via pair) is a plan for the group of pairs at one connector, not the cheapest way of any one.
+Nothing in stage 1 now sees a group: the price of the other nets' lines does not (a pair round an end crosses few
+of them; on Glasgow the J6 pairs' crossing is the same either way).
+
+Not measured: whether our J6 costs Glasgow's other nets. Glasgow whole with the pairs stage has not been run
+since the defaults of 2026-12-12 (the stage stops on Z6 and Bank C's Vin: `-Dwe.pairs.stop=false` to go on).
+
+### 2026-12-13, 10:55: night14's queue started by day (the user: "Put Glasgow first in the queue. You can start one run")
+
+`build/eval-2026-11-17/day13/night14.sh` (rr-o5), worker a from 10:55, one run at a time (18 GB), the rest of the
+memory for the day's tests; a second worker in the afternoon's window (about 5 hours, the whole machine) and the
+night. Queue: `glasgow-n14-p0` (Glasgow whole, the pairs stage at price 10, `pairs.loose`, `pairs.stop=false`,
+seed 0: what the pairs as stage 1 lays them cost the rest; against `glasgow-n10-v` 3 open and `-hv` 10 open;
+expected 1:25 to 1:40 as `-hv`, possibly 3.5 h as the older pairs runs), then `mb-n14-z0`…`-z4` (the mainboard at
+price 0, seeds 0 to 4, against `mb-n13-d*` at price 10: 18.0 open). A file `day13/night14.stop` ends a worker
+before its next run.
+
+### 2026-12-13, 11:05 to 11:30: Glasgow's Z6, the turn only where it is needed (the user: "Let's start 1")
+
+Z6 alone (`day13/j6/z6`, RouteSome, rr-o5): not laid, "U8-R1' -> U8-R1: ... 1 trace in the way (a trace of Z6_P)".
+So Z6 fails by itself, not for the order. The pair is twisted: at J6 N (49, y 109.95) is above P (50, 110.45),
+at U8 P (P1, y 112.61) above N (R1, 113.41); a pair straight from J6 east to U8 arrives with P on N's side. The
+designers (all F.Cu, no via): P runs south past R1 and into P1 from inside the array, between ball columns 1 and
+2; and Z10 (P N1, N P2, as twisted) the same way north: N from P2 up between the columns and west round N1.
+
+The turn everywhere (`pairs.turn`, `day12/z6/gt` against `g0`) changes many pairs: Z10 and Z2 laid on F.Cu with no
+via (Z10 11.3 mm against 19.0 with 2 via pairs), Z11 15.7 against 26.1 mm, Z6 and both Vins laid; Z13 and Z1
+lost at J6 (order). A scratch switch `-Dwe.x.turnOnly=NAME,...` (the turn for the pairs whose names end so; jar
+`day13/rr-x2.jar`; off it is `c0` byte for byte, `x0`), Glasgow's stage 1, seed 0, price 10, `pairs.loose`:
+
+| Run | Turn for | Laid | Not laid (real pairs) | Time |
+|---|---|---|---|---|
+| `c0` | none | 21 of 29 | Z6, Bank C's Vin | 240 s |
+| `t6` | Z6 | 19 | Z10 (N's way out of P2 taken by Z6's turned lead), Bank A's Vin (would cross at an end), Z8 (now too short for a via pair: its ends changed) | 273 s |
+| `t3` | Z6, Z10, Bank C's Vin | **22** | Bank C's Vin (would cross at an end) | 372 s |
+| `gt` (2026-12-12) | every pair | 21 | Z13, Z1 (no room at J6's ends) | 565 s |
+
+`t3`: all 16 of the FPGA's pairs laid, Z6 (10.5 mm) and Z10 (11.3 mm) on F.Cu with no via as the designers'; Z13
+34.8 mm against 16.2. **But a via hole violation**: Z3_P's via (149.171, 113.832) and Z1_N's (149.020, 114.237),
+0.43 mm apart, holes 0.23 against 0.25 (the run's own measure says VIOLATIONS): two pairs' vias in J6's
+channel too close; the other runs of the day are clean. Not looked at further yet.
+
+So the turn is needed by the pairs whose ends are twisted (Z6, Z10), and given to all it costs elsewhere (the J6
+ends, by the order). The rule that gives `t3`'s set: as `neckNeeded`, stage 1 at first without the turn; a pair
+not laid gets the turn and stage 1 is routed again; until no pair not laid is left without it (Z6 and Bank C's
+Vin, then Z10 when Z6's turn takes its way). Bank C's Vin "would cross at an end" is decided after the routing
+(the wide net's route arrives at an end from the side that puts P on N's pad, `PairNets` 1966), and the turn at
+the fan-in does not mend that.
+
+### 2026-12-13, 11:30 to 11:50: the via hole violation found and mended; `pairs.turnNeeded` built (the user: "yes")
+
+**The violation** (`t3`: Z3_P's via and Z1_N's, holes 0.23 apart): both are vias of the pairs' wide nets; the wide
+vias' centres stand 0.891 mm apart, where copper asks 0.882 (the radii, the widest clearance, 0.02) and the holes
+0.912 (`Legal.holesApart` of the two wide vias). A new via is placed by the hole rule (`Context` at the plan's
+commit); a via **moved** (`Context.moveViaTo`) was checked by copper only. Mended: a move keeps the holes apart as a
+new via does (`-Dwe.holesMoved`, on; false: as before). Test `HolesApartTest.aViaMovedKeepsItsHoleFromAnothersHole`
+(two nets each from a front pad to a back pad, vias 0.3 / 0.2, clearance 0.1, hole to hole 0.25; one via stepped
+towards the other 0.01 mm at a time: the last place 0.45 to 0.46 mm from it; without the mend 0.4285, as on
+Glasgow). `h3` (rr-x3, the mend, the turn for Z6, Z10, Bank C's Vin): 22 of 29 as `t3`, the measure OK.
+
+**`-Dwe.pairs.turnNeeded`** (on with `pairs.alone`, unless `pairs.turn`; `Board.pairTurns`,
+`PairsFirst.turnWhereNeeded`; the scratch `we.x.turnOnly` taken out): stage 1 first without the turn; each pair
+not laid (outcome FAILED) and not yet allowed it gets the turn and stage 1 is routed again, until none is left.
+Test `PairRoutingTest.aTwistedPairIsLaidWithALeadTurnedOnlyWhereItNeedsIt` (one layer; J1 a column of pins at 0.5
+mm behind a wall, U1 three columns of balls at 0.8; pair X twisted, Y not): without it X not laid, the run stops;
+with it X laid in one more round, Y not turned, no rule broken.
+
+Glasgow's stage 1 (`tn`, rr-x4 = both, seed 0, price 10, `pairs.loose`): **22 of 29, all 16 of the FPGA's pairs**;
+turned where needed: Z6 (laid), Bank A's Vin (laid), Bank C's Vin (not laid) in round 1, Z10 (laid) in round 2;
+the measure OK; 853 s against 240 (the two rounds 609 s). Z6 10.5 mm and Z10 11.3 mm on F.Cu with no via; Z13 34.8
+mm (16.2 in `c0`), Z2 18.4 mm on F.Cu (13.8 with 2 via pairs in `c0`), Z11 13.8 (26.1). Bank C's Vin: not mended by
+the turn ("would cross at an end" is decided after the routing).
+
+12:00: the bench with rr-x4 (both changes; `day13/bench-x4`): 9 of 9 byte for byte against `day10/bench11`; the
+suite 355 tests, none failing.
