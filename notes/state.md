@@ -171,7 +171,7 @@ signals and KiCad's count.
 ## Owed, not urgent
 
 - With pairs, the note "a pair routed as one would turn back at it" was in none of the five neck runs: still
-  unseen. (T3's catch is narrowed to `Sites.NoRoom` since 2026-12-12: `12-review-fixes.md`.)
+  unseen. (T3's catch is narrowed to `Sites.NoRoom` since 2026-12-12: `12-review-fixes.md`; on Glasgow that stopped 4 of 8 variants on "not an edge of the site's triangle", mended 2026-12-13 as a refused plan, not committed.)
 - PCIE_REFCLK's pair of vias at its port end stands 8 mm apart (P loops round on B.Cu; coupled 36 to 64 %):
   `11-pairs.md`, 2026-12-12, `day12/refclk-n10.png`.
 - Whether a pair's reported lengths move (now measured with the given board's pads) is not looked at.

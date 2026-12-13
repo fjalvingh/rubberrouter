@@ -672,3 +672,22 @@ of its own: a line of one point, which the board outline does not "contain": an 
 the edge, the gate there narrowed, and on the mainboard PCIE_REFCLK not laid in stage 1 (`11-pairs.md`, same
 day). Such a segment is now skipped; `LocalRulesTest.aTracesPointTwiceOverIsNoPieceOfItsOwn`. With it stage 1's
 SES is byte for byte that of the check by the centre line.
+
+### 2026-12-13, 12:10: the narrowed catch on Glasgow: a piece that no longer meets its via's triangle (the user: "Yes")
+
+`glasgow-n14-p0` (night14, rr-o5, the pairs stage with `pairs.stop=false`, seed 0, heat 8): 4 of 8 variants
+stopped by `IllegalArgumentException: N is not an edge of the site's triangle` (`Sites.door`, from `Sites.leave`
+in `Context.commitPlan`; three in the negotiation, one in `unvia`). Before the narrowing of 2026-12-12 the same
+error passed as a refused plan: `glasgow-n10-v` and `-hv` had 5 and 1 such ("5 x # is not an edge of the site's
+triangle" in the `-Dwe.check.local` count), no variant lost. The mainboard never had it (`mb-n13-*`, 11 runs, no
+variant lost). The case: a plan with two new vias makes via n's site before it lays piece n; where that site
+splits the triangle via n-1 stands in, piece n, planned on the map before, leaves via n-1 across an edge its
+triangle no longer has. The commit refuses a piece that no longer fits the map already (`pathWrong`, "misfit");
+this one came before that check. Mended: before leaving or reaching a via the plan made, the piece's first (last)
+step must cross an edge of that via's triangle (`Sites.hasDoor`), or the plan is refused ("a via of the plan made
+since split the triangle another of its vias stands in"). Any other argument error in a commit is still a fault.
+No test yet: the case needs two new vias of one plan close enough that the second splits the first's triangle,
+which the router reaches on Glasgow; a test board for it was not tried. The check is the Glasgow run itself (no
+variant lost). Checks: the bench with
+`day13/rr-t2.jar` against `day10/bench11`, the suite; the queued `glasgow-n14-t0` (night14b) uses rr-t2.
+12:29: the bench with rr-t2 9 of 9 byte for byte (`day13/bench-t2`), the suite 355 of 355.

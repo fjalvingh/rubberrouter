@@ -1657,6 +1657,16 @@ public final class Context {
         for (int g : gates) {
           used.get(r.layer).add(g);
         }
+        // (A piece leaves or reaches a new via across an edge of the triangle the via was made in.
+        // Where the plan's other new via, made since, split that triangle, the piece was planned
+        // across an edge the via's triangle no longer has: the plan does not fit, as a misfit below.
+        // Glasgow, 2026-12-13: "... is not an edge of the site's triangle" stopped 4 of 8 variants.)
+        if (made.containsKey(n - 1) && !Sites.hasDoor(made.get(n - 1).get(r.layer), steps.get(0).edge())) {
+          throw new Refused("a via of the plan made since split the triangle another of its vias stands in");
+        }
+        if (made.containsKey(n) && !Sites.hasDoor(made.get(n).get(r.layer), steps.get(steps.size() - 1).edge())) {
+          throw new Refused("a via of the plan made since split the triangle another of its vias stands in");
+        }
         if (made.containsKey(n - 1)) {
           List<Step> out =
               Sites.leave(layer.pmap, layer.state, made.get(n - 1).get(r.layer), steps.get(0));

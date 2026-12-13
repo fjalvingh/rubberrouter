@@ -2755,3 +2755,7 @@ the turn ("would cross at an end" is decided after the routing).
 
 12:00: the bench with rr-x4 (both changes; `day13/bench-x4`): 9 of 9 byte for byte against `day10/bench11`; the
 suite 355 tests, none failing.
+
+12:05: committed (f465afb). `day13/night14b.sh` (not started): a second worker, its own queue first
+(`night14b.queue`: `glasgow-n14-t0`, Glasgow whole with rr-t1.jar = f465afb, the rest as `glasgow-n14-p0`), then
+night14's queue; to start in the window for two runs (this afternoon's, or the night).

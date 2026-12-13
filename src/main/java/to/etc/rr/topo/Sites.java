@@ -275,6 +275,16 @@ public final class Sites {
    * passes, and the hole edge it ends on. The wire is beyond every wire that cuts the corner (it
    * reaches the middle).
    */
+  /** Whether {@code gate} is an edge of the triangle the site was made in (a wire may come to it across it). */
+  public static boolean hasDoor(Site site, int gate) {
+    for (int k = 0; k < 3; k++) {
+      if (site.outerEdges[k] == gate) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static Door door(PlanarMap pmap, TopoState state, Site site, int gate) {
     int at = -1;
     for (int k = 0; k < 3; k++) {
