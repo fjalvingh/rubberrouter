@@ -204,3 +204,9 @@ the day has the reasons and the measurements.
   eight (the neck off and on, seeds 1, 2, 0, 3) for two workers, the second from 23:00 if 22 GB are free; no run
   starts after 07:15.
 - 2026-12-12 evening: the order of the to-do list (T8, T8b, T9 with T1, T7, T26 and T17, the rest), the user: "Yes"; in `todo.md`, "Order".
+- 2026-12-13: the turn only where a pair needs it (`pairs.turnNeeded`), the hole rule for a moved via
+  (`holesMoved`) and a plan whose piece no longer meets its via's triangle refused, not a fault: the user "Yes"
+  to each, committed (f465afb, 0b2673c). Glasgow's Bank C Vin: the user "Park it" (one pair, the run names it).
+- 2026-12-13: night14 started by day with one worker (the user: "Put Glasgow first in the queue. You can start
+  one run, the rest of the memory currently available will be for testing things we discuss. There will be a
+  window of about 5 hours this afternoon where you have the whole machine too.").

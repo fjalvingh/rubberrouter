@@ -2759,3 +2759,24 @@ suite 355 tests, none failing.
 12:05: committed (f465afb). `day13/night14b.sh` (not started): a second worker, its own queue first
 (`night14b.queue`: `glasgow-n14-t0`, Glasgow whole with rr-t1.jar = f465afb, the rest as `glasgow-n14-p0`), then
 night14's queue; to start in the window for two runs (this afternoon's, or the night).
+
+### 2026-12-13, 12:35 to 13:10: Glasgow's Bank C Vin (the user: "Do 1")
+
+Alone (`day13/j6/vinc`, RouteSome, rr-t2): laid, "from a port at one end", coupled 74 %, skew 0.91 (not tuned).
+In the full stage 1 (`dbg`, rr-t2, `turnNeeded` off, `-Dwe.pairs.debug`): "P and N would cross at an end". The
+ends: U58-9 (N) / U58-10 (P), the end of a row of a 10-pin part (rows 2.85 mm apart), and a port by R173-2 /
+R175-2 (each net has three pads: R173-2, C185-1 for P, R175-2, C185-2 for N). The U58 end faces **into** the part,
+between its rows; alone the pair leaves under the part and round below it (`day13/j6/vinc.png`), in the full run
+that way is taken and the route goes round the end of U58's row past pin 10 and comes in from the side: P on N's
+side. The designers: out of U58 the other way (to the board's edge side) and straight left along the top to the
+resistors, on B.Cu.
+
+Why not the outward end: with the other of the two ways (scratch `-Dwe.x.flip`), the port by R173/R175 has no
+place: of 528 places, 332 have the other end not ahead, 123 stand behind the other end's start, 73 are off the
+board (`portOn`'s counts, scratch). The outward end at U58 faces the board's edge, and a port must stand at least
+2 half-pitches plus a width ahead of that end's start along its facing: only the strip by the edge, which has no
+room. Let a port stand up to 1 mm behind it (scratch `-Dwe.x.behind=-1`, with the flip; `vinb-1.0`): the outward
+end is taken and the pair runs as the designers' (out of U58 and along the top, `day13/j6/vinb.png`), but the
+port's leads loop round R175-2 and down to C185-2: coupled 68 %, skew 4.7 mm. At 0 (`vinb0.0`) the inward end was
+chosen again. Scratch jars `day13/rr-x5.jar` (flip), `rr-x6` (counts), `rr-x7` (behind); the tree is as f465afb +
+0b2673c.

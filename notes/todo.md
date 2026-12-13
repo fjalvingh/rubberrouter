@@ -79,7 +79,11 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   up by a via pair in the channel; ours try the far column round the connector's ends. Why (2026-12-13): not the via
   price (Z1 alone goes round the end with no via at 46 and at 10 pitches); stage 1 lays one pair at a time, the
   pairs near an end take the room round it, and nothing sees the group at one connector. Whether it costs the
-  rest is not measured (Glasgow whole with the pairs stage, `pairs.stop=false`). Vin of Glasgow's banks A and C: "P and N would cross at an end".
+  rest is not measured (Glasgow whole with the pairs stage, `pairs.stop=false`). Vin of Glasgow's banks A and C: "P and N would cross at an end";
+  **Bank C's Vin parked** (the user, 2026-12-13): U58's end faces into the part, the outward end (the designers')
+  has no port place by the board's edge; the other way first with the port allowed 1 mm behind lays it as the
+  designers' but its leads loop (skew 4.7 mm); one pair, an ADC input with a capacitor across, and the run stops
+  naming it (`11-pairs.md` 2026-12-13 12:35).
 - **T8b. A negotiation in which a pair is changed only if it reconnects properly** (the user, 2026-12-10: after
   T8 has the pairs at an acceptable state). In the routing of the rest a laid pair may be moved (ripped up and
   laid again) only where it is whole and coupled again afterwards; otherwise it stays as it is.
