@@ -5,6 +5,18 @@ item keeps its number, marked so, and no number is used twice. **Next free: T32.
 where it stands and what is next; the journal has the evidence (the first full write-ups of T6, T7, T8 and T12 to
 T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
 
+## Order
+
+Agreed with the user on 2026-12-12 ("Yes"); change it here when the order changes.
+
+1. **T8**, the pairs, with Glasgow's J6 inside it (the current phase).
+2. **T8b**, the negotiation that moves a pair only if it reconnects properly.
+3. **T9 with T1**: the drawing adds a quarter of the final open and as much of the spread between runs.
+4. **T7**, a connection necked along its way (the width family: the via case first, then necking, 2026-12-01).
+5. **T26 and T17**, Glasgow's long ways round and its via sites.
+6. The rest as they come up. "Later" items (T3, T4, T12, T14, T15) and "only if needed" (T16) after that;
+   T10 stays parked.
+
 ## Open
 
 - **T1. Results that do not jump between runs.** The mainboard's kept result moves 27 to 42 open (KiCad) and the

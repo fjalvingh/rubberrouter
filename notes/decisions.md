@@ -203,3 +203,4 @@ the day has the reasons and the measurements.
   expect will be around 23:00. You will then be able to use it until around 9:00". `night13` became a list of
   eight (the neck off and on, seeds 1, 2, 0, 3) for two workers, the second from 23:00 if 22 GB are free; no run
   starts after 07:15.
+- 2026-12-12 evening: the order of the to-do list (T8, T8b, T9 with T1, T7, T26 and T17, the rest), the user: "Yes"; in `todo.md`, "Order".

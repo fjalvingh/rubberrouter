@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-12, 20:45)
+## Now (2026-12-13, 07:00)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -70,10 +70,9 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **Step 4 committed 2026-12-12** (e8dd211 and the evening's commit): the price `-Dwe.pairs.others=W` (trial;
   the whole mainboard at 10, two seeds: KiCad 23 open against 32.5); `boneFirst` and `viaAhead` on with pairs;
   `pairs.neckNeeded`; the drawing check by a trace's copper (and its fix: a segment of no length).
-- **The neck** (`11-pairs.md` 19:40, 19:45): off cost 7 open on two seeds (rr-o2): at J1603 the full-width
-  pairs take the channel the plain nets come out by; `neckNeeded` never fires for that. The night of 2026-12-12
-  (`day12/night13.sh`, rr-o5, two workers from 23:00, no run after 07:15): the neck off and on, seeds 1, 2, 0, 3,
-  `mb-n13-d*` / `-n*`, decides the default.
+- **The night of 2026-12-12** (`11-pairs.md`, 2026-12-13): the whole mainboard on the new code (rr-o5) at price
+  10, five seeds: KiCad 18.0 open with the neck off (the default), 19.6 with it on; against 30.5 / 23 on rr-o2.
+  The neck stays a trial. Not measured: the new code at price 0 (whether the price is still needed).
 - **Glasgow's J6** (`11-pairs.md` 20:35): the designers run pairs to the near column on F.Cu, to the far column
   on In2 under it and up by a via pair in the channel; ours try the far column round the ends (Z13, Z1 lost
   with `pairs.turn`). Open: why stage 1 does not take the way under. T31: the user is thinking about it.

@@ -71,13 +71,14 @@ within the limit (with the meander's mend of the day); the designer's pairs 38. 
 open, no error, against 30 and 35 at 0** (`mb-n12-o2`/`-o1` against `mb-n11-b2`/`-b1`); the designer's pairs
 22 and 18 on those seeds. **PCIE_REFCLK** (2026-12-12): without `boneFirst` its port stands on F.Cu while its balls are reached on
 B.Cu, each lead changes layer by a via of its own (P's 15 mm round): coupled 36 % in the whole runs; with
-`boneFirst` the port is on B.Cu, one via pair, coupled 80 %. Made on by default with pairs (with `viaAhead` -0.5), 2026-12-12, the user: "Do both"; whole runs owed. **The neck:** with the pairs laid first, all nine are laid without it too (ETH_TRD3
-included), and with it every pair runs narrow for 3 to 26 mm wherever it passes a `NECK_*` area. Built
-2026-12-12: **`pairs.neckNeeded`** (on with `pairs.alone`): a pair not laid at full width is laid
-again narrowed at one end, inside that part's pin field, and the pairs in its way there too (where pairs crowd;
-at the pins alone the leads are narrowed by the area rule already). Test board: three pairs through a channel,
-two narrowed, one at full width. Owed: the mainboard's stage 1 and the J1604 subset with it, the full suite.
-**The neck off costs, with the pairs laid first** (2026-12-12 evening, `mb-n12-k1`, `-k2`, rr-o2, price 10): KiCad 31 and 30 open against 24 and 22 with the neck on (`mb-n12-o1`, `-o2`), not at U1, and PCIE_REFCLK 15 mm over its skew (KiCad's one error) without `boneFirst`. So on the mainboard `pairs.neckNeeded` (which there is the neck off) may cost about 7 open; the next whole runs with the new code need the neck on and off side by side.
+`boneFirst` the port is on B.Cu, one via pair, coupled 80 %. Made on by default with pairs (with `viaAhead` -0.5), 2026-12-12, the user: "Do both". **`pairs.neckNeeded`**
+(on with `pairs.alone`, 2026-12-12): a pair not laid at full width is laid again narrowed at one end, inside that
+part's pin field, and the pairs in its way there too (test board: three pairs through a channel, two narrowed).
+**The whole mainboard with all of it (rr-o5, price 10, five seeds, the night of 2026-12-12, `mb-n13-*`): KiCad
+18.0 open on average with the neck off (21, 18, 15, 19, 17; one `starved_thermal` error on seed 3), 19.6 with
+`pairs.neck=true` (19, 18, 22, 17, 22; no error)**, all nine pairs laid on every run, coupled 94 to 95 %. Against
+rr-o2 on seeds 1, 2: neck off 31 / 30, neck on 24 / 22. So the new code is the gain, the neck no longer helps
+(the J1603 effect, `11-pairs.md` 19:45, was on rr-o2) and stays a trial. Not measured: the new code at price 0.
 
 ## The baselines, at today's defaults
 

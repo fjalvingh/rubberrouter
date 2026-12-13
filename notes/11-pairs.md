@@ -2596,3 +2596,50 @@ under the near column and up in the channel.
 2026-12-12, 20:39 (`day12/prenight.sh`, rr-o5): the suite 353 tests, none failing; the J1604 subset (`chk/j5`)
 113/118, all its pairs laid and kept, coupled 94 %, against 111/118 with rr-o3 (`j3`). Night13 started 20:38
 (`mb-n13-d1` first).
+
+### 2026-12-12, 22:40: the night's first run; the machine free till 09:00
+
+`mb-n13-d1` (rr-o5: boneFirst, viaAhead, the copper check, neckNeeded; the neck off; price 10; seed 1; 1:27):
+KiCad 18 open in 17 nets, no errors (warnings only), 1931 vias; pairs 9 of 9, coupled 94 %, skew 0. Against
+seed 1 on rr-o2: neck off (`mb-n12-k1`) 31 open and a skew error, neck on (`mb-n12-o1`) 24.
+
+The user at 22:30: "I closed all unused apps. You have the machine till 9:00." A second worker (c) started at
+22:34 (`night13c.out`; night13b finds too little memory at 23:00 and stops). Seed 4 (`mb-n13-d4`, `-n4`) added
+to the queue to use the window: two workers end about 06:30, before the 07:15 cut.
+
+### 2026-12-13, 05:10: the night of 2026-12-12, seeds 0 to 3 (rr-o5, price 10)
+
+KiCad on the whole mainboard; `d` = the neck off (`neckNeeded`), `n` = the neck on (`pairs.neck=true`):
+
+| Seed | d: open | d: errors | d: vias | n: open | n: errors | n: vias |
+|---|---|---|---|---|---|---|
+| 0 | 21 in 21 nets | 0 | 1932 | 19 in 19 | 0 | 1938 |
+| 1 | 18 in 17 | 0 | 1931 | 18 in 17 | 0 | 1897 |
+| 2 | 15 in 15 | 0 | 1959 | 22 in 19 | 0 | 1921 |
+| 3 | 19 in 16 | 1 starved_thermal | 1964 | 17 in 17 | 0 | 1920 |
+| mean | 18.25 | | 1947 | 19.0 | | 1919 |
+
+Pairs: 9 of 9 on every run; d 533 mm a net, coupled 94 %, together 98 %; n 552 mm (n3: 539), 95 %, 99 %.
+Times 1:27 to 1:57 (two runs side by side from 22:34). Against rr-o2 (price 10, seeds 1, 2): neck off 31 / 30
+(and REFCLK's skew error), neck on 24 / 22. **The new code (boneFirst, viaAhead, the copper check) takes about
+6 to 12 open off on both settings; between the neck off and on no difference shows** (18.25 against 19.0 over
+four seeds, within a seed's spread). The J1603 effect of 19:45 was on rr-o2, where REFCLK's leads and the
+centre-line check were still in play.
+
+`mb-n13-d4` crashed at 04:58 after 58 min: SIGSEGV in the JVM's G1 GC thread (`G1ParScanThreadState::
+trim_queue_to_threshold`, Temurin 25.0.5; report `mb-n13-d4-crash/hs_err_pid2627927.log`; systemd kept a 3.5 GB
+core dump). A JVM fault, not the router's; rerun from 05:02 (`night13d.out`). `mb-n13-n4` from 04:58.
+
+### 2026-12-13, 06:55: seed 4, and the five seeds together
+
+`mb-n13-d4` (rerun, 1:44): 17 open in 16 nets, no errors, 1941 vias. `mb-n13-n4` (1:51): 22 open in 20 nets, no
+errors, 1915 vias. Pairs 9 of 9 on both.
+
+| | Seeds 0..4: open | Mean | Errors | Mean vias |
+|---|---|---|---|---|
+| Neck off (`neckNeeded`, the default) | 21, 18, 15, 19, 17 | 18.0 | 1 (d3 starved_thermal) | 1945 |
+| Neck on (`pairs.neck=true`) | 19, 18, 22, 17, 22 | 19.6 | 0 | 1918 |
+
+By seed, on minus off: -2, 0, +7, -2, +5 (mean +1.6). No gain from the neck on the new code; it stays off, a
+trial. Every run here had the price at 10; the new code at price 0 is not measured, so the price is not yet shown
+to be needed on top of boneFirst / viaAhead / the copper check.
