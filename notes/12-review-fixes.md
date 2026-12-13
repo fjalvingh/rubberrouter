@@ -680,14 +680,21 @@ stopped by `IllegalArgumentException: N is not an edge of the site's triangle` (
 in `Context.commitPlan`; three in the negotiation, one in `unvia`). Before the narrowing of 2026-12-12 the same
 error passed as a refused plan: `glasgow-n10-v` and `-hv` had 5 and 1 such ("5 x # is not an edge of the site's
 triangle" in the `-Dwe.check.local` count), no variant lost. The mainboard never had it (`mb-n13-*`, 11 runs, no
-variant lost). The case: a plan with two new vias makes via n's site before it lays piece n; where that site
+variant lost). The likely case (from the code, not seen in the run: the stack shows only that the piece
+left a via of its plan): a plan with two new vias makes via n's site before it lays piece n; where that site
 splits the triangle via n-1 stands in, piece n, planned on the map before, leaves via n-1 across an edge its
 triangle no longer has. The commit refuses a piece that no longer fits the map already (`pathWrong`, "misfit");
 this one came before that check. Mended: before leaving or reaching a via the plan made, the piece's first (last)
-step must cross an edge of that via's triangle (`Sites.hasDoor`), or the plan is refused ("a via of the plan made
-since split the triangle another of its vias stands in"). Any other argument error in a commit is still a fault.
-No test yet: the case needs two new vias of one plan close enough that the second splits the first's triangle,
-which the router reaches on Glasgow; a test board for it was not tried. The check is the Glasgow run itself (no
-variant lost). Checks: the bench with
+step must cross an edge of that via's triangle (`Sites.hasDoor`), or the plan is refused. Any other argument
+error in a commit is still a fault. Checks: the bench with
 `day13/rr-t2.jar` against `day10/bench11`, the suite; the queued `glasgow-n14-t0` (night14b) uses rr-t2.
 12:29: the bench with rr-t2 9 of 9 byte for byte (`day13/bench-t2`), the suite 355 of 355.
+
+13:40, the test (the user: "Do 1"): `ContextTest.aPieceThatDoesNotLeaveItsNewViasTriangleIsRefused`. It builds
+the misfit directly, not by a second via: a plan of two pieces with a new via at x, whose piece on B.Cu was
+searched from another triangle (at y). Refused, with the reason "a piece does not leave its new via across an
+edge of the via's triangle" (the refusal's words now say what is wrong, not the case it was guessed from; the
+same for reaching), the nets' state consistent, no site left, `nextWire`/`nextPad` as before; the same plan with
+the via at y goes in. With the check taken out it fails with Glasgow's error ("675 is not an edge of the site's
+triangle"). Whether Glasgow's case is the second via's split stays unseen; `glasgow-n14-t0` shows whether any
+variant is still lost.

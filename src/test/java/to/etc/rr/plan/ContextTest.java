@@ -1149,4 +1149,68 @@ class ContextTest {
     board.rules.netWidth.remove(10);
     assertTrue(Context.powerBalls(board).isEmpty(), "a net of the default width is not");
   }
+
+  /**
+   * A plan whose piece leaves its new via across an edge of another triangle than the one the via
+   * goes into is refused, and leaves the context as it was: the same plan with the via where the
+   * piece starts goes in. (Glasgow, 2026-12-13: such a piece stopped the variant with "... is not
+   * an edge of the site's triangle"; the piece there left a via its plan had made.)
+   */
+  @Test
+  void aPieceThatDoesNotLeaveItsNewViasTriangleIsRefused() {
+    Board board = Board.rectangle(20, 10, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+    board.netNames.put(0, "A");
+    board.pads.add(Pad.rect(0, 3, 5, 0.4, 0.4, 0, 0.0, "J1-1", Set.of(0)));
+    board.pads.add(Pad.rect(1, 17, 5, 0.4, 0.4, 0, 0.0, "J2-1", Set.of(1)));
+    // (small pads of no net along both edges, so the maps' triangles are small)
+    int id = 2;
+    for (int x = 1; x < 20; x += 2) {
+      board.pads.add(Pad.circle(id++, x, 1, 0.2, -1, "T" + id, null, true));
+      board.pads.add(Pad.circle(id++, x, 9, 0.2, -1, "B" + id, null, true));
+    }
+    Context ctx = context(board, new Options());
+    ctx.refusals = new ArrayList<>();
+    Connection conn = ctx.conns.values().iterator().next();
+    int front = conn.src == 0 ? 0 : 1; // the pad on F.Cu is the connection's start
+    assertEquals(0, front, "the connection starts at the pad on F.Cu");
+    double[] x = {7.3, 3.9};
+    double[] y = {12.7, 6.1};
+    Layer f = ctx.layers.get(0);
+    Layer b = ctx.layers.get(1);
+    assertNotEquals(Paths.locate(b.pmap, x[0], x[1]), Paths.locate(b.pmap, y[0], y[1]), "the two points lie in other triangles");
+    for (boolean wrong : new boolean[] {true, false}) {
+      double[] at = wrong ? x : y;
+      // the piece on F.Cu to the via, and the piece on B.Cu from the place y to the other pad
+      Search.Found to =
+          Search.search(f.pmap, f.state, conn.src, conn.dst,
+              Search.options().params(ctx.params).weight(conn.weight).net(conn.netId).reach(true).target(at).through(false));
+      Route first = to.reach().routeTo(Paths.locate(f.pmap, at[0], at[1]));
+      first.layer = 0;
+      int tri = Paths.locate(b.pmap, y[0], y[1]);
+      Search.Found from =
+          Search.search(b.pmap, b.state, null, conn.dst,
+              Search.options().params(ctx.params).weight(conn.weight).net(conn.netId)
+                  .seeds(new Search.Seeds(new int[] {tri}, new double[] {0.0}, new double[] {y[0]}, new double[] {y[1]})));
+      Route second = from.route();
+      second.layer = 1;
+      int wires = ctx.nextWire;
+      int pads = ctx.nextPad;
+      Plan plan = new Plan(List.of(first, second), List.of(Plan.Joint.via(at[0], at[1])), first.cost + second.cost, null);
+      boolean in = ctx.commit(conn, plan);
+      for (Layer l : ctx.layers) {
+        assertEquals(null, l.state.inconsistency(), "the state of layer " + l.index);
+      }
+      if (wrong) {
+        assertFalse(in, "the piece leaves the via at x across an edge of the triangle at y");
+        assertEquals("a piece does not leave its new via across an edge of the via's triangle", ctx.refusals.get(0).why());
+        assertEquals(wires, ctx.nextWire);
+        assertEquals(pads, ctx.nextPad);
+        for (Layer l : ctx.layers) {
+          assertTrue(l.pmap.sites.values().stream().noneMatch(Site::active), "no via left on layer " + l.index);
+        }
+      } else {
+        assertTrue(in, "with the via where the piece starts, the plan goes in");
+      }
+    }
+  }
 }

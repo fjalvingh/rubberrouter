@@ -1658,14 +1658,15 @@ public final class Context {
           used.get(r.layer).add(g);
         }
         // (A piece leaves or reaches a new via across an edge of the triangle the via was made in.
-        // Where the plan's other new via, made since, split that triangle, the piece was planned
-        // across an edge the via's triangle no longer has: the plan does not fit, as a misfit below.
-        // Glasgow, 2026-12-13: "... is not an edge of the site's triangle" stopped 4 of 8 variants.)
+        // Where it was planned across another edge (the via's triangle split by another new via of
+        // the plan made since, or its point found in another triangle than the one the piece was
+        // searched from), the plan does not fit, as a misfit below. Glasgow, 2026-12-13: "... is not
+        // an edge of the site's triangle" stopped 4 of 8 variants.)
         if (made.containsKey(n - 1) && !Sites.hasDoor(made.get(n - 1).get(r.layer), steps.get(0).edge())) {
-          throw new Refused("a via of the plan made since split the triangle another of its vias stands in");
+          throw new Refused("a piece does not leave its new via across an edge of the via's triangle");
         }
         if (made.containsKey(n) && !Sites.hasDoor(made.get(n).get(r.layer), steps.get(steps.size() - 1).edge())) {
-          throw new Refused("a via of the plan made since split the triangle another of its vias stands in");
+          throw new Refused("a piece does not reach its new via across an edge of the via's triangle");
         }
         if (made.containsKey(n - 1)) {
           List<Step> out =
