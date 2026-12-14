@@ -81,3 +81,21 @@ wires cross it, as the count does; rr-g4): EN_EXT is drawn above the pads, on it
 where 1.30 is asked (a rule between the two nets), and the redraw has **56 violations against 54** (closed 7 ->
 3, room 33 -> 42; at U10 12 against 9). The gates do not hold the three traces at the widths and spacings the
 rules ask: the count was wrong at U10, not the drawing alone. Out, taken out of the tree.
+
+### 2026-12-14, 06:40: starting points for the drawing's experiments
+
+The checkpoints are committed (139f219; the mainboard killed three times and gone on ends byte for byte as the run
+not stopped, `15-checkpoints.md`). `day14/base`: the committed jar, the mainboard as the baseline runs (pairs on,
+price 10 by default, `--portfolio 8 --workers 8 --heat 8`, `-Xmx16g`), seeds 0 and 1, checkpoints every 10 rounds;
+kept per seed in `keep/repair_round_1/` each variant's checkpoint of routing 2 at its first repair round (the
+negotiation ended, nothing drawn yet) and in `keep/after_the_repair/` the last. A change of the drawing can then be
+tried from the end of each variant's negotiation (`--go-on-from DIR`, or the redraw aid `-Dwe.t9.redraw`) instead
+of after an hour of routing. (Started 06:41; the first attempt, 06:36, sent the checkpoint lines to the time file
+and was stopped at once.) These are also the committed jar's first two whole-board results (the order fix in
+`Relax` changes the drawing).
+
+**08:15.** `day14/base`: seed 0 **1221/1243** (1:38, 18.2 GB), seed 1 **1223/1243** (1:42, 18.1 GB); **each SES
+byte for byte `mb-n13-d0`'s and `-d1`'s** (2026-12-12, price 10 by `-D`, the jar before the order fix in `Relax`
+and the checkpoints): the committed jar routes the mainboard as before (KiCad 21 and 18 open, measured then). Kept:
+the 8 variants' checkpoints at repair round 1 and after the repair, each seed (`s0/keep`, `s1/keep`, about 4 GB
+each).
