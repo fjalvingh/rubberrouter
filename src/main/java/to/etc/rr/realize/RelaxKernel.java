@@ -129,9 +129,15 @@ public final class RelaxKernel {
     return Math.abs(qy * hx - qx * hy) < Math.abs(r[q]) - 1e-12;
   }
 
-  /** Whether disc a lies inside disc b, both passed on the same side: then a is never touched. */
+  /**
+   * Whether disc a lies inside disc b, both passed on the same side: then a is never touched. Two
+   * points (radius 0) at one place are one point, whatever their sides: a wire held where it leaves
+   * a via starts at the via's corner, which is also its first disc, and a second point there would
+   * be a run of no length that points nowhere, past which the other side's discs no longer hold the
+   * string ({@link #reach}: a string with discs of its own is only stopped by what it cuts).
+   */
   public static boolean inside(double[] x, double[] y, double[] r, boolean[] left, int a, int b) {
-    if (left[a] != left[b] || Math.abs(r[a]) > Math.abs(r[b])) {
+    if (Math.abs(r[a]) > Math.abs(r[b]) || (left[a] != left[b] && (r[a] != 0.0 || r[b] != 0.0))) {
       return false;
     }
     double dx = x[b] - x[a];

@@ -141,6 +141,33 @@ class RelaxKernelTest {
     }
   }
 
+  /**
+   * A wire held where it leaves its via starts on the via's corner, and that corner is its first
+   * disc too, on its left: two points at one place. The string must still keep the column of
+   * corners on its right. (The second point was a disc of the left string of its own, of no
+   * length; past it the right string's corners held the string only where it cut them, and it ran
+   * straight across the column: the mainboard, RAILS_GOOD across RN1405, its drawing's last pull.)
+   */
+  @Test
+  void aSecondPointOnTheStartDoesNotLetTheStringPastTheOtherSide() {
+    // start, the via's corner (the same point), three corners of a column, end
+    double[] x = {0.0, 0.0, 0.5, 0.5, 0.5, 0.0};
+    double[] y = {0.0, 0.0, -1.0, -3.0, -5.0, -6.0};
+    double[] r = {0.0, 0.0, -0.0015, -0.0015, -0.0015, 0.0};
+    boolean[] left = {false, true, false, false, false, false};
+    double quarter = Math.PI / 2.0;
+    double[] most = {Math.PI, 1.64, quarter, quarter, quarter, Math.PI};
+    int[] ptr = {0, x.length};
+    int[] outPtr = new int[2];
+    int[] out = new int[x.length];
+    double[] come = new double[2 * x.length];
+    double[] go = new double[2 * x.length];
+    int n = RelaxKernel.pull(ptr, x, y, r, left, most, outPtr, out, come, go);
+    int[] touched = Arrays.copyOf(out, n);
+    assertTrue(Arrays.stream(touched).anyMatch(q -> q == 2), "the column's first corner is touched: " + Arrays.toString(touched));
+    assertTrue(Arrays.stream(touched).anyMatch(q -> q == 4), "and its last: " + Arrays.toString(touched));
+  }
+
   private static double[] doubles(com.google.gson.JsonArray a) {
     double[] out = new double[a.size()];
     for (int i = 0; i < out.length; i++) {

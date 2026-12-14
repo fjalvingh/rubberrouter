@@ -124,6 +124,21 @@ public final class Relax {
   public static final int NEAR = Integer.getInteger("we.t1.near", 0);
 
   /**
+   * T9's test aid ({@code -Dwe.t9.discs=W,W,...}, off): at each pull of these wires, their discs in the
+   * order they are passed (place, centre, radius, side, how far the trace may turn round each) and
+   * those the trace touched, where it comes on and goes off: the input of one pull, to replay it.
+   */
+  static final Set<Integer> DBG_WIRES = new HashSet<>();
+
+  static {
+    for (String s : System.getProperty("we.t9.discs", "").split(",")) {
+      if (!s.isBlank()) {
+        DBG_WIRES.add(Integer.parseInt(s.trim()));
+      }
+    }
+  }
+
+  /**
    * T9 experiment ({@code -Dwe.t1.apex}): each wire also keeps clear of the far corner beyond the
    * side of each of its triangles that it does not cross ({@code Run.apex}).
    */
@@ -1074,6 +1089,18 @@ public final class Relax {
         }
         i++;
         touch.put(w, tw);
+        if (DBG_WIRES.contains(w)) { // (-Dwe.t9.discs: a wire's discs and what its trace touched)
+          StringBuilder sb = new StringBuilder("discs of wire " + w + " (held " + held + ", layer " + pmap.layer + "):");
+          for (int j = ptr[i - 1]; j < ptr[i]; j++) {
+            sb.append(String.format("%n  %d place %d (%s %s) r %s %s most %s", j - ptr[i - 1], places[j], x[j], y[j],
+                Math.abs(r[j]), r[j] > 0 ? "L" : r[j] < 0 ? "R" : "-", most[j]));
+          }
+          for (Touch t : tw) {
+            sb.append(String.format("%n  touch place %d (%.4f %.4f) r %.4f on %d come (%.4f %.4f) go (%.4f %.4f)", t.place(), t.x(),
+                t.y(), t.r(), t.on(), t.come()[0], t.come()[1], t.go()[0], t.go()[1]));
+          }
+          System.out.println(sb);
+        }
         int[] pads = ends.get(w);
         if (held) {
           List<double[]> full = new ArrayList<>(line.size() + 2);
@@ -2230,7 +2257,11 @@ public final class Relax {
             for (int q = fb.i(); q < Math.min(fb.i() + 2, tb.size()); q++) {
               Touch t = tb.get(q);
               if (t.on() * side <= 0.0) { // only what lies on the far side of b (or is an end of b)
-                more |= cutAll(state, report.spacing, cuts, touched, a, v.at, t.x(), t.y(), t.r() + v.required);
+                double want = t.r() + v.required;
+                if (CUT_BEYOND && t.r() > 0.0) {
+                  want = beyond(state.map, report.spacing, touched, wireNet, a, t, want);
+                }
+                more |= cutAll(state, report.spacing, cuts, touched, a, v.at, t.x(), t.y(), want);
               }
             }
           }
@@ -2634,6 +2665,65 @@ public final class Relax {
    */
   public static final boolean CUT_CAP = Boolean.getBoolean("we.t1.cutCap");
 
+  /**
+   * T9 experiment ({@code -Dwe.t9.cutOpposite}): a disc the repair gives a wire is made no larger
+   * than leaves room between it and every disc the wire's trace touches on its other side; where
+   * that leaves the trace no room to move, it is not given.
+   */
+  public static final boolean CUT_OPPOSITE = Boolean.getBoolean("we.t9.cutOpposite");
+
+  /**
+   * T9 experiment ({@code -Dwe.t9.cutBeyond}): a disc the repair gives wire a round a corner that b
+   * passes, at b's radius and the spacing, is made larger past every other wire that passes the same
+   * corner where a would come within its spacing. The count put those there, between b and a (one
+   * it put beyond a stands further out by a's width and is not reached): a disc at b's radius alone
+   * laid a on top of the next one, and the two crossed.
+   */
+  public static final boolean CUT_BEYOND = Boolean.getBoolean("we.t9.cutBeyond");
+
+  /** The radius {@link #CUT_BEYOND} asks of a round the corner of t, from {@code want}. */
+  static double beyond(
+      PlanarMap pmap, Spacing spacing, Map<Integer, List<Touch>> touched, Map<Integer, Integer> wireNet,
+      int a, Touch t, double want) {
+    List<double[]> round = new ArrayList<>(); // (wire, radius) of the others round the same corner
+    for (var e : touched.entrySet()) {
+      int o = e.getKey();
+      if (o == a || wireNet.get(o).equals(wireNet.get(a))) {
+        continue;
+      }
+      for (Touch u : e.getValue()) {
+        if (u.r() > t.r() - 1e-9 && Math.abs(u.x() - t.x()) < 1e-5 && Math.abs(u.y() - t.y()) < 1e-5) {
+          round.add(new double[] {o, u.r()});
+          break;
+        }
+      }
+    }
+    if (round.isEmpty()) {
+      return want;
+    }
+    round.sort((p, q) -> Double.compare(p[1], q[1]));
+    int vertex = -1; // (the nearest corner of the map: only for the place of the local rules)
+    double nearest = Double.MAX_VALUE;
+    for (int v = 0; v < pmap.numVertices; v++) {
+      double dv = Geo.hypot(pmap.vx[v] - t.x(), pmap.vy[v] - t.y());
+      if (dv < nearest) {
+        nearest = dv;
+        vertex = v;
+      }
+    }
+    for (double[] o : round) {
+      int w = (int) o[0];
+      if (vertex < 0) {
+        break;
+      }
+      double keep = spacing.of(w, a, vertex);
+      if (Math.abs(want - o[1]) < keep - 1e-9) {
+        want = o[1] + keep;
+      }
+    }
+    return want;
+  }
+
   /** What {@link #foot} finds: the disc touched last before the spot, the point, the direction. */
   record Foot(int i, double[] foot, double[] along) {}
 
@@ -2711,11 +2801,26 @@ public final class Relax {
     boolean left = along[0] * (y - foot[1]) - along[1] * (x - foot[0]) > 0.0;
     Map<CutKey, Cut> known = cuts.computeIfAbsent(w, k -> new LinkedHashMap<>());
     CutKey key = new CutKey(Num.round(x, 5), Num.round(y, 5), left);
+
     if (WITHDRAW) {
       Set<CutKey> banned = BANNED.get().get(w);
       if (banned != null && banned.contains(key)) {
         return false;
       }
+    }
+    if (CUT_OPPOSITE) {
+      // A disc may not reach into a disc the trace touches on its other side: no line passes
+      // between two such, and the pull would cut square across both.
+      double room = r;
+      for (Touch t : touched) {
+        if (t.r() > 0.0 && t.on() != 0 && (t.on() > 0) != left) {
+          room = firstMin(room, Geo.hypot(t.x() - x, t.y() - y) - t.r());
+        }
+      }
+      if (room <= Geo.hypot(foot[0] - x, foot[1] - y) + 1e-6) {
+        return false; // (no room for it at all)
+      }
+      r = room;
     }
     if (CUT_CAP && known.containsKey(new CutKey(key.x(), key.y(), !left))) {
       return false; // (a disc there on its other side already: the two cannot both hold)

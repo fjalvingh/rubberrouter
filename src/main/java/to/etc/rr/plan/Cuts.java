@@ -35,6 +35,17 @@ public final class Cuts {
   /** How many violations are listed one by one in the stage log, at most. */
   public static final int LIST = Integer.getInteger("we.t1.splitList", 0);
 
+  /**
+   * {@code -Dwe.t1.splitPairs=MM} (0: off): also a cut between every two pieces of copper (corners of
+   * the map, routed vias; not a sleeping via site) within MM of the place whose line passes within
+   * {@link #PAIR_NEAR} of it: a gap that no gate of the map need measure. A violation over-full by
+   * such a cut is counted as {@code pair} as well.
+   */
+  public static final double PAIRS = Double.parseDouble(System.getProperty("we.t1.splitPairs", "0"));
+
+  /** With {@link #PAIRS}: how near the place a pair's line must pass (mm). */
+  static final double PAIR_NEAR = 0.3;
+
 
   /** The summary (and up to {@link #LIST} lines) for {@code violations} of the drawing {@code lines}. */
   public static List<String> measure(Context ctx, Map<Integer, List<double[]>> lines, List<Drc.Violation> violations) {
@@ -102,6 +113,7 @@ public final class Cuts {
         continue;
       }
       String verdict = "room";
+      boolean pairShort = false; // over-full by a cut between two pieces of copper (splitPairs)
       double least = Double.POSITIVE_INFINITY;
       String worst = "";
       // At a pad or via of the trace's own net (its way out of the pad, or onto a via), the trace
@@ -144,17 +156,52 @@ public final class Cuts {
           dirs.add(new double[] {dx / dd, dy / dd, 1000 + q});
         }
       }
+      List<Object[]> lays = new ArrayList<>(); // (the line, its tag: the turn, 1000 + a corner, 2000 + a pair)
       for (double[] dir : dirs) {
-        double turn = dir[2];
-        double ux = dir[0];
-        double uy = dir[1];
         double reach = 3.0;
-        LineString line =
-            Geo.F.createLineString(
-                new Coordinate[] {
-                  new Coordinate(m[0] - reach * ux, m[1] - reach * uy),
-                  new Coordinate(m[0] + reach * ux, m[1] + reach * uy)
-                });
+        lays.add(new Object[] {Geo.F.createLineString(
+            new Coordinate[] {
+              new Coordinate(m[0] - reach * dir[0], m[1] - reach * dir[1]),
+              new Coordinate(m[0] + reach * dir[0], m[1] + reach * dir[1])
+            }), dir[2]});
+      }
+      if (PAIRS > 0.0) {
+        // Between every two pieces of copper near the place whose line passes it (a sleeping via
+        // site is no copper: a free point wires pass on both sides of): the gap between them, from
+        // grown copper to grown copper, whether or not a gate of the map measures it.
+        List<Integer> near = new ArrayList<>();
+        for (int q = 0; q < pm.numVertices; q++) {
+          double dd = Math.hypot(m[0] - pm.vx[q], m[1] - pm.vy[q]);
+          var site = pm.siteOfVertex.get(q);
+          if (dd < PAIRS && (site == null || site.active())) {
+            near.add(q);
+          }
+        }
+        for (int i = 0; i < near.size(); i++) {
+          for (int j = i + 1; j < near.size(); j++) {
+            int q1 = near.get(i);
+            int q2 = near.get(j);
+            double ax = pm.vx[q1];
+            double ay = pm.vy[q1];
+            double bx = pm.vx[q2];
+            double by = pm.vy[q2];
+            double len = Math.hypot(bx - ax, by - ay);
+            if (len < 1e-3) {
+              continue;
+            }
+            double t = ((m[0] - ax) * (bx - ax) + (m[1] - ay) * (by - ay)) / (len * len);
+            if (t <= 0.0 || t >= 1.0
+                || Math.hypot(ax + t * (bx - ax) - m[0], ay + t * (by - ay) - m[1]) > PAIR_NEAR) {
+              continue;
+            }
+            lays.add(new Object[] {Geo.F.createLineString(
+                new Coordinate[] {new Coordinate(ax, ay), new Coordinate(bx, by)}), 2000.0 + q1});
+          }
+        }
+      }
+      for (Object[] lay : lays) {
+        double turn = (Double) lay[1];
+        LineString line = (LineString) lay[0];
         Geometry pieces;
         try {
           pieces =
@@ -223,6 +270,9 @@ public final class Cuts {
         }
         if (slack < -1e-9) {
           verdict = "noroom";
+          if (turn >= 2000) {
+            pairShort = true;
+          }
         }
       }
       String kind = v.wires.length >= 2 ? (v.kind.equals("crossing") ? "crossing" : "spacing") : "clearance";
@@ -231,6 +281,9 @@ public final class Cuts {
       }
       count.merge(verdict, 1, Integer::sum);
       count.merge(verdict + "-" + kind, 1, Integer::sum);
+      if (pairShort) {
+        count.merge("pair", 1, Integer::sum); // (of them: over-full by a cut between two pieces of copper)
+      }
       if (listed.size() < LIST) {
         // what it is near: the pad of a clearance, and how far the trace's own end pads are
         StringBuilder near = new StringBuilder();

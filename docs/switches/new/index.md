@@ -21,6 +21,10 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.t9.redraw`](../tools/index.md#we-t9-redraw) | off | tool | A run gone on from a repair round's checkpoint draws its routing again, lists the violations, and ends. |
 | [`we.t9.redraw.net`](../tools/index.md#we-t9-redraw-net) | off | tool | With `t9.redraw`: the gates of one net's wires. |
 | [`we.t9.redraw.out`](../tools/index.md#we-t9-redraw-out) | off | tool | With `t9.redraw`: the drawing written to a file. |
+| [`we.t1.splitPairs`](../tools/index.md#we-t1-splitpairs) | off | tool | With `t1.split`: cuts between two pieces of copper near a violation, to find gaps no gate measures. |
+| [`we.t9.discs`](../tools/index.md#we-t9-discs) | off | tool | A wire's discs at each pull of the drawing, and what its trace touched. |
+| [`we.t9.cutOpposite`](../drawing/index.md#we-t9-cutopposite) | off | candidate | A repair disc no larger than leaves room between it and the discs the trace touches on its other side. |
+| [`we.t9.cutBeyond`](../drawing/index.md#we-t9-cutbeyond) | off | candidate | A repair disc pushed past the other traces that bend round the same corner. |
 
 ## 2026-12-13
 

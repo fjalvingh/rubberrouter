@@ -104,7 +104,14 @@ others as postponed/parked"); change it here when the order changes.
   round), a route winding round its own end via, J1603's top in NECK_M1_ETH (no small test for it yet), a specimen
   of the repair making a loop (km11g-big wire 11083 at U3-5). 2026-12-09: an open connection whose
   trace broke a rule says where (the log's note, the JSON's `why[].at`): next, minute-sized subsets round those
-  places on the baselines (20 of 58 causes over four runs).
+  places on the baselines (20 of 58 causes over four runs). 2026-12-14 (`notes/16-drawing.md`): the "missing disc"
+  at RN1404 was a fault of the pull (`RelaxKernel.inside`, mended, test; neutral on the mainboard: 444 against
+  447 over seeds 0 and 1; the perturbed bench set owed before it is committed as a default change). Of seed 0's
+  50 first-drawing violations about 10 are a gap between two pieces of copper no gate measures (the count's
+  fault: `-Dwe.t1.splitPairs` finds them), about a third the width family (U10, wide nets at their ends), the
+  rest small. Trials `t9.cutOpposite` and `t9.cutBeyond` mend local faults and gain nothing whole (454, 221
+  against 219). **Cleaning the first drawing does not carry to the end**: what is left of T9 is the count side
+  (gaps no gate measures, the width at narrowed ends).
 - **T10. The router's own vias give way** (plane vias, dog-bones): **parked** (the user, 2026-12-10;
   `notes/14-own-vias.md`, `notes/state.md`). The ceiling is high (the whole mainboard with `--fanout-last`: the
   best variant 2 and 4 signals open against 17 and 16, but 157 and 161 plane pads without room); the proof is

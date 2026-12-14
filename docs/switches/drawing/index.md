@@ -33,6 +33,8 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | <a id="we-t1-portal"></a>`we.t1.portal` | off | out | A trace the repair's discs push out of its corridor loses the nearest such disc. Worse. |
 | <a id="we-t1-cutcap"></a>`we.t1.cutCap` | off | out | The repair passes a disc on along the gate only to wires that come within it, never past one a wire has there. Worse. |
 | <a id="we-t1-cutroom"></a>`we.t1.cutRoom` | off | out | A repair disc only where the corridor has room for it. Worse. |
+| `we.t9.cutOpposite` | off | candidate | A disc the drawing's repair gives a wire is made no larger than leaves room between it and the discs the wire's trace touches on its other side; with no room left it is not given. See below. |
+| <a id="we-t9-cutbeyond-row"></a>`we.t9.cutBeyond` | off | candidate | A repair disc round a corner another trace bends round is made larger past every other trace that bends round the same corner where it would come within their spacing. [Explained below](#we-t9-cutbeyond). |
 | `we.exact.early` | on | default | The small shortfalls mended right after each drawing of a layer, before it is judged: see [exact](../exact/index.md). |
 
 The evidence for the disc experiments: `notes/08-drawing.md`, 8.3 to 8.11; the patch
@@ -48,6 +50,45 @@ where the check found the trace too near something; a disc held in full can push
 over a pad's corner and into a neighbour's room, where it breaks the next rule (red). With the cap the disc
 moves the trace only up to the side of its corridor, less what the trace keeps from it (blue). The first
 drawing a third cleaner on the `level` subset (717 against 1051 violations).
+
+### <a id="we-t9-cutopposite"></a>A repair disc no larger than the room beside the trace: `t9.cutOpposite`
+
+Where the check finds a trace too near a via, the drawing's repair gives the trace a disc round that via to keep
+off, and passes it on along the gate to every wire beyond, a spacing larger for each (`Relax.cutAll`). Far from
+the gate such a disc can grow larger than the room the trace has. On the mainboard (seed 0, its first drawing)
+LE_S4 kept FPGA-INTER-IO-L's via on its right, at 0.476 mm, and was given a disc of 3.28 mm on its left whose
+centre stood 3.50 mm from the via's: the two reach into each other by 0.26 mm, no line passes between them, and
+the pull went square across both, into the via. Four traces beside it did the same.
+
+With `t9.cutOpposite` a repair disc is made no larger than leaves room between it and every disc the trace
+touches on its other side, and is not given where that leaves the trace no room to move at all. On that
+drawing: 44 violations against 50, the five traces round the via 7 against 2, nothing new.
+
+But the room was not there. Nine traces pass between that via and LE_S3's, 3.50 mm apart, where eight fit; no
+gate of the map measures that gap, because the triangulation's edge there runs between two free via sites. The
+disc that was too large was the repair asking for room the routing never had, and the cap only moved the
+violations to the traces beside (`t1.splitPairs` in [Test aids](../tools/index.md#we-t1-splitpairs) finds such
+gaps; `notes/16-drawing.md`, 2026-12-14).
+
+!i Off by default. On whole runs (the mainboard, seeds 0 and 1, the rest of routing 2 from the same checkpoints)
+!i it left 454 connections open over the sixteen variants against 447: no gain.
+
+### <a id="we-t9-cutbeyond"></a>A repair disc past the traces between: `t9.cutBeyond`
+
+Where a trace comes too near another, the repair gives it a disc round the corner the other bends round, at the
+other's radius and the spacing between the two. A trace has discs only from the corners of its own triangles, so
+it may know nothing of a third trace the count put between the two round that corner. On the mainboard
+FPGA-INTER-IO-L came too near a trace that bent round a corner at 2.231 mm, and was given 2.231 + 0.351 = 2.582;
+FPGA-INT-RQST-L bent round the same corner at exactly 2.582. The repair laid the one on the other, and the two
+crossed.
+
+With `t9.cutBeyond` such a disc is pushed past every other trace that bends round the same corner where it would
+come within their spacing. A trace the count put beyond it stands further out by its width and is not reached.
+On that drawing the crossing went (the disc 2.933), and 49 violations were left against 50: 24 traces were drawn
+otherwise, and small spacings came elsewhere on the same layer for those that went.
+
+!i Off by default. On a whole run (the mainboard, seed 0, the rest of routing 2 from the same checkpoints) it
+!i left 221 connections open over the eight variants against 219: no gain.
 
 ### <a id="we-cutbones-whole"></a><a id="we-cutbones"></a>Ways out that lead nowhere: `cutBones`, `cutBones.whole`
 

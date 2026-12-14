@@ -189,6 +189,8 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t1.portal` | off | out | [drawing](drawing/index.md#we-t1-portal) |
 | `we.t1.cutCap` | off | out | [drawing](drawing/index.md#we-t1-cutcap) |
 | `we.t1.cutRoom` | off | out | [drawing](drawing/index.md#we-t1-cutroom) |
+| `we.t9.cutOpposite` | off | candidate | [drawing](drawing/index.md#we-t9-cutopposite) |
+| `we.t9.cutBeyond` | off | candidate | [drawing](drawing/index.md#we-t9-cutbeyond) |
 | `we.t1.bestRepair` | off | out | [drawing](drawing/index.md#we-t1-bestrepair) |
 | `we.t1.gentle` | off | out | [drawing](drawing/index.md#we-t1-gentle) |
 | `we.t1.repairOrder` | off | out | [drawing](drawing/index.md#we-t1-repairorder) |
@@ -216,6 +218,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t1.split` | off | tool | [tools](tools/index.md#we-t1-split) |
 | `we.t1.splitAll` | off | tool | [tools](tools/index.md#we-t1-splitall) |
 | `we.t1.splitList` | off | tool | [tools](tools/index.md#we-t1-splitlist) |
+| `we.t1.splitPairs` | off | tool | [tools](tools/index.md#we-t1-splitpairs) |
 | `we.t1.splitStuck` | off | tool | [tools](tools/index.md#we-t1-splitstuck) |
 | `we.t1.viaBlame` | off | tool | [tools](tools/index.md#we-t1-viablame) |
 | `we.t9.guardOnward` | on | default | [drawing](drawing/index.md#we-t9-guardonward) |
@@ -223,6 +226,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.redraw` | off | tool | [tools](tools/index.md#we-t9-redraw) |
 | `we.t9.redraw.net` | off | tool | [tools](tools/index.md#we-t9-redraw-net) |
 | `we.t9.redraw.out` | off | tool | [tools](tools/index.md#we-t9-redraw-out) |
+| `we.t9.discs` | off | tool | [tools](tools/index.md#we-t9-discs) |
 | `we.t9.ownVias` | on | default | [routing](routing/index.md#we-t9-ownvias) |
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
