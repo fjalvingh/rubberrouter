@@ -89,6 +89,9 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   and tell the user, who decides whether it may finish. A run that is going wrong or is no longer useful may be
   stopped (say so, and note it in the journal): that gives the time to something else (the user, 2026-12-10,
   replacing "never stop it" of 2026-12-06).
+- **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
+  in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
+  Using chatelet as well, driven from here, is planned.
 - **Memory:** the machine has 60 GB; the IDE and browsers take 30 to 42 GB. **While the user works, all runs
   together "not more than about 16GB"**: two 6 GB runs, or PCBWorld at 4 jobs (`pw.sh JAR RUN 4`); no perturbed
   set, no mainboard, no `bench2.sh` (5 x 6 GB) without asking. Every run gets at most `-Xmx8g`, subset runs
@@ -105,7 +108,9 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- `./gradlew -q test fatJar` runs the tests (353 on 2026-12-12, all passing; about 6 minutes) and builds the jar.
+- `./gradlew -q test fatJar` runs the tests (365 on 2026-12-14, all passing; about 5 minutes on pere, 6 on
+  chatelet) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+  `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with
   `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/javac`. A tool that needs package-private API (for example
