@@ -210,3 +210,15 @@ the day has the reasons and the measurements.
 - 2026-12-13: night14 started by day with one worker (the user: "Put Glasgow first in the queue. You can start
   one run, the rest of the memory currently available will be for testing things we discuss. There will be a
   window of about 5 hours this afternoon where you have the whole machine too.").
+- 2026-12-13: the price on the other nets' lines while the pairs are laid, `-Dwe.pairs.others`, defaults to 10
+  (five seeds a side: 18.0 open at 10, 28.8 at 0). A sweep of other prices (5, 20, 30) was offered; the user:
+  "Pfff, no, that is a very large amount of time. Let's go with 10 at this time."
+- 2026-12-13: after the pairs' summary (the expected gains): one try left in T8, the ways out of a ball array laid
+  before the pairs (Glasgow's U8, where the pairs cost about 8 open against the designers'); Glasgow's J6 as a
+  group, T8b, `pairs.neck`, a price sweep and Bank C's Vin parked; then T9 with T1. The user: "Yes, and let's mark
+  the others as postponed/parked." Behind it: "I want to prevent spending large amounts of time on marginal gains."
+- 2026-12-13: T27 closed (what is left is the footprints' own errors); T23 (starved thermal reliefs) as a quick
+  item after T8's last try and before T9. The user: "Yes, please".
+- 2026-12-13: T23 parked after a look (not a quick item: a change of the fan-out, some days, for KiCad's error
+  count only); after T8's last try, T9. The user: "Yes".
+- 2026-12-13: T8 closed after its last try failed; T9 with T1 is the current phase. The user: "Yes".

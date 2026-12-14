@@ -420,6 +420,35 @@ public final class Diagnosis {
   }
 
   /** What stands at a vertex of a layer's map. */
+  /**
+   * Each gate of a wire's way, a line each: its layer, kind and length, its capacity and load, the
+   * room its width gives, what the wire puts on it, how many wires cross it, and what bounds it at
+   * either end with where (the redraw's {@code -Dwe.t9.redraw.net}).
+   */
+  public static List<String> gatesOf(Context ctx, int wire) {
+    Who who = new Who(ctx);
+    List<String> out = new ArrayList<>();
+    Connection c = ctx.conns.get(wire);
+    for (Layer l : ctx.layers) {
+      List<to.etc.rr.topo.Step> path = l.state.wirePath.get(wire);
+      if (path == null) {
+        continue;
+      }
+      for (to.etc.rr.topo.Step st : path) {
+        int e = st.edge();
+        PlanarMap m = l.pmap;
+        out.add(l.name + " edge " + e + " kind " + m.edgeKind[e] + " len " + to.etc.rr.util.Num.fixed(m.edgeLen[e], 4)
+            + " cap " + to.etc.rr.util.Num.fixed(l.state.cap[e], 3) + " load " + to.etc.rr.util.Num.fixed(l.state.load[e], 3)
+            + " capacityOf " + to.etc.rr.util.Num.fixed(Sites.capacityOf(m, e), 3)
+            + " on " + (c == null ? "?" : to.etc.rr.util.Num.fixed(l.state.on(e, c.weight, c.netId), 3))
+            + " wires " + l.state.gateOrder.get(e).size()
+            + " | " + who.at(l, m.edgeV[2 * e]) + " at " + to.etc.rr.util.Num.fixed(m.vx[m.edgeV[2 * e]], 3) + " " + to.etc.rr.util.Num.fixed(m.vy[m.edgeV[2 * e]], 3)
+            + " | " + who.at(l, m.edgeV[2 * e + 1]) + " at " + to.etc.rr.util.Num.fixed(m.vx[m.edgeV[2 * e + 1]], 3) + " " + to.etc.rr.util.Num.fixed(m.vy[m.edgeV[2 * e + 1]], 3));
+      }
+    }
+    return out;
+  }
+
   static final class Who {
     private final Context ctx;
     private final List<Spatial.Tree> trees = new ArrayList<>();

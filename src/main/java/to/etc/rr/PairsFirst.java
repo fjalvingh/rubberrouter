@@ -52,6 +52,7 @@ public final class PairsFirst {
    */
   public static final boolean ONLY = Boolean.getBoolean("we.pairs.only");
 
+
   /** Whether {@code board} is routed so with these options. */
   static boolean applies(Board board, Options options) {
     return options.pairs && options.pairsAlone && !board.pairs.isEmpty();
@@ -155,7 +156,7 @@ public final class PairsFirst {
                   ? ", the run stopped there (-Dwe.pairs.stop=false routes the rest all the same)"
                   : ", the run ends there (-Dwe.pairs.only)")
               + necked
-              + "; "
+                + "; "
               + crossed;
       out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
       return out;
@@ -511,6 +512,7 @@ public final class PairsFirst {
     c.progress = a.progress;
     c.events = a.events;
     c.resume = a.resume;
+    c.checkpoints = a.checkpoints;
     c.stop = a.stop;
     c.maps = a.maps;
     c.overrides = a.overrides;

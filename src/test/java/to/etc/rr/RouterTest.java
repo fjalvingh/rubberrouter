@@ -777,6 +777,37 @@ class RouterTest {
     assertEquals(3, Relax.relax(state, board).size());
   }
 
+  /**
+   * The drawing keeps each wire's trace while nothing on its gates changes. What it gives must not
+   * depend on what it kept: a run taken up from a checkpoint starts with nothing kept, and its
+   * traces must come out as those of the run that was never stopped, in the same order.
+   */
+  @Test
+  void theDrawingGivesTheSameWhateverItKept() {
+    Board board = TestBoards.demoBoard();
+    Options o = new Options();
+    o.teardrops = false;
+    RoutingResult result = route(board, o);
+    TopoState state = result.state();
+    Relax.relax(state, board); // every trace kept
+    // A gate of the first wire marked as changed: that wire is pulled again, the others are kept.
+    int wire = state.wirePath.keySet().iterator().next();
+    List<Step> path = state.wirePath.get(wire);
+    state.epoch++;
+    state.stamp[path.get(path.size() / 2).edge()] = state.epoch;
+    Map<Integer, List<double[]>> kept = Relax.relax(state, board);
+    assertTrue(state.wirePath.size() > 1);
+    state.attached.remove("_relaxed");
+    Map<Integer, List<double[]>> fresh = Relax.relax(state, board);
+    assertEquals(List.copyOf(fresh.keySet()), List.copyOf(kept.keySet()));
+    for (int w : fresh.keySet()) {
+      assertEquals(fresh.get(w).size(), kept.get(w).size(), "wire " + w);
+      for (int i = 0; i < fresh.get(w).size(); i++) {
+        org.junit.jupiter.api.Assertions.assertArrayEquals(fresh.get(w).get(i), kept.get(w).get(i), "wire " + w);
+      }
+    }
+  }
+
   static int drops(RoutingResult r) {
     return r.teardrops.values().stream().mapToInt(List::size).sum();
   }

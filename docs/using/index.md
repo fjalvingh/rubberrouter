@@ -398,6 +398,7 @@ have no way out, with the reason. `--no-escape` turns it off.
 | `--heat N` | variants raced at once (default 4), never more than there are workers: `--workers 4 --heat 8` runs a heat's eight four at a time. Each works on one thread and holds a routing of the whole board, so a larger heat is faster on a machine with cores to spare and takes that much more memory (a large board: about 2 GB of heap per variant). A board the first heat connects completely ends there, so on such a board a larger heat lets more variants compete and the result can differ |
 | `--fast` | quicker and less thorough: what costs most time for what it gains is left out (at most 2 variants raced unless `--portfolio` says otherwise; the repair rips a wire of an over-full gap without first trying it elsewhere, and does not negotiate again after a rule was broken), and more connections may stay open. Without it the router does all it can |
 | `--quiet`, `--seed N` | no progress bar; the seed of the router's random draws (the restarts of its first choice of plans; each raced variant takes the seed plus its number). The same seed gives the same result |
+| `--checkpoints DIR`, `--checkpoint-every N`, `--go-on`, `--go-on-from DIR` | write checkpoints of the run to DIR (every N rounds of the negotiation, default 10, at each round of the repair after the drawing and after the last), and go on from them, or from another run's with other settings: see [a long run stopped and gone on](#checkpoints) |
 
 Further behaviours are set by Java system properties, `-Dwe.NAME=VALUE`: some
 hundred switches, most of them on by default with `=false` as the way back
@@ -416,6 +417,57 @@ Options may be abbreviated to a unique prefix and written `--opt=value`.
 !w it happens. The routing is as good as the other variants made it, and the same on every run,
 !w but such a line is a fault of the router: please report it with the board. When every variant
 !w fails, or the memory runs out, the run ends with the error.
+
+<a id="checkpoints"></a>
+### A long run stopped and gone on
+
+A large board can take hours. With `--checkpoints DIR` each raced variant writes where it stands to a file
+of its own in DIR: every `--checkpoint-every N` rounds of the negotiation (default 10), at the start of
+each round of the repair after the drawing, and after the last. Each checkpoint replaces that variant's
+last. When the run
+stops (the machine is needed, the power goes, it runs out of memory), the same command with `--go-on`
+added goes on from them:
+
+```
+rr board.dsn -o board.ses --checkpoints board.ck
+rr board.dsn -o board.ses --checkpoints board.ck --go-on
+```
+
+The run that goes on does again what comes before the first round (reading the board, the pairs' and
+the dog-bones' preparation, which takes minutes, not hours), then each variant with a checkpoint takes
+it up and goes on from that round; one without starts from the beginning. **The result is the one the
+run that was not stopped would have given**, byte for byte: the router is deterministic, and a
+checkpoint holds all it goes on with.
+
+!i The checkpoint is refused, with a message, if anything that decides the routing differs: the
+!i program (the jar), the board's file and its KiCad project, the options (except `-o`, `--workers`
+!i and the checkpoints' own), and every `-Dwe.*` switch. `--workers` may differ: the routing is the
+!i same with any number.
+
+!w What comes after the repair (the drop of what still breaks a rule, the settle once more, the plane
+!w stubs) writes no checkpoint of its own: a run stopped there goes on from after the repair. A run
+!w that goes on from an earlier routing (the application's Continue) writes none either.
+
+**Trying a change from where a run stood.** `--go-on-from DIR` takes up another run's checkpoints on
+purpose, with this run's settings or another version of the program: a change to the negotiation is
+then tried from round 30 of a run instead of from the start. Only the board must be the same (and the
+maps the run builds from it). The routing so far, the price of congestion reached and what the
+negotiation carries from round to round come from the checkpoint; the settings and the rest of the
+costs are this run's. What differs is said in the variant's stages and on the error stream: each
+setting as it was and as it is, and, with another program, each field of its data that the program
+no longer has or has newly. The run's own checkpoints go to `--checkpoints`, if given; DIR is only
+read:
+
+```
+RR_OPTS=-Dwe.some.switch=true rr board.dsn -o try.ses --go-on-from board.ck --checkpoints try.ck
+```
+
+!w A result gone on from another run's checkpoints is that run's routing up to the checkpoint and
+!w this run's after: it is not the routing this run would give from the start. Compare it with the
+!w first run gone on from the same checkpoint with its own settings, not with a run from the start.
+
+A checkpoint is as large as what the variant holds (on a large board some hundreds of MB to a few GB
+each); writing it takes next to no memory beyond the routing itself.
 
 ## Settings
 

@@ -1553,12 +1553,14 @@ public final class Relax {
         List<Disc> discs = insertCuts(new ArrayList<>(had.discs), mine);
         sleeves.put(w, discs);
         Pulled pulled = had.pulled.get(mine);
+        // Every wire takes its place in the three maps here, in the order of the wires, whether its
+        // trace is kept or pulled below: what reads them in their order then reads them alike
+        // whatever was kept (a run taken up from a checkpoint starts with nothing kept).
+        lines.put(w, pulled == null ? null : pulled.line());
+        where.put(w, pulled == null ? null : pulled.where());
+        touch.put(w, pulled == null ? null : pulled.touch());
         if (pulled == null) {
           first.put(w, discs);
-        } else {
-          lines.put(w, pulled.line());
-          where.put(w, pulled.where());
-          touch.put(w, pulled.touch());
         }
       }
       pull(first, false);

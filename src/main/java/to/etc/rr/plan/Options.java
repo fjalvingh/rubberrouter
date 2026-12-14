@@ -128,11 +128,12 @@ public final class Options {
   public boolean pairsStop = !"false".equals(System.getProperty("we.pairs.stop"));
 
   /**
-   * T8, step 4, a trial ({@code -Dwe.pairs.others=W}, 0: off): while the pairs are laid first, a gate
+   * T8, step 4 ({@code -Dwe.pairs.others=W}, 10; 0: off): while the pairs are laid first, a gate
    * costs W median pad pitches for each straight line of the other nets' connections that crosses it
-   * on a layer both ends of the line are on ({@link OtherLines}, {@code topo.Others}).
+   * on a layer both ends of the line are on ({@link OtherLines}, {@code topo.Others}). The default
+   * since 2026-12-13 (the user: "Let's go with 10 at this time").
    */
-  public double pairsOthers = Double.parseDouble(System.getProperty("we.pairs.others", "0"));
+  public double pairsOthers = Double.parseDouble(System.getProperty("we.pairs.others", "10"));
 
   /**
    * T8, step 4 ({@code -Dwe.pairs.neckNeeded}, on with the pairs laid first): the pairs are laid at

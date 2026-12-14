@@ -112,6 +112,15 @@ public final class Ripup {
    * (fewest violations, then shortest) is kept.
    */
   public static void negotiate(Context ctx, Integer maxRounds) {
+    negotiate(ctx, maxRounds, null);
+  }
+
+  /**
+   * {@link #negotiate(Context, Integer)}, going on from a checkpoint's {@code from} if not null
+   * ({@link Checkpoint}: {@code ctx} as it stood at the start of that round). The first negotiation
+   * of a routing ({@code maxRounds} null) writes a checkpoint every so many rounds if the run asks.
+   */
+  public static void negotiate(Context ctx, Integer maxRounds, Checkpoint.Loop from) {
     CostParams params = ctx.params;
     int most0 = maxRounds == null ? params.maxRounds : maxRounds;
     Key bestKey = null;
@@ -127,8 +136,40 @@ public final class Ripup {
     String judgedNote = "";
     Map<Integer, Integer> squeezing = new HashMap<>(); // via pad -> rounds it has squeezed a wire
     int squeezedRips = 0;
+    int start = 0;
+    if (from != null) {
+      start = from.iteration;
+      bestKey = (Key) from.bestKey;
+      bestSnap = from.bestSnap;
+      stall = from.stall;
+      firstViolations = from.firstViolations;
+      bestJudged = from.bestJudged;
+      bestJudgedKey = (Key) from.bestJudgedKey;
+      bestJudgedSnap = from.bestJudgedSnap;
+      judgedStall = from.judgedStall;
+      judgedNote = from.judgedNote;
+      squeezing = from.squeezing;
+      squeezedRips = from.squeezedRips;
+    }
 
-    for (int iteration = 0; iteration < most0 + 1; iteration++) {
+    for (int iteration = start; iteration < most0 + 1; iteration++) {
+      // (not at the round it went on from: that checkpoint is there)
+      if (maxRounds == null && (iteration != start || from == null) && Checkpoint.due(ctx)) {
+        Checkpoint.Loop here = new Checkpoint.Loop();
+        here.iteration = iteration;
+        here.bestKey = bestKey;
+        here.bestSnap = bestSnap;
+        here.stall = stall;
+        here.firstViolations = firstViolations;
+        here.bestJudged = bestJudged;
+        here.bestJudgedKey = bestJudgedKey;
+        here.bestJudgedSnap = bestJudgedSnap;
+        here.judgedStall = judgedStall;
+        here.judgedNote = judgedNote;
+        here.squeezing = squeezing;
+        here.squeezedRips = squeezedRips;
+        Checkpoint.write(ctx, here);
+      }
       Key k = key(ctx);
       boolean better = bestKey == null || k.compareTo(bestKey) < 0;
       Context.Snapshot here = null;
@@ -789,7 +830,9 @@ public final class Ripup {
   /**
    * What each connection's route would be on the board with nothing else on it: its length through
    * the middles of its gates on an empty state, the least over the layers it can use (a connection
-   * that must change layer: infinite). Worked out once per run; the board does not change.
+   * that must change layer: infinite). Worked out once per run, on the map as it is when first
+   * asked: the via sites placed since change its triangles and so these lengths a little, which is
+   * why a checkpoint carries them ({@link Checkpoint}).
    */
   public static Map<Integer, Double> alone(Context ctx) {
     Map<Integer, Double> kept = ctx.alone;

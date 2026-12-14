@@ -14,10 +14,19 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-14
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.t9.redraw`](../tools/index.md#we-t9-redraw) | off | tool | A run gone on from a repair round's checkpoint draws its routing again, lists the violations, and ends. |
+| [`we.t9.redraw.net`](../tools/index.md#we-t9-redraw-net) | off | tool | With `t9.redraw`: the gates of one net's wires. |
+| [`we.t9.redraw.out`](../tools/index.md#we-t9-redraw-out) | off | tool | With `t9.redraw`: the drawing written to a file. |
+
 ## 2026-12-13
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.pairs.waysFirst`](../routing/index.md#we-pairs-waysfirst) | off | out | Taken out the same day. With `pairs.alone`: the ways out and dog-bones of the area arrays laid on the whole board first, and the pairs laid first leave the other nets' ones their room. |
 | [`we.pairs.turnNeeded`](../routing/index.md#we-pairs-turnneeded) | on | candidate | With `pairs.alone`: a pair that cannot be laid is laid again with a lead turned round the other net's pad at a fanned-in end, until no pair left open was laid without the turn. |
 | [`we.holesMoved`](../routing/index.md#we-holesmoved) | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does. |
 
@@ -25,7 +34,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.pairs.others`](../routing/index.md#we-pairs-others) | 0 (off) | candidate | With `pairs.alone`, a trial: the pairs, laid first, pay for each straight line of the other nets they cross on a layer both its ends are on. |
+| [`we.pairs.others`](../routing/index.md#we-pairs-others) | 10 (the default since 2026-12-13) | default | With `pairs.alone`, a trial: the pairs, laid first, pay for each straight line of the other nets they cross on a layer both its ends are on. |
 | [`we.pairs.neckNeeded`](../routing/index.md#we-pairs-neckneeded) | on | candidate | With `pairs.alone`: a pair not laid at its full width is laid again narrowed at one end only, inside that part's pin field; pairs in its way there too. |
 
 ## 2026-12-11

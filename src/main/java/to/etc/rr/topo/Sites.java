@@ -338,6 +338,49 @@ public final class Sites {
     if (!free.isEmpty()) {
       return free.remove(free.size() - 1);
     }
+    return grown(pmap);
+  }
+
+  /**
+   * Makes {@code slot} the one the next site takes ({@link #replay}: the slot the logged site had):
+   * taken out of the free slots, or the tables grown to it, the slots grown past on the way left
+   * free. A map whose free slots were left by changes undone since (which the log does not hold)
+   * then gives each site the ids it had.
+   */
+  private static void takeNext(PlanarMap pmap, Slot slot) {
+    List<Slot> free = freeSlots(pmap);
+    boolean was = free.removeIf(f -> f.same(slot));
+    if (!was) {
+      if (slot.edges()[0] < pmap.numEdges) {
+        throw new IllegalStateException("the logged site's slot is taken on this map");
+      }
+      while (pmap.numEdges <= slot.edges()[0]) {
+        Slot g = grown(pmap);
+        if (!g.same(slot)) {
+          free.add(0, g);
+        }
+      }
+    }
+    free.add(slot);
+  }
+
+  /**
+   * Sets the map's free slots to {@code slots}, in their order (the slots a site takes next as on
+   * the map they were taken from), the tables grown to hold them.
+   */
+  public static void setFreeSlots(PlanarMap pmap, List<Slot> slots) {
+    int top = -1;
+    for (Slot f : slots) {
+      top = Math.max(top, f.edges()[0]);
+    }
+    while (pmap.numEdges <= top) {
+      grown(pmap);
+    }
+    pmap.freeSlots = new ArrayList<>(slots);
+  }
+
+  /** New rows at the end of every table, as a slot holding no site. */
+  private static Slot grown(PlanarMap pmap) {
     int[] first = pmap.appendRoom(3, 9, 5);
     int[] verts = new int[3];
     int[] edges = new int[9];
@@ -903,7 +946,10 @@ public final class Sites {
   public static void replay(PlanarMap pmap, List<LogEntry> entries) {
     for (LogEntry entry : List.copyOf(entries)) {
       switch (entry) {
-        case SiteEntry s -> createMap(pmap, s.t(), s.point(), s.pad(), s.radius());
+        case SiteEntry s -> {
+          takeNext(pmap, s.slot());
+          createMap(pmap, s.t(), s.point(), s.pad(), s.radius());
+        }
         case FlipEntry f -> flipMap(pmap, quad(pmap, f.e()));
         case MoveEntry m -> moveMap(pmap, pmap.sites.get(m.pad()), m.to());
         case DeleteEntry d -> deleteMap(pmap, pmap.sites.get(d.site().pad), null);

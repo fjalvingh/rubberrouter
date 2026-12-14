@@ -1,0 +1,140 @@
+package to.etc.rr;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import to.etc.rr.board.Board;
+import to.etc.rr.io.Dsn;
+import to.etc.rr.plan.Checkpoint;
+import to.etc.rr.plan.Options;
+
+/** A run stopped and gone on from its checkpoints ends as the run that was not stopped ({@link Checkpoint}). */
+class CheckpointTest {
+  private static Board board() throws Exception {
+    return Dsn.readDsn("boards/ALU.dsn").board;
+  }
+
+  private static Router.Args args(Board board) {
+    Options options = new Options();
+    options.portfolio = 2;
+    return Router.args().options(options).workers(2);
+  }
+
+  /** The routing's traces by wire, in wire order. */
+  private static Map<Integer, List<double[]>> traces(RoutingResult r) {
+    return new TreeMap<>(r.polylines());
+  }
+
+  private static void assertSame(RoutingResult want, RoutingResult got) {
+    Map<Integer, List<double[]>> a = traces(want);
+    Map<Integer, List<double[]>> b = traces(got);
+    assertEquals(a.keySet(), b.keySet());
+    for (int w : a.keySet()) {
+      List<double[]> pa = a.get(w);
+      List<double[]> pb = b.get(w);
+      assertEquals(pa.size(), pb.size(), "wire " + w);
+      for (int i = 0; i < pa.size(); i++) {
+        assertArrayEquals(pa.get(i), pb.get(i), 0.0, "wire " + w + " point " + i);
+      }
+    }
+    assertEquals(want.unrouted.size(), got.unrouted.size());
+  }
+
+  @Test
+  @Tag("slow")
+  void aRunStoppedAndGoneOnEndsAsTheRunNotStopped(@TempDir Path tmp) throws Exception {
+    Board board = board();
+    RoutingResult whole = Router.routeBoard(board, args(board));
+    Path dir = tmp.resolve("ck");
+    // stopped once a variant has begun its fourth round
+    Parallel.StopFlag stop = Parallel.stopFlag();
+    List<Integer> rounds = new ArrayList<>();
+    Router.Args first = args(board);
+    first.checkpoints = new Checkpoint.Run(dir, 2, null, true, "portfolio=2\n", "board ALU");
+    first.stop(stop);
+    first.events(
+        e -> {
+          if (e.get("round") instanceof Integer r) {
+            synchronized (rounds) {
+              rounds.add(r);
+            }
+            if (r >= 4) {
+              stop.set();
+            }
+          }
+        });
+    assertThrows(RuntimeException.class, () -> Router.routeBoard(board, first));
+    try (var files = Files.list(dir)) {
+      assertTrue(files.anyMatch(f -> f.toString().endsWith(".ckpt")), "a checkpoint was written");
+    }
+    // (a copy as the stop left them, to try other settings from later)
+    Path stopped = tmp.resolve("stopped");
+    Files.createDirectories(stopped);
+    try (var files = Files.list(dir)) {
+      for (Path f : files.toList()) {
+        Files.copy(f, stopped.resolve(f.getFileName()));
+      }
+    }
+    Router.Args then = args(board);
+    then.checkpoints = Checkpoint.Run.goOn(dir, 2, "portfolio=2\n", "board ALU");
+    RoutingResult goneOn = Router.routeBoard(board, then);
+    assertTrue(
+        goneOn.stats.race.stream().anyMatch(r -> r.stages().stream().anyMatch(s -> s.startsWith("went on from the checkpoint at round "))),
+        "a variant went on from its checkpoint");
+    assertSame(whole, goneOn);
+    // another run's checkpoints are refused when a stopped run goes on
+    Router.Args other = args(board);
+    other.checkpoints = Checkpoint.Run.goOn(dir, 2, "portfolio=2\nseed=1\n", "board ALU");
+    assertThrows(IllegalStateException.class, () -> Router.routeBoard(board, other));
+    // and taken up on purpose with other settings, from where the run stopped: what differs is
+    // said; a new directory gets the new checkpoints, the old are left as they were
+    Path branch = tmp.resolve("branch");
+    long before = Files.getLastModifiedTime(stopped.resolve("routing1-variant0.ckpt")).toMillis();
+    Router.Args from = args(board);
+    from.checkpoints = new Checkpoint.Run(branch, 2, stopped, false, "portfolio=2\nseed=1\n", "board ALU");
+    RoutingResult branched = Router.routeBoard(board, from);
+    assertTrue(
+        branched.stats.race.stream()
+            .anyMatch(r -> r.stages().stream().anyMatch(s -> s.startsWith("went on from the checkpoint ") && s.contains(" of another run: seed not given -> 1"))),
+        "a variant went on from the other run's checkpoint, saying what differs");
+    assertEquals(before, Files.getLastModifiedTime(stopped.resolve("routing1-variant0.ckpt")).toMillis());
+    try (var files = Files.list(branch)) {
+      assertTrue(files.anyMatch(f -> f.toString().endsWith(".ckpt")), "the branch wrote checkpoints of its own");
+    }
+    // but not of another board
+    Router.Args elsewhere = args(board);
+    elsewhere.checkpoints = new Checkpoint.Run(null, 2, stopped, false, "portfolio=2\n", "board other");
+    assertThrows(IllegalStateException.class, () -> Router.routeBoard(board, elsewhere));
+  }
+
+  /** The options: --go-on needs the directory; at least one round between checkpoints; what a checkpoint depends on leaves out the output and the threads. */
+  @Test
+  void theOptions() {
+    to.etc.rr.cli.Cli.Args a = to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "--checkpoints", "ck", "--checkpoint-every", "3", "--go-on"));
+    assertEquals("ck", a.checkpoints);
+    assertEquals(3, a.checkpointEvery);
+    assertTrue(a.goOn);
+    assertEquals(10, to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn")).checkpointEvery);
+    assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "--go-on")));
+    assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "--checkpoints", "ck", "--checkpoint-every", "0")));
+    to.etc.rr.cli.Cli.Args b = to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "--go-on-from", "old"));
+    assertEquals("old", b.goOnFrom);
+    assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "--checkpoints", "ck", "--go-on", "--go-on-from", "old")));
+    String one = to.etc.rr.cli.Cli.settingsOf(to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "-o", "a.ses", "--workers", "2", "--seed", "1")));
+    String two = to.etc.rr.cli.Cli.settingsOf(to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "-o", "b.ses", "--workers", "8", "--seed", "1", "--checkpoints", "ck")));
+    String other = to.etc.rr.cli.Cli.settingsOf(to.etc.rr.cli.Cli.parse(List.of("boards/ALU.dsn", "--seed", "2")));
+    assertEquals(one, two);
+    assertTrue(!one.equals(other), "another seed is another run");
+  }
+}

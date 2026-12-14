@@ -96,6 +96,9 @@ public final class Context {
    */
   public record Narrowed(int layer, int edge, int u, int v, double room) {}
 
+  /** Where this routing writes its checkpoints and goes on from them ({@link Checkpoint}); null: none. */
+  public Checkpoint.At checkpoint;
+
   /** The gates narrowed so far, for {@code Router.giveBack}. Not part of a snapshot. */
   public List<Narrowed> narrowed = new ArrayList<>();
 
@@ -155,7 +158,7 @@ public final class Context {
   /** While recording ({@link #record}): how to take out each commit, in order. */
   public List<Runnable> trail;
 
-  /** {@link Ripup#alone}, once worked out (shared by the copies: the board does not change). */
+  /** {@link Ripup#alone}, once worked out (shared by the copies; carried by a checkpoint). */
   Map<Integer, Double> alone;
 
   /** A net's connections: (net, pad, pad). */
@@ -375,6 +378,7 @@ public final class Context {
     c.joined = new LinkedHashSet<>(joined);
     c.trail = null; // (a copy records nothing of what went in before it)
     c.alone = alone;
+    c.checkpoint = checkpoint;
     return c;
   }
 

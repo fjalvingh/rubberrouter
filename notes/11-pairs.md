@@ -2780,3 +2780,67 @@ end is taken and the pair runs as the designers' (out of U58 and along the top, 
 port's leads loop round R175-2 and down to C185-2: coupled 68 %, skew 4.7 mm. At 0 (`vinb0.0`) the inward end was
 chosen again. Scratch jars `day13/rr-x5.jar` (flip), `rr-x6` (counts), `rr-x7` (behind); the tree is as f465afb +
 0b2673c.
+
+### 2026-12-13, 13:51: the mainboard at price 0, seed 0 (night14, rr-o5)
+
+`mb-n14-z0` (`-Dwe.pairs.others=0`, seed 0, heat 8, 1:41, 18.2 GB): 1212 / 1243 routed, KiCad **29 open** in 26
+nets; the same seed at price 10 last night (`mb-n13-d0`) 21. One seed; z1 to z4 follow (two workers from 13:10).
+
+### 2026-12-13, 16:10: the queue so far (night14, rr-o5; glasgow-n14-t0 on rr-t2)
+
+| Run | What | KiCad open | Time, RSS | Pairs |
+|---|---|---|---|---|
+| glasgow-n14-p0 | rr-o5, pairs stage, `stop=false`, price 10; variants 3, 4, 5, 7 lost (the T3 catch) | 17 in 17 nets | 1:15 | 21 of 29 kept; coupled 55 %, together 69 %; 183 of 1130 other lines cross a pair |
+| glasgow-n14-t0 | rr-t2 (turnNeeded, holesMoved, the refused plan): **no variant lost** | 18 in 17 nets | 1:35, 18.3 GB | 22 of 29; coupled 67 %, together 82 %; 139 cross |
+| glasgow-n10-v | no pairs | 3 | | |
+| glasgow-n10-hv | the designers' pairs locked | 10 in 8 nets | | the designers': 63 % / 81 % |
+| mb-n14-z0 | mainboard, price 0, seed 0 | 29 in 26 nets | 1:41 | 9 of 9 |
+| mb-n14-z1 | price 0, seed 1 | 22 in 21 nets | 1:49, 18.3 GB | 9 of 9 |
+
+At price 10 (mb-n13-d*, rr-o5) seeds 0 and 1 had 21 and 18. Glasgow t0: stage 1 took 664 s (the turn where needed:
+Z10, Z6, Bank A Vin laid, Bank C Vin not; two rounds more, 499 s). Its one `hole_clearance` error is the board's own
+(H5's pad 1 against its own NPTH hole; also in glasgow-n10-v); starved_thermal 106 (92 without pairs). The pairs
+now cost Glasgow 15 open against no pairs, 8 against the designers' pairs locked: J6 (T31) is where to look.
+
+17:20: mb-n14-z2 31 open in 29 nets (1:52), mb-n14-z3 31 in 28 (1:35). Price 0, seeds 0 to 3: 29, 22, 31, 31
+(mean 28.3) against price 10 on the same seeds (mb-n13-d0 to d3): 21, 18, 15, 19 (mean 18.3). Seed 4 (worker b)
+runs to about 18:30. Four of five seeds already say it: the price is needed on the new code.
+
+18:20: mb-n14-z4 31 open in 29 nets (1:38, 18.3 GB). **Price 0, five seeds: 29, 22, 31, 31, 31 (mean 28.8)
+against price 10 on the same seeds (rr-o5, mb-n13-d0 to d4): 21, 18, 15, 19, 17 (mean 18.0).** Worse on every
+seed: the price stays (`-Dwe.pairs.others=10`; whether it becomes the default is the user's).
+
+### 2026-12-13, 20:40: T23 looked at (starved thermal reliefs, Glasgow `glasgow-n14-t0`)
+
+`tools/starved.py`: 106 starved_thermal, 102 of them GND surface pads on B.Cu, "spokes 1 of 2" (no pairs,
+`glasgow-n10-v`: 92, 89 of them so). Glasgow's B.Cu GND pour: thermal gap 0.4, spoke 0.4, clearance 0.11; the
+project asks 2 spokes. New `tools/spokes.py RUNDIR/kicad BOARD` (scratch, slow): what stands in each of a starved
+pad's four spoke ways (a corridor of the spoke's width and the clearance, out to the gap and a spoke beyond). In
+the commonest cases two or three of the four ways pass pads of other nets (fine-pitch pins: U41-2, 0.35 wide,
+has its package's other pins on every side; small passives beside other parts), and other nets' traces and the
+pad's own trace and via take the rest. (The tool counts the pad itself as "own pad"; harmless.) So the fix is not
+a keep-out of a few corridors: the router would have to leave the one or two free ways of each such pad to its
+pour, its own trace and via included, which changes the fan-out of every plane pad on a pour layer: a change of
+the routing, judged by perturbed runs and whole boards, some days, for KiCad's error count only (no connection is
+open for it; the pad is joined by its own trace and via).
+
+### 2026-12-13, 20:50: T8's last try: the ways out laid before the pairs (`-Dwe.pairs.waysFirst`, a trial)
+
+Glasgow's whole run (`glasgow-n14-t0`) loses about 8 open against the designers' pairs locked, mostly at U8: 76 of
+its 88 ways out laid in stage 2 against 88 without pairs (20:00 above). The trial lays the ways out and the
+dog-bones on the whole board first (`Router.waysOut`, as a routing lays them) and gives stage 1 those of the other
+nets (not the pairs', not the planes') as copper of no net. Stage 1 alone (`-Dwe.pairs.only`, seed 0, `day13/wf`):
+
+| Stage 1 | Pairs laid of 29 | Not laid (FPGA) | Time |
+|---|---|---|---|
+| without (`glasgow-n14-t0`'s stage 1) | 22 | none | 664 s |
+| `waysFirst=true` (356 pads kept clear) | 20 | Z11 (10 gaps too narrow, the first between a via of Z15 and a dog-bone via of +3V3), Z14 (N's ball U8-L2 shut in: "no way at all"), Z4 (a pad not reached) | 1331 s |
+
+The dog-bones' vias of the other nets close the ways under the array; the stubs shut a pair's own ball in. Next:
+`waysFirst=stubs`, the ways out on the balls' layer only (`day13/rr-w2.jar`).
+
+21:00: `waysFirst=stubs` (the ways out on the balls' layer only, 198 pads kept clear): **20 of 29** again; Z14
+(its ball U8-L2's way shut in) and Bank A's Vin ("P and N would cross at an end") not laid; 184 of 1130 other
+nets' lines cross a laid pair (139 without); 1347 s. Neither form keeps the pairs stage whole, so no whole run was
+made. The trial is taken out of the code; its source is `day13/wf/PairsFirst.java.waysFirst` and
+`Router.java.waysFirst` (`tried.md`). T8's last try has failed: what the pairs cost Glasgow at U8 stays.

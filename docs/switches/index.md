@@ -125,7 +125,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.alone` | on | candidate | [routing](routing/index.md#we-pairs-alone) |
 | `we.pairs.stop` | on | candidate | [routing](routing/index.md#we-pairs-stop) |
 | `we.pairs.only` | off | tool | [routing](routing/index.md#we-pairs-only) |
-| `we.pairs.others` | 0 (off) | candidate | [routing](routing/index.md#we-pairs-others) |
+| `we.pairs.others` | 10 | default | [routing](routing/index.md#we-pairs-others) |
 | `we.pairs.fan` | on | knob | [routing](routing/index.md#we-pairs-fan) |
 | `we.pairs.ports` | on | knob | [routing](routing/index.md#we-pairs-ports) |
 | `we.pairs.portReach` | 8 | knob | [routing](routing/index.md#we-pairs-portreach) |
@@ -149,6 +149,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.neck` | off | candidate | [routing](routing/index.md#we-pairs-neck) |
 | `we.pairs.neckNeeded` | on | candidate | [routing](routing/index.md#we-pairs-neckneeded) |
 | `we.pairs.turnNeeded` | on | candidate | [routing](routing/index.md#we-pairs-turnneeded) |
+| `we.pairs.waysFirst` | off | out | [routing](routing/index.md#we-pairs-waysfirst) |
 | `we.pairs.wrap` | on | default | [routing](routing/index.md#we-pairs-wrap) |
 | `we.pairs.joinNear` | on | default | [routing](routing/index.md#we-pairs-joinnear) |
 | `we.pairs.keepExits` | on | default | [routing](routing/index.md#we-pairs-keepexits) |
@@ -219,6 +220,9 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t1.viaBlame` | off | tool | [tools](tools/index.md#we-t1-viablame) |
 | `we.t9.guardOnward` | on | default | [drawing](drawing/index.md#we-t9-guardonward) |
 | `we.t9.newOpen` | off | tool | [tools](tools/index.md#we-t9-newopen) |
+| `we.t9.redraw` | off | tool | [tools](tools/index.md#we-t9-redraw) |
+| `we.t9.redraw.net` | off | tool | [tools](tools/index.md#we-t9-redraw-net) |
+| `we.t9.redraw.out` | off | tool | [tools](tools/index.md#we-t9-redraw-out) |
 | `we.t9.ownVias` | on | default | [routing](routing/index.md#we-t9-ownvias) |
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |

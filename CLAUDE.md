@@ -57,28 +57,19 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-13, 07:00)
+## Now (2026-12-14, 06:40)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
 
-- **The goal** (the user, 2026-12-10): pairs laid acceptably first (T8), then a negotiation that moves a pair
-  only if it reconnects properly (T8b). "Acceptable": every pair whole and clean, or the run stops saying
-  which, where and why; coupling and skew as now; what the pairs cost the rest is measured by the other nets'
-  lines crossing a kept pair (now in the router: stage 1's line, `plan.OtherLines`).
-- **T8 steps 1 to 3 committed** (b1df3b8, 88ad75b): the pairs laid alone first and kept, the stop, exit status 4.
-- **Step 4 committed 2026-12-12** (e8dd211 and the evening's commit): the price `-Dwe.pairs.others=W` (trial;
-  the whole mainboard at 10, two seeds: KiCad 23 open against 32.5); `boneFirst` and `viaAhead` on with pairs;
-  `pairs.neckNeeded`; the drawing check by a trace's copper (and its fix: a segment of no length).
-- **The night of 2026-12-12** (`11-pairs.md`, 2026-12-13): the whole mainboard on the new code (rr-o5) at price
-  10, five seeds: KiCad 18.0 open with the neck off (the default), 19.6 with it on; against 30.5 / 23 on rr-o2.
-  The neck stays a trial: `viaAhead` took its gain at J1603, its cost at U1 is left (2026-12-13 10:30).
-  Next (agreed 2026-12-13): Glasgow's J6 by day; the new code at price 0, five seeds, a night.
-- **Glasgow's J6** (`11-pairs.md` 20:35): the designers run pairs to the near column on F.Cu, to the far column
-  on In2 under it and up by a via pair in the channel; ours try the far column round the ends (Z13, Z1 lost
-  with `pairs.turn`). Open: why stage 1 does not take the way under. T31: the user is thinking about it.
-- **Decided 2026-12-11:** the corrected Glasgow is `boards-large/glasgow`; the neck goes into T8's pairs stage
-  as a neck only where a pair needs it (no default by an area's name; the night's runs test that).
+- **T8 closed 2026-12-13**: pairs laid first and kept (`-Dwe.pairs`, off by default; price 10 the default with
+  pairs); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
+  designers' at U8, which stays. Parked: J6, the neck, the price sweep, Bank C's Vin, T8b, T23.
+- **Now: T9 with T1** (the drawing), `notes/todo.md`.
+- **Checkpoints (T33, committed 2026-12-14)**: `--checkpoints DIR [--checkpoint-every N] [--go-on]
+  | --go-on-from DIR`; the bench boards and the mainboard stopped and gone on end byte for byte as the run not
+  stopped (`notes/15-checkpoints.md`). A mainboard experiment can go on from another run's checkpoint (about
+  520 MB a checkpoint).
 
 **Standing:** T10 is parked (start no run for it). A waiter tests for a run by its pid or its end file, never by
 `pgrep -f` on a text. The documentation and the comments do not refer to the Python, nor to other programs or

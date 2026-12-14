@@ -1,21 +1,21 @@
 # To do
 
 The numbered list, agreed with the user; the only copy. A new item takes the next free number; a done or dropped
-item keeps its number, marked so, and no number is used twice. **Next free: T32.** Each item says what it is,
+item keeps its number, marked so, and no number is used twice. **Next free: T34.** Each item says what it is,
 where it stands and what is next; the journal has the evidence (the first full write-ups of T6, T7, T8 and T12 to
 T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
 
 ## Order
 
-Agreed with the user on 2026-12-12 ("Yes"); change it here when the order changes.
+Agreed with the user on 2026-12-12 ("Yes"), changed 2026-12-13 (the pairs' summary: "Yes, and let's mark the
+others as postponed/parked"); change it here when the order changes.
 
-1. **T8**, the pairs, with Glasgow's J6 inside it (the current phase).
-2. **T8b**, the negotiation that moves a pair only if it reconnects properly.
-3. **T9 with T1**: the drawing adds a quarter of the final open and as much of the spread between runs.
-4. **T7**, a connection necked along its way (the width family: the via case first, then necking, 2026-12-01).
-5. **T26 and T17**, Glasgow's long ways round and its via sites.
-6. The rest as they come up. "Later" items (T3, T4, T12, T14, T15) and "only if needed" (T16) after that;
-   T10 stays parked.
+1. **T9 with T1** (the current phase since 2026-12-13): the drawing adds a quarter of the final open and as
+   much of the spread between runs.
+2. **T7**, a connection necked along its way (the width family: the via case first, then necking, 2026-12-01).
+3. **T26 and T17**, Glasgow's long ways round and its via sites.
+4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15) and "only if needed" (T16) after that;
+   T10, T8b and T23 parked; in T8 Glasgow's J6, `pairs.neck`, Bank C's Vin and a sweep of the price parked.
 
 ## Open
 
@@ -38,7 +38,10 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   `endZone`, rows and end groups, `endsAlways`, `viaWideEnd`, `neckShut`). **Not built: a connection to one
   component necked along its way** where its class's width does not fit (0086's C1-1 -> U1-4, the mainboard's
   MPU_3V3). Next in the width family.
-- **T8. Differential pairs routed as pairs. The current phase (the user, 2026-12-03; the goal of the coming
+- **T8. Differential pairs routed as pairs. Closed 2026-12-13** (the user, "Yes": the mainboard's pairs cost
+  nothing measurable, 18.0 open against the designers' locked 19.0; on Glasgow they cost about 8 open at U8,
+  which stays; the last try failed, `tried.md`; J6, the neck, the price sweep, Bank C's Vin and T8b parked).
+  Was: **The current phase (the user, 2026-12-03; the goal of the coming
   period, 2026-12-10: pairs laid acceptably first, then T8b).** Recognised and reported
   (0946b42); measured against the designers' boards (ours 5 to 19 % at the gap, theirs 44 to 78 %); a first
   coupled stage not merged (`pairs2.patch`, stale: to be ported). Plan, test boards and questions:
@@ -65,8 +68,14 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   `-Dwe.pairs.others=W`; the meander's low bump; `boneFirst` / `viaAhead` default with pairs; the neck only where
   needed (`pairs.neckNeeded`, on with `pairs.alone`). The whole mainboard at price 10, five seeds (the night of
   2026-12-12): KiCad 18.0 open, all nine laid, coupled 94 %; `pairs.neck` 19.6, stays a trial (2026-12-13:
-  `viaAhead` took its gain at J1603, its cost at U1 is left). **Left in step 4:** the same at price 0 (whether
-  the price is needed; a night), and Glasgow's J6 (below). PCIE_REFCLK's "via pair 8 mm apart" (explained 2026-12-12: without `boneFirst` its port is on F.Cu while its
+  `viaAhead` took its gain at J1603, its cost at U1 is left). **Step 4 settled 2026-12-13:** at price 0 the
+  whole mainboard is worse on every seed (28.8 against 18.0), so 10 is the default; no other price is run (the
+  user). **Glasgow whole with the pairs stage** (`glasgow-n14-t0`, seed 0): 22 of 29 as pairs, KiCad 18 open
+  against 3 without pairs and 10 with the designers' locked; the cost is **at U8, not J6**: 76 of U8's 88 ways out
+  laid against 88 of 88 without pairs, some 10 of the open U8's balls walled in. **The last try failed** (2026-12-13
+  21:00): the ways out of a ball array laid before the pairs, the pairs laid round them: stage 1 lays 20 of 29
+  against 22, with the dog-bones kept clear or not (`tried.md`). **Parked 2026-12-13 (the user):** J6 as a group (no open connection there),
+  `pairs.neck` (19.6 against 18.0), a sweep of the price, Bank C's Vin (below), T8b. PCIE_REFCLK's "via pair 8 mm apart" (explained 2026-12-12: without `boneFirst` its port is on F.Cu while its
   balls are reached on B.Cu, so each lead takes a via of its own; with `boneFirst` coupled 80 % against 36 %). Known and open: a lead-in of a
   fanned-in end laid in front of another end's way out (Glasgow's Z10 before `pairs.wayOn`); **a pair
   twisted between its ends** (Glasgow's Z6): **mended 2026-12-13 by `pairs.turnNeeded`** (the turn only for a
@@ -84,7 +93,9 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   has no port place by the board's edge; the other way first with the port allowed 1 mm behind lays it as the
   designers' but its leads loop (skew 4.7 mm); one pair, an ADC input with a capacitor across, and the run stops
   naming it (`11-pairs.md` 2026-12-13 12:35).
-- **T8b. A negotiation in which a pair is changed only if it reconnects properly** (the user, 2026-12-10: after
+- **T8b. A negotiation in which a pair is changed only if it reconnects properly. Parked** (the user,
+  2026-12-13: the expected gain, mainboard about 0 and Glasgow at most the ~8 its pairs cost at U8, against about
+  a week; first the ways out laid before the pairs, T8). Was (the user, 2026-12-10: after
   T8 has the pairs at an acceptable state). In the routing of the rest a laid pair may be moved (ripped up and
   laid again) only where it is whole and coupled again afterwards; otherwise it stays as it is.
 - **T9. The drawing.** On the mainboard the first drawing turns a settled state into 600 to 700 violations a run,
@@ -124,7 +135,10 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
 - **T21. Boards that flip on any small change**: 0034 (`bridge.merged`, done), 0044 (`wideNarrow`, a knob, off; K = 1 the
   candidate), 0086 (routes 10 to 12 of 13 by any sub-micrometre change, cause not found). `wideNarrow` stays a
   knob, off (the user, 2026-12-08).
-- **T23. A via or trace in a plane pad's spokes starves its thermal relief** (KiCad's `starved_thermal`): Glasgow
+- **T23. A via or trace in a plane pad's spokes starves its thermal relief. Parked** (the user, 2026-12-13:
+  looked at, `11-pairs.md` 20:40: two or three of a starved pad's four spoke ways pass other nets' pads, its own
+  trace and via and other nets' traces take the rest; a fix changes the fan-out of every plane pad on a pour
+  layer, some days, for KiCad's error count only) (KiCad's `starved_thermal`): Glasgow
   90 against the designers' 18, CPArti 49 against 4, ulx3s 40 to 48. Keep traces off a plane pad's spokes, or
   count them as KiCad does (`tools/starved.py`). Part of T24 where the pours share the routed layers.
 - **T24. A plane that shares its layer with traces is cut by them.** Step one done: `plan.Planes` counts the groups
@@ -146,7 +160,14 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   copper the same, fewer detours (`09-stock-taking.md`). Next: other prices, the price in pitches in
   `CostParams.forMap`, then the bench, PCBWorld, Glasgow, CPArti, ulx3s. Layer directions (`layerDir=1`) lose
   (320 and 276 against 246): off.
-- **T27. Copper of a footprint between two pads of different nets that is no declared net tie** (every whole
+- **T28. The KiCad plugin** (the user, 2026-12-08; `kicad-plugin/`, `13-kicad-plugin.md`). A first version: an
+  action plugin that writes the board, exports the DSN in a Python of its own, runs the router and imports the
+  session; tried outside the editor (a small board the whole way, KiCad no error). Next: the user tries it in
+  the editor; then Windows and macOS (finding Python and Java), the manager's install, undo.
+
+## Done or dropped
+
+- **T27. Copper of a footprint between two pads of different nets that is no declared net tie. Closed 2026-12-13** (the user, "Yes": what is left, the footprints' own pad-to-bridge errors, is not the router's; every whole
   ulx3s run: 11 to 20 KiCad clearance errors and up to 3 shorts at RP1 to RP3, `09-stock-taking.md`, "`atRule`
   becomes a default". **2026-12-05 evening:** the errors are teardrops, met from the pad's side, filling the pad
   up to the strip of the bridge we cut away. Mended: a teardrop's pad part leaves out foreign copper within the
@@ -169,12 +190,13 @@ Agreed with the user on 2026-12-12 ("Yes"); change it here when the order change
   board's error. Taking the polygon whole as an obstacle of no net would make the pads "closer to other copper
   than the clearance" and leave them open.
 
-- **T28. The KiCad plugin** (the user, 2026-12-08; `kicad-plugin/`, `13-kicad-plugin.md`). A first version: an
-  action plugin that writes the board, exports the DSN in a Python of its own, runs the router and imports the
-  session; tried outside the editor (a small board the whole way, KiCad no error). Next: the user tries it in
-  the editor; then Windows and macOS (finding Python and Java), the manager's install, undo.
-
-## Done or dropped
+- **T33. Checkpoints of long runs** (2026-12-13, the user's wish; built that day, `15-checkpoints.md`):
+  `--checkpoints DIR`, `--checkpoint-every N`, `--go-on`, `--go-on-from DIR` (another run's, other settings or
+  jar; the user, 2026-12-13). Each variant of each routing of a run writes where it stands every N rounds of the
+  negotiation, at each repair round and after the last; a run gone on from them ends byte for byte as the run not
+  stopped: the bench boards killed and gone on, and **the mainboard (mb-ck8, 2026-12-14: killed three times, gone
+  on, 1217/1243, the SES byte for byte mb-ck5's)**. On the mainboard a checkpoint is about 520 MB, 4 s. Done
+  apart from: a routing gone on from an earlier one (the app's Continue) still starts over.
 
 - **T30. Another pair's wide trace, narrow in its neck, in `PairTune.near`** (done 2026-12-09: `near` and
   `clear` draw a wide net not yet split narrow in its necks' cores; `12-review-fixes.md`). The fault was latent

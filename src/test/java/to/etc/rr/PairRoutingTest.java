@@ -469,6 +469,7 @@ class PairRoutingTest {
     board.pads.add(Pad.rect(7, 15, 12, 0.6, 0.4, 3, 0.0, "J2-2", front));
     Options o = new Options();
     o.pairs = true;
+    o.pairsOthers = 0.0; // (laid straight across T's line: the price would send it round, which is another test's)
     o.pairsAlone = false;
     RoutingResult among = RouterTest.route(board, o);
     o.pairsAlone = true;

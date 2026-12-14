@@ -52,6 +52,9 @@ most of them cost time. The stage log is the place to start: it says, per varian
 | <a id="we-t1-corridordebug"></a>`we.t1.corridorDebug=true` | Each disc the corridor cap held back, and why (a gate not crossed, a gate crossed beyond the way, copper). |
 | <a id="we-t9-newopen"></a>`we.t9.newOpen=true` | Per repair round: how many connections it opened, how many of them were in a violation, how many it routed again. |
 | `we.t9.replay=...` | Everything after the first drawing run again with other settings: see [the replay](../drawing/index.md#the-replay). |
+| <a id="we-t9-redraw"></a>`we.t9.redraw=true` | With a run that goes on from a checkpoint of a repair round (`--go-on-from DIR`, [Checkpoints](../../using/index.md#checkpoints)): the routing it takes up is drawn again, said against the checkpoint's own drawing (the same or not, by how much), and its violations are listed one by one, with their layer, place, distance against the rule and nets; with `t1.split` also whether the room is there. Then the run ends. A test bed for a change of the drawing: the mainboard's routing at its first drawing, drawn again in a few minutes. |
+| <a id="we-t9-redraw-net"></a>`we.t9.redraw.net=NET` | With `t9.redraw`: each gate of the routed wires of NET (its full name), a line each: layer, length, capacity and load, what the wire puts on it, the wires across it, and the copper at either end with its place. Where a trace is drawn against its way, this says what its way is. |
+| <a id="we-t9-redraw-out"></a>`we.t9.redraw.out=FILE` | With `t9.redraw`: the drawing written to FILE, a line a trace (wire, net, layer, its points) and a line a via and a way out's end (net, centre, diameter), for pictures. |
 | `we.exact.debug=true` | See [exact](../exact/index.md). |
 | `we.planes.debug=NET` | See [planes](../planes/index.md). |
 

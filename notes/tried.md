@@ -139,3 +139,11 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   its via, not along the layer). The patches: `day10/port-uncrossed.patch` (12 lines in `PairNets.portOn`) and
   `day10/port-way.patch` (95 lines, `wayIn` too). What is left to try is by the outcome: a lead-in open after
   the routing, then another place (`notes/11-pairs.md`, 2026-12-10 19:15).
+
+## The pairs and the ball arrays (2026-12-13)
+
+- **The ways out laid before the pairs** (`-Dwe.pairs.waysFirst`, T8's last try): the other nets' ways out (and
+  dog-bones) of the area arrays laid on the whole board first and kept clear by the pairs laid first, so that the
+  pairs leave U8's balls their channels. Glasgow's stage 1, seed 0: 20 of 29 pairs laid against 22, with the
+  dog-bones (Z11, Z14, Z4 lost) and without them (`stubs`: Z14 and Bank A's Vin lost), twice the time. Source:
+  `day13/wf/PairsFirst.java.waysFirst`, `Router.java.waysFirst`; journal `11-pairs.md` 2026-12-13 20:50.

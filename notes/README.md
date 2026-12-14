@@ -51,6 +51,10 @@ word, commit baa0a7c has the file whole). The scratch results they name are in `
   finding, their bench checks and perturbed sets, blinkSP1 on its own outline, the pairs' join timed.
 - `13-kicad-plugin.md`: the KiCad plugin (`kicad-plugin/`, from 2026-12-08): how it routes, what was tried
   outside the editor and what not.
+- `16-drawing.md`: T9, the drawing (from 2026-12-13): the redraw of a settled mainboard from its checkpoint, the
+  first drawing's violations by place and cause, the trials.
+- `15-checkpoints.md`: checkpoints of long runs (from 2026-12-13): the design, what a checkpoint holds, the
+  checks (killed runs gone on, byte for byte).
 - `14-own-vias.md`: T10 (from 2026-12-09): the router's own vias (plane vias, dog-bones) giving way; what it
   can gain, counted, and the journal.
 - `10-days-2026-11-22-to-12-03.md`: `CLAUDE.md`'s "Start here" entries of those days, word for word (the

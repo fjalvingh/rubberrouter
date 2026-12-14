@@ -26,7 +26,7 @@ that a later change can be measured against them again.
 | `we.pairs.alone` | on | candidate | With `pairs`: the pairs are laid first, alone on the board, and kept; the rest is routed round them ([see below](#we-pairs-alone)). Off, the pairs are routed among the other nets. |
 | `we.pairs.stop` | on | candidate | With `pairs.alone`: a pair that cannot be laid stops the run after the pairs, saying which, where and why ([see below](#we-pairs-stop)). |
 | <a id="we-pairs-only"></a>`we.pairs.only` | off | tool | With `pairs.alone`: the run ends after the pairs are laid, its SES the laid pairs alone, to compare ways of laying them in minutes. |
-| `we.pairs.others` | 0 (off) | candidate | With `pairs.alone`, a trial: while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
+| `we.pairs.others` | 10 | default | With `pairs.alone` (0: off): while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
 | <a id="we-pairs-portreach"></a>`we.pairs.portReach` | 8 | knob | With `pairs`: mm past an end's pads a port is looked for. |
@@ -50,6 +50,7 @@ that a later change can be measured against them again.
 | `we.pairs.neck` | off | candidate | With `pairs`: inside a rule area whose custom rules let the pair's traces be narrower or closer together (the mainboard's `NECK_*`), the pair is routed and drawn narrower there ([see below](#we-pairs-neck)). |
 | `we.pairs.neckNeeded` | on | candidate | With `pairs.alone` and without `pairs.neck`: a pair that cannot be laid at its full width is laid again, narrowed at one end only, inside that part's pin field, where a rule area lets it; pairs in its way there too ([see below](#we-pairs-neckneeded)). |
 | `we.pairs.turnNeeded` | on | candidate | With `pairs.alone` and without `pairs.turn`: a pair that cannot be laid is laid again with a lead turned round the other net's pad at a fanned-in end; so on until no pair left open was laid without the turn ([see below](#we-pairs-turnneeded)). |
+| `we.pairs.waysFirst` | off | out | Taken out on 2026-12-13: Glasgow's stage 1 laid 20 of the 29 pairs with it, in both its forms, against 22 without, and took twice as long. It was: with `pairs.alone`, the ways out and dog-bones of the area arrays are laid on the whole board first, and the pairs laid first leave the other nets' ones their room ([see below](#we-pairs-waysfirst)). |
 | `we.pairs.wrap` | on | default | With `pairs`: where a pair turns at a via, the side on the outside of the turn, which passes the other net's via, is bent round that via at the clearance. |
 | `we.pairs.joinNear` | on | default | With `pairs`: a port's lead left open whose two ends lie at most 1 mm apart is joined by a straight piece where that keeps the clearance (see below). |
 | `we.pairs.keepExits` | on | default | With `pairs`: the vias to the planes, placed on the empty board, keep out of the way the pair's trace leaves each end (its width, as far as its width), else no trace could leave a fanned end among ground pins. |
@@ -332,8 +333,8 @@ more than two ends, its ends not side by side) does not stop the run: its nets a
 loose nets and the lines under `FAILED` name it. Either way the exit status is 4 (the KiCad plugin offers the
 import).
 
-<a id="we-pairs-others"></a>**What the pairs leave the rest, and a price for it** (`pairs.others`, a trial, off;
-2026-12-12). Laid alone, a pair sees the other nets' pads as copper of no net and takes the shortest way,
+<a id="we-pairs-others"></a>**What the pairs leave the rest, and a price for it** (`pairs.others`, 10, the default since 2026-12-13;
+added 2026-12-12). Laid alone, a pair sees the other nets' pads as copper of no net and takes the shortest way,
 across the places the rest will need. What that costs the rest is seen in a simple measure: for every other
 net, the straight lines of the shortest tree over its pads; a line that crosses a pair on a layer both its
 ends are on needs a via or a way round there. Every run with the pairs laid first counts these lines after
@@ -350,7 +351,9 @@ pair then goes round the ends of the lines, or changes layer, where the way acro
 !i from 3 to 20); the designer's pairs have 38. All nine are laid, every skew within its limit; five or six pairs
 !i then change layer by a pair of vias, against two. On the whole mainboard at 10 (two seeds so far) KiCad finds
 !i 22 and 24 connections open against 30 and 35 at 0; with the designer's pairs locked, 22 and 18. Glasgow's stage 1 at 10
-!i lays one pair more (21 of 29). It stays off until more seeds have been run.
+!i lays one pair more (21 of 29). On the code of 2026-12-13, five seeds a side on the whole mainboard: 18.0
+!i connections open at 10 against 28.8 at 0, fewer on every seed. 10 is the default; other prices were not run
+!i on whole boards.
 
 !i A run that stopped, or a `pairs.only` run, cannot be gone on from (the window's "go on"): route the board
 !i again.
@@ -437,9 +440,20 @@ way, gets the turn in the second round. Both are laid on the front layer with no
 and all 16 of the FPGA's pairs are laid: 22 of the 29 pairs, against 21 without the turn and 21 with it everywhere.
 The two further rounds cost 10 minutes there (stage 1 853 s against 240).
 
-!i A pair whose wide trace arrives at an end from the side that puts P on N's pad ("P and N would cross at an
-!i end", Glasgow's Bank C Vin) is not mended by it: that is decided after the routing, not at the fan-in. On the
-!i mainboard no pair fails, so a run there is the same as without it.
+<a id="we-pairs-waysfirst"></a>**`pairs.waysFirst` (out, taken out on 2026-12-13): the pairs were to leave the ball
+arrays' ways out their room.** The pairs are laid first on a board where the other nets' pads are copper of no net: their
+balls in an area array have no ways out and no dog-bones yet, and a pair that enters the array takes the channels
+between the balls it passes. The rest is routed after, and the balls whose channels are taken have no way out:
+on Glasgow (seed 0) 76 of U8's 88 ways out are laid with the pairs first against all 88 without pairs, and some
+ten of the 18 connections open in KiCad are U8's balls shut in, where the designers' pairs locked leave 10 open
+and no pairs 3. With `pairs.waysFirst` the ways out and the dog-bones are laid on the whole board first, as the
+routing lays them, and stage 1 has those of the other nets (not the pairs', not the planes') as copper of no
+net: the pairs go round them.
+
+!x It did not answer. On Glasgow's stage 1 it laid 20 of the 29 pairs against 22 without it (an FPGA pair lost),
+!x and with only the ways out kept clear (the dog-bones left out, so that a pair may still pass under them) 20 as
+!x well; the stage took twice as long. The cost the pairs put on Glasgow's other nets stays where it is; on the
+!x mainboard the pairs cost nothing that can be measured.
 
 <a id="we-pairs-locals"></a>**`pairs.locals` (on): the custom rules for the nets a pair is made of.** For the routing a pair becomes a
 wide net, and an end at a port gets lead nets. Those nets did not exist when the board's custom rules were

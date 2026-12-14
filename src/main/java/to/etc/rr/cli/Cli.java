@@ -222,6 +222,17 @@ public final class Cli {
     public int heat = Router.HEAT;
     public boolean quiet;
     public int seed = 0;
+
+    /** Where checkpoints of the run go ({@code Checkpoint}); null: none. */
+    public String checkpoints;
+
+    public int checkpointEvery = 10;
+
+    /** Go on from the checkpoints in {@link #checkpoints}. */
+    public boolean goOn;
+
+    /** Go on from another run's checkpoints, in this directory (other settings or program). */
+    public String goOnFrom;
   }
 
   /** Thrown for arguments that cannot be parsed: the message, and exit status 2. */
@@ -247,6 +258,7 @@ public final class Cli {
           + "          [--pair WIDTH GAP]\n"
           + "          [--ignore-keepouts] [--margin MM] [--workers N] [--portfolio N]\n"
           + "          [--heat N] [--fast] [--quiet] [--seed SEED]\n"
+          + "          [--checkpoints DIR] [--checkpoint-every N] [--go-on] [--go-on-from DIR]\n"
           + "          dsn\n";
 
   static final String HELP =
@@ -328,7 +340,18 @@ public final class Cli {
           + "                        --portfolio says otherwise, a plainer repair), and more\n"
           + "                        connections may stay open (default: all the router can do)\n"
           + "  --quiet               no progress bar\n"
-          + "  --seed SEED\n";
+          + "  --seed SEED\n"
+          + "  --checkpoints DIR     write checkpoints of the run to DIR, to go on from where it\n"
+          + "                        stopped (--go-on): each variant every so many rounds of\n"
+          + "                        its negotiation and at each repair round, a file of its\n"
+          + "                        own replaced each time\n"
+          + "  --checkpoint-every N  rounds between two checkpoints (default 10)\n"
+          + "  --go-on               go on from the checkpoints in DIR: the same program, board and\n"
+          + "                        settings are asked, and the result is the one the run that\n"
+          + "                        was not stopped would have given\n"
+          + "  --go-on-from DIR      go on from another run's checkpoints in DIR, with this run's\n"
+          + "                        settings or program: only the board must be the same; what\n"
+          + "                        differs is said (new checkpoints go to --checkpoints, if given)\n";
 
   private static final List<String> LONG =
       List.of(
@@ -367,7 +390,11 @@ public final class Cli {
           "--portfolio",
           "--heat",
           "--quiet",
-          "--seed");
+          "--seed",
+          "--checkpoints",
+          "--checkpoint-every",
+          "--go-on",
+          "--go-on-from");
 
   private static Usage error(String message) {
     return new Usage(USAGE + PROG + ": error: " + message + "\n", 2);
@@ -528,6 +555,10 @@ public final class Cli {
         case "--portfolio" -> a.portfolio = intArg(name, one.get());
         case "--heat" -> a.heat = intArg(name, one.get());
         case "--seed" -> a.seed = intArg(name, one.get());
+        case "--checkpoints" -> a.checkpoints = one.get();
+        case "--checkpoint-every" -> a.checkpointEvery = intArg(name, one.get());
+        case "--go-on" -> a.goOn = true;
+        case "--go-on-from" -> a.goOnFrom = one.get();
         default -> throw error("unrecognized arguments: " + arg);
       }
       if (given != null
@@ -543,7 +574,10 @@ public final class Cli {
               || name.equals("--workers")
               || name.equals("--portfolio")
               || name.equals("--heat")
-              || name.equals("--seed"))) {
+              || name.equals("--seed")
+              || name.equals("--checkpoints")
+              || name.equals("--checkpoint-every")
+              || name.equals("--go-on-from"))) {
         throw error("argument " + display(name) + ": ignored explicit argument '" + given + "'");
       }
       i = index[0];
@@ -556,6 +590,15 @@ public final class Cli {
           "unrecognized arguments: " + String.join(" ", positional.subList(1, positional.size())));
     }
     a.dsn = positional.get(0);
+    if (a.goOn && a.checkpoints == null) {
+      throw error("argument --go-on: from which checkpoints? (--checkpoints DIR)");
+    }
+    if (a.goOn && a.goOnFrom != null) {
+      throw error("argument --go-on-from: not with --go-on");
+    }
+    if (a.checkpointEvery < 1) {
+      throw error("argument --checkpoint-every: at least 1, not " + a.checkpointEvery);
+    }
     return a;
   }
 
@@ -569,6 +612,50 @@ public final class Cli {
 
   private static boolean looksLikeOption(String s) {
     return s.startsWith("-") && !s.equals("-") && !isNumber(s);
+  }
+
+  /**
+   * What of the arguments a checkpoint of the run depends on, one a line: every setting but where
+   * the output goes, the threads, the progress bar, the checkpoints themselves and the board ({@link
+   * #boardOf}).
+   */
+  public static String settingsOf(Args args) {
+    StringBuilder b = new StringBuilder();
+    for (java.lang.reflect.Field f : Args.class.getFields()) {
+      if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+        continue;
+      }
+      String n = f.getName();
+      if (List.of("output", "svg", "workers", "quiet", "checkpoints", "checkpointEvery", "goOn", "goOnFrom", "dsn", "kicadPro")
+          .contains(n)) {
+        continue;
+      }
+      try {
+        Object v = f.get(args);
+        String text =
+            v instanceof double[] d ? java.util.Arrays.toString(d)
+                : v instanceof int[] d ? java.util.Arrays.toString(d)
+                : String.valueOf(v);
+        b.append(n).append('=').append(text).append('\n');
+      } catch (IllegalAccessException e) {
+        throw new IllegalStateException(e);
+      }
+    }
+    return b.toString();
+  }
+
+  /** The board and its KiCad project, by what is in them, not where they are. */
+  public static String boardOf(Args args) {
+    return "board " + digestOf(args.dsn) + (args.kicadPro != null ? " project " + digestOf(args.kicadPro) : "");
+  }
+
+  private static String digestOf(String file) {
+    try {
+      java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+      return java.util.HexFormat.of().formatHex(md.digest(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(file))));
+    } catch (java.io.IOException | java.security.NoSuchAlgorithmException e) {
+      return "unreadable " + file;
+    }
   }
 
   // ---- the command ----
@@ -1282,6 +1369,17 @@ public final class Cli {
             .seed(args.seed)
             .workers(args.workers)
             .events(bar != null ? bar::event : null);
+    if (args.checkpoints != null || args.goOnFrom != null) {
+      java.nio.file.Path dir = args.checkpoints != null ? java.nio.file.Path.of(args.checkpoints) : null;
+      routerArgs.checkpoints =
+          new to.etc.rr.plan.Checkpoint.Run(
+              dir,
+              args.checkpointEvery,
+              args.goOnFrom != null ? java.nio.file.Path.of(args.goOnFrom) : args.goOn ? dir : null,
+              args.goOnFrom == null,
+              settingsOf(args),
+              boardOf(args));
+    }
     tune.accept(routerArgs);
     RoutingResult result = Router.routeBoard(design.board, routerArgs);
     if (bar != null) {

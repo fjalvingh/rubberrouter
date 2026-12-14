@@ -32,6 +32,7 @@ import to.etc.rr.plan.Breakout;
 import to.etc.rr.plan.PairNets;
 import to.etc.rr.plan.Candidates;
 import to.etc.rr.plan.Candidates.Candidate;
+import to.etc.rr.plan.Checkpoint;
 import to.etc.rr.plan.Commit;
 import to.etc.rr.plan.Connection;
 import to.etc.rr.plan.Context;
@@ -119,6 +120,10 @@ public final class Router {
     public Progress progress;
     public Events events;
     public Kept resume;
+
+    /** Checkpoints of the run's routings, to go on from where it stopped ({@link Checkpoint}); null: none. */
+    public Checkpoint.Run checkpoints;
+
     public Parallel.StopFlag stop;
     public MapBuilder maps = PlanarMap::build;
 
@@ -534,6 +539,9 @@ public final class Router {
                 + " from (route it from nothing: Restart)");
       }
       adopt(ctx, resume);
+    }
+    if (a.checkpoints != null && resume == null) {
+      ctx.checkpoint = a.checkpoints.next(maps); // (each routing of the run counted, whether it uses them or not)
     }
     Portfolio raced = routePortfolio(ctx, a.drcRounds, a.dropViolators, resume != null);
     Realized got = raced.realized();
@@ -2772,7 +2780,22 @@ public final class Router {
       Context ctx, int drcRounds, boolean dropViolators, boolean resumed) {
     Options opts = ctx.options;
     ctx.broke.clear(); // (what an earlier pass took off for a rule is negotiated for again)
-    if (!resumed) {
+    // Going on from a checkpoint of this variant ({@link Checkpoint}): Phases 1 and 2, and the rounds
+    // before it, are done.
+    Checkpoint.Taken taken = resumed ? null : Checkpoint.load(ctx);
+    Checkpoint.Loop from = taken == null ? null : taken.loop();
+    if (taken != null && taken.repair() != null) {
+      ctx.stages.add(
+          (taken.repair().repaired
+                  ? "went on from the checkpoint after the repair"
+                  : "went on from the checkpoint at repair round " + (taken.repair().fix + 1))
+              + (taken.other() == null ? "" : " of another run: " + taken.other()));
+      return joinPlanes(ctx, planeStubs(ctx, afterDrawn(ctx, taken.repair().now, drcRounds, dropViolators, taken.repair())));
+    }
+    if (from != null) {
+      ctx.stages.add(
+          "went on from the checkpoint at round " + ctx.rounds + (taken.other() == null ? "" : " of another run: " + taken.other()));
+    } else if (!resumed) {
       // Phase 1: candidates for every connection on the empty map, one chosen per connection.
       Map<Integer, List<Candidate>> cands = new LinkedHashMap<>();
       Map<Integer, Integer> selection = new LinkedHashMap<>();
@@ -2797,7 +2820,7 @@ public final class Router {
     // Phase 3: negotiated rip-up and reroute. (Going on from a routing: as many rounds again, at
     // the most.)
     if (opts.ripup) {
-      Ripup.negotiate(ctx, resumed ? ctx.rounds + ctx.params.maxRounds : null);
+      Ripup.negotiate(ctx, resumed ? ctx.rounds + ctx.params.maxRounds : null, from);
     }
     stage(ctx, "negotiated", null);
     if ("try".equals(System.getProperty("we.t9.settleLegal", "rip"))) {
@@ -2822,7 +2845,7 @@ public final class Router {
       // negotiation and the settle in a fraction of the time; the SES may break rules)
       return now;
     }
-    return joinPlanes(ctx, planeStubs(ctx, afterDrawn(ctx, now, drcRounds, dropViolators)));
+    return joinPlanes(ctx, planeStubs(ctx, afterDrawn(ctx, now, drcRounds, dropViolators, null)));
   }
 
   /** Rounds in which a plane pad whose stub drew badly gets another place ({@code -Dwe.planes.stubs.rounds}). */
@@ -3386,7 +3409,7 @@ public final class Router {
         ctx.exp = exp;
         int mark = ctx.stages.size();
         long t0 = System.nanoTime();
-        Realized end = afterDrawn(ctx, now, drcRounds, dropViolators);
+        Realized end = afterDrawn(ctx, now, drcRounds, dropViolators, null);
         double secs = (System.nanoTime() - t0) / 1e9;
         List<String> got = new ArrayList<>(ctx.stages.subList(mark, ctx.stages.size()));
         ctx.stages.subList(mark, ctx.stages.size()).clear();
@@ -3436,8 +3459,124 @@ public final class Router {
   /** T9 measurement (-Dwe.t9.newOpen): per repair round, what it opens and whether that was in a violation. */
   static final boolean NEW_OPEN = Boolean.getBoolean("we.t9.newOpen");
 
-  /** Everything after the first drawing: the router's repair, the drop, the second settle, the last fills. */
-  private static Realized afterDrawn(Context ctx, Realized now, int drcRounds, boolean dropViolators) {
+  /**
+   * Everything after the first drawing: the router's repair, the drop, the second settle, the last
+   * fills. A checkpoint is written at the start of each repair round and after the last if the run
+   * asks ({@link Checkpoint}); {@code from}, if not null, is one taken up: the repair goes on from
+   * its round, or from after the repair.
+   */
+  /**
+   * T9's test aid ({@code -Dwe.t9.redraw}, off): a run gone on from a checkpoint of a repair round
+   * draws the routing again as it stood there, says whether the drawing is the one the checkpoint
+   * holds, lists its violations (kind, layer, place, wires' nets) and ends the program. The drawing of
+   * the settled mainboard, taken up from its checkpoint, in minutes: a change of the drawing is seen
+   * on the very state that broke the rules, with no routing before it.
+   */
+  static final boolean REDRAW = Boolean.getBoolean("we.t9.redraw");
+
+  private static void redraw(Context ctx, Realized stored, int fix) {
+    long t0 = System.nanoTime();
+    Realized again = realize(ctx);
+    double s = (System.nanoTime() - t0) / 1e9;
+    int differ = 0;
+    double most = 0.0;
+    Set<Integer> wires = new java.util.TreeSet<>(again.polylines().keySet());
+    wires.addAll(stored.polylines().keySet());
+    for (int w : wires) {
+      List<double[]> o = stored.polylines().get(w);
+      List<double[]> n = again.polylines().get(w);
+      if (o == null || n == null || o.size() != n.size()) {
+        differ++;
+        most = Double.POSITIVE_INFINITY;
+        Connection c = ctx.conns.get(w);
+        System.out.println("redraw: wire " + w + " (" + (c != null ? ctx.board.netNames.getOrDefault(c.netId, "?") : "?") + ") "
+            + (o == null ? "not in the checkpoint's drawing" : o.size() + " points") + ", drawn again "
+            + (n == null ? "not at all" : n.size() + " points") + (o != null && n != null ? ": " + Num.fixed(o.get(0)[0], 3) + " "
+            + Num.fixed(o.get(0)[1], 3) + " to " + Num.fixed(o.get(o.size() - 1)[0], 3) + " " + Num.fixed(o.get(o.size() - 1)[1], 3) : ""));
+        continue;
+      }
+      boolean d = false;
+      for (int i = 0; i < n.size(); i++) {
+        double e = Math.hypot(o.get(i)[0] - n.get(i)[0], o.get(i)[1] - n.get(i)[1]);
+        if (e > 0.0) {
+          d = true;
+          most = Math.max(most, e);
+        }
+      }
+      if (d) {
+        differ++;
+      }
+    }
+    boolean same = differ == 0;
+    System.out.println("redraw at repair round " + (fix + 1) + ": " + again.violations().size() + " violations ("
+        + stored.violations().size() + " in the checkpoint's drawing), the drawing "
+        + (same ? "the same as the checkpoint's" : "NOT the same as the checkpoint's: " + differ + " of " + wires.size()
+            + " wires, by up to " + (Double.isInfinite(most) ? "another shape" : Num.fixed(most, 6) + " mm")) + ", " + Num.fixed(s, 1) + " s");
+    for (Drc.Violation v : again.violations()) {
+      StringBuilder nets = new StringBuilder();
+      for (int w : v.wires) {
+        Connection c = ctx.conns.get(w);
+        nets.append(' ').append(c != null ? ctx.board.netNames.getOrDefault(c.netId, "net " + c.netId) : "wire " + w);
+      }
+      System.out.println("  " + v.kind + " " + ctx.layers.get(v.layer).name + " " + Num.fixed(v.at[0], 3) + " "
+          + Num.fixed(v.at[1], 3) + " " + Num.fixed(v.distance, 4) + "/" + Num.fixed(v.required, 4) + nets);
+    }
+    String net = System.getProperty("we.t9.redraw.net"); // (the gates of one net's wires, for reading)
+    if (net != null) {
+      for (var e : ctx.conns.entrySet()) {
+        if (net.equals(ctx.board.netNames.get(e.getValue().netId)) && e.getValue().routed()) {
+          System.out.println("gates of wire " + e.getKey() + " (" + net + "):");
+          for (String g : to.etc.rr.plan.Diagnosis.gatesOf(ctx, e.getKey())) {
+            System.out.println("  " + g);
+          }
+        }
+      }
+    }
+    if (to.etc.rr.plan.Cuts.ON) { // whether the room is there, violation by violation (-Dwe.t1.split, splitList)
+      for (String l : to.etc.rr.plan.Cuts.measure(ctx, again.polylines(), again.violations())) {
+        System.out.println("split: " + l);
+      }
+    }
+    String out = System.getProperty("we.t9.redraw.out");
+    if (out != null) { // the drawing: a line a wire, "wire net layer x y x y ..."
+      Map<Integer, String> layerOf = new HashMap<>();
+      for (Layer layer : ctx.layers) {
+        for (int w : layer.paths.keySet()) {
+          layerOf.put(w, layer.name);
+        }
+      }
+      try (java.io.PrintWriter pw = new java.io.PrintWriter(java.nio.file.Files.newBufferedWriter(java.nio.file.Path.of(out)))) {
+        for (var e : new java.util.TreeMap<>(again.polylines()).entrySet()) {
+          Connection c = ctx.conns.get(e.getKey());
+          StringBuilder line = new StringBuilder();
+          line.append(e.getKey()).append('\t').append(c != null ? ctx.board.netNames.getOrDefault(c.netId, "?") : "?")
+              .append('\t').append(layerOf.getOrDefault(e.getKey(), "?"));
+          for (double[] q : e.getValue()) {
+            line.append('\t').append(q[0]).append(' ').append(q[1]);
+          }
+          pw.println(line);
+        }
+        for (Pad v : ctx.boardWithVias().pads) { // the vias and the ends of the ways out: "via|end net - x y d"
+          if (v.stubEnd) {
+            org.locationtech.jts.geom.Point m = v.shape.getCentroid();
+            pw.println("end\t" + ctx.board.netNames.getOrDefault(v.netId, "?") + "\t-\t" + m.getX() + " " + m.getY() + "\t"
+                + (v.radius != null ? 2 * v.radius : v.shape.getEnvelopeInternal().getWidth()));
+          }
+          if (v.isVia) {
+            org.locationtech.jts.geom.Point m = v.shape.getCentroid();
+            pw.println("via\t" + ctx.board.netNames.getOrDefault(v.netId, "?") + "\t-\t" + m.getX() + " " + m.getY() + "\t"
+                + (v.radius != null ? 2 * v.radius : v.shape.getEnvelopeInternal().getWidth()));
+          }
+        }
+      } catch (java.io.IOException e) {
+        throw new java.io.UncheckedIOException(e);
+      }
+    }
+    System.out.flush();
+    System.exit(0);
+  }
+
+  private static Realized afterDrawn(Context ctx, Realized now, int drcRounds, boolean dropViolators, Checkpoint.Repair from) {
     Options opts = ctx.options;
     drcRounds = Integer.parseInt(ctx.exp.getOrDefault("drcRounds", String.valueOf(drcRounds)));
     boolean disturbed = false; // whether anything has moved since the routing was settled
@@ -3455,9 +3594,33 @@ public final class Router {
                 || "skip".equals(ctx.exp.getOrDefault("repOld", System.getProperty("we.t9.repOld", "route")))
             ? new HashSet<>(ctx.unrouted)
             : null;
-    for (int fix = 0; fix < drcRounds; fix++) {
+    int first = 0;
+    if (from != null) {
+      first = from.fix;
+      disturbed = from.disturbed;
+      bestScore = from.bestScore;
+      bestRepair = from.bestRepair;
+      bestFix = from.bestFix;
+      openAtDrawn = from.openAtDrawn;
+    }
+    boolean repaired = from != null && from.repaired;
+    if (REDRAW && from != null && !repaired) {
+      redraw(ctx, now, first);
+    }
+    for (int fix = first; !repaired && fix < drcRounds; fix++) {
       if (now.violations().isEmpty()) {
         break;
+      }
+      if (Checkpoint.writes(ctx) && (from == null || fix != first)) {
+        Checkpoint.Repair here = new Checkpoint.Repair();
+        here.fix = fix;
+        here.now = now;
+        here.disturbed = disturbed;
+        here.bestScore = bestScore;
+        here.bestRepair = bestRepair;
+        here.bestFix = bestFix;
+        here.openAtDrawn = openAtDrawn;
+        Checkpoint.write(ctx, here);
       }
       Set<Integer> openIn = NEW_OPEN ? new HashSet<>(ctx.unrouted) : null;
       Set<Integer> violators = new HashSet<>();
@@ -3538,10 +3701,17 @@ public final class Router {
         }
       }
     }
-    if (keepBest && bestRepair != null && dropScore(ctx, now) > bestScore) {
+    if (!repaired && keepBest && bestRepair != null && dropScore(ctx, now) > bestScore) {
       ctx.restore(bestRepair);
       now = realize(ctx);
       stage(ctx, "back to repair " + bestFix, now);
+    }
+    if (Checkpoint.writes(ctx) && !repaired) {
+      Checkpoint.Repair here = new Checkpoint.Repair();
+      here.repaired = true;
+      here.now = now;
+      here.disturbed = disturbed;
+      Checkpoint.write(ctx, here);
     }
     asDrawn(ctx, now, "repaired");
     // Whatever still violates is not a routed connection: drop it.
