@@ -479,6 +479,46 @@ when I tell the night starts"); to follow: seed 4, the control (the same jar wit
 the checkpoints, at the trial's settings) and the perturbed bench with the switch.
 **19:04**: a change of plans (the user): the machine is restarted after seeds 2 and 3 (to bring chatelet back),
 so seed 4, the control and the perturbed bench are not started tonight; they stay owed (`state.md`).
+**19:53**: seeds 2 and 3 stopped unfinished at the user's word (the restart could not wait for their end, about
+20:15); `repsettle/s2`, `s3` hold nothing usable. Owed: seeds 2 to 4 again (from `go-s2`…`go-s4`, about 2 h a seed
+at `--workers 4`), the control and the perturbed bench.
+**20:01** (after the restart): seeds 2 and 3 started again side by side (the user: "Run both seeds in parallel"),
+the stopped directories kept as `repsettle/s2-stopped`, `s3-stopped`; about 2 h, 28 GB together. (The first start
+failed at once: `rest.sh` changes to the repository, so its JAR must be a full path; started again at 20:03.)
+**20:08 to 20:13, chatelet** (back after the restart, reached by its address; the user: all of chatelet may be used,
+night and day): the same `day15/t9` laid out there (jar, `rest.sh`, `go-s0`, `go-s1`, `go-s4` copied as files; the
+mainboard DSN, the bench boards and the JDK byte for byte pere's). Seed 4 of the trial from about 20:08 (`repsettle/s4`
+there). `chatelet.sh` from 20:13: the perturbed bench with the trial jar, switch off (`build/perturb/P-rs0`) and on
+(`P-rs`), 5 jobs of 6 GB; then the control, seeds 0 and 1 with the switch off side by side (`day15/t9/control`).
+The control's time is chatelet's: compare it with seed 4's there, not with seeds 0 and 1 of pere.
+
+### 2026-12-15, 22:23 and 22:27: the trial `repSettle` on seeds 2 and 3 (pere, side by side)
+
+`day15/t9/repsettle/s2`, `s3` (`rest.sh`, `--workers 4 -Xmx12g`, both at once): 2:21:01 and 2:24:30, 13.8 and
+13.9 GB. Against night15, with seeds 0 and 1 for the whole:
+
+| Seed | Open per variant (night15) | Sum | Open per variant (trial) | Sum | Better / worse | Best | KiCad open |
+|---|---|---|---|---|---|---|---|
+| 0 | 27 31 24 25 20 31 28 30 | 216 | 16 24 15 21 23 20 19 20 | 158 | 7 / 1 | 20 to 15 | 21 to 15 |
+| 1 | 23 29 38 38 33 20 38 18 | 237 | 18 14 32 20 21 16 25 20 | 166 | 7 / 1 | 18 to 14 | 19 to 15 |
+| 2 | 17 23 13 27 20 27 27 22 | 176 | 19 22 13 20 17 15 18 23 | 147 | 5 / 2 | 13 to 13 | 14 to **14** (13 nets) |
+| 3 | 30 26 19 27 26 34 31 39 | 232 | 22 22 17 20 18 34 22 25 | 180 | 7 / 0 | 19 to 17 | 19 to **17** (15 nets) |
+
+Four seeds: the sum 861 to 651 (-6.6 a variant), better in 26 of 32 variants, worse in 4; KiCad 18.25 to 15.25 open
+on average, never worse. Seed 2, night15's best seed, gains least (its best variant, v2, ends the same 13). KiCad
+on 2 and 3: no error but the open (warnings: a copper sliver on 2, dangling tracks / vias 2/13 and 5/6); the
+nine pairs as before (coupled 94 %, skew at most 0.76 mm, 18 vias). Seed 4 runs on chatelet.
+
+### 2026-12-15, 20:13 to 21:16: the perturbed bench with `repSettle` (chatelet): no board worse, fewer vias
+
+`chatelet.sh`, 5 jobs of 6 GB beside seed 4: `build/perturb/P-rs0` (the trial jar, switch off; 1635 s) and `P-rs`
+(on; 2135 s), both copied back to pere. **`P-rs0` is `P-fix` byte for byte (81 of 81 SES)**: the trial jar with the
+switch off is the code of b13826b, and chatelet routes as pere does. `P-rs0` against `P-rs`: every board as many
+open on every run or fewer (blinkSP1 complete on all nine, one run had 1 open), no violation; vias fewer on
+km11g-big (median 326 to 281, -53 a run, every run fewer), km11g-small (228 to 213) and RAM Selector Tree (72 to
+65), the others the same; ulx3s's bench copy 205 of 590 as ever. km11g-small's connection count moves with its
+plane groups (249 to 246), open 0 either way. Time (the runs' seconds summed by board, chatelet, 5 jobs): km11g-big
+x1.39, km11g-small x1.33, ulx3s x1.21, RAM Selector Tree x1.17, the small boards about the same; the set x1.31.
 
 ### 2026-12-15, 13:20 to 14:00: why seed 2's variant 5 is seed 4's
 
