@@ -222,3 +222,35 @@ the day has the reasons and the measurements.
 - 2026-12-13: T23 parked after a look (not a quick item: a change of the fan-out, some days, for KiCad's error
   count only); after T8's last try, T9. The user: "Yes".
 - 2026-12-13: T8 closed after its last try failed; T9 with T1 is the current phase. The user: "Yes".
+- 2026-12-15: the notes tidied, then T7 (a connection narrowed along its way) as the current phase, T9 left at its
+  census. The user: "Tidy the notes, after that we'll continue on T7. One thing around that: narrowing can be done
+  but the result needs to be electrically safe; we should ensure we agree on the definition for that." No
+  narrowing along a way is built before that definition is agreed.
+- 2026-12-15: **T7, the rules of an electrically safe narrowing to try** (the user: "Ok, let's try those rules and
+  see where they bring us"): only a branch (a connection to a pad with no other connection of its net), never
+  the trunk; never the branch of the pin that feeds the net (the sources named on the command line; a net of two
+  pads not narrowed along its way); the width never under the narrower side of the branch's pad, the board's least
+  width, or a rule area's width where the trace passes one; only over the stretch where the class width does not
+  fit, the length under the class width limited (a knob, 5 mm to start); never pairs or nets whose width is set
+  for impedance, plane joins and plane pads' vias, nor a decoupling capacitor's connection; every narrowing
+  reported (net, ends, width, length, the added resistance, what the width carries at a 10 C rise by IPC-2221),
+  and a switch turns it off. What is to be told apart (sources, decoupling capacitors) is settled while building.
+- 2026-12-15, T7, after the designer's narrow runs on the mainboard were shown (`17-necking.md`): the definition
+  is to be tuned. The user: "in general thinning traces to resistors is fine; the exception might be high
+  frequency traces or traces to very small values resistors for current sensing. And technically, a trace can
+  thin over a long stretch if anything it reaches does not sink a large amount of current. Even a decoupling cap,
+  provided it is close enough to its target, can have a more narrow trace if the target it reaches also can do
+  with a narrow one." The user looks at the mainboard to see what allowed its narrow traces (remembered only
+  round the FPGA).
+- 2026-12-15, T7 **paused**, after `tools/narrow_check.py` judged the mainboard's narrow runs (`17-necking.md`):
+  the user first looks at the mainboard itself ("it is not a given that it is correct"). The principles given:
+  "in general you could say that small ICs can do with less thick lines. Where it will not work is things like
+  (MOS)FETs: these can be small but can handle substantial current. And there is an extra risk with small ICs in
+  vintage electronics. These often use terminated buses, and use drives that can actually sink a pretty large
+  amount of current per bit. Narrowing power to those might be ok for one trace going from power pin to wide
+  power trace, but we cannot and should not narrow a trace feeding multiple. I think in general we need to be
+  safe: where we are reasonably sure it would work we route (perhaps with a warning) but if not leave things
+  open, and let the designer take the decision what to do." For the definition this means: a small IC's supply
+  pin may be reached narrow, but only by a single stub from the class-wide trace to that one pin, never a narrow
+  trace that feeds more than one; a transistor (a FET however small) draws much; doubt leaves the connection
+  open, reported, for the designer; a narrowing that is made is reported.

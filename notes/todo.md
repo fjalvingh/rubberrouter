@@ -1,7 +1,7 @@
 # To do
 
 The numbered list, agreed with the user; the only copy. A new item takes the next free number; a done or dropped
-item keeps its number, marked so, and no number is used twice. **Next free: T34.** Each item says what it is,
+item keeps its number, marked so, and no number is used twice. **Next free: T35.** Each item says what it is,
 where it stands and what is next; the journal has the evidence (the first full write-ups of T6, T7, T8 and T12 to
 T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
 
@@ -10,12 +10,15 @@ T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
 Agreed with the user on 2026-12-12 ("Yes"), changed 2026-12-13 (the pairs' summary: "Yes, and let's mark the
 others as postponed/parked"); change it here when the order changes.
 
-1. **T9 with T1** (the current phase since 2026-12-13): the drawing adds a quarter of the final open and as
-   much of the spread between runs.
-2. **T7**, a connection necked along its way (the width family: the via case first, then necking, 2026-12-01).
+1. **T7**, a connection necked along its way (the phase from 2026-12-15; **paused the same day** while the user
+   looks at the mainboard's narrow runs; the principles so far in `decisions.md`). It is also most of what T9's
+   census left (the width family).
+2. **T9 with T1** (the phase 2026-12-13 to 15): the drawing adds a quarter of the final open and as much of the
+   spread between runs; cleaning the first drawing did not carry to the end. Left: the repair's part (what turns a
+   violation into an open connection), not studied.
 3. **T26 and T17**, Glasgow's long ways round and its via sites.
 4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15) and "only if needed" (T16) after that;
-   T10, T8b and T23 parked; in T8 Glasgow's J6, `pairs.neck`, Bank C's Vin and a sweep of the price parked.
+   T34 later (the user, 2026-12-15); T10, T8b and T23 parked; in T8 Glasgow's J6, `pairs.neck`, Bank C's Vin and a sweep of the price parked.
 
 ## Open
 
@@ -37,7 +40,20 @@ others as postponed/parked"); change it here when the order changes.
 - **T7. Width gives way on branches, not on the trunk.** Narrow ends done (`Router.ends`, `pinched`, `squeezed`,
   `endZone`, rows and end groups, `endsAlways`, `viaWideEnd`, `neckShut`). **Not built: a connection to one
   component necked along its way** where its class's width does not fit (0086's C1-1 -> U1-4, the mainboard's
-  MPU_3V3). Next in the width family.
+  MPU_3V3). Next in the width family. **The current phase since 2026-12-15.** The condition (the user,
+  2026-12-15): "narrowing can be done but the result needs to be electrically safe; we should ensure we agree on
+  the definition for that": the definition first (`decisions.md`). Cases from T9's census (`16-drawing.md`,
+  2026-12-14): U10's EXT_IN (the count takes it narrow, the drawing wide; the gates do not hold the three traces at
+  the rules' widths and spacings), the wide nets beside their own end pads (U1601-2, C44-2, C55-2), MPU_3V3 among
+  the rule breaks left at the end. 2026-12-15 (`17-necking.md`): 0086 is no T7 case any more (its open are the vias'; the
+  reference routes at full width); the mainboard's wide nets leave about 1.4 open a seed (MPU_3V3, +1V8); the
+  designer narrows MPU_3V3 and +1V8 far beyond the agreed rules (runs of 25 to 49 mm at 0.2, no zone): asked. Then
+  `tools/narrow_check.py` judged the mainboard's narrow runs against the draft: about three quarters allowed;
+  refused MPU_3V3's whole rail (169 mm), the level shifters' VCC stubs (74 mm), small capacitors far from a
+  narrow pin (19 mm), loops (20 mm). **Paused**: the user looks at the mainboard first (it need not be right).
+  The principles so far (`decisions.md`): a small IC's supply pin narrow by one stub to that pin only, never a
+  narrow trace feeding several; FETs draw much; in doubt, leave it open and report it. Still to check: J2-2
+  beyond the level shifters' pin 1 (fed through those stubs, or a fault of the tool's graph).
 - **T8. Differential pairs routed as pairs. Closed 2026-12-13** (the user, "Yes": the mainboard's pairs cost
   nothing measurable, 18.0 open against the designers' locked 19.0; on Glasgow they cost about 8 open at U8,
   which stays; the last try failed, `tried.md`; J6, the neck, the price sweep, Bank C's Vin and T8b parked).
@@ -80,7 +96,7 @@ others as postponed/parked"); change it here when the order changes.
   fanned-in end laid in front of another end's way out (Glasgow's Z10 before `pairs.wayOn`); **a pair
   twisted between its ends** (Glasgow's Z6): **mended 2026-12-13 by `pairs.turnNeeded`** (the turn only for a
   pair not laid without it: Z6 and Z10 laid on F.Cu as the designers', all 16 FPGA pairs, 22 of 29; with it, the
-  via hole fix `holesMoved`; not committed). Before: the trial `pairs.turn` (off, 2026-12-10) turns one lead round
+  via hole fix `holesMoved`; committed f465afb). Before: the trial `pairs.turn` (off, 2026-12-10) turns one lead round
   the other's pad at a fanned-in end; Z6 and Z10 laid whole, but Z11, Z9, Z8 then open on the 29 pairs alone
   (`notes/11-pairs.md` 22:20). With the pairs first (2026-12-12, `day12/z6`): the same, Z6 and Vin laid,
   Z13 and Z1 lost between J6-30/31 and J6-MP, 565 s against 222. The designers (`11-pairs.md`
@@ -172,6 +188,15 @@ others as postponed/parked"); change it here when the order changes.
   action plugin that writes the board, exports the DSN in a Python of its own, runs the router and imports the
   session; tried outside the editor (a small board the whole way, KiCad no error). Next: the user tries it in
   the editor; then Windows and macOS (finding Python and Java), the manager's install, undo.
+- **T34. Later: the router's notes shown in KiCad through the plugin** (the user, 2026-12-15: "visit reporting
+  issues through the plugin for later"). A SES file cannot carry them (tried 2026-12-15 with KiCad 10.0.9's
+  `ImportSpecctraSES` on ulx3s: a `#` line is dropped without a trace, a section of our own fails the whole
+  import; the format has wires, vias and placement only). So the router writes its notes beside the SES (as the
+  JSON's `why[].at` now; T7's narrowings the same way), and the plugin, after the import: lists them in its last
+  dialog with a button that zooms to each (`pcbnew.FocusOnItem`); optionally draws each as a circle and a short
+  text on `User.Comments` in one group, "RubberRouter notes" (a setting: they are saved with the board if not
+  deleted); and writes them as text beside the board. DRC markers are out (`DRC_ITEM` is not in the Python API,
+  and DRC clears them). Part of T28's line.
 
 ## Done or dropped
 

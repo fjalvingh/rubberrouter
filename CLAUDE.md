@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-14, 06:40)
+## Now (2026-12-15, 09:00)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -65,7 +65,9 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **T8 closed 2026-12-13**: pairs laid first and kept (`-Dwe.pairs`, off by default; price 10 the default with
   pairs); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
   designers' at U8, which stays. Parked: J6, the neck, the price sweep, Bank C's Vin, T8b, T23.
-- **Now: T9 with T1** (the drawing), `notes/todo.md`.
+- **T7 paused** (a wide connection narrowed along its way; 2026-12-15): the user looks at the mainboard's narrow
+  runs first; the definition so far in `notes/decisions.md`, the check `tools/narrow_check.py`
+  (`notes/17-necking.md`). T9 with T1 stands at its census (`notes/16-drawing.md`).
 - **Checkpoints (T33, committed 2026-12-14)**: `--checkpoints DIR [--checkpoint-every N] [--go-on]
   | --go-on-from DIR`; the bench boards and the mainboard stopped and gone on end byte for byte as the run not
   stopped (`notes/15-checkpoints.md`). A mainboard experiment can go on from another run's checkpoint (about

@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). State of 2026-12-12, midday. Run directories are
+Rewritten when something changes; not a diary (the journal is). State of 2026-12-15, morning. Run directories are
 under `build/eval-2026-11-17/` unless they start with `build/perturb/`; they survive a reset, not `./gradlew clean`.
 "Per variant" is the sum of open connections over the eight raced variants, the fairer comparison; "KiCad" is
 KiCad's count of open connections with the zones filled.
@@ -8,7 +8,10 @@ KiCad's count of open connections with the zones filled.
 ## The phase
 
 The common boards route fully first; the mainboard is the next phase and must not get worse (`decisions.md`).
-**Now: the drawing (T9 with T1), since 2026-12-13** (`todo.md`). **T8, the pairs, closed 2026-12-13**: laid first
+**T7, a wide connection narrowed along its way (the user, 2026-12-15), paused the same day**: the user looks at
+the mainboard's narrow runs first; the definition so far in `decisions.md`, the check `tools/narrow_check.py` and
+its result in `17-necking.md`. T9 with T1 (2026-12-13 to 15) stands at its census (`todo.md`):
+cleaning the first drawing does not carry to the end; the repair's part is not studied. **T8, the pairs, closed 2026-12-13**: laid first
 and kept, they cost the mainboard nothing measurable (18.0 open in KiCad over five seeds, the designers' pairs
 locked 19.0); on Glasgow about 8 open at U8, which stays (the last try failed, `tried.md`). `-Dwe.pairs` stays off
 by default (the user decides when it goes on); the plan, the answers and every measurement in `11-pairs.md`. What
@@ -111,7 +114,7 @@ round pads turned, `cornerCut`, `grownBase`, `endsLeast`, `endsAlways`, `viaWide
 (not with `--fast`), `guardOnward`, `ownVias`, `arrayMarks`, `planes.count`; since 2026-12-05 (the user)
 `giveBack.drawn`, `planes.join` and `atRule`; since 2026-12-06 `tieDeclared`; since 2026-12-07 `viaPitches=46`
 (a via at 46 median pad pitches in every search, not 170; 0 goes back); since 2026-12-13 `holesMoved` (a via moved
-keeps its hole from the others' as a new one does; the bench byte for byte; not committed).
+keeps its hole from the others' as a new one does; the bench byte for byte; committed f465afb).
 
 ## Candidates: off, waiting to be judged
 
@@ -125,7 +128,7 @@ keeps its hole from the others' as a new one does; the bench byte for byte; not 
 | `-Dwe.pairs.loose` (knob) | with pairs: a pair that cannot be routed as one is routed as two nets | Glasgow's ADC: 192 / 193 as without pairs (182 without it) | the whole Glasgow with the four switches: not a gain (KiCad 30 open against 19, 2026-12-08 night) |
 | `-Dwe.pairs.neck` | with pairs: inside a rule area whose rules give the pair a narrower width or gap (the mainboard's `NECK_*`), the wide net is routed narrow (0.301 against 0.614) in the area less a band, the sides move in at 45 degrees in the band and are drawn narrow inside the area | the J1604 subset: all 9 laid against 8, +2 routed a seed; the whole mainboard, five seeds: ETH_TRD3 laid in all, but 2 fewer routed and 2.2 more open by KiCad with the check mended (above); without the neck in `NECK_U1` (a scratch property) the board counts are those of no neck and ETH_TRD3 stays laid. On the new code (rr-o5, five seeds): KiCad 19.6 open against 18.0 off; still costs at U1, no longer gains at J1603 (`viaAhead`) | a trial; nothing owed (`neckNeeded` took its place) |
 | `-Dwe.pairs.neckNeeded` (on with `pairs.alone`) | the neck only where a pair needs it: a pair not laid at full width is laid again narrowed at one end inside that part's pin field, pairs in its way there too (2026-12-12) | test board: two of three crowded pairs narrowed, all laid; the mainboard's stage 1 9 of 9, nothing to do; the J1604 subset 113/118, all pairs laid; the suite; committed (0f9d10f) | the default with `pairs.alone`; done |
-| `-Dwe.pairs.turnNeeded` (on with `pairs.alone`) | a pair not laid is laid again with a lead turned round the other net's pad at a fanned-in end, until no pair left open was laid without the turn (2026-12-13) | test board: a twisted pair laid, the other not turned; Glasgow's stage 1: 22 of 29 against 21, all 16 FPGA pairs (Z6, Z10 on F.Cu with no via), 853 s against 240; the bench byte for byte | the suite 355 of 355 (2026-12-13); Glasgow whole (night14's `glasgow-n14-p0` runs without it); commit when the user says |
+| `-Dwe.pairs.turnNeeded` (on with `pairs.alone`) | a pair not laid is laid again with a lead turned round the other net's pad at a fanned-in end, until no pair left open was laid without the turn (2026-12-13) | test board: a twisted pair laid, the other not turned; Glasgow's stage 1: 22 of 29 against 21, all 16 FPGA pairs (Z6, Z10 on F.Cu with no via), 853 s against 240; the bench byte for byte | the default with `pairs.alone`, committed f465afb (the user, 2026-12-13); Glasgow whole with it `glasgow-n14-t0` (KiCad 18 open, 22 of 29 laid); done |
 | `-Dwe.pairs.first` | with pairs: a pair's connection placed before single nets | the whole mainboard, one run: 4 pairs laid, KiCad 33 (without: 7, 26) | more runs if it is to be judged |
 | `-Dwe.replan.more=N` | N more vias where each saves `replan.worth` (30) pitches | ALU 36 vias for 10 % less copper, omnibone-bareboard -8 vias for +31 %, km11g-big worse; the mainboard not worse | a knob, off (the user, 2026-12-08): no runs planned |
 | `-Dwe.wideNarrow=1` | a wide wire pays for gates that take only a base trace | PCBWorld 107 either way; bench neutral; mainboard no gain | a knob, off (the user, 2026-12-08): no runs planned |
