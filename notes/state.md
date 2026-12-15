@@ -91,9 +91,9 @@ default since 2026-12-13** (no other price run whole).
 
 | Board | Run | Result |
 |---|---|---|
-| The perturbed bench (`boards/`, 9 boards x 9 perturbations) | `build/perturb/N-def` (2026-12-07) | km11g-big 396 of 396 on all nine, blinkSP1 58 (57 to 58) of 58, the others complete but ulx3s's bench copy (205 of 590, as ever); no violation. With pairs: `N-pairs`, `N-pairs3`. Compare over all variants (`tools/pall.py`) |
+| The perturbed bench (`boards/`, 9 boards x 9 perturbations) | `build/perturb/P-fix` (2026-12-14, pere, HEAD b13826b, 6 jobs 1397 s; without the kernel fix `P-ctl`, every board as many open on every run) and before it `N-def` (2026-12-07) | km11g-big 396 of 396 on all nine, blinkSP1 58 (57 to 58) of 58, the others complete but ulx3s's bench copy (205 of 590, as ever); no violation. With pairs: `N-pairs`, `N-pairs3`. Compare over all variants (`tools/pall.py`) |
 | PCBWorld-Bench (109 small real boards) | `pw/n5-v46` | 108 clean, 2 open (0024, 0086) |
-| The mainboard | `mb-n7-d0`, `mb-n7-d1` (`night7/base.sh`: `--heat 8`, `-Xmx16g`, 1:41 a seed) | 1224 / 1225 of 1243, 216 / 195 a variant, KiCad 18 / 16 open of 2358; KiCad's only errors the pairs' skew (8, 9: the pairs routed as single nets) |
+| The mainboard | `night15/s0`…`s4` (2026-12-15, pere, HEAD b13826b, pairs on, `--heat 8 --workers 8`, `-Xmx16g`, 1:12 alone, 1:28 to 1:45 two at a time, 18 GB) | 1221 to 1228 of 1243, 216.2 a variant on average, KiCad 18.2 open of 2358 (21, 19, 14, 19, 18); checkpoints kept to go on from (`16-drawing.md`, 2026-12-15). Before: `mb-n13-d*` (chatelet) 18.0 |
 | ulx3s from its KiCad source (`boards-large/ulx3s.*`) | `ulx3s/n5-v46` | 488 of 488 (463 signals and the plane joins), KiCad 1 open, 14 min |
 | Glasgow (corrected: the designers' via 0.3 / 0.2 and pair size; `boards-large/glasgow` since 2026-12-11, was `day10/glv`) | `glasgow-n10-v` (seed 0, heat 8, 2026-12-11) | 1323 of 1326, KiCad 3 open; the pairs, each net by itself, no pairs (coupled 7 %). With the designers' 29 pairs locked (`-hv`): 10 open, and 195 hole-clearance errors at the locked vias (T32, mended 2026-12-11: the subset of those nets 143 to 1). The old board (`glasgow-n5-v`): KiCad 19 open |
 | CPArti (not in git) | `cparti-n5-v` | 443 of 513, 556 a variant, KiCad 61 open |

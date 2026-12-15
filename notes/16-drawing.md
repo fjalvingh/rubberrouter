@@ -282,3 +282,126 @@ Jar `rr-in4c` (the kernel fix with it), from `go-s0`: 1:44:27, 13.8 GB. Open per
 39 with both). Although variant 0's first drawing was drawn otherwise on 24 wires, it ended the same to the
 connection. **No gain; not run on more seeds.** The crossing it mends is real, but two violations of fifty do not
 carry to the end.
+
+### 2026-12-14, 22:28: the perturbed bench for the kernel fix started (`day14/pt/run.sh`, on pere)
+
+The fix in `RelaxKernel.inside` (0ca681a) changes the routing, so it is judged over the perturbed bench (81 runs).
+`rr-fix.jar` is HEAD b13826b; `rr-ctl.jar` is the same jar with `RelaxKernel.class` of 0ca681a^, the only class
+that differs. `build/perturb/P-ctl` started 22:28 at 2 jobs of 6 GB (the user works until about 23:15);
+`P-fix` starts at 23:15 with jobs by the memory then available (at most 6). Then `--compare P-ctl P-fix`. The old
+control `N-def` (2026-12-07, chatelet) is too old to compare against.
+
+### 2026-12-14, 22:40: why no gate measures the gap between the two vias (reading only)
+
+The gap of the B.Cu cluster (11:00 above): two routed vias 3.5 mm apart, and between them the diagonal of their
+quad runs between two **sleeping** sites. How that comes about, from the code:
+
+- A routed via is a site made active when its plan is committed (`Context` commit: `Sites.create`, `setNet`), and
+  then `Sites.legalise` flips the edges facing it until they are Delaunay. Plain Delaunay: a diagonal between two
+  sleeping sites wins whenever the in-circle test says so, whatever lies at the quad's other two corners.
+- A via ripped up is put to sleep and deleted (`Context`, `Sites.delete`), and **stays asleep** when the delete
+  is refused: a trace ends on it, `planDelete` finds no fill, or a wire that passes the polygon twice would cross a
+  new edge twice. A sleeping site takes no room (wires pass it on both sides) but it is a vertex of the map: its
+  spokes stand where the gate between the copper on either side would be.
+- So the count measures the gap in two halves through the sleeping site (spokes of 5.84 and 6.31, load 5 each),
+  while the copper on either side leaves 8.26 for 9 to 10 traces. `Cuts` with `t1.splitPairs` sees it because it
+  cuts between copper and leaves sleeping sites out.
+
+Two ways to measure it, not built: (a) when a via is laid, its legalise also flips a diagonal between two
+sleeping vertices whose far corner is copper (a quad that is convex, `flip`'s own refusals kept), so that a via
+has a gate to every piece of copper it sees across sleeping sites; (b) fewer sleeping sites: delete them again
+later (after each rip-up round), when the wire that stopped it may have moved. First owed: the ceiling, by a tool
+on a checkpoint (the sleeping sites left, and the gaps between copper they hide that are over-full).
+
+### 2026-12-14, 22:45 to 23:05: the sleeping sites counted (`day14/t9/sleep.sh`, jar `rr-sleep`)
+
+**Its `pair` figures are wrong; corrected at 23:50 below** (a pair cut counted the violation's own wires whether or not
+they crossed it).
+
+`Cuts` with `t1.splitPairs` now also says of a violation over-full by a cut between two pieces of copper whether
+that cut crosses a sleeping site's spoke (`pair-asleep`: the map measures the gap in pieces through the site) or
+joins two corners a gate already joins (`pair-gate`), and counts the sleeping sites of each layer. **A fault of the
+tool mended on the way**: a pair cut was told from a corner cut by its tag (2000 + a corner against 1000 + a
+corner), which on the mainboard (over 1000 corners) mixed them; it is told by its own field now. (The 11:00 count
+of `pair` held all the same: 19 of 19 `noroom` again on seed 0.)
+
+The redraw of routing 2's variant 0 from `go-s0` / `go-s1` (repair round 1, the first drawing; 270 and 300 s, 5 GB):
+
+| Seed | Violations | room | noroom | of them pair | pair-asleep | pair-gate | sleeping sites F.Cu / B.Cu |
+|---|---|---|---|---|---|---|---|
+| 0 | 50 | 25 | 19 | 19 | 3 | 15 | 73 / 101 |
+| 1 | 116 | 54 | 53 | 53 | 2 | 30 | 77 / 118 |
+
+(The inner layers, planes, hold 0 to 1.) **The gap hidden by sleeping sites is 3 of 50 and 2 of 116**: the B.Cu
+cluster of seed 0 and little else. Neither way of 22:40 is worth building for that. Most `noroom` violations are
+over-full by a cut whose two corners a gate joins: on seed 0 the wide nets beside their own end pads (Power at
+R30-2, R36-2, C55-2, U1601-2; EXT_IN at U10: load 2.42 or 3.14 in gaps of 0.001 to 0.15 mm, the width family),
+and gaps of 0.1 to 0.7 mm between two pads holding two traces where 1.3 to 1.6 fit (MD8-L / G-S4-2, FPGA-C1-L /
+SB2, CFG_CCLK / FPGA_MODE_SLAVE, at C44-2). For those the gate is there: either the count gives it more room
+than the cut does, or the drawing takes a trace across it that the count does not put through it. Next: for each
+such cut, the gate's own capacity and load beside the cut's.
+
+### 2026-12-14, 23:39: the perturbed bench for the kernel fix: neutral (`P-ctl` against `P-fix`)
+
+`P-ctl` (2 jobs, 22:28 to 23:03, 2098 s) and `P-fix` (6 jobs, 23:15 to 23:39, 1397 s; the census redraws beside
+it). **Every board leaves as many open on every one of its nine perturbations** (more / same / fewer 0 / 9 / 0
+throughout; ulx3s's bench copy 384 open as ever, blinkSP1 0 to 1), no violation in either set. Vias and copper
+moved on three boards: RAM Selector Tree (vias B-A 0, -9 to 6), km11g-big (-3, -36 to 22; copper 0.06 %, -8.49
+to 5.70), km11g-small (0, -1 to 4). The wall times are not comparable (2 jobs against 6, and other runs beside the
+second). With the mainboard's 444 against 447: **the mend stays** (it is in the code since 0ca681a). The first
+perturbed sets on pere: `build/perturb/P-fix` is the control of the code as it stands (b13826b) from now on.
+
+### 2026-12-14, 23:20 to 23:50: the pair cuts corrected (`sleep2.sh`, `sleep3.sh`; jars `rr-sleep2`, `rr-sleep3`)
+
+`sleep2` printed beside each over-full pair cut the gate between the same two corners: where there is one, its
+load is 0 and it holds no wire, while the cut counted two traces. **`Cuts` counts the violation's own wires on
+every cut**, which is right for a cut through the violation's place and wrong for a pair cut, which only passes
+within 0.3 mm of it. A pair cut now counts only the wires that cross it (`sleep3`). The first drawing of variant
+0 (seed 0 343 s, seed 1 261 s, under 6 GB, beside `P-fix`):
+
+| Seed | Violations | room | noroom | of them pair | pair-asleep | pair-gate |
+|---|---|---|---|---|---|---|
+| 0 | 50 | 33 | 11 | 7 | 0 | 4 |
+| 1 | 116 | 86 | 21 | 17 | 0 | 0 |
+
+So the 11:00 count ("about 10 of the 50" at a gap no gate measures, all 19 `noroom` over-full by a pair cut) and
+the 22:45 table were made up in part by that rule. **Corrected:**
+
+- **Sleeping sites hide no over-full gap** in either seed. The B.Cu cluster of seed 0 is over-full by the cuts
+  through the place (load 9 and 10 against 8.26), not by the cut between the two vias.
+- **`noroom` is a fifth to a quarter** (11 of 50, 21 of 116). Seed 0: the wide nets beside their own end pads (6:
+  U10, U1601-2, C44-2, C55-2; load 2.42 or 3.14, the width family), the cluster (3), one gate the count itself left
+  over-full (cap 1.57, load 3.02, at via15268). Seed 1: RN1403 (3 and 4 traces where 2.5 and 3.6 fit: the
+  RN1404 kind), U1601-2 and C44-2 and C55-2 again, and some ten gaps of 0.2 to 0.35 mm between two pieces of
+  copper holding 2 traces where 1.73 to 1.99 fit (pair cuts with no gate; a shortfall of a tenth of a trace or
+  less).
+- **Three quarters have room by every cut** (33 of 50, 86 of 116): the drawing's own faults, short by 0.001 to
+  0.2 mm.
+
+The two ways of 22:40 (a via's gate across sleeping sites, deleting sleeping sites later) are not to be built.
+`Cuts` keeps the two tags and the gate beside an over-full pair cut (a tool, off).
+
+### 2026-12-15, 04:20: the mainboard baseline of HEAD on pere, five seeds (`night15/night.sh`; the user: the machine until 08:30)
+
+Jar `night15/rr.jar` = `day14/pt/rr-fix.jar` (HEAD b13826b, with the kernel fix), as `day14/base` (pairs on, price
+10, `--portfolio 8 --workers 8 --heat 8`, `-Xmx16g`), seeds 0 to 4, two at a time (seed 4 alone), checkpoints every
+10 rounds; kept per seed: routing 2's at repair round 1 and after the repair (`sN/keep/`), routing 1's in `sN/ck/`
+(56 GB in all). Figures by `tools/mbeval.sh`, KiCad by `tools/kicad_check.sh` (zones filled):
+
+| Seed | Routed | Open per variant | Sum | KiCad open (signals + planes) | Wall (two at a time) | RSS |
+|---|---|---|---|---|---|---|
+| 0 | 1221 / 1243 | 27 31 24 25 20 31 28 30 | 216 | 21 | 1:28:21 | 18.0 GB |
+| 1 | 1223 / 1243 | 23 29 38 38 33 20 38 18 | 237 | 19 | 1:30:05 | 18.1 GB |
+| 2 | 1228 / 1243 | 17 23 13 27 20 27 27 22 | 176 | 14 | 1:45:08 | 17.9 GB |
+| 3 | 1223 / 1244 | 30 26 19 27 26 34 31 39 | 232 | 18 + 1 | 1:43:14 | 18.1 GB |
+| 4 | 1224 / 1244 | 27 29 18 34 19 27 40 26 | 220 | 17 + 1 | 1:12:17 (alone) | 18.1 GB |
+
+**KiCad 18.2 open on average** (17.8 in signal nets), against 18.0 of `mb-n13-d0`…`d4` (rr-o5, chatelet, the same
+settings: 21, 18, 15, 19, 17); the per-variant sum 216.2 on average. No KiCad error but the open; the nine pairs
+laid on every seed, coupled 94 % (95 % median), skew at most 0.76 mm. Seeds 0 and 1 against `day14/base` (139f219,
+no kernel fix): 216 and 237 against 219 and 228. **This is the mainboard's control from now on** (`night15/sN`).
+
+**The bench timed on pere** (`night15/quiet`, one board at a time after the mainboard, `--workers 4 --portfolio 8`,
+quiet: load 3 to 4.6): ALU 9.4 s, Micromouse2026PCB 2.1, RAM Selector Tree 141.7, Word of RAM 2.0, blinkSP1 4.4,
+km11g-big 114.8, km11g-small 31.0, omnibone-bareboard 1.75, ulx3s 50.7 (wall); 7 SES compared with `P-fix`'s
+unperturbed runs, all the same (RAM Selector Tree and Word of RAM have none there under that name).

@@ -39,7 +39,10 @@ public final class Cuts {
    * {@code -Dwe.t1.splitPairs=MM} (0: off): also a cut between every two pieces of copper (corners of
    * the map, routed vias; not a sleeping via site) within MM of the place whose line passes within
    * {@link #PAIR_NEAR} of it: a gap that no gate of the map need measure. A violation over-full by
-   * such a cut is counted as {@code pair} as well.
+   * such a cut is counted as {@code pair} as well; and as {@code pair-asleep} if its line crosses a
+   * spoke of a sleeping via site (the map measures that gap in pieces through the site, not whole), as
+   * {@code pair-gate} if a gate of the map joins the two. The summary also gives the sleeping sites of
+   * each layer ({@code asleep-L}).
    */
   public static final double PAIRS = Double.parseDouble(System.getProperty("we.t1.splitPairs", "0"));
 
@@ -114,6 +117,8 @@ public final class Cuts {
       }
       String verdict = "room";
       boolean pairShort = false; // over-full by a cut between two pieces of copper (splitPairs)
+      boolean pairAsleep = false; // ... whose line crosses a sleeping site's spoke
+      boolean pairGate = false; // ... whose two ends a gate joins
       double least = Double.POSITIVE_INFINITY;
       String worst = "";
       // At a pad or via of the trace's own net (its way out of the pad, or onto a via), the trace
@@ -195,7 +200,7 @@ public final class Cuts {
               continue;
             }
             lays.add(new Object[] {Geo.F.createLineString(
-                new Coordinate[] {new Coordinate(ax, ay), new Coordinate(bx, by)}), 2000.0 + q1});
+                new Coordinate[] {new Coordinate(ax, ay), new Coordinate(bx, by)}), 2000.0 + q1, q2});
           }
         }
       }
@@ -250,7 +255,9 @@ public final class Cuts {
         Map<Integer, Double> byNet = new HashMap<>();
         for (var e : onLayer.entrySet()) {
           int w = e.getKey();
-          boolean mine = w == v.wires[0] || (v.wires.length > 1 && w == v.wires[1]);
+          // (the violation's own wires count on a cut through its place; a cut between two pieces of
+          // copper only passes near it, and counts what crosses it)
+          boolean mine = lay.length <= 2 && (w == v.wires[0] || (v.wires.length > 1 && w == v.wires[1]));
           if (mine || e.getValue().intersects(piece)) {
             Connection c = ctx.conns.get(w);
             if (c == null) {
@@ -267,11 +274,21 @@ public final class Cuts {
         if (slack < least) {
           least = slack;
           worst = String.format(Locale.ROOT, "cut %.0f len %.3f cap %.2f load %.2f traces %d", turn, len, pc.cap, load, byNet.size());
+          if (lay.length > 2) { // the gate between the same two corners, as the count holds it
+            int g = gateOf(pm, (int) Math.round(turn - 2000), (Integer) lay[2]);
+            worst += g < 0 ? " no gate" : String.format(Locale.ROOT, " gate %d cap %.2f load %.2f wires %s", g,
+                layer.state.cap[g], layer.state.load[g], layer.state.gateOrder.get(g));
+          }
         }
         if (slack < -1e-9) {
           verdict = "noroom";
-          if (turn >= 2000) {
+          if (lay.length > 2) { // a cut between two pieces of copper (by its tag alone, 2000 + a corner, it
+            // is not told from a corner cut, 1000 + a corner, on a map of over 1000 corners)
             pairShort = true;
+            int q1v = (int) Math.round(turn - 2000);
+            int q2v = (Integer) lay[2];
+            pairAsleep |= crossesAsleep(pm, q1v, q2v);
+            pairGate |= gateOf(pm, q1v, q2v) >= 0;
           }
         }
       }
@@ -283,6 +300,12 @@ public final class Cuts {
       count.merge(verdict + "-" + kind, 1, Integer::sum);
       if (pairShort) {
         count.merge("pair", 1, Integer::sum); // (of them: over-full by a cut between two pieces of copper)
+        if (pairAsleep) {
+          count.merge("pair-asleep", 1, Integer::sum);
+        }
+        if (pairGate) {
+          count.merge("pair-gate", 1, Integer::sum);
+        }
       }
       if (listed.size() < LIST) {
         // what it is near: the pad of a clearance, and how far the trace's own end pads are
@@ -310,9 +333,65 @@ public final class Cuts {
                 java.util.Arrays.toString(v.wires), worst, near));
       }
     }
+    if (PAIRS > 0.0) {
+      for (Layer l : ctx.layers) {
+        int asleep = 0;
+        for (var site : l.pmap.sites.values()) {
+          if (!site.active()) {
+            asleep++;
+          }
+        }
+        count.put("asleep-" + l.index, asleep);
+      }
+    }
     out.add("split " + count);
     out.addAll(listed);
     return out;
+  }
+
+  /** Whether the segment between vertices q1 and q2 properly crosses a spoke of a sleeping site. */
+  static boolean crossesAsleep(to.etc.rr.topo.PlanarMap pm, int q1, int q2) {
+    double ax = pm.vx[q1];
+    double ay = pm.vy[q1];
+    double bx = pm.vx[q2];
+    double by = pm.vy[q2];
+    for (var site : pm.sites.values()) {
+      if (site.active()) {
+        continue;
+      }
+      for (int e : site.spokes) {
+        int u = pm.edgeV[2 * e];
+        int w = pm.edgeV[2 * e + 1];
+        if (u == q1 || u == q2 || w == q1 || w == q2) {
+          continue;
+        }
+        if (cross(ax, ay, bx, by, pm.vx[u], pm.vy[u], pm.vx[w], pm.vy[w])) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Whether segments a b and c d cross at a point inside both. */
+  static boolean cross(double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy) {
+    double d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    double d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+    double d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
+    double d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+    return d1 * d2 < 0.0 && d3 * d4 < 0.0;
+  }
+
+  /** The edge of the map that joins vertices q1 and q2; -1: none. */
+  static int gateOf(to.etc.rr.topo.PlanarMap pm, int q1, int q2) {
+    for (int e = 0; e < pm.numEdges; e++) {
+      int u = pm.edgeV[2 * e];
+      int w = pm.edgeV[2 * e + 1];
+      if ((u == q1 && w == q2) || (u == q2 && w == q1)) {
+        return e;
+      }
+    }
+    return -1;
   }
 
   /** {@code -Dwe.t1.drawDump=DIR}: pictures of the first violations with room, for reading. */
