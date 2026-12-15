@@ -74,7 +74,8 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   520 MB a checkpoint).
 
 **Standing:** T10 is parked (start no run for it). A waiter tests for a run by its pid or its end file, never by
-`pgrep -f` on a text. The documentation and the comments do not refer to the Python, nor to other programs or
+`pgrep -f` on a text. The documentation and the comments do not refer to the Python (but for the
+acknowledgement of its author on the front page and in the README, 2026-12-15), nor to other programs or
 toolkits; the repository is to become public, so nothing secret goes into it. Scratch of earlier days:
 `notes/boards.md`.
 

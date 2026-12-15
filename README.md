@@ -43,7 +43,7 @@ is also why each page is a directory with an `index.md`:
 
 | Document | What it is for |
 |---|---|
-| [`docs/using/`](docs/using/index.md) | running it, the KiCad workflow, what it does with a board, the command line options, settings, the library |
+| [`docs/using/`](docs/using/index.md) | getting started, the KiCad plugin, the window, pairs, planes, BGAs, the rules, long runs, every option, the library (a page each) |
 | [`docs/examples/`](docs/examples/index.md) | routed boards: pictures of real boards as the router leaves them, with their figures |
 | [`docs/routing-explained/`](docs/routing-explained/index.md) | how the router routes, step by step, with pictures |
 | [`docs/architecture/`](docs/architecture/index.md) | how the code is put together: packages, the pipeline, data flow, threads |
@@ -106,7 +106,7 @@ judged (`DEVELOPMENT.md`). Where each board stands is in
 
 ## Using it as a library
 
-See [`docs/using/`](docs/using/index.md#using-it-as-a-library).
+See [the reference](docs/using/reference/index.md#using-it-as-a-library).
 
 ## How this was made
 

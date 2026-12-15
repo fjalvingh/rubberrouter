@@ -5,7 +5,7 @@ menu:
 ---
 # The router's switches
 
-Besides its command line options ([using the router](../using/index.md#command-line-options), `rr --help`), the router has some hundred
+Besides its command line options ([the reference](../using/reference/index.md#command-line-options), `rr --help`), the router has some hundred
 switches that are set as Java system properties, `-Dwe.NAME=VALUE`. Most were made to measure one idea against
 the routing as it stands. Some became the default, and the switch is the way back. Some are still being
 judged. Some were measured and found wanting, and are kept so that the measurement can be repeated. And some

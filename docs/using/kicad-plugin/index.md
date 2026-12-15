@@ -1,0 +1,170 @@
+---
+menu:
+  sort: 10
+---
+# The KiCad plugin
+
+The plugin routes the board that is open in KiCad's PCB editor and brings the traces back into it, without a
+file dialog in sight. It adds two buttons to the editor's toolbar, also under **Tools → External Plugins**:
+
+![RubberRouter on the toolbar: the orange trace routes the board, the checklist opens the notes of the last routing.](buttons.png)
+
+- **RubberRouter** routes the board.
+- **RubberRouter notes** opens the notes of the last routing again: what is left open, what to check.
+
+It needs Java 25 or later; the router itself comes with it.
+
+!w A young plugin (first version 2026-12-08). It has been used in KiCad 10's editor on Linux, on two-layer
+!w boards, and tried outside the editor on large ones; Windows and macOS are not tried yet, nor undoing an
+!w import. **Save the board before you route**: reloading the saved board is the sure way back.
+
+[TOC hierarchy]
+
+## Installing
+
+Build the package once:
+
+```
+./gradlew fatJar
+python3 kicad-plugin/package.py        # writes build/kicad-plugin/rubberrouter-kicad-1.0.0.zip
+```
+
+Then in KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip. The two buttons
+appear in the PCB editor (if they do not, **Tools → External Plugins → Refresh Plugins**, or start the editor
+again).
+
+To work on the plugin itself, link its folder into KiCad's plugin folder instead, on Linux:
+
+```
+ln -s "$PWD/kicad-plugin/rubberrouter" ~/.local/share/kicad/10.0/scripting/plugins/rubberrouter
+```
+
+put the router's jar in its `jar` folder (or name the jar in the dialog), and refresh the plugins.
+
+## Routing a board
+
+Press **RubberRouter**. The plugin asks what to route with:
+
+![The plugin's dialog. Empty fields mean "find it yourself": Java from JAVA_HOME or the path, the jar that came with the plugin.](dialog.png)
+
+| Field | What it means |
+|---|---|
+| Java (25 or later) | empty: `JAVA_HOME`'s java, else the one on the path |
+| Router jar | empty: the one that came with the plugin |
+| Memory (GB) | the most memory the router may take. A large board with a BGA wants 8 or more |
+| Threads | how many cores the router may use |
+| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs=true`. What starts with `-D` or `-X` goes to Java, the rest to the router |
+| Fill the zones | refill every zone once the traces are in |
+| Watch the routing in the router's window | on unless you untick it: see below |
+
+The plugin remembers your answers (`rubberrouter.json` in KiCad's settings folder). **Route** then:
+
+```plantuml title="What the plugin does when you press Route"
+start
+:write the board as it is in the editor\n(unsaved changes included) to a folder of its own,\nwith the project and custom rules beside it;
+:export it as a Specctra DSN;
+if (watch in the router's window?) then (yes)
+  :the router's window opens and routes;
+  :"Bring the routing back?";
+else (no)
+  :the router runs unseen,\nits report in the plugin's window;
+  :"Import the traces";
+endif
+:replace every unlocked track and via\nwith the router's;
+:fill the zones (if asked);
+:open the window of notes;
+stop
+```
+
+A few things worth knowing about those steps:
+
+- **The board is routed as it is in the editor**, unsaved changes included. The net classes and custom rules
+  come from the project as last saved: save the project after you change a class.
+- **The export leaves out the rule areas that only name a place for custom rules.** KiCad's export would make
+  each of them an area no trace may enter; the router reads them from the board file instead, for the rules
+  that name them.
+- **Locked tracks and vias stay.** The router routes round them, and the pads a locked track joins count as
+  joined: lay the traces you care about by hand first (a differential pair, a clock, a sensitive analog net),
+  lock them, and the router does the rest without a second connection between those pads.
+- **Everything else is replaced.** An import puts the router's tracks and vias in place of every track and via
+  that is not locked.
+
+### Watching it in the router's window
+
+With **Watch the routing in the router's window** ticked, the router's [own window](../window/index.md) opens on
+your board. It asks whether to route and starts by itself unless you answer **Not now** within five seconds.
+You see the traces take shape, how far each variant has got, and an estimate of the time left: on a large board,
+that is the difference between waiting and wondering.
+
+![The router's window halfway through a routing: the plugin opens it on your board and it starts by itself.](../router-window.png)
+
+When the routing is done (or you **Stop** it), it asks whether to bring the routing back:
+
+- **Bring back and close**: the window closes and the plugin imports the traces at once.
+- **Keep the window open**: look first, or press **Improve** to let the router work on it some more; bring it
+  back later with **Export SES**, or by closing the window.
+
+Closing the window without bringing the routing back leaves the board as it was. In the window, the threads
+and the router's options are the window's own settings; what starts with `-D` or `-X` in **More options**
+still goes to Java.
+
+### Routing unseen
+
+Untick the window and the router runs in the background, its report scrolling by in the plugin's own window.
+**Stop** ends it, and nothing changes on the board. At the end the plugin gives the router's verdict and offers
+**Import the traces**:
+
+![Routing unseen: the export, the router's progress and its report on a small board, two connections left open. "Import the traces" brings what was routed into the editor.](run.png)
+
+- every connection routed and measured clean: import;
+- some connections open: import, and finish them by hand (the notes tell you where);
+- the result breaks a rule: the button reads **Import anyway**. Look at what the report says first;
+- a differential pair not laid as asked: import, and see [differential pairs](../pairs/index.md#when-a-pair-cannot-be-laid).
+
+## The notes
+
+After the import the plugin opens a window with what the router said about its result, one note each:
+
+- **the design rules the result breaks**, with where;
+- **each open connection**: its two pads, why it is open in a word or two, and the router's whole explanation;
+- **balls of a BGA** left to finish by hand, with the trace out of the array the router laid for them;
+- **plane pads and planes** not joined;
+- **differential pairs**: how each was laid;
+- **remarks** on what the router did that you should know, each on one net, part or place: a net routed
+  narrower than its class, or drawn narrower next to small pads (check that the narrow stretch carries its
+  current); the traces inside a fine-pitch part necked down; a power net's balls joined from outside their
+  array; a pour left to the fill; plane pads joined to their plane by a trace; vias added where a wide trace
+  changes layer; ways out and dog-bones laid at a ball array.
+
+![The notes of a small board: two connections left open where the via they need does not fit, one of them ticked off as done.](notes-window.png)
+
+The window stays open beside the editor while you work:
+
+- **Show on board** (or a double click) centres the view on the note's place, pad or part and lights up its
+  net. Press it again to go on to the next place: an open connection shows its two ends in turn.
+- Tick a note off with its box or **Mark done**; **Next open** goes to the next note not done and shows it.
+- **Check the board** ticks off every open connection whose two pads are joined on the board now, by a trace you
+  laid or by a zone. It does so by itself when the window opens.
+- **Hide what is done** keeps the list short; **Save as text...** writes the notes as a list.
+
+The notes are kept beside the board as `BOARD.rubberrouter-notes.json`, with what you ticked off. The
+**RubberRouter notes** button opens them again in a later session, to go on where you left off. A new routing
+starts a new list: the router lays every unlocked track afresh, so what was ticked off before does not carry
+over.
+
+## When something goes wrong
+
+- **"Save the board first"**: the router reads the project file and the custom rules beside the board, so a
+  board that was never saved cannot be routed.
+- **"No java found"** or **"... is Java 21"**: name a Java 25 in the dialog, or set `JAVA_HOME`.
+- **"No Python that can load a KiCad board"**: the export runs in a Python of its own that can `import pcbnew`;
+  the plugin looks beside KiCad's own program first, then on the path.
+- **The router ran out of memory**: give it more in the dialog, or fewer variants at once (`--heat 2` in **More
+  options**).
+
+Each routing has a folder of its own in the system's temporary folder (`rubberrouter-…`), with the board copy,
+the DSN, the session, the notes and the log (`rubberrouter.log`): everything needed to look into a problem,
+or to send with a report.
+
+!w Run KiCad's design rules check after the import, with the zones filled. The router measures its own
+!w result, but KiCad's check is the one that counts.

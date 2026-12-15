@@ -22,12 +22,14 @@ corners and teardrops. That is where its name comes from.
 ![The router's steps, from the board to the session file.](routing-explained/pipeline.svg)
 
 It began as a port of the Python WeaveEngine and has been developed on its own since November 2026. A KiCad
-plugin routes a board from inside KiCad's PCB editor ([using it](using/index.md#the-plugin); a first version).
+plugin routes a board from inside KiCad's PCB editor and walks you through what is left to do ([the
+plugin](using/kicad-plugin/index.md)).
 
 ## The documentation
 
-- [Using the router](using/index.md): running it, the KiCad workflow, what it does with a board (planes,
-  widths, ball-grid arrays), the command line options, the settings, using it as a library.
+- [Using the router](using/index.md): getting started, reading the result; and under it the KiCad plugin,
+  the router's window, differential pairs, planes, ball-grid arrays and widths, the design rules, large boards,
+  and the reference of every option.
 - [Routed boards](examples/index.md): pictures of real boards as the router leaves them, with their
   figures, among them a 484-ball BGA.
 - [How the router routes, step by step](routing-explained/index.md): the map, capacity, the search, vias, the

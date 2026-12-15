@@ -1,0 +1,151 @@
+---
+menu:
+  sort: 30
+---
+# Differential pairs
+
+A differential pair is two nets that carry one signal between them: Ethernet, USB, PCIe, LVDS. Their two traces
+should run side by side at a fixed gap, change layer together, and arrive with the same length. The router
+recognises pairs by their names, reports on every one of them, and can lay them as pairs.
+
+![The PCIe pairs of a four-layer board next to its 484-ball BGA, laid by the router: one pair parts round its two coupling capacitors and meets again, one has a small meander (top middle) to make its two lengths equal.](pcie-pairs.png)
+
+!i **Routing as pairs is off by default.** Without it each net of a pair is routed like any other net, and
+!i only reported on as a pair. Switch it on with `-Dwe.pairs=true` (in the plugin: **More options**). It is
+!i measured on several real boards, and still being judged before it becomes the default.
+
+[TOC hierarchy]
+
+## Which nets are pairs
+
+Two nets whose names differ only in a trailing `_P`/`_N` or `+`/`-` are a pair: `ETH_TRD0_P` and `ETH_TRD0_N`,
+`USB_D+` and `USB_D-`. With the KiCad files beside the DSN, the pair's sizes come from the board:
+
+- the **width and gap** from its net class (`diff_pair_width`, `diff_pair_gap` in the `.kicad_pro`);
+- a **narrower gap inside a rule area** from the custom rules (`diff_pair_gap` in the `.kicad_dru`): KiCad's
+  neck-down at fine pins;
+- the **skew limit**, how far the two lengths may differ, from a custom rule (`skew` with `within_diff_pairs`);
+  0.13 mm where the board gives none, with a warning.
+
+`--pair WIDTH GAP` gives every pair another width and gap for one run. The line after the rules says what was
+taken:
+
+```
+9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit 0.13 to 0.15 mm):
+  routed as pairs (-Dwe.pairs); reported on after the routing
+```
+
+!w Check the pair's width and gap against what the board is meant to be made with. A net class often asks
+!w more than the designer used: on one board the class said 0.2 mm traces at a 0.25 mm gap, the designer laid
+!w 0.09 mm, and only the latter passes between two balls of its BGA. The router warns where pairs start among
+!w the balls of an array and cannot pass between them, with the figures. Set the class before the export.
+
+## How a pair is laid
+
+With `-Dwe.pairs=true` the run has **two stages**:
+
+1. **The pairs alone.** Only the pairs are routed, on the board with every other net's pads in place. Each
+   pair is routed as **one wide trace**, as wide as its two traces and the gap, and then split into its two
+   traces at the pair's gap; at a change of layer the wide via becomes two vias side by side. A pair laid whole
+   and clean is **kept**, locked as if you had laid it by hand.
+2. **Everything else**, routed round the kept pairs.
+
+![A pair as routed and as drawn, to scale: the grey wide trace and via are what the router routes; the red and blue traces drawn inside them are the pair, changing layer through two vias side by side.](../../routing-explained/pair-split.svg)
+
+Laying the pairs first matters: routed among the other nets, the pairs lose (they are wide and stiff), and a
+pair left open is of no use. Laid alone they all fit, and the question becomes what they cost the rest. So
+stage 1 also **counts the other nets' lines across each pair**, and a pair pays for crossing the places other
+nets will need. That steers the pairs round where they would block, and the log says how it went:
+
+```
+9 differential pairs routed as pairs; laid alone first (56.3 s) and kept: 9 of 9; 57 of 1220 lines of the
+  other nets cross a laid pair, 22 on a layer of both their ends (priced at 10.00 pitches a line); ...
+```
+
+What the router does at the ends:
+
+- **Pads side by side** (a connector's two pins): the pair leaves them straight out.
+- **Pads not side by side** (a ground pin between them, two balls of a grid): the pair **fans in**. It meets at
+  a free place near the pads, and each net reaches it by a short lead of its own, necked down where the pins
+  are fine.
+- **Deep inside a ball array**: the balls get dog-bones, as single balls do, and the pair starts from a port
+  on a layer below the array, so it leaves through one pair of vias.
+- **More than two pads a net** (a protection diode, a termination resistor): the pair starts at a **port** a
+  little way in front of the part, and the pads are joined to it as ordinary traces.
+- **Crowded pins**: where a pair does not fit at its full width, it is laid again **necked down** inside that
+  part's pin field, as the custom rules allow; where P and N would cross at an end, one lead is **turned**
+  round the other's pad.
+
+![Three Ethernet pairs fanning in at a 0.4 mm-pitch board-to-board connector: each pair splits to its two pins, past the ground pin between them, and leaves as a pair; one changes layer through a pair of vias on its way.](eth-pairs.png)
+
+## Equal lengths: the meanders
+
+Where the two traces of a pair differ in length by more than the skew limit (a fan-in at one end, a bend),
+the shorter one gets a **meander**: round bumps outward, away from its partner, on a straight stretch, each as
+high as makes the two lengths equal. The lengths are measured as KiCad measures them, and a meander goes only
+where it keeps its clearance from everything else. A pair laid as a pair gets no teardrops (KiCad would count
+their tracks in the length).
+
+![A meander on a PCIe clock pair (a sketch, drawn large): round bumps on the shorter side make up the length the other side has.](../../switches/routing/sw-meander-round.svg)
+
+## Reading the pair's report
+
+After the routing each pair has a line:
+
+```
+/mpu/MPU_PCIE_RX: routed as a pair, 2 via pairs, laid alone first and kept; P 44.315 mm on F.Cu and B.Cu,
+  2 vias; N 44.398 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.084 mm (limit 0.13); coupled 96 %,
+  together 99 %
+```
+
+- **how it was laid**: as a pair, with how many via pairs, from a port, tuned (it got a meander);
+- **each net's length**, layers and vias;
+- **the skew**, against its limit;
+- **coupled**: the share of its length at exactly its gap; **together**: within five gaps. A pair coupled less
+  than about 80 % runs apart somewhere: worth a look.
+
+## When a pair cannot be laid
+
+Sometimes a pair finds no way as a pair: its ends too close together, P and N that would cross, no room at
+its width. The run then **stops after stage 1**, with exit status 4. The session holds the pairs that were
+laid and nothing else, and the lines under `STOPPED` say for each pair that was not which it is, its pads, why,
+and where its routing stayed open:
+
+```
+STOPPED after the pairs were laid alone: 1 pair is not as asked. The session holds the pairs that were laid
+  and nothing else: lay these by hand (or change the placement), lock them, and route again
+  (-Dwe.pairs.stop=false routes the rest all the same)
+  PCIE_REFCLK (P C13-2, U1-F6; N C14-2, U1-E6): not laid as a pair: routed as a pair, open; open where: no
+    room in 1 gap on its way (1 narrowed after a rule was broken there, the first on B.Cu between pad
+    C1556-1 and pad C1555-1)
+```
+
+That is your cue: **lay that pair by hand** (or move a part), lock it together with the pairs the router laid,
+and route again. Locked pairs are kept as they are, and the router routes the rest round them. With
+`-Dwe.pairs.stop=false` it carries on instead, the pair routed as two loose nets, and the run counts as failed
+(status 4 all the same).
+
+Pairs the router does not try to lay as one do not stop the run; their nets are routed as two loose nets, and
+the lines under `FAILED` name them:
+
+- a pair whose pads all lie within 5 mm of each other: coupling does not matter there;
+- a pair with more than two ends;
+- a pair whose P and N pads at an end are more than 8 mm apart.
+
+!i **You can always lay pairs yourself.** Lock them, and the router treats them as fixed copper: their pads
+!i count as joined, nothing is routed between them a second time, and the other nets go round them. On the
+!i board below this was the measure the router's own pairs were judged against.
+
+## What it does on real boards
+
+- **The omnibone mainboard** (four layers, nine pairs: Ethernet and PCIe; 1243 connections): all nine pairs
+  laid on every seed, coupled 94 to 95 %. With the rest routed round them KiCad
+  finds 18.0 connections open on average over five seeds, against 19.0 with the designer's own pairs locked in
+  place of the router's.
+- **An FPGA board with 29 pairs**, 16 of them at the FPGA's fine-pitch balls: 22 of the 29 laid as pairs, all
+  16 of the FPGA's among them.
+- **A small USB board**: the one pair 97 % at its gap, its lengths 0.001 mm apart; without pairs, 7 % and
+  2.48 mm.
+
+The switches behind all this, each with what it answers and what it did on the boards, are in [the routing
+switches](../../switches/routing/index.md#we-pairs).

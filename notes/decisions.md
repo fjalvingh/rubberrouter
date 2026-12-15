@@ -73,6 +73,10 @@ the day has the reasons and the measurements.
 ## The project
 
 - **The name is RubberRouter, `rr` for short** (2026-12-03); WeaveEngine is the Python project it came from.
+- **The Python project is acknowledged, and referred to nowhere else** (2026-12-15): "We can acknowledge the
+  work done by the original author of that python code, that is not a problem. We should not use python
+  references anywhere else as the code has no real relations with it anymore." The acknowledgement stands on the
+  documentation's front page and in the README; the rest of `docs/` and the code's comments do not refer to it.
 - **The aim is a KiCad plugin**, not Freerouting (2026-12-03).
 - **The documentation in `docs/` is published on the user's website** (2026-12-03), https://etc.to/software/rubberrouter/,
   included from GitHub once the repository was made public ("there is no secret there"); "so that it will be

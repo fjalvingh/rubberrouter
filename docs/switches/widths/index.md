@@ -9,7 +9,7 @@ menu:
 A net keeps its class's width, with a few exceptions where a trace must be narrower to reach its pad. The rule
 the user set (2026-11-22): a trace is narrowed only as a single trace to a single component, or as part of a
 rule; narrowing inside a courtyard is fine as long as it ends in there. The command line has the coarse
-controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [using the router](../../using/index.md#command-line-options)); these switches are the finer ones.
+controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line options](../../using/reference/index.md#command-line-options), and [trace widths](../../using/bga/index.md#trace-widths)); these switches are the finer ones.
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
