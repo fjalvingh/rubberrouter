@@ -188,14 +188,17 @@ others as postponed/parked"); change it here when the order changes.
   action plugin that writes the board, exports the DSN in a Python of its own, runs the router and imports the
   session; tried outside the editor (a small board the whole way, KiCad no error). Next: the user tries it in
   the editor; then Windows and macOS (finding Python and Java), the manager's install, undo.
-- **T34. Later: the router's notes shown in KiCad through the plugin** (the user, 2026-12-15: "visit reporting
-  issues through the plugin for later"). A SES file cannot carry them (tried 2026-12-15 with KiCad 10.0.9's
+- **T34. The router's notes shown in KiCad through the plugin** (the user, 2026-12-15: "visit reporting
+  issues through the plugin for later"; then the same day, next after the documentation of the repair: "showing
+  router comments and warnings in an attractive/useful way in the plugin"). A SES file cannot carry them (tried 2026-12-15 with KiCad 10.0.9's
   `ImportSpecctraSES` on ulx3s: a `#` line is dropped without a trace, a section of our own fails the whole
   import; the format has wires, vias and placement only). So the router writes its notes beside the SES (as the
   JSON's `why[].at` now; T7's narrowings the same way), and the plugin, after the import: lists them in its last
-  dialog with a button that zooms to each (`pcbnew.FocusOnItem`); optionally draws each as a circle and a short
-  text on `User.Comments` in one group, "RubberRouter notes" (a setting: they are saved with the board if not
-  deleted); and writes them as text beside the board. DRC markers are out (`DRC_ITEM` is not in the Python API,
+  window with a button that zooms to each (`pcbnew.FocusOnItem`). **Agreed 2026-12-15 (`decisions.md`)**: a
+  window of the plugin only, no markers on the board; it can be opened again in a later session (the notes kept
+  beside the board), and a note can be marked done. **Built 2026-12-15** (`13-kicad-plugin.md`): `--notes FILE`,
+  `notes.py`, the second button; tried outside the editor. Next: the user tries it in the editor; the router's
+  own window writes no notes yet. DRC markers are out (`DRC_ITEM` is not in the Python API,
   and DRC clears them). Part of T28's line.
 
 ## Done or dropped
@@ -240,7 +243,10 @@ others as postponed/parked"); change it here when the order changes.
   with a brief, `--allowedTools` limited to the scratch tools, the run script and the journal) that evaluates it,
   writes the journal and may queue the next runs; it exits. Continuity in a night log; a lock so one session at
   a time; the script enforces memory and the end time; no commits, no pushes; code changes only after a first
-  night has shown it behaves. About half a day; try it on a short run in the day first.
+  night has shown it behaves. About half a day; try it on a short run in the day first. **Doubtful** (the user,
+  2026-12-15: "What is missing, for me, is how nights work now when results or trouble comes in: it allows
+  evaluation, fixes, and even redirection of the plan. I do not see that happening with this solution"): a fresh
+  session knows only its brief, so it reports a surprise rather than acts on it. Not to be built as it stands.
 - **T32. A fixed via's hole clearance against traces** (done 2026-12-11: `Dsn` gives a kept via
   `Rules.viaClearanceFor` its size; Glasgow's subset 143 errors to 1, `11-pairs.md`). Found the night of 12-10/11. On
   Glasgow with the designers' 29 pairs locked (`glasgow-n10-hv`) KiCad finds 195 hole-clearance errors: the

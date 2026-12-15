@@ -233,6 +233,9 @@ public final class Cli {
 
     /** Go on from another run's checkpoints, in this directory (other settings or program). */
     public String goOnFrom;
+
+    /** Where the notes on the result go, as JSON ({@link Notes}); null: none. */
+    public String notes;
   }
 
   /** Thrown for arguments that cannot be parsed: the message, and exit status 2. */
@@ -259,6 +262,7 @@ public final class Cli {
           + "          [--ignore-keepouts] [--margin MM] [--workers N] [--portfolio N]\n"
           + "          [--heat N] [--fast] [--quiet] [--seed SEED]\n"
           + "          [--checkpoints DIR] [--checkpoint-every N] [--go-on] [--go-on-from DIR]\n"
+          + "          [--notes FILE]\n"
           + "          dsn\n";
 
   static final String HELP =
@@ -273,6 +277,9 @@ public final class Cli {
           + "  --layers LAYER [LAYER ...]\n"
           + "                        layers to use (default: all in the DSN)\n"
           + "  --svg SVG             also write an SVG picture of the result\n"
+          + "  --notes FILE          also write the notes on the result as JSON: each open\n"
+          + "                        connection with why and where, what is left to finish by\n"
+          + "                        hand, rules broken, pairs and planes not as asked, remarks\n"
           + "  --no-vias             never use vias: every connection stays on one layer\n"
           + "  --no-teardrops        no teardrops at all\n"
           + "  --one-via             one via where a trace wider than its via changes layer (by\n"
@@ -360,6 +367,7 @@ public final class Cli {
           "--output",
           "--layers",
           "--svg",
+          "--notes",
           "--no-vias",
           "--no-teardrops",
           "--one-via",
@@ -486,6 +494,7 @@ public final class Cli {
         case "--version" -> throw new Usage("RubberRouter " + Version.VERSION + "\n", 0);
         case "--output" -> a.output = one.get();
         case "--svg" -> a.svg = one.get();
+        case "--notes" -> a.notes = one.get();
         case "--kicad-pro" -> a.kicadPro = one.get();
         case "--layers" -> {
           List<String> layers = new ArrayList<>();
@@ -564,6 +573,7 @@ public final class Cli {
       if (given != null
           && !(name.equals("--output")
               || name.equals("--svg")
+              || name.equals("--notes")
               || name.equals("--kicad-pro")
               || name.equals("--layers")
               || name.equals("--dogbone-depth")
@@ -1559,9 +1569,12 @@ public final class Cli {
     // differential pair is not laid as asked (the run stopped after the pairs, or routed it as two
     // loose nets: PairsFirst); 1: clean, but something is open or a pad cannot be reached; 0:
     // everything routed and clean. (2 is a wrong command.)
-    return new Outcome(
-        !m.ok() ? 3 : !result.pairsFailed.isEmpty() ? 4 : result.unrouted.isEmpty() && stats.buriedPads.isEmpty() ? 0 : 1,
-        result, m, output);
+    int exit =
+        !m.ok() ? 3 : !result.pairsFailed.isEmpty() ? 4 : result.unrouted.isEmpty() && stats.buriedPads.isEmpty() ? 0 : 1;
+    if (args.notes != null) {
+      Notes.write(Path.of(args.notes), args, design, result, m, output, exit);
+    }
+    return new Outcome(exit, result, m, output);
   }
 
   /**

@@ -13,6 +13,7 @@ import pcbnew
 import wx
 
 from . import core
+from . import notes
 
 
 class SettingsDialog(wx.Dialog):
@@ -257,6 +258,7 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
         pcb = os.path.join(work, "board.kicad_pcb")
         dsn = os.path.join(work, "board.dsn")
         ses = os.path.join(work, "board.ses")
+        routed_notes = os.path.join(work, "board.notes.json")
         if not pcbnew.SaveBoard(pcb, board, True):  # (the board as in the editor; the project not touched)
             wx.MessageBox("The board could not be written to " + work, "RubberRouter", wx.ICON_ERROR, parent)
             return
@@ -264,7 +266,7 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
         if s["window"]:
             route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses)
         else:
-            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses)
+            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes)
         steps = [("Export", core.prepare_command(python, pcb, dsn)), ("Routing", route)]
         with RunDialog(parent, steps, work, ses, s["window"]) as run:
             take = run.ShowModal() == wx.ID_OK
@@ -277,3 +279,32 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             with wx.BusyInfo("RubberRouter: filling the zones ..."):
                 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         pcbnew.Refresh()
+        # the router's notes kept beside the board, and shown (the router's window writes none)
+        kept = core.keep_notes(routed_notes, name) if os.path.isfile(routed_notes) else None
+        if kept:
+            notes.show(parent, kept, board)
+
+
+class RubberRouterNotesPlugin(pcbnew.ActionPlugin):
+    """The window of notes of the last routing, opened again (in a later session, after it was closed)."""
+
+    def defaults(self):
+        self.name = "RubberRouter notes"
+        self.category = "Routing"
+        self.description = "Show the notes of the last RubberRouter routing of this board, to work through"
+        self.show_toolbar_button = True
+        self.icon_file_name = os.path.join(core.HERE, "notes_24x24.png")
+
+    def Run(self):
+        board = pcbnew.GetBoard()
+        parent = wx.FindWindowByName("PcbFrame")
+        name = board.GetFileName()
+        path = core.notes_path(name) if name else None
+        if not path or not notes.show(parent, path, board):
+            wx.MessageBox(
+                "There are no notes of a routing of this board (%s).\nRoute it with RubberRouter first."
+                % (os.path.basename(path) if path else "the board is not saved"),
+                "RubberRouter notes",
+                wx.ICON_INFORMATION,
+                parent,
+            )

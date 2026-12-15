@@ -165,9 +165,103 @@ def split_options(text):
     return jvm, prog
 
 
-def router_command(java, jar, memory_gb, workers, options, dsn, ses):
+def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None):
     jvm, prog = split_options(options)
-    return [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, dsn, "-o", ses, "--workers", str(int(workers)), *prog]
+    more = ["--notes", notes] if notes else []
+    return [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, dsn, "-o", ses, "--workers", str(int(workers)), *more, *prog]
+
+
+# ---- the notes on a routing, kept beside the board ----
+#
+# The router writes its notes on the result (`--notes`, JSON: a summary and one note each, with an id
+# that stays the same from one routing to the next). After the import the plugin keeps them beside the
+# board as BOARD.rubberrouter-notes.json, with what was marked done ("done": id -> {"when", "how"}), so
+# that the window of notes can be opened again in a later session.
+
+
+def notes_path(board_file):
+    """Where the notes of a board are kept: beside its file."""
+    return os.path.splitext(board_file)[0] + ".rubberrouter-notes.json"
+
+
+def load_notes(path):
+    """The notes kept at `path`, or None."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("notes"), list):
+        return None
+    data.setdefault("done", {})
+    return data
+
+
+def save_notes(path, data):
+    """Writes the notes to `path` (whole, through a file beside it, so a failed write leaves the old)."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def keep_notes(routed_notes, board_file):
+    """After an import: the router's notes (the file it wrote) kept beside the board, with the board's
+    name. A new routing starts a new list: what was marked done on the last one is not carried over,
+    since the router has laid every track that was not locked afresh. Returns the path, or None."""
+    data = load_notes(routed_notes)
+    if data is None:
+        return None
+    data["board"] = os.path.basename(board_file)
+    data["done"] = {}
+    path = notes_path(board_file)
+    save_notes(path, data)
+    return path
+
+
+def split_pad(name, has_part):
+    """A pad's name as the DSN gives it, REF-PIN, as (ref, pin): the first split whose ref is a part on
+    the board (`has_part(ref)`), since a pin's name may hold a '-' too; None if none is."""
+    i = name.find("-")
+    while i > 0:
+        if has_part(name[:i]):
+            return name[:i], name[i + 1:]
+        i = name.find("-", i + 1)
+    return None
+
+
+KINDS = [  # (kind, the group's name in the window), in the window's order
+    ("rule", "Design rules broken"),
+    ("open", "Open connections"),
+    ("hand", "To finish by hand"),
+    ("plane", "Planes"),
+    ("pair", "Differential pairs"),
+    ("remark", "Remarks"),
+]
+
+
+def report_text(data):
+    """The notes as plain text, for a file beside the board."""
+    s = data.get("summary", {})
+    out = [
+        "RubberRouter notes on %s (%s, %s)" % (data.get("board", "the board"), data.get("router", ""), data.get("made", "")),
+        "Routed %s of %s connections, %s vias. %s" % (s.get("routed", "?"), s.get("connections", "?"), s.get("vias", "?"), s.get("said", "")),
+        "",
+    ]
+    done = data.get("done", {})
+    for kind, label in KINDS:
+        notes = [n for n in data["notes"] if n.get("kind") == kind]
+        if not notes:
+            continue
+        out.append("%s (%d, %d done)" % (label, len(notes), sum(1 for n in notes if n.get("id") in done)))
+        for n in notes:
+            d = done.get(n.get("id"))
+            out.append("  [%s] %s" % ("x" if d else " ", n.get("title", "")))
+            out.append("      " + n.get("text", ""))
+            if d:
+                out.append("      done %s%s" % (d.get("when", ""), ": " + d["how"] if d.get("how") else ""))
+        out.append("")
+    return "\n".join(out)
 
 
 def window_command(java, jar, memory_gb, options, dsn, ses):

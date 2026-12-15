@@ -135,7 +135,8 @@ with it.
 
 !w The first version (2026-12-08). Its steps were tried outside the editor: on a small board the whole way
 !w (the export, the routing, the import, KiCad's check: no error), on a large one the export; in the editor
-!w it has not been used yet. Save the board before you try it.
+!w it has not been used yet. The window of notes (2026-12-15) likewise: tried outside the editor only. Save the
+!w board before you try it.
 
 **Installing.** Build the package with `python3 kicad-plugin/package.py` (after `./gradlew fatJar`), and in
 KiCad's **Plugin and Content Manager** choose **Install from File…** and the zip in
@@ -162,13 +163,34 @@ router; `rr --help` lists them), and whether to fill the zones afterwards. It re
    as joined: lay the traces you want by your own hand first (differential pairs, a clock), lock them, and
    the router routes the rest and makes no second connection between those pads.
 
+**The notes.** After the import the plugin opens a window with what the router said about its result, one
+note each: the design rules the result breaks, each open connection (its two pads, why it is open in a word or
+two, and the router's whole explanation), balls of a BGA left to finish by hand, plane pads and planes not
+joined, differential pairs, and remarks (a net routed narrower than its class, a pour left to the fill). The
+window stays open beside the editor while you work on the board:
+
+- **Show on board** (or a double click) centres the view on the note's first pad and lights up its net; each
+  press goes on to its next pad, so an open connection shows its two ends in turn.
+- A note is ticked off with its box or **Mark done**; **Next open** goes to the next one not done and shows
+  it. **Check the board** ticks off every open connection whose two pads are joined on the board now (by a
+  trace you laid, or a zone), and does so by itself when the window opens.
+- **Hide what is done**, and **Save as text...** for the notes as a list.
+
+The notes are kept beside the board, as `BOARD.rubberrouter-notes.json`, with what is ticked off. The
+second button, **RubberRouter notes** (also under **Tools → External Plugins**), opens the window again in
+a later session, to go on where you left off. A new routing starts a new list: the router lays every track
+that is not locked afresh, so what was ticked off on the last one is not carried over.
+
+![The notes of a small board: two connections left open where the via they need does not fit, one ticked off as done.](notes-window.png)
+
 **Watching it.** With **Watch the routing in the router's window** ticked, step 3 opens the router's own
 window on the board instead (see [The window with a session file](#the-window-with-a-session-file)). It asks
 whether to route, and starts unless you answer **Not now** within 5 seconds. When the routing is done (or you
 **Stop** it), it asks whether to bring the routing back: **Bring back and close** closes the window and the
 plugin imports the traces at once; **Keep the window open** lets you **Improve** the routing or look at it
 first. Closing the window without bringing the routing back leaves the board as it was. The threads and the
-router's options are then the window's own settings; what starts with `-D` or `-X` still goes to Java.
+router's options are then the window's own settings; what starts with `-D` or `-X` still goes to Java. A
+routing brought back from the window comes without notes.
 
 The folder (in the system's temporary folder, `rubberrouter-…`) keeps the board copy, the DSN, the session
 and the log (`rubberrouter.log`) for when something is to be looked into. Run KiCad's design rules check
@@ -375,6 +397,7 @@ have no way out, with the reason. `--no-escape` turns it off.
 | `--layers L [L ...]` | layers to use (default: all in the DSN) |
 | `--route-power-layers` | route traces on the layers the DSN declares as power planes too (default: vias pass through them and planes lie on them, but no trace) |
 | `--svg FILE` | also write an SVG picture of the result |
+| `--notes FILE` | also write the notes on the result as JSON, for a program to show beside the board (the plugin's window of notes): a summary (routed, connections, vias, the exit status and what it means) and one note each for a rule the result breaks, an open connection (its net, its two pads, why it is open, the router's explanation, and where its trace broke a rule if that is why), a ball left to finish by hand, a plane pad or plane not joined, a differential pair, and a remark. Each note has an id made of its kind, net and pads, the same from one routing to the next |
 | `--no-vias` | every connection stays on one layer |
 | `--no-teardrops`, `--no-ses-teardrops` | no teardrops at all, or teardrops drawn but kept out of the SES |
 | `--one-via` | one via where a trace wider than its via changes layer (default: one more for each via's width the trace has, at most four in all, beside it in the copper of both traces where they fit) |

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- the router's notes: a sheet with ticked lines, the taut trace of the router's own icon across its corner -->
+  <rect x="10" y="6" width="40" height="52" rx="4" fill="#fdf6e3" stroke="#8a7a50" stroke-width="3"/>
+  <path d="M17 20 L21 24 L28 15" fill="none" stroke="#2e8b57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="32" y1="20" x2="43" y2="20" stroke="#8a7a50" stroke-width="3" stroke-linecap="round"/>
+  <path d="M17 36 L21 40 L28 31" fill="none" stroke="#2e8b57" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="32" y1="36" x2="43" y2="36" stroke="#8a7a50" stroke-width="3" stroke-linecap="round"/>
+  <rect x="17" y="46" width="9" height="7" rx="1.5" fill="none" stroke="#8a7a50" stroke-width="3"/>
+  <line x1="32" y1="50" x2="43" y2="50" stroke="#8a7a50" stroke-width="3" stroke-linecap="round"/>
+  <rect x="44" y="40" width="16" height="16" rx="2" fill="#c8a000"/>
+  <path d="M52 48 Q44 40 50 30 L58 18" fill="none" stroke="#c0392b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

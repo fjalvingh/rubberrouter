@@ -1387,6 +1387,52 @@ class RouterTest {
   }
 
   /**
+   * {@code --notes FILE} writes the notes on the result as JSON: the summary as the result has it,
+   * and one note an open connection, with its two pads, why, and an id of its kind, net and pads.
+   */
+  @Test
+  void theNotesHoldEveryOpenConnection(@TempDir Path tmp) throws Exception {
+    java.io.PrintStream quiet = new java.io.PrintStream(java.io.OutputStream.nullOutputStream());
+    Path notes = tmp.resolve("bare.notes.json");
+    to.etc.rr.cli.Cli.Outcome o =
+        to.etc.rr.cli.Cli.route(
+            to.etc.rr.cli.Cli.parse(
+                List.of(
+                    "boards/omnibone-bareboard.dsn",
+                    "-o",
+                    tmp.resolve("bare.ses").toString(),
+                    "--workers",
+                    "2",
+                    "--portfolio",
+                    "2",
+                    "--quiet",
+                    "--notes",
+                    notes.toString())),
+            quiet,
+            quiet);
+    com.google.gson.JsonObject j =
+        com.google.gson.JsonParser.parseString(Files.readString(notes)).getAsJsonObject();
+    assertEquals(1, j.get("format").getAsInt());
+    com.google.gson.JsonObject summary = j.getAsJsonObject("summary");
+    assertEquals(o.result().stats.routed, summary.get("routed").getAsInt());
+    assertEquals(o.result().stats.connections, summary.get("connections").getAsInt());
+    assertEquals(o.status(), summary.get("exit").getAsInt());
+    int open = 0;
+    java.util.Set<String> ids = new java.util.HashSet<>();
+    for (var e : j.getAsJsonArray("notes")) {
+      com.google.gson.JsonObject n = e.getAsJsonObject();
+      assertTrue(ids.add(n.get("id").getAsString()), "ids differ: " + n);
+      assertFalse(n.get("title").getAsString().isEmpty(), n.toString());
+      if (n.get("kind").getAsString().equals("open") && !n.get("net").getAsString().isEmpty()) {
+        open++;
+        assertEquals(2, n.getAsJsonArray("pads").size(), n.toString());
+        assertTrue(n.get("id").getAsString().startsWith("open:" + n.get("net").getAsString() + ":"), n.toString());
+      }
+    }
+    assertEquals(o.result().unrouted.size(), open);
+  }
+
+  /**
    * With the number of variants left to the router, as many are raced with one worker as with
    * eight, and the same routing is kept: the workers decide how many run at once, no more.
    */

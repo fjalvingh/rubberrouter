@@ -67,3 +67,42 @@ Tried in a real window on a virtual display (Xvfb, `RAM Selector Tree`): the que
 routing starting unanswered after 5 s, and after it (3:26, 400 of 400) the question "Finished: 400 of 400
 connections routed. Bring this routing back to the board and close the window?". The buttons answered by the
 tests only (no click on the virtual display). Not yet tried inside KiCad.
+
+## 2026-12-15: the window of notes (T34)
+
+Agreed with the user (`decisions.md`): a window of the plugin only, no markers on the board; it can be opened
+again in a later session; a note can be marked done.
+
+**The router**: `--notes FILE` (`cli.Notes`, written at the end of `Cli.route`): JSON with `format` 1, the
+router's version, when, the DSN and SES, a `summary` (routed, connections, vias, seconds, the exit status and
+what it means) and `notes`, one each: `rule` (the result breaks a rule; a variant that failed), `open` (an
+open connection: net, its two pads by name, `cause` in one word, the router's explanation, `at` where its trace
+broke a rule; the pads no trace can reach as one note), `hand` (a ball with a trace out to a via, or none),
+`plane` (a plane pad not joined, a pad its plane does not reach, a plane in pieces), `pair` (not as asked, and
+each pair's report), `remark` (narrower than the class, pours, power balls, stitching, necks, branches, ways
+out). The id is kind:net:pads (the title where those are empty), the same from one routing to the next. Places
+are in mm in the DSN's frame: KiCad's x and the negated y (C1602 at (82750, -63000) um in the DSN, (82.75, 63.0)
+mm on the board). Test: `RouterTest.theNotesHoldEveryOpenConnection` (bareboard; the summary as the result,
+one open note an open connection, ids distinct).
+
+**The plugin**: `--notes board.notes.json` in the work folder (not with the router's window, which writes
+none); after the import `core.keep_notes` keeps them beside the board as `BOARD.rubberrouter-notes.json`, with
+`board` and an empty `done` (a new routing starts a new list: every track not locked is laid afresh), and
+`notes.show` opens the window (`notes.NotesFrame`, a frame floating on the editor, at most one a notes file): a
+head (routed, what the status means, a gauge of what is done), the notes by kind in a `TreeListCtrl` with tick
+boxes, the note in full below with **Show on board** (`pcbnew.FocusOnItem` on its pads in turn, its net lit;
+a place: the item of its net nearest to it), **Mark done**, **Previous**, **Next open**; **Check the board**
+(also when the window opens) ticks off an open connection whose pads are joined now
+(`CONNECTIVITY_DATA.GetConnectedItems(pad)`, after `BuildConnectivity`), and unticks one it ticked so that is no
+longer; **Hide what is done**, **Save as text...** (`core.report_text`). Every tick is written at once. A second
+action plugin, **RubberRouter notes** (`notes_24x24.png`, from `resources/notes.svg`), opens the window again
+from the file. Pads by name: `core.split_pad` tries each '-' until the part is on the board.
+
+**Tried outside the editor** (scratch `t34/drive.py`, `docshot.py`; the modules loaded without the package's
+`__init__.py`, whose registration takes the process down outside the editor): 0086 routed with `--notes` (11
+of 13, the two vias' opens and one remark), the session imported into a loaded copy, the window built: ticks and
+**Mark done** written at once, **Next open** steps, a made-up open note between two pads the routing joins ticked
+off by the check, **Show on board** without a view does nothing (caught). **Windows of tests on an offscreen
+display** (`xvfb-run -a`): the first runs used the user's display and took the focus of what they typed (the
+user, 2026-12-15). The window: `docs/using/notes-window.png`. **Not tried**: inside KiCad's editor (the focus, the
+net lit, the second button), with the mainboard's notes (about 20 open and the remarks).

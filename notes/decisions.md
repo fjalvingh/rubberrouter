@@ -254,3 +254,8 @@ the day has the reasons and the measurements.
   pin may be reached narrow, but only by a single stub from the class-wide trace to that one pin, never a narrow
   trace that feeds more than one; a transistor (a FET however small) draws much; doubt leaves the connection
   open, reported, for the designer; a narrowing that is made is reported.
+- 2026-12-15, T34, the router's notes in KiCad: a window of the plugin only, no markers on the board. The user:
+  "If we have a plugin window then we do not need other markers. It should, however, be possible to reopen that
+  window in a next session after routing so that fixing can be continued over time. We should also probably have
+  a way to mark things as done." Next after the documentation of the repair (the user: "showing router comments
+  and warnings in an attractive/useful way in the plugin").
