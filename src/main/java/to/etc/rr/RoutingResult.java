@@ -105,6 +105,29 @@ public final class RoutingResult implements Ses.Routed {
   /** The balls of open connections that have no such way out, and why. */
   public List<Escape.Left> stuck = List.of();
 
+  /**
+   * A remark on the routing about one net, part or place ({@link Stats#remarks}): {@code topic} the
+   * report's line it details ("poured", "powered", "stitched", "necked", "branched", "brokenOut",
+   * "dogboned"), {@code severity} as the notes have it ("info", "warning"), the net's name or "",
+   * pad ids, part references, a place in mm ({@code x}, {@code y}; NaN for none), a title of one
+   * line and the whole text.
+   */
+  public record Remark(
+      String topic,
+      String severity,
+      String net,
+      List<Integer> pads,
+      List<String> parts,
+      double x,
+      double y,
+      String title,
+      String text) {
+    /** A remark with no place. */
+    public static Remark of(String topic, String severity, String net, List<Integer> pads, List<String> parts, String title, String text) {
+      return new Remark(topic, severity, net, List.copyOf(pads), List.copyOf(parts), Double.NaN, Double.NaN, title, text);
+    }
+  }
+
   /** The numbers of a routing. */
   public static final class Stats {
     public int connections;
@@ -130,6 +153,17 @@ public final class RoutingResult implements Ses.Routed {
 
     /** The parts inside which every trace was necked down, and to what ({@link Router#neck}; "": none). */
     public String necked = "";
+
+    /** The nets drawn no wider than the pads they end on, near those pads ({@link Router#ends}). */
+    public List<Router.EndNarrowed> endsNarrowed = List.of();
+
+    /**
+     * The remarks of the report one by one, each on one net, part or place, for the notes on the
+     * routing ({@code cli.Notes}): the lines {@link #poured}, {@link #powered}, {@link #stitched},
+     * {@link #necked} (the parts), {@link #branched}, {@link #brokenOut} and {@link #dogboned} in
+     * detail.
+     */
+    public List<Remark> remarks = List.of();
 
     /** What became of the differential pairs routed as pairs ({@code plan.PairNets}; "": not asked). */
     public String paired = "";

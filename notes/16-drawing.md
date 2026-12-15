@@ -405,3 +405,90 @@ no kernel fix): 216 and 237 against 219 and 228. **This is the mainboard's contr
 quiet: load 3 to 4.6): ALU 9.4 s, Micromouse2026PCB 2.1, RAM Selector Tree 141.7, Word of RAM 2.0, blinkSP1 4.4,
 km11g-big 114.8, km11g-small 31.0, omnibone-bareboard 1.75, ulx3s 50.7 (wall); 7 SES compared with `P-fix`'s
 unperturbed runs, all the same (RAM Selector Tree and Word of RAM have none there under that name).
+
+### 2026-12-15, 12:00 to 12:30: the repair, stage by stage (night15, 40 variants)
+
+The stage lines of `night15/s0`…`s4` (`stats.race[].stages` in the JSON; scratch `t9r/stages.py`), mean over the
+40 variants of routing 2:
+
+| Stage | open | violations |
+|---|---|---|
+| settled (the negotiation's end, legal) | 23.0 | |
+| drawn (the first drawing) | 23.0 | 71.5 |
+| repaired 1 | 28.9 | 18.1 |
+| the last repair round | 30.5 | 1.1 |
+| dropped (where a violation was left: 20 of 40) | 33.7 | 0 |
+| refined | 27.7 | 0 |
+| finished | 26.9 | 0 |
+
+**The repair opens about 7.5 a variant** (6 in its first round, which clears three quarters of the violations);
+the refine after it (the whole settle, `Ripup.settle`, with what broke a rule held) wins back about 3, so the
+drawing and its repair cost about 4 a variant net (23.0 settled against 26.9). A repair round is: the gates of
+the violations narrowed (`penalise`), 5 rounds of negotiation (which go back to the best, mostly the round's
+start), `tryLegalise`, then **`Ripup.legalise` alone**: rip until no gate is over-full and fill. The settle that
+follows the first negotiation (refine, untangle, vias planned again, rescue) is not done in a repair round; the
+first negotiation ends at 39 open over-full and its settle takes that to 20 legal.
+
+**The repair's time**: 7 to 32 minutes a variant (seeds 0 and 1, from the mtimes of the kept checkpoints of repair
+round 1 and after the repair), a fifth to a third of a variant's 85 minutes. 224 repair rounds in all, **49 of them
+after the last change of their variant's open and violation counts** (e.g. seed 0 v0: 29 open, 1 violation from
+round 4 to 8). Equal counts are not an equal routing (seed 0 v4 goes 29/1, 29/1, 29/8, 29/1, 29/0), so stopping on
+them would change results; a time question, not taken further now.
+
+(Seed 2 v5 and seed 4 v5 are the same in every stage: 19/105, 26/29, 26/23, 27/3, 27/1, 28 dropped, 27. Variant 5
+may not take the seed; not followed.)
+
+**Trial `-Dwe.t9.repSettle`** (`Router.repSettle`, off; jar `day15/t9/rr-repsettle.jar`): a repair round ends with
+`Ripup.settle(ctx, Set.of(), true)` in place of the legalise, so what the round rips is placed again where there
+is room before it is drawn. Not tried before (`tried.md`: the order, the blockers, the best round, more rounds,
+withdrawal; none ended a round with the settle). Ceiling: the 4 a variant between settled and finished; the
+refine already wins back 3 of the 7.5. To be run from each variant's repair round 1 checkpoint (`day15/t9/rest.sh
+NAME JAR "PROPS" SEEDS`, go-on directories `day15/t9/go-sN` linking into `night15/sN`, `--workers 4 -Xmx12g`;
+`day14`'s like run took 1:40 and 13.9 GB a seed), against night15's ends.
+
+**13:13**: `rest.sh repsettle rr-repsettle.jar "-Dwe.t9.repSettle=true" 0 1` started (the user: "Yes"), seeds 0
+then 1, one at a time.
+
+### 2026-12-15, 15:19 and 17:16: the trial `repSettle` on seeds 0 and 1: 37 fewer open a seed, KiCad 15 and 15
+
+`day15/t9/repsettle/s0`, `s1` (`rest.sh`, `--workers 4 -Xmx12g`, one at a time, from night15's checkpoints at
+repair round 1; the stages before it are night15's, settled and drawn the same). Against night15:
+
+| Seed | Open per variant (night15) | Sum | Open per variant (trial) | Sum | Best | KiCad open | Wall | RSS |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 27 31 24 25 20 31 28 30 | 216 | 16 24 15 21 23 20 19 20 | 158 | 20 to 15 | 21 to **15** (14 nets) | 2:06:16 | 13.8 GB |
+| 1 | 23 29 38 38 33 20 38 18 | 237 | 18 14 32 20 21 16 25 20 | 166 | 18 to 14 | 19 to **15** (14 nets) | 1:57:00 | 13.8 GB |
+
+**Better in 14 of 16 variants** (seed 0 v4 20 to 23, seed 1 v7 18 to 20), the sum 453 to 324 (-8.1 a variant,
+about five times the ±25 a seed of the mainboard's noise). Below the settled count too (sums 191 and 201 settled,
+158 and 166 finished): the ceiling written above (the 4 between settled and finished) was wrong, each repair round's
+settle works as a further round of improvement. KiCad (`tools/kicad_check.sh`, zones filled): no error but the
+open, the nine pairs as in night15 (coupled 94 %, skew at most 0.76 mm, 18 vias); dangling tracks and vias 5/13
+and 4/9 against 7/16 and 7/12. Vias 50 fewer a variant (919 to 955 against 906 to 1041), copper alike.
+
+The rounds: every variant now uses all 8 (night15: 2 to 8, 5.3 on average), the violations at the last round 1 to 32 (night15 0 to 8), so the drop has more to do (open at the drop
+15 to 34 against 30 to 44 where night15 dropped) and the refine then wins it back. Round 1 already lower: open 14 to
+31 against 18 to 41, but more violations (16 to 147 against 6 to 77).
+
+**Time not judged**: night15 ran two seeds at once at `--workers 8`, the trial one at a time at `--workers 4`
+from the checkpoint; the variants' `seconds` are not comparable either. A control from the same checkpoints with
+the switch off at the trial's settings is owed (it also shows that night15's ends come back from the checkpoint).
+
+**17:55**: seeds 2 and 3 started side by side (the user: "two seeds in parallel now, the rest when they finish or
+when I tell the night starts"); to follow: seed 4, the control (the same jar without the switch, seeds 0 and 1 from
+the checkpoints, at the trial's settings) and the perturbed bench with the switch.
+**19:04**: a change of plans (the user): the machine is restarted after seeds 2 and 3 (to bring chatelet back),
+so seed 4, the control and the perturbed bench are not started tonight; they stay owed (`state.md`).
+
+### 2026-12-15, 13:20 to 14:00: why seed 2's variant 5 is seed 4's
+
+The seed reaches the routing in one place only: the global selection's random generator (`Select`, `new
+Rng(ctx.seed)`, with `ctx.seed` = seed + variant: the restarts' random picks and the order each pass visits the
+connections in). The pairs laid alone first are the same on all five seeds (their report lines identical). The
+selection often ends at the same pick from different seeds: the committed counts (open, over, key) of night15's
+routing 2 repeat for weight 1.0 at selection seeds 0 and 3, 1 and 7, 4 (variants 0 and 4 of seeds 4 and 0: seed +
+variant alike), and for weight 2.0 (variant 5) at 5, 7 and 9. Most of those then part in the first negotiation
+round (equal counts, not an equal routing; or the price growth differs); **seed 2's and seed 4's variant 5 do not
+part at all** (the same 88 stage lines, 27 open, copper 30133.624, 934 vias). So 1 of the 40 variant runs of a
+five-seed set is a repeat: no fault, and too small to change a baseline's figures; noted for when a seed set's
+spread is read (variant 5 is less varied by the seed than the others).

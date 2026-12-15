@@ -48,6 +48,10 @@ class Board:
                 return p
         return None
 
+    def part(self, ref):
+        """The footprint `ref`, or None."""
+        return self.board.FindFootprintByReference(ref)
+
     def net_code(self, name):
         if not name:
             return -1
@@ -85,6 +89,8 @@ class Board:
             if code >= 0:
                 self.board.SetHighLightNet(code)
                 self.board.HighLightON()
+            else:  # (a note on a part: no net lit from an earlier note)
+                self.board.HighLightOFF()
             if item is not None:
                 pcbnew.FocusOnItem(item)
             pcbnew.Refresh()
@@ -184,7 +190,10 @@ class NotesFrame(wx.Frame):
 
         self.tree.Bind(dv.EVT_TREELIST_SELECTION_CHANGED, lambda e: self.selected())
         self.tree.Bind(dv.EVT_TREELIST_ITEM_CHECKED, self.on_tick)
-        self.tree.Bind(dv.EVT_TREELIST_ITEM_ACTIVATED, lambda e: self.on_show())
+        # (the list's own events are acted on after wx has done with them: wx sends the tick from inside
+        # its handling of the click and goes on with the item afterwards, so the list must not be built
+        # anew within the handler; KiCad crashed so, 2026-12-15)
+        self.tree.Bind(dv.EVT_TREELIST_ITEM_ACTIVATED, lambda e: wx.CallAfter(self.later, self.on_show))
         self.showb.Bind(wx.EVT_BUTTON, lambda e: self.on_show())
         self.doneb.Bind(wx.EVT_BUTTON, lambda e: self.on_done())
         prev.Bind(wx.EVT_BUTTON, lambda e: self.step(-1, False))
@@ -283,6 +292,8 @@ class NotesFrame(wx.Frame):
         if n.get("pads"):
             pads = n["pads"]
             parts.append("Pads: " + ", ".join(pads[:8]) + (" and %d more" % (len(pads) - 8) if len(pads) > 8 else ""))
+        if n.get("parts"):
+            parts.append(("Part: " if len(n["parts"]) == 1 else "Parts: ") + ", ".join(n["parts"]))
         if n.get("at"):
             a = n["at"]
             parts.append("At: (%.3f, %.3f)%s" % (a["x"], -a["y"], " on " + a["layer"] if a.get("layer") else ""))
@@ -291,7 +302,7 @@ class NotesFrame(wx.Frame):
             parts.append("Done: %s%s" % (d.get("when", ""), " (" + d["how"] + ")" if d.get("how") else ""))
         self.where.SetLabel("     ".join(parts))
         self.where.Wrap(max(200, self.text.GetSize().width))
-        self.showb.Enable(bool(n.get("pads") or n.get("at") or n.get("net")))
+        self.showb.Enable(bool(n.get("pads") or n.get("at") or n.get("net") or n.get("parts")))
         self.doneb.Enable()
         self.doneb.SetLabel("Not done" if d else "Mark done")
         self.GetChildren()[0].Layout()
@@ -316,8 +327,8 @@ class NotesFrame(wx.Frame):
     # ---- acting on a note ----
 
     def on_show(self):
-        """The note on the board: each press its next pad (an open connection's two ends in turn), or
-        its place."""
+        """The note on the board: each press its next place, pad or part (an open connection's two ends
+        in turn)."""
         n = self.current()
         if not n:
             return
@@ -326,13 +337,20 @@ class NotesFrame(wx.Frame):
             places.append(("at", n["at"]))
         for name in n.get("pads", []):
             places.append(("pad", name))
+        for ref in n.get("parts", []):
+            places.append(("part", ref))
         if not places:
             self.board.show(None, n.get("net", ""))
             return
         i = self.cycle.get(n["id"], 0) % len(places)
         self.cycle[n["id"]] = i + 1
         what, v = places[i]
-        item = self.board.near(n.get("net", ""), v["x"], v["y"]) if what == "at" else self.board.pad(v)
+        if what == "at":
+            item = self.board.near(n.get("net", ""), v["x"], v["y"])
+        elif what == "part":
+            item = self.board.part(v)
+        else:
+            item = self.board.pad(v)
         self.board.show(item, n.get("net", ""))
 
     def mark(self, n, done, how=""):
@@ -348,7 +366,14 @@ class NotesFrame(wx.Frame):
             self.save()
             self.fill(keep=n["id"])
 
+    def later(self, what, *args):
+        """`what` called after an event of the list (`wx.CallAfter`), unless the window has closed since."""
+        if self:
+            what(*args)
+
     def on_tick(self, event):
+        """A box ticked or unticked by hand. Called by wx from inside its handling of the click, which
+        goes on with the item afterwards: the notes are marked now, the list is built anew after."""
         item = event.GetItem()
         n = self.tree.GetItemData(item)
         if n is None:  # a group: all its notes
@@ -360,7 +385,7 @@ class NotesFrame(wx.Frame):
         else:
             self.mark(n, self.tree.GetCheckedState(item) == wx.CHK_CHECKED, "by hand")
         self.save()
-        self.fill(keep=n["id"] if n else None)
+        wx.CallAfter(self.later, self.fill, n["id"] if n else None)
 
     def check_board(self, quiet=False):
         """Ticks off each open connection whose pads are joined on the board now, and unticks one that

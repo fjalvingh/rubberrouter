@@ -43,7 +43,11 @@ public final class Pours {
   private Pours() {}
 
   /** The board as sorted, and what was done ("": nothing). */
-  public record Sorted(Board board, String said) {}
+  public record Sorted(Board board, String said, List<to.etc.rr.RoutingResult.Remark> remarks) {
+    public Sorted(Board board, String said) {
+      this(board, said, List.of());
+    }
+  }
 
   public static Sorted sort(Board board) {
     List<Pour> kept = new ArrayList<>();
@@ -118,7 +122,37 @@ public final class Pours {
     if (!routed.isEmpty()) {
       said.add("routed as traces, having no plane (an island a pad of its net): " + String.join(", ", routed));
     }
-    return new Sorted(out, "pours on layers that carry traces: " + String.join("; ", said));
+    // (each net on its own, for the notes on the routing)
+    List<to.etc.rr.RoutingResult.Remark> remarks = new ArrayList<>();
+    isles.forEach(
+        (net, k) ->
+            remarks.add(
+                remark(
+                    net,
+                    net + ": " + pours(k) + " kept as its copper",
+                    pours(k) + " of " + net + " on a layer that carries traces "
+                        + (k == 1 ? "has" : "have") + " nothing else in "
+                        + (k == 1 ? "it" : "them") + ", and " + (k == 1 ? "is" : "are") + " kept as " + net + "'s copper")));
+    floods.forEach(
+        (net, k) ->
+            remarks.add(
+                remark(
+                    net,
+                    net + ": " + pours(k) + " left to the fill",
+                    pours(k) + " of " + net + " on a layer that carries traces "
+                        + (k == 1 ? "has" : "have") + " other nets' pads in " + (k == 1 ? "it" : "them")
+                        + ". The traces are routed as if " + (k == 1 ? "it were" : "they were")
+                        + " not there, and KiCad's zone fill gives " + net
+                        + " what is left: check after the fill that it still joins what it must")));
+    for (String net : routed) {
+      remarks.add(
+          remark(
+              net,
+              net + ": routed as traces",
+              net + " is a plane net with no plane on the board (its pour is an island round one of its pads):"
+                  + " it is routed as traces"));
+    }
+    return new Sorted(out, "pours on layers that carry traces: " + String.join("; ", said), List.copyOf(remarks));
   }
 
   /** What of other nets the outline of a pour holds ({@link #foreign}). */
@@ -179,6 +213,14 @@ public final class Pours {
       n += v;
     }
     return n;
+  }
+
+  private static String pours(int k) {
+    return k == 1 ? "1 pour" : k + " pours";
+  }
+
+  private static to.etc.rr.RoutingResult.Remark remark(String net, String title, String text) {
+    return to.etc.rr.RoutingResult.Remark.of("poured", "info", net, List.of(), List.of(), title, text);
   }
 
   private static String names(Map<String, Integer> m) {

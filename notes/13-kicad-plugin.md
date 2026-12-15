@@ -106,3 +106,62 @@ off by the check, **Show on board** without a view does nothing (caught). **Wind
 display** (`xvfb-run -a`): the first runs used the user's display and took the focus of what they typed (the
 user, 2026-12-15). The window: `docs/using/notes-window.png`. **Not tried**: inside KiCad's editor (the focus, the
 net lit, the second button), with the mainboard's notes (about 20 open and the remarks).
+
+## 2026-12-15, evening: the router's window writes the notes; the window is the default
+
+The user's first try in the editor (km11g-big, then 0086 from `t34/try-0086`) showed no notes: both were routed
+in the router's window (`rubberrouter.json`: `"window": true`; the log: `--app`), which wrote none. km11g-big
+would have none anyway: 396 of 396 routed, 0 notes (`rr --notes` on the plugin's export, 196 s). The user: the
+window should write them, and "Showing the window should also be the default; not showing it hides all progress
+information which is unacceptable for large boards."
+
+- `rr --app board.dsn --ses board.ses --notes FILE` (`App`, `MainWindow.useNotes`): the notes are written when
+  the routing is brought back to the session file (`exportSes` to `sesPath`), by `Notes.write` as the command
+  line's (`Notes.write` takes the DSN's name in place of `Cli.Args`; the exit status moved to `Notes.exit`).
+  `--notes` without `--ses` is a wrong command (2).
+- The plugin: `window_command(..., notes)` passes `board.notes.json`; `DEFAULTS["window"]` is True; the tick's
+  tooltip and `docs/using` say so.
+- Tested: `AppTest.withASessionFileTheWindowRoutesBringsBackAndCloses` checks the notes file (headless, as the
+  test task runs); the real window on an offscreen display driven by a scratch `t34/drv/Drive.java` (presses the
+  bring-back question's first button): 0086 11 of 13, the two opens and the remark, as from the command line.
+  The zip rebuilt (`package.py`), to be installed again.
+
+
+**19:06, KiCad crashed** on a double click on a note (the user). The core dump's stack (`coredumpctl info`):
+SIGSEGV in `libwx_gtk3u_core` under `wxDataViewCheckIconTextRenderer::ActivateCell` → `wxDataViewModel::ValueChanged`,
+no Python frame: a click had ticked a box. wx sends `EVT_TREELIST_ITEM_CHECKED` from inside its setting of the value
+and reports the change for that item afterwards; `on_tick` had built the list anew in between (`fill`,
+`DeleteAllItems`), so wx went on with a freed item. Not reproduced offscreen (a simulated click with
+`wx.UIActionSimulator`, scratch `t34/click.py`, on the box, a double click on the box and on the text, also with
+`MALLOC_PERTURB_`: no crash; the same wx 3.2.9 as KiCad's, so the freed memory happened not to be reused). Fixed:
+`on_tick` marks and saves at once and builds the list after the event (`wx.CallAfter`, through `later`, which does
+nothing once the window has closed); a double click's show is put after its event too. A double click on a box now
+ticks and unticks (it used to hit the list built anew). The zip rebuilt.
+
+**19:30, the remark "1 net ends no wider than the pads they end on" said nothing usable** (the user: "quite
+cryptic, and clicking it does not go anywhere"). `Router.ends` knew the nets, pads and widths and returned only the
+count. Now it returns them too (`Necked.ends`, a `Router.EndNarrowed` a place: net, class width, width drawn,
+pads; `stats.endsNarrowed`), and `Notes` writes one remark a net in place of the count (its places together, at the
+narrowest): title `NET: 0.55 mm wide at pad U1-3`, net and pads set, so **Show on board** lights the net and goes to
+each pad; the text says the class width, the width drawn and that the narrow stretch's current is to be checked.
+0086's SES byte for byte as before (only the report changed); `LocalRulesTest.aWideTraceIsNoWiderThanThePadItEndsOn`
+checks the note (one note for the net's two ends); the whole suite 366, all passing. Not yet so: the other remarks
+(the nets routed narrower than their class, the parts necked inside, the pours) are still one line each without a
+net or pad to go to.
+
+**19:35 to 19:50, every remark on one net, part or place** (the user: "please do"). The report's remark lines
+stay as they were; beside them the router keeps them one by one (`RoutingResult.Remark`: topic, severity, net,
+pads, parts, place, title, text; `stats.remarks`), and `Notes` writes those in place of the line they detail:
+the pours (`Pours.Sorted.remarks`, a net each: kept as copper, left to the fill, routed as traces), the power
+balls joined from outside their array (a net each, a warning where it is drawn narrower than its class, with how
+much), the vias added where a wide trace changes layer (a net each, at its first such via), the parts necked
+inside (`Necked.remarks`, `NeckedShut.remarks`, a part each), the plane pads joined by a trace (a net each, with
+its pads), the ways out and the dog-bones (`partRemarks`, with the parts), and the nets routed narrower than their
+class (a net each, from `stats.narrowed`). A remark's id has its topic (two remarks on one net). The plugin: a note
+with `parts` shows them in its place line and **Show on board** goes to the part (`Board.part`; a note with no net
+turns the lit net off). Mended on the way (ulx3s): a plane pad had two notes with one id ("not joined to the plane"
+with why, and "not reached by its plane"): the second is left out for a pad the first has; the plane notes have
+the pad's place (the router's own "bridge" pads are not on the board by name); a repeated id is numbered. Tested:
+ulx3s routed with notes, 246 notes, ids unique, SES byte for byte night15's; tests for the stitching, the necked
+part and the dog-bones check their remarks; a made-up part note in the window offscreen (place line "Part: U1",
+Show finds U1); the suite 366, all passing. Not seen yet on a board that has them all (the mainboard).

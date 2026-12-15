@@ -2369,6 +2369,9 @@ class RouterTest {
     assertTrue(result.unrouted.isEmpty(), () -> "open: " + result.unrouted);
     assertEquals(4, result.stats.dogbones);
     assertEquals("dog-bone vias under U1 4 of 4", result.stats.dogboned);
+    assertTrue(
+        result.stats.remarks.stream().anyMatch(r -> r.topic().equals("dogboned") && r.parts().equals(List.of("U1"))),
+        result.stats.remarks::toString);
     Map<Integer, Pad> pads = pads(result.board);
     Set<Integer> deep = Set.of(14, 15, 20, 21);
     int stubs = 0;

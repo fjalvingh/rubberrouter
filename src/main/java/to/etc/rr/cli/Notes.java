@@ -11,7 +11,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import to.etc.rr.Router;
 import to.etc.rr.Version;
+import to.etc.rr.util.Num;
 import to.etc.rr.board.Pad;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
@@ -38,9 +41,10 @@ import to.etc.rr.RoutingResult;
  *       {@code plane} (a pad its plane does not reach, a plane net in pieces), {@code pair} (a
  *       differential pair not as asked, or how one came out), {@code remark} (what the router did
  *       that a designer should know: a net routed narrower than its class, a pour left to the
- *       fill);
+ *       fill; a net drawn narrower next to the pads it ends on, one note a net with its pads);
  *   <li>{@code severity}: {@code error}, {@code warning} or {@code info};
- *   <li>{@code net}, {@code pads} (pad names as in the DSN, {@code REF-PIN}), {@code cause} (for an
+ *   <li>{@code net}, {@code pads} (pad names as in the DSN, {@code REF-PIN}), {@code parts} (part
+ *       references, for a remark on a part), {@code cause} (for an
  *       open connection: why, in one word), {@code at} ({@code layer}, {@code x}, {@code y} in mm in
  *       the DSN's frame, where a place is known);
  *   <li>{@code title} (one line) and {@code text} (the router's whole explanation).
@@ -49,10 +53,28 @@ import to.etc.rr.RoutingResult;
 public final class Notes {
   private Notes() {}
 
-  /** Writes the notes on {@code result} to {@code file}. */
-  static void write(
+  /**
+   * The router's exit status for a result: 3 the SES breaks a rule (not to be used as it is),
+   * whatever is routed; 4 clean, but a differential pair is not laid as asked (the run stopped after
+   * the pairs, or routed it as two loose nets); 1 clean, but something is open or a pad cannot be
+   * reached; 0 everything routed and clean. (2 is a wrong command.)
+   */
+  public static int exit(RoutingResult result, Check.Measured m) {
+    return !m.ok()
+        ? 3
+        : !result.pairsFailed.isEmpty()
+            ? 4
+            : result.unrouted.isEmpty() && result.stats.buriedPads.isEmpty() ? 0 : 1;
+  }
+
+  /**
+   * Writes the notes on {@code result}, routed from the board {@code dsn} and written to {@code
+   * ses}, to {@code file} (by the command line's {@code --notes} and by the window's, when it
+   * brings the routing back).
+   */
+  public static void write(
       Path file,
-      Cli.Args args,
+      String dsn,
       Design design,
       RoutingResult result,
       Check.Measured m,
@@ -63,7 +85,7 @@ public final class Notes {
     out.put("format", 1);
     out.put("router", "RubberRouter " + Version.VERSION);
     out.put("made", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-    out.put("dsn", args.dsn);
+    out.put("dsn", dsn);
     out.put("ses", ses);
     RoutingResult.Stats stats = result.stats;
     Map<String, Object> summary = new LinkedHashMap<>();
@@ -192,21 +214,35 @@ public final class Notes {
     }
 
     // planes
+    Set<Integer> planeNoted = new java.util.HashSet<>(); // (a pad with a note on why: not noted again below)
     for (Diagnosis.Open o : result.why) {
       if (o.planePad()) {
+        planeNoted.add(o.src());
+        Pad q = pads.get(o.src());
+        if (q != null && q.boneOf >= 0) {
+          planeNoted.add(q.boneOf);
+        }
         String pad = Cli.end(pads, o.src());
         String net = names.getOrDefault(o.net(), String.valueOf(o.net()));
-        out.add(
+        Map<String, Object> n =
             note(
                 "plane",
                 "warning",
                 net,
                 List.of(pad),
                 pad + ": not joined to the plane of " + net,
-                Cli.whyNote(o, result.board)));
+                sentence(Cli.whyNote(o, result.board)) + " Join it in KiCad.");
+        if (q != null) { // (its place too: a pad the router made, a plane's bridge, is not on the board by name)
+          double[] c = q.centre();
+          at(n, result, -1, c[0], c[1]);
+        }
+        out.add(n);
       }
     }
     for (int p : stats.planeLeft) {
+      if (planeNoted.contains(p)) {
+        continue;
+      }
       Pad pad = pads.get(p);
       String net = names.getOrDefault(pad.netId, String.valueOf(pad.netId));
       out.add(
@@ -260,17 +296,132 @@ public final class Notes {
               Cli.pairNote(r, result.board)));
     }
 
-    // remarks
-    if (!stats.narrowed.isEmpty()) {
-      out.add(
-          note("remark", "info", "", List.of(), "Nets routed narrower than their class", Cli.narrowedNote(stats.narrowed, names)));
+    // remarks: each on one net, part or place, so that the window can go to it
+    for (var e : new java.util.TreeMap<>(stats.narrowed).entrySet()) {
+      String net = names.getOrDefault(e.getKey(), result.board.netNames.getOrDefault(e.getKey(), String.valueOf(e.getKey())));
+      double cls = result.board.rules.width(e.getKey());
+      Map<String, Object> n =
+          note(
+              "remark",
+              "info",
+              net,
+              List.of(),
+              net + ": routed " + Num.g(e.getValue()) + " mm wide",
+              net
+                  + " is routed "
+                  + Num.g(e.getValue())
+                  + " mm wide"
+                  + (cls > e.getValue() ? " where its class asks " + Num.g(cls) + " mm" : "")
+                  + ", all of it, to reach fine-pitch pads it could not reach at its class's width. Check that it carries"
+                  + " the current it needs");
+      n.put("id", "remark:narrowed:" + net + "::");
+      out.add(n);
     }
-    for (String line : List.of(stats.poured, stats.powered, stats.stitched, stats.necked, stats.branched, stats.brokenOut)) {
-      if (!line.isEmpty()) {
+    Set<String> detailed = new java.util.HashSet<>(); // (the lines whose remarks are given one by one)
+    for (RoutingResult.Remark r : stats.remarks) {
+      detailed.add(r.topic());
+      List<String> at = new ArrayList<>();
+      for (int id : r.pads()) {
+        Pad p = pads.get(id);
+        if (p != null) {
+          at.add(p.name);
+        }
+      }
+      Map<String, Object> n = note("remark", r.severity(), r.net(), at, r.title(), r.text());
+      // (the id from what it is about, and the line it details: a net can have a remark of each)
+      n.put("id", "remark:" + r.topic() + ":" + r.net() + ":" + String.join(",", at) + ":" + String.join(",", r.parts()));
+      if (!r.parts().isEmpty()) {
+        n.put("parts", r.parts());
+      }
+      at(n, result, -1, r.x(), r.y());
+      out.add(n);
+    }
+    // (the nets drawn narrower at their ends: a note each, with the net and its pads, in place of the
+    // count in the necked line)
+    String necked = stats.necked;
+    if (!stats.endsNarrowed.isEmpty() || detailed.contains("necked")) {
+      List<String> kept = new ArrayList<>();
+      for (String clause : necked.split("; ")) {
+        boolean ends = clause.endsWith(Router.ENDS_SAID) && !stats.endsNarrowed.isEmpty();
+        boolean parts = clause.startsWith("traces necked down inside ") && detailed.contains("necked");
+        if (!ends && !parts) {
+          kept.add(clause);
+        }
+      }
+      necked = String.join("; ", kept);
+      // (one note a net: the places it is narrowed at, its two ends say, together, at the narrowest)
+      Map<Integer, Router.EndNarrowed> byNet = new LinkedHashMap<>();
+      for (Router.EndNarrowed e : stats.endsNarrowed) {
+        Router.EndNarrowed had = byNet.get(e.net());
+        if (had == null) {
+          byNet.put(e.net(), e);
+        } else {
+          List<Integer> all = new ArrayList<>(had.pads());
+          all.addAll(e.pads());
+          byNet.put(e.net(), new Router.EndNarrowed(e.net(), e.width(), Math.min(had.to(), e.to()), all));
+        }
+      }
+      for (Router.EndNarrowed e : byNet.values()) {
+        out.add(endNote(e, names.getOrDefault(e.net(), result.board.netNames.getOrDefault(e.net(), String.valueOf(e.net()))), pads));
+      }
+    }
+    Map<String, String> lines = new LinkedHashMap<>();
+    lines.put("poured", stats.poured);
+    lines.put("powered", stats.powered);
+    lines.put("stitched", stats.stitched);
+    lines.put("", necked);
+    lines.put("branched", stats.branched);
+    lines.put("brokenOut", stats.brokenOut);
+    for (var e : lines.entrySet()) {
+      String line = e.getValue();
+      if (!line.isEmpty() && !detailed.contains(e.getKey())) {
         out.add(note("remark", "info", "", List.of(), first(line), line));
       }
     }
+    // (an id once only: a second note with the same, two of the router's own pads of one name say, numbered)
+    Map<String, Integer> seen = new java.util.HashMap<>();
+    for (Map<String, Object> n : out) {
+      String id = (String) n.get("id");
+      int k = seen.merge(id, 1, Integer::sum);
+      if (k > 1) {
+        n.put("id", id + "#" + k);
+      }
+    }
     return out;
+  }
+
+  /** The note on a net drawn narrower near the pads it ends on ({@link Router#ends}). */
+  static Map<String, Object> endNote(Router.EndNarrowed e, String net, Map<Integer, Pad> pads) {
+    List<String> at = new ArrayList<>();
+    for (int id : e.pads()) {
+      Pad p = pads.get(id);
+      if (p != null) {
+        at.add(p.name);
+      }
+    }
+    at.sort(null);
+    String where = at.size() == 1 ? "pad " + at.get(0) : "pads " + String.join(", ", at);
+    Map<String, Object> n =
+        note(
+            "remark",
+            "info",
+            net,
+            at,
+            net + ": " + Num.g(e.to()) + " mm wide at " + where,
+            net
+                + "'s class asks for "
+                + Num.g(e.width())
+                + " mm traces, wider than "
+                + (at.size() == 1 ? "pad " + at.get(0) + " or the room beside it" : "pads " + String.join(", ", at) + " or the room beside them")
+                + ". Next to "
+                + (at.size() == 1 ? "that pad" : "those pads")
+                + " the trace is drawn "
+                + Num.g(e.to())
+                + " mm wide (at most) so that it can leave "
+                + (at.size() == 1 ? "it" : "them")
+                + "; elsewhere it has its full width. Check that the narrow stretch carries the current the net needs");
+    n.put("id", "remark:ends:" + net + ":" + String.join(",", at) + ":");
+    return n;
   }
 
   /** A note; its id from its kind, net and pads (and the title where those say nothing). */

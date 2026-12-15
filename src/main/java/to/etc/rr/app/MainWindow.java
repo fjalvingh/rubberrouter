@@ -53,6 +53,7 @@ import to.etc.rr.Version;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Pad;
 import to.etc.rr.cli.Cli;
+import to.etc.rr.cli.Notes;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Dsn;
@@ -87,6 +88,12 @@ public final class MainWindow {
    * asks whether to bring it back first.
    */
   public String sesPath;
+
+  /**
+   * The file the notes on the routing go to when it is brought back to {@link #sesPath} ({@code
+   * --notes PATH}, as {@code rr --notes} writes them), or null.
+   */
+  public String notesPath;
 
   /** Whether the routing there is has been written to {@link #sesPath}. */
   boolean brought;
@@ -694,6 +701,11 @@ public final class MainWindow {
     actSes.setToolTip("Write the routing to " + path + ", for the board  (Ctrl+E)");
   }
 
+  /** With the routing brought back to {@link #sesPath}, the notes on it go to {@code path}. */
+  public void useNotes(String path) {
+    notesPath = path;
+  }
+
   /** The board just opened: route it, unless the question whether to is answered no in time. */
   public void offerToRoute() {
     if (dsnPath == null || (job != null && job.running())) {
@@ -1207,7 +1219,15 @@ public final class MainWindow {
       }
       return false;
     }
-    if (sesPath != null && Path.of(path).toAbsolutePath().equals(Path.of(sesPath).toAbsolutePath())) {
+    boolean back = sesPath != null && Path.of(path).toAbsolutePath().equals(Path.of(sesPath).toAbsolutePath());
+    if (back && notesPath != null) {
+      try {
+        Notes.write(Path.of(notesPath), dsnPath, routedDesign, result, m, path, Notes.exit(result, m));
+      } catch (IOException error) {
+        say("Could not write the notes to " + notesPath + ": " + describe(error));
+      }
+    }
+    if (back) {
       brought = true;
     }
     say("Wrote " + path);

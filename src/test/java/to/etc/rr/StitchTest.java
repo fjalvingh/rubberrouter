@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import to.etc.rr.board.Pad;
@@ -36,6 +37,9 @@ class StitchTest {
     assertTrue(result.violations.isEmpty(), result.violations::toString);
     assertEquals(Stitch.MOST, count(result, p), result.stats.stitched);
     assertTrue(result.stats.stitched.startsWith("3 vias added beside 1 "), result.stats.stitched);
+    assertEquals(
+        List.of("P: 3 vias added where its trace changes layer"),
+        result.stats.remarks.stream().filter(r -> r.topic().equals("stitched")).map(RoutingResult.Remark::title).toList());
     Path ses = tmp.resolve("stitch.ses");
     Ses.writeSes(design, result, ses.toString());
     Check.Measured m = Check.measure(design, ses.toString());

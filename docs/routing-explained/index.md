@@ -293,7 +293,8 @@ to 28 open and none over-full: it does a large part of the work.
 
 The drawing that follows (section 10) is where that variant went from 28 open to 41. The repair runs short
 negotiations of five rounds each; they start from a nearly legal state and get worse every round, so what they
-keep is their starting point.
+keep is their starting point. (Over five later runs of the mainboard the drawing and its repair cost about four
+open connections a variant: section 10.)
 
 ## 10. Drawing the traces
 
@@ -315,11 +316,43 @@ Each wire is drawn **on its own**, like a rubber band pulled tight inside its ow
 Then the **check** (`realize.Drc`) measures the drawn traces against each other, the pads, other copper, the vias
 and the board edge.
 
-**Repair.** Where two traces come out too close, each is given the discs the other is pulled against at that
-spot, and the layer is drawn again, up to four times; the best round is kept. If violations remain, the router
-narrows the gates near them, rips the wires there, re-legalises and draws again. What still breaks a rule is
-taken out and left open. Afterwards anything open that now fits and draws clean is put in, and vias are slid to
-straighten the traces.
+**Repair.** What the check finds is repaired at two levels, the drawing's own and the routing's:
+
+1. **In the drawing** (`realize.Relax`): where two traces come out too close, each is given the discs the other
+   is pulled against at that spot, and the layer is drawn again, up to four times; the best round is kept.
+2. **In the routing** (`Router.afterDrawn`), up to eight rounds while any rule is broken:
+   - **Narrow:** near each violation, the gate its wires share that lies closest to it gets room for one wire
+     less than it holds, and its history price goes up.
+   - **Negotiate** for five rounds (section 9.2), so that wires move off the narrowed gates. The best state is
+     kept, which on the mainboard is mostly the one it started from.
+   - **Legalise:** each over-full gate first loses a wire that fits elsewhere; then, as in the settle's first two
+     steps, the connection on the most over-full gates is ripped until none is over-full, and what fits is put
+     in.
+   - **Draw and check** again.
+3. **Drop:** what still breaks a rule after the last round is taken out and left open.
+4. **Settle again:** the whole settle (section 9.3) runs on the repaired state, up to three times. A connection
+   whose trace then breaks a rule is left as it is in the next try; the try that leaves fewest open, once what
+   breaks a rule is taken out, is kept if that is fewer than before.
+5. **Room given back:** the narrowed gates get their room back if the drawing stays clean with it. Anything open
+   that now fits and draws clean is put in, the vias are slid to straighten the traces, and what fits after that
+   is put in too.
+
+With `--fast` the routing's repair leaves out the negotiation and the tries.
+
+**What it does on the mainboard** (five runs, eight variants each, 2026-12-15; the figures are averages per
+variant):
+
+| Stage | open | rules broken |
+|---|---|---|
+| settled (section 9.3) | 23.0 | |
+| first drawing | 23.0 | 71.5 |
+| after the first repair round | 28.9 | 18.1 |
+| after the last repair round | 30.5 | 1.1 |
+| finished (steps 3 to 5) | 26.9 | 0 |
+
+The first round clears three quarters of the broken rules and opens about six connections to do it; the settle
+afterwards wins back about three. The drawing and its repair cost about four open connections a variant, and the
+repair takes a fifth to a third of a variant's time.
 
 !i **A known limit.** A wire only gets discs at the corners of its own triangles. When a neighbour bends round a
 !i corner outside them, the drawing does not know, and the traces come out too close; the repair then has to

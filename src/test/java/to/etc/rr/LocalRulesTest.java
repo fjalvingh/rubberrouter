@@ -393,6 +393,10 @@ class LocalRulesTest {
     RoutingResult result = Router.routeBoard(design.board);
     assertEquals(0, result.unrouted.size(), result.stats.necked);
     assertTrue(result.violations.isEmpty(), result.violations::toString);
+    // the remark on it names the part, for the notes (the plugin's window goes to it)
+    assertTrue(
+        result.stats.remarks.stream().anyMatch(r -> r.topic().equals("necked") && r.parts().equals(List.of("U1"))),
+        result.stats.remarks::toString);
     Path ses = tmp.resolve("balls.ses");
     Ses.writeSes(design, result, ses.toString(), false);
     String text = Files.readString(ses);
@@ -470,6 +474,27 @@ class LocalRulesTest {
     assertEquals(java.util.Set.of("10000", "2000", "4000"), widths, text); // 0.1 um units
     Check.Measured measured = Check.measure(design, ses.toString());
     assertTrue(measured.ok(), measured::toString);
+    // what it did, net by net, and the note on it names the net and its pads (for the plugin's window)
+    assertEquals(2, n.ends().size(), "its two ends, apart"); // (one net)
+    Router.EndNarrowed e = n.ends().get(0);
+    assertEquals(e.net(), n.ends().get(1).net());
+    assertEquals(1.0, e.width(), 1e-9);
+    assertTrue(e.to() < 1.0 && e.to() > 0.0, e::toString);
+    assertEquals(n.ends(), result.stats.endsNarrowed);
+    Path notes = tmp.resolve("ends.notes.json");
+    to.etc.rr.cli.Notes.write(notes, "ends.dsn", design, result, measured, ses.toString(), to.etc.rr.cli.Notes.exit(result, measured));
+    com.google.gson.JsonArray read =
+        com.google.gson.JsonParser.parseString(Files.readString(notes)).getAsJsonObject().getAsJsonArray("notes");
+    List<com.google.gson.JsonObject> remarks = new java.util.ArrayList<>();
+    read.forEach(x -> remarks.add(x.getAsJsonObject()));
+    remarks.removeIf(x -> !x.get("kind").getAsString().equals("remark"));
+    assertEquals(1, remarks.size(), read::toString);
+    com.google.gson.JsonObject r = remarks.get(0);
+    String net = design.board.netNames.get(e.net());
+    assertEquals(net, r.get("net").getAsString());
+    assertEquals(2, r.getAsJsonArray("pads").size(), r::toString); // (one note for the net, both ends)
+    assertTrue(r.get("title").getAsString().startsWith(net + ": "), r::toString);
+    assertFalse(r.get("text").getAsString().contains(Router.ENDS_SAID), "the count is not said as well");
 
     // with that off the pad cannot be left at the net's width, and is left,
     to.etc.rr.plan.Options off = new to.etc.rr.plan.Options();

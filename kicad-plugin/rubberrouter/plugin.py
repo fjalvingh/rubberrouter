@@ -65,9 +65,9 @@ class SettingsDialog(wx.Dialog):
         self.window.SetValue(bool(s["window"]))
         self.window.SetToolTip(
             "Opens the router's own window on the board. It starts routing unless you say no within 5 seconds;\n"
-            "when the routing is done it asks whether to bring it back: yes closes the window and the traces\n"
-            "are imported. Threads and further router options are then the window's own settings; -D and -X\n"
-            "options still go to Java."
+            "when the routing is done it asks whether to bring it back: yes closes the window, the traces\n"
+            "are imported and the notes shown. Threads and further router options are then the window's own\n"
+            "settings; -D and -X options still go to Java. Without the tick the router runs unseen."
         )
 
         note = wx.StaticText(
@@ -264,7 +264,7 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             return
         core.stage_project(name, work)
         if s["window"]:
-            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses)
+            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes)
         else:
             route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes)
         steps = [("Export", core.prepare_command(python, pcb, dsn)), ("Routing", route)]
@@ -279,7 +279,7 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             with wx.BusyInfo("RubberRouter: filling the zones ..."):
                 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         pcbnew.Refresh()
-        # the router's notes kept beside the board, and shown (the router's window writes none)
+        # the router's notes kept beside the board, and shown
         kept = core.keep_notes(routed_notes, name) if os.path.isfile(routed_notes) else None
         if kept:
             notes.show(parent, kept, board)

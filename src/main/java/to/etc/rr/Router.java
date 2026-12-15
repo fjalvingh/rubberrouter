@@ -342,10 +342,12 @@ public final class Router {
       board.powerLayers = new java.util.LinkedHashSet<>();
     }
     String poured = "";
+    List<RoutingResult.Remark> remarks = new ArrayList<>(); // (the report's remarks one by one: stats.remarks)
     if (options.sortPours && !board.pours.isEmpty()) {
       to.etc.rr.plan.Pours.Sorted sorted = to.etc.rr.plan.Pours.sort(board);
       board = sorted.board();
       poured = sorted.said();
+      remarks.addAll(sorted.remarks());
     }
     // T8: each differential pair that can be is routed as one net of its own (plan.PairNets, -Dwe.pairs)
     PairNets.Joined joinedPairs = options.pairs ? PairNets.join(board, PairNets.LOOSE, apart) : null;
@@ -353,14 +355,17 @@ public final class Router {
       board = joinedPairs.board();
     }
     String necked = "";
+    List<EndNarrowed> endsNarrowed = List.of();
     String branched = "";
     if (options.narrow) {
       Necked n = neck(board);
       board = n.board();
       necked = n.said();
+      remarks.addAll(n.remarks());
       if (options.ends) {
         Necked e = ends(board);
         board = e.board();
+        endsNarrowed = e.ends();
         necked = necked.isEmpty() ? e.said() : e.said().isEmpty() ? necked : necked + "; " + e.said();
       }
     }
@@ -448,6 +453,7 @@ public final class Router {
         layers = n.layers();
         d = Context.decompose(board, layers);
         necked = necked.isEmpty() ? n.said() : necked + "; " + n.said();
+        remarks.addAll(n.remarks());
       }
     }
     Map<Integer, Double> narrowed = new LinkedHashMap<>();
@@ -853,6 +859,29 @@ public final class Router {
         vias.addAll(st.vias());
       }
       stitched = st.said();
+      Map<Integer, List<Pad>> byNet = new java.util.TreeMap<>();
+      for (Pad v : st.vias()) {
+        byNet.computeIfAbsent(v.netId, k -> new ArrayList<>()).add(v);
+      }
+      for (var e : byNet.entrySet()) {
+        String name = work.netNames.getOrDefault(e.getKey(), "net " + e.getKey());
+        int k = e.getValue().size();
+        double[] at = e.getValue().get(0).centre();
+        remarks.add(
+            new RoutingResult.Remark(
+                "stitched",
+                "info",
+                name,
+                List.of(),
+                List.of(),
+                at[0],
+                at[1],
+                name + ": " + k + (k == 1 ? " via" : " vias") + " added where its trace changes layer",
+                name
+                    + "'s trace is wider than its via; where it changes layer "
+                    + (k == 1 ? "a via was" : k + " vias were")
+                    + " added beside the one it has, so that the change of layer carries what the trace does"));
+      }
     }
     List<Pad> planed = List.of();
     List<Pad> unplaned = List.of();
@@ -878,6 +907,7 @@ public final class Router {
       // with what is open if not; it had no place for a via on the empty board, and has none now)
       Set<Integer> joined = new HashSet<>(to.etc.rr.plan.PlaneStubs.served(ctx)); // (T10's trial: they have their via)
       List<String> names = new ArrayList<>();
+      Map<String, List<Integer>> branchPads = new java.util.TreeMap<>(); // (net -> its pads joined so)
       for (Context.NetPair np : branches) {
         joined.add(np.a());
         for (Connection c : ctx.conns.values()) {
@@ -885,6 +915,7 @@ public final class Router {
             for (Pad p : work.pads) {
               if (p.padId == np.a()) {
                 names.add(p.name);
+                branchPads.computeIfAbsent(work.netNames.getOrDefault(p.netId, "net " + p.netId), k -> new ArrayList<>()).add(p.padId);
               }
             }
           }
@@ -897,6 +928,22 @@ public final class Router {
                 + branches.size()
                 + " plane pads with no place for a via are joined to their plane by a trace"
                 + (names.isEmpty() ? "" : ": " + String.join(", ", names));
+        branchPads.forEach(
+            (net, ids) ->
+                remarks.add(
+                    RoutingResult.Remark.of(
+                        "branched",
+                        "info",
+                        net,
+                        ids,
+                        List.of(),
+                        net + ": " + ids.size() + (ids.size() == 1 ? " pad" : " pads") + " joined to the plane by a trace",
+                        (ids.size() == 1 ? "This pad" : "These pads")
+                            + " of "
+                            + net
+                            + " had no place for a via down to the plane, so "
+                            + (ids.size() == 1 ? "it is" : "each is")
+                            + " joined to the plane by a trace to a via or pad of the net elsewhere")));
       }
       Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined);
       planed = f.vias();
@@ -996,12 +1043,14 @@ public final class Router {
     stats.buriedPads = List.copyOf(named);
     stats.narrowed = narrowed;
     stats.necked = necked;
+    stats.endsNarrowed = endsNarrowed;
     stats.paired = joinedPairs != null ? joinedPairs.said() : "";
     stats.poured = poured;
     // (and how much of each such net is drawn narrower than its class: inside the part, where no
     // trace of its width fits; copper there, a pour or a plane area, is the board's to give)
     if (!fed.isEmpty()) {
       List<String> thin = new ArrayList<>();
+      Map<Integer, String> thinOf = new HashMap<>(); // (net -> how much of it is thin, for its remark)
       for (int n : fed.keySet()) {
         double w = board.rules.width(n);
         double least = Double.POSITIVE_INFINITY;
@@ -1024,6 +1073,15 @@ public final class Router {
           }
         }
         if (len > 0.0) {
+          thinOf.put(
+              n,
+              String.format(Locale.ROOT, "%.1f", len)
+                  + " mm of it is drawn "
+                  + Num.g(least)
+                  + " mm wide where its class asks "
+                  + Num.g(w)
+                  + " mm (inside the part to reach those balls, and at narrowed ends): give it copper there, a"
+                  + " pour or a plane area, if it carries much");
           thin.add(
               board.netNames.getOrDefault(n, "net " + n)
                   + " "
@@ -1033,6 +1091,23 @@ public final class Router {
                   + " where its class asks "
                   + Num.g(w));
         }
+      }
+      for (var e : fed.entrySet()) {
+        String name = board.netNames.getOrDefault(e.getKey(), "net " + e.getKey());
+        String narrow = thinOf.get(e.getKey());
+        remarks.add(
+            RoutingResult.Remark.of(
+                "powered",
+                narrow == null ? "info" : "warning",
+                name,
+                List.of(),
+                List.of(),
+                name + ": " + e.getValue() + " power balls joined from outside their array" + (narrow == null ? "" : ", partly narrow"),
+                e.getValue()
+                    + " balls of "
+                    + name
+                    + " in an area array (a BGA) are each joined by a trace from outside the array, not ball to ball"
+                    + (narrow == null ? "" : ". " + narrow)));
       }
       if (!thin.isEmpty()) {
         powered +=
@@ -1055,6 +1130,10 @@ public final class Router {
     stats.dogbones = keptBones;
     stats.dogboned = boned.said();
     stats.brokenOut = broken.said().isEmpty() ? backed.said() : backed.said().isEmpty() ? broken.said() : broken.said() + "; " + backed.said();
+    remarks.addAll(partRemarks("brokenOut", broken, board));
+    remarks.addAll(partRemarks("brokenOut", backed, board));
+    remarks.addAll(partRemarks("dogboned", boned, board));
+    stats.remarks = List.copyOf(remarks);
     int first = 0;
     for (Pad p : work.pads) {
       first += p.isVia && p.fanout && p.boneOf >= 0 ? 1 : 0;
@@ -1140,7 +1219,24 @@ public final class Router {
   }
 
   /** What {@link #neck} gives: the board, and what was done ("" for nothing). */
-  public record Necked(Board board, String said) {}
+  public record Necked(Board board, String said, List<EndNarrowed> ends, List<RoutingResult.Remark> remarks) {
+    public Necked(Board board, String said) {
+      this(board, said, List.of(), List.of());
+    }
+
+    public Necked(Board board, String said, List<EndNarrowed> ends) {
+      this(board, said, ends, List.of());
+    }
+  }
+
+  /**
+   * A net drawn narrower at its ends ({@link #ends}): its class's width, the width it is drawn
+   * near the pads it ends on, and those pads (ids), for the notes on the routing.
+   */
+  public record EndNarrowed(int net, double width, double to, List<Integer> pads) {}
+
+  /** The sentence {@link #ends} says what it did with, after the count of nets. */
+  public static final String ENDS_SAID = " no wider than the pads they end on";
 
   /** mm a neck-down leaves between two pads beyond the clearances: what drawing pads as polygons and inflating them takes. */
   static final double NECK_SLACK = 0.03;
@@ -1169,6 +1265,7 @@ public final class Router {
     }
     Locals l = rules.locals.copy();
     List<String> parts = new ArrayList<>();
+    List<RoutingResult.Remark> remarks = new ArrayList<>();
     for (to.etc.rr.board.Component c : board.components) {
       Geometry[] yard = l.courtyards.get(c.reference);
       if (yard == null || c.pads.size() < 16) {
@@ -1238,6 +1335,21 @@ public final class Router {
       int bit = l.area("neck-down of " + c.reference, shape, null);
       l.ends.put(bit, new Locals.End(Set.copyOf(own), width));
       parts.add(c.reference + " to " + Num.g(width) + " mm");
+      remarks.add(
+          RoutingResult.Remark.of(
+              "necked",
+              "info",
+              "",
+              List.of(),
+              List.of(c.reference),
+              c.reference + ": traces " + Num.g(width) + " mm wide inside it",
+              c.reference
+                  + "'s pads stand too close together for a trace of the default width to pass between two of them"
+                  + " with its clearances. Inside its courtyard the traces of the "
+                  + own.size()
+                  + " nets that end there are drawn "
+                  + Num.g(width)
+                  + " mm wide; outside it they have their own width"));
     }
     if (parts.isEmpty()) {
       return new Necked(board, "");
@@ -1246,7 +1358,7 @@ public final class Router {
     Board out = board.shallowCopy();
     out.rules = rules.copy();
     out.rules.locals = l;
-    return new Necked(out, "traces necked down inside " + String.join(", ", parts));
+    return new Necked(out, "traces necked down inside " + String.join(", ", parts), List.of(), List.copyOf(remarks));
   }
 
   /**
@@ -1265,7 +1377,11 @@ public final class Router {
   static final boolean RING_APART = Boolean.getBoolean("we.ringApart");
 
   /** What {@link #neckShut} gives: the board, its layers and what was necked ("" nothing). */
-  public record NeckedShut(Board board, List<Layer> layers, String said) {}
+  public record NeckedShut(Board board, List<Layer> layers, String said, List<RoutingResult.Remark> remarks) {
+    public NeckedShut(Board board, List<Layer> layers, String said) {
+      this(board, layers, said, List.of());
+    }
+  }
 
   /**
    * Neck-downs for the parts that have a pad no trace reaches at the default width ({@code buried}:
@@ -1288,6 +1404,7 @@ public final class Router {
     Board at = board;
     List<Layer> built = layers;
     List<String> parts = new ArrayList<>();
+    List<RoutingResult.Remark> remarks = new ArrayList<>();
     double half = Math.floor((rules.traceWidth + rules.minWidth) / 2.0 / 0.005 + 1e-9) * 0.005;
     for (to.etc.rr.board.Component c : board.components) {
       int before = 0;
@@ -1341,13 +1458,55 @@ public final class Router {
           built = tried;
           shut = still;
           parts.add(c.reference + " to " + Num.g(width) + " mm");
+          remarks.add(
+              RoutingResult.Remark.of(
+                  "necked",
+                  "info",
+                  "",
+                  List.of(),
+                  List.of(c.reference),
+                  c.reference + ": traces " + Num.g(width) + " mm wide inside it, to reach its pads",
+                  "Some of "
+                      + c.reference
+                      + "'s pads stand closer to other copper than a trace of the default width and its clearances"
+                      + " allow. Inside its courtyard the traces of the nets that end there are drawn "
+                      + Num.g(width)
+                      + " mm wide, so that they reach those pads; outside it they have their own width"));
           break;
         }
       }
     }
     return parts.isEmpty()
         ? new NeckedShut(board, layers, "")
-        : new NeckedShut(at, built, "traces necked down inside " + String.join(", ", parts) + " to reach its pads");
+        : new NeckedShut(at, built, "traces necked down inside " + String.join(", ", parts) + " to reach its pads", List.copyOf(remarks));
+  }
+
+  /**
+   * The remark on what {@code r} laid ({@code plan.Breakout}'s ways out, {@code plan.Dogbone}'s
+   * vias): its line, with the parts it laid them at ({@link RoutingResult.Stats#remarks}).
+   */
+  static List<RoutingResult.Remark> partRemarks(String topic, Dogbone.Result r, Board board) {
+    if (r.said().isEmpty()) {
+      return List.of();
+    }
+    Map<Integer, String> refOf = new HashMap<>();
+    for (to.etc.rr.board.Component c : board.components) {
+      for (int id : c.pads) {
+        refOf.put(id, c.reference);
+      }
+    }
+    Set<String> parts = new java.util.TreeSet<>();
+    for (Dogbone.Bone b : r.bones()) {
+      String ref = refOf.get(b.ball());
+      if (ref != null) {
+        parts.add(ref);
+      }
+    }
+    String line = r.said();
+    String title = Character.toUpperCase(line.charAt(0)) + line.substring(1);
+    int cut = title.indexOf(" (");
+    return List.of(
+        RoutingResult.Remark.of(topic, "info", "", List.of(), List.copyOf(parts), cut > 0 ? title.substring(0, cut) : title, line));
   }
 
   /** What {@link #branches} gives: the board, and a connection for each pad. */
@@ -1746,12 +1905,14 @@ public final class Router {
     });
     Locals l = had.copy();
     int done = 0;
+    List<EndNarrowed> said = new ArrayList<>();
     for (int n : wide) {
       double width = rules.width(n);
       // per set of layers: the pads of the net narrower than its trace, and the narrowest
       Map<Set<Integer>, List<Geometry>> zones = new LinkedHashMap<>();
       Map<Set<Integer>, List<Double>> ends = new LinkedHashMap<>(); // (per zone: the width of an end there)
       Map<Set<Integer>, List<Boolean>> squeezed = new LinkedHashMap<>(); // (per zone: its pad pinched)
+      Map<Set<Integer>, List<Integer>> padOf = new LinkedHashMap<>(); // (per zone: its pad)
       double near = width + 2.0 * (rules.widestAny() + rules.margin);
       Map<Integer, Double> rowSide = rows(board, nets.get(n), byId, width);
       for (int id : nets.get(n)) {
@@ -1778,6 +1939,7 @@ public final class Router {
         zones.computeIfAbsent(on, k -> new ArrayList<>()).add(endZone(board, p, width));
         ends.computeIfAbsent(on, k -> new ArrayList<>()).add(end);
         squeezed.computeIfAbsent(on, k -> new ArrayList<>()).add(squeezed(board, p, side, width));
+        padOf.computeIfAbsent(on, k -> new ArrayList<>()).add(id);
       }
       for (var e : zones.entrySet()) {
         // the areas that touch or nearly do (closer than the trace is wide) are one, at the
@@ -1814,10 +1976,12 @@ public final class Router {
           double to = Double.POSITIVE_INFINITY;
           boolean pinch = false;
           List<Geometry> parts = new ArrayList<>();
+          List<Integer> at = new ArrayList<>();
           for (int i : g) {
             to = Math.min(to, es.get(i));
             pinch |= ps.get(i);
             parts.add(zs.get(i));
+            at.add(padOf.get(e.getKey()).get(i));
           }
           if (width < ENDS * to && !pinch) {
             continue; // (not worth an area: the trace is hardly wider than the pads, and can leave them)
@@ -1825,6 +1989,7 @@ public final class Router {
           Geometry shape = parts.size() == 1 ? parts.get(0) : org.locationtech.jts.operation.union.UnaryUnionOp.union(parts);
           int bit = l.area("ends of " + board.netNames.getOrDefault(n, "net " + n), shape, e.getKey().isEmpty() ? null : e.getKey());
           l.ends.put(bit, new Locals.End(Set.of(n), to));
+          said.add(new EndNarrowed(n, width, to, List.copyOf(at)));
           done++;
         }
       }
@@ -1842,7 +2007,7 @@ public final class Router {
         named.addAll(e.getValue().nets());
       }
     }
-    return new Necked(out, named.size() + (named.size() == 1 ? " net ends" : " nets end") + " no wider than the pads they end on");
+    return new Necked(out, named.size() + (named.size() == 1 ? " net ends" : " nets end") + ENDS_SAID, List.copyOf(said));
   }
 
   /**
@@ -3456,6 +3621,15 @@ public final class Router {
         "repLegal", System.getProperty("we.t9.repLegal", ctx.options.tries() ? "try" : "rip"));
   }
 
+  /**
+   * T9 trial ({@code -Dwe.t9.repSettle}, off): a repair round ends with the whole settle (legal,
+   * shortened, filled, untangled, its vias planned again, the open rescued) instead of the legalise
+   * alone, so that what the round rips is placed again where there is room before it is drawn.
+   */
+  private static boolean repSettle(Context ctx) {
+    return Boolean.parseBoolean(ctx.exp.getOrDefault("repSettle", System.getProperty("we.t9.repSettle", "false")));
+  }
+
   /** T9 measurement (-Dwe.t9.newOpen): per repair round, what it opens and whether that was in a violation. */
   static final boolean NEW_OPEN = Boolean.getBoolean("we.t9.newOpen");
 
@@ -3655,7 +3829,11 @@ public final class Router {
         int[] moved = Ripup.tryLegalise(ctx, violators);
         ctx.stages.add("  repair " + (fix + 1) + ": " + moved[2] + " gates over-full, " + moved[1] + " tries, moved " + moved[0] + " wires where they fit before legalising");
       }
-      Ripup.legalise(ctx);
+      if (repSettle(ctx)) {
+        Ripup.settle(ctx, Set.of(), true);
+      } else {
+        Ripup.legalise(ctx);
+      }
       now = realize(ctx);
       stage(ctx, "repaired " + (fix + 1), now);
       if (NEW_OPEN) {

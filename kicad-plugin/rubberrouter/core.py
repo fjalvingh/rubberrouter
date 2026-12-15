@@ -9,10 +9,11 @@ How a board is routed (`plugin.py` calls these in this order):
    project file and the custom rules beside the board file are copied there as `board.kicad_pro` and
    `board.kicad_dru` (`stage_project`). The router reads all three beside the DSN.
 2. A Python of its own (`find_python`) runs `prepare.py` on that copy: the Specctra DSN.
-3. Java runs the router on the DSN (`router_command`): the session file `board.ses`. Or, to watch the
-   routing, the router's own window is opened on it with `--ses board.ses` (`window_command`): it
-   starts routing unless told not to within a few seconds, and when the routing is done asks whether
-   to bring it back; yes writes `board.ses` and closes the window.
+3. Java runs the router's own window on the DSN with `--ses board.ses --notes board.notes.json`
+   (`window_command`, the default, so that a long routing can be watched): it starts routing unless
+   told not to within a few seconds, and when the routing is done asks whether to bring it back; yes
+   writes `board.ses` and the notes and closes the window. Or, without the window, the router runs
+   unseen (`router_command`) and writes the same two files.
 4. The plugin imports the session into the board in the editor.
 """
 import json
@@ -36,7 +37,7 @@ DEFAULTS = {
     "workers": 4,  # threads
     "options": "",  # more for the router: -D... and -X... go to Java, the rest to the router
     "fill_zones": True,  # fill the zones after the traces are in
-    "window": False,  # route in the router's own window, to watch it
+    "window": True,  # route in the router's own window, to watch it (the user, 2026-12-15: the default)
 }
 
 
@@ -264,11 +265,14 @@ def report_text(data):
     return "\n".join(out)
 
 
-def window_command(java, jar, memory_gb, options, dsn, ses):
-    """The router's window opened on the DSN, bringing the routing back to `ses`; the program options
-    are the window's own settings, so only those for Java are passed."""
+def window_command(java, jar, memory_gb, options, dsn, ses, notes=None):
+    """The router's window opened on the DSN, bringing the routing back to `ses` (and its notes to
+    `notes`); the program options are the window's own settings, so only those for Java are passed."""
     jvm, _ = split_options(options)
-    return [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, "--app", dsn, "--ses", ses]
+    cmd = [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, "--app", dsn, "--ses", ses]
+    if notes:
+        cmd += ["--notes", notes]
+    return cmd
 
 
 # The router's exit status (`rr`, "Running" in its documentation).

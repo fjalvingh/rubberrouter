@@ -112,6 +112,7 @@ with them, because there every route uses its way out to the end.
 | <a id="we-t1-drcrounds"></a>`we.t1.drcRounds` | 8 | default | Rounds of the router's repair after a drawing broke a rule (was 4 until 2026-11-26; rounds 5 to 8 take the last violations away and open nothing). |
 | <a id="we-t1-penload"></a>`we.t1.penLoad` | on | default | `penalise` narrows only a gate the wires take room on. Off: it also narrowed gates between two pads of the wire's own net, which moved nothing; the 23 violations that stood through every repair round were of that kind. (`=true` or unset: on; anything else: off.) |
 | <a id="we-t9-replegal"></a>`we.t9.repLegal` | `try` | default | How the repair legalises. `try`: each wire of an over-full gate is first tried elsewhere with room on every gate, short wires and wires in no violation first; the first that fits stays. `rip`: ripped at once. The default is `rip` with `--fast`. Mainboard over three seeds 280 per variant against 299. `Ripup.tryLegalise`. |
+| <a id="we-t9-repsettle-row"></a>`we.t9.repSettle` | off | candidate | A repair round ends with the whole settle (refine, untangle, vias planned again, rescue) in place of the plain legalise, so what the round rips is placed again where there is room before it is drawn. [Explained below](#we-t9-repsettle). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
 | <a id="we-t9-reporder"></a>`we.t9.repOrder` | `as` | out | `viol`: the repair's negotiation routes the connections in a violation first. The union subset 205 -> 150, the mainboard identical. |
 | <a id="we-t9-repblk"></a>`we.t9.repBlk` | `all` | out | `new`: the repair rips the blockers only of what it opened itself, not of what the routing had left open. `level` worse, the mainboard byte-identical. |
@@ -154,9 +155,27 @@ stages are in the stage log as `replay NAME ...`. Its keys hold only while it ru
 | `drcRounds` | a number | `we.t1.drcRounds` |
 | `negRounds` | a number; 0: none | the repair's negotiation rounds (5; 0 with `--fast`) |
 | `penLoad` | 1, 0 | `we.t1.penLoad` |
-| `repLegal`, `repRip`, `repOrder`, `repBlk`, `repOld` | as the switches | `we.t9.*` |
+| `repLegal`, `repRip`, `repOrder`, `repBlk`, `repOld`, `repSettle` | as the switches | `we.t9.*` |
 | `dropPick` | `most` | of a violation's wires, the one in most violations is dropped (default: the highest id) |
 | `stop` | `dropped` | stop after the drop: only the repair and the drop are studied |
 
 For example `-Dwe.t9.replay='rip:repLegal=rip;try:repLegal=try;r8:drcRounds=8'`. Checked exact for all but one
 variant of 24 (`notes/08-drawing.md`, 9.4).
+
+### <a id="we-t9-repsettle"></a>A repair round that settles: `t9.repSettle`
+
+A drawing that breaks a rule is repaired in rounds: the gates where it broke are narrowed, the connections
+through them negotiate again for five rounds, and what is still over-full is made legal, then drawn again. The
+making legal rips the wires of an over-full gate (after trying each elsewhere first) and fills what it can, but
+does not do what the routing itself does once its negotiation ends: refine, untangle, plan the vias again and
+rescue what is open. On the mainboard (night15, 40 variants) the repair opened about 7.5 connections a variant
+and the settle after it won 3 of them back.
+
+With `t9.repSettle` each repair round ends with that whole settle in place of the making legal. On the
+mainboard, seeds 0 and 1 gone on from the same checkpoints at the first repair round, the open connections
+summed over the eight variants went from 216 to 158 and from 237 to 166, better in 14 of 16 variants, and
+KiCad counted 15 open on both against 21 and 19, with no other error. Every variant then uses all eight repair
+rounds.
+
+!i Off by default, a candidate: three more seeds, a run without it from the same checkpoints for the time, and
+!i the perturbed bench are owed before it can be the default (`notes/16-drawing.md`, 2026-12-15).

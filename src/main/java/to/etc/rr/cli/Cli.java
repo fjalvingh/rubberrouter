@@ -1565,14 +1565,9 @@ public final class Cli {
       Svg.exportResult(result, Path.of(args.svg));
     }
     out.flush();
-    // 3: the SES breaks a rule (not to be used as it is), whatever is routed; 4: clean, but a
-    // differential pair is not laid as asked (the run stopped after the pairs, or routed it as two
-    // loose nets: PairsFirst); 1: clean, but something is open or a pad cannot be reached; 0:
-    // everything routed and clean. (2 is a wrong command.)
-    int exit =
-        !m.ok() ? 3 : !result.pairsFailed.isEmpty() ? 4 : result.unrouted.isEmpty() && stats.buriedPads.isEmpty() ? 0 : 1;
+    int exit = Notes.exit(result, m); // (its meaning: Notes.exit)
     if (args.notes != null) {
-      Notes.write(Path.of(args.notes), args, design, result, m, output, exit);
+      Notes.write(Path.of(args.notes), args.dsn, design, result, m, output, exit);
     }
     return new Outcome(exit, result, m, output);
   }

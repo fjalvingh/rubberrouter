@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-15
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.t9.repSettle`](../drawing/index.md#we-t9-repsettle) | off | candidate | A repair round ends with the whole settle, not the plain legalise. |
+
 ## 2026-12-14
 
 | Switch | Default | Status | What it does |

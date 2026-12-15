@@ -197,8 +197,9 @@ others as postponed/parked"); change it here when the order changes.
   window with a button that zooms to each (`pcbnew.FocusOnItem`). **Agreed 2026-12-15 (`decisions.md`)**: a
   window of the plugin only, no markers on the board; it can be opened again in a later session (the notes kept
   beside the board), and a note can be marked done. **Built 2026-12-15** (`13-kicad-plugin.md`): `--notes FILE`,
-  `notes.py`, the second button; tried outside the editor. Next: the user tries it in the editor; the router's
-  own window writes no notes yet. DRC markers are out (`DRC_ITEM` is not in the Python API,
+  `notes.py`, the second button; tried outside the editor. The router's window writes them too
+  (`--notes` beside `--ses`, at **Bring back**), and the plugin routes in that window by default (the user,
+  2026-12-15). Next: the user tries it in the editor (first try: routed in the window, which then wrote none). DRC markers are out (`DRC_ITEM` is not in the Python API,
   and DRC clears them). Part of T28's line.
 
 ## Done or dropped

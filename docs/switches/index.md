@@ -231,6 +231,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
 | `we.t9.repLegal` | `try` (`rip` with `--fast`) | default | [drawing](drawing/index.md#we-t9-replegal) |
+| `we.t9.repSettle` | off | candidate | [drawing](drawing/index.md#we-t9-repsettle) |
 | `we.t9.repRip` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-reprip) |
 | `we.t9.repOrder` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-reporder) |
 | `we.t9.repBlk` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-repblk) |

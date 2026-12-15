@@ -259,3 +259,6 @@ the day has the reasons and the measurements.
   window in a next session after routing so that fixing can be continued over time. We should also probably have
   a way to mark things as done." Next after the documentation of the repair (the user: "showing router comments
   and warnings in an attractive/useful way in the plugin").
+- 2026-12-15, the plugin routes in the router's window by default, and the window writes the notes too. The user:
+  "Showing the window should also be the default; not showing it hides all progress information which is
+  unacceptable for large boards."

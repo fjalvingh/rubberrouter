@@ -46,6 +46,10 @@ since a board or two flips on any small change. References that fail KiCad's DRC
 - Any large board: `night2/brd2.sh JAR NAME BOARD SEED XMX "PROPS"`.
 - PocketBeagle: `pbt/pbtest.sh` (`--no-breakout`, three seeds after the first drawing, ~95 s), `pbt/pbfull.sh`.
 - ulx3s: `ulx3s/u.sh`, `ulx3s/u2.sh` (In1.Cu as a power layer, a scratch DSN).
+- `scratch-2026-12-15/` (the scratchpad kept before the restart of 2026-12-15): `t9r/stages.py`, `cmp.py` (the
+  repair's stages, a run against night15), `t7/` (the narrowing's check), `t34/` (the notes: `drive.py`,
+  `docshot.py`, `drv/Drive.java` drives the router's window offscreen, `try-0086/` the unrouted 0086 to try in
+  KiCad).
 - `scratch-2026-12-06/` (kept from the scratchpad before a reboot): `bench-cb/run1.sh V REF` (the bench check:
   every bench board with `bench-cb/V.jar`, its SES compared with `bench-cb/REF`; `bench-cb/at` is the reference
   of the defaults of 2026-12-05 evening, still byte-identical with `night6/rr-late.jar`), `pic/src/DrawSes.java`

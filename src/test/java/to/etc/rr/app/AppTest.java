@@ -317,12 +317,14 @@ class AppTest {
 
   /**
    * {@code --ses}: the window asks whether to route (and would route unanswered after the
-   * countdown), routes, asks whether to bring the routing back, writes the file and closes.
+   * countdown), routes, asks whether to bring the routing back, writes the file and closes; with
+   * {@code --notes}, the notes on the routing too.
    */
   @Test
   void withASessionFileTheWindowRoutesBringsBackAndCloses(@TempDir Path tmp) throws Exception {
     String dsn = tmp.resolve("board.dsn").toString();
     String ses = tmp.resolve("board.ses").toString();
+    Path notes = tmp.resolve("board.notes.json");
     Dsn.writeDsn(TestBoards.demoBoard(), dsn);
     List<Asked> asked = new java.util.concurrent.CopyOnWriteArrayList<>();
     boolean[] closed = {false};
@@ -338,6 +340,7 @@ class AppTest {
                   };
               w.onClosed(() -> closed[0] = true);
               w.useSes(ses);
+              w.useNotes(notes.toString());
               w.show();
               assertTrue(w.open(dsn));
               return w;
@@ -351,6 +354,16 @@ class AppTest {
       assertEquals(new Asked("Bring the routing back", 0, -1), asked.get(1));
       assertEquals(2, asked.size());
       assertTrue(Check.readSession(ses).wires().size() >= 3);
+      assertTrue(Files.exists(notes), "the notes written with the routing brought back");
+      com.google.gson.JsonObject read =
+          com.google.gson.JsonParser.parseString(Files.readString(notes)).getAsJsonObject();
+      assertEquals(1, read.get("format").getAsInt());
+      assertEquals(dsn, read.get("dsn").getAsString());
+      assertEquals(ses, read.get("ses").getAsString());
+      com.google.gson.JsonObject summary = read.getAsJsonObject("summary");
+      assertEquals(
+          Ui.onEdt(() -> window.result.stats.routed).intValue(), summary.get("routed").getAsInt());
+      assertTrue(read.get("notes").isJsonArray());
     } finally {
       Ui.onEdt(window::close);
     }
