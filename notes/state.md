@@ -13,8 +13,9 @@ the mainboard's narrow runs first; the definition so far in `decisions.md`, the 
 its result in `17-necking.md`. T9 with T1 (2026-12-13 to 15) stands at its census (`todo.md`):
 cleaning the first drawing does not carry to the end; the repair's part is not studied. **T8, the pairs, closed 2026-12-13**: laid first
 and kept, they cost the mainboard nothing measurable (18.0 open in KiCad over five seeds, the designers' pairs
-locked 19.0); on Glasgow about 8 open at U8, which stays (the last try failed, `tried.md`). `-Dwe.pairs` stays off
-by default (the user decides when it goes on); the plan, the answers and every measurement in `11-pairs.md`. What
+locked 19.0); on Glasgow about 8 open at U8, which stays (the last try failed, `tried.md`). **`-Dwe.pairs` is on by
+default since 2026-12-16** (the user: "we really cannot do without it"; ulx3s KiCad 6 open against 2, Glasgow
+stops after its pairs on Z11, `11-pairs.md`); the plan, the answers and every measurement in `11-pairs.md`. What
 follows is T8's record.
 
 Built: a pair as one wide net split into its two traces, pairs of vias, fan-in at ends whose pads are not side by
@@ -97,8 +98,10 @@ default since 2026-12-13** (no other price run whole).
 | The perturbed bench (`boards/`, 9 boards x 9 perturbations) | `build/perturb/P-rs` (2026-12-15, chatelet, the `repSettle` jar with it on, 5 jobs 2135 s; as `P-rs0`/`P-fix` with fewer vias: km11g-big 281 a run against 326) and before it `P-fix` (2026-12-14, pere, b13826b, 6 jobs 1397 s) | km11g-big 396 of 396 on all nine, blinkSP1 58 (57 to 58) of 58, the others complete but ulx3s's bench copy (205 of 590, as ever); no violation. With pairs: `N-pairs`, `N-pairs3`. Compare over all variants (`tools/pall.py`) |
 | PCBWorld-Bench (109 small real boards) | `pw/n16-on` (2026-12-16, pere) | 108 clean, 2 open (0024, 0086), as `n16-off` and `n5-v46` |
 | The mainboard | `night16/mb-on-s0`, `s1`, `s4` (pere), `night16/chatelet/mb-on-s2`, `s3` (2026-12-16, the `repSettle` jar with it on, pairs on, `--heat 8 --workers 8`, `-Xmx16g`, 1:31 alone, 2:16 to 2:25 two at a time, 18 GB) | 1226 to 1230 of 1243, 172.4 a variant on average, KiCad 14.2 open of 2358 (11, 16, 15, 13, 16); no checkpoints. Before: `night15/s0`…`s4` (b13826b) 216.2 a variant, KiCad 18.2, with checkpoints kept to go on from (`16-drawing.md`) |
-| ulx3s from its KiCad source (`boards-large/ulx3s.*`) | `night16/ulx3s-on` (seed 0, pere), `chatelet/ulx3s-s1-on`, `-s2-on` | the router 1, 0, 1 open (GP23 at C44), KiCad 2, 2, 2 (a plane net in two islands, as with it off: 1, 2, 2), 13 to 14 min. Before: `ulx3s/n5-v46` KiCad 1 |
-| Glasgow (corrected: the designers' via 0.3 / 0.2 and pair size; `boards-large/glasgow` since 2026-12-11, was `day10/glv`) | `night16/glasgow-on` (seed 0, pere) and `chatelet/glasgow-s1-on` (seed 1), 2026-12-16, heat 8, 1:30 and 1:47 | 1322 of 1326 both, KiCad 3 and 4 open (with it off 5 and 6); with pairs (`chatelet/glasgow-p-on`) 13. Before: `glasgow-n10-v` (seed 0, 2026-12-11): 1323 of 1326, KiCad 3 open; the pairs, each net by itself, no pairs (coupled 7 %). With the designers' 29 pairs locked (`-hv`): 10 open, and 195 hole-clearance errors at the locked vias (T32, mended 2026-12-11: the subset of those nets 143 to 1). The old board (`glasgow-n5-v`): KiCad 19 open |
+| ulx3s from its KiCad source, pairs on (the default since 2026-12-16) | `day16-pairs/ulx3s-on` (seed 0, pere, `--workers 4`) | 499 of 504, KiCad 6 open; 8 of 13 pairs laid, 5 loose, status 4 (FAILED); 21 min |
+| Glasgow, pairs on | `day16-pairs/glasgow-s1` (seed 0, `pairs.only`) | 22 of 29 pairs laid; the run stops on Z11 (16 min, 8.5 GB) |
+| ulx3s from its KiCad source, pairs off (`boards-large/ulx3s.*`) | `night16/ulx3s-on` (seed 0, pere), `chatelet/ulx3s-s1-on`, `-s2-on` | the router 1, 0, 1 open (GP23 at C44), KiCad 2, 2, 2 (a plane net in two islands, as with it off: 1, 2, 2), 13 to 14 min. Before: `ulx3s/n5-v46` KiCad 1 |
+| Glasgow, pairs off (corrected: the designers' via 0.3 / 0.2 and pair size; `boards-large/glasgow` since 2026-12-11, was `day10/glv`) | `night16/glasgow-on` (seed 0, pere) and `chatelet/glasgow-s1-on` (seed 1), 2026-12-16, heat 8, 1:30 and 1:47 | 1322 of 1326 both, KiCad 3 and 4 open (with it off 5 and 6); with pairs (`chatelet/glasgow-p-on`) 13. Before: `glasgow-n10-v` (seed 0, 2026-12-11): 1323 of 1326, KiCad 3 open; the pairs, each net by itself, no pairs (coupled 7 %). With the designers' 29 pairs locked (`-hv`): 10 open, and 195 hole-clearance errors at the locked vias (T32, mended 2026-12-11: the subset of those nets 143 to 1). The old board (`glasgow-n5-v`): KiCad 19 open |
 | CPArti (not in git) | `night16/cparti-on` (2026-12-16) | 443 of 513, 540 a variant, KiCad 61 open, 58 min (before: `cparti-n5-v`, 556 a variant, 61) |
 | PocketBeagle | `pbt/f-d40` (`pbt/pbfull.sh`, three seeds) | 115 open per variant (before the recent defaults) |
 
@@ -115,13 +118,13 @@ round pads turned, `cornerCut`, `grownBase`, `endsLeast`, `endsAlways`, `viaWide
 `giveBack.drawn`, `planes.join` and `atRule`; since 2026-12-06 `tieDeclared`; since 2026-12-07 `viaPitches=46`
 (a via at 46 median pad pitches in every search, not 170; 0 goes back); since 2026-12-13 `holesMoved` (a via moved
 keeps its hole from the others' as a new one does; the bench byte for byte; committed f465afb); since 2026-12-16
-(the user) `t9.repSettle`, not with `--fast` (a repair round ends with the whole settle; `16-drawing.md`).
+(the user) `t9.repSettle`, not with `--fast` (a repair round ends with the whole settle; `16-drawing.md`), and
+`pairs` (with `pairs.alone`, `.stop` and the others "with pairs"; a pair locked on the board is not routed again).
 
 ## Candidates: off, waiting to be judged
 
 | Switch | What it does | Measured | Owed |
 |---|---|---|---|
-| `-Dwe.pairs` | differential pairs routed as pairs (T8) | above | not a gain on whole boards yet |
 | `-Dwe.pairs.again` (`.passes=N`, 2) | with pairs: pairs left open are routed as two loose nets in a further routing; the routing with the fewest open is kept. **Needs more heap** (it keeps the best result: the mainboard at heat 8 ran out of 8 GB, took 22.6 GB under `-Xmx20g`) | above; the perturbed ulx3s (`N-pairs3` against `N-pairs`) more routed in 4 of 9, fewer in none, 2.3 times the time | Glasgow with `pairs.loose` too (running); further mainboard seeds |
 | `-Dwe.pairs.boneFirst` (**on with pairs since 2026-12-12**) | with pairs: an end deep in a ball array starts at a port on a layer below, its balls get dog-bones | the corner with `again`, two seeds: 3 pairs laid against 1 to 2, never more open; the mainboard's stage 1 with `viaAhead`, three seeds: 22 crossing against 27, REFCLK coupled 80 % against 36 %; the whole mainboard with both at price 10, five seeds (`mb-n13-d*`): KiCad 18.0 open, all nine laid | the default with pairs; done |
 | `-Dwe.pairs.others=W` (**10 with pairs since 2026-12-13**) | with the pairs laid first: a gate costs W pitches a line of the other nets across it on a layer of both its ends (T8 step 4) | stage 1: 54 to 22 with `boneFirst` and `viaAhead`; the whole mainboard (rr-o5), five seeds: 18.0 open at 10, 28.8 at 0 | none (the user: 10 "at this time"; no other price run whole) |

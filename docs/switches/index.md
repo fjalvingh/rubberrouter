@@ -34,9 +34,9 @@ by the day they were added, the newest first; in the table at the end each switc
 On the `java` command line, before the class or the jar:
 
 ```
-java -Dwe.pairs=true -Dwe.planes.join=false -jar build/libs/rr-1.0.0-all.jar board.dsn
-java -Dwe.pairs=true -cp JAR to.etc.rr.bench.DumpRoute out.json board.dsn -o out.ses
-RR_OPTS='-Dwe.pairs=true' build/install/rr/bin/rr board.dsn
+java -Dwe.pairs.swap=true -Dwe.planes.join=false -jar build/libs/rr-1.0.0-all.jar board.dsn
+java -Dwe.pairs=false -cp JAR to.etc.rr.bench.DumpRoute out.json board.dsn -o out.ses
+RR_OPTS='-Dwe.pairs.stop=false' build/install/rr/bin/rr board.dsn
 ```
 
 `bench.Perturb` passes every `we.*` property it was given on to each run it starts, so a perturbed set is
@@ -47,7 +47,7 @@ measured with the switches of its own command line.
 | Kind | Turned on by | Turned off by | Note |
 |---|---|---|---|
 | on by default | anything but `false` | `=false` | the way back to the old routing |
-| off by default | `=true` only | anything else | **`-Dwe.pairs` without `=true` does nothing**: Java reads it as the empty string |
+| off by default | `=true` only | anything else | **`-Dwe.pairs.swap` without `=true` does nothing**: Java reads it as the empty string |
 | a number or a word | `=N`, `=word` | the default value | e.g. `we.wideNarrow=1`, `we.t9.repLegal=rip` |
 
 !w `-Dwe.NAME` with no value is the empty string, not `true`: for a switch that is off by default it does
@@ -119,7 +119,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.negLog` | off | tool | [tools](tools/index.md#we-neglog) |
 | `we.oldText` | off | out | [pads](pads/index.md#we-oldtext) |
 | `we.padArcs` | on | default | [pads](pads/index.md#we-padarcs) |
-| `we.pairs` | off | candidate | [routing](routing/index.md#we-pairs) |
+| `we.pairs` | on (since 2026-12-16) | default | [routing](routing/index.md#we-pairs) |
 | `we.pairs.loose` | off | knob | [routing](routing/index.md#we-pairs-loose) |
 | `we.pairs.short` | 5 | default | [routing](routing/index.md#we-pairs-short) |
 | `we.pairs.alone` | on | candidate | [routing](routing/index.md#we-pairs-alone) |

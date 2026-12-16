@@ -54,7 +54,7 @@ others as postponed/parked"); change it here when the order changes.
   The principles so far (`decisions.md`): a small IC's supply pin narrow by one stub to that pin only, never a
   narrow trace feeding several; FETs draw much; in doubt, leave it open and report it. Still to check: J2-2
   beyond the level shifters' pin 1 (fed through those stubs, or a fault of the tool's graph).
-- **T8. Differential pairs routed as pairs. Closed 2026-12-13** (the user, "Yes": the mainboard's pairs cost
+- **T8. Differential pairs routed as pairs. Closed 2026-12-13; the default since 2026-12-16** (the user, "Yes": the mainboard's pairs cost
   nothing measurable, 18.0 open against the designers' locked 19.0; on Glasgow they cost about 8 open at U8,
   which stays; the last try failed, `tried.md`; J6, the neck, the price sweep, Bank C's Vin and T8b parked).
   Was: **The current phase (the user, 2026-12-03; the goal of the coming

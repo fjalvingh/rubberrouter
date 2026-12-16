@@ -84,6 +84,12 @@ public final class RoutingResult implements Ses.Routed {
   public List<String> pairsFailed = List.of();
 
   /**
+   * T8: a line for each pair too short to need coupling ({@code PairNets.SHORT}), routed as two
+   * loose nets: a warning, not a failure (the user, 2026-12-16).
+   */
+  public List<String> pairsShort = List.of();
+
+  /**
    * T8: the run stopped after the pairs were laid alone, as a pair could not be ({@link PairsFirst}):
    * the result holds the pairs that were laid and nothing else.
    */
@@ -284,6 +290,7 @@ public final class RoutingResult implements Ses.Routed {
     r.lostPairs = lostPairs;
     r.pairLaid = pairLaid;
     r.pairsFailed = pairsFailed;
+    r.pairsShort = pairsShort;
     r.stopped = stopped;
     r.planes = planes;
     r.escapes = escapes;

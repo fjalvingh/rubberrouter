@@ -34,7 +34,7 @@ within the noise (4.8 open a variant against 4.4).
 
 The board the router is being made for: the omnibone mainboard, four layers (two of them planes), 3400 pads and a
 484-ball BGA at 1.0 mm pitch (U1, an FPGA). The run shown routes its nine differential pairs as pairs
-(`-Dwe.pairs=true`, still off by default; 2026-12-05, seed 0): 1216 of 1243 connections, 1888 vias, the session
+(`-Dwe.pairs=true`, then still off by default; 2026-12-05, seed 0): 1216 of 1243 connections, 1888 vias, the session
 clean against the board's rules. KiCad counts 26 of its 2358 connections open and one error: one pair's lengths
 differ by more than its rule (ETH_TRD2, which had no room for a meander). It took 3 h 49 min.
 

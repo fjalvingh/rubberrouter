@@ -57,7 +57,7 @@ Further behaviours are set by Java system properties, `-Dwe.NAME=VALUE` (through
 before `-jar` for `java`, or in the plugin's **More options**). Some hundred switches:
 
 - most are **on by default**, with `=false` as the way back (`we.padArcs`, `we.cornerCut`, `we.atRule`, ...);
-- some are **off and still being judged** (`we.pairs=true`, `we.wideNarrow=1`, `we.replan.more=N`, ...);
+- some are **off and still being judged** (`we.pairs.first=true`, `we.wideNarrow=1`, `we.replan.more=N`, ...);
 - some were measured and are kept only to repeat the measurement, and some are tools that change no routing.
 
 A switch that is off is turned on by `=true` only. All of them, grouped by the step of the router they change,

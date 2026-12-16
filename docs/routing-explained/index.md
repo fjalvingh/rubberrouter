@@ -387,9 +387,9 @@ On the kept result:
 
 ## 13. Differential pairs
 
-!i Routing a pair as a pair is being tried and is off by default (`-Dwe.pairs=true`, [the
-!i switches](../switches/routing/index.md#differential-pairs-as-pairs-pairs) of the pairs). Without it, each net of a pair is
-!i routed by itself, and the report says how far apart the two came.
+!i Routing a pair as a pair is on by default since 2026-12-16 ([the
+!i switches](../switches/routing/index.md#differential-pairs-as-pairs-pairs) of the pairs). With `-Dwe.pairs=false`
+!i each net of a pair is routed by itself, and the report says how far apart the two came.
 
 The two nets of a differential pair must run side by side at a fixed gap, change layer together, and end
 up the same length. Routed one by one, each net takes its own way. So the router routes a pair as one net,
@@ -441,7 +441,7 @@ where there is room beside it, the lengths measured as KiCad measures them.
 
 **When a pair cannot be laid.** The report gives the reason: its pads not side by side and no place to meet,
 the two traces crossing at an end, no room for the wide trace, a rule broken. A pair short enough not to need
-coupling (its pads within 5 mm) is routed as two nets with a warning. Longer ones are left open, unless
+coupling (its pads within 5 mm) is routed as two nets with a warning, which does not fail the run. Longer ones are left open, unless
 switches say otherwise: `pairs.loose` routes them as two nets as well, and `pairs.again` routes the board once
 more with the pairs that stayed open as two nets each, and keeps whichever routing leaves fewer open. Where
 the custom rules let a pair be narrower inside a rule area (a neck-down at a part's pins), `pairs.neck` routes

@@ -1236,8 +1236,8 @@ public final class Cli {
         + (pairs.size() == 1 ? " differential pair" : " differential pairs")
         + (known.isEmpty() ? "" : " (" + String.join("; ", known) + ")")
         + (to.etc.rr.plan.PairNets.ON
-            ? ": routed as pairs (-Dwe.pairs); reported on after the routing"
-            : ": not routed as pairs, each net by itself; reported on after the routing");
+            ? ": routed as pairs; reported on after the routing"
+            : ": not routed as pairs (-Dwe.pairs=false), each net by itself; reported on after the routing");
   }
 
   /**
@@ -1498,6 +1498,13 @@ public final class Cli {
       out.println(to.etc.rr.plan.PairNets.ON ? "  differential pairs:" : "  differential pairs, each net routed by itself:");
       for (Pairs.Report r : result.pairs) {
         out.println("    " + pairNote(r, result.board));
+      }
+    }
+    if (!result.pairsShort.isEmpty()) {
+      int n = result.pairsShort.size();
+      out.println("WARNING: " + n + (n == 1 ? " pair is" : " pairs are") + " too short to need coupling, routed as two loose nets:");
+      for (String line : result.pairsShort) {
+        out.println("  " + line);
       }
     }
     if (!result.pairsFailed.isEmpty()) {

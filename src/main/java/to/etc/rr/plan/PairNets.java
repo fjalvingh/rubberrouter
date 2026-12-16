@@ -45,8 +45,12 @@ import to.etc.rr.geom.Geo;
 public final class PairNets {
   private PairNets() {}
 
-  /** Whether pairs are routed as pairs ({@code -Dwe.pairs=true}). */
-  public static final boolean ON = Boolean.getBoolean("we.pairs");
+  /**
+   * Whether pairs are routed as pairs: on by default since 2026-12-16 (the user: "we really cannot do
+   * without it"); {@code -Dwe.pairs=false} routes each net of a pair by itself and only reports on the
+   * pair.
+   */
+  public static final boolean ON = !"false".equals(System.getProperty("we.pairs"));
 
   /** A pair that cannot be routed as a pair is routed as two loose nets ({@code -Dwe.pairs.loose=true}), not left out. */
   public static final boolean LOOSE = Boolean.getBoolean("we.pairs.loose");
@@ -249,24 +253,31 @@ public final class PairNets {
   /**
    * A pair that is not routed as one: why, the connections its nets have, and whether its nets are
    * routed as two loose nets instead of being left out ({@code loose}: {@code pairs.loose}, or a
-   * pair too short to need coupling, {@link #SHORT}).
+   * pair too short to need coupling, {@link #SHORT}); {@code brief}: it is such a short pair.
    */
-  public record Left(Pair pair, String why, int connections, boolean loose) {
+  public record Left(Pair pair, String why, int connections, boolean loose, boolean brief) {
     public Left(Pair pair, String why, int connections) {
-      this(pair, why, connections, false);
+      this(pair, why, connections, false, false);
+    }
+
+    public Left(Pair pair, String why, int connections, boolean loose) {
+      this(pair, why, connections, loose, false);
     }
   }
 
   /**
    * What became of a pair given to the routing ({@link #split}): laid as a pair, whole and clean
    * ({@code LAID}); tried as a pair and not laid so ({@code FAILED}: open, its pieces not joined, a
-   * rule broken, P and N crossed); or not a pair the router lays as one ({@code NOT_A_PAIR}: too
-   * short, more than two ends, its ends not side by side; {@link Left}).
+   * rule broken, P and N crossed); not a pair the router lays as one ({@code NOT_A_PAIR}: more than
+   * two ends, its ends not side by side; {@link Left}); or a pair too short to need coupling, routed
+   * as two loose nets with a warning, which does not fail the run ({@code SHORT}, {@link #SHORT};
+   * the user, 2026-12-16: "Make short pairs just a warning").
    */
   public enum Outcome {
     LAID,
     FAILED,
-    NOT_A_PAIR
+    NOT_A_PAIR,
+    SHORT
   }
 
   /** A pair's {@link Outcome}, with the net it was routed as (its wide net; -1 if none). */
@@ -393,6 +404,9 @@ public final class PairNets {
       }
     }
     for (Pair pair : pass == 0 ? board.pairs : deferred) {
+      if (pass == 0 && Context.joinedByKept(board, pair.p()) && Context.joinedByKept(board, pair.n())) {
+        continue; // laid and locked on the board already: kept as it is, not routed a second time
+      }
       List<Pad> ps = padsOf(board, pair.p());
       List<Pad> ns = padsOf(board, pair.n());
       // the wide net: two traces of the pair's width and the gap between, its clearance theirs
@@ -639,8 +653,9 @@ public final class PairNets {
         continue;
       }
       if (why != null) {
-        boolean asLoose = loose || isShort(ps, ns) || asTwo.contains(pair.name());
-        left.add(new Left(pair, why, Math.max(0, ps.size() - 1) + Math.max(0, ns.size() - 1), asLoose));
+        boolean brief = isShort(ps, ns);
+        boolean asLoose = loose || brief || asTwo.contains(pair.name());
+        left.add(new Left(pair, why, Math.max(0, ps.size() - 1) + Math.max(0, ns.size() - 1), asLoose, brief));
         if (!asLoose) {
           // out of the routing: the pads stay as copper of no routed net, which other copper keeps
           // the clearance of the pair's class from (CPArti: a trace 0.155 mm from a USB pad that asks 0.2)
@@ -2332,7 +2347,9 @@ public final class PairNets {
       outcomes.put(f.pair().name(), new Laid(lost.contains(f.pair().p()) ? Outcome.FAILED : Outcome.LAID, f.net()));
     }
     for (Left l : j.left()) {
-      outcomes.put(l.pair().name(), new Laid(l.why().equals(STAYED_OPEN) ? Outcome.FAILED : Outcome.NOT_A_PAIR, -1));
+      outcomes.put(
+          l.pair().name(),
+          new Laid(l.why().equals(STAYED_OPEN) ? Outcome.FAILED : l.brief() ? Outcome.SHORT : Outcome.NOT_A_PAIR, -1));
     }
     out.pairLaid = java.util.Collections.unmodifiableMap(outcomes);
     return out;

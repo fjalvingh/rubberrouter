@@ -122,7 +122,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.cutBones`](../drawing/index.md#we-cutbones) | on | default | A BGA's way out whose ball is joined by a trace ending on the way out's side, not at its end, is drawn only as far as the farthest such trace meets it: the rest would lead nowhere (mainboard PCIE_MPU_TX_P at U1-B8: 1.07 mm, a dangling track in KiCad). |
-| [`we.pairs`](../routing/index.md#we-pairs) | off | candidate | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. |
+| [`we.pairs`](../routing/index.md#we-pairs) | on | default | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap (the default since 2026-12-16). |
 | [`we.pairs.check`](../routing/index.md#we-pairs-check) | on | default | With `pairs`: a pair's copper as it will be drawn is measured against all other copper by the rules where it is (the custom rules, the classes) before the pair is kept; a pair that breaks one is left open and reported. |
 | [`we.pairs.debug`](../routing/index.md#we-pairs-debug) | off | tool | With `pairs`: where a pair's two traces could not be laid, where and how much of a trace left the room of the wide one. |
 | [`we.pairs.fan`](../routing/index.md#we-pairs-fan) | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |

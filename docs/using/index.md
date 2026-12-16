@@ -123,7 +123,7 @@ The exit status says how the run ended, for scripts:
 | 1 | the SES is clean, but a connection is open or a pad cannot be reached; or the board could not be read |
 | 2 | a wrong command line |
 | 3 | the written SES breaks a rule (the last line says `VIOLATIONS`): not to be used as it is |
-| 4 | the SES is clean, but a differential pair is not laid as asked (with `-Dwe.pairs`): see [differential pairs](pairs/index.md#when-a-pair-cannot-be-laid) |
+| 4 | the SES is clean, but a differential pair is not laid as asked: see [differential pairs](pairs/index.md#when-a-pair-cannot-be-laid) |
 
 !w **Before you have a board made**, import the session into KiCad, refill the zones and run KiCad's design
 !w rules check. The router measures its own result, but KiCad's check is the one that counts.
@@ -132,8 +132,8 @@ The exit status says how the run ended, for scripts:
 
 A board is more than nets from pad to pad. In short (each has a page of its own):
 
-- **[Differential pairs](pairs/index.md)** are recognised by their names and reported on. Routing them as
-  pairs, side by side at their gap with their lengths matched, is switched on with `-Dwe.pairs=true`.
+- **[Differential pairs](pairs/index.md)** are recognised by their names and reported on. They are routed as
+  pairs, side by side at their gap with their lengths matched.
 - **[Planes and pours](planes/index.md)** are left to KiCad's fill: their nets get vias down to the plane, not
   traces. After the routing the router counts what the fill will leave joined.
 - **[Ball-grid arrays](bga/index.md)** get their dog-bone vias and their ways out between the balls before the

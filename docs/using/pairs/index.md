@@ -10,9 +10,8 @@ recognises pairs by their names, reports on every one of them, and can lay them 
 
 ![The PCIe pairs of a four-layer board next to its 484-ball BGA, laid by the router: one pair parts round its two coupling capacitors and meets again, one has a small meander (top middle) to make its two lengths equal.](pcie-pairs.png)
 
-!i **Routing as pairs is off by default.** Without it each net of a pair is routed like any other net, and
-!i only reported on as a pair. Switch it on with `-Dwe.pairs=true` (in the plugin: **More options**). It is
-!i measured on several real boards, and still being judged before it becomes the default.
+!i **Routing as pairs is on by default** (since 2026-12-16). `-Dwe.pairs=false` (in the plugin: **More
+!i options**) routes each net of a pair like any other net, and only reports on it as a pair.
 
 [TOC hierarchy]
 
@@ -32,7 +31,7 @@ taken:
 
 ```
 9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit 0.13 to 0.15 mm):
-  routed as pairs (-Dwe.pairs); reported on after the routing
+  routed as pairs; reported on after the routing
 ```
 
 !w Check the pair's width and gap against what the board is meant to be made with. A net class often asks
@@ -42,7 +41,7 @@ taken:
 
 ## How a pair is laid
 
-With `-Dwe.pairs=true` the run has **two stages**:
+On a board with pairs the run has **two stages**:
 
 1. **The pairs alone.** Only the pairs are routed, on the board with every other net's pads in place. Each
    pair is routed as **one wide trace**, as wide as its two traces and the gap, and then split into its two
@@ -86,7 +85,7 @@ high as makes the two lengths equal. The lengths are measured as KiCad measures 
 where it keeps its clearance from everything else. A pair laid as a pair gets no teardrops (KiCad would count
 their tracks in the length).
 
-![A meander on a PCIe clock pair (a sketch, drawn large): round bumps on the shorter side make up the length the other side has.](../../switches/routing/sw-meander-round.svg)
+![A meander on the mainboard's PCIe clock pair, drawn large: round bumps on the shorter side make up the length the other side has.](../../switches/routing/sw-meander-round.svg)
 
 ## Reading the pair's report
 
@@ -128,9 +127,18 @@ and route again. Locked pairs are kept as they are, and the router routes the re
 Pairs the router does not try to lay as one do not stop the run; their nets are routed as two loose nets, and
 the lines under `FAILED` name them:
 
-- a pair whose pads all lie within 5 mm of each other: coupling does not matter there;
 - a pair with more than two ends;
 - a pair whose P and N pads at an end are more than 8 mm apart.
+
+A pair whose pads all lie within 5 mm of each other is routed as two loose nets too, but only with a
+**warning** (the lines under `WARNING`): coupling does not matter over so short a way, and it does not fail
+the run.
+
+```
+WARNING: 2 pairs are too short to need coupling, routed as two loose nets:
+  /usb/FTD (P US1-3, R50-2; N US1-2, R49-2): routed as two loose nets: a pair this short (its pads within
+    5.0 mm) is not coupled; it cannot be laid as a pair: too short to be laid as a pair: ...
+```
 
 !i **You can always lay pairs yourself.** Lock them, and the router treats them as fixed copper: their pads
 !i count as joined, nothing is routed between them a second time, and the other nets go round them. On the
@@ -143,7 +151,9 @@ the lines under `FAILED` name them:
   finds 18.0 connections open on average over five seeds, against 19.0 with the designer's own pairs locked in
   place of the router's.
 - **An FPGA board with 29 pairs**, 16 of them at the FPGA's fine-pitch balls: 22 of the 29 laid as pairs, all
-  16 of the FPGA's among them.
+  16 of the FPGA's among them. One more pair finds no room, so the run stops after the pairs.
+- **ulx3s** (13 pairs, a BGA at 0.8 mm): 8 laid as pairs, 5 routed as loose nets (two short USB pairs, two at
+  the FPGA's balls, one with three ends); KiCad finds 6 open against 2 with each net by itself.
 - **A small USB board**: the one pair 97 % at its gap, its lengths 0.001 mm apart; without pairs, 7 % and
   2.48 mm.
 

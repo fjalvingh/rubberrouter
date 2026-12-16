@@ -343,7 +343,7 @@ class PairRoutingTest {
   /**
    * A pair too short to be laid (its far end on the back, 1 mm away: no room for a pair of vias
    * between the two ways out), all its pads within {@code pairs.short} of each other: its two nets
-   * are routed as two loose nets, and its report says so with a warning.
+   * are routed as two loose nets, and its report says so with a warning; the run does not fail for it.
    */
   @Test
   void aPairTooShortToBeLaidIsRoutedAsTwoNetsWithAWarning() {
@@ -353,10 +353,13 @@ class PairRoutingTest {
     board.pads.set(3, Pad.rect(3, 6, 10.4, 0.6, 0.4, 1, 0.0, "U1-2", back));
     RoutingResult r = route(board);
     Pairs.Report rep = r.pairs.get(0);
-    assertTrue(rep.how().startsWith("routed as two loose nets, the run has failed: a pair this short (its pads within "), rep.how());
+    assertTrue(rep.how().startsWith("routed as two loose nets, a warning: a pair this short (its pads within "), rep.how());
     assertEquals(3, r.stats.connections);
     assertEquals(3, r.stats.routed);
-    assertEquals(1, r.pairsFailed.size()); // (the user, 2026-12-10: "route them not as a pair, but still fail the routing")
+    // a warning, not a failure (the user, 2026-12-16: "Make short pairs just a warning")
+    assertTrue(r.pairsFailed.isEmpty(), () -> r.pairsFailed.toString());
+    assertEquals(1, r.pairsShort.size());
+    assertTrue(r.pairsShort.get(0).startsWith("D (P "), r.pairsShort.get(0));
     assertFalse(r.stopped);
   }
 

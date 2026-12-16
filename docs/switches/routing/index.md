@@ -20,7 +20,7 @@ that a later change can be measured against them again.
 | `we.holesApart` | on | default | A via's hole keeps the hole-to-hole distance from the holes of other nets' vias, where their rings are so narrow that the copper's clearance does not ([see below](#we-holesapart)). |
 | `we.holesMoved` | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does ([see below](#we-holesmoved)). |
 | <a id="we-t9-ownvias"></a>`we.t9.ownVias` | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). `plan.Context`. |
-| `we.pairs` | off | candidate | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
+| `we.pairs` | on | default | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
 | `we.pairs.short` | 5 | default | With `pairs`: a pair that cannot be laid as one, all of whose pads lie within this many mm of each other, is routed as two loose nets with a warning instead of being left open (0: never). See below. |
 | `we.pairs.alone` | on | candidate | With `pairs`: the pairs are laid first, alone on the board, and kept; the rest is routed round them ([see below](#we-pairs-alone)). Off, the pairs are routed among the other nets. |
@@ -200,8 +200,21 @@ enough the routing is the same byte for byte. `-Dwe.holesMoved=false` gives the 
 
 ## <a id="we-pairs"></a>Differential pairs as pairs: `pairs`
 
-!w Off while it is being tried on more boards: without it each net of a pair is
-!w routed by itself, and only reported on as a pair.
+!i On by default since 2026-12-16: a board with pairs cannot do without them. `-Dwe.pairs=false` routes
+!i each net of a pair by itself, and only reports on it as a pair.
+
+What it did on the boards when it became the default (seed 0 each, but the mainboard):
+
+| Board | Pairs | Laid as pairs | Routed as pairs, against each net by itself |
+|---|---|---|---|
+| The omnibone mainboard | 9 | all 9, on five seeds | KiCad 14.2 open on average (its baseline has the pairs on) |
+| ulx3s, from its KiCad source | 13 | 8; 5 routed as loose nets (two short USB pairs, two at the FPGA's balls, one with three ends) | KiCad 6 open against 2; 21 min against 13.5 |
+| An FPGA board with 29 pairs | 29 | 22; the run stops after the pairs (one pair open, Z11) | the pairs alone in 16 min, nothing else routed |
+| A small USB board (PCBWorld 0316) | 1 | 1: coupled 97 %, lengths 0.002 mm apart (each net by itself: 1 %, 3.7 mm) | KiCad clean either way; 3 vias against 1 |
+| The other bench boards | none | | the same session byte for byte |
+
+A run in which a pair was not laid as asked ends with status 4, also when the pair was routed as two loose
+nets and everything else is routed (ulx3s: three such pairs; its two short USB pairs are only a warning); see [when a pair cannot be laid](../../using/pairs/index.md#when-a-pair-cannot-be-laid).
 
 A pair whose two nets each join two pads, the pads of P and N at each end sharing a layer traces are
 routed on and at most 3 mm apart, is routed as one net: one trace as wide as
@@ -328,10 +341,11 @@ route open, its pieces not joined, a rule broken, P and N crossing at an end) st
 SES then holds the pairs that were laid and nothing else, and the lines under `STOPPED` say for each pair that
 was not which it is, its pads, why, and where its routing stayed open: lay it by hand (or change the
 placement), lock it with the others, and route again. With `-Dwe.pairs.stop=false` the rest is routed all the
-same, such a pair as two loose nets, and the run has failed. A pair the router does not lay as one (too short,
-more than two ends, its ends not side by side) does not stop the run: its nets are routed in stage 2 as two
-loose nets and the lines under `FAILED` name it. Either way the exit status is 4 (the KiCad plugin offers the
-import).
+same, such a pair as two loose nets, and the run has failed. A pair the router does not lay as one (more than two
+ends, its ends not side by side) does not stop the run: its nets are routed in stage 2 as two loose nets and the
+lines under `FAILED` name it. Either way the exit status is 4 (the KiCad plugin offers the import). A pair too
+short to need coupling (`pairs.short`) is routed as two loose nets with a warning only (the lines under
+`WARNING`), and the run does not fail for it (since 2026-12-16).
 
 <a id="we-pairs-others"></a>**What the pairs leave the rest, and a price for it** (`pairs.others`, 10, the default since 2026-12-13;
 added 2026-12-12). Laid alone, a pair sees the other nets' pads as copper of no net and takes the shortest way,
@@ -649,7 +663,8 @@ stayed open. Over a few millimetres coupling and skew matter little, so now such
 ordinary nets. Its report line says "routed as two loose nets, a warning: a pair this short (its pads within
 5.0 mm) is not coupled", followed by why it could not be laid as a pair. The test is that every pad of each
 net lies within `pairs.short` mm of that net's other pads. A pair that cannot be laid and is longer stays
-open and reported, as before (`pairs.loose` routes those as two nets too).
+open and reported, as before (`pairs.loose` routes those as two nets too). Since 2026-12-16, with pairs on by
+default, a short pair is only a warning: the run does not fail for it (status 0 if all else is well).
 
 <a id="we-pairs-joinnear"></a>**`pairs.joinNear` and `pairs.first`** are explained above, with the ports and with the negotiation.
 

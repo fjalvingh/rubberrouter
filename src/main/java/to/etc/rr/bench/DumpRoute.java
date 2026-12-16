@@ -278,6 +278,7 @@ public final class DumpRoute {
     }
     dump.put("pairs", pairs);
     dump.put("pairs_failed", result.pairsFailed);
+    dump.put("pairs_short", result.pairsShort);
     dump.put("stopped", result.stopped);
     // (plan.Escape)
     List<Object> escapes = new ArrayList<>();

@@ -2844,3 +2844,55 @@ The dog-bones' vias of the other nets close the ways under the array; the stubs 
 nets' lines cross a laid pair (139 without); 1347 s. Neither form keeps the pairs stage whole, so no whole run was
 made. The trial is taken out of the code; its source is `day13/wf/PairsFirst.java.waysFirst` and
 `Router.java.waysFirst` (`tried.md`). T8's last try has failed: what the pairs cost Glasgow at U8 stays.
+
+### 2026-12-16, 09:00 to 10:20: pairs on by default (the user: "we really cannot do without it")
+
+The user: "I want to make routing differential pairs the default, because we really cannot do without it. It does
+not mean testing around it is finished but as it is it is already rather functional." `PairNets.ON` is on unless
+`-Dwe.pairs=false`; the log's line "routed as pairs; reported on after the routing" (the `-Dwe.pairs` in it
+gone), "not routed as pairs (-Dwe.pairs=false)" when off. The rest of the pairs' defaults were already "with
+pairs" (`pairs.alone`, `.stop`, `.boneFirst`, `.viaAhead=-0.5`, `.others=10`, `.neckNeeded`, `.turnNeeded`).
+
+**A fault the default showed: a pair locked on the board was routed a second time.** `KeptWiringTest
+.aPairThatIsOnTheBoardIsReportedAsKept` (written with pairs off) gave 3 connections with pairs on, not 1: `PairNets
+.join` joined the pair into a wide net with new end pads whatever kept copper joined its pads, so the pair was laid
+again over its own fixed traces (the docs say a locked pair is kept as it is). Mended: `Context.joinedByKept(board,
+net)` (the pads joined by touching and by the net's kept copper, as `decompose` finds them) and `join` leaves out
+a pair both of whose nets it holds whole; the test passes with pairs on (1 connection, "on the board already, its
+traces kept as they are"). Boards without kept copper: unchanged (the check finds none). The day10 runs with the
+designer's pairs locked (`mb-n10-h*`) had pairs off, so they are not touched by this.
+
+Tests (366, all passing): `RouterTest.theDifferentialPairsAreReportedOn` routes with `pairs = false` (it tests the
+report of pairs routed each net by itself); `IoTest`'s three log-line tests have the new line, and
+`theCommandLineReportsOnThePairsOfADsn` now shows both pairs laid and CLK's 5 mm skew tuned to 0.000.
+
+Measured (jar `day16-pairs/rr.jar`, the working tree on 0c107d7, pere, beside chatelet's `day16-ck` and the
+meander runs):
+
+| Board | Pairs | With pairs on | Before (pairs off) |
+|---|---|---|---|
+| The eight bench boards without pairs (`Q-pairs8`, base) | none | SES byte for byte as `P-rs` | |
+| ulx3s's bench copy (`Q-pairs`, nine perturbations) | 13 | 219 of 607 routed, 388 open (388 to 389), 156 vias; 220 s; status 4 ("FAILED: 6 pairs are not as asked", short ones routed loose) | `P-rs`: 205 of 590, 384 open; 129 s. 4 more open on all nine |
+| ulx3s from source (`day16-pairs/ulx3s-on`, seed 0, `--workers 4`, 6 GB) | 13 | 499 of 504, 70 a variant; KiCad **6 open**; 8 pairs laid (GPDI x4, FPDI_D2, D0, USB_FTDI_D, USB_FPGA_D with 2 via pairs), 5 loose: FPDI_D1 (deep in the balls), FPDI_CLK (U1-A18 in the way), USB_FPGA_PULL_D (14.95 mm between ends), /usb/FTD and FPD (short); FAILED (status 4); 20:57, 7.2 GB | `night16/ulx3s-on`: 498 of 499, 25 a variant, KiCad 2; 13:32 |
+| Glasgow (`day16-pairs/glasgow-s1`, `-Dwe.pairs.only=true`, seed 0, `--workers 4`, 8 GB) | 29 | the pairs alone: 22 laid; **STOPPED**: Z11 open (no room in 9 gaps), the six ADC pairs loose (short, three ends, ends 9.9 mm apart); 15:59, 8.5 GB. With the default the run ends there | `night16/glasgow-on`: 1322 of 1326, KiCad 3 |
+| PCBWorld 0316 (`day16-pairs/pw0316`) | 1 | 54 of 54, /USB_D coupled 97 %, lengths 0.002 apart; 3 vias, length ratio 1.418; KiCad (score.py) clean | `pw/n16-on`: 54 of 54, 1 %, 3.712 mm; 1 via, 1.187; clean |
+| The mainboard | 9 | its baselines have had pairs on since 2026-12-12 (`night16`: KiCad 14.2) | |
+
+So: on ulx3s the pairs cost 4 open by KiCad and half again the time; Glasgow by default stops after its pairs
+(as the user decided on 2026-12-10, "on every board"); a board with a short pair by name ends with status 4 even
+when everything is routed (the decision of 2026-12-10, 18:00). Those two told to the user.
+
+The meander pictures' runs (`day16-meander/run.sh`) were started at 08:55 without `-Dwe.pairs.only=true` and at 46
+minutes were routing the plane vias of the whole board after the pairs (nothing the pictures need): stopped, and
+started again with it at 09:45.
+
+### 2026-12-16, 11:00: a short pair is a warning, not a failure (the user: "Make short pairs just a warning, then commit")
+
+`PairNets.Outcome.SHORT` (a `Left` with `brief`: all its pads within `pairs.short` of each other, `isShort`) in
+place of `NOT_A_PAIR` for such a pair; `PairsFirst` routes it as two loose nets as before, but its line goes to
+`RoutingResult.pairsShort` (not `pairsFailed`), its report says "routed as two loose nets, a warning: ...", the
+stage line "N too short to need coupling, routed as two loose nets"; the CLI prints them under `WARNING: N pairs are
+too short to need coupling`, the notes as a "warning" note, the JSON as `pairs_short`. The exit status: 4 only for
+`pairsFailed`, as before. The routing is not changed (only what is said of it). On ulx3s from source /usb/FTD and
+/usb/FPD become warnings; FPDI_D1, FPDI_CLK and USB_FPGA_PULL_D (not short) still fail it (status 4). Test:
+`PairRoutingTest.aPairTooShortToBeLaidIsRoutedAsTwoNetsWithAWarning` (no failure, one warning).

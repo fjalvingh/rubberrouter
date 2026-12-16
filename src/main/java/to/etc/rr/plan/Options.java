@@ -115,7 +115,7 @@ public final class Options {
    */
   public boolean planeJoin = !"false".equals(System.getProperty("we.planes.join"));
 
-  /** T8: differential pairs routed as pairs ({@link PairNets}; {@code -Dwe.pairs=true}). */
+  /** T8: differential pairs routed as pairs ({@link PairNets}; {@code -Dwe.pairs}, on; {@code =false} off). */
   public boolean pairs = PairNets.ON;
 
   /**

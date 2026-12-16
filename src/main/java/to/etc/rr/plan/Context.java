@@ -626,6 +626,57 @@ public final class Context {
   }
 
   /**
+   * Whether the kept traces and vias on the board ({@link Obstacle#wired}) join all of net {@code
+   * netId}'s pads already, so that it has nothing left to route (as {@link #decompose} finds it).
+   * False for a net without kept copper or with fewer than two pads.
+   */
+  public static boolean joinedByKept(Board board, int netId) {
+    List<Obstacle> copper = new ArrayList<>();
+    for (Obstacle o : board.obstacles) {
+      if (o.wired && o.netId == netId) {
+        copper.add(o);
+      }
+    }
+    if (copper.isEmpty()) {
+      return false;
+    }
+    Map<Integer, Pad> byId = new HashMap<>();
+    for (Pad p : board.pads) {
+      byId.put(p.padId, p);
+    }
+    List<Pad> ps = new ArrayList<>();
+    for (Pad p : board.pads) {
+      if (p.netId == netId && p.terminal()) {
+        ps.add(p);
+      }
+    }
+    if (ps.size() < 2) {
+      return false;
+    }
+    List<Pad> stands = new ArrayList<>();
+    for (Pad p : ps) {
+      stands.add(p.boneOf >= 0 && byId.containsKey(p.boneOf) ? byId.get(p.boneOf) : p);
+    }
+    int[] group = new int[ps.size()];
+    for (int i = 0; i < group.length; i++) {
+      group[i] = i;
+    }
+    List<int[]> joins = new ArrayList<>(touching(ps));
+    joins.addAll(wired(ps, stands, copper));
+    for (int[] t : joins) {
+      int a = root(group, t[0]);
+      int b = root(group, t[1]);
+      group[Math.max(a, b)] = Math.min(a, b);
+    }
+    for (int i = 0; i < group.length; i++) {
+      if (root(group, i) != 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
    * Index pairs of the pads that the board's kept traces and vias of their net join ({@link
    * Obstacle#wired}): a pad and another are a pair when a chain of such copper, each piece meeting
    * the next on a layer they share, runs from the one to the other. One pair for each pad of a

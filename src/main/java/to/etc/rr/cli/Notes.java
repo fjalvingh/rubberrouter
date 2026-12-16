@@ -284,6 +284,9 @@ public final class Notes {
     for (String line : result.pairsFailed) {
       out.add(note("pair", "error", "", List.of(), "A differential pair is not as asked", line));
     }
+    for (String line : result.pairsShort) {
+      out.add(note("pair", "warning", "", List.of(), "A differential pair too short to need coupling, routed as two nets", line));
+    }
     for (Pairs.Report r : result.pairs) {
       boolean fine = r.routed() && !r.over();
       out.add(

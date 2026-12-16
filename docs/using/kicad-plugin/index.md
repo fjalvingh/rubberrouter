@@ -53,7 +53,7 @@ Press **RubberRouter**. The plugin asks what to route with:
 | Router jar | empty: the one that came with the plugin |
 | Memory (GB) | the most memory the router may take. A large board with a BGA wants 8 or more |
 | Threads | how many cores the router may use |
-| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs=true`. What starts with `-D` or `-X` goes to Java, the rest to the router |
+| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs.stop=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
 | Fill the zones | refill every zone once the traces are in |
 | Watch the routing in the router's window | on unless you untick it: see below |
 

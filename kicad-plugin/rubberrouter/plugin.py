@@ -56,7 +56,7 @@ class SettingsDialog(wx.Dialog):
         self.workers = number_row("Threads", s["workers"], 256, "Threads the router uses")
         grid.Add(wx.StaticText(self, label="More options"), 0, wx.ALIGN_CENTER_VERTICAL)
         self.options = wx.TextCtrl(self, value=s["options"])
-        self.options.SetToolTip("For example: --heat 8 -Dwe.pairs=true. -D and -X options go to Java, the rest to the router (rr --help)")
+        self.options.SetToolTip("For example: --heat 8 -Dwe.pairs.stop=false. -D and -X options go to Java, the rest to the router (rr --help)")
         grid.Add(self.options, 1, wx.EXPAND)
         grid.Add((0, 0))
         self.fill = wx.CheckBox(self, label="Fill the zones after the traces are in")

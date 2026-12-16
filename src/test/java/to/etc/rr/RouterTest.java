@@ -429,13 +429,15 @@ class RouterTest {
   /**
    * The pairs of a board are reported on after the routing ({@link Pairs}): for each net of each
    * pair whether it is routed, the length of its traces, its layers and its vias, and the
-   * difference of the two lengths against the pair's skew limit. The routing itself is that of
-   * four single nets.
+   * difference of the two lengths against the pair's skew limit. With the pairs not routed as pairs
+   * ({@code -Dwe.pairs=false}) the routing itself is that of four single nets.
    */
   @Test
   void theDifferentialPairsAreReportedOn() {
     Board board = twoPairBoard();
-    RoutingResult result = route(board);
+    Options each = new Options();
+    each.pairs = false;
+    RoutingResult result = route(board, each);
     assertTrue(result.unrouted.isEmpty());
     assertClean(board, result);
     assertEquals(2, result.pairs.size());
@@ -483,7 +485,7 @@ class RouterTest {
     // The same routing as without the pairs: they are a report.
     Board single = twoPairBoard();
     single.pairs = new ArrayList<>();
-    RoutingResult alone = route(single);
+    RoutingResult alone = route(single, each);
     assertTrue(alone.pairs.isEmpty());
     assertEquals(result.polylines.keySet(), alone.polylines.keySet());
     for (int w : result.polylines.keySet()) {
@@ -494,6 +496,7 @@ class RouterTest {
     // held against a limit.
     Options noVias = new Options();
     noVias.vias = false;
+    noVias.pairs = false;
     RoutingResult open = route(twoPairBoard(), noVias);
     assertEquals(2, open.pairs.size());
     for (Pairs.Report r : open.pairs) {

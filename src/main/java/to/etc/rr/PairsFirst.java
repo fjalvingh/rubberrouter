@@ -41,7 +41,9 @@ import to.etc.rr.util.Num;
  * With the stop off such a pair is routed in stage 2 as two loose nets, and the run has failed all
  * the same. A pair the router does not lay as one ({@link PairNets.Outcome#NOT_A_PAIR}: too short,
  * more than two ends, its ends not side by side) is routed in stage 2 as two loose nets, and the run
- * fails, naming it (the user, 2026-12-10: "route them not as a pair, but still fail the routing").
+ * fails, naming it (the user, 2026-12-10: "route them not as a pair, but still fail the routing"). A
+ * pair too short to need coupling ({@link PairNets.Outcome#SHORT}) is routed so too, with a warning,
+ * and the run does not fail for it (the user, 2026-12-16).
  */
 public final class PairsFirst {
   private PairsFirst() {}
@@ -111,6 +113,7 @@ public final class PairsFirst {
     List<Pair> laid = new ArrayList<>();
     List<Pair> failed = new ArrayList<>();
     List<Pair> notPairs = new ArrayList<>();
+    List<Pair> shortPairs = new ArrayList<>();
     for (Pair p : board.pairs) {
       PairNets.Laid l = first.pairLaid.get(p.name());
       if (l == null) {
@@ -124,6 +127,7 @@ public final class PairsFirst {
         }
         case FAILED -> failed.add(p);
         case NOT_A_PAIR -> notPairs.add(p);
+        case SHORT -> shortPairs.add(p);
       }
     }
     Map<String, Pairs.Report> firstReport = new LinkedHashMap<>();
@@ -140,18 +144,24 @@ public final class PairsFirst {
               + reason(firstReport.get(p.name())));
     }
 
+    List<String> warned = new ArrayList<>();
+    for (Pair p : shortPairs) {
+      warned.add(p.name() + " (" + ends(p, padNames) + "): routed as two loose nets: " + reason(firstReport.get(p.name())));
+    }
+
     Copper copper = Copper.of(first, keptNets);
     String crossed = crossed(board, others, copper, price);
     if ((!failed.isEmpty() && stop) || ONLY) {
       RoutingResult out = copper.alone(first);
       out.pairsFailed = List.copyOf(said);
+      out.pairsShort = List.copyOf(warned);
       out.stopped = !failed.isEmpty() && stop;
       out.stats.paired =
           first.stats.paired
               + "; laid alone first: "
               + laid.size()
               + " of "
-              + (laid.size() + failed.size() + notPairs.size())
+              + (laid.size() + failed.size() + notPairs.size() + shortPairs.size())
               + (out.stopped
                   ? ", the run stopped there (-Dwe.pairs.stop=false routes the rest all the same)"
                   : ", the run ends there (-Dwe.pairs.only)")
@@ -177,6 +187,8 @@ public final class PairsFirst {
       PairNets.Laid l = first.pairLaid.get(r.pair().name());
       if (one != null && l != null && l.outcome() == PairNets.Outcome.LAID) {
         reports.add(one.withHow(one.how() + ", laid alone first and kept"));
+      } else if (one != null && l != null && l.outcome() == PairNets.Outcome.SHORT) {
+        reports.add(r.withHow("routed as two loose nets, a warning: " + reason(one)));
       } else if (one != null && l != null) {
         reports.add(r.withHow("routed as two loose nets, the run has failed: " + reason(one)));
       } else {
@@ -186,6 +198,7 @@ public final class PairsFirst {
     out.pairs = List.copyOf(reports);
     out.pairLaid = first.pairLaid;
     out.pairsFailed = List.copyOf(said);
+    out.pairsShort = List.copyOf(warned);
     int counted = 0;
     for (Pair p : laid) {
       counted += Math.max(0, padNames.getOrDefault(p.p(), List.of()).size() - 1);
@@ -201,7 +214,8 @@ public final class PairsFirst {
             + " s) and kept: "
             + laid.size()
             + " of "
-            + (laid.size() + failed.size() + notPairs.size())
+            + (laid.size() + failed.size() + notPairs.size() + shortPairs.size())
+            + (warned.isEmpty() ? "" : "; " + warned.size() + " too short to need coupling, routed as two loose nets")
             + (said.isEmpty() ? "" : "; the run has failed: " + said.size() + " not as asked")
             + necked
             + "; "

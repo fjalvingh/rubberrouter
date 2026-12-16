@@ -70,6 +70,11 @@ the day has the reasons and the measurements.
 - **`t9.repSettle` is the default** (2026-12-16): "Yes, make it default", on the five mainboard seeds from the
   start (KiCad 18.2 to 14.2 open), no board worse elsewhere, about 1.25 times the time. Off with `--fast`, as the
   other slow optimizations are (the `--fast` decision above).
+- **Pairs routed as pairs are the default** (2026-12-16): "I want to make routing differential pairs the default,
+  because we really cannot do without it. It does not mean testing around it is finished but as it is it is
+  already rather functional." The stop and the failed status of 2026-12-10 come with it, but for short pairs:
+  "Make short pairs just a warning, then commit" (the same day): a pair within `pairs.short` routed as two
+  loose nets is a warning (`WARNING` lines, the notes' severity "warning"), not a failure (no status 4 for it).
 - **No comparisons with other programs or toolkits in the comments** (2026-12-07, of the Qt comparisons in `app`):
   "remove the Qt comparisons because that too has no bearing at all on the code base".
 
