@@ -414,6 +414,15 @@ class IoTest {
       assertTrue(p.areaGap().isEmpty());
     }
     assertTrue(Pair.named(Map.of(0, "A_P", 1, "B_N")).isEmpty());
+    // two pairs of one name are known by their endings too (CPArti's USB)
+    Map<Integer, String> twice = new LinkedHashMap<>();
+    String[] usb = {"/USB/USB_D+", "/USB/USB_D-", "/USB/USB_D_P", "/USB/USB_D_N"};
+    for (int i = 0; i < usb.length; i++) {
+      twice.put(i, usb[i]);
+    }
+    assertEquals(
+        List.of("/USB/USB_D+/-:0:1", "/USB/USB_D_P/_N:2:3"),
+        Pair.named(twice).stream().map(p -> p.name() + ":" + p.p() + ":" + p.n()).toList());
     assertEquals(
         "3 differential pairs (WARNING: none has a skew limit in the input, the default 0.13 mm is"
             + " taken): routed as pairs; reported on after the routing",

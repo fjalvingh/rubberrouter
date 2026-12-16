@@ -76,6 +76,20 @@ public record Pair(
         break;
       }
     }
+    // Two pairs of one name (CPArti's /USB/USB_D+ and -, and /USB/USB_D_P and _N) are known by
+    // their endings too, as /USB/USB_D+/- and /USB/USB_D_P/_N: a pair is looked up by its name.
+    Map<String, Integer> times = new HashMap<>();
+    for (Pair p : out) {
+      times.merge(p.name(), 1, Integer::sum);
+    }
+    for (int i = 0; i < out.size(); i++) {
+      Pair p = out.get(i);
+      if (times.get(p.name()) > 1) {
+        String ending = names.get(p.p()).substring(p.name().length());
+        String other = names.get(p.n()).substring(p.name().length());
+        out.set(i, new Pair(p.name() + ending + "/" + other, p.p(), p.n()));
+      }
+    }
     return out;
   }
 }
