@@ -18,12 +18,12 @@ each pad and trace every connection passes, in a triangulation of the board),
 so traces never cross and always fit, and only then works out the geometry:
 each trace pulled taut like a rubber band (hence the name), with the design
 rules' clearances, rounded corners and teardrops. In detail:
-[how the router routes](docs/routing-explained/index.md).
+[how the router routes](https://etc.to/software/rubberrouter/routing-explained/).
 
 ## What it routes
 
 Real boards as the router leaves them, drawn by its own picture code (the top layer red, the bottom blue); more,
-with the figures, on [the examples page](docs/examples/index.md).
+with the figures, on [the examples page](https://etc.to/software/rubberrouter/examples/).
 
 ![km11g-big: 396 of 396 connections, 308 vias](docs/examples/km11g-big.png)
 
@@ -36,19 +36,19 @@ with the figures, on [the examples page](docs/examples/index.md).
 
 ## Documentation
 
-The documentation of the router, how it is used and how it works, is in
-[`docs/`](docs/index.md). It is best read on the website it is published on,
-[etc.to/software/rubberrouter](https://etc.to/software/rubberrouter/), which shows its diagrams and notes; that
-is also why each page is a directory with an `index.md`:
+The documentation of the router, how it is used and how it works, is published at
+**[etc.to/software/rubberrouter](https://etc.to/software/rubberrouter/)**. Read it there: the site is kept up to date with this repository
+and shows the diagrams, pictures and notes, which GitHub does not. Its source is [`docs/`](docs/), a directory
+with an `index.md` a page.
 
 | Document | What it is for |
 |---|---|
-| [`docs/using/`](docs/using/index.md) | getting started, the KiCad plugin, the window, pairs, planes, BGAs, the rules, long runs, every option, the library (a page each) |
-| [`docs/examples/`](docs/examples/index.md) | routed boards: pictures of real boards as the router leaves them, with their figures |
-| [`docs/routing-explained/`](docs/routing-explained/index.md) | how the router routes, step by step, with pictures |
-| [`docs/architecture/`](docs/architecture/index.md) | how the code is put together: packages, the pipeline, data flow, threads |
-| [`docs/switches/`](docs/switches/index.md) | the `-Dwe.*` switches, by group, with drawings: what each does, its default, where it stands |
-| [`docs/mathematics/`](docs/mathematics/index.md) | the mathematics behind it: whose work each step of the router rests on |
+| [Using the router](https://etc.to/software/rubberrouter/using/) | getting started, the KiCad plugin, the window, pairs, planes, BGAs, the rules, long runs, every option, the library (a page each) |
+| [Examples](https://etc.to/software/rubberrouter/examples/) | routed boards: pictures of real boards as the router leaves them, with their figures |
+| [How the router routes](https://etc.to/software/rubberrouter/routing-explained/) | how the router routes, step by step, with pictures |
+| [Architecture](https://etc.to/software/rubberrouter/architecture/) | how the code is put together: packages, the pipeline, data flow, threads |
+| [Switches](https://etc.to/software/rubberrouter/switches/) | the `-Dwe.*` switches, by group, with drawings: what each does, its default, where it stands |
+| [Mathematics](https://etc.to/software/rubberrouter/mathematics/) | the mathematics behind it: whose work each step of the router rests on |
 
 For working on the router:
 
@@ -60,7 +60,7 @@ For working on the router:
 
 ## Building
 
-Java 25 (see [the requirements](docs/using/index.md#requirements)).
+Java 25 (see [what you need](https://etc.to/software/rubberrouter/using/#what-you-need)).
 
 ```
 ./gradlew installDist                  # build/install/rr/bin/rr
@@ -69,7 +69,7 @@ Java 25 (see [the requirements](docs/using/index.md#requirements)).
 ./run ["boards/Word of RAM.dsn"]       # builds what changed, opens the application (with the board)
 ```
 
-How to run it, and what it does with a board: [`docs/using/`](docs/using/index.md).
+How to run it, and what it does with a board: [Using the router](https://etc.to/software/rubberrouter/using/).
 
 ## Tests
 
@@ -106,7 +106,7 @@ judged (`DEVELOPMENT.md`). Where each board stands is in
 
 ## Using it as a library
 
-See [the reference](docs/using/reference/index.md#using-it-as-a-library).
+See [the reference](https://etc.to/software/rubberrouter/using/reference/#using-it-as-a-library).
 
 ## How this was made
 
