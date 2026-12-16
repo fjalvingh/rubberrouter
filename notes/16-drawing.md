@@ -651,7 +651,7 @@ pairs differ a little, and routing 2 starts from them; what that chaos weighs is
 seeds, routing 1 held, ended 823 against 862 from the start). The repair then goes down from the drawing (26.6 to
 19.8) where night15's went up (23.0 to 30.5).
 
-### 2026-12-16, 08:30: the meander picture (the user: it shows the meander shorting over itself) — to finish
+### 2026-12-16, 08:30: the meander picture (the user: it shows the meander shorting over itself); done 10:45
 
 The picture on `docs/using/pairs/` (and `docs/switches/routing/`), `sw-meander-round.svg` / `-square.svg`, is of
 2026-12-06 (8748b4d), before `PairTune` kept a bump off the wire's own other stretches (`ownStretch`, 2af6767,
@@ -677,3 +677,13 @@ round (equal counts, not an equal routing; or the price growth differs); **seed 
 part at all** (the same 88 stage lines, 27 open, copper 30133.624, 934 vias). So 1 of the 40 variant runs of a
 five-seed set is a repeat: no fault, and too small to change a baseline's figures; noted for when a seed set's
 spread is read (variant 5 is less varied by the seed than the others).
+
+### 2026-12-16, 10:45: the meander pictures drawn again
+
+`day16-meander/run.sh round true` and `square false` (the nine pairs alone, `RouteSome`, `-Dwe.pairs.only=true`,
+seed 0, jar of the working tree with pairs on by default; 59 min each, 5.3 GB, side by side; the first try at
+08:55 without `pairs.only` routed the board's plane vias after the pairs and was stopped at 46 min, see
+`11-pairs.md`). MPU_PCIE_CLK tuned to skew 0.000, coupled 94 %. `meanderpic.py` (now with an optional centre)
+draws both at the round one's place (141.848, -110.887, 4 x 3.26 mm): round two bumps, square one; `selffold.py`
+on both sessions: 53 wires, 0 folds. They replace `docs/switches/routing/sw-meander-round.svg` and `-square.svg`
+(PNGs in `day16-meander/pics/`); the pairs page's caption no longer calls it a sketch.
