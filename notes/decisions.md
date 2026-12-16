@@ -67,6 +67,9 @@ the day has the reasons and the measurements.
 - **After the exact passage, the routed via at the rule** (2026-12-03), done the same day.
 - **`viaPitches=46` is the default, without `late`** (2026-12-07). **The five `we.x.*` corrections stay
   switches** (2026-12-07): they gain nothing on the mainboard.
+- **`t9.repSettle` is the default** (2026-12-16): "Yes, make it default", on the five mainboard seeds from the
+  start (KiCad 18.2 to 14.2 open), no board worse elsewhere, about 1.25 times the time. Off with `--fast`, as the
+  other slow optimizations are (the `--fast` decision above).
 - **No comparisons with other programs or toolkits in the comments** (2026-12-07, of the Qt comparisons in `app`):
   "remove the Qt comparisons because that too has no bearing at all on the code base".
 

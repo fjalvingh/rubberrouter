@@ -520,6 +520,151 @@ km11g-big (median 326 to 281, -53 a run, every run fewer), km11g-small (228 to 2
 plane groups (249 to 246), open 0 either way. Time (the runs' seconds summed by board, chatelet, 5 jobs): km11g-big
 x1.39, km11g-small x1.33, ulx3s x1.21, RAM Selector Tree x1.17, the small boards about the same; the set x1.31.
 
+### 2026-12-15, 23:41: the night on pere (the user: the machine until 2026-12-16 18:00)
+
+`night16/night.sh`, the trial jar (`night16/rr.jar` = `day15/t9/rr-repsettle.jar`), switch off against on, each
+pair side by side so both share the load: PCBWorld (`pw/n16-off`, `n16-on`, 6 jobs each, `night16/pw2.sh`: a copy
+of `pw.sh` for the `rr` package, with `JOPTS` for the switch and without the time cap), ulx3s (`--workers 4`,
+6 GB), Glasgow at the defaults (no pairs, seed 0, `--workers 8 --heat 8`, 20 GB), CPArti (`--workers 8`, 12 GB);
+then the mainboard seed 4 from the start, on, alone, at night15's settings with checkpoints (`mb-on-s4`): its
+time against night15's s4 (alone, 1:12:17), and its SES against chatelet's seed 4 gone on from the checkpoint
+(the same routing expected, byte for byte). One line a board in `night16/results.txt`. Estimate: done by about 05:00.
+
+### 2026-12-15, 23:07: the control (chatelet): night15 again, byte for byte
+
+`day15/t9/control/s0`, `s1` (the trial jar, switch off, from night15's checkpoints at repair round 1, side by
+side beside seed 4 and the bench's end; copied to pere): **both SES byte for byte night15's**, every variant's
+open, vias and copper the same (27 31 24 25 20 31 28 30 and 23 29 38 38 33 20 38 18). So a run gone on from a
+repair checkpoint ends as the run not stopped, on the other machine too, and the trial's gain is the switch's
+alone. Wall 1:50:45 and 1:36:15, 13.8 GB: chatelet's, under load, not comparable with the trial's on pere; the
+switch's time comes from `night16/mb-on-s4` against night15's s4.
+
+**23:42, chatelet's queue** (`night16/chatelet.sh` there): when seed 4 has ended, Glasgow with pairs (as
+`glasgow-n14-t0`: `pairs`, `pairs.loose`, `pairs.stop=false`), switch off against on, seed 0, `--workers 8
+--heat 8`, 20 GB each, side by side (`night16/glasgow-p-off`, `-p-on` there).
+
+### 2026-12-15, 23:44: seed 4 of the trial (chatelet): five seeds, KiCad 18.2 to 14.8 open
+
+`day15/t9/repsettle/s4` (chatelet, from `go-s4`, 3:35:26 under the load of the bench and the control, 13.9 GB;
+copied to pere): open per variant 32 29 14 24 16 15 26 16 = 172 against night15's 27 29 18 34 19 27 40 26 = 220,
+better in 6, worse in 1 (v0 27 to 32); best 18 to 14. **KiCad 18 to 13 open** (13 nets), no error; dangling
+tracks / vias 4/12; the pairs as before (coupled 94 %).
+
+**The five seeds together:** the per-variant sum 1081 to 823 (-6.5 a variant), better in 32 of 40 variants, worse
+in 5; **KiCad 18.2 to 14.8 open** (21, 19, 14, 19, 18 to 15, 15, 14, 17, 13), never worse on a seed, no error.
+
+### 2026-12-16, 01:30: the night's first boards, `repSettle` off against on
+
+`night16/results.txt` (pere) and `night16/chatelet/` (chatelet's Glasgow with pairs, copied to pere). KiCad's open
+with the zones filled:
+
+| Board | Per-variant sum off → on | KiCad open off → on | Time off → on |
+|---|---|---|---|
+| PCBWorld (109 boards) | — | 2 → 2 (DRC the same on all 109, no error) | 324 → 330 s (summed) |
+| ulx3s (`boards-large`) | 26 → 25 | 1 → 2 | 13:07 → 13:32 |
+| Glasgow, the defaults (seed 0) | 87 → 47 (better in 6, worse in 1) | 5 → 3 | 1:11:32 → 1:29:51 |
+| Glasgow with pairs (chatelet, seed 0) | 171 → 142 (better in 7, the same in 1) | 17 → 13 | 1:35:50 → 1:41:05 |
+
+PCBWorld: 103 of 109 SES the same but for the path in their first two lines; the other six (0074, 0144, 0203,
+0260, 0316, 0344) differ and are as complete. ulx3s: the same open GP23 at C44 both ways (the router's one open);
+the second with the switch on is +3V3, a track at (143.9, 99.8) and a via at (146.2, 104.2) on two islands of
+the +3V3 fill, which the router's estimate of the fill held joined; starved thermals (GND) 36 to 43. Glasgow at the
+defaults: vias 1122 to 1101; the pairs (routed as loose nets) coupled 10 to 24 %. Glasgow with pairs: the pairs
+laid alone first are the same (A2, USB lines identical), coupled 68 to 65 % of the length, the median by pair
+66 % both, skew most 41.9 to 13.2 mm (A4, routed loose with the run failed, now both halves routed); vias 1100 to
+1081; 18 GB each, side by side.
+
+**01:32, chatelet's second seeds** (`night16/chatelet2.sh` there): Glasgow at the defaults, seed 1, off against on,
+side by side (20 GB each); beside them, one at a time, ulx3s seeds 1 and 2 off and on (6 GB), as ulx3s was the one
+board one open worse.
+
+### 2026-12-16, 03:31: CPArti, and the second seeds (chatelet)
+
+| Board | Per-variant sum off → on | KiCad open off → on | Time off → on |
+|---|---|---|---|
+| CPArti (pere, seed 0) | 556 → 540 (better in 6, the same in 2) | 61 → 61 | 47:03 → 58:13 |
+| Glasgow at the defaults, seed 1 (chatelet) | 73 → 54 (better in 6, worse in 1) | 6 → 4 | 1:26:06 → 1:47:05 |
+| ulx3s, seed 1 (chatelet; the first heat complete, 4 variants) | 9 → 9 | 2 → 2 | 10:29 → 11:57 |
+| ulx3s, seed 2 (chatelet) | 25 → 20 | 2 → 2 | 42:21 → 52:58 |
+
+KiCad's open on ulx3s by net: seed 0 GP23 / GP23, +3V3; seed 1 GND, +3V3 / GND, +3V3; seed 2 GND, LED5 / AUDIO_L3,
++3V3. **A plane net split by the fill is ulx3s's own spread, with the switch off as well** (seed 1 off has the
++3V3 one); the router routes every connection on seed 1 and leaves one on 0 and 2, both ways. So ulx3s over three
+seeds: KiCad 1, 2, 2 to 2, 2, 2, the router's open the same. Glasgow at the defaults over two seeds: 5, 6 to 3, 4.
+The time grows about x1.2 to x1.25 on the large boards (CPArti x1.24, Glasgow x1.26 and x1.24, ulx3s x1.03 to x1.25).
+
+### 2026-12-16, 03:59: the mainboard seed 4 from the start with `repSettle`: not the trial's seed 4
+
+`night16/mb-on-s4` (pere, alone, night15's settings): open per variant 18 17 26 27 24 15 31 32 = **190** against
+night15's 27 29 18 34 19 27 40 26 = 220 (better in 5, worse in 3: v2 18 to 26, v4 19 to 24, v7 26 to 32); best 18
+to 15; **KiCad 16 open** (15 nets) against 18, no error. Vias 900 to 987 against 934 to 1005. **1:30:40 against
+1:12:17 (x1.25)**, 18.1 GB both.
+
+**Not byte for byte the trial's seed 4** (172, KiCad 13), as expected wrongly in the night's plan: routing 1 (the
+pairs laid alone) has repair rounds of its own, and the switch acts there too; the trial went on from night15's
+routing 2, so its routing 1 was night15's. The pairs differ a little (531 against 533 mm a net, skew at most 0.56
+against 0.76 mm; coupled 94 %, 18 vias both). So the trial's five seeds measure the switch in routing 2's repair
+with all before it held (paired, little noise); a default is to be judged from the start, where one seed's chaos
+(about ±25 the sum) is as large as the gain seen here (-30).
+
+**04:00, seeds 0 to 3 from the start** (`night16/mb2.sh SEED...`, the switch on, night15's settings, two side by
+side as night15 ran them): 0 and 1 on pere (night15: 1:28:21 and 1:30:05 two at once), 2 and 3 on chatelet (times
+not comparable). Against night15's s0 to s3 (216, 237, 176, 232).
+
+### 2026-12-16, 06:27: the mainboard from the start with `repSettle`, five seeds: KiCad 18.2 to 14.2 open
+
+`night16/mb-on-s0`, `s1`, `s4` (pere), `night16/chatelet/mb-on-s2`, `s3` (chatelet, copied to pere):
+
+| Seed | Open per variant (switch on, from the start) | Sum (night15 → on) | Best | KiCad open (night15 → on) | Wall (night15 → on) |
+|---|---|---|---|---|---|
+| 0 | 21 23 16 28 11 28 39 17 | 216 → 183 | 20 → 11 | 21 → **11** | 1:28:21 → 2:20:07 (pere, two at once) |
+| 1 | 15 22 22 18 21 31 29 20 | 237 → 178 | 18 → 15 | 19 → **16** | 1:30:05 → 2:15:40 (pere, two at once) |
+| 2 | 20 25 24 26 15 28 19 21 | 176 → 178 | 13 → 15 | 14 → **15** | (chatelet) 2:23:23 |
+| 3 | 14 16 30 16 19 13 12 13 | 232 → 133 | 19 → 12 | 19 → **13** | (chatelet) 2:25:32 |
+| 4 | 18 17 26 27 24 15 31 32 | 220 → 190 | 18 → 15 | 18 → **16** | 1:12:17 → 1:30:40 (pere, alone) |
+| All | | **1081 → 862** | | **mean 18.2 → 14.2** | |
+
+**Better in 28 of 40 variants, worse in 12** (the trial from night15's routing 2: 32 and 5); the sum -5.5 a variant
+(the trial -6.5). KiCad better on four seeds, one worse on seed 2 (night15's best seed, as in the trial, where it
+was equal); no error but the open and seed 3's one starved thermal at J2-3 (GND), which night15's seeds 2 and 3
+had too. The pairs the same on all five (531 mm a net, coupled 94 %, skew at most 0.56 mm, 18 vias: routing 1 is
+the same on every seed, as before); dangling tracks / vias 4 to 6 / 8 to 15. 18.1 GB each, as night15.
+
+**The time on pere: x1.25 alone (seed 4), x1.59 and x1.51 two at once (seeds 0, 1)**, the two at once on the same
+machine with the same settings as night15's. The repair rounds: every variant now uses all 8 (night15 5.3 on
+average, `15:19` above), and the settle is heavier than the legalise. The bench's x1.31 and the large boards' x1.2
+to x1.25 (each pair side by side) are the like figure; the mainboard two at once pays most.
+
+### 2026-12-16, 07:00: `repSettle` the default (the user: "Yes, make it default")
+
+`Router.repSettle`: on unless `--fast` (as `repLegal=try`: the `--fast` decision of 2026-12-01 leaves the slow
+optimizations out); `-Dwe.t9.repSettle=false` goes back. The docs: the switch's row, `docs/switches/index.md`,
+`new/`, its explanation with the boards' figures; `routing-explained` (the repair's step and its table per stage)
+and `architecture`.
+
+The stages per variant over the five seeds from the start (the last settle before the drawing on; averages of 40
+variants, as the night15 table, which this way gives the same 23.0 / 23.0, 71.5 / 28.9, 18.1 / 30.5, 1.1 / 27.0):
+settled 26.6, first drawing 26.6 open and 72.4 rules broken, after the first repair round 23.0 and 38.9, after the
+last 19.8 and 6.4, finished 21.6. **The settle before the drawing ends 3.6 higher** than night15's (26.6 against
+23.0), though the switch acts only in the repair: it acts in routing 1's repair too (the pairs laid alone), whose
+pairs differ a little, and routing 2 starts from them; what that chaos weighs is not measured (the trial's five
+seeds, routing 1 held, ended 823 against 862 from the start). The repair then goes down from the drawing (26.6 to
+19.8) where night15's went up (23.0 to 30.5).
+
+### 2026-12-16, 08:30: the meander picture (the user: it shows the meander shorting over itself) — to finish
+
+The picture on `docs/using/pairs/` (and `docs/switches/routing/`), `sw-meander-round.svg` / `-square.svg`, is of
+2026-12-06 (8748b4d), before `PairTune` kept a bump off the wire's own other stretches (`ownStretch`, 2af6767,
+2026-12-09): its first bump lies on its own lead-in. A check (`selffold.py SES [NET...]`, scratch, in
+`build/eval-2026-11-17/day16-meander/` once copied there): no fold in any meander of the current runs
+(mainboard five seeds, Glasgow, ulx3s, CPArti, PCBWorld, the bench); it found the old picture's. Two folds of
+plain traces on the bench, not meanders: omnibone-bareboard GND (every run, as in `P-fix`, older) and km11g-small
+`g1.575` /I16_1 (`P-rs` only). **To do**: draw the round and square meanders again (`meanderpic.py SES PAIR OUT`,
+P red, N amber, other nets grey, 1 mm bar) from `day16-meander/round.ses` and `square.ses` (the nine pairs alone,
+`RouteSome`, the current jar, `-Dwe.pairs.tune.round=true/false`; runs started 08:31, lost if the desktop restart
+of 08:50 ended them: rerun), replace both SVGs, captions as before; `tools/docs-check.sh`. Tests after
+`repSettle` the default: 366, all passing. Nothing committed yet.
+
 ### 2026-12-15, 13:20 to 14:00: why seed 2's variant 5 is seed 4's
 
 The seed reaches the routing in one place only: the global selection's random generator (`Select`, `new

@@ -3622,12 +3622,14 @@ public final class Router {
   }
 
   /**
-   * T9 trial ({@code -Dwe.t9.repSettle}, off): a repair round ends with the whole settle (legal,
-   * shortened, filled, untangled, its vias planned again, the open rescued) instead of the legalise
-   * alone, so that what the round rips is placed again where there is room before it is drawn.
+   * {@code -Dwe.t9.repSettle}, on by default (2026-12-16), off when {@link Options#fast}: a repair
+   * round ends with the whole settle (legal, shortened, filled, untangled, its vias planned again, the
+   * open rescued) instead of the legalise alone, so that what the round rips is placed again where
+   * there is room before it is drawn. About 1.25 times the time on a dense board, fewer open.
    */
   private static boolean repSettle(Context ctx) {
-    return Boolean.parseBoolean(ctx.exp.getOrDefault("repSettle", System.getProperty("we.t9.repSettle", "false")));
+    return Boolean.parseBoolean(ctx.exp.getOrDefault(
+        "repSettle", System.getProperty("we.t9.repSettle", Boolean.toString(!ctx.options.fast))));
   }
 
   /** T9 measurement (-Dwe.t9.newOpen): per repair round, what it opens and whether that was in a violation. */
