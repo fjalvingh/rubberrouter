@@ -58,13 +58,21 @@ For working on the router:
 | [`notes/state.md`](notes/state.md) | where the work stands: each board's baseline, the candidate switches; with `todo.md`, `decisions.md`, `tried.md`, `boards.md` beside it |
 | [`notes/`](notes/README.md) | the journal: every measurement, night by night |
 
+## Releases
+
+**0.1.0** is the first release, **for testing and experimenting only**: the router does not yet finish the
+hardest boards, and what it routes should be checked with KiCad's design rule check before a board is made.
+On [the releases page](https://github.com/fjalvingh/topologicalrouter/releases) are the program (`rr-0.1.0-all.jar`, run with `java -jar` on Java 25) and the
+KiCad 10 plugin (`rubberrouter-kicad-0.1.0.zip`, installed with the Plugin and Content Manager's
+**Install from File...**; the jar is inside it).
+
 ## Building
 
 Java 25 (see [what you need](https://etc.to/software/rubberrouter/using/#what-you-need)).
 
 ```
 ./gradlew installDist                  # build/install/rr/bin/rr
-./gradlew fatJar                       # build/libs/rr-1.0.0-all.jar
+./gradlew fatJar                       # build/libs/rr-0.1.0-all.jar
 ./gradlew run --args='"boards/Word of RAM.dsn" -o out.ses'
 ./run ["boards/Word of RAM.dsn"]       # builds what changed, opens the application (with the board)
 ```
@@ -89,10 +97,10 @@ stored results. See
 ## Benchmarks
 
 ```
-java -cp build/libs/rr-1.0.0-all.jar to.etc.rr.bench.Run [--experiments] [--write]
-java -cp build/libs/rr-1.0.0-all.jar to.etc.rr.bench.Perf
-java -cp build/libs/rr-1.0.0-all.jar to.etc.rr.bench.DumpRoute out.json board.dsn [options]
-java -cp build/libs/rr-1.0.0-all.jar to.etc.rr.bench.Perturb [--out DIR | --compare A B]
+java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.Run [--experiments] [--write]
+java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.Perf
+java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.DumpRoute out.json board.dsn [options]
+java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.Perturb [--out DIR | --compare A B]
 ```
 
 `Run` routes every board of `boards/` and records completion, length ratio,

@@ -22,11 +22,14 @@ It needs Java 25 or later; the router itself comes with it.
 
 ## Installing
 
-Build the package once:
+!w Release 0.1.0 is for testing and experimenting only: check what the router lays with KiCad's design rule
+!w check before a board is made.
+
+Take `rubberrouter-kicad-0.1.0.zip` from [the releases page](https://github.com/fjalvingh/topologicalrouter/releases), or build the package yourself:
 
 ```
 ./gradlew fatJar
-python3 kicad-plugin/package.py        # writes build/kicad-plugin/rubberrouter-kicad-1.0.0.zip
+python3 kicad-plugin/package.py        # writes build/kicad-plugin/rubberrouter-kicad-0.1.0.zip
 ```
 
 Then in KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip. The two buttons

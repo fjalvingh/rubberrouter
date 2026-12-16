@@ -18,8 +18,8 @@
   "tags": ["routing", "autorouter"],
   "versions": [
     {
-      "version": "1.0.0",
-      "status": "development",
+      "version": "0.1.0",
+      "status": "testing",
       "kicad_version": "10.0"
     }
   ]

@@ -34,7 +34,7 @@ by the day they were added, the newest first; in the table at the end each switc
 On the `java` command line, before the class or the jar:
 
 ```
-java -Dwe.pairs.swap=true -Dwe.planes.join=false -jar build/libs/rr-1.0.0-all.jar board.dsn
+java -Dwe.pairs.swap=true -Dwe.planes.join=false -jar build/libs/rr-0.1.0-all.jar board.dsn
 java -Dwe.pairs=false -cp JAR to.etc.rr.bench.DumpRoute out.json board.dsn -o out.ses
 RR_OPTS='-Dwe.pairs.stop=false' build/install/rr/bin/rr board.dsn
 ```

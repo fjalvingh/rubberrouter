@@ -24,7 +24,7 @@ To run one (the jar is built for Java 25):
 
 ```
 J=~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin
-JAR=build/libs/rr-1.0.0-all.jar
+JAR=build/libs/rr-0.1.0-all.jar
 mkdir -p /tmp/pics && $J/javac -cp $JAR -d /tmp/pics tools/pictures/*.java
 $J/java -cp $JAR:/tmp/pics MapPicture docs/routing-explained/map.svg
 ```

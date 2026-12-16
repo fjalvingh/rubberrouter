@@ -27,7 +27,7 @@ import com.google.gson.GsonBuilder;
  * printed, and the time it took.
  *
  * <pre>
- * java -cp build/libs/rr-1.0.0-all.jar to.etc.rr.bench.DumpRoute out.json \
+ * java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.DumpRoute out.json \
  *     board.dsn [cli arguments] [--cost NAME=VALUE ...] [--race-all]
  * </pre>
  *
