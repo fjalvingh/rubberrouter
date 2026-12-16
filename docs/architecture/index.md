@@ -324,7 +324,8 @@ sections 4 to 8).
      use.)
    - Geometry: `Router.realize` per layer in threads; DRC feedback
      (`penalise` lowers capacities and raises history at the violation,
-     then up to five rounds of rip-up and `legalise`), up to `drcRounds`
+     then up to five rounds of rip-up and a `settle`, `legalise` alone with
+     `--fast`), up to `drcRounds`
      times; what still violates is dropped (`Router.drop`, which notes the
      rule in `Context.broke`). If the repair disturbed anything, a settle
      again, three tries at most: a try the check passes is taken; from one

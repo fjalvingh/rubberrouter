@@ -325,9 +325,10 @@ and the board edge.
      less than it holds, and its history price goes up.
    - **Negotiate** for five rounds (section 9.2), so that wires move off the narrowed gates. The best state is
      kept, which on the mainboard is mostly the one it started from.
-   - **Legalise:** each over-full gate first loses a wire that fits elsewhere; then, as in the settle's first two
-     steps, the connection on the most over-full gates is ripped until none is over-full, and what fits is put
-     in.
+   - **Settle:** each over-full gate first loses a wire that fits elsewhere; then the whole settle (section 9.3)
+     runs: the connection on the most over-full gates is ripped until none is over-full, and what was ripped or
+     left open is refined, untangled, given its vias again and put back where it fits. So each round is also a
+     round of improvement.
    - **Draw and check** again.
 3. **Drop:** what still breaks a rule after the last round is taken out and left open.
 4. **Settle again:** the whole settle (section 9.3) runs on the repaired state, up to three times. A connection
@@ -337,22 +338,24 @@ and the board edge.
    that now fits and draws clean is put in, the vias are slid to straighten the traces, and what fits after that
    is put in too.
 
-With `--fast` the routing's repair leaves out the negotiation and the tries.
+With `--fast` the routing's repair leaves out the negotiation and the tries, and a round ends with only the
+legalise of the settle's first steps.
 
-**What it does on the mainboard** (five runs, eight variants each, 2026-12-15; the figures are averages per
-variant):
+**What it does on the mainboard** (five runs, eight variants each, 2026-12-16; the figures are averages per
+variant; before 2026-12-16 a round ended with the legalise alone, shown beside):
 
-| Stage | open | rules broken |
-|---|---|---|
-| settled (section 9.3) | 23.0 | |
-| first drawing | 23.0 | 71.5 |
-| after the first repair round | 28.9 | 18.1 |
-| after the last repair round | 30.5 | 1.1 |
-| finished (steps 3 to 5) | 26.9 | 0 |
+| Stage | open | rules broken | open, legalise alone | rules broken, legalise alone |
+|---|---|---|---|---|
+| settled (section 9.3) | 26.6 | | 23.0 | |
+| first drawing | 26.6 | 72.4 | 23.0 | 71.5 |
+| after the first repair round | 23.0 | 38.9 | 28.9 | 18.1 |
+| after the last repair round | 19.8 | 6.4 | 30.5 | 1.1 |
+| finished (steps 3 to 5) | 21.6 | 0 | 27.0 | 0 |
 
-The first round clears three quarters of the broken rules and opens about six connections to do it; the settle
-afterwards wins back about three. The drawing and its repair cost about four open connections a variant, and the
-repair takes a fifth to a third of a variant's time.
+A round that ends with the legalise alone clears rules by opening connections: the first cleared three quarters
+of them and opened about six. A round that ends with the whole settle clears them more slowly, every variant uses
+all eight rounds, but each round also closes connections, so the routing leaves the drawing with fewer open than
+it went in with. The price is time: the whole run takes about a quarter longer.
 
 !i **A known limit.** A wire only gets discs at the corners of its own triangles. When a neighbour bends round a
 !i corner outside them, the drawing does not know, and the traces come out too close; the repair then has to

@@ -18,7 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.t9.repSettle`](../drawing/index.md#we-t9-repsettle) | off | candidate | A repair round ends with the whole settle, not the plain legalise. |
+| [`we.t9.repSettle`](../drawing/index.md#we-t9-repsettle) | on (off with `--fast`) | default | A repair round ends with the whole settle, not the plain legalise (the default since 2026-12-16). |
 
 ## 2026-12-14
 
