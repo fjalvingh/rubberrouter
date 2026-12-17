@@ -32,6 +32,8 @@ that a later change can be measured against them again.
 | `we.pairs.outward` | off | candidate | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
 | `we.pairs.portLeads` | off | candidate | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
 | `we.pairs.moveVias` | off | candidate | With `pairs.alone`: a pair not laid because one of the router's own vias to a plane left a gap too narrow is laid again with the vias to the planes kept off that gap ([see below](#we-pairs-movevias)). |
+| `we.pairs.leaveWays` | off | candidate | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
+| `we.keptNoBone` | off | candidate | A ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) gets no way out and no dog-bone ([see below](#we-keptnobone)). |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
 | <a id="we-pairs-portreach"></a>`we.pairs.portReach` | 8 | knob | With `pairs`: mm past an end's pads a port is looked for. |
@@ -740,6 +742,30 @@ they would of the pair's copper; the pairs are then laid again (at most three ro
 little, and the pair is laid at once, on the top layer, coupled 86 % and tuned.
 
 On Glasgow, the mainboard and ulx3s no pair fails so, and nothing changes.
+
+<a id="we-pairs-leaveways"></a>**`pairs.leaveWays` (off, a candidate since 2026-12-17): the pairs leave the other
+balls a way out.** A ball deep in a ball grid leaves through a via in one of the four gaps round it. The pairs are laid
+first, on a board where nothing else is routed yet, and nothing tells them that a gap they pass is the last one some
+other ball has. On Glasgow the pairs' vias, and their traces on the inner layers, filled all four gaps round several
+balls of the FPGA (U8). Three of those balls, K1, K3 and P7, stayed open in each of eight whole runs with pairs, and
+in neither of two without.
+
+With the switch, the router looks after laying the pairs which balls of other nets have neither a way out nor a
+dog-bone any more, though they had one on the board without the pairs. The place each of them had is kept free, and
+the pairs are laid again round it. A pair that can then no longer be laid may first have a lead turned; if it could
+already, it gets back the kept place nearest to where it is stuck. There are at most six such rounds, and the one
+with the fewest balls shut in counts, if it lays every pair that was laid before.
+
+On Glasgow's pairs laid first (one seed) 12 balls were shut in, and 4 with the switch, with the same 23 pairs laid and
+their traces 7 % shorter (504 mm a side against 540). It takes time: the six rounds took 17 minutes, on top of 9.
+
+!i Whether the whole board then ends with fewer open connections is still being measured.
+
+<a id="we-keptnobone"></a>**`keptNoBone` (off, a candidate since 2026-12-17): nothing for a ball that is finished.**
+Before the routing, the balls of a ball grid get their ways out and dog-bones. A ball whose net is joined already, by
+a pair laid first or a trace locked on the board, got them too: on Glasgow 17 second vias and 3 to 5 second ways out
+under U8, taken out again at the end but in the way of every other net until then. With the switch such a ball gets
+neither. On the mainboard it is 2 vias and 3 ways out. A board without kept copper is routed the same either way.
 
 <a id="we-pairs-joinnear"></a>**`pairs.joinNear` and `pairs.first`** are explained above, with the ports and with the negotiation.
 

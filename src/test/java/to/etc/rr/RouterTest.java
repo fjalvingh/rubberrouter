@@ -284,6 +284,12 @@ class RouterTest {
     assertEquals(1, why.wire());
     assertEquals(Diagnosis.Cause.WALLED, why.cause());
     assertTrue(why.blockers().stream().noneMatch(b -> b.kind().own()));
+    // it is told of the end that is shut in (the pad in the ring, 4 x 4 mm inside it), not of the
+    // other, which reaches the rest of the board
+    String reaches = why.note().substring(why.note().indexOf(" reaches ") + 9, why.note().indexOf(" mm2"));
+    assertTrue(Double.parseDouble(reaches) > 5 && Double.parseDouble(reaches) < 16, why.note());
+    assertFalse(why.blockers().isEmpty());
+    assertTrue(why.blockers().stream().allMatch(b -> b.kind() == Diagnosis.Kind.COPPER), () -> "round it " + why.blockers());
   }
 
   /**

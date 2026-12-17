@@ -225,9 +225,11 @@ public final class Diagnosis {
     }
     List<Tight> tight;
     Set<Blocker> blockers = new LinkedHashSet<>();
+    Shut shut = null;
     if (way == null) {
       cause = Cause.WALLED;
-      tight = walls(ctx, c, who);
+      shut = shut(ctx, c, who);
+      tight = shut == null ? List.of() : shut.tight();
     } else {
       tight = new ArrayList<>();
       for (Search.Route r : way.routes) {
@@ -264,7 +266,17 @@ public final class Diagnosis {
         }
       }
     }
-    return new Open(c.wireId, c.netId, c.src, c.dst, cause, tight, List.copyOf(blockers), Double.NaN, 0, "");
+    if (shut != null) { // (what closes the part the end can reach, the router's own first)
+      for (boolean own : new boolean[] {true, false}) {
+        for (Blocker b : shut.round()) {
+          if (b.kind().own() == own) {
+            blockers.add(b);
+          }
+        }
+      }
+    }
+    return new Open(
+        c.wireId, c.netId, c.src, c.dst, cause, tight, List.copyOf(blockers), Double.NaN, 0, shut == null ? "" : shut.said());
   }
 
   /**
@@ -366,18 +378,35 @@ public final class Diagnosis {
   }
 
   /**
-   * What walls a connection in that has no way even across other wires: round what either pad
-   * reaches on each layer, the gates that are too narrow for its trace with nothing on them.
+   * The end of a connection that is shut in: its pad's name and what it can reach, in words; the
+   * gates round that too narrow for its trace with nothing on them; and what stands round it, the
+   * nearest to the pad first.
    */
-  private static List<Tight> walls(Context ctx, Connection c, Who who) {
-    List<Tight> out = new ArrayList<>();
+  private record Shut(String said, List<Tight> tight, List<Blocker> round) {}
+
+  /**
+   * What walls a connection in that has no way even across other wires. Either of its ends reaches
+   * some part of each layer it stands on; the one that reaches the least is the one shut in (the
+   * other may reach most of the board, whose narrow gaps anywhere say nothing: Glasgow, 2026-12-17).
+   * Where copper closes round it there is no gate at all, only the outlines: they are told as what
+   * stands round it. Null if neither end is on a layer traces run on.
+   */
+  private static Shut shut(Context ctx, Connection c, Who who) {
+    Shut least = null;
+    double leastArea = Double.POSITIVE_INFINITY;
     for (int[] ends : new int[][] {{c.src, c.dst}, {c.dst, c.src}}) {
       double[] goal = ctx.padCentre(ends[1]);
+      double[] from = ctx.padCentre(ends[0]);
+      double area = 0.0;
+      List<String> on = new ArrayList<>();
+      List<Tight> tight = new ArrayList<>();
+      Map<Blocker, Double> round = new LinkedHashMap<>(); // (-> how far from the pad)
       for (Layer l : ctx.layers) {
         PlanarMap m = l.pmap;
         if (!ctx.board.traces(l.index) || !m.padEdges.containsKey(ends[0])) {
           continue;
         }
+        on.add(l.name);
         Search.Found f =
             Search.search(
                 m,
@@ -401,25 +430,50 @@ public final class Diagnosis {
           if (best[t] == Double.POSITIVE_INFINITY) {
             continue;
           }
+          int a = m.triV[3 * t];
+          int b = m.triV[3 * t + 1];
+          int d = m.triV[3 * t + 2];
+          area += Math.abs((m.vx[b] - m.vx[a]) * (m.vy[d] - m.vy[a]) - (m.vx[d] - m.vx[a]) * (m.vy[b] - m.vy[a])) / 2.0;
           for (int j = 0; j < 3; j++) {
             int e = m.triE[3 * t + j];
             int n = m.triN[3 * t + j];
-            if (e < 0 || n < 0 || n >= best.length || best[n] != Double.POSITIVE_INFINITY) {
+            if (e < 0 || (n >= 0 && n < best.length && best[n] != Double.POSITIVE_INFINITY)) {
               continue;
             }
-            if (m.edgeKind[e] == PlanarMap.GATE
+            if (n >= 0
+                && m.edgeKind[e] == PlanarMap.GATE
                 && l.state.cap[e] + 1e-9 < l.state.on(e, c.weight, c.netId)
                 && seen.add(e)) {
-              out.add(tight(ctx, l, e, c, who));
+              tight.add(tight(ctx, l, e, c, who));
+            }
+            double far = Geo.hypot(m.edgeMid[2 * e] - from[0], m.edgeMid[2 * e + 1] - from[1]);
+            for (int k = 0; k < 2; k++) {
+              Blocker w = who.at(l, m.edgeV[2 * e + k]);
+              if (w != null && w.net() != c.netId) {
+                round.merge(w, far, Math::min);
+              }
             }
           }
         }
       }
+      if (on.isEmpty() || area >= leastArea) {
+        continue;
+      }
+      leastArea = area;
+      List<Map.Entry<Blocker, Double>> near = new ArrayList<>(round.entrySet());
+      near.sort(Map.Entry.comparingByValue()); // (stable)
+      List<Blocker> first = new ArrayList<>();
+      for (var e : near.subList(0, Math.min(MOST, near.size()))) {
+        first.add(e.getKey());
+      }
+      least = new Shut(
+          who.name(ends[0]) + " reaches " + to.etc.rr.util.Num.fixed(area, 2) + " mm2 on " + String.join(" and ", on),
+          tight,
+          first);
     }
-    return out;
+    return least;
   }
 
-  /** What stands at a vertex of a layer's map. */
   /**
    * Each gate of a wire's way, a line each: its layer, kind and length, its capacity and load, the
    * room its width gives, what the wire puts on it, how many wires cross it, and what bounds it at
@@ -449,6 +503,7 @@ public final class Diagnosis {
     return out;
   }
 
+  /** What stands at a vertex of a layer's map. */
   static final class Who {
     private final Context ctx;
     private final List<Spatial.Tree> trees = new ArrayList<>();
@@ -499,7 +554,30 @@ public final class Diagnosis {
             : new Blocker(Kind.COPPER, 0, -1, "");
       }
       Blocker pad = pad(l, at, near);
-      return pad == null ? new Blocker(Kind.COPPER, obs, -1, "") : pad;
+      return pad == null ? new Blocker(Kind.COPPER, obs, kept(l, at), "") : pad;
+    }
+
+    /** The net of the kept trace or via nearest to a point (a pair laid first, a locked trace), or -1. */
+    private int kept(Layer l, Point at) {
+      int net = -1;
+      double least = near;
+      for (to.etc.rr.board.Obstacle o : ctx.board.obstacles) {
+        if (o.wired && o.netId >= 0 && o.on(l.index) && o.shape.getEnvelopeInternal().distance(at.getEnvelopeInternal()) < least) {
+          double d = o.shape.distance(at);
+          if (d < least) {
+            least = d;
+            net = o.netId;
+          }
+        }
+      }
+      return net;
+    }
+
+    /** The name of a pad; of a dog-bone's via or a way out's end that of the ball it stands for. */
+    String name(int pad) {
+      Pad p = byId.get(pad);
+      Pad of = p != null && p.boneOf >= 0 ? byId.get(p.boneOf) : p;
+      return of == null ? "via" + pad : of.name;
     }
 
     /** The pad of layer {@code l} nearest to a point where a trace came too near copper, or null. */
@@ -589,6 +667,9 @@ public final class Diagnosis {
 
   /** The part most of the tight places of {@code o} lie at, or that of its first pad. */
   private static String at(Open o, Map<Integer, Pad> pads) {
+    if (o.cause() == Cause.WALLED && !o.note().isEmpty()) { // (the end that is shut in)
+      return part(o.note().substring(0, o.note().indexOf(" reaches ")));
+    }
     Map<String, Integer> count = new TreeMap<>();
     for (Tight t : o.tight()) {
       Set<String> parts = new TreeSet<>();

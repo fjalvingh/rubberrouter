@@ -290,4 +290,70 @@ public class DogboneTest {
     List<Pad> balls = board.pads.subList(0, 64);
     assertTrue(Router.array(balls));
   }
+
+  /**
+   * A deep ball whose net the kept copper joins already (a pair laid first: here a stub, a via, a
+   * trace on the back and a via at the pad) gets a dog-bone like any other by default, and none where
+   * the finished nets are left out ({@code -Dwe.keptNoBone}); the ball of a net the kept copper
+   * reaches and does not join still gets one.
+   */
+  @Test
+  void aBallItsKeptCopperJoinsAlreadyNeedsNoDogbone() {
+    for (boolean whole : new boolean[] {true, false}) {
+      Board board = bga(6, Set.of());
+      Map<Integer, Pad> pads = byId(board);
+      int ball = 2 * 6 + 2; // (the third ring)
+      double[] from = pads.get(ball).centre();
+      double[] to = pads.get(36 + ball).centre();
+      double[] via = {from[0] + 0.5 * PITCH, from[1] + 0.5 * PITCH};
+      keep(board, Geo.stroke(List.of(from, via), 0.075), ball, Set.of(0));
+      keep(board, Pad.circlePolygon(via[0], via[1], 0.225), ball, null);
+      keep(board, Geo.stroke(List.of(via, to), 0.075), ball, Set.of(1));
+      if (whole) {
+        keep(board, Pad.circlePolygon(to[0], to[1], 0.225), ball, null);
+      }
+      assertEquals(whole ? Set.of(ball) : Set.of(), Context.allDoneByKept(board));
+      assertTrue(Dogbone.place(board, 3, Set.of()).bones().stream().anyMatch(b -> b.ball() == ball));
+      Dogbone.Result r = Dogbone.place(board, 3, Context.allDoneByKept(board));
+      assertEquals(!whole, r.bones().stream().anyMatch(b -> b.ball() == ball));
+      // (and the same for a ball of the outer rings and its way out)
+      int second = 1 * 6 + 2;
+      assertTrue(Breakout.place(board, 3, Set.of()).bones().stream().anyMatch(b -> b.ball() == second));
+      assertTrue(Breakout.place(board, 3, Set.of(second)).bones().stream().noneMatch(b -> b.ball() == second));
+    }
+  }
+
+  /**
+   * The balls that copper laid first shuts in ({@link WaysLeft}): with a trace of another net on the
+   * back across the gaps round a deep ball it gets no dog-bone, its place on the board without that
+   * trace is told, and with that place kept as copper of no net nothing may cross it.
+   */
+  @Test
+  void aBallShutInByCopperLaidFirstIsTold() {
+    Board board = bga(6, Set.of());
+    double[] c = byId(board).get(2 * 6 + 2).centre();
+    Board with = board.shallowCopy();
+    with.obstacles = new ArrayList<>(board.obstacles);
+    for (int s = -1; s <= 1; s += 2) { // (a trace down each column of gaps beside the ball)
+      keep(with, Geo.stroke(List.of(new double[] {c[0] + s * 0.5 * PITCH, 10}, new double[] {c[0] + s * 0.5 * PITCH, 30}), 0.075), 999, Set.of(1));
+    }
+    to.etc.rr.plan.Options options = new to.etc.rr.plan.Options();
+    List<WaysLeft.Way> shut = WaysLeft.shut(board, with, options, Set.of());
+    assertTrue(shut.stream().anyMatch(w -> w.ball().equals("U1-14") && w.via() != null), () -> "shut in: " + shut);
+    assertTrue(shut.stream().noneMatch(w -> w.via() == null)); // (a trace on the back shuts no way out on the front)
+    assertEquals(List.of(), WaysLeft.shut(board, board, options, Set.of()));
+    assertTrue(WaysLeft.shut(board, with, options, Set.of(14)).stream().noneMatch(w -> w.ball().equals("U1-14")));
+    for (WaysLeft.Way w : shut) {
+      assertEquals(2, w.kept().size());
+      assertTrue(w.kept().stream().allMatch(o -> o.copper && o.netId == -1 && !o.wired));
+    }
+  }
+
+  private static void keep(Board board, org.locationtech.jts.geom.Geometry g, int net, Set<Integer> layers) {
+    for (org.locationtech.jts.geom.Polygon p : Geo.polygons(g)) {
+      to.etc.rr.board.Obstacle o = new to.etc.rr.board.Obstacle(p, net, layers);
+      o.wired = true;
+      board.obstacles.add(o);
+    }
+  }
 }

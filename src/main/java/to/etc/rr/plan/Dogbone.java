@@ -279,6 +279,11 @@ public final class Dogbone {
    * Pad#boned} set; the input is not changed.
    */
   public static Result place(Board board, int depth) {
+    return place(board, depth, Context.doneByKept(board));
+  }
+
+  /** {@link #place(Board, int)}; {@code done}: the routed nets whose balls get none, joined already by copper that is kept. */
+  static Result place(Board board, int depth, Set<Integer> done) {
     Rules rules = board.rules;
     int nlayers = board.layers.size();
     if (nlayers < 2 || !(rules.viaDiameter > 0)) {
@@ -350,7 +355,7 @@ public final class Dogbone {
         boolean plane = board.planeNets.contains(ball.netId);
         if (ball.netId < 0
             || (plane ? Fanout.covered(board, ball) || !inner.containsKey(ball.netId)
-                : !routed.contains(ball.netId) || (ring < depth && !ball.boneAlways))) {
+                : !routed.contains(ball.netId) || done.contains(ball.netId) || (ring < depth && !ball.boneAlways))) {
           continue;
         }
         List<int[]> gaps = new ArrayList<>(); // (gap i, gap j: doubled), cost

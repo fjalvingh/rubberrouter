@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). State of 2026-12-15, morning. Run directories are
+Rewritten when something changes; not a diary (the journal is). State of 2026-12-17, 08:15. Run directories are
 under `build/eval-2026-11-17/` unless they start with `build/perturb/`; they survive a reset, not `./gradlew clean`.
 "Per variant" is the sum of open connections over the eight raced variants, the fairer comparison; "KiCad" is
 KiCad's count of open connections with the zones filled.
@@ -138,6 +138,8 @@ keeps its hole from the others' as a new one does; the bench byte for byte; comm
 | `-Dwe.pairs.channel` | a pair in the far row of a two-row connector starts under the near row, by a via pair in the channel beside its pins; where no channel place serves and the pair would be left out, its ends as without it (2026-12-17) | Glasgow's stage 1: every J6 pair on 3 seeds, none round an end, copper longer (294 mm a side against the designers' 236); Glasgow whole 12, 20, 19 (none 15, 22, 13): within the spread. **Alone it costs the mainboard pairs** (7 of 9 with the fallback, 6 without: the run stops); with `moveVias` 9 of 9 | the mainboard whole with all four (`day17/mb4.sh`, chatelet, 5 seeds) |
 | `-Dwe.pairs.outward` and `-Dwe.pairs.portLeads` | a tie of the two ways goes to the end not facing into its part; a port may stand behind the other end's start in a last mode; a port placed by its leads | Bank C's Vin the designers' way (78 %, skew 1.3); with `channel` Glasgow's stage 1 lays all 23 it can on 3 seeds (the run goes on); the mainboard's stage 1 byte for byte (without `channel`); ulx3s byte for byte with `outward`, `portLeads` moves USB_FPGA_D (41.9 mm against 39.3), ulx3s whole with all four 4, 3, 8 against 6, 7, 6 (the same jar, 2026-12-17); the bench byte for byte (off); Glasgow whole with `channel` 19, 17, 12 (none 15, 22, 13) | the mainboard whole (`mb4.sh`) |
 | `-Dwe.pairs.moveVias` | with the pairs laid first: a pair not laid for a gap too narrow at the router's own plane via gets the plane vias kept off that gap, and the pairs are laid again | CPArti's USB_D_P/_N laid (86 %, tuned), the run goes on; CPArti whole 63, 60 against 61 without (seed 0); with `channel` the mainboard's ETH_TRD2 and PCIE_FPGA_TX laid (9 of 9) | CPArti seeds (pere `cp2.sh`); the mainboard whole (`mb4.sh`) |
+| `-Dwe.pairs.leaveWays` | with the pairs laid first: a ball of another net they shut in (no way out, no dog-bone, where it had one without them) has that place kept free and the pairs are laid again, up to six rounds; a round counts only with every pair laid | Glasgow's stage 1, seed 0 (`day17/lw/h-s0`): 12 balls of U8 shut in to 4, the same 23 pairs, 504 mm a side against 540, 17 minutes more; the mainboard's pairs shut in next to none | Glasgow whole, 3 seeds (`day17/glw.sh`, chatelet) |
+| `-Dwe.keptNoBone` | a ball whose net kept copper joins already gets no second way out or dog-bone (Glasgow's U8: 17 vias, 3 to 5 ways out; the mainboard's U1: 2 and 3) | frees room, by itself no shut-in ball; the bench byte for byte (off) | Glasgow whole, 3 seeds (`glw.sh`); the mainboard |
 | `-Dwe.pairs.first` | with pairs: a pair's connection placed before single nets | the whole mainboard, one run: 4 pairs laid, KiCad 33 (without: 7, 26) | more runs if it is to be judged |
 | `-Dwe.replan.more=N` | N more vias where each saves `replan.worth` (30) pitches | ALU 36 vias for 10 % less copper, omnibone-bareboard -8 vias for +31 %, km11g-big worse; the mainboard not worse | a knob, off (the user, 2026-12-08): no runs planned |
 | `-Dwe.wideNarrow=1` | a wide wire pays for gates that take only a base trace | PCBWorld 107 either way; bench neutral; mainboard no gain | a knob, off (the user, 2026-12-08): no runs planned |
@@ -147,6 +149,26 @@ With `planes.join` the count of open connections has the plane groups in it and 
 signals and KiCad's count.
 
 ## Waiting for the user
+
+- **The pair trials of 2026-12-17 (committed 4819934, all off; `11-pairs.md` 2026-12-17)**: `pairs.channel`,
+  `pairs.outward`, `pairs.portLeads`, `pairs.moveVias` (and `pairs.leftLoose`, no gain). Asked of the user: make
+  the four the default together, once the mainboard holds, and take `leftLoose` out. `channel` must not be on
+  without `moveVias` (alone the mainboard lays 7 of 9 and stops). Measured with all four (or three, Glasgow):
+  Glasgow's stage 1 lays all 23 pairs it can on 3 seeds, whole 19, 17, 12 against 15, 22, 13 (within the spread);
+  CPArti 63, 60, 59 against 61, 60, 63, its USB pair laid; ulx3s 4, 3, 8 against 6, 7, 6 (the same jar,
+  `day17/u0.sh`); the mainboard's stage 1 9 of 9, 513 mm a side against 530; the bench byte for byte (off).
+  **Running at the restart: the mainboard whole with all four** on chatelet (`day17/mb4.sh`, pid in `mb4.pid`,
+  `rr-f2.jar`, heat 8, 16 GB, seeds 0 to 2 from 05:55, then 3 and 4; done about 11:30): read
+  `ssh chatelet.local cat ~/git/routing/WeaveEngine-java/build/eval-2026-11-17/day17/mb4.out` and
+  `grep mb4 .../day17/results.txt`; against `night16/mb-on-s0..s4`, KiCad 11, 16, 15, 13, 16 (mean 14.2).
+  (Corrected at 09:12: the first three seeds still ran, all five about 12:30.)
+  **Then, the user's order (2026-12-17): "what pairs broke"** (begun 08:25, `11-pairs.md`): the pairs shut in the
+  same balls of Glasgow's U8 on every run (K1, K3, P7 open in eight of eight, in none without pairs); the diagnosis
+  that named C152 was wrong and is mended. Trials `pairs.leaveWays` and `keptNoBone` (the table
+  above); whole runs queued on chatelet after the mainboard (`day17/glw.sh`, out in `glw.out`, done about 20:00).
+  /ADC/A1 at U7 open on every run with pairs: not looked at. Also open: J6 laid in full but untidy (56 vias, 294 mm a side against
+  the designers' 32 and 236; a bundle in order would be larger work, not started). The `moveVias` picture
+  (CPArti, no licence) was left out of the docs; one from the mainboard (ETH_TRD2 at J1603) is offered.
 
 - **Checkpoints of long runs (T33, committed 2026-12-14)**: `--checkpoints DIR [--checkpoint-every N]`, `--go-on`,
   `--go-on-from DIR`; killed runs on the bench and the mainboard gone on byte for byte (`15-checkpoints.md`). On the

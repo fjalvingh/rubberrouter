@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-16, 07:00)
+## Now (2026-12-17, 08:15)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -68,7 +68,12 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **Pair candidates of 2026-12-17** (all off; `notes/state.md`, `11-pairs.md`): `pairs.channel` (only with
   `moveVias`: alone it costs the mainboard 2 pairs), `outward`, `portLeads`, `moveVias`. Together: Glasgow's stage 1
   lays all 23 it can, Bank C's Vin the designers' way; CPArti's USB pair laid; ulx3s 4, 3, 8 against 6, 7, 6; the
-  mainboard 9 of 9, its whole five seeds `day17/mb4.sh` (chatelet). `leftLoose`: no gain.
+  mainboard 9 of 9, its whole five seeds `day17/mb4.sh` (chatelet, running at the 08:15 restart, done about
+  12:30; how to read it: `notes/state.md`, "Waiting for the user"). `leftLoose`: no gain. Asked: the four the
+  default together if the mainboard holds.
+- **"What pairs broke"** (2026-12-17, 08:25 on): the pairs shut in the same balls of Glasgow's U8 every
+  run; trials `pairs.leaveWays` (12 shut in to 4, every pair laid) and `keptNoBone`, off; the walled-in message mended.
+  Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00).
 - **T7 paused** (a wide connection narrowed along its way; 2026-12-15): the user looks at the mainboard's narrow
   runs first; the definition so far in `notes/decisions.md`, the check `tools/narrow_check.py`
   (`notes/17-necking.md`).

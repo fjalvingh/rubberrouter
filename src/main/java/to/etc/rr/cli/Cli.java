@@ -1016,18 +1016,20 @@ public final class Cli {
           return String.join("; ", parts);
         }
       case WALLED:
-        return "no way at all, even across other traces"
-            + (o.tight().isEmpty()
-                ? ""
-                : ": "
-                    + o.tight().size()
-                    + (o.tight().size() == 1 ? " gap" : " gaps")
-                    + " round what it reaches too narrow for its trace, the nearest on "
-                    + board.layers.get(o.tight().get(0).layer())
-                    + " between "
-                    + (o.tight().get(0).a() == null ? "open space" : said(o.tight().get(0).a(), names))
-                    + " and "
-                    + (o.tight().get(0).b() == null ? "open space" : said(o.tight().get(0).b(), names)));
+        {
+          List<String> by = new ArrayList<>();
+          for (Diagnosis.Blocker b : o.blockers()) {
+            if (by.size() < 4 && !by.contains(said(b, names))) {
+              by.add(said(b, names));
+            }
+          }
+          return "no way at all, even across other traces"
+              + (o.note().isEmpty() ? "" : ": " + o.note() + ", and there is no way on from there")
+              + (by.isEmpty() ? "" : "; round it " + String.join(", ", by))
+              + (o.tight().isEmpty()
+                  ? ""
+                  : "; " + o.tight().size() + (o.tight().size() == 1 ? " gap" : " gaps") + " out of there too narrow for its trace");
+        }
       case NO_PLANE:
         return "no copper of its plane within reach"
             + (Double.isNaN(o.far()) ? "" : " (the nearest is " + fixed(o.far(), 1) + " mm away)");

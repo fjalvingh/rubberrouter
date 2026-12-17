@@ -626,6 +626,31 @@ public final class Context {
   }
 
   /**
+   * A trial ({@code -Dwe.keptNoBone}, off): a ball of an area array whose net the kept copper joins
+   * already ({@link #doneByKept}) gets no way out and no dog-bone: nothing is routed from it, and a
+   * second via under the array takes the place of a ball's that needs one. Glasgow, 2026-12-17: 17 of
+   * U8's balls whose pairs were laid first got a dog-bone's via all the same.
+   */
+  static final boolean KEPT_NO_BONE = Boolean.getBoolean("we.keptNoBone");
+
+  /** The nets with kept copper that have nothing left to route ({@link #joinedByKept}); empty without {@link #KEPT_NO_BONE}. */
+  static Set<Integer> doneByKept(Board board) {
+    return KEPT_NO_BONE ? allDoneByKept(board) : Set.of();
+  }
+
+  /** As {@link #doneByKept}, whatever the switch. */
+  static Set<Integer> allDoneByKept(Board board) {
+    Set<Integer> nets = new java.util.TreeSet<>();
+    for (Obstacle o : board.obstacles) {
+      if (o.wired && o.netId >= 0) {
+        nets.add(o.netId);
+      }
+    }
+    nets.removeIf(n -> !joinedByKept(board, n));
+    return nets;
+  }
+
+  /**
    * Whether the kept traces and vias on the board ({@link Obstacle#wired}) join all of net {@code
    * netId}'s pads already, so that it has nothing left to route (as {@link #decompose} finds it).
    * False for a net without kept copper or with fewer than two pads.

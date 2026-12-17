@@ -3346,3 +3346,53 @@ and no switch (`day17/u0.sh`, pere) runs, to tell the switches from the jar.
 the baseline exactly (the jar changes nothing with the switches off). **With all four 4, 3, 8 (mean 5.0, 56 a
 variant) against 6, 7, 6 (6.3, 69)**: on ulx3s the four are `portLeads` alone (stage 1 byte for byte), whose only
 change is USB_FPGA_D's ports (41.9 mm against 39.3).
+
+### 2026-12-17, 08:25 to 08:40: what the pairs break on Glasgow: the balls of U8 they shut in (trials `keptNoBone`, `pairs.leaveWays`)
+
+**The same balls stay open on every run.** Over eight whole runs with pairs (night17 `glasgow-on`, `-s1`, `-s2`; day17
+`glasgow-cl-s0`, `-s1`, `glasgow-ow-s0` to `-s2`) U8's K1, K3 and P7 are open in all eight, K2 in seven; of the five
+(`cl`, `ow`) T1 in four, J3 in four, J1 and N7 in three; /ADC/A1 at U7 in all eight. Without pairs (night16
+`glasgow-on`, `chatelet/glasgow-s1-on`) none of these is open but J1 once. N9 and P9 are open in every run, pairs or
+not (resistors' pads on B.Cu fill their gaps). The count's spread (12 to 23) had hidden it.
+
+**The diagnosis was wrong** (04:05's question): the "nearest gap at C152" is none of these balls'. `Diagnosis.walls` took
+the narrow gaps round what *either* end reaches; the far end reaches most of B.Cu, so every open connection got the
+same slivers all over the board, up to 40 mm away. Where copper closes round a ball the map has no gap at all, only
+outlines, so the near end gave nothing. Now the end that reaches the least is told, with what it reaches (mm2, layer)
+and what stands round it, kept copper by its net (`Diagnosis.shut`).
+
+**What shuts them in** (scratch `day17/u8/`, `WaysOut`: the ways out and dog-bones laid on the board with a run's pairs
+kept, 3 s a run). Two guesses were wrong: (1) the missing ways out (73 or 74 of 88) are not these balls': 12 of the 14
+are the pairs' own, which need none; only K1 and K2 lose theirs (Z14). (2) Balls whose pair is laid already got a
+second dog-bone via (17 of U8's) and a second way out (3 to 5) in stage 2; leaving them out gives none of the open
+balls a place by itself (it frees room on every layer, not measured whole yet). The cause: the deep ones (K3, P7,
+N7, J3, on ow-s0 and -s1 also G4, H3, J5) leave by a dog-bone's via, and in all four gaps round them stands a pair's
+via, or a pair's trace on In2, In3 or B.Cu passes. A pair laid alone on the empty board does not know that a ball
+beside its way needs the place.
+
+On the mainboard (night16 `mb-on-s0`, `-s1`): 2 second dog-bones and 3 second ways out at U1, next to nothing shut in.
+
+**Two trials, off:** `-Dwe.keptNoBone` (a ball whose net the kept copper joins already gets no way out and no dog-bone;
+`Context.doneByKept`), and `-Dwe.pairs.leaveWays` (`PairsFirst.waysLeftWhereNeeded`, `plan.WaysLeft`: a ball shut in by
+the laid pairs has its place on the board without them kept free, and the pairs are laid again; at most three rounds,
+the best that lays no fewer pairs is kept).
+
+08:45: **Glasgow's stage 1 with both (`day17/lw/g-s0`, `rr-lw.jar`, pere, 8 workers, 671 s, seed 0, the four other
+switches on): the balls shut in from 12 to 2 in one round of 160 s** (K1, K2, G4, G5, H3, H5, J3, J5, K3, P8 freed;
+P7 and T1 left), for one pair: 22 laid against 23, so the round was not kept, and the rule stopped there. Changed
+(`rr-lw2.jar`): up to six rounds; a pair lost so may first have a lead turned (as `pairs.turnNeeded`), and if it had
+that, the kept place nearest to where it is stuck is given back; a round counts only if every pair the first laid is
+laid. Runs as `h-s0`.
+
+09:12: **`h-s0` (`rr-lw2.jar`, 1565 s, of which the six rounds 1033 s): all 23 pairs laid and 4 balls shut in (K1, K2,
+P7, T1) against 12.** The rounds: 22 laid (not Z14) and 2; the same with Z14's lead turned; K2's place given back: 23
+and 7; 22 (not /USB) and 4; the same turned; H2's given back: 23 and 4. The pairs 504 mm a side against 540, 70 vias
+against 68, coupled 69 % against 67 (of the length), 162 lines of other nets across a laid pair against 141. One seed.
+Checks: the bench with both off byte for byte `bench/old` (nine boards, pere, `day17/bench-kb.sh`, `rr-dg.jar`: the
+jar before the rounds were changed, which only `leaveWays` runs); the tests 372, all passing.
+
+**Queued, chatelet (`day17/glw.sh`, after `mb4.sh`, two at a time, 18 GB):** Glasgow whole with the four switches and
+`keptNoBone`, with `leaveWays` (`glasgow-lw-s0` to `-s2`) and without (`glasgow-kb-s0` to `-s2`), against
+`glasgow-ow-s0` to `-s2` (KiCad 19, 17, 12). Read: `glw.out`, `grep "glasgow-[lk][wb]" results.txt`.
+At 09:12 the mainboard's first three seeds still ran (3:17; garbage collection 2 % of it; three at a time, and
+stage 1 takes 18 minutes with the four): all five later than 11:30, about 12:30.

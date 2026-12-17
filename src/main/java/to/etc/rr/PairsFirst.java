@@ -22,6 +22,7 @@ import to.etc.rr.plan.Options;
 import to.etc.rr.plan.OtherLines;
 import to.etc.rr.plan.PairNets;
 import to.etc.rr.plan.Pairs;
+import to.etc.rr.plan.WaysLeft;
 import to.etc.rr.util.Num;
 
 /**
@@ -103,6 +104,11 @@ public final class PairsFirst {
     }
     if (MOVE_VIAS) {
       Necked t = viasMovedWhereNeeded(board, alone, firstArgs, first);
+      first = t.result();
+      necked += t.said();
+    }
+    if (LEAVE_WAYS) {
+      Necked t = waysLeftWhereNeeded(board, alone, firstArgs, first, pairNets);
       first = t.result();
       necked += t.said();
     }
@@ -405,6 +411,172 @@ public final class PairsFirst {
     }
     return new Necked(first, "; plane vias moved off their way: " + String.join(", ", each) + " (the pairs laid again "
         + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * T8 ({@code -Dwe.pairs.leaveWays}, a trial, off): a ball of another net that the laid pairs shut in,
+   * so that it gets neither a way out nor a dog-bone any more where it had one on the board without
+   * them ({@link WaysLeft}), has that one place kept free, and the pairs are laid again round it; at
+   * most {@link #LEAVE_ROUNDS} rounds. Kept is the round with the fewest balls shut in that lays every
+   * pair the first did. Glasgow's U8 (2026-12-17): K1, K2, K3, P7, J3 and N7 shut in by the
+   * pairs' vias and traces in the gaps round them, and open at the end of every run.
+   */
+  static final boolean LEAVE_WAYS = Boolean.getBoolean("we.pairs.leaveWays");
+
+  /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
+  static final int LEAVE_ROUNDS = 6;
+
+  /**
+   * The rounds of {@link #LEAVE_WAYS}. A pair that was laid and is not with the places kept free may
+   * first have a lead turned (as {@link #turnWhereNeeded} gives it), and if it had that already, the
+   * kept place nearest to where it is stuck is given back, for good.
+   */
+  static Necked waysLeftWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first, Set<Integer> pairNets) {
+    long t0 = System.nanoTime();
+    Options options = args.options != null ? args.options : new Options();
+    RoutingResult best = first;
+    List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets);
+    if (shut.isEmpty()) {
+      return new Necked(first, "");
+    }
+    Set<String> laid = laidPairs(first);
+    List<String> rounds = new ArrayList<>(List.of(laid.size() + " laid, " + names(shut) + " shut in"));
+    List<WaysLeft.Way> now = shut;
+    Map<String, WaysLeft.Way> kept = new LinkedHashMap<>();
+    Set<String> givenBack = new java.util.TreeSet<>();
+    List<Obstacle> given = alone.obstacles;
+    RoutingResult last = first;
+    for (int again = 0; again < LEAVE_ROUNDS; again++) {
+      boolean more = false;
+      for (WaysLeft.Way w : now) {
+        more |= !givenBack.contains(w.ball()) && kept.putIfAbsent(w.ball(), w) == null;
+      }
+      Set<String> turned = new java.util.TreeSet<>(alone.pairTurns);
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = last.pairLaid.get(p.name());
+        if (!laid.contains(p.name()) || l == null || l.outcome() == PairNets.Outcome.LAID) {
+          continue;
+        }
+        if (options.pairsTurnNeeded && turned.add(p.name())) {
+          more = true;
+        } else {
+          String ball = inWay(board, p, l, last, kept);
+          if (ball != null) {
+            kept.remove(ball);
+            givenBack.add(ball);
+            more = true;
+          }
+        }
+      }
+      if (!more) {
+        break; // (nothing more to ask for or to give)
+      }
+      alone.pairTurns = Set.copyOf(turned);
+      alone.obstacles = new ArrayList<>(given);
+      for (WaysLeft.Way w : kept.values()) {
+        alone.obstacles.addAll(w.kept());
+      }
+      last = Router.routeOnce(alone, args);
+      now = shutIn(board, last, options, pairNets);
+      Set<String> has = laidPairs(last);
+      Set<String> lost = new java.util.TreeSet<>(laid);
+      lost.removeAll(has);
+      rounds.add(has.size() + " laid" + (lost.isEmpty() ? "" : " (not " + String.join(", ", lost) + ")") + ", " + names(now) + " shut in");
+      if (has.containsAll(laid) && now.size() < shut.size()) {
+        best = last;
+        shut = now;
+      }
+      if (shut.isEmpty()) {
+        break;
+      }
+    }
+    alone.obstacles = given;
+    return new Necked(best, "; ways kept free for the balls the pairs shut in: " + String.join("; then ", rounds)
+        + " (" + (best == first ? "no round kept" : shut.size() + " left")
+        + (givenBack.isEmpty() ? "" : "; given back: " + String.join(", ", givenBack))
+        + ", " + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * The ball whose kept place stands nearest to where pair {@code p} is stuck: to the gaps without
+   * room on its way or the place its trace broke a rule, or where neither is known to its pads. Null
+   * if no place is kept.
+   */
+  private static String inWay(Board board, Pair p, PairNets.Laid l, RoutingResult r, Map<String, WaysLeft.Way> kept) {
+    List<Geometry> at = new ArrayList<>();
+    for (Diagnosis.Open o : r.why) {
+      if (o.planePad() || (o.net() != p.p() && o.net() != p.n() && o.net() != l.net())) {
+        continue;
+      }
+      if (Double.isFinite(o.x()) && Double.isFinite(o.y())) {
+        at.add(Geo.point(o.x(), o.y()));
+      }
+      for (Diagnosis.Tight t : o.tight()) {
+        at.add(Geo.point(t.x(), t.y()));
+      }
+    }
+    if (at.isEmpty()) {
+      for (Pad q : board.pads) {
+        if (q.netId == p.p() || q.netId == p.n()) {
+          at.add(q.shape);
+        }
+      }
+    }
+    String best = null;
+    double near = Double.POSITIVE_INFINITY;
+    for (WaysLeft.Way w : kept.values()) {
+      for (Obstacle o : w.kept()) {
+        for (Geometry g : at) {
+          double d = o.shape.distance(g);
+          if (d < near - 1e-9) {
+            near = d;
+            best = w.ball();
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  private static String names(List<WaysLeft.Way> ways) {
+    List<String> out = new ArrayList<>();
+    for (WaysLeft.Way w : ways) {
+      out.add(w.ball());
+    }
+    return ways.size() + (out.isEmpty() ? "" : " (" + String.join(", ", out) + ")");
+  }
+
+  private static Set<String> laidPairs(RoutingResult r) {
+    Set<String> out = new java.util.TreeSet<>();
+    for (var e : r.pairLaid.entrySet()) {
+      if (e.getValue().outcome() == PairNets.Outcome.LAID) {
+        out.add(e.getKey());
+      }
+    }
+    return out;
+  }
+
+  /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */
+  private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets) {
+    Set<Integer> nets = new HashSet<>();
+    for (Pair p : board.pairs) {
+      PairNets.Laid l = r.pairLaid.get(p.name());
+      if (l != null && l.outcome() == PairNets.Outcome.LAID) {
+        nets.add(p.p());
+        nets.add(p.n());
+      }
+    }
+    Board ready = board;
+    if (options.narrow) {
+      ready = Router.neck(ready).board();
+      if (options.ends) {
+        ready = Router.ends(ready).board();
+      }
+    }
+    Board with = ready.shallowCopy();
+    with.obstacles = new ArrayList<>(ready.obstacles);
+    with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
+    return WaysLeft.shut(ready, with, options, pairNets);
   }
 
   /**
