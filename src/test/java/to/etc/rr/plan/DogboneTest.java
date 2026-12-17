@@ -292,6 +292,45 @@ public class DogboneTest {
   }
 
   /**
+   * A part on the other side of the board covers the middles of the four gaps round a ball by a
+   * little: with the trial the ball gets its via beside a middle, clear of that part and of the
+   * other dog-bones; the others stand where they stood.
+   */
+  @Test
+  void aBallWhoseGapsAreCoveredAtTheMiddleGetsItsViaBesideIt() {
+    Board board = bga(6, Set.of());
+    double[] c = byId(board).get(14).centre();
+    Pad under = Pad.rect(500, c[0], c[1], 0.5, 0.5, 0, 0, "R1-1", Set.of(1));
+    board.pads.add(under);
+    Dogbone.Result without = Dogbone.place(board, 3, Set.of(), false);
+    assertEquals(Set.of(15, 20, 21), balls(without));
+    Dogbone.Result with = Dogbone.place(board, 3, Set.of(), true);
+    assertEquals(Set.of(14, 15, 20, 21), balls(with));
+    Map<Integer, Pad> pads = byId(with.board());
+    for (Dogbone.Bone b : without.bones()) {
+      double[] at = byId(without.board()).get(b.via()).centre();
+      assertTrue(with.bones().stream().anyMatch(o -> o.ball() == b.ball() && java.util.Arrays.equals(at, pads.get(o.via()).centre())));
+    }
+    Dogbone.Bone bone = with.bones().stream().filter(b -> b.ball() == 14).findFirst().orElseThrow();
+    Pad via = pads.get(bone.via());
+    assertTrue(via.shape.distance(under.shape) >= 0.15 - 1e-9);
+    for (Pad p : with.board().pads) {
+      if (p.netId != 14) {
+        assertTrue(via.shape.distance(p.shape) >= 0.15 - 1e-9, p.name);
+      }
+    }
+    assertTrue(with.said().contains("beside the middle"), with.said());
+  }
+
+  private static Set<Integer> balls(Dogbone.Result r) {
+    Set<Integer> out = new HashSet<>();
+    for (Dogbone.Bone b : r.bones()) {
+      out.add(b.ball());
+    }
+    return out;
+  }
+
+  /**
    * A deep ball whose net the kept copper joins already (a pair laid first: here a stub, a via, a
    * trace on the back and a via at the pad) gets a dog-bone like any other by default, and none where
    * the finished nets are left out ({@code -Dwe.keptNoBone}); the ball of a net the kept copper

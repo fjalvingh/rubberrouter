@@ -50,6 +50,19 @@ public final class Dogbone {
   /** Pads an area array has at least. */
   public static final int LEAST = 16;
 
+  /**
+   * A trial ({@code -Dwe.boneOffMiddle}, off): a ball of a routed net that gets no dog-bone, the
+   * middle of each gap round it being taken, gets one beside the middle where its via fits (two
+   * resistors on the other side of the board cover the middles round two balls of Glasgow's U8 by
+   * 0.02 and 0.07 mm, and both stayed open in every run, 2026-12-17).
+   */
+  static final boolean OFF_MIDDLE = Boolean.getBoolean("we.boneOffMiddle");
+
+  /** Of the pitch: how far from the middle of a gap such a via is at most, and the steps it is tried in. */
+  static final double OFF_MOST = 0.3;
+
+  private static final double OFF_STEP = 0.025;
+
   /** Of the pitch: how far a ball may be from its place on the lattice. */
   static final double OFF_LATTICE = 0.1;
 
@@ -279,11 +292,18 @@ public final class Dogbone {
    * Pad#boned} set; the input is not changed.
    */
   public static Result place(Board board, int depth) {
-    return place(board, depth, Context.doneByKept(board));
+    return place(board, depth, Context.doneByKept(board), OFF_MIDDLE);
   }
 
-  /** {@link #place(Board, int)}; {@code done}: the routed nets whose balls get none, joined already by copper that is kept. */
   static Result place(Board board, int depth, Set<Integer> done) {
+    return place(board, depth, done, OFF_MIDDLE);
+  }
+
+  /**
+   * {@link #place(Board, int)}; {@code done}: the routed nets whose balls get none, joined already by
+   * copper that is kept; {@code offMiddle}: {@link #OFF_MIDDLE}.
+   */
+  static Result place(Board board, int depth, Set<Integer> done, boolean offMiddle) {
     Rules rules = board.rules;
     int nlayers = board.layers.size();
     if (nlayers < 2 || !(rules.viaDiameter > 0)) {
@@ -449,9 +469,16 @@ public final class Dogbone {
 
       int made = 0;
       int small = 0; // (of them of a net whose class has a larger via)
+      int off = 0; // (of them beside the middle of their gap)
       boolean[] used = new boolean[gapIds.size()];
-      for (int w = 0; w < wants.size(); w++) {
+      boolean[] has = new boolean[wants.size()];
+      for (int t = 0; t < (offMiddle ? 2 : 1) * wants.size(); t++) {
+        int w = t % wants.size();
+        boolean beside = t >= wants.size(); // (once every ball has had its turn at the middles)
         Want want = wants.get(w);
+        if (beside && (has[w] || want.plane())) {
+          continue;
+        }
         // its gap by the assignment, else (taken since by something else) another free one
         List<Integer> order = new ArrayList<>();
         if (match[w] >= 0) {
@@ -462,11 +489,21 @@ public final class Dogbone {
             order.add(e[0]);
           }
         }
-        for (int gi : order) {
-          if (used[gi] || (gi != match[w] && taken(match, gi, w))) {
+        List<double[]> places = new ArrayList<>(); // x, y, the gap (beside its middle: -1)
+        if (beside) {
+          places = besideMiddles(lat, want);
+        } else {
+          for (int gi : order) {
+            double[] m = lat.point(gapIds.get(gi)[0] / 2.0, gapIds.get(gi)[1] / 2.0);
+            places.add(new double[] {m[0], m[1], gi});
+          }
+        }
+        for (double[] place : places) {
+          int gi = (int) place[2];
+          if (gi >= 0 && (used[gi] || (gi != match[w] && taken(match, gi, w)))) {
             continue;
           }
-          double[] at = lat.point(gapIds.get(gi)[0] / 2.0, gapIds.get(gi)[1] / 2.0);
+          double[] at = {place[0], place[1]};
           double rad = r;
           Geometry[] got = fits.test(want, at, rad);
           if (got == null) {
@@ -476,7 +513,12 @@ public final class Dogbone {
           if (parts.size() != 1) {
             continue;
           }
-          used[gi] = true;
+          if (gi >= 0) {
+            used[gi] = true;
+          } else {
+            off++;
+          }
+          has[w] = true;
           Pad ball = want.ball().copy();
           Pad stub = new Pad(nextId++, ball.netId, parts.get(0), ball.name + "~", Set.of(want.layer()));
           stub.boneOf = ball.padId;
@@ -500,6 +542,7 @@ public final class Dogbone {
       }
       if (made > 0) {
         said.add(comp.reference + " " + made + " of " + wants.size()
+            + (off > 0 ? " (" + off + " beside the middle of their gap)" : "")
             + (small > 0 ? " (" + small + " of nets whose class has a larger via: a ball's via is the board's smallest)" : ""));
       }
     }
@@ -509,6 +552,36 @@ public final class Dogbone {
     Board out = board.shallowCopy();
     out.pads = pads;
     return new Result(out, bones, "dog-bone vias under " + String.join(", ", said));
+  }
+
+  /**
+   * The places beside the middles of the gaps round {@code want}'s ball, the nearest to a middle
+   * first, of those as near the one in the cheaper gap: x, y, -1.
+   */
+  private static List<double[]> besideMiddles(Lattice lat, Want want) {
+    int n = (int) Math.round(OFF_MOST / OFF_STEP);
+    List<int[]> steps = new ArrayList<>(); // (steps from the middle, the gap's place in the order of cost)
+    for (int g = 0; g < want.gaps().size(); g++) {
+      for (int u = -n; u <= n; u++) {
+        for (int v = -n; v <= n; v++) {
+          if (u * u + v * v > 0 && u * u + v * v <= n * n) {
+            steps.add(new int[] {u, v, g});
+          }
+        }
+      }
+    }
+    steps.sort(
+        (a, b) -> {
+          int c = Integer.compare(a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1]);
+          return c != 0 ? c : Integer.compare(a[2], b[2]); // (then as they were listed)
+        });
+    List<double[]> out = new ArrayList<>();
+    for (int[] s : steps) {
+      int[] gap = want.gaps().get(s[2]);
+      double[] at = lat.point(gap[0] / 2.0 + s[0] * OFF_STEP, gap[1] / 2.0 + s[1] * OFF_STEP);
+      out.add(new double[] {at[0], at[1], -1});
+    }
+    return out;
   }
 
   /** Cost of a gap on one axis: 0 away from the middle, 1 on it, 2 towards it. */

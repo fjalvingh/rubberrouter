@@ -3416,3 +3416,23 @@ Queued, chatelet (`day17/glp.sh`, after `glw.sh`, two at a time): `glasgow-lp-s0
 
 **The mainboard with the four switches (`mb4`), the first three of five seeds: KiCad 11, 11, 12 open** (seeds 0, 1, 2)
 against 11, 16, 15; no KiCad error; 3:20 to 3:26 h, three at a time. Seeds 3 and 4 began 09:20 and 09:16, done about 12:45.
+
+10:05: **N9 and P9 of Glasgow's U8 (/FLAGB, /FPGA_DONE), open in every run, pairs or not: a dog-bone was only tried at
+the exact middle of a gap.** R55 and R56 on B.Cu lie over the middles of all four gaps round each. A scan with the
+router's own clearances (`day17/u8/.../OffCentre.java`, steps of 0.02 mm): P9 has a place 0.02 mm beside a middle, N9
+0.07 mm, in 4 and 3 of their gaps, all the other dog-bones standing. Trial `-Dwe.boneOffMiddle` (off): once every ball
+has had its turn at the middles, a ball of a routed net without one is tried beside them, in steps of 0.025 of the
+pitch, to 0.3 of it, the nearest to a middle first. Balls of plane nets are left out: a trace joins them to their
+plane. On Glasgow it gives N9, P9 and J6 one (133 to 136); on the other 13 boards no dog-bone more (the large ulx3s 22
+without before and after, 13 with a place, and CPArti 15 and 4: balls of planes).
+Queued, chatelet (`day17/glo.sh`, `rr-om.jar`, after `glp.sh`): `glasgow-om-off-s0`, `-s1` (pairs off, against KiCad 3 and
+4), `glasgow-om-s0` to `-s2` (all the switches and this, against `glasgow-lp`); done Friday about 09:00.
+
+10:50: **Two quick runs of Glasgow with the pairs off (`day17/om-fast`, pere, `--fast --heat 2`, seed 0, 45 minutes
+each): N9 and P9 routed with `boneOffMiddle`, both open without.** KiCad 7 open without it and 6 with it, no new kind
+of error (5 more in each are the +3V3 bridges, no copper of the plane within reach, in the router's list only); the
+variants 7 and 8 open against 6 and 9. The others open are not the same nets in the two, so beyond N9 and P9 the total
+says nothing yet (one seed, the quick mode). J6 routed in both. The switch off: every dog-bone of the 14 boards where
+it was, to the last digit (`bones-lp.txt`, `bones-om.txt`); the tests 374, all passing.
+11:07: the bench with the day's switches off (`rr-om.jar`, the current code, `day17/bench-om.sh`, pere): all nine boards
+byte for byte `bench/old`. This covers `leaveWays`' later rounds and `leavePads` too.

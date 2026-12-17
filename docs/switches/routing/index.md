@@ -34,6 +34,7 @@ that a later change can be measured against them again.
 | `we.pairs.moveVias` | off | candidate | With `pairs.alone`: a pair not laid because one of the router's own vias to a plane left a gap too narrow is laid again with the vias to the planes kept off that gap ([see below](#we-pairs-movevias)). |
 | `we.pairs.leaveWays` | off | candidate | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
 | `we.pairs.leavePads` | off | candidate | With `pairs.leaveWays`: also a pad of a part that is no ball grid, when the laid pairs leave it no place for a via ([see below](#we-pairs-leavepads)). |
+| `we.boneOffMiddle` | off | candidate | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
 | `we.keptNoBone` | off | candidate | A ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) gets no way out and no dog-bone ([see below](#we-keptnobone)). |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
@@ -773,6 +774,21 @@ with them? Then the nearest such place is kept free in the same rounds.
 
 On Glasgow's pairs laid first (one seed) the three pins have their places again, 3 balls of U8 are shut in instead of
 12, and all 23 pairs are laid. Alone, without `pairs.leaveWays`, the switch does nothing.
+
+<a id="we-boneoffmiddle"></a>**`boneOffMiddle` (off, a candidate since 2026-12-17): a via a little beside the middle of
+its gap.** A ball deep in a ball grid gets its via in the middle of one of the four gaps round it, where it is as far
+as can be from the balls. A part on the other side of the board can cover such a middle. Round two balls of Glasgow's
+U8, N9 and P9, two resistors cover all four middles, so neither ball got a via and both stayed open in every run. They
+cover them by very little: P9 has a place 0.02 mm beside a middle, and N9 one at 0.07 mm.
+
+With the switch, once every ball has had its turn at the middles, a ball of a routed net that is still without a via is
+tried beside them, the nearest place first, up to 0.3 of the distance between two balls away. The via and its stub keep
+every clearance, as always. A ball of a plane's net is left out, since a trace can join it to its plane.
+
+On Glasgow three balls more get a via (N9, P9 and J6); on the other boards tried nothing changes.
+In a quick run without pairs (`--fast`, one seed) N9 and P9 were routed, where both stayed open without the switch.
+
+!i Whole runs with and without pairs are still being measured.
 
 <a id="we-keptnobone"></a>**`keptNoBone` (off, a candidate since 2026-12-17): nothing for a ball that is finished.**
 Before the routing, the balls of a ball grid get their ways out and dog-bones. A ball whose net is joined already, by
