@@ -77,6 +77,9 @@ the day has the reasons and the measurements.
   already rather functional." The stop and the failed status of 2026-12-10 come with it, but for short pairs:
   "Make short pairs just a warning, then commit" (the same day): a pair within `pairs.short` routed as two
   loose nets is a warning (`WARNING` lines, the notes' severity "warning"), not a failure (no status 4 for it).
+- **`pairs.channel`, `pairs.outward`, `pairs.portLeads` and `pairs.moveVias` are the default, together**
+  (2026-12-17): "Yes, please", on the mainboard's five seeds (KiCad 14.2 to 12.2 open, none worse). `leftLoose` taken
+  out. `channel` without `moveVias` costs the mainboard two pairs: never the one without the other.
 - **No comparisons with other programs or toolkits in the comments** (2026-12-07, of the Qt comparisons in `app`):
   "remove the Qt comparisons because that too has no bearing at all on the code base".
 

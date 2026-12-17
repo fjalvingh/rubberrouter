@@ -147,13 +147,16 @@ WARNING: 2 pairs are too short to need coupling, routed as two loose nets:
 ## What it does on real boards
 
 - **The omnibone mainboard** (four layers, nine pairs: Ethernet and PCIe; 1243 connections): all nine pairs
-  laid on every seed, coupled 94 to 95 %. With the rest routed round them KiCad
-  finds 18.0 connections open on average over five seeds, against 19.0 with the designer's own pairs locked in
-  place of the router's.
-- **An FPGA board with 29 pairs**, 16 of them at the FPGA's fine-pitch balls: 22 of the 29 laid as pairs, all
-  16 of the FPGA's among them. One more pair finds no room, so the run stops after the pairs.
+  laid on every seed, coupled 93 % of their length. With the rest routed round them KiCad
+  finds 12.2 connections open on average over five seeds. (When the router's pairs were compared with the
+  designer's own, locked in their place, an earlier version had 18.0 open and the designer's pairs 19.0.)
+- **An FPGA board with 29 pairs**, 16 of them at the FPGA's fine-pitch balls: 23 of the 29 laid as pairs, all
+  16 of the FPGA's among them, on each of three seeds; the other six have ends too far apart, or more than two, and
+  are routed as loose nets. The rest of the board pays for them: KiCad finds 12 to 19 connections open, against 3
+  and 4 with each net by itself.
 - **ulx3s** (13 pairs, a BGA at 0.8 mm): 8 laid as pairs, 5 routed as loose nets (two short USB pairs, two at
-  the FPGA's balls, one with three ends); KiCad finds 6 open against 2 with each net by itself.
+  the FPGA's balls, one with three ends); KiCad finds 4, 3 and 8 open on three
+  seeds, against 2 with each net by itself.
 - **A small USB board**: the one pair 97 % at its gap, its lengths 0.001 mm apart; without pairs, 7 % and
   2.48 mm.
 

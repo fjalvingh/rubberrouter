@@ -349,14 +349,14 @@ public final class PairsFirst {
   }
 
   /**
-   * T8 ({@code -Dwe.pairs.moveVias}, a trial, off): a pair not laid for a gap too narrow at a via to a
+   * T8 ({@code -Dwe.pairs.moveVias}, on since 2026-12-17): a pair not laid for a gap too narrow at a via to a
    * plane of the router's own gets the next round's plane vias kept off that gap ({@link
    * Board#planeViaKeep}: a disc of the pair's width and clearance round the gap's middle, as copper of
    * the pair's net),
    * and the pairs are laid again; at most {@link #MOVE_ROUNDS} rounds. CPArti's USB_D_P/_N: the gap
    * between C4-1's plane via and C2-2 held 4.18 base traces where the pair needs 4.29 (2026-12-17).
    */
-  static final boolean MOVE_VIAS = Boolean.getBoolean("we.pairs.moveVias");
+  static final boolean MOVE_VIAS = !"false".equals(System.getProperty("we.pairs.moveVias"));
 
   /** The most rounds {@link #MOVE_VIAS} lays the pairs again. */
   static final int MOVE_ROUNDS = 3;

@@ -165,3 +165,11 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   22, 22, 23 as without. The J6 pair is lost in the channel (a neighbour's via pair before its pins), which the
   fixed start in the channel (`-Dwe.pairs.channel`) answers. `day16-row/rowend.patch`, `RowEnds.java.trial`;
   `11-pairs.md` 2026-12-16 22:00. Its two-row detection stays, as `plan.PadRows`.
+
+## A left-out pair routed loose while the pairs are laid (2026-12-17)
+
+- **`-Dwe.pairs.leftLoose`**: a pair that cannot be laid as one (its ends far apart, more pads) routed as two loose
+  nets in stage 1 instead of standing there as copper of no net, so that the pairs laid first leave it a way. Glasgow's
+  ADC nets alone 1 open against 3, but the whole boards no gain: Glasgow KiCad 13, 20, 23 against 15, 22, 13, ulx3s 7, 5,
+  7 against 6, 7, 6. Taken out on the user's word. `day17/leftLoose.patch`; `11-pairs.md` 2026-12-17 01:20. What shut in
+  the ADC's A1 is now answered by the trial `pairs.leavePads`.

@@ -1031,17 +1031,18 @@ public final class PairNets {
   static final boolean PORTS = !"false".equals(System.getProperty("we.pairs.ports"));
 
   /**
-   * T8 ({@code -Dwe.pairs.channel}, a trial, off): an end whose two pads stand side by side in the row
+   * T8 ({@code -Dwe.pairs.channel}, on since 2026-12-17): an end whose two pads stand side by side in the row
    * of a two-row part away from the pair's other end (Glasgow's J6, the far row of a 2 x 30) starts at
    * a port on a layer below, in the channel between the rows beside its own pads ({@link
    * #channelPort}): the pair runs under the near row, its lead-ins come down by a via each in the
    * channel. As the designers lay the eight far-row pairs at J6; the router's own choice put a pair's
    * vias before a neighbour's pins or brought the pair up again before the near row (2026-12-16).
+   * It goes with {@code we.pairs.moveVias}: without that the mainboard lays two pairs fewer.
    */
-  static final boolean CHANNEL = Boolean.getBoolean("we.pairs.channel");
+  static final boolean CHANNEL = !"false".equals(System.getProperty("we.pairs.channel"));
 
   /**
-   * T8 ({@code -Dwe.pairs.outward}, a trial, off): where the two ways of a pair tie (the other end lies
+   * T8 ({@code -Dwe.pairs.outward}, on since 2026-12-17): where the two ways of a pair tie (the other end lies
    * to the side) and one has an end facing into its own part's pads, that way is left for last; and
    * after the modes with and without fan-ins a third is tried, without, in which the port of an end may
    * stand behind the other end's start: {@link #FAR_PORT} pair widths from it or more, no farther from
@@ -1050,20 +1051,20 @@ public final class PairNets {
    * arrive crossed; the designers leave the part outward and run along its top to the capacitor and
    * resistors 12 mm to the side, which no port ahead of that end's start reached (2026-12-17).
    */
-  static final boolean OUTWARD = Boolean.getBoolean("we.pairs.outward");
+  static final boolean OUTWARD = !"false".equals(System.getProperty("we.pairs.outward"));
 
   /** In pair widths (two half-pitches and a trace): how far from the other end's start a port behind it must be ({@link #OUTWARD}). */
   static final double FAR_PORT = 6.0;
 
   /**
-   * T8 ({@code -Dwe.pairs.portLeads}, a trial, off): of the places for the port of an end with more
+   * T8 ({@code -Dwe.pairs.portLeads}, on since 2026-12-17): of the places for the port of an end with more
    * pads of its nets, the one whose leads (straight from P's port to each of P's pads there, and
    * N's) are shortest, a lead of P crossing one of N costing {@link #LEAD_CROSS} mm more; without it
    * the place nearest the pads that faces the other end most. Glasgow's Bank C Vin: the port stood
    * north of the resistors, N's port on the side away from N's pads, its leads looping round
    * (skew 4.7 mm); the designers end the pair at the capacitor before them (2026-12-17).
    */
-  static final boolean PORT_LEADS = Boolean.getBoolean("we.pairs.portLeads");
+  static final boolean PORT_LEADS = !"false".equals(System.getProperty("we.pairs.portLeads"));
 
   /** mm: the price of a lead of P crossing one of N ({@link #PORT_LEADS}). */
   static final double LEAD_CROSS = 4.0;

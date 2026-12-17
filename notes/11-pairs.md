@@ -3436,3 +3436,32 @@ says nothing yet (one seed, the quick mode). J6 routed in both. The switch off: 
 it was, to the last digit (`bones-lp.txt`, `bones-om.txt`); the tests 374, all passing.
 11:07: the bench with the day's switches off (`rr-om.jar`, the current code, `day17/bench-om.sh`, pere): all nine boards
 byte for byte `bench/old`. This covers `leaveWays`' later rounds and `leavePads` too.
+
+11:51: **The mainboard with the four switches (`channel`, `outward`, `portLeads`, `moveVias`), five seeds: KiCad 14.2 to
+12.2 open, no seed worse** (`mb4-s0` to `-s4`, chatelet, `rr-f2.jar`, heat 8, 16 GB; against `night16/mb-on-s*`):
+
+| Seed | KiCad open, before | with the four | Open over the 8 variants, before | with the four | Wall, before | with the four |
+|---|---|---|---|---|---|---|
+| 0 | 11 | 11 | 183 | 152 | 2:20 | 3:24 (three at a time) |
+| 1 | 16 | 11 | 178 | 140 | 2:16 | 3:20 (three at a time) |
+| 2 | 15 | 12 | 178 | 145 | 2:23 | 3:26 (three at a time) |
+| 3 | 13 | 13 | 133 | 159 | 2:26 | 2:27 |
+| 4 | 16 | 14 | 190 | 192 | 1:31 (pere, alone) | 2:33 |
+| Mean | **14.2** | **12.2** | 172.4 | 157.6 | | |
+
+All 9 pairs laid in each, the same on every seed: 513 mm a side against 530, 20 vias against 18, the largest skew 0.00 mm
+against 0.08. KiCad: one starved thermal on seed 4 (the baseline had one on seed 3), no other error. The time about the
+same (seed 3, two at a time in both). The `glw.sh` runs started 11:51.
+
+**The four the default and `leftLoose` out (the user, 2026-12-17, on the table above: "Yes, please").** `channel`,
+`outward`, `portLeads`, `moveVias` on, `=false` the way back; `leftLoose`'s patch `day17/leftLoose.patch`. The tests 374,
+all passing. Checks running from 11:59 (pere): the bench (`day17/bench-def.sh`), ulx3s whole, seed 0, against `u4-s0`
+(`def-s0`), both with `rr-def.jar`, byte for byte.
+The mainboard's pairs with the four: coupled 93.0 % of their length on each seed against 94.4 before (by pair 73, 80, 85,
+94 to 98 against 73, 75, 94 to 97); shorter, the skew better, a little less of it side by side.
+12:19: **The checks of the new defaults (`rr-def.jar`, pere).** ulx3s whole, seed 0, byte for byte `u4-s0` (KiCad 4 open).
+The bench: eight boards byte for byte `bench/old`; the bench's ulx3s differs, the one board of the nine with pairs: 219 of
+607 routed against 218, 1119 open over the variants against 1122, the same pairs laid, USB_FPGA_D longer and less even
+(64.5 mm, skew 0.71, against 57.7 and 0.27: `portLeads` places its port), 205 s against 170 (beside another run).
+With the four `=false` it is byte for byte the old one (`bench/off4`), so they alone change it. **The reference for a
+bench check is now `day17/bench/def`.**

@@ -63,14 +63,12 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
 
 - **T8 closed 2026-12-13; pairs the default since 2026-12-16** (`-Dwe.pairs=false` off; laid first and kept,
-  price 10; Glasgow stops after its pairs, ulx3s KiCad 6 open against 2); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
-  designers' at U8, which stays. Parked: J6, the neck, the price sweep, Bank C's Vin, T8b, T23.
-- **Pair candidates of 2026-12-17** (all off; `notes/state.md`, `11-pairs.md`): `pairs.channel` (only with
-  `moveVias`: alone it costs the mainboard 2 pairs), `outward`, `portLeads`, `moveVias`. Together: Glasgow's stage 1
-  lays all 23 it can, Bank C's Vin the designers' way; CPArti's USB pair laid; ulx3s 4, 3, 8 against 6, 7, 6; the
-  mainboard 9 of 9, its whole five seeds `day17/mb4.sh` (chatelet, running at the 08:15 restart, done about
-  12:30; how to read it: `notes/state.md`, "Waiting for the user"). `leftLoose`: no gain. Asked: the four the
-  default together if the mainboard holds.
+  price 10); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
+  designers' at U8, which stays. Parked: J6, the neck, the price sweep, T8b, T23.
+- **`pairs.channel`, `.outward`, `.portLeads`, `.moveVias` the default since 2026-12-17**, together (`channel` never
+  without `moveVias`); `leftLoose` taken out: the mainboard, five seeds, KiCad 14.2 to 12.2 open (`day17/mb4-s*`, the new
+  baseline), Glasgow lays all 23 pairs it can and goes on, ulx3s 4, 3, 8 against 6, 7, 6. The bench's reference is now
+  `day17/bench/def` (its ulx3s has pairs and changed).
 - **"What pairs broke"** (2026-12-17, 08:25 on): the pairs shut in the same balls of Glasgow's U8 every
   run; trials `pairs.leaveWays` (12 shut in to 4, every pair laid) and `keptNoBone`, off; the walled-in message mended.
   Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00). /ADC/A1 at U7

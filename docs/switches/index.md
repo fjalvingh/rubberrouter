@@ -126,11 +126,11 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.stop` | on | candidate | [routing](routing/index.md#we-pairs-stop) |
 | `we.pairs.only` | off | tool | [routing](routing/index.md#we-pairs-only) |
 | `we.pairs.others` | 10 | default | [routing](routing/index.md#we-pairs-others) |
-| `we.pairs.leftLoose` | off | candidate | [routing](routing/index.md#we-pairs-leftloose) |
-| `we.pairs.channel` | off | candidate | [routing](routing/index.md#we-pairs-channel) |
-| `we.pairs.outward` | off | candidate | [routing](routing/index.md#we-pairs-outward) |
-| `we.pairs.portLeads` | off | candidate | [routing](routing/index.md#we-pairs-outward) |
-| `we.pairs.moveVias` | off | candidate | [routing](routing/index.md#we-pairs-movevias) |
+| `we.pairs.leftLoose` | off | out | [routing](routing/index.md#we-pairs-leftloose) |
+| `we.pairs.channel` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-channel) |
+| `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
+| `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
+| `we.pairs.moveVias` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-movevias) |
 | `we.pairs.leaveWays` | off | candidate | [routing](routing/index.md#we-pairs-leaveways) |
 | `we.pairs.leavePads` | off | candidate | [routing](routing/index.md#we-pairs-leavepads) |
 | `we.boneOffMiddle` | off | candidate | [routing](routing/index.md#we-boneoffmiddle) |

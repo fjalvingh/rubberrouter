@@ -58,14 +58,11 @@ others as postponed/parked"); change it here when the order changes.
   nothing measurable, 18.0 open against the designers' locked 19.0; on Glasgow they cost about 8 open at U8,
   which stays; the last try failed, `tried.md`; J6, the neck, the price sweep, Bank C's Vin and T8b parked).
   **2026-12-16/17 (the user: "Focus on finishing pairs as best as we can, after that we can work on what pairs
-  broke"):** three candidates, off: `pairs.channel` (J6's far row by a via pair in the channel: every J6 pair on
-  every seed), `pairs.outward` + `pairs.portLeads` (Bank C's Vin out of U58 to a port by C185, as the designers);
-  with the three Glasgow's stage 1 lays all 23 pairs that can be laid on two seeds of two and goes on past its
-  pairs. Owed: the whole Glasgow (pere `day17/night2.sh`; night19 for `channel` alone), the mainboard (night19 for
-  `channel`; `day17/mb1.sh` stage 1 for the two), the bench with them off (`day17/bench.sh`). `pairs.leftLoose`: no
-  gain on whole boards (night18). Left out still: Glasgow's A1, A4 (ends 9.9 mm apart; `portApart` tried, no),
-  ulx3s's FPDI_D1/CLK (the designers route them loose too), CPArti's USB_D_P/_N (a gap by a plane via counted too
-  narrow, not understood; parked).
+  broke"):** done: `pairs.channel`, `outward`, `portLeads`, `moveVias` the default since 2026-12-17 (the mainboard KiCad
+  14.2 to 12.2 open, Glasgow's 23 pairs laid on every seed, CPArti's USB pair laid); `leftLoose` taken out (`tried.md`).
+  Now "what pairs broke": the trials `pairs.leaveWays`, `pairs.leavePads`, `keptNoBone`, `boneOffMiddle` (`state.md`).
+  Left out still: Glasgow's A1, A4 (ends 9.9 mm apart; `portApart` tried, no), ulx3s's FPDI_D1/CLK (the designers route
+  them loose too).
   Was: **The current phase (the user, 2026-12-03; the goal of the coming
   period, 2026-12-10: pairs laid acceptably first, then T8b).** Recognised and reported
   (0946b42); measured against the designers' boards (ours 5 to 19 % at the gap, theirs 44 to 78 %); a first
