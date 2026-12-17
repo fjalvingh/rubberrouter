@@ -580,6 +580,9 @@ public final class Fanout {
    */
   static List<Shape> pairExits(Board board) {
     List<Shape> out = new ArrayList<>();
+    for (double[] k : board.planeViaKeep) { // (where a pair found its gap too narrow: PairsFirst)
+      out.add(new Shape(Geo.point(k[1], k[2]).buffer(k[3], 16), (int) k[4], (int) k[0]));
+    }
     if (!PAIR_EXITS) {
       return out;
     }

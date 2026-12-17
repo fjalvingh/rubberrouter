@@ -27,6 +27,11 @@ that a later change can be measured against them again.
 | `we.pairs.stop` | on | candidate | With `pairs.alone`: a pair that cannot be laid stops the run after the pairs, saying which, where and why ([see below](#we-pairs-stop)). |
 | <a id="we-pairs-only"></a>`we.pairs.only` | off | tool | With `pairs.alone`: the run ends after the pairs are laid, its SES the laid pairs alone, to compare ways of laying them in minutes. |
 | `we.pairs.others` | 10 | default | With `pairs.alone` (0: off): while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
+| `we.pairs.leftLoose` | off | candidate | With `pairs.alone`: a pair left out of the laying (its ends too far apart, more than two) is routed as two loose nets while the pairs are laid, so they leave it a way ([see below](#we-pairs-leftloose)). |
+| `we.pairs.channel` | off | candidate | With `pairs`: a pair whose pads stand in the far row of a two-row connector starts under the near row, by a via pair in the channel beside its pads ([see below](#we-pairs-channel)). |
+| `we.pairs.outward` | off | candidate | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
+| `we.pairs.portLeads` | off | candidate | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
+| `we.pairs.moveVias` | off | candidate | With `pairs.alone`: a pair not laid because one of the router's own vias to a plane left a gap too narrow is laid again with the vias to the planes kept off that gap ([see below](#we-pairs-movevias)). |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
 | <a id="we-pairs-portreach"></a>`we.pairs.portReach` | 8 | knob | With `pairs`: mm past an end's pads a port is looked for. |
@@ -665,6 +670,76 @@ ordinary nets. Its report line says "routed as two loose nets, a warning: a pair
 net lies within `pairs.short` mm of that net's other pads. A pair that cannot be laid and is longer stays
 open and reported, as before (`pairs.loose` routes those as two nets too). Since 2026-12-16, with pairs on by
 default, a short pair is only a warning: the run does not fail for it (status 0 if all else is well).
+
+<a id="we-pairs-leftloose"></a>**`pairs.leftLoose` (off, a candidate since 2026-12-17): a pair left out still
+gets its room.** A pair that cannot be laid as one and is not short (its ends' pads too far apart, or a net with
+more than two pads) used to become, while the pairs are laid, copper of no net: nothing was routed for it, and no
+price kept the pairs off its way. On Glasgow the ADC input A1 has its two pads on U7 next to the pins of the A2
+pair; A2, laid first and locked, turned south on the top layer half a millimetre in front of them, and in the
+routing of the rest A1 had "no way at all" (with pairs off, both its nets route). With the switch, such a pair is
+routed as two loose nets while the pairs are laid, as a short pair is, so the negotiation must leave it a way; only
+the pairs laid as one are kept, and the rest of the routing routes it again. Glasgow's ADC nets alone: 3 connections
+open without it, 1 with it, A1 routed. The whole board, seed 0: 13 open in KiCad against 15.
+
+<a id="we-pairs-channel"></a>**`pairs.channel` (off, a candidate since 2026-12-17): the far row of a two-row
+connector starts in the channel.** At a connector of two rows (Glasgow's J6, a 2 x 30 at 0.5 mm, 16 pairs to the
+FPGA), a pair whose pins are in the row away from its other end has two ways past the near row: under it, or round
+an end of it. The designers take every one of the eight under: down by a via pair in the channel between the rows,
+beside its own pins, and on an inner layer to the FPGA. The router chose otherwise: alone, round the end is far the
+cheaper (a few millimetres of trace against two layer changes), and on the whole board, where few went round, it put
+a pair's via pair in the channel before a neighbour's pins, or brought a pair up again before the near row; one J6
+pair was lost on two seeds of three. With the switch such an end starts at a port on a layer its pins are not on, in
+the channel beside them, facing across the near row; the port goes on the layer of the pair's other end where that
+is free (then no via pair is needed between them), and P's port is on P's side, so the lead-ins do not cross. They
+come down by a via each. Glasgow's pairs laid first: every J6 pair on every seed (15, 15, 16 before), none round an
+end, 12 to 14 vias in the channel; the copper is longer (271 to 290 mm a side against 226 to 260): several pairs run
+on the bottom layer, the FPGA end's, in wide loops. The two-row detection: the pads of a part in exactly two parallel
+rows of four or more on one layer (four pads more allowed, the mounting pads).
+
+Where no place in the channel serves (on the mainboard, J1603's far row, where ETH_TRD1 starts, has none), the pair
+is not left out for it: its ends are chosen once more as without the switch, and it is laid the ordinary way.
+Without that fallback the mainboard's stage stopped on every seed with 6 of its 9 pairs laid.
+
+<a id="we-pairs-outward"></a>**`pairs.outward` and `pairs.portLeads` (off, candidates since 2026-12-17): out of
+the part, and a port by its leads.** On Glasgow each I/O bank has a pair from a sense amplifier (U58 for bank C, two
+rows of five pins at 0.5 mm on the bottom) to a capacitor and two resistors 14 mm to its side. The pair's pins, 9 and
+10, stand side by side at the end of one row, so the pair can leave them two ways: outward, or into the part,
+between its two rows. With the other end to the side, both ways are as good by the measure the router uses, and it
+took the inward one: the pair ran under the part, and on the whole board came round the end of the row and arrived
+crossed, so it was not laid on two seeds of three. The designers leave the part outward and run along its top.
+
+`pairs.outward` makes that choice: where the two ways tie and one has an end facing into its own part, that way is
+tried last. The outward way then needs a port by the resistors, and none was allowed: a port had to stand ahead of
+the other end's start along that end's facing, which here leaves only the board's edge. So, after the two passes
+there were, a third allows a port behind it, as long as it is well away from it (six pair widths or more), no
+farther from it than the end's own pads, and not more than 120 degrees from the way that end faces. A pair whose ends
+face away from each other (ulx3s FPDI_CLK, ends 2 mm apart) is not laid round through such a port.
+
+A port of an end with more pads (here P goes on to a capacitor and a resistor, N too) was placed by its distance from
+the pads and how much it faced the other end, not by where its leads go. North of the resistors, N's port stood on
+the side away from N's pads, and its leads looped round them (skew 4.7 mm). With `pairs.portLeads` a place costs the
+straight lengths of its leads to the end's pads, 4 mm more for each lead of P that crosses one of N. The port then
+stands east of the capacitor, facing the part, as the designers end their pair there.
+
+![Bank C's Vin: above, the pair leaves U58 into the part and runs under it; below, with both switches, out of the part, along its top and into a port by the capacitor](sw-pairs-outward.png)
+
+Glasgow's pairs laid first, with `pairs.channel`: every pair that can be laid on both seeds tried (23 of 29; 23 and
+22 without), so the run goes on past its pairs; the banks' Vin pairs 78 % coupled, skew 1.3 mm. ulx3s's pairs: as
+without `pairs.outward` byte for byte; `pairs.portLeads` moves the ports of USB_FPGA_D (41.9 mm against 39.3).
+
+<a id="we-pairs-movevias"></a>**`pairs.moveVias` (off, a candidate since 2026-12-17): the router's own vias give
+way to a pair.** The vias that join pads to the planes are placed on the empty board, before anything is routed,
+each as near its pad as it fits. On CPArti one of them, for a ground pin of the capacitor C4, stood where the USB
+pair has to pass on its way to the microcontroller's pins 6 and 7: the gap between it and the next capacitor's pad
+held 4.18 traces' worth of room where the pair needs 4.29, 0.05 mm short. The pair was not laid, and the run stopped
+after its pairs. The designers have a row of ground vias there too, just beside the pair.
+
+With the switch, a pair that is not laid for a gap too narrow at one of the router's own plane vias gets, for the
+next round, a disc of the pair's width and clearance at that gap, which the vias to the planes keep clear of as
+they would of the pair's copper; the pairs are then laid again (at most three rounds). On CPArti the via moves a
+little, and the pair is laid at once, on the top layer, coupled 86 % and tuned.
+
+On Glasgow, the mainboard and ulx3s no pair fails so, and nothing changes.
 
 <a id="we-pairs-joinnear"></a>**`pairs.joinNear` and `pairs.first`** are explained above, with the ports and with the negotiation.
 

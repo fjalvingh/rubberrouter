@@ -508,16 +508,51 @@ public final class PairNets {
         double d1 = Math.hypot(ma[0] + va[0] * r - mb[0] + vb[0] * r, ma[1] + va[1] * r - mb[1] + vb[1] * r);
         double d2 = Math.hypot(ma[0] - va[0] * r - mb[0] - vb[0] * r, ma[1] - va[1] * r - mb[1] - vb[1] * r);
         int[] order = d2 < d1 - 1e-9 ? new int[] {-1, 1} : new int[] {1, -1};
+        int inward = 0; // (the way facing into a part where the other does not: only in the last mode)
+        if (OUTWARD && Math.abs(d1 - d2) < r / 4.0) {
+          // (the two ways tie: the other end lies to the side; an end facing into its own part goes second)
+          int[] into = new int[2];
+          for (int k = 0; k < 2; k++) {
+            int sg = order[k];
+            for (int i = 0; i < 2; i++) {
+              double[] fc = i == 0 ? new double[] {sg * va[0], sg * va[1]} : new double[] {-sg * vb[0], -sg * vb[1]};
+              // (only an end that leaves its pads straight: not balls deep in an array, not a far row's)
+              Pad ip = two[i][0];
+              Pad in = two[i][1];
+              if (clusterP.get(i).size() == 1 && clusterN.get(i).size() == 1 && !deep(rings, ip, in) && ip.shape.distance(in.shape) <= NEAR
+                  && !(CHANNEL && farRow(work, ip, in, middle(two[1 - i][0], two[1 - i][1])) != null) && intoPart(work, ip, in, fc)) {
+                into[k]++;
+              }
+            }
+          }
+          if (into[1] < into[0]) {
+            order = new int[] {order[1], order[0]};
+          }
+          inward = into[0] != into[1] ? order[1] : 0;
+        }
         String first = null;
         // (where no choice serves in the pass with ports, once more without fan-ins: an end that is
         // not straight then starts at a port; ulx3s FPDI_CLK, fanned in 2 mm from its other end)
-        for (int mode = 0; mode < 2 && ends[0] == null; mode++) {
+        // (with -Dwe.pairs.outward, a third: as the second, a port also behind the other end's start)
+        // (with -Dwe.pairs.channel, a far-row end starts in the channel; where that finds no ends at all and
+        // the pair would be left out, the ends are chosen once more as without it: the mainboard's
+        // ETH_TRD1 in J1603's far row, laid by a via pair beside the connector, 2026-12-17)
+        for (int chan = CHANNEL ? 1 : 0; chan >= 0 && ends[0] == null; chan--) {
+        boolean channelNow = chan == 1;
+        if (chan == 0 && CHANNEL && PORTS && pass == 0 && !asTwo.contains(pair.name())) {
+          break; // (not yet: the pass with ports comes first)
+        }
+        for (int mode = 0; mode < (OUTWARD ? 3 : 2) && ends[0] == null; mode++) {
+          boolean farNow = mode == 2;
           boolean fanNow = FAN && mode == 0;
-          if (mode == 1 && !portsNow) {
+          if (mode >= 1 && !portsNow) {
             break;
           }
           int bestFanned = 99;
           for (int sigma : order) {
+            if (sigma == inward && !farNow) {
+              continue;
+            }
             double[][] facing = {{sigma * va[0], sigma * va[1]}, {-sigma * vb[0], -sigma * vb[1]}};
             String no = null;
             End[] tryEnds = new End[2];
@@ -531,6 +566,10 @@ public final class PairNets {
               boolean single = clusterP.get(i).size() == 1 && clusterN.get(i).size() == 1;
               End e = null;
               Polygon shape = null;
+              if (channelNow && single && farRow(work, p, n, middle(two[1 - i][0], two[1 - i][1])) != null) {
+                portWhy[i] = p.name + " and " + n.name + " stand in the far row of their part";
+                continue;
+              }
               if (!single) {
                 no = p.name + " and " + n.name + " have more pads of their nets beside them";
               } else if (shared.isEmpty()) {
@@ -597,7 +636,11 @@ public final class PairNets {
               tryEnds[i] = e;
               tryPads[i] = end;
             }
-            for (int i = 0; i < 2 && no == null; i++) {
+            // (a far-row end after the other: its port goes on the other end's layer where it can)
+            boolean farFirst = channelNow && portWhy[0] != null && portWhy[1] != null
+                && farRow(work, two[0][0], two[0][1], middle(two[1][0], two[1][1])) != null;
+            for (int ii = 0; ii < 2 && no == null; ii++) {
+              int i = farFirst ? 1 - ii : ii;
               if (portWhy[i] == null) {
                 continue;
               }
@@ -610,7 +653,12 @@ public final class PairNets {
               double ty = there[1] - here[1];
               double tl = Math.hypot(tx, ty);
               double[] toward = tl < 1e-9 ? new double[] {1, 0} : new double[] {tx / tl, ty / tl};
-              Ported pt = portIn(work, pair, p, n, sigma, i == 1, toward, there, other == null ? null : other.facing(), half, width, between, deep(rings, p, n) ? below : null);
+              double[][] far = channelNow ? farRow(work, p, n, middle(two[1 - i][0], two[1 - i][1])) : null;
+              Ported pt =
+                  far != null
+                      ? channelPort(work, pair, p, n, sigma, i == 1, there, other == null ? null : other.facing(), half, width, between, far, below, tryPads[1 - i])
+                      : portIn(work, pair, p, n, sigma, i == 1, toward, there, other == null ? null : other.facing(), half, width, between, deep(rings, p, n) ? below : null, farNow,
+                          PORT_LEADS && clusterP.get(i).size() + clusterN.get(i).size() > 2 ? new List[] {clusterP.get(i), clusterN.get(i)} : null);
               if (pt != null) {
                 tryEnds[i] = pt.end();
                 tryPads[i] = pt.rect();
@@ -621,7 +669,7 @@ public final class PairNets {
             }
             if (no == null) {
               // (two ends whose ways out leave no room between them: as if not found)
-              no = tooShort(tryEnds, tryPads, work, rules, pair, half);
+              no = tooShort(tryEnds, tryPads, work, rules, pair, half, farNow);
             }
             if (no == null) {
               int fanned = cost(tryEnds[0]) + cost(tryEnds[1]);
@@ -643,6 +691,7 @@ public final class PairNets {
               System.out.println("pair " + pair.name() + " pass " + pass + " mode " + mode + " sigma " + sigma + ": " + no);
             }
           }
+        }
         }
         if (ends[0] == null) {
           why = first;
@@ -816,7 +865,7 @@ public final class PairNets {
    * two ends share no layer. (ulx3s: a USB connector on the front 2.8 mm from its series resistors on
    * the back, the two ways out overlapping; another with the resistors behind the connector.)
    */
-  static String tooShort(End[] ends, Pad[] endPads, Board board, Rules rules, Pair pair, double half) {
+  static String tooShort(End[] ends, Pad[] endPads, Board board, Rules rules, Pair pair, double half, boolean far) {
     End a = ends[0];
     End b = ends[1];
     Set<Integer> la = layersOf(board, endPads[0]);
@@ -830,7 +879,9 @@ public final class PairNets {
     double ab = (b.anchor()[0] - a.anchor()[0]) * a.facing()[0] + (b.anchor()[1] - a.anchor()[1]) * a.facing()[1];
     double ba = (a.anchor()[0] - b.anchor()[0]) * b.facing()[0] + (a.anchor()[1] - b.anchor()[1]) * b.facing()[1];
     double apart = dist(a.mid(), b.mid());
-    if ((ab < need || ba < need) && apart < 3.0 * FAN_REACH) {
+    if ((ab < need || ba < need) && apart < 3.0 * FAN_REACH
+        && !(far && dist(a.anchor(), b.anchor()) >= FAR_PORT * (2.0 * half + Math.max(a.leadWidth(), b.leadWidth())) + need
+            && cosTo(a.facing(), a.anchor(), b.anchor()) >= START_TURN && cosTo(b.facing(), b.anchor(), a.anchor()) >= START_TURN)) {
       return "too short to be laid as a pair: its ends, "
           + to.etc.rr.util.Num.fixed(apart, 2)
           + " mm apart, leave no room between their ways out"
@@ -979,8 +1030,47 @@ public final class PairNets {
    */
   static final boolean PORTS = !"false".equals(System.getProperty("we.pairs.ports"));
 
+  /**
+   * T8 ({@code -Dwe.pairs.channel}, a trial, off): an end whose two pads stand side by side in the row
+   * of a two-row part away from the pair's other end (Glasgow's J6, the far row of a 2 x 30) starts at
+   * a port on a layer below, in the channel between the rows beside its own pads ({@link
+   * #channelPort}): the pair runs under the near row, its lead-ins come down by a via each in the
+   * channel. As the designers lay the eight far-row pairs at J6; the router's own choice put a pair's
+   * vias before a neighbour's pins or brought the pair up again before the near row (2026-12-16).
+   */
+  static final boolean CHANNEL = Boolean.getBoolean("we.pairs.channel");
+
+  /**
+   * T8 ({@code -Dwe.pairs.outward}, a trial, off): where the two ways of a pair tie (the other end lies
+   * to the side) and one has an end facing into its own part's pads, that way is left for last; and
+   * after the modes with and without fan-ins a third is tried, without, in which the port of an end may
+   * stand behind the other end's start: {@link #FAR_PORT} pair widths from it or more, no farther from
+   * it than the end's pads, within {@link #START_TURN} of its facing. Glasgow's Bank C Vin: U58's pins
+   * 9 and 10 faced into the part, between its rows, and the pair came round the end of the row to
+   * arrive crossed; the designers leave the part outward and run along its top to the capacitor and
+   * resistors 12 mm to the side, which no port ahead of that end's start reached (2026-12-17).
+   */
+  static final boolean OUTWARD = Boolean.getBoolean("we.pairs.outward");
+
+  /** In pair widths (two half-pitches and a trace): how far from the other end's start a port behind it must be ({@link #OUTWARD}). */
+  static final double FAR_PORT = 6.0;
+
+  /**
+   * T8 ({@code -Dwe.pairs.portLeads}, a trial, off): of the places for the port of an end with more
+   * pads of its nets, the one whose leads (straight from P's port to each of P's pads there, and
+   * N's) are shortest, a lead of P crossing one of N costing {@link #LEAD_CROSS} mm more; without it
+   * the place nearest the pads that faces the other end most. Glasgow's Bank C Vin: the port stood
+   * north of the resistors, N's port on the side away from N's pads, its leads looping round
+   * (skew 4.7 mm); the designers end the pair at the capacitor before them (2026-12-17).
+   */
+  static final boolean PORT_LEADS = Boolean.getBoolean("we.pairs.portLeads");
+
+  /** mm: the price of a lead of P crossing one of N ({@link #PORT_LEADS}). */
+  static final double LEAD_CROSS = 4.0;
+
   /** mm: the most copper between the P and N pads of an end that starts at a port (not a pair there). */
   static final double PORT_APART = 2.0 * 4.0;
+
 
   /** mm: how far past an end's pads a port is looked for (its leads are traces as any: farther than a fan-in's). */
   static final double PORT_REACH = Double.parseDouble(System.getProperty("we.pairs.portReach", "8"));
@@ -1101,7 +1191,7 @@ public final class PairNets {
    * 16 directions up to {@link #PORT_REACH} past the pads' front, the nearest facing the other end the
    * most; null where none is free.
    */
-  static Ported portIn(Board board, Pair pair, Pad p, Pad n, int sigma, boolean atB, double[] toward, double[] there, double[] thereFacing, double half, double width, double clearance, int[] below) {
+  static Ported portIn(Board board, Pair pair, Pad p, Pad n, int sigma, boolean atB, double[] toward, double[] there, double[] thereFacing, double half, double width, double clearance, int[] below, boolean far, List<Pad>[] leads) {
     if (below != null) {
       // the layers the pads are not on, the one with the fewest such ports first (of equals the
       // farthest): thirteen pairs of one corner do not all leave it on one layer
@@ -1113,18 +1203,27 @@ public final class PairNets {
       }
       ls.sort((x, y) -> below[x] != below[y] ? Integer.compare(below[x], below[y]) : Integer.compare(y, x));
       for (int l : ls) {
-        Ported pt = portOn(board, pair, p, n, sigma, atB, toward, there, thereFacing, half, width, clearance, l);
+        Ported pt = portOn(board, pair, p, n, sigma, atB, toward, there, thereFacing, half, width, clearance, l, false, leads);
         if (pt != null) {
           below[l]++;
           return pt;
         }
       }
     }
-    return portOn(board, pair, p, n, sigma, atB, toward, there, thereFacing, half, width, clearance, -1);
+    Ported pt = portOn(board, pair, p, n, sigma, atB, toward, there, thereFacing, half, width, clearance, -1, false, leads);
+    if (pt == null && far && thereFacing != null) {
+      pt = portOn(board, pair, p, n, sigma, atB, toward, there, thereFacing, half, width, clearance, -1, true, leads);
+    }
+    return pt;
   }
 
-  /** {@link #portIn} on layer {@code onLayer}; -1: on the first layer the two pads share. */
-  static Ported portOn(Board board, Pair pair, Pad p, Pad n, int sigma, boolean atB, double[] toward, double[] there, double[] thereFacing, double half, double width, double clearance, int onLayer) {
+  /**
+   * {@link #portIn} on layer {@code onLayer}; -1: on the first layer the two pads share. {@code far}:
+   * a place behind the other end's start is taken where it lies {@link #FAR_PORT} pair widths from it
+   * or more ({@link #OUTWARD}). {@code leads}: P's pads and N's of this end, the place chosen by its
+   * leads ({@link #PORT_LEADS}); null: by its distance and facing.
+   */
+  static Ported portOn(Board board, Pair pair, Pad p, Pad n, int sigma, boolean atB, double[] toward, double[] there, double[] thereFacing, double half, double width, double clearance, int onLayer, boolean far, List<Pad>[] leads) {
     double[] mid = middle(p, n);
     Rules rules = board.rules;
     double edge = rules.edgeClearanceOrDefault();
@@ -1218,8 +1317,10 @@ public final class PairNets {
         if ((there[0] - anchor[0]) * f[0] + (there[1] - anchor[1]) * f[1] < 2.0 * half + width) {
           continue;
         }
-        if (thereFacing != null && (anchor[0] - there[0]) * thereFacing[0] + (anchor[1] - there[1]) * thereFacing[1] < 2.0 * half + width) {
-          continue; // (nor may it stand behind the other end's start)
+        if (thereFacing != null && (anchor[0] - there[0]) * thereFacing[0] + (anchor[1] - there[1]) * thereFacing[1] < 2.0 * half + width
+            && (!far || dist(anchor, there) < FAR_PORT * (2.0 * half + width) || dist(anchor, there) > dist(mid, there)
+                || cosTo(thereFacing, there, anchor) < START_TURN)) {
+          continue; // (nor may it stand behind the other end's start, but far from it with `far`)
         }
         Geometry out = exitOf(anchor, f, half, width);
         // all of it free of the board's copper; each port also with room round it for a trace to come in
@@ -1243,7 +1344,7 @@ public final class PairNets {
             || !portFree(board, pads, obstacles, np.shape, pair.n(), width, clearance, on)) {
           continue;
         }
-        double cost = d + 2.0 * (1.0 - cosTo);
+        double cost = leads == null ? d + 2.0 * (1.0 - cosTo) : leadCost(pc, nc, leads) + 2.0 * (1.0 - cosTo);
         if (cost < bestCost - 1e-9) {
           bestCost = cost;
           List<double[]> pl = new ArrayList<>(List.of(pc, new double[] {spot[0] + l[0] * s * half, spot[1] + l[1] * s * half}));
@@ -1258,6 +1359,234 @@ public final class PairNets {
       }
     }
     return best;
+  }
+
+  /** The cosine between the way {@code f} and the way from {@code from} to {@code to} (1 where they meet). */
+  static double cosTo(double[] f, double[] from, double[] to) {
+    double dx = to[0] - from[0];
+    double dy = to[1] - from[1];
+    double l = Math.hypot(dx, dy) * Math.hypot(f[0], f[1]);
+    return l < 1e-12 ? 1.0 : (f[0] * dx + f[1] * dy) / l;
+  }
+
+  /**
+   * The straight leads from a port (P's at {@code pc}, N's at {@code nc}) to the pads of its end
+   * ({@code leads}: P's, N's): their length, and {@link #LEAD_CROSS} for each lead of P that
+   * crosses one of N ({@link #PORT_LEADS}).
+   */
+  static double leadCost(double[] pc, double[] nc, List<Pad>[] leads) {
+    double sum = 0.0;
+    for (Pad q : leads[0]) {
+      sum += dist(pc, q.centre());
+    }
+    for (Pad q : leads[1]) {
+      sum += dist(nc, q.centre());
+    }
+    for (Pad a : leads[0]) {
+      for (Pad b : leads[1]) {
+        double[] ac = a.centre();
+        double[] bc = b.centre();
+        if (Geo.line(List.of(pc, ac)).intersects(Geo.line(List.of(nc, bc)))) {
+          sum += LEAD_CROSS;
+        }
+      }
+    }
+    return sum;
+  }
+
+  /**
+   * Whether the way {@code f} out of the pads {@code p} and {@code n} leads into the pads of their part
+   * (of three pads or more): the point just past the pads' front that way lies inside the hull of the
+   * part's pads ({@link #OUTWARD}; U58 on Glasgow, pins 9 and 10 facing the part's other row).
+   */
+  static boolean intoPart(Board board, Pad p, Pad n, double[] f) {
+    double[] mid = middle(p, n);
+    double front = Double.NEGATIVE_INFINITY;
+    for (Pad q : List.of(p, n)) {
+      for (Coordinate c : q.shape.getCoordinates()) {
+        front = Math.max(front, (c.x - mid[0]) * f[0] + (c.y - mid[1]) * f[1]);
+      }
+    }
+    double[] at = {mid[0] + f[0] * (front + 0.3), mid[1] + f[1] * (front + 0.3)};
+    Map<Integer, Pad> byId = new HashMap<>();
+    for (Pad q : board.pads) {
+      byId.put(q.padId, q);
+    }
+    for (to.etc.rr.board.Component c : board.components) {
+      if (!c.pads.contains(p.padId) || c.pads.size() < 3) {
+        continue;
+      }
+      List<Geometry> its = new ArrayList<>();
+      for (int id : c.pads) {
+        Pad q = byId.get(id);
+        if (q != null && !q.isVia && q.boneOf < 0) {
+          its.add(q.shape);
+        }
+      }
+      if (its.size() >= 3 && Geo.union(its).convexHull().contains(Geo.point(at[0], at[1]))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether the end at {@code p} and {@code n} stands in the far row of a two-row part ({@link
+   * PadRows#rows}): both pads in one row, the other end ({@code there}) beyond the other row. Then
+   * {the middle of the channel beside the two pads, the way across the rows toward the other row,
+   * {the distance between the rows' lines}}; else null.
+   */
+  static double[][] farRow(Board board, Pad p, Pad n, double[] there) {
+    for (to.etc.rr.board.Component c : board.components) {
+      if (!c.pads.contains(p.padId) || !c.pads.contains(n.padId) || c.pads.size() < 8) {
+        continue;
+      }
+      Set<Integer> ids = new HashSet<>(c.pads);
+      List<Pad> pads = new ArrayList<>();
+      for (Pad q : board.pads) {
+        if (ids.contains(q.padId) && !q.isVia && q.boneOf < 0) {
+          pads.add(q);
+        }
+      }
+      List<PadRows.Row> rows = PadRows.rows(pads);
+      if (rows == null) {
+        return null;
+      }
+      for (int k = 0; k < 2; k++) {
+        PadRows.Row mine = rows.get(k);
+        PadRows.Row other = rows.get(1 - k);
+        Set<Integer> in = new HashSet<>();
+        for (Pad q : mine.pads()) {
+          in.add(q.padId);
+        }
+        if (!in.contains(p.padId) || !in.contains(n.padId)) {
+          continue;
+        }
+        double[] a = centreOf(mine.pads());
+        double[] b = centreOf(other.pads());
+        double[] u = mine.u();
+        double[] v = {-u[1], u[0]};
+        double d = (b[0] - a[0]) * v[0] + (b[1] - a[1]) * v[1];
+        if (d < 0) {
+          v = new double[] {-v[0], -v[1]};
+          d = -d;
+        }
+        double[] mid = middle(p, n);
+        if ((there[0] - mid[0]) * v[0] + (there[1] - mid[1]) * v[1] < d + 1.0) {
+          return null; // (the other end is not beyond the other row)
+        }
+        return new double[][] {{mid[0] + v[0] * d / 2.0, mid[1] + v[1] * d / 2.0}, v, {d}};
+      }
+      return null;
+    }
+    return null;
+  }
+
+  private static double[] centreOf(List<Pad> pads) {
+    double x = 0;
+    double y = 0;
+    for (Pad q : pads) {
+      double[] c = q.centre();
+      x += c[0];
+      y += c[1];
+    }
+    return new double[] {x / pads.size(), y / pads.size()};
+  }
+
+  /**
+   * The port of a far-row end ({@link #farRow}: {@code far}): on a layer the pads are not on (the one
+   * with the fewest such ports first, {@code below}), in the channel beside the two pads, facing
+   * across the other row; its P port on the side of P's pad, so the lead-ins do not cross (null for
+   * the other {@code sigma}). Null where no place near the channel's middle is free.
+   */
+  static Ported channelPort(Board board, Pair pair, Pad p, Pad n, int sigma, boolean atB, double[] there, double[] thereFacing, double half, double width, double clearance, double[][] far, int[] below, Pad otherEnd) {
+    double[] f = far[1];
+    double[] l = {-f[1], f[0]};
+    double s = atB ? -sigma : sigma;
+    double[] mid = middle(p, n);
+    double[] pc0 = p.centre();
+    double sideP = (pc0[0] - mid[0]) * l[0] + (pc0[1] - mid[1]) * l[1];
+    if (sideP * s <= 0) {
+      return null;
+    }
+    List<Integer> ls = new ArrayList<>();
+    for (int k = 0; k < board.layers.size(); k++) {
+      if (!p.on(k) && !n.on(k) && board.traces(k)) {
+        ls.add(k);
+      }
+    }
+    // the other end's layer first (then the pair needs no via pair between them), then the fewest ports
+    ls.sort((x, y) -> {
+      boolean ox = otherEnd != null && otherEnd.layers != null && otherEnd.layers.contains(x);
+      boolean oy = otherEnd != null && otherEnd.layers != null && otherEnd.layers.contains(y);
+      if (ox != oy) {
+        return ox ? -1 : 1;
+      }
+      return below[x] != below[y] ? Integer.compare(below[x], below[y]) : Integer.compare(x, y);
+    });
+    Rules rules = board.rules;
+    Geometry inside = board.outline == null ? null : board.outline.buffer(-rules.edgeClearanceOrDefault());
+    Geometry reach = Geo.buffer(p.shape.union(n.shape), far[2][0] + 4.0);
+    List<Pad> pads = new ArrayList<>();
+    for (Pad q : board.pads) {
+      if (q.shape.intersects(reach)) {
+        pads.add(q);
+      }
+    }
+    List<Obstacle> obstacles = new ArrayList<>();
+    for (Obstacle o : board.obstacles) {
+      if (o.shape.intersects(reach)) {
+        obstacles.add(o);
+      }
+    }
+    double behind = width / 2.0 + clearance + 1e-3;
+    double start = half + width / 2.0 + 1e-3;
+    double lat = half + width / 2.0;
+    for (int layer : ls) {
+      Set<Integer> on = Set.of(layer);
+      for (double along : new double[] {0.0, -0.25, 0.25, -0.5, 0.5}) {
+        for (double across : new double[] {0.0, 0.25, -0.25}) {
+          double[] spot = {far[0][0] + l[0] * along + f[0] * across, far[0][1] + l[1] * along + f[1] * across};
+          List<double[]> corners = new ArrayList<>();
+          for (double[] at : new double[][] {{0, -lat}, {start, -lat}, {start, lat}, {0, lat}, {0, -lat}}) {
+            corners.add(new double[] {spot[0] + f[0] * at[0] + l[0] * at[1], spot[1] + f[1] * at[0] + l[1] * at[1]});
+          }
+          Polygon rect = Geo.polygon(corners);
+          double[] pc = {spot[0] - f[0] * behind + l[0] * s * half, spot[1] - f[1] * behind + l[1] * s * half};
+          double[] nc = {spot[0] - f[0] * behind - l[0] * s * half, spot[1] - f[1] * behind - l[1] * s * half};
+          Pad pp = Pad.circle(-1, pc[0], pc[1], width / 2.0, -1, p.name + "'", on, false);
+          Pad np = Pad.circle(-1, nc[0], nc[1], width / 2.0, -1, n.name + "'", on, false);
+          double[] anchor = {spot[0] + f[0] * start, spot[1] + f[1] * start};
+          if ((there[0] - anchor[0]) * f[0] + (there[1] - anchor[1]) * f[1] < 2.0 * half + width) {
+            continue;
+          }
+          if (thereFacing != null && (anchor[0] - there[0]) * thereFacing[0] + (anchor[1] - there[1]) * thereFacing[1] < 2.0 * half + width) {
+            continue;
+          }
+          Geometry all = rect.union(exitOf(anchor, f, half, width));
+          if (inside != null && !(inside.covers(all) && inside.covers(pp.shape) && inside.covers(np.shape))) {
+            continue;
+          }
+          if (between(board, pads, obstacles, all, null, null, on) != null) {
+            continue;
+          }
+          if (!portFree(board, pads, obstacles, pp.shape, pair.p(), width, clearance, on)
+              || !portFree(board, pads, obstacles, np.shape, pair.n(), width, clearance, on)) {
+            continue;
+          }
+          List<double[]> pl = new ArrayList<>(List.of(pc, new double[] {spot[0] + l[0] * s * half, spot[1] + l[1] * s * half}));
+          List<double[]> nl = new ArrayList<>(List.of(nc, new double[] {spot[0] - l[0] * s * half, spot[1] - l[1] * s * half}));
+          End e = new End(pp, np, -1, spot, f, anchor, 0.0, 0.0, rect, pl, nl, false, width, true);
+          Pad r = new Pad(-1, -1, rect, p.name + "/" + n.name, on);
+          r.anchor = anchor;
+          r.facing = f;
+          r.clearance = Math.max(p.clearance, n.clearance);
+          below[layer]++;
+          return new Ported(e, r, pp, np);
+        }
+      }
+    }
+    return null;
   }
 
   /**

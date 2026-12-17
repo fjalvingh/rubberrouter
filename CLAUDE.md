@@ -1,7 +1,7 @@
 # RubberRouter (`rr`): notes for continuing work
 
 RubberRouter, `rr` for short, is a topological PCB autorouter in Java (package `to.etc.rr`, program `rr`, jar
-`build/libs/rr-1.0.0-all.jar`, environment `RR_OPTS`, `RR_WORKERS`, `RR_CHECK_UNDO`). It began as a port of the
+`build/libs/rr-0.1.0-all.jar`, environment `RR_OPTS`, `RR_WORKERS`, `RR_CHECK_UNDO`). It began as a port of the
 Python WeaveEngine (`../WeaveEngine`), whose name it carried until 2026-12-03; the journal still says WeaveEngine.
 The `-Dwe.*` switches keep their prefix, and the SES and DSN files still say `host_cad weaveengine`. **Jars built
 before the rename (all of `build/eval-2026-11-17/`) have the classes as `to.etc.weaveengine.*`; the scripts there
@@ -65,6 +65,10 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
 - **T8 closed 2026-12-13; pairs the default since 2026-12-16** (`-Dwe.pairs=false` off; laid first and kept,
   price 10; Glasgow stops after its pairs, ulx3s KiCad 6 open against 2); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
   designers' at U8, which stays. Parked: J6, the neck, the price sweep, Bank C's Vin, T8b, T23.
+- **Pair candidates of 2026-12-17** (all off; `notes/state.md`, `11-pairs.md`): `pairs.channel` (only with
+  `moveVias`: alone it costs the mainboard 2 pairs), `outward`, `portLeads`, `moveVias`. Together: Glasgow's stage 1
+  lays all 23 it can, Bank C's Vin the designers' way; CPArti's USB pair laid; ulx3s 4, 3, 8 against 6, 7, 6; the
+  mainboard 9 of 9, its whole five seeds `day17/mb4.sh` (chatelet). `leftLoose`: no gain.
 - **T7 paused** (a wide connection narrowed along its way; 2026-12-15): the user looks at the mainboard's narrow
   runs first; the definition so far in `notes/decisions.md`, the check `tools/narrow_check.py`
   (`notes/17-necking.md`).
@@ -90,7 +94,8 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   speed gives byte-identical SES on every bench board. A change of the routing is judged over perturbed runs
   (`bench.Perturb`), never on one run; the mainboard over several seeds, variant by variant.
 - **Long runs:** estimate a run before starting it (time a small one when unsure: a subset's time is not its
-  net count); ask before anything that will run more than 30 minutes (the mainboard, perturbed sets). Never cap
+  net count); ask before anything that will run more than 30 minutes on pere (the mainboard, perturbed sets).
+  **On chatelet no ask** (the user, 2026-12-16): a run of any length that fits an agreed task starts at once. Never cap
   a run with `timeout`. A run that is sound but takes longer than expected, past the agreed end time: leave it
   and tell the user, who decides whether it may finish. A run that is going wrong or is no longer useful may be
   stopped (say so, and note it in the journal): that gives the time to something else (the user, 2026-12-10,

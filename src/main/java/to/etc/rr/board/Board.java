@@ -96,6 +96,13 @@ public final class Board {
    */
   public Set<String> pairTurns = Set.of();
 
+  /**
+   * Where the vias to the planes keep away from ({@code -Dwe.pairs.moveVias}): each {layer, x, y,
+   * radius, net}, a disc of copper of that net, set by the stage that lays the pairs first at a gap
+   * a plane via of the router's own left too narrow for a pair.
+   */
+  public java.util.List<double[]> planeViaKeep = java.util.List.of();
+
   public Board(Polygon outline) {
     this.outline = outline;
   }
@@ -133,6 +140,7 @@ public final class Board {
     b.prized = prized;
     b.pairNecks = pairNecks;
     b.pairTurns = pairTurns;
+    b.planeViaKeep = planeViaKeep;
     return b;
   }
 

@@ -124,6 +124,14 @@ public final class Options {
    */
   public boolean pairsAlone = !"false".equals(System.getProperty("we.pairs.alone"));
 
+  /**
+   * T8, with {@link #pairs}: a pair that is not laid as one (its ends too far apart, more than two)
+   * is routed as two loose nets while the pairs are routed, not left as copper of no net, so that
+   * the pairs laid first leave it a way ({@code -Dwe.pairs.leftLoose}, a trial, off; Glasgow's ADC
+   * A1, its pads at U7 shut in by the A2 pair, 2026-12-16).
+   */
+  public boolean pairsLeftLoose = Boolean.getBoolean("we.pairs.leftLoose");
+
   /** T8: a pair that cannot be laid stops the run after the pairs ({@code -Dwe.pairs.stop}, on). */
   public boolean pairsStop = !"false".equals(System.getProperty("we.pairs.stop"));
 
@@ -265,6 +273,7 @@ public final class Options {
     o.pairs = pairs;
     o.pairsAlone = pairsAlone;
     o.pairsStop = pairsStop;
+    o.pairsLeftLoose = pairsLeftLoose;
     o.pairsOthers = pairsOthers;
     o.pairsNeckNeeded = pairsNeckNeeded;
     o.pairsTurnNeeded = pairsTurnNeeded;

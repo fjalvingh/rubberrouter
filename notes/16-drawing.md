@@ -687,3 +687,12 @@ seed 0, jar of the working tree with pairs on by default; 59 min each, 5.3 GB, s
 draws both at the round one's place (141.848, -110.887, 4 x 3.26 mm): round two bumps, square one; `selffold.py`
 on both sessions: 53 wires, 0 folds. They replace `docs/switches/routing/sw-meander-round.svg` and `-square.svg`
 (PNGs in `day16-meander/pics/`); the pairs page's caption no longer calls it a sketch.
+
+### 2026-12-16, 09:00 to 16:00: the mainboard baseline again on chatelet, with checkpoints
+
+`day16-ck/run.sh` on chatelet (the jar of 0c107d7, repSettle the default; pairs on, `--portfolio 8 --workers 8
+--heat 8`, `-Xmx16g`, two at a time; `--checkpoints --checkpoint-every 10`, routing 2's checkpoints at repair round 1
+and after the repair kept per variant in `sN/keep/`). Seeds 0 to 4: 1230, 1226, 1226, 1229, 1226 of 1243; KiCad 11,
+16, 15, 13, 16 open (14.2); 2:34, 2:27, 2:26, 2:27 two at a time, 1:54 alone; about 18 GB each. **All five SES byte
+for byte night16's `mb-on-sN`** (the checkpoints change nothing). Kept: about 7 GB a seed on chatelet (229 GB
+free): the starting points for repair experiments (T9's item 4).

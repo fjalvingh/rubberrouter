@@ -32,7 +32,9 @@ the day has the reasons and the measurements.
 ## Rules for runs and files
 
 - **Ask before anything that runs more than 30 minutes** (the mainboard, perturbed sets), and before nights; a
-  night or a window is used as agreed then.
+  night or a window is used as agreed then. **Not on chatelet** (2026-12-16): "You do not need to ask my
+  permission for chatelet runs. If they fit a task we agreed to do you can start them anytime regardless their
+  length."
 - **Memory**: every run at most `-Xmx8g` (2026-11-19); a mainboard at `--heat 8` may have `-Xmx16g` when memory is
   free (2026-11-21). **While the user works, all runs together "not more than about 16GB"** (2026-12-01).
 - **Every test and routing run has `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=DIR`** (2026-11-19).

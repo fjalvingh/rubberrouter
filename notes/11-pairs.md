@@ -2896,3 +2896,453 @@ too short to need coupling`, the notes as a "warning" note, the JSON as `pairs_s
 `pairsFailed`, as before. The routing is not changed (only what is said of it). On ulx3s from source /usb/FTD and
 /usb/FPD become warnings; FPDI_D1, FPDI_CLK and USB_FPGA_PULL_D (not short) still fail it (status 4). Test:
 `PairRoutingTest.aPairTooShortToBeLaidIsRoutedAsTwoNetsWithAWarning` (no failure, one warning).
+
+### 2026-12-16, 11:15 to 12:05: why the pairs cost ulx3s 4 open; a trial `-Dwe.pairs.reserve`
+
+KiCad's open connections of `day16-pairs/ulx3s-on` (pairs on) against `night16/ulx3s-on` (off): U1-A17
+(FPDI_CLK+, a pair routed loose: "U1-A18 lies in the way out"), U1-B11 (GP0, "closer to other copper than the
+clearance"), U1-E17 (GN20) and U1-E18 (SDRAM_D12) ("walled in", "no way out through gaps with room"), GP2 at J1 (its
+via does not fit beside USB_FPGA_PULL_D+, GN1, GP1, GN2), a GND island; off: GP23 at J2, a +3V3 stub. The four U1
+balls are the only balls with copper off and none on (`pcbnew`, scratch). Ways out at U1 103 of 105 (105), dog-bones
+215 kept (221). **The cause at E17/E18**: USB_FPGA_D, laid alone in stage 1 and locked, starts deep in U1 (D15/E15),
+changes layer at (143.28, 83.0) and (143.28, 83.8), two of the four gaps round E17, and runs on B.Cu (In1.Cu too)
+along the gap rows y 83.0 and 83.8 to x 146 to 149 (picture: scratch `u/on-b.png`): the gaps to the right of its vias
+on those rows hold no dog-bone in stage 2, and E17, E18 have none left. Stage 1 lays the pairs on a board whose other
+balls are copper of no net with no ways out and no dog-bones (`Dogbone.place` bones only balls of routed nets), so
+a pair may take the via sites of an array that its deep balls need. General: any pair that leaves an array's
+middle through its gaps can do it (the mainboard's PCIe at U1 too, not looked at).
+
+Trial `PairsFirst.RESERVE` (`-Dwe.pairs.reserve`, off): before stage 1, `Breakout.place` and `Dogbone.place` on the
+whole board as stage 2 lays them; the stubs and end pads (vias) of balls of nets neither a pair's nor a plane's
+go into stage 1 as pads of no net (the stage line says how many). Jar `day16-reserve/rr.jar`:
+
+| Run | Result | Without it |
+|---|---|---|
+| ulx3s from source (`ulx3s-r`) | **STOPPED** at 93 s: USB_FPGA_D not laid (ends deep at D15/E15: "broke a rule ... clearance 0.1675 where 0.4535 is asked on In1.Cu ... with pad U1-D15/U1-E15"), FPDI_D0 now loose ("U1-A17 lies in the way out", A17's way out held) | 8 laid, 5 loose, the rest routed, KiCad 6 |
+| Glasgow's pairs stage (`glasgow-s1-r`, `pairs.only`) | 23 laid (Z11 now laid), STOPPED on 4: Z14, Z4 ("1 of its pads not reached"), /ADC/A2 (no room in 1 gap), Bank A's Vin (P and N cross); 20:35 | 22 laid, stopped on Z11; 16 min |
+
+Holding every site is too strong: a pair whose ends are deep in the array needs some of those gaps itself, and a
+held way out shuts a pair's ball in (FPDI_D0 at A17). Not a default as it is. **Dropped 2026-12-16, 14:55** (the
+user took T8b in its place): the patch is `day16-reserve/reserve.patch`.
+
+### 2026-12-16, 14:55 to 16:00: T8b un-parked (the user: "Let's try that, yes"); Glasgow's J6 in stage 1
+
+The user asked whether T8b (a laid pair may be moved where it is laid whole again) answers J6, and took it in
+place of `pairs.reserve`. First where stage 1 loses its J6 pair. Stage 1 is the whole router (commit, negotiation,
+settle with its rescue, drawing and repair) on the pair nets and the plane nets; the rescue already lifts what is
+in an open connection's way and keeps the try only if all it lifted goes back in, which is T8b's rule among the
+pairs. Scratch `build/eval-2026-11-17/day16-t8b/` (jar of a0c6617 and its trials; `s1.sh` Glasgow's stage 1 whole,
+`pairs.only`, 6 GB; `sub.sh` a subset by RouteSome; `results.txt`).
+
+| Run | Laid | Not laid | Time |
+|---|---|---|---|
+| the 16 J6 pairs alone (`z0`, subset, plane nets kept) | all 16 | none (Z11 with 2 via pairs) | 294 s |
+| stage 1, seed 0 (`day16-pairs/glasgow-s1`) | 22 of 29 | Z11 | 16 min |
+| seed 1 (`c1`) | 22 | Z9 | 855 s |
+| seed 2 (`c2`) | 23 (all it lays) | none: the run would go on | 589 s |
+| seed 0, `-Dwe.pairs.others=0` (`p0`) | 21 | Bank A's and C's Vin ("P and N would cross at an end"); Z11 laid | 450 s |
+
+Z11 at seed 0: cause CHANNEL, "no room in 9 gaps on its way (9 too narrow for its trace with nothing in it, the
+first on F.Cu between pad J6-36 and a via of Z15)"; every tight gap has Z15's via at one end. A first trial,
+`-Dwe.rescue.walled` (a connection with no way even across wires gets a try with the vias at its walls lifted),
+never fired (`w0` byte for byte the control): Z11 has a way. A trace of the rescue (`-Dwe.rescue.debug=TEXT`,
+scratch; `d0`, `d1`, `e0`, `e1`, the same SES as the controls) shows what it does with the open J6 pair, variant by
+variant: it lifts the pairs in the way (Z13 and Z15; Z13 and Z9; Z14, Z12, Z13 and Z9), Z11 goes in, and the lifted
+pairs do not go back (each is put back by one search on what is left), so the try is undone. In one variant of
+seed 0 (6) only Z13 had to move, it went back, Z11 was laid; that variant ends with Bank D's Vin open.
+
+What each variant leaves open (`e0`, `e1`): seed 0: [Z3, Z13], **[Z11]** (taken), [Z11, Z1, Z15, Z7], [Z9, USB],
+[Z15, Z9, Z5, +3V3], [Z13, Z8, Z5], [Bank D Vin], [Z15, Z7]; seed 1: [Z11], **[Z9]**... [Z9] (taken: fewest vias),
+[Z13], [Z11, Z7], [Z11, Z9], [Z15, Z7, USB, Bank D Vin], [Z7]. Of 16 variants none lays every pair; 14 of the 16
+lose at least one J6 pair. So the race does not throw away a full stage 1 (all that is open is a pair), and J6 is
+crowded for the whole router, though the J6 pairs by themselves are all laid. What the rescue lacks: putting the
+lifted pairs back together (with the newcomer in place), not one by one by the cheapest way left, which is where
+the way under the near column (a via pair in the channel) would have to be found.
+
+2026-12-16, 16:00: night17 started on chatelet (`night17/night.sh`, the jar of 45d0556, pairs on by default): Glasgow
+whole with `-Dwe.pairs.stop=false` (seed 0, `--workers 8 --heat 8`, 20 GB), CPArti (12 GB; once more with the stop
+off if its pairs stop it), ulx3s seeds 1 and 2 (6 GB); results in `night17/results.txt` with KiCad's check.
+
+### 2026-12-16, 18:05: night17's results (chatelet, the jar of 45d0556, pairs on)
+
+| Run | Routed | A variant | KiCad open | Pairs | Time |
+|---|---|---|---|---|---|
+| `glasgow-on` (seed 0, `pairs.stop=false`, heat 8) | 1313 / 1329 | 158 | **15** (pairs off, `night16/glasgow-on`: 3) | 22 of 29 laid, Z11 loose; coupled 59 % (off 24 %), skew median 0.29 mm (off 1.15) | 1:56 |
+| `cparti-on` | 443 / 513 | 540 | 61 (off 61) | 0 of 2 laid | 1:25 |
+| `ulx3s-s1` | 484 / 490 | 67 | 7 | 8 laid, as seed 0 | 55 min |
+| `ulx3s-s2` | 478 / 482 | 70 | 6 | 8 laid | 38 min |
+
+Glasgow's open by part: U8 5 (4 vias that do not fit, 1 walled in; the way out of U8-H2), the plane of +3V3 5,
+C170 3 and C226 2 (walled in by the router's own vias), R55 2, D70, R13, R17, R90. ulx3s seeds 1 and 2 have 6
+and 7 against seed 0's 6 (pairs off: 2, 2, 2): the cost of the pairs on ulx3s holds over seeds; the open are
+elsewhere than seed 0's (U8 walled in by a via of GN17; D19 by FT2V5's).
+
+**CPArti's two pairs have the same name** (`/USB/USB_D`, at U23-3/1 and at U23-4/6): both "routed as two loose
+nets: routed as a pair, open", the stage line "laid alone first ... kept: 0 of 2", and the run neither stopped
+nor failed for them (status 0). `PairsFirst` looks the outcome up by the pair's name (`first.pairLaid.get(p.name())`):
+two pairs of one name share one entry. A fault to mend (pairs named by their nets, or the name made unique), small.
+
+### 2026-12-16, 18:45 to 19:50: T8b in stage 1, the lifted pairs laid again together: no gain; the line price is what crowds J6
+
+The user: "Yes to both" (the group negotiation; Glasgow whole seeds 1 and 2 with pairs on, chatelet). Trial
+`-Dwe.rescue.regroup=N` (`Ripup.regroup`, patch `day16-t8b/regroup.patch`): where the rescue's open pair goes in
+and the pairs it lifted do not go back one by one, all of them are laid again together from where they were
+lifted, up to N rounds; who failed goes first in the next round, the gates without room on its priced way get
+half a via a round; only when all are pairs' wide nets; kept as any rescue try (all in, nothing worse).
+
+| Run (stage 1, `pairs.only`) | Open per variant (the J6 pairs) | Laid |
+|---|---|---|
+| `g0` regroup 8, seed 0 | variant 1 [Z11] (5 regroups, none in), 5 [Z15] (was 3 open), 7 [Z15] (was 2) | 22 (Z15 open in place of Z11) |
+| `g1` regroup 8, seed 1 | as without (variant 1 [Z9], 3 regroups, none in) | 22 |
+| `k0`, `k1` the group grows by the pairs on the gates without room of who failed (at most 12) | as `g0`, `g1`; the groups grew to 3 to 6, none went in | 22, 22 |
+
+The trace (`h0`): Z11 with Z13 and Z15, round after round: Z11 first, Z13 and Z15 out; they first, Z11 out; the
+priced gates (17 to 34) do not move any of them; with the group grown, the same. **No gain: the trial is taken out
+(the patch kept).**
+
+Without the price on the other nets' lines (`q0`, `q1`, the debug jar, `-Dwe.pairs.others=0`): seed 0 [Z9],
+[Z1, Z13], [Z7], [Z7, Z5], **[]**, [Z13, Z9], [Z3, Z7], [Z7]; seed 1 [Z13, Z0], [Z5], [Z15, Z9], **[]** (the race
+stopped there): on both seeds a variant routes every pair (key 0 open), against none of 16 at price 10 (`e0`,
+`e1`). Laid 21 of 29 all the same: Bank A's and C's Vin "P and N would cross at an end" after the routing (as
+`p0`). 450 s against 830. **So J6 is crowded by the price**: at 10 pitches a line of another net crossed, the J6
+pairs take ways that cross fewer lines and leave each other no room; at 0 the router finds room for all sixteen,
+as it does for them alone (`z0`). The price was chosen on the mainboard (18.0 open against 28.8 at 0, five seeds,
+2026-12-13); a sweep was declined then.
+
+### 2026-12-16, 20:45: Glasgow whole with pairs on, seeds 1 and 2 (night17's second part)
+
+`night17/night2.sh` on chatelet (the jar of 45d0556, `-Dwe.pairs.stop=false`, `--workers 8 --heat 8`, 20 GB),
+18:47 to 20:45, the two runs side by side:
+
+| Seed | Routed | A variant | KiCad open | Pairs laid | Stage 1 | Time |
+|---|---|---|---|---|---|---|
+| 0 (`glasgow-on`, 16:00) | 1313 / 1329 | 158 | 15 | 22 of 29 (Z11 loose) | | 1:56 |
+| 1 (`glasgow-on-s1`) | 1310 / 1333 | 209 | 22 | 22 of 29 (Z9 loose) | 697 s, turned 3 times 583 s | 1:52 |
+| 2 (`glasgow-on-s2`) | 1314 / 1329 | 153 | 13 | 23 of 29, every J6 pair | 476 s, turned 2 times 314 s | 1:56 |
+| pairs off, seeds 0, 1 (`night16`) | 1322 / 1326 | | 3, 4 | | | 1:30, 1:47 |
+
+KiCad's open nets: on every seed /ADC/A1_P and /ADC/A1_N (U7.2, U7.3 from R30, R35: the pair left out as 9.88 mm
+apart, routed as two loose nets, yet open; with pairs off both route), on seed 2 also /ADC/A4_P (also left out);
+/D4, /FLAGB, /FPGA_DONE at U8 (pairs off: /FLAGB, /FPGA_DONE and Z14_N); the rest in the I/O banks (seed 0 and 2:
+B.Q5, B.Q6, B.Q7, B.DIR7; seed 1 eleven of banks A and B and +1V1, +3V3). Seed 2 lays every J6 pair and still
+has 13 open: **J6 is not where the whole board loses**; the cost is in stage 2, nets walled in by the locked
+pairs (the ADC pairs A2, A3 are 85 to 99 mm and 31 to 44 mm long round U7) and the left-out ADC pairs. Mean 16.7
+against 3.5.
+
+### 2026-12-16, 21:00 to 21:35: a pair left out shuts nothing in any more (trial); CPArti's two pairs of one name
+
+The user: "Yes" (the ADC's left-out pairs first, then CPArti's names; J6 parked again).
+
+**Glasgow's ADC A1 open on every seed with pairs on.** Glasgow's ADC nets alone (`day16-adc/sub.sh`, RouteSome,
+`scratch-2026-12-06/u8/adc.nets`, 37 nets, seed 0): pairs off 0 open (32 s); pairs on 3 open (A1_P, A1_N:
+"no way at all, even across other traces"; +3V3 at U7-46), 92 s. Stage 1 alone (`pairs.only`): A1 "not routed".
+A pair left out of the laying (A1: R30-1 and R35-1 9.88 mm apart) that is not short becomes in stage 1 copper of
+no net (`PairNets.join`, `asLoose` false): nothing is routed for it, its line is not priced (it is a pair net, out of
+`OtherLines`; and U7-2 on F.Cu to C47-1 on B.Cu share no layer). The A2 pair, laid first from U7-4/5 with a port at
+both ends, turns south on F.Cu half a millimetre in front of U7-3 and U7-2, an A2_N via before U7-3: A1's two pads
+(F.Cu only) are shut in between the chip, U7-1 and the locked pair (picture
+`day16-adc/tool/z-on.png`; pairs off, `z-off.png`: A1 leaves east by vias).
+
+Trial `-Dwe.pairs.leftLoose` (`Options.pairsLeftLoose`, off; `Router`: `PairNets.join(board, LOOSE ||
+pairsLeftLoose, ...)`): a pair left out is routed as two loose nets in stage 1 too, as a short pair is, so the
+pairs laid first must leave it a way; only the laid pairs are kept, stage 2 routes it again. The ADC nets
+(`ll`): 1 open (GND U6-8 to U6-10, "room came after it was last tried"), A1 routed; 97 s.
+
+**CPArti's pairs** (`night17/cparti-on`: neither laid nor reported failed): its nets `/USB/USB_D+`, `-` and
+`/USB/USB_D_P`, `_N` make two pairs of the name `/USB/USB_D`, and PairsFirst looks a pair up by its name. Mended in
+`Pair.named`: two pairs of one name are known by their endings too, `/USB/USB_D+/-` and `/USB/USB_D_P/_N` (test in
+`IoTest`). Tests: 366, all passing.
+
+Started: the bench check on pere (`day16-adc/bench.sh`: the eight and ulx3s base with the switch off against
+`Q-pairs8`/`Q-pairs`, byte for byte expected; ulx3s's nine with it on against `Q-pairs`); night18 on chatelet
+(21:35, `night18/night.sh`, the same jar): Glasgow seeds 0 to 2 with `leftLoose` (against 15, 22, 13), ulx3s seeds 0
+to 2 with it (against 6, 7, 6), CPArti pairs on with the name fix.
+
+21:50, the bench check (`day16-adc/bench.out`): the eight and ulx3s base with the switch off byte for byte as
+`Q-pairs8`/`Q-pairs` (the name fix changes none of them); ulx3s's nine with `leftLoose` on byte for byte as
+without it (its left-out pairs were routed loose there already: the bench copy's six are listed "routed as two
+loose nets"). So the switch is judged on the whole boards (night18).
+
+### 2026-12-16, 22:00 to 23:15: a price for going round the end of another row (the user: "Let's try it")
+
+The user, on why the designers' J6 is dearer for one pair: "So one issue is that the pairs that loop around in the
+end block the others, right? Can we not penalize them just for that fact?" Trial `-Dwe.pairs.rowEnd=N`
+(`plan.RowEnds`, `PlanarMap.netOthers`, `Search`: a price on gates for one net; patch `day16-row/rowend.patch`): at
+a part whose pads stand in two parallel rows on one layer (J6 2 x 30; on the mainboard J1603, J1604 2 x 50; ulx3s
+US1, US2 and Glasgow's J7 to J10 carry no pair laid as one), each row gets a line out of each end along it, N vias'
+worth halved long, and a pair's wide net (and its lead-ins) with an end at that part pays N vias for each line of
+the other row it crosses on the pads' layer. Why the price is needed (the median pitch 0.5 on Glasgow's maps, a
+via 23 mm of trace): Z1 alone goes round the bottom end for 3 to 4 mm against two layer changes.
+
+Counted by `day16-adc/tool/j6count.py` (a J6 pair "round an end" when its F.Cu copper crosses one of the near
+row's end lines; vias of the Z pairs in the channel x 147.8 to 149.8; the designers: none round, 16 in the channel):
+
+| Run | Laid (J6) | Round an end | Vias, in the channel | Copper a side |
+|---|---|---|---|---|
+| J6 pairs alone, no price (`z0`) | 16 | 3 (Z1, Z13, Z15) | 48, 10 | 254 mm |
+| alone, 2 vias (`r2-z0`) | 16 | 4 | 44, 6 | 237 mm |
+| alone, 4 (`r4-z0`) | 16 | 2 (and 2 on another layer) | 44, 8 | 262 mm |
+| alone, 8 (`r8-z0`) | 16 | **0** | 54, **16** | 240 mm |
+| stage 1 whole, seed 0, none / 8 | 15 / 15 (Z11 / Z7 open) | 0 (Z1 on B.Cu) / 1 (Z15) | 45, 14 / 47, 12 | 226 / 223 |
+| seed 1, none / 8 | 15 / 15 (Z9 / Z11) | 1 / 2 | 45, 12 / 47, 10 | 242 / 246 |
+| seed 2, none / 8 | 16 / 16 | 1 / 1 | 51, 14 / 53, 14 | 260 / 252 |
+
+Stage 1 laid 22, 22, 23 of 29 at 8 as without (770 to 840 s, 471 s). The J6 pairs alone at 8 are laid as the
+designers lay them (near row on F.Cu, far row down by a via pair in the channel; picture `day16-adc/tool/j6-r8z0.png`);
+2 and 4 are too little (the way under is two via pairs, at J6 and at U8). **On the whole board the price gains
+nothing: there few pairs went round an end without it** (the line price makes those ways dear already), and the
+J6 pair lost is lost in the channel: seed 0 at 8 (`j6-r8s0.png`), Z7 "between pad J6-19/J6-18 and a via of Z9": Z9's
+via pair stands in the channel 1.5 mm past its own pins, before Z7's; seed 1, Z11 at a via of Z13 that came up to
+F.Cu again before the near row (J6-42); `c1` (no price) the same with Z9. And Z15 goes round the top end even at
+8 (184 mm a line) and then changes layer all the same: its way under is shut or dearer still. The long runs
+(`night19/`) were not started.
+
+### 2026-12-16, 23:15 to 23:50: a far-row pair starts in the channel (the user: "Yes, build the fixed via-pair start in the channel")
+
+Trial `-Dwe.pairs.channel` (`PairNets.CHANNEL`, `farRow`, `channelPort`; patch `day16-row/channel.patch`, jar
+`day16-row/rr-c2.jar`): an end whose two pads stand side by side in one row of a two-row part (`RowEnds.rows`) with
+the pair's other end beyond the other row starts at a port on a layer its pads are not on, in the channel beside
+its pads, facing across the other row; P's port on P's side. The lead-ins come down by a via each. The port is made
+after the other end and goes on that end's layer where it is free (else the layer with the fewest such ports): a
+first version (In2 first, `ch-z0`) laid 14 of 16, Z13 and Z15 needing a via pair between In2 and U8's port on B.Cu
+("the via it needs does not fit").
+
+| Run | J6 laid | Laid of 29 | Round an end | Vias, in the channel | Copper a side | Time |
+|---|---|---|---|---|---|---|
+| J6 pairs alone (`ch2-z0`) | 16 | | 0 | 52, 15 | 262 mm | 176 s (`z0` 294) |
+| stage 1 whole seed 0 (`ch-s0`) | **16** (was 15) | 23 (22) | 0 | 55, 14 | 275 (226) | 605 s |
+| seed 1 (`ch-s1`) | **16** (15) | 22 (22) | 0 | 55, 13 | 271 (242) | 679 s |
+| seed 2 (`ch-s2`) | 16 (16) | 22 (23) | 0 | 58, 12 | 290 (260) | 625 s |
+
+Every J6 pair laid on every seed; the pair not laid on seeds 1 and 2 is Bank C's Vin ("P and N would cross at an
+end"), not at J6. The copper is longer: several far-row pairs run on B.Cu, U8's ports' layer, in wide loops
+(picture `day16-adc/tool/j6-ch2.png`), and a lead-in may come down outside the far row where the channel beside its
+pads is taken. Whole boards started on chatelet (`night19/`, pid 376231, after night18): Glasgow seeds 0 to 2
+(`glasgow-ch-sN`, against night17 15, 22, 13) and the mainboard seeds 0 to 4 (`mb-ch-sN`, against `day16-ck` 11, 16,
+15, 13, 16; J1603 and J1604, 2 x 50, have pairs in two rows).
+
+The same evening, between: README's documentation links to the website (59f7c8a, pushed); the pair-name fix
+committed (5ef3f26); release 0.1.0 (9fab54a, tag v0.1.0, a pre-release on GitHub with `rr-0.1.0-all.jar` and
+`rubberrouter-kicad-0.1.0.zip`, built from a clean checkout of the tag, 366 tests passing).
+
+### 2026-12-17, 00:15 to 00:25: the machine till 08:30 (the user: "Focus on finishing pairs as best as we can, after that we can work on what pairs broke"); the row-end price out; ports for far-apart pads: no
+
+The row-end price taken out (`tried.md`); its two-row detection stays as `plan.PadRows` for the channel start.
+
+The pairs still not laid: Glasgow Bank C's Vin (parked 2026-12-13), ADC A1 and A4 (an end's pads 9.9 mm apart: left
+out), A1raw to A4raw (three pads a net, loose); ulx3s FPDI_D1 (deep balls, no place to start), FPDI_CLK (a ball in
+the way out; its P stays open loose), USB_FPGA_PULL_D (pads 14.95 mm apart); CPArti's two (the name fix: night18).
+The designers' A1 (`day16-adc/tool/adc-designers.png`, their copper drawn from the revD1 board): N alone 10 mm on B.Cu
+from C52 to P by R30, the two a pair on In2 from there to U7; A4 they do not couple most of its way.
+
+Trial `-Dwe.pairs.portApart=16` (an end's pads up to 16 mm apart may start at a port; `PORT_APART` 8): Glasgow's ADC
+nets (`day16-adc/out/pa16`): A4 laid "from a port at both ends", coupled 52 %, **skew 34.4 mm**; A1 not laid, its U7
+end walled in ("no trace can leave an end"); ulx3s stage 1 (`day17/out/u-pa16`): 8 of 13 as without (`u-ctl`, 27 s),
+FPDI_D2 lost for USB_FPGA_PULL_D's long leads. Taken out: a pair whose end's pads are that far apart is better
+routed loose with room kept for it (`pairs.leftLoose`).
+
+### 2026-12-17, 00:20 to 00:50: Bank C's Vin, the designers' way (trials `pairs.outward`, `pairs.portLeads`)
+
+Bank C's Vin is the one pair Glasgow's stage 1 does not lay on seeds 1 and 2 (with `pairs.channel`; "P and N would
+cross at an end"). U58 (bottom, two rows of five at 0.5 mm, 2.85 mm between them): pins 9 (N) and 10 (P) at the
+east end of the top row; the other end 14 mm west, the resistors R173-2 / R175-2 side by side, the capacitor C185
+between them and U58 standing across (C185-1 P north, C185-2 N south). The designers (revD1 drawn,
+`day16-adc/tool/vinc-designers.png`, `vinc-d2.png`): out of U58 north (outward), west along the top, the pair coupled
+to C185, P on over C185-1 to R173-2, N from C185-2 under R173-2 to R175-2.
+
+Why ours does not: (1) the two ways of the pair tie (both ends' normals north-south, the other end due west: 14.72
+against 14.69 mm), the first is U58 facing south into its own part, and that way out is free (the rows 2.85 mm
+apart), so it is taken; the pair leaves between the rows, goes round below and, in the full stage, round the end of
+the row past pin 10, arriving crossed. (2) The outward way finds no port: a port must stand a pair's width ahead of
+the other end's start along that end's facing (2026-12-04: a port past the other end's start was "too short"), which
+leaves only the strip by the board's edge; and `tooShort` says the same of ends under 3 FAN_REACH apart.
+
+`-Dwe.pairs.outward` (a trial): where the ways tie (|d1 - d2| < r/4) and one faces into its own part (the point
+0.3 mm past the pads' front inside the hull of the part's pads; single ends only), that way only in the last mode;
+a third mode after the two (as the second: no fan-ins) where a port may stand behind the other end's start if 6 pair
+widths from it or more, no farther from it than the end's pads, within the `startTurn` cosine (-0.5) of its facing;
+`tooShort` the same there. `-Dwe.pairs.portLeads` (a trial): a port place costs the straight lengths of its leads to
+the end's pads (a lead of P crossing one of N 4 mm more) instead of its distance from the pads; only ends of more
+pads. Vin alone (`day16-t8b/out/vin-*`, RouteSome, seed 0):
+
+| Run | U58 faces | port | coupled | skew |
+|---|---|---|---|---|
+| `vin-ctl` (neither) | south (into the part) | SE of the resistors, facing SE | 74 % | 0.91 mm |
+| `vin-o4` (outward) | north | north of the resistors, N's port away from N's pads: the leads loop | 68 % | 4.74 mm |
+| `vin-ol4` (both) | north | east of C185, facing east | **78 %** | 1.30 mm |
+
+(`day16-adc/tool/vin-both.png`: above `vin-ctl`, below `vin-ol`.) The first forms on ulx3s's stage 1 (8 of 13,
+`day17/out/u-ctl`, 27 s): with the far port in every mode, FPDI_CLK (ends 2 mm apart, both facing east) was laid
+P 22.6 mm against N 16.2 and pushed USB_FPGA_D from 39 to 51 mm; with the far port in a third mode but with
+fan-ins, it was laid again (cosine -0.49) and FPDI_D0 lost (137 s). Now (`rr-o4`): ulx3s with `outward` is the
+control byte for byte; `portLeads` alone moves USB_FPGA_D's ports: 41.9 mm against 39.3 (`u-l`), coupled 79 %.
+The whole stage 1 (Glasgow, 3 seeds, with `channel`) and the mainboard's stage 1 follow on chatelet.
+
+Glasgow's stage 1 whole with `channel`, `outward` and `portLeads` (`rr-o4`, chatelet, 6 GB; `day17/out/o-s*`), against
+`channel` alone (`day16-t8b/out/ch-s*`: 23, 22, 22): seed 0 **21** (Z3 "1 of its pads not reached", Bank A's Vin "P
+and N would cross at an end"), seed 1 22 (Z3); Bank C's Vin laid on both, 78 %, skew 1.30 mm, as alone (Bank A's on
+seed 1 the same, its bank a copy). Z3's nets have two pads each (`portLeads` does nothing there): the tie rule had
+held back the way its channel start needs, counting ends that start at ports (U8's balls, J6's far row). Now
+(`rr-o6`) it counts only an end that leaves its pads straight (not deep balls, pads within `NEAR`, not a far row with
+`channel`). Seeds 0 to 2 again (`p-s*`, with `-Dwe.pairs.debug` for Bank A's Vin), then the mainboard's stage 1 with
+and without, then the bench byte for byte with both off (`day17/bench.sh`), all on chatelet. Seed 2 of `o-s*` was
+stopped as no longer useful.
+
+### 2026-12-17, 01:00 to 01:20: CPArti's USB pair (night18 `cparti-on`, the name fix)
+
+The name fix works: CPArti's two pairs are `/USB/USB_D+/-` and `/USB/USB_D_P/_N`. The first is short (loose, a
+warning); the second, U23-4/6 to U2-7/6 (10.5 mm), is not laid ("no room in 1 gap on its way, ... on F.Cu between the
+plane via of C4-1 and pad C2-2"; "at C2: ... In the way: the router's own: the plane via of C4-1"), and the run stops
+after its pairs (hence `cparti-on`'s 727 open in KiCad). The designers (`day16-adc/tool/cp-d.png`): east from U23,
+then straight north to U2's pins 6 and 7 between C4 and C2, their ground vias in a column at x 164.0 beside it.
+Ours (scratch print, `day17/rr-v.jar`, not in the tree): C4-1's plane via at (163.80, -91.58), r 0.225; C2-2 x
+165.84 to 166.40, y -90.96 to -90.34: 1.91 mm between them, the wide trace 0.774 mm. A longer keep-out along the way
+out of an end (`-Dwe.pairs.exitReach=3`, `6` pair widths, a scratch knob in `Fanout.pairExits`, taken out): no change, the via is
+beside that way, not in it. Why the map counts that gap too narrow is not found (its room and need are not printed);
+parked for now.
+
+### 2026-12-17, 01:20: night18 done (chatelet, `day16-adc/rr-ll.jar`, `-Dwe.pairs.leftLoose=true`)
+
+| Board | seed 0 | seed 1 | seed 2 | mean | without (night17 / `day16-pairs`) |
+|---|---|---|---|---|---|
+| Glasgow whole (`stop=false`, heat 8, 20 GB; 1:50, 2:37, 1:50) | 13 | 20 | 23 | 18.7 | 15, 22, 13 (16.7) |
+| ulx3s (KiCad source, 34 to 45 min) | 7 | 5 | 7 | 6.3 | 6, 7, 6 (6.3) |
+| CPArti (the name fix) | stopped after its pairs: USB_D_P/_N not laid (above) | | | | |
+
+ulx3s's KiCad errors are the board's (as night17). Glasgow's open nets, seed 2: without, `/ADC/A1_N`, `A1_P`, `A4_P`,
+`/D4`, `/FLAGB`, `/FPGA_DONE`, 5 `/IO`, GND; with, no ADC net but 13 `/IO` and `/A0`, `/COPI`, `/DRDY`, `/WR`, ...;
+seed 0: A1 open with it too. `leftLoose` closes the ADC's A1 and A4 on one seed of three; the opens in the I/O banks
+(the nets walled in by the locked pairs: "what pairs broke") swing by 8 between seeds and decide the count. No gain
+on the whole boards: stays a candidate, off.
+
+Glasgow's stage 1 with the three (`rr-o6`, `day17/out/p-s*`): seeds 0 and 1 **23 of 29**, every pair that can be laid
+(`channel` alone 23, 22), "the run ends there (-Dwe.pairs.only)", no longer "stopped": the default run would go
+on. Z3 laid again (tuned); the four banks' Vin laid on both seeds, A and C 78 %, skew 1.30 mm (before 75 %, 0.87 to
+3.30, C lost on seed 1); Bank D's ends as before, its N lead on seed 0 by In2 (skew 10.0 mm), a lead's routing. J6:
+none round an end, 13 and 15 vias in the channel, 294 and 269 mm a side (`ch-s*` 275, 271).
+
+pere (01:30): `day17/night.sh` stopped before its seed 2 (seeds 0 and 1 of `channel` + `leftLoose` run on);
+`day17/night2.sh` runs Glasgow whole with `channel` + `outward` + `portLeads` (`stop=false`, heat 8, 18 GB, `rr-o6`),
+seeds 0 to 2, each when a run before it ends, against night19's `channel` seeds.
+
+01:45: seed 2 (`p-s2`, 874 s): **23 of 29** as well (`ch-s2` 22, "stopped"); the banks' Vin as on seeds 0 and 1 (A,
+C 78 %, 1.30 mm; B, D 75 %, 1.8 mm); J6 13 vias in the channel, 273 mm a side (`ch-s2` 290). The mainboard's stage 1
+(`day17/out/mb-ctl`, `mb-ol`, seed 0, 154 and 141 s): 9 of 9, **byte for byte the same** with `outward` and
+`portLeads`. The bench with both off (`day17/bench.sh`, `night19/rr.jar` against `rr-o6`): under way.
+
+### 2026-12-17, 01:45 to 02:05: CPArti's USB pair, the gap by our plane via (trial `pairs.moveVias`)
+
+The gap (scratch print of the tight gate, `day17/rr-t.jar`, not in the tree): F.Cu, from (164.28, -91.68) by
+C4-1's plane via to (165.73, -91.07) by C2-2, room 4.18 base traces, the pair needs 4.29: 2.5 % short, the via
+0.05 mm too far east. `-Dwe.pairs.moveVias` (a trial, `PairsFirst.viasMovedWhereNeeded`): after stage 1 (and the
+neck and the turn), a pair FAILED whose open connection has a tight gate with a plane via at one side gets a disc
+at that gate's middle (the pair's width and its nets' clearance, 1.05 mm here; first the width alone, 0.77, and the
+via stood just outside it: no change) as copper of the pair's net, which the next round's plane vias keep clear of
+(`Board.planeViaKeep`, `Fanout.pairExits`); stage 1 again, at most 3 rounds. CPArti's stage 1 (`day17/out/cp-m`,
+pere, 3 GB, 2 workers, 165 s): **USB_D_P/_N laid** in one round more (60 s): 15.4 mm a side on F.Cu, tuned,
+coupled 86 %, together 97 %, as the designers' way (`day16-adc/tool/cp-both.png`: ours left); "the run ends
+there", not "stopped". On Glasgow (with the three), the mainboard and ulx3s no pair fails so: nothing changes there.
+CPArti whole with the four (`day17/cp.sh`, chatelet, after the bench).
+
+02:00: a test of the pieces (`plan.PairOutwardTest`: the two rows of a part, an end facing into its part, the leads'
+cost); it found `PadRows.rows` missing a short part whose rows lie far apart (two rows of five at 0.5 mm, 4.3 mm
+apart: the main axis of the centres runs across the rows): now the axis square to it is tried as well. The two-row
+parts with pairs on Glasgow, the mainboard, ulx3s and CPArti are the same with it (scratch `day16-row/tool2/TwoRows2`
+against `tool/TwoRows`): J6, J7 to J10, J1603, J1604, US1, US2. The final jar `day17/rr-f1.jar` (all four trials,
+off by default): the bench byte for byte against `bench/old` after CPArti (`day17/bench2.sh`, chatelet).
+
+02:20: J6 as laid with the three (`p-s0`) against the designers' (`day17/j6-ours-designers.png`, the pairs alone,
+ours left): every pair laid, none round an end, but ours cross each other on three layers with wide loops into U8's
+field (B.Cu and In3), where the designers run them as bundles in order: 56 vias (13 in the channel) against 32 (10),
+294 mm a side against 236. What would make them a bundle (the pairs of one connector laid in their order, as one
+group) is larger work: nothing in stage 1 sees the group (2026-12-13). Not started.
+
+02:30: pere `day17/night.sh` (`rr-cl.jar`, `channel` + `leftLoose`, `stop=false`, heat 8, 18 GB, 2:01 and 2:03,
+20.4 GB): Glasgow whole **13** (seed 0) and **15** (seed 1) open in KiCad, against 15, 22 with neither (night17)
+and 13, 20 with `leftLoose` alone (night18); `channel` alone: night19. Its seed 2 not run (stopped for
+`night2.sh`, which started its seeds 0 and 1 at 02:21 and 02:24).
+
+03:50: **the bench** (chatelet): `night19/rr.jar` against `rr-o6.jar` (01:45 to 02:25) and against the final
+`rr-f1.jar` (all four trials and the `PadRows` axis fix, 03:32 to 03:49), switches off: all nine boards the same
+byte for byte both times. **CPArti whole with the four** (`day17/cparti-m`, chatelet, `rr-m.jar`, 12 GB, 8 workers,
+seed 0, 1:06, 10.8 GB): USB_D_P/_N laid and kept (15.4 mm a side, tuned, 86 %); the other USB pair too short to
+couple (two loose nets, as before); 441 of 514 routed, 478 a variant, KiCad **63 open** in 56 nets (skew 68,
+hole clearance 4, as before), against `night16/cparti-on` (pairs on, neither laid, 443 of 513, 540 a variant,
+KiCad 61). One run each: the comparison seeds on pere (`day17/cp2.sh`: without moveVias, stop off, seeds 0 to 2;
+with, seeds 1 and 2; after `night2.sh`'s Glasgow runs, done about 07:45).
+
+04:05: Glasgow's opens with the pairs laid (`day17/glasgow-cl-s0`, 13 in KiCad), for the work after the pairs: 12
+connections "walled in", all with the same nearest gap (B.Cu, between C152-1, at (157.5, -125.2) south of U8, and
+a via of Bank B's V_IO), the wall of vias of Bank B and D V_IO, VBUS, ~ALERT, +1V8 and EN and their traces: U8's
+pins J1, K1, K2, K3, N7, P7, N9, P9 and N2 (GND to T1), and /ADC/A1_P from U7-2 at (201.7, -111.5), 40 mm away:
+that one, with the same nearest gap, looks like the diagnosis naming one region for all (to check); then R173
+(its via does not fit) and CLK1 at U8-M16 (no room by a via of DQ14). Seed 1 (15): 6 walled in at C144 (vias of
+LS_3V3, SCL, +3V3, Bank D V_CLAMP), 5 at U8. Not yet compared with a run without pairs.
+
+05:20: **night19 done** (chatelet, `night19/rr.jar`, `channel` alone): Glasgow whole (stop off, heat 8, 20 GB) KiCad
+**12, 20, 19** open (seeds 0 to 2; 2:28, 1:58, 1:35); against neither 15, 22, 13 (night17), `leftLoose` alone 13,
+20, 23 (night18), `channel` + `leftLoose` 13, 15 (pere, seeds 0 and 1). **The mainboard with `channel` (seeds 0 to
+4, stop on): every seed stopped after its pairs, 6 of 9 laid**: ETH_TRD1 left out (J1603-4 and -6 in its far row,
+no channel start found; without `channel` laid, 77.9 mm, one via pair, 97 %), ETH_TRD2 (no room between the plane
+vias of J1603-7 and -13) and PCIE_FPGA_TX (1 pad not reached). The 01:44 check (`mb-ol`, 9 of 9) had `outward` and
+`portLeads` without `channel`: the loss was not seen. Stage 1 again with `rr-f1.jar` (chatelet, seed 0): without
+`channel` (the other three) byte for byte as the control, 9 of 9 (129 s); `channel` alone 6 of 9 (670 s); all four
+**8 of 9** (871 s; `moveVias` moves J1603's plane vias and ETH_TRD2 is laid, PCIE_FPGA_TX laid as the control's;
+ETH_TRD1 still left out).
+The fix (`rr-f2.jar`): with `channel`, where the channel start finds no ends at all in the last pass (where the
+pair would be left out), the ends are chosen once more as without it. In the first pass nothing changes (a pair
+then waits for the pass with ports, as before): on Glasgow no J6 pair was left out for its far row, so Glasgow
+should stay byte for byte (`p-s0`). Checks: `day17/f2.sh` (chatelet).
+
+05:40, pere: **Glasgow whole with `channel` + `outward` + `portLeads`** (`day17/night2.sh`, `rr-o6.jar`, stop off,
+heat 8, 18 GB): KiCad **19** (seed 0, 1:47) and **17** (seed 1, 2:03); seed 2 runs. Glasgow whole so far, KiCad open:
+
+| switches | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| none (night17) | 15 | 22 | 13 |
+| `leftLoose` (night18) | 13 | 20 | 23 |
+| `channel` (night19) | 12 | 20 | 19 |
+| `channel` + `leftLoose` (day17 night.sh) | 13 | 15 | - |
+| `channel` + `outward` + `portLeads` (night2.sh) | 19 | 17 | 12 |
+
+No switch moves the whole board's count beyond the seeds' spread (12 to 23): the opens are stage 2's at U8 and
+C152/C144. What the switches give is in stage 1: all 23 pairs that can be laid, Bank C's Vin the designers' way.
+**CPArti** (`day17/cp2.sh`, `rr-f1.jar`, the three, 12 GB): without `moveVias` (stop off, the USB pair left to
+stage 2) seed 0 **61** open, byte for byte as `night16/cparti-on` in its figures (443 of 513, 540 a variant):
+the three change nothing else on CPArti; with `moveVias` seed 0 63 (chatelet), seed 1 **60** (442 of 511, 531).
+
+05:55: the fallback's checks (`day17/f2.sh`, chatelet, `rr-f2.jar`, stage 1, seed 0): **Glasgow** with the three
+**byte for byte `p-s0`** (23 of 29, 1008 s); **the mainboard with all four 9 of 9** (1065 s), with `channel` alone
+7 of 9 (ETH_TRD1 laid now; ETH_TRD2 and PCIE_FPGA_TX still not: they need `moveVias`). The mainboard's pairs
+with all four against the control (`mb-ctl`): 513 mm a side in all against 530, 48 lines of other nets across a
+laid pair against 57; ETH_TRD0 from ports at both ends (75.3 mm, 85 % against 80.4, 97 %), ETH_TRD1 70.1 against
+77.9, MPU_PCIE_CLK 40.7 with 2 via pairs against 59.6 with none, MPU_PCIE_RX 64.4 with none against 44.3 with 2,
+the rest as the control. Pair tests pass. **The mainboard whole with all four**, seeds 0 to 4 (`day17/mb4.sh`,
+chatelet, heat 8, 16 GB, three at a time; against `night16/mb-on-s*`, KiCad 11, 16, 15, 13, 16, mean 14.2).
+
+06:00: Glasgow seed 2 with `channel` + `outward` + `portLeads` (pere, 1:49): KiCad **12** (1317 of 1330, 151 a variant;
+the table above). Means over three seeds: none 16.7, `leftLoose` 18.7, `channel` 17.0, the three 16.0: no whole-board
+gain or loss beyond the seeds' spread.
+
+06:55: **CPArti, three seeds** (pere `day17/cp2.sh`, `rr-f1.jar`, the three; seed 0 with `moveVias` chatelet `rr-m.jar`):
+
+| | seed 0 | seed 1 | seed 2 | mean |
+|---|---|---|---|---|
+| without `moveVias` (stop off; USB pair left to stage 2) | 61 (540) | 60 (544) | 63 (557) | 61.3 |
+| with `moveVias` (USB pair laid, tuned, every seed) | 63 (478, 7 variants listed) | 60 (531) | 59 (531) | 60.7 |
+
+KiCad open (a variant's sum in brackets): the pair laid and no loss. **ulx3s's stage 1 with all four** (`rr-f2.jar`,
+pere): byte for byte as with `portLeads` alone (US1 and US2 are two-row parts, but no pair's end stands in a far
+row facing away); against the control only USB_FPGA_D: 41.9 / 42.4 mm, 79 % against 39.3 / 40.4, 76 % (skew 0.5
+against 1.1). ulx3s whole, seeds 0 to 2 (`day17/u4.sh`, pere, 8 GB, 4 workers; against KiCad 6, 7, 6).
+
+07:25: **ulx3s whole with all four** (pere `day17/u4.sh`, `rr-f2.jar`, 8 GB, 4 workers): KiCad **4, 3, 8** open
+(seeds 0 to 2; 495 of 499, 489 of 492, 482 of 488; 56, 57, 54 a variant; 19, 18, 26 min), the board's own errors
+as before (clearance 8, edge 46, courtyards 63, shorting 4, mask 199); against the pairs-on baseline (older jar:
+`day16-pairs/ulx3s-on`, `night17/ulx3s-s1`, `-s2`) 6, 7, 6 (70, 67, 70 a variant). The control with `rr-f2.jar`
+and no switch (`day17/u0.sh`, pere) runs, to tell the switches from the jar.
+
+07:55: ulx3s's control (`day17/u0.sh`, `rr-f2.jar`, no switch): KiCad 6, 7, 6, 70, 67, 70 a variant, the figures of
+the baseline exactly (the jar changes nothing with the switches off). **With all four 4, 3, 8 (mean 5.0, 56 a
+variant) against 6, 7, 6 (6.3, 69)**: on ulx3s the four are `portLeads` alone (stage 1 byte for byte), whose only
+change is USB_FPGA_D's ports (41.9 mm against 39.3).

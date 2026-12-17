@@ -101,6 +101,11 @@ public final class PairsFirst {
       first = t.result();
       necked += t.said();
     }
+    if (MOVE_VIAS) {
+      Necked t = viasMovedWhereNeeded(board, alone, firstArgs, first);
+      first = t.result();
+      necked += t.said();
+    }
     double firstSeconds = (System.nanoTime() - t0) / 1e9;
 
     Map<Integer, List<String>> padNames = new TreeMap<>();
@@ -334,6 +339,71 @@ public final class PairsFirst {
           + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
     }
     return new Necked(first, "; necked down where needed: " + String.join(", ", each) + " (the pairs laid again "
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * T8 ({@code -Dwe.pairs.moveVias}, a trial, off): a pair not laid for a gap too narrow at a via to a
+   * plane of the router's own gets the next round's plane vias kept off that gap ({@link
+   * Board#planeViaKeep}: a disc of the pair's width and clearance round the gap's middle, as copper of
+   * the pair's net),
+   * and the pairs are laid again; at most {@link #MOVE_ROUNDS} rounds. CPArti's USB_D_P/_N: the gap
+   * between C4-1's plane via and C2-2 held 4.18 base traces where the pair needs 4.29 (2026-12-17).
+   */
+  static final boolean MOVE_VIAS = Boolean.getBoolean("we.pairs.moveVias");
+
+  /** The most rounds {@link #MOVE_VIAS} lays the pairs again. */
+  static final int MOVE_ROUNDS = 3;
+
+  static Necked viasMovedWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first) {
+    List<double[]> keep = new ArrayList<>(alone.planeViaKeep);
+    Set<String> moved = new java.util.TreeSet<>();
+    int again = 0;
+    long t0 = System.nanoTime();
+    while (again < MOVE_ROUNDS) {
+      int before = keep.size();
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l == null || l.outcome() != PairNets.Outcome.FAILED || l.net() < 0) {
+          continue;
+        }
+        double w = Math.max(board.rules.width(p.p()), Double.isNaN(p.width()) ? 0.0 : p.width());
+        double gap = Double.isNaN(p.gap()) ? board.rules.clearance : p.gap();
+        double r = 2.0 * w + gap + board.rules.clearance(p.p()); // (the pair's width and its clearance)
+        for (to.etc.rr.plan.Diagnosis.Open o : first.why) {
+          if (o.net() != l.net()) {
+            continue;
+          }
+          for (to.etc.rr.plan.Diagnosis.Tight t : o.tight()) {
+            boolean planeVia = (t.a() != null && t.a().kind() == to.etc.rr.plan.Diagnosis.Kind.PLANE_VIA)
+                || (t.b() != null && t.b().kind() == to.etc.rr.plan.Diagnosis.Kind.PLANE_VIA);
+            boolean known = false;
+            for (double[] k : keep) {
+              known |= k[0] == t.layer() && Math.hypot(k[1] - t.x(), k[2] - t.y()) < 1e-6;
+            }
+            if (planeVia && !known) {
+              keep.add(new double[] {t.layer(), t.x(), t.y(), r, l.net()});
+              moved.add(p.name());
+            }
+          }
+        }
+      }
+      if (keep.size() == before) {
+        break;
+      }
+      alone.planeViaKeep = List.copyOf(keep);
+      first = Router.routeOnce(alone, args);
+      again++;
+    }
+    if (moved.isEmpty()) {
+      return new Necked(first, "");
+    }
+    List<String> each = new ArrayList<>();
+    for (String name : moved) {
+      PairNets.Laid l = first.pairLaid.get(name);
+      each.add(name + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
+    }
+    return new Necked(first, "; plane vias moved off their way: " + String.join(", ", each) + " (the pairs laid again "
         + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
   }
 

@@ -147,3 +147,21 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   pairs leave U8's balls their channels. Glasgow's stage 1, seed 0: 20 of 29 pairs laid against 22, with the
   dog-bones (Z11, Z14, Z4 lost) and without them (`stubs`: Z14 and Bank A's Vin lost), twice the time. Source:
   `day13/wf/PairsFirst.java.waysFirst`, `Router.java.waysFirst`; journal `11-pairs.md` 2026-12-13 20:50.
+
+## The pairs at the ball arrays and at J6 (2026-12-16)
+
+- **The other balls' ways out and dog-bones held as copper of no net in stage 1** (`-Dwe.pairs.reserve`): ulx3s
+  stops after its pairs (USB_FPGA_D cannot leave its deep balls), Glasgow's stage 1 lays 23 but stops on 4 others.
+  Too strong. `day16-reserve/reserve.patch`; `11-pairs.md` 2026-12-16 11:15.
+- **The rescue for a connection walled in by the router's own vias** (`-Dwe.rescue.walled`): never fired on
+  Glasgow's Z11 (it has a way; byte for byte the control). `day16-t8b/walled-debug.patch`.
+- **T8b in stage 1: the pairs a rescue lifted laid again together** (`-Dwe.rescue.regroup=N`, also with the group
+  growing by the pairs in the way): no J6 pair more on seeds 0 and 1; the pairs take turns. The crowding at J6
+  comes from the price on the other nets' lines (at 0 a variant routes every pair on both seeds).
+  `day16-t8b/regroup.patch` (with the trace `-Dwe.rescue.debug=NAME`); `11-pairs.md` 2026-12-16 18:45.
+- **A price for going round the end of another row of a two-row part** (`-Dwe.pairs.rowEnd=N`, `plan.RowEnds`, a
+  price on gates for one net in `PlanarMap`/`Search`): the J6 pairs alone at 8 vias are laid as the designers lay
+  them (2 and 4 too little), but on the whole board few pairs went round an end without it, and stage 1 lays
+  22, 22, 23 as without. The J6 pair is lost in the channel (a neighbour's via pair before its pins), which the
+  fixed start in the channel (`-Dwe.pairs.channel`) answers. `day16-row/rowend.patch`, `RowEnds.java.trial`;
+  `11-pairs.md` 2026-12-16 22:00. Its two-row detection stays, as `plan.PadRows`.

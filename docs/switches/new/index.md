@@ -14,6 +14,16 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-17
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.leftLoose`](../routing/index.md#we-pairs-leftloose) | off | candidate | A pair left out of the laying is routed as two loose nets while the pairs are laid, so they leave it a way. |
+| [`we.pairs.channel`](../routing/index.md#we-pairs-channel) | off | candidate | A pair in the far row of a two-row connector starts under the near row, by a via pair in the channel beside its pins. |
+| [`we.pairs.outward`](../routing/index.md#we-pairs-outward) | off | candidate | Where a pair's two ways tie, an end facing into its own part goes last; a port may stand behind the other end's start where nothing else serves. |
+| [`we.pairs.portLeads`](../routing/index.md#we-pairs-outward) | off | candidate | The port of an end with more pads is placed by its leads to them. |
+| [`we.pairs.moveVias`](../routing/index.md#we-pairs-movevias) | off | candidate | A pair not laid for a gap at one of the router's own plane vias is laid again with those vias kept off it. |
+
 ## 2026-12-15
 
 | Switch | Default | Status | What it does |
