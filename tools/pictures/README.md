@@ -28,3 +28,19 @@ JAR=build/libs/rr-0.1.0-all.jar
 mkdir -p /tmp/pics && $J/javac -cp $JAR -d /tmp/pics tools/pictures/*.java
 $J/java -cp $JAR:/tmp/pics MapPicture docs/routing-explained/map.svg
 ```
+
+## The routed boards
+
+The pictures of `docs/examples/` are drawn by `BoardPicture` from a board (DSN) and what the router made of it (SES): a
+whole board, a part with some mm round it, or an area in mm (the DSN's coordinates). They are kept small: the mainboard
+is 700 kB. The runs of 2026-12-17: blinkSP1 and km11g-big from the bench, ulx3s seed 1, the mainboard seed 1.
+
+```
+BP="$J/java -cp $JAR:/tmp/pics BoardPicture"
+$BP boards/km11g-big.dsn routed.ses docs/examples/km11g-big.svg 1400
+$BP boards-large/ulx3s.dsn routed.ses docs/examples/ulx3s-bga.svg 1400 U1 1.5
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard.svg 2000
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-bga.svg 1400 U1 2.5
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-eth.svg 1400 33 -106 119 -62
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-pcie.svg 1200 133 -140 163 -105
+```

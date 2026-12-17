@@ -53,7 +53,8 @@ since a board or two flips on any small change. References that fail KiCad's DRC
 - `scratch-2026-12-06/` (kept from the scratchpad before a reboot): `bench-cb/run1.sh V REF` (the bench check:
   every bench board with `bench-cb/V.jar`, its SES compared with `bench-cb/REF`; `bench-cb/at` is the reference
   of the defaults of 2026-12-05 evening, still byte-identical with `night6/rr-late.jar`), `pic/src/DrawSes.java`
-  and `pic/crop.sh` (the pictures of `docs/examples/`), `pic/ulx3s` (the whole ulx3s of 2026-12-05, T27's
+  and `pic/crop.sh` (the PNG pictures of `docs/examples/` until 2026-12-17; since then SVG, by
+  `tools/pictures/BoardPicture.java`, the runs and commands in `day17/pics/draw.sh`), `pic/ulx3s` (the whole ulx3s of 2026-12-05, T27's
   control), `tools/blink.sh NAME "PROPS"` (blinkSP1's perturbed set alone, about a minute; `W=` the jar),
   `tools/blinksum.py SET...` (per stage, over all variants), `tools/Pitch.java` (median pad pitch and board size
   per board).

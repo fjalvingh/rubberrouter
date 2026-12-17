@@ -22,17 +22,17 @@ rules' clearances, rounded corners and teardrops. In detail:
 
 ## What it routes
 
-Real boards as the router leaves them, drawn by its own picture code (the top layer red, the bottom blue); more,
+Real boards as the router leaves them, drawn from the session files it wrote (the top layer red, the bottom blue); more,
 with the figures, on [the examples page](https://etc.to/software/rubberrouter/examples/).
 
-![km11g-big: 396 of 396 connections, 308 vias](docs/examples/km11g-big.png)
+![km11g-big: 396 of 396 connections, 283 vias](docs/examples/km11g-big.svg)
 
-*km11g-big*, a dense two-layer board: 396 of 396 connections, 308 vias, 4.5 minutes, the session clean.
+*km11g-big*, a dense two-layer board: 396 of 396 connections, 283 vias, 4 minutes, the session clean.
 
-![The omnibone mainboard's BGA: ways out between the balls, and dog-bone vias](docs/examples/mainboard-bga.png)
+![The omnibone mainboard's BGA: ways out between the balls, and dog-bone vias](docs/examples/mainboard-bga.svg)
 
 *The 484-ball BGA of the omnibone mainboard*, the board the router is being made for and does not finish yet
-(1216 of 1243 connections, its differential pairs laid as pairs).
+(1230 of 1243 connections, its differential pairs laid as pairs).
 
 ## Documentation
 
