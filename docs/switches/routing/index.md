@@ -33,6 +33,7 @@ that a later change can be measured against them again.
 | `we.pairs.portLeads` | off | candidate | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
 | `we.pairs.moveVias` | off | candidate | With `pairs.alone`: a pair not laid because one of the router's own vias to a plane left a gap too narrow is laid again with the vias to the planes kept off that gap ([see below](#we-pairs-movevias)). |
 | `we.pairs.leaveWays` | off | candidate | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
+| `we.pairs.leavePads` | off | candidate | With `pairs.leaveWays`: also a pad of a part that is no ball grid, when the laid pairs leave it no place for a via ([see below](#we-pairs-leavepads)). |
 | `we.keptNoBone` | off | candidate | A ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) gets no way out and no dog-bone ([see below](#we-keptnobone)). |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
 | <a id="we-pairs-ports"></a>`we.pairs.ports` | on | knob | With `pairs`: an end that no straight way out or fan-in serves, or with more pads of the pair's nets near it, starts at a port (see below); off, such a pair is left out. |
@@ -760,6 +761,18 @@ On Glasgow's pairs laid first (one seed) 12 balls were shut in, and 4 with the s
 their traces 7 % shorter (504 mm a side against 540). It takes time: the six rounds took 17 minutes, on top of 9.
 
 !i Whether the whole board then ends with fewer open connections is still being measured.
+
+<a id="we-pairs-leavepads"></a>**`pairs.leavePads` (off, a candidate since 2026-12-17): the same for a row of pins.**
+The balls of a ball grid are not the only pads a pair can shut in. U7 on Glasgow has its pins in rows round a large pad.
+The pair `/ADC/A2`, laid first, left pin 4 and ran down the front of pins 3, 2 and 1; pins 2 and 3, the pair
+`/ADC/A1`, then had the trace before them and the large pad behind them, and stayed open.
+
+With this switch beside `pairs.leaveWays`, the router also looks at the pads on one layer that belong to no ball grid:
+has the pad a place for a via at the end of a straight stub, at most 2 mm away, on the board without the pairs, and none
+with them? Then the nearest such place is kept free in the same rounds.
+
+On Glasgow's pairs laid first (one seed) the three pins have their places again, 3 balls of U8 are shut in instead of
+12, and all 23 pairs are laid. Alone, without `pairs.leaveWays`, the switch does nothing.
 
 <a id="we-keptnobone"></a>**`keptNoBone` (off, a candidate since 2026-12-17): nothing for a ball that is finished.**
 Before the routing, the balls of a ball grid get their ways out and dog-bones. A ball whose net is joined already, by

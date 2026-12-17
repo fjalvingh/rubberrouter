@@ -132,6 +132,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.portLeads` | off | candidate | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.moveVias` | off | candidate | [routing](routing/index.md#we-pairs-movevias) |
 | `we.pairs.leaveWays` | off | candidate | [routing](routing/index.md#we-pairs-leaveways) |
+| `we.pairs.leavePads` | off | candidate | [routing](routing/index.md#we-pairs-leavepads) |
 | `we.keptNoBone` | off | candidate | [routing](routing/index.md#we-keptnobone) |
 | `we.pairs.fan` | on | knob | [routing](routing/index.md#we-pairs-fan) |
 | `we.pairs.ports` | on | knob | [routing](routing/index.md#we-pairs-ports) |

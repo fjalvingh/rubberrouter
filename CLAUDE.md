@@ -73,7 +73,8 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   default together if the mainboard holds.
 - **"What pairs broke"** (2026-12-17, 08:25 on): the pairs shut in the same balls of Glasgow's U8 every
   run; trials `pairs.leaveWays` (12 shut in to 4, every pair laid) and `keptNoBone`, off; the walled-in message mended.
-  Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00).
+  Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00). /ADC/A1 at U7
+  the same at a row of pins: `pairs.leavePads`, off; three runs behind them (`glp.sh`, about 01:00).
 - **T7 paused** (a wide connection narrowed along its way; 2026-12-15): the user looks at the mainboard's narrow
   runs first; the definition so far in `notes/decisions.md`, the check `tools/narrow_check.py`
   (`notes/17-necking.md`).

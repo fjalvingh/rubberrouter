@@ -24,6 +24,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.pairs.portLeads`](../routing/index.md#we-pairs-outward) | off | candidate | The port of an end with more pads is placed by its leads to them. |
 | [`we.pairs.moveVias`](../routing/index.md#we-pairs-movevias) | off | candidate | A pair not laid for a gap at one of the router's own plane vias is laid again with those vias kept off it. |
 | [`we.pairs.leaveWays`](../routing/index.md#we-pairs-leaveways) | off | candidate | The balls the laid pairs shut in have their way out kept free, and the pairs are laid again round it. |
+| [`we.pairs.leavePads`](../routing/index.md#we-pairs-leavepads) | off | candidate | With `we.pairs.leaveWays`: the same for the pins of other parts that the laid pairs leave no place for a via. |
 | [`we.keptNoBone`](../routing/index.md#we-keptnobone) | off | candidate | A ball whose net is joined already by copper that is kept gets no way out and no dog-bone. |
 
 ## 2026-12-15

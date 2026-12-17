@@ -3396,3 +3396,23 @@ jar before the rounds were changed, which only `leaveWays` runs); the tests 372,
 `glasgow-ow-s0` to `-s2` (KiCad 19, 17, 12). Read: `glw.out`, `grep "glasgow-[lk][wb]" results.txt`.
 At 09:12 the mainboard's first three seeds still ran (3:17; garbage collection 2 % of it; three at a time, and
 stage 1 takes 18 minutes with the four): all five later than 11:30, about 12:30.
+
+09:30: **/ADC/A1 at U7: the same thing at a row of pins** (trial `pairs.leavePads`). In the runs with the three or four
+switches A2_P leaves pin 4 of U7 (a QFN, 0.5 mm) and runs down the front of pins 3, 2 (A1) and 1 (+15V); behind them
+is the chip's large pad, with room for one trace between. Without pairs each pin of the row goes straight out to a via
+of its own. `WaysLeft.shutPads`: a pad on one layer of no ball grid that has a place for a via at the end of a straight
+stub (16 directions, within 2 mm) on the board without the pairs and none with them. On `p-s0`, `h-s0`, `ow-s1`,
+`ow-s2` it names U7's pins 1, 2, 3 and 5 to 10 others (1.5 s); on `cl-s0` and `-s1` 3 and 5, not U7's (A1 open there for
+another reason); the mainboard's `mb-on-s0` one, J1604-104. Their places are kept free in the rounds of `leaveWays`.
+Running: Glasgow's stage 1 with both (`day17/lw/p-s0`, `rr-lp.jar`, seed 0).
+
+09:54: **`p-s0` (1439 s, the rounds 951 s of it): all 23 pairs laid; balls of U8 shut in 12 to 3 (N2, P7, T1), pads 9 to 6
+(C101-2, D70-1 and pin 8 of U46, U70, U58, U34); U7's pins 1 to 3 have their places.** The rounds (balls and pads): 21;
+22 laid (not Z14) and 9; the same, 10; 23 and 17; **23 and 9, kept**; 23 and 9; 23 and 12. 506 mm a side (`h-s0` 504,
+the control 540), 68 vias; A2 89 and 95 mm (84 and 88; 99 and 96). One seed. Measured clean. The tests 373, all
+passing; the bench not run again (the new code is called by `leaveWays` only).
+Queued, chatelet (`day17/glp.sh`, after `glw.sh`, two at a time): `glasgow-lp-s0` to `-s2`, as the `lw` runs with
+`leavePads`; about 5 hours more, done about 01:00.
+
+**The mainboard with the four switches (`mb4`), the first three of five seeds: KiCad 11, 11, 12 open** (seeds 0, 1, 2)
+against 11, 16, 15; no KiCad error; 3:20 to 3:26 h, three at a time. Seeds 3 and 4 began 09:20 and 09:16, done about 12:45.

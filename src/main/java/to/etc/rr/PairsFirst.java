@@ -423,6 +423,12 @@ public final class PairsFirst {
    */
   static final boolean LEAVE_WAYS = Boolean.getBoolean("we.pairs.leaveWays");
 
+  /**
+   * A trial with {@link #LEAVE_WAYS} ({@code -Dwe.pairs.leavePads}, off): the same for the pads of
+   * other parts that the laid pairs leave no place for a via ({@link WaysLeft#shutPads}).
+   */
+  static final boolean LEAVE_PADS = Boolean.getBoolean("we.pairs.leavePads");
+
   /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
   static final int LEAVE_ROUNDS = 6;
 
@@ -576,7 +582,19 @@ public final class PairsFirst {
     Board with = ready.shallowCopy();
     with.obstacles = new ArrayList<>(ready.obstacles);
     with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
-    return WaysLeft.shut(ready, with, options, pairNets);
+    List<WaysLeft.Way> out = new ArrayList<>(WaysLeft.shut(ready, with, options, pairNets));
+    if (LEAVE_PADS) {
+      Set<Integer> not = new HashSet<>(pairNets); // (the nets of a left-out pair are routed later, as any other)
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = r.pairLaid.get(p.name());
+        if (l != null && l.outcome() == PairNets.Outcome.NOT_A_PAIR) {
+          not.remove(p.p());
+          not.remove(p.n());
+        }
+      }
+      out.addAll(WaysLeft.shutPads(ready, with, not));
+    }
+    return out;
   }
 
   /**
