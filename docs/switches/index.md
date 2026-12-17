@@ -200,6 +200,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t1.cutRoom` | off | out | [drawing](drawing/index.md#we-t1-cutroom) |
 | `we.t9.cutOpposite` | off | candidate | [drawing](drawing/index.md#we-t9-cutopposite) |
 | `we.t9.cutBeyond` | off | candidate | [drawing](drawing/index.md#we-t9-cutbeyond) |
+| `we.t9.cutCopper` | off | candidate | [drawing](drawing/index.md#we-t9-cutcopper) |
 | `we.t1.bestRepair` | off | out | [drawing](drawing/index.md#we-t1-bestrepair) |
 | `we.t1.gentle` | off | out | [drawing](drawing/index.md#we-t1-gentle) |
 | `we.t1.repairOrder` | off | out | [drawing](drawing/index.md#we-t1-repairorder) |

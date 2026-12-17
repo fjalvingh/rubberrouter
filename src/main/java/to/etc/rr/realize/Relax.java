@@ -2274,6 +2274,15 @@ public final class Relax {
               more |= cutAll(state, report.spacing, cuts, touched, v.wires[0], v.at, c[0], c[1], reach);
             }
           }
+          if (CUT_COPPER) {
+            Geometry copper = v.pad != null ? (v.pad.isVia ? null : v.pad.shape) : v.obstacle != null ? v.obstacle.shape : null;
+            if (copper != null) {
+              // (its point nearest to the trace: from the middle between the two, the same point)
+              org.locationtech.jts.geom.Coordinate c =
+                  org.locationtech.jts.operation.distance.DistanceOp.nearestPoints(copper, Geo.point(v.at[0], v.at[1]))[0];
+              more |= cutAll(state, report.spacing, cuts, touched, v.wires[0], v.at, c.x, c.y, v.required);
+            }
+          }
         }
       }
       if (!more && !withdrawn) {
@@ -2671,6 +2680,15 @@ public final class Relax {
    * that leaves the trace no room to move, it is not given.
    */
   public static final boolean CUT_OPPOSITE = Boolean.getBoolean("we.t9.cutOpposite");
+
+  /**
+   * T9 trial ({@code -Dwe.t9.cutCopper}, off): the repair also gives a trace a disc where it comes
+   * too near a pad or other fixed copper, at the copper's point nearest to it. Without it the repair
+   * answers only a spacing between two traces and a via too near: a trace bending round a corner of
+   * copper that is in none of its own triangles (ulx3s's FPDI_D0 round the way out of U1-A17, 0.017
+   * mm short with free board beyond, 2026-12-17) was never mended, and its connection taken off.
+   */
+  public static final boolean CUT_COPPER = Boolean.getBoolean("we.t9.cutCopper");
 
   /**
    * T9 experiment ({@code -Dwe.t9.cutBeyond}): a disc the repair gives wire a round a corner that b

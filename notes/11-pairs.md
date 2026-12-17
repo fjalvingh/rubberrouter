@@ -3465,3 +3465,98 @@ The bench: eight boards byte for byte `bench/old`; the bench's ulx3s differs, th
 (64.5 mm, skew 0.71, against 57.7 and 0.27: `portLeads` places its port), 205 s against 170 (beside another run).
 With the four `=false` it is byte for byte the old one (`bench/off4`), so they alone change it. **The reference for a
 bench check is now `day17/bench/def`.**
+
+### 2026-12-17, 14:07 on: `pairs.leaveWays` on ulx3s: E17 freed; A17 and a fault of the drawing
+
+**The same two balls of ulx3s's U1 are open in all three whole runs with pairs** (`day17/u4-s0` to `-s2`): A17 (FPDI_CLK+)
+and E17 (GN20); in none without pairs (`night16/ulx3s-on`, `chatelet/ulx3s-s1-on`, `-s2-on`). The router's open: 4, 3, 6
+with pairs, 1, 0, 1 without.
+
+**Stage 1 (pere, `rr-def.jar`, seed 0, `day17/out/ulx-lw-s0`): E17 shut in, freed in one round of 30 s**, the same 8 pairs
+laid, USB_FPGA_D 41.90 / 42.41 mm as before. With `leavePads` (`ulx-lp-s0`) U6's pin 7 as well. The whole board, seeds 0
+to 2, runs (`day17/ul.sh`, pere, from 14:10, two at a time) against `u4-s0` to `-s2` (KiCad 4, 3, 8).
+
+**A17 was never named: the balls' check left out every net of a pair**, also of a pair left out of stage 1 (FPDI_CLK),
+whose nets stage 2 routes as any other; the pads' check (`leavePads`) had them already. Changed in `PairsFirst.shutIn`
+(one rule for both, short pairs' nets too; not committed, no test yet, the suite not run). With it (`rr-lo.jar`,
+`ulx-lo-s0`, 209 s beside the two runs): A17 and E17 named; with A17's place kept FPDI_D0 is not laid, twice; A17's place given
+back, 8 laid, E17 free.
+
+**Why A17 is shut in:** FPDI_D0 turns right 0.9 mm above it. A17's straight way out (to a pitch past the outer row)
+misses the clearance to it by about 0.055 mm, so it gets none; stage 2 then lays the way out of B17 (GP23) through the
+channel beside A17, and A17 is closed by its neighbours' ways out and the pair, in all three runs.
+**Why FPDI_D0 is not laid with A17's place kept** (a scratch copy that prints it): it is routed, and refused for a rule at
+its bend round the end of A17's stub: 0.4366 mm where 0.4535 is asked, 0.017 short, with open board beyond. By the
+measures both fit. So this is the drawing's small shortfall (T9's remainder) with one wire at one corner: a small
+specimen for it. Why the pull leaves the 0.017 mm is not looked at yet.
+
+15:00: **ulx3s whole with `pairs.leaveWays` (pere, `day17/ul-lw-s0` to `-s2`, `rr-def.jar`, 4 workers, two at a time): E17 (GN20)
+routed on every seed; KiCad 5, 4, 5 open (mean 4.7) against 4, 3, 8 (5.0)**; over the eight variants 58, 36, 45 (mean 46.3)
+against 56, 57, 54 (55.7); 27, 22, 30 min against 19, 18, 26 (those three at a time); KiCad's errors the same kinds and
+counts but `starved_thermal` (44, 48, 43 against 42, 44, 37). A17 and B11 (GP0, its pad too close to other copper) open on
+all six. On seeds 0 and 2 GP1 and GP2 (U1-A10, A9 to J1) are open where they were not ("the via it needs does not fit"), on 2
+FTDI_TXD, OLED_DC and FPDI_UTIL routed where they were not. So E17 is certain, the board's count within the spread.
+
+15:00: **Glasgow whole with `leaveWays` and `keptNoBone` (chatelet, `glw.sh`), the first two seeds: KiCad 10 and 10 open against
+19 and 17** (`glasgow-lw-s0`, `-s1` against `glasgow-ow-s0`, `-s1`); over the variants 134 and 109 against 189 and 185; all 23
+pairs laid in both; no new kind of KiCad error; 2:58 and 2:23 against 1:47 and 2:03 (the rounds 1534 and 963 s). The balls it
+freed are routed (K1, K2, K3, J3, J5, H3 and others). Left on both: FLAGA at B10, FLAGB at N9, /D4 at P7 and /ADC/A1 at U7
+(the last is `leavePads`', N9 `boneOffMiddle`'s, both queued). The runs have `moveVias` and `keptNoBone` besides, which `ow` had
+not: `glasgow-kb-s*` (without `leaveWays`) tell them apart; seed 2 and those are running.
+
+15:05 to 15:25: **the 0.017 mm at A17: the drawing's repair has no answer to fixed copper** (trial `-Dwe.t9.cutCopper`, off). With
+FPDI_D0's discs printed (`-Dwe.t9.discs=6`): the pair is pulled taut round the corners of A17's kept way that are in its
+own triangles; the one before them, (143.554, -79.178), is in none (a "missing disc", `08-drawing.md`) and passed at
+0.248 where 0.2635 is needed. The check finds it, but `Relax.realize` gave a disc only for a trace beside a trace or a via
+(known since 2026-11-21, `02-plans.md`: "no repair at all" for other fixed copper); no disc, so the rounds end. The trial gives one at the
+copper's nearest point: mended in one round, FPDI_D0 laid with A17's place kept.
+**A second hair:** A17 was then still "shut in": the laid pair stood 0.1290 from its place, but as fixed copper it is drawn up
+to 0.003 fuller at its joints, 0.1262 where 0.128 is asked. A pair pulled taut round a kept place always stands at the rule, so it
+can happen to any (Glasgow's rounds name balls shut in whose places were kept). Kept places are now 0.005 larger
+(`WaysLeft.SPARE`, with `leaveWays`, test). The runs of `glw.sh` and `glp.sh` are without it and without the check of the left-out
+pairs' balls.
+**ulx3s's stage 1 with both (`rr-cc2.jar`, `ulx-cc2-s0`): A17, E17 (and D17 on the way) free, none shut in, 8 pairs laid, clean, 86 s**;
+without `cutCopper` (`ulx-cc2off-s0`) A17 left, 205 s.
+2000 random boards (`tools/pictures/CountMissing`, 14 pads, 4 repair rounds): 53 violations left on 40 boards without the
+trial, 37 on 31 with it (clearance 30 to 18, spacing 18 to 14, outline 5 both). The tests before the trial and the spare (374): all passing.
+15:26: the bench (`day17/bench-cc.sh`, `rr-cc2.jar`, pere): `cutCopper` off, all nine byte for byte `bench/def`; on, seven of nine the same, km11g-big
+396 of 396 (268 vias against 283; over its four variants 7 open against 5), km11g-small complete (218 vias against 207).
+
+16:08 to 16:55: **ulx3s whole with `leaveWays` and `cutCopper` (pere, `day17/ul-cc-s0` to `-s2`, `rr-cc2.jar`): KiCad 7, 7, 2 open
+(mean 5.3) against 5, 4, 5 with `leaveWays` alone (4.7) and 4, 3, 8 with neither (5.0)**; over the eight variants 43, 56, 46
+against 58, 36, 45 and 56, 57, 54; 23, 23, 27 min. Within the spread. Stage 1 says none shut in, yet **A17 is open on all three**
+(with B11), reported as "cannot be reached".
+Glasgow, `keptNoBone` without `leaveWays`, the first seed (`glasgow-kb-s0`): KiCad 19 open, 190 over the variants, against 10 and
+134 with both and 19 and 189 with neither: the gain is `leaveWays`' (one seed).
+
+17:05: **why A17 is still open: its way out is laid, and its end is shut in.** Stage 2 lays 104 of U1's 105 ways out (103 without the
+place kept); A17's stands 0.134 from FPDI_D0 (0.128 asked). But the pair passes slantwise just in front of the ends, and B17's way
+out (GP23) ends beside A17's: 0.342 mm between that end and the pair, where a trace with its clearances needs 0.383, 0.041
+short; the next ends have 0.550 and 0.758. The room A17's end is left with is a pocket of 0.35 mm2. `WaysLeft.shut` asks
+only whether a ball has a way out, not whether a trace gets on from its end. Glasgow's balls left open (N9, P7, P9, N7) are
+another case: they have no way out at all.
+Changed (under `leaveWays`, no switch of its own; `WaysLeft.onward`, test): the place kept for a way out reaches a trace and
+its clearance past its end, which leaves a trace room between what passes in front and the next ball's end.
+17:10: **ulx3s's stage 1 with the longer place (`rr-on.jar`, seed 0, `ulx-on-s0`, with `cutCopper`): the same 8 pairs laid, none shut in after the
+same two rounds, and A17's end is open**: with B17's and A16's ways out beside it a trace reaches 63 mm2 from it (the window looked at) where it was 0.35.
+FPDI_D0 stands 0.281 from A17's way out (0.134 before) and is 6.474 mm long against 6.397, skew 0, coupled 63 % as before; the other two
+pairs looked at (FPDI_D2, USB_FPGA_D) are the same. 137 s beside the bench and a build. Whether stage 2 then routes A17 needs the whole board.
+17:23: **the perturbed bench with `cutCopper` on (`build/perturb/P-cc`, `rr-cc2.jar`) against the stored `P-rs`: no board better or worse.** Eight
+boards (ulx3s left out: its baseline is from before the pairs), nine perturbations each: every run complete on both sides, no violation. By
+the median: six boards no difference in vias or copper; km11g-big 2 vias more (-15 to 19), copper -0.6 %; km11g-small 6
+vias more of 213 (-2 to 11), copper -1.6 % (-4.7 to 8.4). These boards all complete, so they can show harm and no gain.
+17:28: the whole test suite on the final code: 377 tests, 0 failed.
+17:28 to 18:10: **ulx3s whole with the longer place (pere, `day17/ul-on-s0` to `-s2`, `rr-on2.jar`, `leaveWays` and `cutCopper`): A17 (FPDI_CLK+) routed on
+every seed, and GP23 at the ball beside it, B17, open on every seed, where it was routed in all nine earlier runs with pairs.** KiCad 5, 5, 5 open
+against 7, 7, 2 (`ul-cc`), 5, 4, 5 (`ul-lw`) and 4, 3, 8 (neither); over the variants 55, 49, 59; 23, 19, 33 min.
+**Why: the ways out along that side all turn right, in one bundle between the ends and the pair.** Room in front of each end, and the
+traces that come by from the left (A17's, B17's, A16's, ...): at B17 0.531 for one (0.383 needed), at A16 0.697 for two (0.638), at
+B18 0.862 for three (0.893): 0.031 short, so one of A17, B17 and A16 stays in (GP23, "no room in 12 gaps, the first between the way out of
+U1-B18 and fixed copper of FPDI_D0-"). The pair moves off by 0.17 a ball, a trace with its clearance takes 0.255. A place kept for one ball at a
+time cannot say this; it takes a count of the traces that must pass in front of a row of ends. On ulx3s it is one connection.
+17:27, 17:54: **Glasgow's third seed with `leaveWays` (`glasgow-lw-s2`): KiCad 11 open against 12 (`ow`)**, 142 over the variants against 151: 10, 10, 11
+(mean 10.3) against 19, 17, 12 (16.0). `keptNoBone` alone, seeds 0 and 2: 19 and 14, 190 and 147 over the variants. Seed 1 of it is running.
+18:14 to 18:23: **the mainboard's pairs shut in no ball: `leaveWays` changes nothing there.** Stage 1 alone with `leaveWays` (pere, `day17/mbst1.sh`,
+`rr-on2.jar`, seed 0, the settings of chatelet's `mb4-s0`): 9 of 9 laid, none shut in, so no round; 553 s, 9.4 GB in all (heap 8). The 18 nets' copper is
+segment for segment that of `mb4-s0`. The pairs' report is the same in `mb4-s0` to `-s4`, so it holds for the five seeds, and no whole
+mainboard run is needed for `leaveWays`.

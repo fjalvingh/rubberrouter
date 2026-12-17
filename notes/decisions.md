@@ -31,6 +31,10 @@ the day has the reasons and the measurements.
 
 ## Rules for runs and files
 
+- **A new switch is not run off and on in every test** (2026-12-17): "if every switch gets tested off and on in all runs
+  we waste 50% of time for almost nothing." Off is checked once, when the code is ready to commit, on the nine bench
+  boards (byte for byte the reference; several switches together in one check). After that only the on side is run,
+  against the stored baseline; a baseline is run again only when the defaults have changed for that board.
 - **Ask before anything that runs more than 30 minutes** (the mainboard, perturbed sets), and before nights; a
   night or a window is used as agreed then. **Not on chatelet** (2026-12-16): "You do not need to ask my
   permission for chatelet runs. If they fit a task we agreed to do you can start them anytime regardless their

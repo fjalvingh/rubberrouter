@@ -765,10 +765,20 @@ the pairs are laid again round it. A pair that can then no longer be laid may fi
 already, it gets back the kept place nearest to where it is stuck. There are at most six such rounds, and the one
 with the fewest balls shut in counts, if it lays every pair that was laid before.
 
+A ball near the edge of the grid leaves by a straight way out instead, and those of one side all end on one line. A
+pair that passes just in front of that line can close such an end in, between itself and the end beside it. So the
+place kept for a way out reaches past its end by a trace and its clearance: enough for the ball's trace to go on past
+the next end.
+
 On Glasgow's pairs laid first (one seed) 12 balls were shut in, and 4 with the switch, with the same 23 pairs laid and
 their traces 7 % shorter (504 mm a side against 540). It takes time: the six rounds took 17 minutes, on top of 9.
 
-!i Whether the whole board then ends with fewer open connections is still being measured.
+On the whole of Glasgow, three seeds, KiCad counts 10, 10 and 11 connections open with the switch (and `keptNoBone`),
+against 19, 17 and 12 without. On ulx3s the count stays the same, 5 on average: two balls are freed, and the ball
+beside one of them is then open instead, as there is no room for all their traces between the pair and the ends. Where
+the pairs shut in no ball, the switch changes nothing.
+
+!i The runs of Glasgow are from before the place kept was made to reach past a way out's end; that is not measured there yet.
 
 <a id="we-pairs-leavepads"></a>**`pairs.leavePads` (off, a candidate since 2026-12-17): the same for a row of pins.**
 The balls of a ball grid are not the only pads a pair can shut in. U7 on Glasgow has its pins in rows round a large pad.

@@ -35,6 +35,7 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | <a id="we-t1-cutroom"></a>`we.t1.cutRoom` | off | out | A repair disc only where the corridor has room for it. Worse. |
 | `we.t9.cutOpposite` | off | candidate | A disc the drawing's repair gives a wire is made no larger than leaves room between it and the discs the wire's trace touches on its other side; with no room left it is not given. See below. |
 | <a id="we-t9-cutbeyond-row"></a>`we.t9.cutBeyond` | off | candidate | A repair disc round a corner another trace bends round is made larger past every other trace that bends round the same corner where it would come within their spacing. [Explained below](#we-t9-cutbeyond). |
+| `we.t9.cutCopper` | off | candidate | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper; without it only a via and another trace get one. [Explained below](#we-t9-cutcopper). |
 | `we.exact.early` | on | default | The small shortfalls mended right after each drawing of a layer, before it is judged: see [exact](../exact/index.md). |
 
 The evidence for the disc experiments: `notes/08-drawing.md`, 8.3 to 8.11; the patch
@@ -72,6 +73,21 @@ gaps; `notes/16-drawing.md`, 2026-12-14).
 
 !i Off by default. On whole runs (the mainboard, seeds 0 and 1, the rest of routing 2 from the same checkpoints)
 !i it left 454 connections open over the sixteen variants against 447: no gain.
+
+### <a id="we-t9-cutcopper"></a>A repair disc for a pad and other fixed copper too: `t9.cutCopper`
+
+A trace is pulled taut against the corners of the triangles its way goes through. Now and then a corner of copper
+that belongs to none of those triangles stands close enough to be in the way, and the taut trace passes it too near.
+The check finds that, and the repair gives the trace a disc to go round; but it did so only where the copper was a via
+or another trace. Beside a pad, a ball's way out or any other fixed copper no disc was given, the repair ended, and
+the connection could be lost for a few hundredths of a millimetre with free board beside it.
+
+With `t9.cutCopper` the trace gets a disc there too, at the copper's point nearest to it. On ulx3s the pair FPDI_D0
+came 0.017 mm too near the way out kept free for the ball beside it (`we.pairs.leaveWays`) and was refused; with the
+switch the first repair round mends it, and both fit. On 2000 small random boards the repair leaves 37 violations
+where it left 53.
+
+!i A trial: not yet judged over the perturbed bench and the large boards.
 
 ### <a id="we-t9-cutbeyond"></a>A repair disc past the traces between: `t9.cutBeyond`
 

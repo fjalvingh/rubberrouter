@@ -772,4 +772,25 @@ class PairRoutingTest {
       assertTrue(on, "no trace ends on " + p.name);
     }
   }
+
+  /**
+   * The balls of a pair left out of the first stage, or too short for it, are looked at as any other
+   * net's when the laid pairs shut balls in; those of a pair laid, or not laid yet, are not.
+   */
+  @Test
+  void theNetsOfAPairLeftOutCountAsAnyOtherNet() {
+    List<Pair> pairs = new ArrayList<>();
+    for (int k = 0; k < 4; k++) {
+      pairs.add(new Pair("D" + k, 2 * k, 2 * k + 1, 0.2, 0.2, 0.1, Map.of()));
+    }
+    Map<String, PairNets.Laid> laid =
+        Map.of(
+            "D0", new PairNets.Laid(PairNets.Outcome.LAID, 10),
+            "D1", new PairNets.Laid(PairNets.Outcome.NOT_A_PAIR, -1),
+            "D2", new PairNets.Laid(PairNets.Outcome.SHORT, -1),
+            "D3", new PairNets.Laid(PairNets.Outcome.FAILED, 11));
+    Set<Integer> all = Set.of(0, 1, 2, 3, 4, 5, 6, 7);
+    assertEquals(Set.of(0, 1, 6, 7), PairsFirst.laidAsPairs(pairs, laid, all));
+    assertEquals(all, PairsFirst.laidAsPairs(pairs, Map.of(), all));
+  }
 }

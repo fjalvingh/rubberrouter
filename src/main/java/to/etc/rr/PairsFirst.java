@@ -562,6 +562,23 @@ public final class PairsFirst {
     return out;
   }
 
+  /**
+   * Of the pairs' nets those whose balls need no way out kept: all but the nets of a pair left out of
+   * the first stage or too short for it. The second stage routes those two as any other nets, and
+   * the laid pairs can shut their balls in as well (ulx3s's FPDI_CLK at U1-A17, 2026-12-17).
+   */
+  static Set<Integer> laidAsPairs(List<Pair> pairs, Map<String, PairNets.Laid> laid, Set<Integer> pairNets) {
+    Set<Integer> out = new HashSet<>(pairNets);
+    for (Pair p : pairs) {
+      PairNets.Laid l = laid.get(p.name());
+      if (l != null && (l.outcome() == PairNets.Outcome.NOT_A_PAIR || l.outcome() == PairNets.Outcome.SHORT)) {
+        out.remove(p.p());
+        out.remove(p.n());
+      }
+    }
+    return out;
+  }
+
   /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */
   private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets) {
     Set<Integer> nets = new HashSet<>();
@@ -582,16 +599,9 @@ public final class PairsFirst {
     Board with = ready.shallowCopy();
     with.obstacles = new ArrayList<>(ready.obstacles);
     with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
-    List<WaysLeft.Way> out = new ArrayList<>(WaysLeft.shut(ready, with, options, pairNets));
+    Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
+    List<WaysLeft.Way> out = new ArrayList<>(WaysLeft.shut(ready, with, options, not));
     if (LEAVE_PADS) {
-      Set<Integer> not = new HashSet<>(pairNets); // (the nets of a left-out pair are routed later, as any other)
-      for (Pair p : board.pairs) {
-        PairNets.Laid l = r.pairLaid.get(p.name());
-        if (l != null && l.outcome() == PairNets.Outcome.NOT_A_PAIR) {
-          not.remove(p.p());
-          not.remove(p.n());
-        }
-      }
       out.addAll(WaysLeft.shutPads(ready, with, not));
     }
     return out;

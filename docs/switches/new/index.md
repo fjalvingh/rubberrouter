@@ -27,6 +27,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.pairs.leavePads`](../routing/index.md#we-pairs-leavepads) | off | candidate | With `we.pairs.leaveWays`: the same for the pins of other parts that the laid pairs leave no place for a via. |
 | [`we.boneOffMiddle`](../routing/index.md#we-boneoffmiddle) | off | candidate | A ball that finds the middle of every gap round it taken gets its via beside a middle, where one fits. |
 | [`we.keptNoBone`](../routing/index.md#we-keptnobone) | off | candidate | A ball whose net is joined already by copper that is kept gets no way out and no dog-bone. |
+| [`we.t9.cutCopper`](../drawing/index.md#we-t9-cutcopper) | off | candidate | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper. |
 
 ## 2026-12-15
 
