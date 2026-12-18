@@ -285,5 +285,7 @@ the day has the reasons and the measurements.
   unacceptable for large boards."
 - 2026-12-18, **the tidying of the finished board (`we.tidy`, T35) is the default**, after the night's runs (the bench with it off byte for byte, PCBWorld board
   by board as before, ulx3s the same connections open, the mainboard over five seeds KiCad 11.6 open against 12.2). The user: "Make tidying default, and yes,
-  commit." Not yet decided: how strict the rule for a via on a pad of its net is (now: moved off where a free place is within 1.5 mm, large thermal pads
-  exempt; proposed: never on a ball).
+  commit." The rule for a via on a pad of its net, the same day: "By itself it is technically possible to have them when the vias are filled and covered,
+  apparently. But that would mean we need to warn about these. Perhaps an idea would be to try to prevent them, but if nothing works to allow them and give
+  a warning in the log." So: never forbidden; prevented where the vias are placed, moved off in the last pass, and each one left warned of in the report
+  and the notes. A via wholly in a thermal pad is not warned of (my proposal, not objected to).

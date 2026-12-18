@@ -1475,6 +1475,14 @@ public final class Cli {
     if (!stats.stitched.isEmpty()) {
       out.println("  " + stats.stitched);
     }
+    if (!stats.viasOnPads.isEmpty()) {
+      out.println("  WARNING: " + stats.viasOnPads + ":");
+      for (RoutingResult.Remark r : stats.remarks) {
+        if (r.topic().equals("viaOnPad")) {
+          out.println("    " + r.title());
+        }
+      }
+    }
     if (!stats.paired.isEmpty()) {
       out.println("  " + stats.paired);
     }

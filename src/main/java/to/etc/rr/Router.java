@@ -300,7 +300,13 @@ public final class Router {
     RoutingResult r = routeAll(board, a);
     Options options = a.options != null ? a.options : new Options();
     // T35: the finished routing tidied, all of its copper at once (PeepholePass, -Dwe.tidy)
-    return options.tidy && options.tidyPass && !r.stopped ? PeepholePass.apply(board, r, options) : r;
+    if (options.tidy && options.tidyPass && !r.stopped) {
+      return PeepholePass.apply(board, r, options);
+    }
+    if (!r.stopped) {
+      PeepholePass.warn(r, PeepholePass.onPads(r));
+    }
+    return r;
   }
 
   private static RoutingResult routeAll(Board board, Args a) {

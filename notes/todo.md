@@ -208,8 +208,10 @@ others as postponed/parked"); change it here when the order changes.
   `bench.PeepholeRun` on a finished run; `16-drawing.md`, 2026-12-17 23:15 and 2026-12-18 00:14): steps 1, 2, 4, 5 and the vias moved off the pads (3, done on the
   finished board, not in `Fanout`), the plane nets kept whole; 14 tests; the bench byte for byte with it off, all routed and clean with it on; ulx3s by KiCad as its
   baseline, the mainboard 11.6 open over five seeds against 12.2. **The default since 2026-12-18** (the user: "Make tidying default"; `-Dwe.tidy=false` goes back;
-  the new baselines in `state.md`). **Still to do**: the user's word on the via rule (never on a ball, large thermal pads allowed,
-  1.5 mm at most); narrowed traces and pair nets are left alone by the pass (80 narrowed traces on the mainboard, one with a 0.06 mm fold: with T7);
+  the new baselines in `state.md`). **The via rule, the user 2026-12-18**: prevent where it can be, else allow and warn; the warning is built (`PeepholePass.warn`, the
+  report's `WARNING: N vias stand on a pad of their own net` and a note each); **to do: the prevention where vias are placed** (a place on a pad of the net the
+  last resort; behind a switch, judged on the bench and the mainboard's seeds; the mainboard's 22 left are mostly a power ball's dog-bone via on a decoupling
+  capacitor's pad under U1, where it can gain little). **Still to do**: narrowed traces and pair nets are left alone by the pass (80 narrowed traces on the mainboard, one with a 0.06 mm fold: with T7);
   one starved thermal more on each ulx3s run, at a pad whose own traces the pass laid anew (the cause read off a picture only); two branches of one net that lie side by side drawn as
   one; step 6; the two flaws of `Planes.count` the pass found (traces at full width, pours of one pad
   dropped). After the pass the result's traces are runs with numbers of their own, no longer one a connection (`RoutingResult.wirePads` names the

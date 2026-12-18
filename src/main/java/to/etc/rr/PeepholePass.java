@@ -224,6 +224,7 @@ public final class PeepholePass {
       }
     }
     RoutingResult res = r.redrawn(out, lines, wireNet, wireLayer, List.copyOf(p.vias()), drops);
+    warn(res, p.onPads());
     res.wireCap = caps;
     res.wireWidth = widths;
     res.widthNet = widthNet;
@@ -240,6 +241,55 @@ public final class PeepholePass {
     }
     System.err.println(String.format(Locale.ROOT, "tidy: the pass took %.1f s", took));
     return res;
+  }
+
+  /**
+   * The vias of {@code r} that stand on a pad of their own net, where the routing was not tidied
+   * as a whole: none was tried to be moved.
+   */
+  static List<Peephole.OnPad> onPads(RoutingResult r) {
+    List<Pad> pads = new ArrayList<>();
+    for (Pad p : r.board.pads) {
+      if (!p.isVia && p.boneOf < 0) {
+        pads.add(p);
+      }
+    }
+    return Peephole.onPads(pads, r.vias, r.board.layers.size(), Map.of());
+  }
+
+  /**
+   * The warning of the vias left on a pad of their own net ({@code left}): legal only where such
+   * vias are filled and capped, so each is named, with why it is there, in the report's line
+   * ({@link RoutingResult.Stats#viasOnPads}) and in a remark of its own for the notes.
+   */
+  static void warn(RoutingResult r, List<Peephole.OnPad> left) {
+    if (left.isEmpty()) {
+      return;
+    }
+    List<RoutingResult.Remark> remarks = new ArrayList<>(r.stats.remarks);
+    for (Peephole.OnPad o : left) {
+      String net = r.board.netNames.getOrDefault(o.via().netId, "net " + o.via().netId);
+      String pad = o.pad().name == null || o.pad().name.isEmpty() ? "a pad" : o.pad().name;
+      double[] c = o.via().centre();
+      String at = "(" + to.etc.rr.util.Num.fixed(c[0], 2) + ", " + to.etc.rr.util.Num.fixed(c[1], 2) + ")"; // (the board's own coordinates, as the other notes have them)
+      remarks.add(
+          new RoutingResult.Remark(
+              "viaOnPad",
+              "warning",
+              net,
+              List.of(o.pad().padId),
+              List.of(),
+              c[0],
+              c[1],
+              net + ": a via on " + pad + " at " + at + (o.why().isEmpty() ? "" : " (" + o.why() + ")"),
+              "A via of " + net + " stands on " + pad + ", a pad of its own net, at " + at
+                  + (o.why().isEmpty() ? "" : ". It was not moved off the pad: " + o.why())
+                  + ". Solder runs off into a via on a pad unless the via is filled and capped: have the board made so, or move the via by hand"));
+    }
+    r.stats.remarks = List.copyOf(remarks);
+    int n = left.size();
+    r.stats.viasOnPads = n + (n == 1 ? " via stands" : " vias stand") + " on a pad of " + (n == 1 ? "its" : "their") + " own net: "
+        + (n == 1 ? "it needs" : "they need") + " filling and capping, or moving by hand";
   }
 
   /** The wire as the pass takes it: as wide as its net is where it lies, held to its cap; or a width a segment where it is drawn otherwise. */

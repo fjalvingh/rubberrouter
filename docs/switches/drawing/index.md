@@ -179,6 +179,14 @@ The two nets of a differential pair are left alone by this pass, as their length
 at a width of their own, and a wide trace where it changes layer through more vias than one, with those vias. A place
 the routing kept free for a way out stays free of other nets.
 
+!w A via that stays on a pad of its own net is legal only where the board is made with such vias **filled and capped**:
+!w solder runs off into an open one. The router does not forbid it, as there may be no other place, but it warns: the
+!w report has a line `WARNING: 4 vias stand on a pad of their own net: they need filling and capping, or moving by hand`,
+!w followed by a line a via with its net, the pad, the place and why it was not moved (`GND: a via on C54-2 at (169.16,
+!w 94.70) (no free place within 1.5 mm: pads of its net lie all round)`). Each is also a note of the routing, so that
+!w the KiCad plugin's window can go to it. The warning is given with the tidying off as well. A via wholly inside a
+!w thermal pad is not warned of.
+
 !i What the pass does to the mainboard (five runs of 2026-12-18; on the four where KiCad counted before and after it,
 !i the open connections are the same, 11, 11, 14 and 11, with no clearance error either way; the fifth ends with 11):
 !i 2 to 5 runs laid on the layer of their ends, 44 to 53 of 68 vias moved off a pad of their net, 785 to 1040 straight

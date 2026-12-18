@@ -200,7 +200,26 @@ class PeepholeTest {
     assertTrue(endsAt(r, 1, 1, moved.centre()), "the trace below ends at the via");
     assertTrue(endsAt(r, 1, 0, moved.centre()), "a trace from the pad ends at the via");
     assertTrue(endsAt(r, 1, 0, b.pads.get(0).centre()), "and starts on the pad");
+    assertEquals(List.of(), r.onPads());
     assertClean(b, r);
+  }
+
+  /** A via that cannot be moved off its pad stays, and is named with the pad and why: such a via must be filled and capped. */
+  @Test
+  void aViaThatStaysOnItsPadIsNamed() {
+    Board b = walled();
+    Pad on = via(10, 5.4, 10, 1);
+    // (net 1 is one to leave alone: nothing of it moves)
+    Peephole.Result r =
+        tidy(b, List.of(on, via(11, 20, 10, 1)), Set.of(1),
+            trace(1, 1, 5.4, 10, 20, 10), trace(1, 0, 20, 10, 25, 10), trace(2, 0, 15, 2, 15, 18));
+    assertEquals(1, r.onPads().size(), () -> "left on pads: " + r.onPads());
+    Peephole.OnPad left = r.onPads().get(0);
+    assertEquals(10, left.via().padId);
+    assertEquals(b.pads.get(0).padId, left.pad().padId);
+    assertTrue(left.why().contains("pair"), left.why());
+    // a via the pass was not given a reason for is named all the same
+    assertEquals(1, Peephole.onPads(b.pads, List.of(on), b.layers.size(), java.util.Map.of()).size());
   }
 
   /** A via wholly on a pad several times its size (a thermal pad) is where it is meant to be. */
@@ -214,6 +233,7 @@ class PeepholeTest {
             trace(1, 1, 5.4, 10, 20, 10), trace(1, 0, 20, 10, 25, 10), trace(2, 0, 15, 2, 15, 18));
     Pad still = r.vias().stream().filter(v -> v.padId == 10).findFirst().orElseThrow();
     assertEquals(0.0, dist(still.centre(), on.centre()), 1e-9);
+    assertEquals(List.of(), r.onPads(), "a via in a thermal pad is no warning");
   }
 
   @Test

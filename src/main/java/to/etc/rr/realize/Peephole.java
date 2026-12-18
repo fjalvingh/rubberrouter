@@ -88,7 +88,41 @@ public final class Peephole {
   public record Trace(int net, int layer, List<double[]> points, double cap, double[] widths) {}
 
   /** The routing after: the traces, per trace the pads or vias it ends on (-1: none), the vias, what was done. */
-  public record Result(List<Trace> traces, List<int[]> ends, List<Pad> vias, List<String> said) {}
+  public record Result(List<Trace> traces, List<int[]> ends, List<Pad> vias, List<String> said, List<OnPad> onPads) {}
+
+  /**
+   * A via that stands on a pad of its own net ({@link #onPads}): solder runs off into it unless it
+   * is filled and capped. {@code why}: why it was not moved off the pad ("": not tried).
+   */
+  public record OnPad(Pad via, Pad pad, String why) {}
+
+  /**
+   * The vias of {@code vias} that overlap a pad of their own net among {@code pads}, a pad on one
+   * side only of a board of {@code layers} layers; not a via wholly on a pad several times its
+   * size (a part's thermal pad), which is where it is meant to be. {@code why}: by via, why it
+   * stayed.
+   */
+  public static List<OnPad> onPads(List<Pad> pads, List<Pad> vias, int layers, Map<Integer, String> why) {
+    List<OnPad> out = new ArrayList<>();
+    for (Pad v : vias) {
+      List<Pad> on = on(pads, v, layers);
+      if (!on.isEmpty() && on.stream().noneMatch(p -> roomy(p, v))) {
+        out.add(new OnPad(v, on.get(0), why.getOrDefault(v.padId, "")));
+      }
+    }
+    return out;
+  }
+
+  private static List<Pad> on(List<Pad> pads, Pad v, int layers) {
+    List<Pad> on = new ArrayList<>();
+    for (Pad p : pads) {
+      if (p.netId == v.netId && !p.isVia && p.layers != null && p.layers.size() < layers && p.shape.getEnvelopeInternal().intersects(v.shape.getEnvelopeInternal())
+          && p.shape.distance(Geo.point(v.centre()[0], v.centre()[1])) < v.radius - 1e-3) {
+        on.add(p);
+      }
+    }
+    return on;
+  }
 
   /** A place where runs of a net end on a layer. */
   private static final class Node {
@@ -145,6 +179,8 @@ public final class Peephole {
    * place where a run ends, they stay where they are, and so does the run they stand in.
    */
   private final Set<Pad> beside = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+  /** By via: why it stays on a pad of its net ({@link OnPad#why}). */
+  private final Map<Integer, String> stays = new HashMap<>();
   private Geometry rim;
   private double widest; // (half the widest trace)
   private int nextId;
@@ -1057,23 +1093,21 @@ public final class Peephole {
     ViaRoom room = new ViaRoom(with);
     int found = 0;
     List<Runnable> undo = new ArrayList<>();
-    List<Integer> nets = new ArrayList<>();
+    List<Integer> ids = new ArrayList<>();
     for (Pad v : new ArrayList<>(vias)) {
-      List<Pad> on = new ArrayList<>();
-      for (Pad p : board.pads) {
-        if (p.netId == v.netId && surface(p) && p.shape.getEnvelopeInternal().intersects(v.shape.getEnvelopeInternal())
-            && p.shape.distance(Geo.point(v.centre()[0], v.centre()[1])) < v.radius - 1e-3) {
-          on.add(p);
-        }
+      List<Pad> on = on(board.pads, v, board.layers.size());
+      if (on.isEmpty() || on.stream().anyMatch(p -> roomy(p, v))) {
+        continue;
       }
-      if (on.isEmpty() || not.contains(v.netId) || beside.contains(v) || on.stream().anyMatch(p -> roomy(p, v))) {
+      if (not.contains(v.netId) || beside.contains(v)) {
+        stays.put(v.padId, not.contains(v.netId) ? "it is a via of a differential pair, which is left as it was laid" : "it stands in a wide trace, beside the via the trace changes layer at");
         continue;
       }
       found++;
       Runnable back = move(v, on, room);
       if (back != null) {
         undo.add(back);
-        nets.add(v.netId);
+        ids.add(v.padId);
       }
     }
     int moved = undo.size();
@@ -1088,6 +1122,7 @@ public final class Peephole {
         break;
       }
       undo.remove(undo.size() - 1).run();
+      stays.put(ids.remove(ids.size() - 1), "off the pad it would cut a plane of its net in two");
     }
     said.add(found + " vias on a pad of their net, " + undo.size() + " moved off" + (moved > undo.size() ? " (" + (moved - undo.size()) + " more put back, not to cut a plane)" : ""));
   }
@@ -1111,7 +1146,7 @@ public final class Peephole {
         continue;
       }
       if (r.fixed || (a && b)) {
-        why(v, on, r.fixed ? "a trace of a width of its own ends on it" : "a trace goes round to it", null);
+        why(v, on, r.fixed ? "a trace of a width of its own ends on it" : "a trace leaves it and comes back to it", null);
         return null;
       }
       ending.add(r);
@@ -1197,6 +1232,14 @@ public final class Peephole {
   }
 
   private void why(Pad v, List<Pad> on, String what, Map<String, Integer> tally) {
+    String most = null; // (what refused the most of the places tried)
+    for (var e : tally == null ? Map.<String, Integer>of().entrySet() : tally.entrySet()) {
+      most = most == null || e.getValue() > tally.get(most) ? e.getKey() : most;
+    }
+    String by = most == null ? "" : most.equals("pad") ? ": pads of its net lie all round" : most.equals("plane") ? ": it would leave the pour of its plane"
+        : most.equals("via by pads and vias") ? ": no room among the pads and vias there" : most.equals("via by traces") ? ": traces are in the way"
+        : most.startsWith("trace on ") ? ": its " + most + " cannot follow it" : ": no straight piece back " + most.substring(5) + " fits";
+    stays.put(v.padId, tally == null ? what : "no free place within " + to.etc.rr.util.Num.g(OFF_MOST) + " mm" + by);
     if (SAY) {
       System.out.printf(java.util.Locale.ROOT, "    via of %s on %s at (%.2f, %.2f) stays: %s%s%n", board.netNames.get(v.netId), on.get(0).name, v.centre()[0], v.centre()[1], what, tally == null ? "" : " " + tally);
     }
@@ -1765,7 +1808,7 @@ public final class Peephole {
       traces.add(new Trace(r.net, r.layer, r.widths == null ? rules.split(Map.of(0, r.pts), r.layer).get(0) : r.pts, r.cap, r.widths));
       ends.add(new int[] {end(r.a), end(r.b)});
     }
-    return new Result(traces, ends, vias, said);
+    return new Result(traces, ends, vias, said, onPads(board.pads, vias, board.layers.size(), stays));
   }
 
   /** The pad or via a run ends on at its middle; -1: none. */

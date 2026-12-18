@@ -1021,3 +1021,30 @@ the same views as `day17/pics/draw.sh`): km11g-big and blinkSP1 from `bench/d2`;
 from `mbt-s1/tidied-d2.ses`, seed 1 routed with the inner tidying and the mended pass by the tool (1231 of 1243, 1893 vias, KiCad 11 open, no error, 2:53
 beside a second run), not from seed 4, whose session is of the night's pass. The page's figures follow them; the captions of the two pair views and of the
 BGAs were read against the new pictures and hold.
+
+### 2026-12-18, 10:00: a via left on a pad of its net is warned of (the user: "try to prevent them, but if nothing works to allow them and give a warning in the log")
+
+The user on the rule for a via on a pad of its own net: "By itself it is technically possible to have them when the vias are filled and covered,
+apparently. But that would mean we need to warn about these. Perhaps an idea would be to try to prevent them, but if nothing works to allow them and give
+a warning in the log"; then "Yes, build the warning first". So three steps: prevent where the vias are placed (to do, behind a switch), move off in the
+last pass (there), warn of what is left (this).
+
+**Built.** `Peephole.onPads(pads, vias, layers, why)`: the vias that overlap a pad of their own net on one side, by the test the pass moves them by (a
+via wholly in a pad over three times its size is a thermal pad's and is not named); the pass keeps why each stayed (`stays`): a pair's via, a via beside a
+wide trace's layer change, a trace of a width of its own ends on it, a trace leaves it and comes back, put back not to cut a plane, or no free place
+within 1.5 mm with what refused most of the places tried (pads of its net all round, no room among pads and vias, traces in the way, the pour of its
+plane, a trace that cannot follow, no straight piece back to the pad). `Peephole.Result.onPads` has them. `PeepholePass.warn` makes of them the report's
+line (`Stats.viasOnPads`, printed by `Cli` as `WARNING: N vias stand on a pad of their own net: they need filling and capping, or moving by hand:` and a
+line a via) and a remark each of the topic `viaOnPad`, severity warning, with the pad and the place, which `cli.Notes` gives the plugin as a note. With
+the tidying or its last pass off `Router.routeBoard` warns too (`PeepholePass.onPads(result)`, no reasons). `bench.PeepholeRun` lists them.
+
+**What it says** (jar `day18/rr-d3.jar`; the sessions byte for byte `bench/d2`, the warning changes nothing drawn): km11g-small 1 (GND on U11-5, pads of
+its net all round); the bench's ulx3s 4 (GND on US2-6, C54-2 and twice on U6-21); **the mainboard's seed 1 by the tool: 22** (`scratchpad/t1/mb-s1-d3.log`):
+13 of GND, 2 of +3V3, 3 of +1V0, one each of +5V, /fpga/VCCADC, MGTAVTT, MGTAVCC. Fourteen are at decoupling capacitors under U1 (C15xx, C48, C1501,
+R1501) at places on the ball grid's lattice, that is a power ball's dog-bone via standing on the capacitor's pad on the back; one is on a ball
+(U1-L11); the others at RN302, RN402, RN502, U8-25 and C32. For 17 the places tried were refused most by pads of the net lying all round, for 5 by no
+room among pads and vias. So what is left on the mainboard is mostly where the board's own placement puts a capacitor's pad under a power ball's via, and
+the first step (prevention) can gain little there: the dog-bone's place is the lattice's.
+
+Tests: `PeepholeTest.aViaThatStaysOnItsPadIsNamed` (and none named where it is moved off, or in a thermal pad), `PeepholePassTest.aViaLeftOnAPadOfItsNetIsWarnedOf`
+(the line and the remark; a routing without one says nothing).

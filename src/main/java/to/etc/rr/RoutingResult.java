@@ -186,6 +186,12 @@ public final class RoutingResult implements Ses.Routed {
     /** More vias where a wide trace changes layer ({@code plan.Stitch}), "" for none. */
     public String stitched = "";
 
+    /**
+     * The vias left standing on a pad of their own net, which must be filled and capped ("": none);
+     * each has a remark of the topic "viaOnPad" ({@code PeepholePass.warn}).
+     */
+    public String viasOnPads = "";
+
     /** Dog-bone vias put under area arrays before routing and kept ({@code plan.Dogbone}). */
     public int dogbones;
 

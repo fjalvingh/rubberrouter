@@ -136,6 +136,12 @@ public final class PeepholeRun {
     Peephole.Result r = Peephole.tidy(design.board, board, traces, vias, pairs);
     r.said().forEach(s -> System.out.println("  " + s));
     System.out.printf("  %.1f s%n", (System.nanoTime() - t0) / 1e9);
+    System.out.println("  " + r.onPads().size() + " vias left on a pad of their net");
+    for (Peephole.OnPad o : r.onPads()) {
+      System.out.printf(
+          java.util.Locale.ROOT, "    %s: a via on %s at (%.2f, %.2f)%s%n", board.netNames.getOrDefault(o.via().netId, "net " + o.via().netId), o.pad().name,
+          o.via().centre()[0], o.via().centre()[1], o.why().isEmpty() ? "" : " (" + o.why() + ")");
+    }
 
     Board with = board.shallowCopy();
     with.pads = new ArrayList<>(board.pads);
