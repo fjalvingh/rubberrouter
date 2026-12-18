@@ -283,3 +283,7 @@ the day has the reasons and the measurements.
 - 2026-12-15, the plugin routes in the router's window by default, and the window writes the notes too. The user:
   "Showing the window should also be the default; not showing it hides all progress information which is
   unacceptable for large boards."
+- 2026-12-18, **the tidying of the finished board (`we.tidy`, T35) is the default**, after the night's runs (the bench with it off byte for byte, PCBWorld board
+  by board as before, ulx3s the same connections open, the mainboard over five seeds KiCad 11.6 open against 12.2). The user: "Make tidying default, and yes,
+  commit." Not yet decided: how strict the rule for a via on a pad of its net is (now: moved off where a free place is within 1.5 mm, large thermal pads
+  exempt; proposed: never on a ball).

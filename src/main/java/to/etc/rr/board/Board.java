@@ -44,6 +44,12 @@ public final class Board {
   /** Each of those planes ({@code plan.Fanout}). */
   public List<Pour> pours = new ArrayList<>();
 
+  /**
+   * Pours that reach fewer than two pads of their net, so the routing does not count on them. The
+   * CAD tool fills them all the same, and a trace or via of the net in one is joined to it.
+   */
+  public List<Pour> loosePours = new ArrayList<>();
+
   /** Drawings on KiCad's Margin layer: kept clear of by {@code plan.Fanout} only. */
   public List<Geometry> margin = new ArrayList<>();
 
@@ -131,6 +137,7 @@ public final class Board {
     b.branchNets = branchNets;
     b.shutParts = shutParts;
     b.pours = pours;
+    b.loosePours = loosePours;
     b.margin = margin;
     b.viaKeepouts = viaKeepouts;
     b.traceKeepouts = traceKeepouts;

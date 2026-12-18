@@ -1115,6 +1115,8 @@ public final class Dsn {
         if (layer >= 0) {
           board.pours.add(new Pour(plane.net(), layer, shape));
         }
+      } else if (parts < 2 && shape.getArea() > 2.0 * reached.getArea() && board.layers.contains(plane.shape().layer())) {
+        board.loosePours.add(new Pour(plane.net(), board.layers.indexOf(plane.shape().layer()), shape));
       }
     }
 

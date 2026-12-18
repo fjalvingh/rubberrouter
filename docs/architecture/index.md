@@ -164,12 +164,15 @@ sections 4 to 8).
 | `Drc` | the check of the realised geometry: trace to foreign copper, trace to trace, to the edge, to vias; a trace may come four fifths into the routing margin before it objects (`MARGIN_SLACK`) |
 | `Smooth` | sharp corners rounded into arcs where the rules leave room |
 | `Teardrop` | teardrops on pads and vias, shortened, narrowed or left out where there is no room; pairs made together on short traces |
+| `Tidy` | with `-Dwe.tidy`: what is left over round the balls of a ball grid while the routing is drawn (an unused way out or dog-bone, a dog-bone's via used on one layer, a hook at the end of a way out) |
+| `Peephole` | with `-Dwe.tidy`: the finished copper tidied a small place at a time, every rule kept exactly: ends that lead nowhere and idle vias left out, vias moved off the pads of their net, traces pulled straight, corners rounded, no plane parted ([the switch](../switches/drawing/index.md#we-tidy)) |
 
 ### Top level
 
 | Class | Role |
 |---|---|
 | `Router` | the pipeline: `routeBoard` (neck, ways out of arrays, dog-bones, plane vias first, maps, context, raced variants, smoothing and teardrops, fanout, diagnosis, result), `routeOnce` (Phases 1 to 4, realisation, repair, `drop` of violators, settle again, `fillLast`, slide), `realize`, `penalise` (DRC feedback into prices), `redundant` (what to draw), `Key` (how good a routing is: open, violations, vias, copper), `Raced` (what each raced variant gave), `Kept` and `adopt` (a routing carried to another copy of the maps: raced variants, Improve) |
+| `PeepholePass` | with `-Dwe.tidy`: the last thing done to a result: its traces (but for those of the pairs) and vias given to `realize.Peephole`, the tidied ones put back with their teardrops made again |
 | `RoutingResult` | the result: polylines, nets and layers per wire, vias, teardrops, violations, unrouted, `why` (the `Diagnosis.Open` of each thing left open), `escapes` and `stuck` (the `Escape.Made` and `Escape.Left` of the balls of open connections), `pairs` (the `Pairs.Report` of each differential pair), `wireCap` (traces written narrower than their net: plane stubs), `Stats`, the `Kept` routing to go on from |
 | `Parallel` | the thread pool: `run` a batch (results merged in submission order), `firstAccepted` (a heat of tasks that can stop the rest when one is accepted; the race accepts none, so every heat runs to its end), `StopFlag` with a parent, `Stopped` |
 | `Settings` | the application's settings file (plain JSON, `settings.json`; unknown keys ignored, missing ones at their defaults), descriptions for the editor, rules detected in a board, the cost parameters it sets by name (`costOverrides`) |

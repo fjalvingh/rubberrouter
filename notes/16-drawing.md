@@ -696,3 +696,328 @@ and after the repair kept per variant in `sN/keep/`). Seeds 0 to 4: 1230, 1226, 
 16, 15, 13, 16 open (14.2); 2:34, 2:27, 2:26, 2:27 two at a time, 1:54 alone; about 18 GB each. **All five SES byte
 for byte night16's `mb-on-sN`** (the checkpoints change nothing). Kept: about 7 GB a seed on chatelet (229 GB
 free): the starting points for repair experiments (T9's item 4).
+
+### 2026-12-17, 19:37 to 20:20: the repair again, with `repSettle`; the narrowed gates' room refused for one broken rule (`giveBack.rest`)
+
+The stages of the new baseline (`day17/mb4-s0` to `-s4`, chatelet; mean over the 40 variants of routing 2, open / rules broken): settled 21.2, first
+drawing 21.2 / 80, after repair 1 19.4 / 39, 3 17.7 / 17, 5 17.0 / 19, the last 16.8 / 11 (median 8), dropped 22.4 (37 variants),
+refined 19.9, finished 19.4. **The repair itself gains now (21.2 to 16.8); the drop costs 5.4 a variant and the refine wins 2.5 back.**
+Finished minus the last round's open is about 1.5 + 0.12 a broken rule. Ending each variant at its best round by that measure would give
+18.8 against 19.4: small (and `bestRepair` is out, `tried.md`). In the variants that win a seed the loss is about 1 or none: less than one a seed in KiCad's count.
+**The narrowed gates get no room back on the mainboard**: the drawing after `Router.giveBack` broke a rule in 39 of 40 variants, in 32 of
+them one rule, and all gates stayed narrow. ulx3s: never refused (6 runs); Glasgow 6 of 16 variants; the bench km11g-small one of 4. Of the 59
+connections open in the five kept variants 4 are EN_EXT at U10 and some 4 more have narrowed gaps only: about one a seed besides EN_EXT.
+
+**Trial `-Dwe.giveBack.rest`** (off; `Router.narrowedAt`, up to 5 tries; test): only the narrowed gates on the traces of the broken rules stay narrow.
+Seed 0 from `day16-ck`'s checkpoints after the repair (copied to pere, `day17/gb/go-s0`; `gb/rest.sh`, the four pair switches of 12-17 off
+as then, `we.asDrawn` on; `rr-gb.jar`; 36 min at 4 workers, 13.6 GB): the same up to the give-back. Every variant's second drawing clean (1 or 2 kept, 23 to 54 given back). Open
+21 23 16 28 11 28 39 17 (183) to 21 **22** 16 **23** 11 **27** 39 **14** (173); the kept variant 11, KiCad 11 as before, the same connections.
+`asDrawn`: the state drawn again as it stands is clean in every variant, so it is the given room that breaks the rule.
+**Where: the same place in all eight**, (201.673, -137.050) on F.Cu in seven, its like 15 mm on, (216.673, -137.050), in the eighth: the wide trace
+from R29-1 (R35-1) bends round the corner of R30-2 (R36-2, GND), 0.4905 where 0.501 is asked, 0.0105 short: a trace beside fixed copper, which the drawing's
+repair has no answer to without `t9.cutCopper`. Whether that mends it at the source is not tried yet.
+
+20:31: the bench with `giveBack.rest` (`day17/bench-gb.sh`, `rr-gb2.jar`, pere): off **and on**, all nine boards byte for byte `bench/def`. On, the switch acts in one
+variant (km11g-small's 2: two gates given back, one kept), which ends with the same vias and copper. 20:31: `day17/gb/night.sh` started (the user: "Sure"): seed 0 with
+`cutCopper` alone, then seeds 1 to 4 with `giveBack.rest`, from `day16-ck`'s checkpoints after the repair, one at a time.
+
+### 2026-12-17, 22:25: leftovers round the BGAs (the user, looking at the new pictures); trial `we.tidy`
+
+The user: "around the BGAs there are some traces that leave from a BGA pad just outside it, and then end without being connected ...
+There are also strange routing choices made around those endings ... the neck goes straight up, then curves right and almost back
+before hitting the pair's wider trace ... we should have a cleanup pass for things like this." Their place: PCIE_MPU_TX at U1-B8 and -A8.
+Counted in the sessions (scratch `Dang.java`, `Hook.java`, kept in `day17/pics/`), mainboard `mb4-s0..s4`, ulx3s `u4-s1`:
+
+- **Loose trace ends**: 6, 4, 8, 4, 6 on the mainboard, 1 on ulx3s; the bench boards none (what the tool lists there are teardrop
+  outlines a hair outside their pad). Of `mb4-s1`'s four: LED7 and LED12 are ways out of balls whose connection is open (kept on purpose,
+  2026-11-23), DBG19 a teardrop outline, **PCIE_MPU_TX_P at B8 a real leftover**; ulx3s: SRCLKN at Y12. Cause: `Router` kept whatever was laid at a ball
+  as soon as the *ball* was in use (e315589, 2026-11-11); `cutBones` then saw no route on the stub and drew it whole.
+- **Dog-bone vias with traces on one layer only**: 8, 13, 16, 15, 11 (some at open connections); ulx3s 3.
+- **Hooks at the end of a way out**: at U1 in `mb4-s1` A8, B4, B1, B22, AA21, Y21; ulx3s A2, B19, W18, Y2. The way out is a fixed pad; the trace is pulled taut only as
+  far as its end. (ulx3s's B16 is another thing: a pair's own lead drawn out, over and back, `pairs.outward`; not touched by this.)
+
+**`-Dwe.tidy`** (off; `Options.tidy`, `realize.Tidy`, `Router.idleVias`, `Router.pullHooks`, `PairNets.pullLeads`): the three put right when drawn, before the corners are
+rounded; at a pair before its last check and its tuning. Tests: `TidyTest`, `RouterTest.theLeftoversRoundABallArrayAreTidied` (8 x 8 BGA, nets to the far
+side: 17 hooks pulled, idle vias 1 to 0, loose ends 2 to 0, copper 1262.8 to 1256.2 mm, clean, all routed).
+The checks queued behind the evening runs (`day17/tidy.sh`) were cancelled at 22:51: the user wants the list complete first (below). Not run yet: the bench, the test suite, a whole board.
+
+### 2026-12-17, 22:59: the evening runs (`day17/gb/night.out`): `giveBack.rest` gains on every seed
+
+From `day16-ck`'s checkpoints after the repair, against the same runs' ends. Open over the eight variants, and KiCad's count:
+
+| Run | Open, sum | KiCad |
+|---|---|---|
+| seed 0, `giveBack.rest` (afternoon) | 183 to 173 | 11 to 11 |
+| seed 0, `cutCopper` alone | 183 to 171 | 11 to 11 |
+| seed 1, `giveBack.rest` | 178 to 164 | 16 to 15 |
+| seed 2, `giveBack.rest` | 178 to 160 | 15 to 14 |
+| seed 3, `giveBack.rest` | 133 to 125 | 13 to 12 |
+| seed 4, `giveBack.rest` | 190 to 179 | 16 to 14 |
+
+No variant of the 40 is worse, no violation in any session. `cutCopper` alone: the give-back refused in one variant of eight (all eight without), no variant worse.
+25 to 34 min a seed, 13.8 GB. The two together are not tried.
+
+### 2026-12-17, 22:50 to 23:07: how "finished" a board looks (the user's list; T35)
+
+On `mb4-s1` (scratch `Vias`, `More`, `Peep`, `Corner`, in `day17/pics/`):
+
+- **Large vias on balls** (the user, at H6): four, 0.6 / 0.3 mm, on M4, H6, Y20 (+3V3) and L11 (+1V0). Each ball has its own dog-bone; the via belongs to a capacitor on the back
+  (C1531, C1530, C1537, C1508) and stands on the ball only because the two are one net: `Fanout` keeps clear of other nets' pads, and of its own net's holes, not of its own net's pads.
+  In all 68 vias overlap a pad of their own net: 25 at capacitors, 23 at resistor networks, 19 at ICs (one a thermal pad, 4 the balls), 1 at a resistor.
+- **Balls without a connection** have no dog-bone and no trace (0 vias, 0 traces). Unused dog-bones of connected balls: `we.tidy`.
+- **A dog-bone whose trace comes up again within 8 mm**: 21 cases, 15 of them could go straight on the ball's layer (GNDADC, MGTAVCC, FPGA_MODE_SLAVE: ball to ball, 1.0 to 1.4 mm). Estimated each by itself.
+- **Straight pieces the rules allow** (not the pairs): up to 4 mm long 155, 38 mm in all, 34 of them over 0.3 mm; looking up to 25 mm ahead 71 detours of 0.5 mm or more, 92 mm, the largest 5.0 (FPGA-INT-STROBE).
+  Of 37.8 m of copper: it is for looks, not length. Two connections on one trunk count twice.
+- **Sharp corners** inside a trace: 61 over 45 degrees, 19 over 80; where two pieces of a trace meet at the BGA 12 more (the corners there are never rounded: each piece is rounded by itself).
+
+
+### 2026-12-17, 23:15 to 2026-12-18, 00:10: the peephole pass on a finished board (T35; `realize.Peephole`, `bench.PeepholeRun`)
+
+The user: "I want to focus on that peephole pass first, because with the tool you mention we can get that finished quickly ... The via overlap
+thing should be next. ... it looks that you could actually move most of them out of the pad without moving other traces or vias."
+
+**The tool**: `java -cp JAR to.etc.rr.bench.PeepholeRun board.dsn run.json run.ses out.ses` (`-Dwe.peephole.say=true` says why a layer change or a via stays).
+It takes the traces and vias of one `DumpRoute` (the JSON, the widths from the session), prepares the board as the router does (`Cli.prepare` with the run's
+arguments, `Router.neck`, `Router.ends`), runs `Peephole.tidy`, makes the teardrops again and writes a session; the pairs' nets go through as they were.
+Scratch of the night in `build/eval-2026-11-17/day18/peep/` (`run.sh`, `all.sh` with KiCad's check, `draw.sh`, `Movable.java`, `Kinks.java`, `Short.java`, the pictures in `pic/`).
+
+**The pass** (`Peephole.tidy`): the traces become runs (copper two connections share once, cut at pads, vias and branches, pieces of one trace joined), then
+(1) ends that lead nowhere and vias with copper on one layer left out (not of open nets, nor of nets with a pour); (2) a run between two vias laid on the layer
+its ends are on, the vias left out; (3) vias off the pads of their own net; (4) any stretch up to 25 mm replaced by a straight piece that fits and is shorter;
+(5) corners rounded (`Smooth`), now across what were joints; (6) the plane nets counted (`Planes.count`), and where one has come apart the runs that did it
+found by halves and put back. Everything new keeps the rules exactly (no tolerance: KiCad reports 0.001 mm).
+
+**What went wrong on the way, and is mended** (each found by KiCad's check or the session's own measure):
+
+- The tool read the board with `Dsn.readDsn` alone: no net classes' vias (0.45 taken for 0.6 and 0.8), edge 0.2 for 0.3: 239 clearance and 30 edge errors.
+  The same fault was in tonight's first count of movable vias, counted again (the same figure).
+- Widths: a necked trace is drawn at `drawnIn` (0.165), not `widthIn` (0.170); a capped trace (`Rules.cappedIn`) keeps its cap; a straight piece across the border of two
+  areas has two widths; the corner's steps under 0.01 mm took the net's 2.0 mm.
+- **A trace pulled straight can part a plane**: ulx3s's +3V3 (another net's trace cut its fill on B.Cu), the mainboard's /power/EXT_5V (its own trace no longer
+  overlapped its pour). Hence step 6.
+- **Two flaws of the estimate found by it, not mended in the router** (they would change routes): `Planes.count` draws every trace at its net's full width, also where it
+  is drawn narrower (the pass's call, with `only`, uses the drawn widths); and a pour that reaches fewer than two pads of its net is dropped when the DSN is read
+  (taken for a teardrop): now kept apart as `Board.loosePours`, which only the pass counts. /power/EXT_5V at U10-6 (a pad the router reports as unreachable on every run)
+  was joined in `mb4-s1` by its trace overlapping that pour by chance; three of `day17`'s earlier KiCad checks have it open.
+
+**Result**, `mb4-s1` and ulx3s `u4-s1` (`rr-peep.jar`, logs `r16-*.log`):
+
+| | mainboard before | after | ulx3s before | after |
+|---|---|---|---|---|
+| KiCad open | 11 | 11 | 3 | 3 |
+| KiCad errors, clearance and edge | 0 | 0 | 8, 46 (the board's own) | 8, 46 |
+| KiCad dangling: tracks, vias | 3, 13 | 3, 2 | 1, 3 | 0, 1 |
+| Vias | 1857 | 1843 | 532 | 530 |
+| Ends that led nowhere left out | | 3 (2.1 mm) | | 1 (0.8 mm) |
+| Runs laid on their ends' layer | | 3 (GNDADC twice, BUS_5V) | | 0 |
+| Straight pieces; shorter | | 780; 140 mm | | 316; 46 mm |
+| Runs put back for a plane | | 2 | | 1 |
+| Vias on a pad of their net; moved off | 68 | 46 | 22 | 7 |
+| Turns within 0.2 mm, outside pads: over 45, 60, 75 degrees | 23, 23, 22 | 20, 15, 6 | 26, 0, 0 | 0, 0, 0 |
+| Time of the pass | | 87 s | | 20 s |
+
+The session's own measure is OK before and after on both (gaps at the rule, no crossing, widths as ruled); ulx3s's starved thermals 44 to 45.
+The three dangling tracks left on the mainboard are ways out of open connections (LED7, LED12, PCIE_MPU_TX_P's pair), kept on purpose.
+
+**The user's question, measured** (`Movable.java`, each via by itself, all else as it is, a place within 2 mm off every pad of the net with room for the via and a
+straight piece to each trace and pad it joined): mainboard 48 of 68 (capacitors 10 of 25, resistor networks 20 of 23, ICs 18 of 19 with all four balls, by 0.15 to 0.35 mm
+there; the middle move 0.65 mm), ulx3s 7 of 22 (most are the BGA's own dog-bone vias under capacitors on the back). The pass moves 46 and 7, in turn, within 1.5 mm,
+none parting a net or a plane. Those that stay: no place (dog-bone vias in the 1 mm grid under a capacitor's pad), one a thermal pad (left on purpose).
+
+**Open points for the user**: (a) at C27, C36, C32 (+5V) the via moved off the pad lands beside the pad's own via: one via would do (the trace to the pad, the via left
+out), not built; (b) how far a via may go (1.5 mm now; `Fanout` itself reaches 2 mm from a pad); (c) the layer step lays only 3 runs: of 384 runs between two vias
+where that would spare a via, the rest have no room there as they lie or straight (the 15 counted on 2026-12-17 came from a scratch tool that, I think, also read the board
+  without the project's rules: not checked); (d) the pass is
+in the tool only: it is not yet part of the router's drawing (where it would come after `Exact` and before the teardrops, with `we.tidy`'s three steps folded into it),
+has no tests of its own, and has not been run on the bench boards.
+
+### 2026-12-18, 00:14 to 08:30: the pass in the router's drawing, its tests, its speed (the user: "You have the machine till 8:30")
+
+The user, of the first before/after picture: "The first one's top part does not seem changed?" It was not: what shows at the top of the mainboard's BGA is on
+pair nets (PCIE_MPU_TX at U1-A8/B8), which the pass leaves alone, and the tool does not run `we.tidy`'s steps inside the router. Hence tonight: the pass into the router.
+
+**In the router** (`to.etc.rr.PeepholePass`, called from `Router.routeBoard(Board, Args)`, the outermost, so once, after `PairsFirst` or the plain route, under
+`options.tidy` and not on a stopped run). The wires of pair nets stay as they are with their ids, widths and teardrops; every other wire goes to the pass and comes
+back as its runs under new wire ids above the old; teardrops are made again (none for a capped trace or a stub, `PeepholePass.stub`); `stats.vias`, `stats.copper`
+and the planes' count follow. New switch **`-Dwe.tidy.pass=false`**: `we.tidy` without the last pass (to tell the two apart, and for tonight's mainboard seeds,
+which the tool tidies afterwards so that KiCad compares before and after on one routing). `RoutingResult.redrawn` makes the new result; `summary()` keeps the
+`wirePads` of wires that have polylines.
+
+- **The board the pass gets**: the real pads, the vias apart. The routing's other "pads" (a dog-bone's stub end, the end of a way out, a via it did not use in the end)
+  were first left out altogether, and `RouterTest.theLeftoversRoundABallArrayAreTidied` failed (`wire 1233 to U1-23~: 0.0`): a trace pulled straight through the place
+  kept for a ball's way out. They are obstacles of their net now (jar p11); the test passes (196 s).
+- **A checkpoint of a run without `we.tidy` cannot be gone on from with it** (`IllegalStateException: ... is of another routing of the run or of other maps`: the pairs are
+  drawn differently), and a `PairsFirst` routing cannot be gone on from at all. So no mainboard trial from `day16-ck` or `day17/gb/go-sN`: the seeds run whole.
+
+**Tests**: `realize.PeepholeTest`, 13 (a detour pulled straight; clear of a pad; two traces keep their distance; a dead end left out; the end of an open net stays; a
+one-layer via left out; a run between two vias laid on its ends' layer, and kept with its vias where it does not fit; a via on a pad moved off; a via in a large pad
+stays; nets to leave alone; a trace of its own width; not through a pour it would cut). `PeepholePassTest` (slow, 88 s): blinkSP1 routed without and with `tidy` by
+`Router.routeBoard`: all routed, no violation, the session measured clean, not more vias, not more copper, every wire with net and layer, every via among the board's pads.
+
+**Speed.** The first in-router jar (p1) spent on RAM Selector Tree 163.5 s of 413 in the pass, ALU 33 s, km11g-big 26 s: each clearance test measured against whole
+long traces. In turn, each checked on `mb4-s1` and `u4-s1` by the tool:
+
+| Step | Exact? | Mainboard, ulx3s |
+|---|---|---|
+| Long runs indexed in chunks of 8 segments (`CHUNK`); a plain-arithmetic test before the exact one (`within`) | byte-identical (p3 = r16) | ALU's pass 29 s to 10 s |
+| The last blocker tried first (`overLast`); the pads near a via looked up once (`padsBy`); `Locals.none` for a piece far from every rule area | byte-identical | little |
+| Round 2 of the straightening skips a run nothing changed near | byte-identical | |
+| **Sparse search** in `pull`: ends tried from the farthest down, each 1.15 times nearer (`NEARER`), the first that fits taken on stop by stop | not: 718 pieces, 138.9 mm (dense 780, 140.1); the visible turns the same | mainboard 87 s to 32 s, ulx3s 20 s to 14 s |
+
+`NEARER` 1.4 lost 12 % of the length won (125.3 mm) and was refused. With jar p8 the bench's passes: RAM Selector Tree 8.7 s, km11g-small 5.3, ulx3s 3.3,
+km11g-big 3.0, ALU 2.4, the rest under 1 s. What is left on the mainboard is `Drc.pieces` (`Locals.split`, JTS against the rule areas) inside the BGA's area, and
+the three counts of the planes (about 3 s each).
+
+**Tried and taken out: one via for two** ("join": a via on a pad left out where another via of its net stands beside it; open point (a) of the last entry). It merged
+15 vias on the mainboard and 13 on ulx3s, nearly all of plane nets (GND, +3V3, +5V, +1V0, +1V1): the plane vias and dog-bones of neighbouring pads and balls, each
+wanted. C27's two +5V vias are two plane vias of one pad, on purpose; both stay, moved off the pad (`pic/c27.png`). Code removed (jar p10).
+
+**Corners.** `Smooth` keeps a little beyond each clearance (`SLACK`) and takes a round pad for its polygon, so a corner between two pieces the pass laid at the limit
+gets no arc. New last step `soften`: a corner over 30 degrees (`SHARP`) left sharp is tried again with the pass's own exact measure, arcs down to 0.05 mm of each leg
+(`ARC_LEAST`). Mainboard `mb4-s1`, turns within 0.2 mm outside pads over 30, 45, 60, 75 degrees: before 185, 23, 23, 22; pass without `soften` 147, 20, 15, 6; with it
+151, 14, 2, 2 (ulx3s 42/26/0/0, 26/0/0/0, 25/0/0/0); `pic/k2.png`, `k2b.png` (BREAK-CYCLE-L, an 81 degree spike beside a via, round now). The line the pass prints
+counted `Smooth`'s arcs for runs it does not change (pairs); it counts the corners of 12 degrees and more of its own runs now: mainboard 466 rounded, 113 left;
+ulx3s 136 rounded, 387 left (nearly all between 12 and 30 degrees; not looked into).
+
+**Left as they are, seen tonight:**
+- The sharpest turn left on the mainboard, LED15 at (161.75, 143.06), 165 degrees: a fold of 0.06 mm (east, back west, on) at a corner of a **narrowed** trace (0.165 mm
+  past the BGA's area to its via). Narrowed traces (a width of their own that is no cap, 80 of 3454 on the mainboard) are held as they are by the pass; the fold is
+  the router's. With T7 (the narrow runs) open, not touched.
+- FPGA-INT-STROBE and six more at y = 192.40 (the edge connector's ways out): a 53 to 75 degree corner where the way out meets the route, a short piece beside it
+  leaving no leg for an arc (`pic/k3b.png`).
+
+**The memory** (01:01): 11 GB available and swap at 6 of 7 GB, with two mainboards starting, ulx3s, the pairs stage, a Gradle test and the tool running, beside an
+`ollama` server of the user's (3.8 to 8.6 GB, since 00:44). I stopped my pairs stage and ulx3s stream, three minutes in, and queued them one at a time at 6 GB
+(`day18/slot.sh`); nothing of the user's was touched. From then: two mainboards, one 6 GB run, small tools.
+
+**The top of the BGA, answered** (`day18/slot.sh`, the mainboard's pairs stage alone, `-Dwe.pairs.only=true`, seed 1, jar p10; `pic/top2.png`): with the tidying off
+the loose way out of U1-B8 up the left channel and the hook of U1-A8's way out are there (1035.5 s, 9 of 9 pairs laid); with `-Dwe.tidy=true` both are gone, each
+ball's neck running straight to its side of the pair (1116.3 s, 9 of 9). The line `0 hooks at ways out pulled straight` is printed all the same: what is done at a
+pair's end is not counted there (`PairNets.pullLeads`); the line says so now (jar p14, the only change after p13).
+
+**ulx3s whole with the tidying in the router** (`day18/ult-s0..2`, jar p12, `-Dwe.tidy=true`, 4 workers, 6 GB, beside two mainboards; baseline `day17/u4-s0..2`):
+
+| Seed | KiCad open | Dangling tracks, vias | Starved thermals | The pass |
+|---|---|---|---|---|
+| 0 | 4 (4) | 1, 0 (1, 2) | 43 (42) | 6 of 22 vias off a pad, 303 pieces, 46.1 mm, 11 runs put back for a plane, 44.5 s |
+| 1 | 3 (3) | 0, 0 (1, 3) | 45 (44) | 7 of 22, 268 pieces, 39.6 mm, 1 put back, 22.7 s |
+| 2 | 8 (8) | 3, 0 (4, 2) | 38 (37) | 7 of 22, 416 pieces, 60.4 mm, 50 put back, 30.8 s |
+
+(the baseline in brackets). Clearance 8, edge 46, shorting 4, mask bridge 199 as the board's own on every run; the session's measure OK on all three (smallest gaps
+as the baseline's to 0.0001 mm). The same connections open, no dangling via left, one starved thermal more each. On `u4-s1` by the tool it is
+U8's pad 10 (GND, F.Cu, at 177.78, 97.81; `pic/th1.png`; KiCad: "min spoke count 2; actual 1"): the pad's own traces from its stitching via were pulled straight to
+the pad's middle and now come in across its neighbour and its right side, where I take one of the fill's two spokes to have been; that is read off the picture,
+not checked against KiCad's fill. The pad is joined by its trace as before; not mended. The times are under load and say nothing.
+
+**The mainboard whole with `-Dwe.tidy=true -Dwe.tidy.pass=false`** (`day18/mbt-sN`, `mb.sh`: heat 8, 8 workers, 16 GB, two at a time beside the smaller runs, so 2:53
+to 2:57 a run where two alone took 2:20), then the pass by the tool with jar p13 (`tidied.sh`: `mbt-sN/tidied.ses`, `tidied.log`, KiCad in `tidied_check.out`), so
+that KiCad compares before and after the pass on one routing. Baseline `day17/mb4-sN`: KiCad open 11, 11, 12, 13, 14; per variant 152, 140, 145, 159, 192.
+
+| Seed | Routed | Per variant | KiCad open: run, after the pass (baseline) | KiCad errors | Dangling tracks, vias: run, after | The pass |
+|---|---|---|---|---|---|---|
+| 0 | 1231 / 1243 | 144 | 11, 11 (11) | none, none | 4, 3; 4, 2 | 1 one-layer via out, 3 runs laid over (3 vias), 47 of 68 vias off a pad, 959 pieces, 202.5 mm, 510 corners rounded, 119 left, 37.9 s |
+| 1 | 1231 / 1243 | 142 | 11, 11 (11) | none, none | 4, 3; 4, 2 | 1, 3 (3), 46 of 68, 958 pieces, 201.4 mm, 509 rounded, 120 left, 38.6 s |
+| 2 | 1228 / 1243 | 150 | 14, 14 (12) | none, none | 4, 1; 4, 0 | 1, 6 (6), 44 of 68, 849 pieces, 181.9 mm, 467 rounded, 116 left, 27.4 s |
+| 3 | 1230 / 1244 | 157 | 11, 11 (13) | none, none | 0, 3; 0, 3 | 0, 3 (4), 53 of 68, 785 pieces, 147.2 mm, 473 rounded, 121 left, 1 run as it was, 23.1 s |
+| 4, the pass inside the router (jar p13, `-Dwe.tidy=true`) | 1231 / 1243 | 145 | 11 (14) | none | 4, 2 | 1, 5 (6), 46 of 68, 1040 pieces, 216.7 mm, 567 rounded, 129 left, 36.3 s |
+
+The session's measure after the pass: trace-pad 0.1501, trace-trace 0.1501 (seed 2: 0.1500; rule 0.15), via-via 0.1568, no crossing, widths as ruled, on each.
+**Seed 2 (06:15) has 14 open in KiCad where its baseline has 12**, 14 before the pass and 14 after it: the pass changes nothing there; the two more are the
+routing's with the inner tidying on (routed 1228, the baseline's five 1228 to 1230; per variant 150 against 145). One seed; with seeds 0 and 1 the same as
+their baselines that is inside what a seed moves, and it is the reason the figure is read over all five.
+**Seed 3 (06:23, 2:30 with seed 2 beside it for most of it) has 11 where its baseline has 13.** Four seeds: 11, 11, 14, 11 against 11, 11, 12, 13, the mean 11.75
+both ways; per variant 144, 142, 150, 157 against 152, 140, 145, 159 (148.3 against 149.0). So the inner tidying neither costs nor gains connections, and the
+last pass leaves KiCad's open count as it finds it on every one.
+**Seed 4 (06:15 to 08:21, 2:06, the last 1:35 alone on the machine), the one whole mainboard through `PeepholePass` in the router: 11 open where its baseline
+has 14**, no error, the session's measure OK (trace-pad 0.1501, trace-trace 0.1501), per variant 145 against 192. **Five seeds: KiCad 11, 11, 14, 11, 11
+(11.6) against 11, 11, 12, 13, 14 (12.2); per variant 147.6 against 157.6.** Read as: not worse; the difference is inside what the seeds move.
+Seed 3's "1 run as it was": a run whose rounding by `Smooth` would have broken a clearance by the pass's own measure while the run as it lay did not; it
+stays as it lay (`round()`), as meant.
+
+**06:28, the time left given to `we.giveBack.rest`'s owed runs** (jar p13, the tidying off; 34 GB free beside seed 4): the bench with it on against
+`bench/off13` (`bench1.sh`, `bench/gb13`), and ulx3s whole, seeds 0 to 2 (`ul.sh`, `ulg-sN`; baseline `day17/u4-sN`: KiCad 4, 3, 8).
+06:46, **the bench with `giveBack.rest` on: all nine sessions byte for byte as with it off** (`bench-gb13.out`), so on these boards it changes nothing that is
+drawn (the times under load: km11g-big 477 s against 419).
+07:25, **ulx3s whole with `giveBack.rest` on, seeds 0 to 2: each session byte for byte `day17/u4-sN`** (KiCad 4, 3, 8 open; 25 to 32 minutes beside the
+mainboard). So the switch does nothing on ulx3s either: no gate is kept narrow at the end there for a rule broken elsewhere. That leaves the mainboard as
+the only board it moves (from the checkpoints, five seeds, fewer open on each), and whole mainboard runs as what is owed. It also shows jar p13 with the
+tidying off drawing ulx3s whole as the baseline's jar did.
+At U1-A8/B8 neither run has the loose way out or the hook (`pic/top-s0.png`; `pic/top-s1.png`: `mb4-s1` beside `mbt-s1` tidied, the picture for the user).
+Seen in `mbt-s1` under the BGA on B.Cu at (144.6, 140.4), before and after the pass alike (`pic/bl-s1.png`): two traces of one net that run into each other
+side by side for 1 mm, a sliver between them. No rule is broken; drawing two branches of a net as one where they lie together would be a step of its own.
+
+**The bench with jar p13** (`day18/after.sh`, one board at a time beside the mainboards): with the tidying **off** all nine byte for byte as `day17/bench/def`
+(`bench/off13`).
+With it **on** (`bench/on13`) every board routed as with it off and every session measured OK:
+
+| Board | Routed | Straight pieces, mm shorter | Corners rounded, left | The pass |
+|---|---|---|---|---|
+| km11g-big | 396/396 | 124, 17.5 | 75, 29 | 3.2 s of 419 |
+| blinkSP1 | 58/58 | 28, 6.8 | 11, 9 | 0.6 s of 9 |
+| ALU | 409/409 | 150, 59.0 | 48, 14 | 2.5 s of 19 |
+| RAM Selector Tree | 400/400 | 378, 124.3 | 79, 28 | 5.6 s of 278 |
+| km11g-small | 242/242 | 46, 7.6 | 27, 12 | 5.0 s of 80 |
+| Word of RAM | 85/85 | 0, 0.0 | 0, 0 | 0.4 s of 3 |
+| ulx3s (the bench's part) | 219/607 | 57, 9.1 | 19, 3 | 3.1 s of 291 |
+| Micromouse2026PCB | 69/69 | 4, 0.2 | 1, 0 | 0.5 s of 3 |
+| omnibone-bareboard | 33/33 | 32, 2.4 | 36, 1 | 0.2 s of 3 |
+
+**The tests** (`./gradlew -q test --rerun -Pforks=2`, 03:57 to 04:07, the tree as jar p13): 396, none failed (383 before tonight and `PeepholeTest`'s 13);
+`PeepholePassTest` by `testSlow`, passed.
+
+**PCBWorld-Bench with the tidying on** (`pw/d18-tidy`, `night16/pw2.sh` with `JOPTS="-Dwe.tidy=true"`, jar p13, three at a time, 04:10 to 04:16): 98 / 99 and
+10 / 10 clean, **every board's KiCad result the same as `pw/n16-on`'s** (errors and unconnected, board by board; 0086 the one not clean, 2 open in all, as before).
+The pass ran on all 109 without an exception: 30.8 s together, the longest 2.6 s; 246 straight pieces, 37.6 mm; no via stood on a pad of its net.
+
+### 2026-12-18, 08:24: `tidy` the default (the user: "Make tidying default, and yes, commit"); what the tests then found
+
+`Tidy.ON` reads `-Dwe.tidy` as on unless `false`; `Options.tidyPass` (`Tidy.PASS`, `-Dwe.tidy.pass`) is the last pass's own switch, so that a test can
+look at the routing before it. Jar `day18/rr-d1.jar`: the bench byte for byte `bench/on13` (`bench-d1.out`), five quick boards with `-Dwe.tidy=false` byte for
+byte `bench/off13`.
+
+**The whole suite with the new default: 23 of 396 failed** (`day18/test-d1.out`). The night's suite had run with the tidying off, and `PeepholePassTest`
+routes one board; with the default on, every test that routes a board goes through the tidying. Three of the 23 were flaws of the tidying, one a teardrop
+lost, the rest tests that read the routing a trace a connection:
+
+1. **A wide trace's layer change lost its own via** (`StitchTest`: 4 vias where the width asks 4, 3 after the pass). `plan.Stitch` adds vias beside the via
+   a wide trace changes layer at, inside the trace's copper, with no trace ending on them. The pass took such a via for a place where the trace changes
+   layer (its centre line passes within the via's radius), cut the trace there, saw a short run between two vias and laid it on the other layer, and the
+   first via went. The trace stayed joined through the added vias, so neither the session's measure nor KiCad says anything. **Mended** (`Peephole.beside`):
+   a via no trace ends on, whose middle is in the copper of a trace of its net wider than it, is no place where a run ends, stays where it is, and the run
+   it stands in stays as it is. On the night's mainboard runs by the tool with the mended jar (`rr-d2.jar`): seed 0 the same figures as in the night;
+   **seed 3: 2 runs laid over and 3 vias fewer where the night's pass had 3 and 4**, 1893 vias after it for 1892; seed 2 likewise, 5 and 5 for 6 and 6; seed 1 byte for byte the night's
+   `tidied.ses` (`mbt-sN/tidied-d2.ses`, `.log`). So one wide trace each of seeds 2 and 3 (and, by its counts, perhaps of seed 4) is drawn in the night's
+   sessions without the via it changes layer at. KiCad's counts of the night stand.
+2. **A pair's port pulled apart** (`PairRoutingTest.aPairWithMorePadsStartsAtAPort`: 7 connections counted for 5). `PairNets.pullLeads` (the inner tidying,
+   since 2026-12-17) takes a lead that starts on a pad and the one other lead that touches it for a way out with a hook, and draws the two as one line.
+   At a port two leads meet where the pair's own trace ends: pulled into one line from pad to pad they left the pair's trace joined to nothing, and the
+   second routing laid the net again as a loose trace 16 mm long, the pair's report still "routed as a pair". **Mended**: not where the pair's own trace
+   ends too. The mainboard's five runs are not touched by it: 9 pairs, coupled 93 % of the length measured on the board on each (`kicad_check.out`), as the
+   baseline. (Seed 3's "1230 / 1244" for 1243 is not explained by it; not looked into.)
+3. **A teardrop lost at a pad joined off its middle** (`aPadWhoseCentreLiesInAKeepoutIsJoinedWhereItsCopperIsFree`: 2 teardrops for 4). The pass names the
+   pad a trace ends on only where it ends at the pad's middle; a finger whose middle lies in a keepout is joined at its anchor. **Mended** in `PeepholePass`:
+   an end at a pad's anchor is on that pad.
+4. **Tests of the routing's structure** (17): they look a wire's connection up by its number, count the wires that end on a via, compare wire numbers
+   with a routing without pairs, or look at what one stage draws (the smoothing's corners, a way out as laid). After the last pass the traces are runs
+   with numbers of their own; after the inner tidying a way out nothing uses is not drawn. These now route with `RouterTest.asRouted(options)` (the last
+   pass off) or, for the two of the ways out, `tidy = false`, each with its reason beside it. The tests of the drawing itself stay on the tidied result:
+   `netIsConnected` reads a tidied net by where its traces end (pads, vias, the points where runs meet), `joins(result, wire)` gives a tidied wire the
+   pads it ends on (the kink at a round pad, the three teardrop tests).
+
+What this says of the night's evidence: the bench, PCBWorld and the five mainboard seeds measured the copper (the session's measure, KiCad), and that
+stands; none of them could see a via too few at a wide trace or a teardrop not made. The tests could, once they ran with it on.
+
+**After the mending** (jar `day18/rr-d2.jar`, 09:10 to 09:21): the whole suite, 396 tests, no failure, and `PeepholePassTest` (`test-d3.out`). The bench
+against `bench/on13` (`bench-d2.out`, `bench/d2`): six boards byte for byte; **km11g-big, km11g-small and ulx3s differ by their teardrops only** (513, 521 and
+12 more wires in the session, the same lines of the pass, the same vias): the teardrops at the pads joined at an anchor, their edge connectors' fingers,
+which the night's pass had not made again. Every session measured OK. **The bench's reference with the tidying on is now `day18/bench/d2`**; with
+`-Dwe.tidy=false` it stays `day17/bench/def`.
+
+**ulx3s whole with the final jar at its defaults** (`day18/uld-s1`, seed 1, alone, 15:22): byte for byte the night's `ult-s1` (489 of 492, 529 vias, KiCad 3
+open at U1's A17, B11 and E17, 45 starved thermals, the board's own 12 errors).
+
+**The pictures of `docs/examples/` drawn again** (the user: "can you update the documentation images?"; `tools/pictures/BoardPicture.java`, jar `rr-d2.jar`,
+the same views as `day17/pics/draw.sh`): km11g-big and blinkSP1 from `bench/d2`; ulx3s and its BGA from `uld-s1`; the mainboard, its BGA and its pairs
+from `mbt-s1/tidied-d2.ses`, seed 1 routed with the inner tidying and the mended pass by the tool (1231 of 1243, 1893 vias, KiCad 11 open, no error, 2:53
+beside a second run), not from seed 4, whose session is of the night's pass. The page's figures follow them; the captions of the two pair views and of the
+BGAs were read against the new pictures and hold.

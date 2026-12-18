@@ -88,10 +88,22 @@ public final class Planes {
       Map<Integer, Integer> wireNet,
       Map<Integer, Integer> wireLayer,
       Map<Integer, Double> wireCap) {
+    return count(given, work, lines, wireNet, wireLayer, wireCap, null);
+  }
+
+  /** The same, of the nets in {@code only} that have a pour, planes or routed ones (null: every plane net), the traces as wide as they are drawn at each place. */
+  public static List<Count> count(
+      Board given,
+      Board work,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Map<Integer, Double> wireCap,
+      java.util.Set<Integer> only) {
     List<Count> out = new ArrayList<>();
     Map<Integer, Map<Integer, List<Pour>>> pours = new TreeMap<>(); // net -> layer -> its pours
     for (Pour p : given.pours) {
-      if (work.planeNets.contains(p.net())) {
+      if (only == null ? work.planeNets.contains(p.net()) : only.contains(p.net())) {
         pours.computeIfAbsent(p.net(), k -> new TreeMap<>()).computeIfAbsent(p.layer(), k -> new ArrayList<>()).add(p);
       }
     }
@@ -132,7 +144,10 @@ public final class Planes {
       }
       int net = wireNet.getOrDefault(w, -1);
       double width = Math.min(rules.width(net), wireCap.getOrDefault(w, Double.POSITIVE_INFINITY));
-      Geometry s = Geo.buffer(Geo.line(e.getValue()), width / 2.0, 4);
+      Geometry s =
+          only == null || !rules.local()
+              ? Geo.buffer(Geo.line(e.getValue()), width / 2.0, 4)
+              : drawn(rules, e.getValue(), net, layer, wireCap.getOrDefault(w, Double.POSITIVE_INFINITY));
       stroke.put(w, s);
       copper.get(layer).add(new Item(s, net, Locals.TRACK));
       wiresOn.get(layer).add(new int[] {w, net});
@@ -361,6 +376,26 @@ public final class Planes {
           new Count(net, given.netNames.getOrDefault(net, "net " + net), pads, size.size(), largest, alone, pieces, cut, groupOf));
     }
     return out;
+  }
+
+  /** A trace's copper as it is written: narrower where local rules make it so. */
+  private static Geometry drawn(Rules rules, List<double[]> line, int net, int layer, double cap) {
+    List<Geometry> parts = new ArrayList<>();
+    List<double[]> pts = rules.locals.split(line, layer);
+    int from = 0;
+    double was = -1.0;
+    for (int i = 0; i + 1 < pts.size(); i++) {
+      double[] a = pts.get(i);
+      double[] b = pts.get(i + 1);
+      double w = rules.cappedIn(net, layer, rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, layer), cap);
+      if (was >= 0.0 && w != was) {
+        parts.add(Geo.buffer(Geo.line(pts.subList(from, i + 1)), was / 2.0, 4));
+        from = i;
+      }
+      was = w;
+    }
+    parts.add(Geo.buffer(Geo.line(pts.subList(from, pts.size())), was / 2.0, 4));
+    return parts.size() == 1 ? parts.get(0) : Geo.union(parts);
   }
 
   /**

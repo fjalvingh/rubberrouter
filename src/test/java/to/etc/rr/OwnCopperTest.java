@@ -26,7 +26,7 @@ import to.etc.rr.plan.PlanBoards;
  */
 class OwnCopperTest {
   static Options plain() {
-    Options o = new Options();
+    Options o = RouterTest.asRouted(new Options()); // (a trace a connection)
     o.portfolio = 1;
     return o;
   }

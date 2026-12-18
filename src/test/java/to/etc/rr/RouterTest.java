@@ -92,6 +92,25 @@ class RouterTest {
     return Router.routeBoard(board, Router.args().options(options).workers(workers));
   }
 
+  /**
+   * {@code o} for a test of the routing as it is drawn, a trace a connection: without the last pass
+   * over the finished board ({@code PeepholePass}), after which the traces have numbers of their own.
+   */
+  static Options asRouted(Options o) {
+    o.tidyPass = false;
+    return o;
+  }
+
+  /**
+   * What wire {@code w} joins: its connection; for a trace of the tidied result, which has none, one
+   * from the pads it ends on (null where an end is on none).
+   */
+  static Connection joins(RoutingResult r, int w) {
+    Connection c = r.connections.get(w);
+    int[] at = r.wirePads.get(w);
+    return c != null || at == null ? c : new Connection(w, r.wireNet.get(w), at[0], at[1]);
+  }
+
   static Map<Integer, Pad> pads(Board board) {
     Map<Integer, Pad> out = new LinkedHashMap<>();
     for (Pad p : board.pads) {
@@ -198,11 +217,46 @@ class RouterTest {
           }
           return x;
         };
+    List<double[]> free = new ArrayList<>(); // (where traces of a tidied result meet off any pad: x, y, layer)
     for (int w : result.polylines.keySet()) {
       Connection conn = result.connections.get(w);
-      if (conn.netId == netId) {
-        parent.put(find.applyAsInt(conn.src), find.applyAsInt(conn.dst));
+      if (conn != null) {
+        if (conn.netId == netId) {
+          parent.put(find.applyAsInt(conn.src), find.applyAsInt(conn.dst));
+        }
+        continue;
       }
+      // a trace of the tidied result (PeepholePass): no connection of its own; joined to what its ends lie on
+      Integer layer = result.wireLayer.get(w);
+      if (layer == null || !Integer.valueOf(netId).equals(result.wireNet.get(w))) {
+        continue;
+      }
+      List<double[]> line = result.polylines.get(w);
+      int[] at = new int[2];
+      for (int k = 0; k < 2; k++) {
+        double[] e = line.get(k == 0 ? 0 : line.size() - 1);
+        at[k] = Integer.MIN_VALUE;
+        for (Pad p : result.vias()) {
+          if (at[k] == Integer.MIN_VALUE && p.netId == netId && p.on(layer) && dist(p.centre(), e) < 1e-3) {
+            at[k] = p.padId;
+          }
+        }
+        for (Pad p : result.board.padsOn(layer)) {
+          if (at[k] == Integer.MIN_VALUE && p.netId == netId && p.shape.distance(to.etc.rr.geom.Geo.point(e[0], e[1])) < 1e-3) {
+            at[k] = p.padId;
+          }
+        }
+        for (int i = 0; i < free.size() && at[k] == Integer.MIN_VALUE; i++) {
+          if (free.get(i)[2] == layer && dist(free.get(i), e) < 1e-3) {
+            at[k] = -2 - i;
+          }
+        }
+        if (at[k] == Integer.MIN_VALUE) {
+          free.add(new double[] {e[0], e[1], layer});
+          at[k] = -1 - free.size();
+        }
+      }
+      parent.put(find.applyAsInt(at[0]), find.applyAsInt(at[1]));
     }
     Set<Integer> roots = new HashSet<>();
     for (int p : pads) {
@@ -311,7 +365,7 @@ class RouterTest {
     board.addKeepout(
         pts(new double[] {14.5, 10.4}, new double[] {15.5, 10.4}, new double[] {15.5, 20}, new double[] {14.5, 20}),
         null);
-    RoutingResult result = route(board);
+    RoutingResult result = route(board, asRouted(new Options())); // (the diagnosis names connections)
     assertEquals(1, result.unrouted.size());
     assertEquals(1, result.stats.routed);
     assertEquals(1, result.why.size());
@@ -441,7 +495,7 @@ class RouterTest {
   @Test
   void theDifferentialPairsAreReportedOn() {
     Board board = twoPairBoard();
-    Options each = new Options();
+    Options each = asRouted(new Options()); // (the last pass leaves a pair's nets alone, and no others)
     each.pairs = false;
     RoutingResult result = route(board, each);
     assertTrue(result.unrouted.isEmpty());
@@ -741,7 +795,7 @@ class RouterTest {
     Rules rules = board.rules;
     Map<Integer, Pad> pads = pads(board);
     for (var e : result.polylines.entrySet()) {
-      Connection conn = result.connections.get(e.getKey());
+      Connection conn = joins(result, e.getKey());
       List<double[]> line = e.getValue();
       List<double[]> back = new ArrayList<>(line);
       java.util.Collections.reverse(back);
@@ -832,7 +886,7 @@ class RouterTest {
     Map<Integer, Pad> pads = pads(board);
     assertEquals(6, drops(result)); // both ends of three traces
     for (var e : result.teardrops.entrySet()) {
-      Connection conn = result.connections.get(e.getKey());
+      Connection conn = joins(result, e.getKey());
       LineString line = Geo.line(result.polylines.get(e.getKey()));
       for (List<double[]> poly : e.getValue()) {
         Geometry shape = polygon(poly);
@@ -1041,7 +1095,7 @@ class RouterTest {
     Map<Integer, Pad> pads = pads(board);
     assertTrue(result.unrouted.isEmpty() && drops(result) == 4);
     for (var e : result.teardrops.entrySet()) {
-      Connection conn = result.connections.get(e.getKey());
+      Connection conn = joins(result, e.getKey());
       LineString line = Geo.line(result.polylines.get(e.getKey()));
       for (List<double[]> poly : e.getValue()) {
         Pad a = pads.get(conn.src);
@@ -1834,7 +1888,7 @@ class RouterTest {
     int count = 0;
     for (var e : result.teardrops.entrySet()) {
       int w = e.getKey();
-      Connection conn = result.connections.get(w);
+      Connection conn = joins(result, w);
       double width = board.rules.width(conn.netId);
       for (List<double[]> poly : e.getValue()) {
         Pad a = pads.get(conn.src);
@@ -2004,10 +2058,10 @@ class RouterTest {
     // default) a trace has few sharp corners left (the perturbed bench: 2194 to 5 on ALU, 525 to 71
     // on km11g-big, after the smoothing), and those sit on a keep-off's corner where no arc fits.
     board.rules.atRule = false;
-    Options off = new Options();
+    Options off = asRouted(new Options()); // (the last pass rounds corners too)
     off.smooth = false;
     RoutingResult plainRun = route(board, off);
-    RoutingResult smooth = route(board, new Options());
+    RoutingResult smooth = route(board, asRouted(new Options()));
     assertTrue(sharpCorners(plainRun) >= 6);
     // (what is left sits on the very corner of a keep-off: no arc fits inside it)
     assertTrue(sharpCorners(smooth) <= sharpCorners(plainRun) / 2);
@@ -2050,7 +2104,7 @@ class RouterTest {
     Options noVias = portfolio(1);
     noVias.vias = false;
     assertEquals(2, route(board, noVias, 1).stats.routed);
-    RoutingResult result = route(board, portfolio(1), 1);
+    RoutingResult result = route(board, asRouted(portfolio(1)), 1);
     assertClean(board, result);
     RoutingResult.Stats stats = result.stats;
     assertTrue(
@@ -2076,7 +2130,7 @@ class RouterTest {
   void racedVariantsHandTheirViasBack() {
     Board board = crossingBoard();
     RoutingResult result =
-        Router.routeBoard(board, Router.args().options(portfolio(3)).workers(3).seed(2));
+        Router.routeBoard(board, Router.args().options(asRouted(portfolio(3))).workers(3).seed(2));
     assertClean(board, result);
     assertTrue(result.stats.routed == 4 && result.stats.vias >= 2);
     for (Layer layer : result.layers) {
@@ -2115,10 +2169,10 @@ class RouterTest {
     for (int pairs : new int[] {4, 6, 8}) {
       Board board = PlanBoards.crossingBoard(pairs);
       // Without Phase 4, so that the vias are where the negotiation left them.
-      Options fixedOpts = portfolio(1);
+      Options fixedOpts = asRouted(portfolio(1));
       fixedOpts.slide = false;
       fixedOpts.refine = false;
-      Options slidOpts = portfolio(1);
+      Options slidOpts = asRouted(portfolio(1));
       slidOpts.refine = false;
       RoutingResult fixed = Router.routeBoard(board, Router.args().options(fixedOpts).workers(1));
       RoutingResult slid = Router.routeBoard(board, Router.args().options(slidOpts).workers(1));
@@ -2420,6 +2474,61 @@ class RouterTest {
   }
 
   /**
+   * The leftovers round a ball array tidied ({@code Options.tidy}): an 8 x 8 BGA whose nets go to the
+   * far side, so that traces turn back at the ends of their ways out. Everything stays routed and
+   * clean; no way out leads nowhere, every via joins traces on two layers, and no more copper is drawn.
+   */
+  @Test
+  void theLeftoversRoundABallArrayAreTidied() {
+    double[] length = new double[2];
+    int[] idle = new int[2];
+    int[] loose = new int[2];
+    for (int k = 0; k < 2; k++) {
+      Board board = to.etc.rr.plan.DogboneTest.bga(8, Set.of());
+      for (Pad p : board.pads) { // (each net's other pad to the opposite side of the ring)
+        if (p.padId >= 64) {
+          p.netId = (p.netId + 32) % 64;
+        }
+      }
+      Options options = new Options();
+      options.dogboneDepth = 3;
+      options.teardrops = false;
+      options.tidy = k == 1;
+      RoutingResult result = route(board, options);
+      assertTrue(result.unrouted.isEmpty(), () -> "open: " + result.unrouted);
+      assertClean(board, result);
+      for (Pad v : result.vias) {
+        Set<Integer> on = new HashSet<>();
+        for (var e : result.polylines.entrySet()) {
+          List<double[]> line = e.getValue();
+          if (result.wireNet.get(e.getKey()) == v.netId
+              && Math.min(dist(line.get(0), v.centre()), dist(line.get(line.size() - 1), v.centre())) < 1e-6) {
+            on.add(result.wireLayer.get(e.getKey()));
+          }
+        }
+        idle[k] += on.size() < 2 ? 1 : 0;
+      }
+      for (var e : result.polylines.entrySet()) {
+        List<double[]> line = e.getValue();
+        length[k] += Relax.polylineLength(line);
+        for (double[] end : List.of(line.get(0), line.get(line.size() - 1))) {
+          boolean joined = result.vias.stream().anyMatch(v -> dist(v.centre(), end) < 1e-6)
+              || board.pads.stream().anyMatch(p -> dist(p.centre(), end) < 1e-6);
+          for (var o : result.polylines.entrySet()) {
+            joined |= !o.getKey().equals(e.getKey()) && result.wireNet.get(o.getKey()).equals(result.wireNet.get(e.getKey()))
+                && Geo.line(o.getValue()).distance(Geo.point(end[0], end[1])) < 1e-6;
+          }
+          loose[k] += joined ? 0 : 1;
+        }
+      }
+    }
+    System.out.printf("tidy: idle vias %s, loose ends %s, length %s%n", java.util.Arrays.toString(idle), java.util.Arrays.toString(loose), java.util.Arrays.toString(length));
+    assertEquals(0, idle[1]);
+    assertEquals(0, loose[1]);
+    assertTrue(length[1] <= length[0] + 1e-6);
+  }
+
+  /**
    * A deep ball (depth 3) whose other end is fenced in on every layer: its connection stays open,
    * and its dog-bone stays on the board for routing by hand, the open connection ending at the via.
    */
@@ -2472,7 +2581,7 @@ class RouterTest {
     for (double[][] box : boxes) {
       board.addKeepout(List.of(box), null);
     }
-    Options depth3 = new Options();
+    Options depth3 = asRouted(new Options());
     depth3.dogboneDepth = 3;
     depth3.breakoutBack = false; // (the vias themselves are the ends here)
     RoutingResult result = route(board, depth3);
@@ -2528,6 +2637,7 @@ class RouterTest {
     Board board = to.etc.rr.plan.DogboneTest.bga(6, Set.of());
     Options both = new Options();
     both.breakoutBack = true; // (off by default)
+    both.tidy = false; // (the ways out as laid: tidied, one nothing uses is left out and a hook at its end pulled straight)
     RoutingResult result = route(board, both);
     assertEquals(
         "ways out laid before routing at U1 32 of 32; ways out from the dog-bone vias laid before routing at U1 4 of 4",
@@ -2606,6 +2716,7 @@ class RouterTest {
     assertEquals(4, back);
     Options off = new Options();
     off.breakout = false;
+    off.tidy = false; // (tidied, a dog-bone's via used on one layer is left out, and what is left of it is the end of a stub)
     RoutingResult without = route(board, off);
     assertEquals("", without.stats.brokenOut);
     assertEquals(List.of(), without.unrouted);

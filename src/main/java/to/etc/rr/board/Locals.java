@@ -301,6 +301,20 @@ public final class Locals {
    * track to an area's rule wherever any of its copper is in the area, not only where its centre
    * line is. The segment's outline is made only where an area is near.
    */
+  /**
+   * Whether no area on {@code layer} is near {@code box}: a trace inside the box then lies in none,
+   * and is held to none ({@link #at} gives 0 everywhere in it, {@link #ofSegment} {0, 0}, {@link
+   * #split} leaves a line as it is).
+   */
+  public boolean none(Envelope box, int layer) {
+    for (Area a : areas) {
+      if (a.on(layer) && a.haloBox.intersects(box)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public long[] ofSegment(double[] a, double[] b, double half, int layer) {
     Envelope box = new Envelope(a[0], b[0], a[1], b[1]);
     box.expandBy(half);

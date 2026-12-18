@@ -21,6 +21,8 @@ import to.etc.rr.board.Pad;
 import to.etc.rr.board.Pair;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
+import to.etc.rr.realize.Drc;
+import to.etc.rr.realize.Tidy;
 
 /**
  * Differential pairs routed as pairs (T8; {@code -Dwe.pairs=true}, off by default).
@@ -2138,7 +2140,7 @@ public final class PairNets {
    * whose two nets would cross at an end left open. The pairs' report made again from the split
    * traces, and the connections counted as the two nets have them.
    */
-  public static RoutingResult split(RoutingResult r, Joined j) {
+  public static RoutingResult split(RoutingResult r, Joined j, boolean tidy) {
     Map<Integer, List<double[]>> lines = new LinkedHashMap<>(r.polylines);
     Map<Integer, Integer> wireNet = new LinkedHashMap<>(r.wireNet);
     Map<Integer, Integer> wireLayer = new LinkedHashMap<>(r.wireLayer);
@@ -2467,6 +2469,9 @@ public final class PairNets {
         for (int w : lines.keySet()) {
           nextWire = Math.max(nextWire, w + 1);
         }
+      }
+      if (tidy && leadsOpen == 0) {
+        pullLeads(r, j, f, chain, pLines, nLines, made, clear, lines, wireNet, wireLayer, widthNet, caps, vias, drops, leadWires);
       }
       // the last word: the pair's copper as drawn, against all other copper, by the rules where it is
       if (CHECK) {
@@ -3380,6 +3385,119 @@ public final class PairNets {
     }
   }
 
+
+  /**
+   * The hooks in a pair's leads ({@link Tidy#pulled}): where a ball's way out runs past the port its
+   * lead joins and the lead turns back to it (the mainboard's PCIE_MPU_TX_N at U1-A8, 2026-12-17), the
+   * two are drawn as one line pulled straight; before the pair's last check, and before its lengths
+   * are made equal. The straight piece keeps the clearance from all other copper, and comes no nearer
+   * the other net of the pair than the pair's clearance, or than what it replaces did.
+   */
+  private static void pullLeads(
+      RoutingResult r, Joined j, Fat f, Chain chain, List<List<double[]>> pLines, List<List<double[]>> nLines, List<Pad> made, Clear clear,
+      Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireNet, Map<Integer, Integer> wireLayer, Map<Integer, Integer> widthNet,
+      Map<Integer, Double> caps, List<Pad> vias, Map<Integer, List<List<double[]>>> drops, List<Integer> leadWires) {
+    Rules rules = r.board.rules;
+    for (int way : new ArrayList<>(leadWires)) {
+      if (!lines.containsKey(way) || caps.containsKey(way)) {
+        continue;
+      }
+      int net = wireNet.get(way);
+      int layer = wireLayer.get(way);
+      List<double[]> from = lines.get(way);
+      double[] ball = from.get(0); // (a way out is drawn from its ball)
+      double[] end = from.get(from.size() - 1);
+      boolean atBall = j.given().pads.stream().anyMatch(p -> p.netId == net && !p.isVia && p.on(layer) && dist(p.centre(), ball) < 1e-6);
+      if (!atBall || vias.stream().anyMatch(v -> v.netId == net && dist(v.centre(), end) < v.radius)) {
+        continue;
+      }
+      List<Integer> joins = new ArrayList<>(); // the other leads of the net that touch the way out
+      for (int w : leadWires) {
+        if (w != way && lines.containsKey(w) && wireNet.get(w) == net && wireLayer.get(w) == layer
+            && Geo.line(lines.get(w)).distance(Geo.line(from)) < 1e-3) {
+          joins.add(w);
+        }
+      }
+      if (joins.size() != 1 || caps.containsKey(joins.get(0))) {
+        continue;
+      }
+      // (not where the pair's own trace ends too: that is its port, from which each lead goes to a pad of its own,
+      // and the two pulled into one line would leave the pair's trace joined to nothing)
+      boolean port = false;
+      for (int k = 0; k < chain.lines().size(); k++) {
+        port |= chain.layers().get(k) == layer && Geo.line((net == f.pair().p() ? pLines : nLines).get(k)).distance(Geo.point(end[0], end[1])) < 1e-3;
+      }
+      if (port) {
+        continue;
+      }
+      int lead = joins.get(0);
+      List<double[]> on = new ArrayList<>(lines.get(lead));
+      boolean first = dist(on.get(0), end) < 1e-3;
+      if (!first) {
+        java.util.Collections.reverse(on);
+      }
+      if (dist(on.get(0), end) >= 1e-3) {
+        continue;
+      }
+      int other = net == f.pair().p() ? f.pair().n() : f.pair().p();
+      List<Geometry> partner = new ArrayList<>();
+      for (int k = 0; k < chain.lines().size(); k++) {
+        if (chain.layers().get(k) == layer) {
+          partner.add(Geo.buffer(Geo.line((net == f.pair().p() ? nLines : pLines).get(k)), f.width() / 2.0));
+        }
+      }
+      for (int w : leadWires) {
+        if (lines.containsKey(w) && wireNet.get(w) == other && wireLayer.get(w) == layer) {
+          for (Drc.Piece p : Drc.pieces(rules, w, widthNet.getOrDefault(w, other), lines.get(w), layer)) {
+            partner.add(Geo.buffer(p.line(), p.half()));
+          }
+        }
+      }
+      for (Pad p : made) {
+        if (p.netId == other && p.on(layer)) {
+          partner.add(p.shape);
+        }
+      }
+      for (Pad p : j.given().pads) {
+        if (p.netId == other && p.on(layer)) {
+          partner.add(p.shape);
+        }
+      }
+      int as = widthNet.getOrDefault(lead, net);
+      List<double[]> got = Tidy.pulled(from, on, (piece, instead) -> {
+        double before = Double.POSITIVE_INFINITY;
+        for (Drc.Piece p : Drc.pieces(rules, lead, as, instead, layer)) {
+          for (Geometry g : partner) {
+            before = Math.min(before, p.line().distance(g) - p.half());
+          }
+        }
+        for (Drc.Piece p : Drc.pieces(rules, lead, as, piece, layer)) {
+          for (Geometry g : partner) {
+            double now = p.line().distance(g) - p.half();
+            if (now < f.clearance() && now < before - 1e-9) {
+              return false;
+            }
+          }
+          if (!clear.ok(Geo.buffer(p.line(), p.half()), net, layer)) {
+            return false;
+          }
+        }
+        return true;
+      });
+      if (got == null) {
+        continue;
+      }
+      if (!first) {
+        java.util.Collections.reverse(got);
+      }
+      lines.put(lead, got);
+      lines.remove(way);
+      wireNet.remove(way);
+      wireLayer.remove(way);
+      drops.remove(way);
+      leadWires.remove(Integer.valueOf(way));
+    }
+  }
 
   /** A pair not laid: the traces and vias of its leads to its ports go too, their connections open. */
   private static void dropLeads(

@@ -1,7 +1,7 @@
 # To do
 
 The numbered list, agreed with the user; the only copy. A new item takes the next free number; a done or dropped
-item keeps its number, marked so, and no number is used twice. **Next free: T35.** Each item says what it is,
+item keeps its number, marked so, and no number is used twice. **Next free: T36.** Each item says what it is,
 where it stands and what is next; the journal has the evidence (the first full write-ups of T6, T7, T8 and T12 to
 T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
 
@@ -197,6 +197,24 @@ others as postponed/parked"); change it here when the order changes.
   action plugin that writes the board, exports the DSN in a Python of its own, runs the router and imports the
   session; tried outside the editor (a small board the whole way, KiCad no error). Next: the user tries it in
   the editor; then Windows and macOS (finding Python and Java), the manager's install, undo.
+- **T35. The board tidied when drawn** (the user, 2026-12-17: "a 'peephole' like optimization where these things are fixed, without major effort";
+  how "finished" and "nice" the boards look). Figures: `16-drawing.md`, 2026-12-17 22:25 and 22:50. To do, on the finished routing, the topology left alone:
+  (1) unused ways out and dog-bones left out, vias used on one layer only, hooks at a way out's end (built, `we.tidy`);
+  (2) a dog-bone whose trace comes up again nearby, or that can reach the ball directly, replaced by a trace on the ball's layer;
+  (3) plane vias kept off the pads of their own net, balls first (`Fanout`);
+  (4) straight pieces where the rules allow them, along the whole trace; (5) corners rounded where two pieces of a trace meet too;
+  (6) a pair's lead drawn out, over and back (ulx3s B16). A tool that tidies a finished session, to test it without routing.
+  **2026-12-18: the pass is built, in the router and as a tool** (`realize.Peephole`, `PeepholePass` under `-Dwe.tidy`, `-Dwe.tidy.pass=false` without it;
+  `bench.PeepholeRun` on a finished run; `16-drawing.md`, 2026-12-17 23:15 and 2026-12-18 00:14): steps 1, 2, 4, 5 and the vias moved off the pads (3, done on the
+  finished board, not in `Fanout`), the plane nets kept whole; 14 tests; the bench byte for byte with it off, all routed and clean with it on; ulx3s by KiCad as its
+  baseline, the mainboard 11.6 open over five seeds against 12.2. **The default since 2026-12-18** (the user: "Make tidying default"; `-Dwe.tidy=false` goes back;
+  the new baselines in `state.md`). **Still to do**: the user's word on the via rule (never on a ball, large thermal pads allowed,
+  1.5 mm at most); narrowed traces and pair nets are left alone by the pass (80 narrowed traces on the mainboard, one with a 0.06 mm fold: with T7);
+  one starved thermal more on each ulx3s run, at a pad whose own traces the pass laid anew (the cause read off a picture only); two branches of one net that lie side by side drawn as
+  one; step 6; the two flaws of `Planes.count` the pass found (traces at full width, pours of one pad
+  dropped). After the pass the result's traces are runs with numbers of their own, no longer one a connection (`RoutingResult.wirePads` names the
+  pads of a run that ends on two; the tests that need a trace a connection route with `Options.tidyPass = false`): to carry a connection's number through
+  where its trace stays one run is open. Seed 3 of the mainboard counted 1244 connections for 1243 (`day18/mbt-s3`), not explained. Tried and out: one via for two beside each other (it merged plane vias that are each wanted).
 - **T34. The router's notes shown in KiCad through the plugin** (the user, 2026-12-15: "visit reporting
   issues through the plugin for later"; then the same day, next after the documentation of the repair: "showing
   router comments and warnings in an attractive/useful way in the plugin"). A SES file cannot carry them (tried 2026-12-15 with KiCad 10.0.9's

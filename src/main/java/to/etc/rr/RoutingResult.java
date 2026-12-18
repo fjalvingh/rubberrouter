@@ -254,6 +254,35 @@ public final class RoutingResult implements Ses.Routed {
   }
 
   /**
+   * This result with its copper drawn otherwise: the traces, the vias, the teardrops and the board
+   * that has them. Everything else is as it is here (the statistics are shared); the widths of the
+   * wires and the pads they end on are for the caller to give.
+   */
+  RoutingResult redrawn(
+      Board board,
+      Map<Integer, List<double[]>> polylines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      List<Pad> vias,
+      Map<Integer, List<List<double[]>>> teardrops) {
+    RoutingResult r =
+        new RoutingResult(board, layers, connections, polylines, wireNet, wireLayer, violations, unrouted, vias, teardrops, stats);
+    r.kept = kept;
+    r.why = why;
+    r.viaBlame = viaBlame;
+    r.pairs = pairs;
+    r.lostPairs = lostPairs;
+    r.pairLaid = pairLaid;
+    r.pairsFailed = pairsFailed;
+    r.pairsShort = pairsShort;
+    r.stopped = stopped;
+    r.planes = planes;
+    r.escapes = escapes;
+    r.stuck = stuck;
+    return r;
+  }
+
+  /**
    * The same result without the maps and states: all a front end needs to draw and export.
    */
   public RoutingResult summary() {
@@ -275,6 +304,11 @@ public final class RoutingResult implements Ses.Routed {
             teardrops,
             stats);
     Map<Integer, int[]> pads = new LinkedHashMap<>();
+    for (var e : wirePads.entrySet()) { // (what is known of the traces already: a routing tidied has them under numbers of their own)
+      if (polylines.containsKey(e.getKey())) {
+        pads.put(e.getKey(), e.getValue());
+      }
+    }
     for (var e : connections.entrySet()) {
       if (polylines.containsKey(e.getKey())) {
         pads.put(e.getKey(), new int[] {e.getValue().src, e.getValue().dst});

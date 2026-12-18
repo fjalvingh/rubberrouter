@@ -57,6 +57,7 @@ import to.etc.rr.realize.Relax.Realized;
 import to.etc.rr.realize.Smooth;
 import to.etc.rr.realize.Teardrop;
 import to.etc.rr.realize.Terminals;
+import to.etc.rr.realize.Tidy;
 import to.etc.rr.topo.CostParams;
 import to.etc.rr.topo.PlanarMap;
 import to.etc.rr.topo.Runs;
@@ -296,6 +297,13 @@ public final class Router {
    * Session} for the event types).
    */
   public static RoutingResult routeBoard(Board board, Args a) {
+    RoutingResult r = routeAll(board, a);
+    Options options = a.options != null ? a.options : new Options();
+    // T35: the finished routing tidied, all of its copper at once (PeepholePass, -Dwe.tidy)
+    return options.tidy && options.tidyPass && !r.stopped ? PeepholePass.apply(board, r, options) : r;
+  }
+
+  private static RoutingResult routeAll(Board board, Args a) {
     // T8: the pairs laid alone first and kept, then the rest (PairsFirst, -Dwe.pairs.alone)
     if (PairsFirst.applies(board, a.options != null ? a.options : new Options())) {
       if (a.resume != null) {
@@ -649,10 +657,14 @@ public final class Router {
     // A dog-bone of a plane net joins its ball to the plane; one of a routed net is kept if a
     // trace ends at it, or a connection left open does (where routing by hand starts), else left
     // off the board.
+    Set<Integer> openAt = new HashSet<>();
     for (int w : ctx.unrouted) {
-      used.add(ctx.conns.get(w).src);
-      used.add(ctx.conns.get(w).dst);
+      openAt.add(ctx.conns.get(w).src);
+      openAt.add(ctx.conns.get(w).dst);
     }
+    used.addAll(openAt);
+    // (what one kept starts from; tidied, a ball its trace reached another way keeps none)
+    Set<Integer> startsAt = options.tidy ? new HashSet<>(openAt) : used;
     List<Dogbone.Bone> bones = new ArrayList<>();
     Set<Integer> dropped = new HashSet<>();
     // (the ways out from the vias first: a dog-bone whose via one of them starts from is used by it)
@@ -688,10 +700,11 @@ public final class Router {
       if (board.planeNets.contains(b.net())
           || used.contains(b.via())
           || used.contains(b.stub())
-          || used.contains(b.ball())
+          || startsAt.contains(b.ball())
           || touching) {
         bones.add(b);
         used.add(b.ball()); // (what it starts from is in use)
+        startsAt.add(b.ball());
       } else {
         dropped.add(b.stub());
         dropped.add(b.via());
@@ -705,6 +718,13 @@ public final class Router {
         }
       }
       work.pads = pads;
+    }
+    Map<Integer, Integer> endAt = new HashMap<>(); // (a trace pulled straight to its ball: the pad it ended at -> the ball)
+    if (options.tidy) {
+      int idle = idleVias(ctx, work, bones, lines, wireLayer, wireNet, used, openAt, byIdW);
+      Set<Integer> leads = joinedPairs != null ? joinedPairs.realNet().keySet() : Set.of(); // (PairNets.split pulls those)
+      int pulled = pullHooks(ctx, work, bones, lines, wireLayer, wireNet, openAt, leads, byIdW, endAt);
+      System.err.println("tidy: " + idle + " dog-bone vias used on one layer left out, " + pulled + " hooks at ways out pulled straight (not counted: those of the pairs)");
     }
     Set<Integer> keptVias = new HashSet<>(used);
     for (Dogbone.Bone b : bones) {
@@ -771,7 +791,9 @@ public final class Router {
                 Map<Integer, List<double[]>> onLayer = onLayer(all, on, i);
                 Map<Integer, int[]> ends = new LinkedHashMap<>();
                 for (int w : onLayer.keySet()) {
-                  ends.put(w, new int[] {ctx.conns.get(w).src, ctx.conns.get(w).dst});
+                  int src = ctx.conns.get(w).src;
+                  int dst = ctx.conns.get(w).dst;
+                  ends.put(w, new int[] {endAt.getOrDefault(src, src), endAt.getOrDefault(dst, dst)});
                 }
                 return Teardrop.teardrops(
                     b,
@@ -1125,7 +1147,7 @@ public final class Router {
     }
     int keptBones = 0;
     for (Dogbone.Bone b : bones) {
-      keptBones += dogboned.contains(b.ball()) ? 1 : 0;
+      keptBones += dogboned.contains(b.ball()) && byIdW.get(b.via()).isVia ? 1 : 0;
     }
     stats.dogbones = keptBones;
     stats.dogboned = boned.said();
@@ -1160,11 +1182,21 @@ public final class Router {
     stats.dropped = raced.dropped();
     List<Integer> open = new ArrayList<>(ctx.unrouted);
     Collections.sort(open);
+    Map<Integer, Connection> drawnConns = ctx.conns;
+    if (!endAt.isEmpty()) { // (those pulled straight end at their balls)
+      drawnConns = new LinkedHashMap<>(ctx.conns);
+      for (int w : wireLayer.keySet()) {
+        Connection c = ctx.conns.get(w);
+        if (c != null && (endAt.containsKey(c.src) || endAt.containsKey(c.dst))) {
+          drawnConns.put(w, c.copy(endAt.getOrDefault(c.src, c.src), endAt.getOrDefault(c.dst, c.dst)));
+        }
+      }
+    }
     RoutingResult result =
         new RoutingResult(
             work,
             ctx.layers,
-            ctx.conns,
+            drawnConns,
             lines,
             wireNet,
             wireLayer,
@@ -1183,7 +1215,7 @@ public final class Router {
     result.pairs =
         List.copyOf(Pairs.report(work, ctx.conns, open, buried, lines, wireNet, wireLayer, vias));
     if (joinedPairs != null) {
-      result = PairNets.split(result, joinedPairs); // (the pairs' two nets from each wide trace)
+      result = PairNets.split(result, joinedPairs, options.tidy); // (the pairs' two nets from each wide trace)
       result.lostPairs = PairNets.lost(result, joinedPairs);
     }
     // What the routing leaves of the plane nets, as the CAD tool will count it (T24, plan.Planes).
@@ -2200,6 +2232,148 @@ public final class Router {
   static Set<Integer> redundant(
       Context ctx, Map<Integer, List<double[]>> lines, Set<Integer> vias) {
     return redundant(ctx, lines, vias, List.of());
+  }
+
+  /**
+   * The dog-bones' vias whose traces all go on on the ball's own layer: holes that join nothing. Each
+   * becomes the end of a way out (a round of the trace's width on that layer), its stub a way out as
+   * any other. Not where the connection is open (routing by hand starts there), nor where copper of
+   * the net on another layer touches the via. Returns how many.
+   */
+  static int idleVias(
+      Context ctx, Board work, List<Dogbone.Bone> bones, Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireLayer,
+      Map<Integer, Integer> wireNet, Set<Integer> used, Set<Integer> openAt, Map<Integer, Pad> byId) {
+    Set<Integer> startedFrom = new HashSet<>();
+    for (Dogbone.Bone b : bones) {
+      startedFrom.add(b.ball());
+    }
+    Map<Integer, Pad> instead = new HashMap<>();
+    for (Dogbone.Bone b : bones) {
+      Pad via = byId.get(b.via());
+      if (via == null || !via.isVia || via.radius == null || work.planeNets.contains(b.net()) || !used.contains(b.via())
+          || openAt.contains(b.via()) || openAt.contains(b.ball()) || startedFrom.contains(b.via())
+          || work.pours.stream().anyMatch(p -> p.net() == b.net())) {
+        continue;
+      }
+      double[] c = via.centre();
+      boolean needed = false;
+      for (var e : lines.entrySet()) {
+        int w = e.getKey();
+        needed |= wireNet.get(w) == b.net() && wireLayer.get(w) != b.layer()
+            && Geo.line(e.getValue()).distance(Geo.point(c[0], c[1])) < via.radius;
+      }
+      for (Pad p : work.pads) {
+        needed |= p.netId == b.net() && p.padId != via.padId && (p.layers == null || p.layers.stream().anyMatch(l -> l != b.layer()))
+            && p.shape.intersects(via.shape);
+      }
+      if (needed) {
+        continue;
+      }
+      double half = Math.min(work.rules.widthAt(b.net(), b.layer(), c[0], c[1]), b.cap()) / 2.0;
+      Pad end = Pad.circle(via.padId, c[0], c[1], half, via.netId, via.name, Set.of(b.layer()), false);
+      end.boned = via.boned;
+      end.boneOf = via.boneOf;
+      end.stubEnd = true;
+      instead.put(via.padId, end);
+    }
+    if (!instead.isEmpty()) {
+      List<Pad> pads = new ArrayList<>();
+      for (Pad p : work.pads) {
+        pads.add(instead.getOrDefault(p.padId, p));
+      }
+      work.pads = pads;
+      byId.putAll(instead);
+    }
+    return instead.size();
+  }
+
+  /**
+   * The hooks where a trace comes to the end of a way out and turns back there, pulled straight
+   * ({@link Tidy#pulled}): the way out and the trace become one line from the ball, and the way out is
+   * drawn no more ({@code endAt}: its end's pad -> the ball). Traces that run on together from there
+   * (two connections of a net on one trunk) are pulled together, by the stretch they share; not where
+   * anything else of the net joins the stretch left out, and only by what the rules allow.
+   */
+  static int pullHooks(
+      Context ctx, Board work, List<Dogbone.Bone> bones, Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireLayer,
+      Map<Integer, Integer> wireNet, Set<Integer> openAt, Set<Integer> not, Map<Integer, Pad> byId, Map<Integer, Integer> endAt) {
+    Map<Integer, List<Integer>> at = new HashMap<>(); // pad -> the traces that end there
+    for (int w : wireLayer.keySet()) {
+      at.computeIfAbsent(ctx.conns.get(w).src, k -> new ArrayList<>()).add(w);
+      at.computeIfAbsent(ctx.conns.get(w).dst, k -> new ArrayList<>()).add(w);
+    }
+    Map<Integer, Drc.Fixed> fixed = new HashMap<>();
+    List<Dogbone.Bone> gone = new ArrayList<>();
+    for (Dogbone.Bone b : bones) {
+      Pad end = byId.get(b.via());
+      List<Integer> here = at.getOrDefault(b.via(), List.of());
+      if (end == null || end.isVia || here.isEmpty() || at.containsKey(b.stub()) || at.containsKey(b.ball()) || not.contains(b.net())
+          || openAt.contains(b.via()) || openAt.contains(b.ball()) || b.cap() < Double.POSITIVE_INFINITY || b.line().size() < 2) {
+        continue;
+      }
+      int w = here.get(0);
+      int layer = b.layer();
+      double[] tail = b.line().get(b.line().size() - 1);
+      List<List<double[]>> ons = new ArrayList<>(); // each trace from the way out's end on
+      for (int v : here) {
+        List<double[]> on = new ArrayList<>(lines.get(v));
+        if (ctx.conns.get(v).src != b.via()) {
+          Collections.reverse(on);
+        }
+        if (wireLayer.get(v) == layer && ctx.conns.get(v).src != ctx.conns.get(v).dst
+            && Math.hypot(on.get(0)[0] - tail[0], on.get(0)[1] - tail[1]) <= 1e-3) {
+          ons.add(on);
+        }
+      }
+      if (ons.size() < here.size()) {
+        continue; // (one on another layer, or that joins the way out elsewhere)
+      }
+      double share = Tidy.shared(ons);
+      if (share < Tidy.STEP) {
+        continue; // (they part at its end: each needs it)
+      }
+      List<double[]> got = Tidy.pulled(b.line(), Tidy.between(ons.get(0), 0.0, share), (piece, instead) -> {
+        org.locationtech.jts.geom.LineString out = Geo.line(instead);
+        double wide = work.rules.width(b.net());
+        Map<Integer, List<double[]>> near = new LinkedHashMap<>();
+        org.locationtech.jts.geom.Envelope box = Geo.line(piece).getEnvelopeInternal();
+        box.expandBy(2.0 * work.rules.widestAny() + 2.0 * wide + 1.0);
+        for (var e : lines.entrySet()) {
+          if (here.contains(e.getKey()) || wireLayer.get(e.getKey()) != layer) {
+            continue;
+          }
+          List<double[]> l = e.getValue();
+          if (wireNet.get(e.getKey()) == b.net()) {
+            for (double[] q : List.of(l.get(0), l.get(l.size() - 1))) {
+              if (out.distance(Geo.point(q[0], q[1])) < wide) {
+                return false; // (another trace of the net joins it there)
+              }
+            }
+          } else if (Geo.line(l).getEnvelopeInternal().intersects(box)) {
+            near.put(e.getKey(), l);
+          }
+        }
+        near.put(w, piece);
+        return Drc.checkFor(work, near, wireNet, layer, Set.of(w), fixed.computeIfAbsent(layer, k -> Drc.fixed(work, k))).isEmpty();
+      });
+      if (got == null) {
+        continue;
+      }
+      for (int i = 0; i < here.size(); i++) {
+        List<double[]> whole = new ArrayList<>(got);
+        List<double[]> rest = Tidy.between(ons.get(i), share, Relax.polylineLength(ons.get(i)));
+        whole.addAll(rest.subList(1, rest.size()));
+        whole = Tidy.distinct(whole);
+        if (ctx.conns.get(here.get(i)).src != b.via()) {
+          Collections.reverse(whole);
+        }
+        lines.put(here.get(i), whole);
+      }
+      endAt.put(b.via(), b.ball());
+      gone.add(b);
+    }
+    bones.removeAll(gone);
+    return gone.size();
   }
 
   /** Whether a way out is cut where its routes join it ({@code -Dwe.cutBones}, on). */
@@ -3991,14 +4165,28 @@ public final class Router {
           // given back only if the drawing stays clean.
           Context.Snapshot before = ctx.snapshot();
           List<Context.Narrowed> narrowed = new ArrayList<>(ctx.narrowed);
-          if (giveBack(ctx) > 0) {
+          Set<Context.Narrowed> keep = new LinkedHashSet<>(); // (GIVE_BACK_REST: those that stay narrowed)
+          for (int tries = 0; tries < (GIVE_BACK_REST ? GIVE_BACK_TRIES : 1); tries++) {
+            int given = giveBack(ctx, keep);
+            if (given == 0) {
+              break;
+            }
             Realized again = realize(ctx);
             if (again.violations().isEmpty()) {
               now = again;
-            } else {
-              ctx.restore(before);
-              ctx.narrowed = narrowed;
-              ctx.stages.add("  the narrowed gates keep their narrowing: with their room back the drawing breaks " + again.violations().size() + " rules");
+              if (!keep.isEmpty()) {
+                ctx.stages.add("  " + given + " narrowed gates have their room back, " + keep.size() + " keep their narrowing: at the traces of a broken rule");
+              }
+              break;
+            }
+            boolean more = GIVE_BACK_REST && keep.addAll(narrowedAt(ctx, again.violations(), narrowed));
+            ctx.restore(before);
+            ctx.narrowed = new ArrayList<>(narrowed);
+            ctx.stages.add(
+                "  the narrowed gates keep their narrowing: with their room back the drawing breaks " + again.violations().size() + " rules"
+                    + (GIVE_BACK_REST ? " (the first: " + again.violations().get(0) + "; " + given + " given back, " + keep.size() + " to be kept)" : ""));
+            if (!more) {
+              break;
             }
           }
         } else {
@@ -4461,6 +4649,17 @@ public final class Router {
   static final boolean GIVE_BACK_DRAWN = !"false".equals(System.getProperty("we.giveBack.drawn"));
 
   /**
+   * T9 trial ({@code -Dwe.giveBack.rest}, off): where the drawing breaks a rule with the room given
+   * back, only the narrowed gates its traces pass keep their narrowing, and the board is drawn
+   * again, up to {@link #GIVE_BACK_TRIES} times. Without it one broken rule anywhere refuses the
+   * room to every gate (the mainboard, 2026-12-17: refused in 39 of 40 variants, in 32 for one rule).
+   */
+  static final boolean GIVE_BACK_REST = Boolean.getBoolean("we.giveBack.rest");
+
+  /** How often {@link #GIVE_BACK_REST} gives back and draws. */
+  static final int GIVE_BACK_TRIES = 5;
+
+  /**
    * The gates narrowed by {@link #penalise} get their room back, where they still are the gates
    * they were (the same ends): the room their width gives them now. Returns how many did.
    *
@@ -4472,8 +4671,16 @@ public final class Router {
    * and keeps only what is drawn clean.
    */
   public static int giveBack(Context ctx) {
+    return giveBack(ctx, Set.of());
+  }
+
+  /** {@link #giveBack(Context)} for all but those of {@code keep}, which stay narrowed (and in {@code ctx.narrowed}). */
+  public static int giveBack(Context ctx, Set<Context.Narrowed> keep) {
     int given = 0;
     for (Context.Narrowed n : ctx.narrowed) {
+      if (keep.contains(n)) {
+        continue;
+      }
       Layer layer = ctx.layers.get(n.layer());
       PlanarMap pmap = layer.pmap;
       int e = n.edge();
@@ -4491,11 +4698,31 @@ public final class Router {
         given++;
       }
     }
-    ctx.narrowed.clear();
+    ctx.narrowed.retainAll(keep);
     if (given > 0) {
       ctx.rebuildBarrier();
     }
     return given;
+  }
+
+  /** Those of {@code narrowed} that a trace of one of {@code violations} passes, as the routing stands. */
+  public static Set<Context.Narrowed> narrowedAt(Context ctx, List<Drc.Violation> violations, List<Context.Narrowed> narrowed) {
+    Set<Context.Narrowed> out = new LinkedHashSet<>();
+    for (Drc.Violation v : violations) {
+      Layer layer = ctx.layers.get(v.layer);
+      for (int w : v.wires) {
+        GatePath p = layer.paths.get(w);
+        if (p == null) {
+          continue;
+        }
+        for (Context.Narrowed n : narrowed) {
+          if (n.layer() == v.layer && p.pos.containsKey(n.edge())) {
+            out.add(n);
+          }
+        }
+      }
+    }
+    return out;
   }
 
   /** The smaller of two doubles: the first unless the second is less (the first wins a tie). */

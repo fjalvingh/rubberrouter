@@ -656,6 +656,18 @@ class ContextTest {
     ctx.narrowed.add(was);
     assertEquals(0, Router.giveBack(ctx));
     layer.state.cap[narrowed] += 1.0;
+
+    // a gate a broken rule's trace passes may be kept narrow, and stays on the list
+    layer.state.cap[narrowed] -= 1.0;
+    Context.Narrowed here = new Context.Narrowed(layer.index, narrowed, layer.pmap.edgeV[2 * narrowed], layer.pmap.edgeV[2 * narrowed + 1], 99.0);
+    Context.Narrowed off = new Context.Narrowed(1 - layer.index, narrowed, 0, 1, 99.0); // (the same number on the other layer)
+    var broken = List.of(new to.etc.rr.realize.Drc.Violation("clearance", new int[] {w}, 0.15, 0.2, at, layer.index));
+    java.util.Set<Context.Narrowed> keep = Router.narrowedAt(ctx, broken, List.of(here, off));
+    assertEquals(java.util.Set.of(here), keep);
+    ctx.narrowed.add(here);
+    assertEquals(0, Router.giveBack(ctx, keep));
+    assertEquals(List.of(here), ctx.narrowed);
+    assertEquals(1, Router.giveBack(ctx));
   }
 
   /**

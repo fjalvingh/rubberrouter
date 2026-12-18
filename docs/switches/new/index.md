@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-18
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.tidy.pass`](../drawing/index.md#we-tidy-pass) | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board (ends that lead nowhere, vias off pads, traces pulled straight, corners rounded). |
+
 ## 2026-12-17
 
 | Switch | Default | Status | What it does |
@@ -28,6 +34,8 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.boneOffMiddle`](../routing/index.md#we-boneoffmiddle) | off | candidate | A ball that finds the middle of every gap round it taken gets its via beside a middle, where one fits. |
 | [`we.keptNoBone`](../routing/index.md#we-keptnobone) | off | candidate | A ball whose net is joined already by copper that is kept gets no way out and no dog-bone. |
 | [`we.t9.cutCopper`](../drawing/index.md#we-t9-cutcopper) | off | candidate | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper. |
+| [`we.tidy`](../drawing/index.md#we-tidy) | on | default | The finished board is tidied: ways out and dog-bone vias that nothing uses are left out, traces that turn back at the end of a way out are pulled straight; and, since 2026-12-18, over all of the board ends that lead nowhere go, vias are moved off pads, traces are pulled straight and corners rounded. The default since 2026-12-18. |
+| [`we.giveBack.rest`](../drawing/index.md#we-giveback-rest) | off | candidate | One broken rule no longer keeps every narrowed gate narrow at the end: only those its traces pass. |
 
 ## 2026-12-15
 

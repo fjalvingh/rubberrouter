@@ -223,6 +223,13 @@ public final class Drc {
     return check(board, polylines, wireNet, layer, 0.0, board.rules.margin, only, true, fixed);
   }
 
+  /** {@link #check}, only the violations of the wires {@code only} (with anything), the layer's copper given. */
+  public static List<Violation> checkFor(
+      Board board, Map<Integer, List<double[]>> polylines, Map<Integer, Integer> wireNet, int layer,
+      java.util.Set<Integer> only, Fixed fixed) {
+    return check(board, polylines, wireNet, layer, slack(board.rules), 0.0, only, board.rules.atRule, fixed);
+  }
+
   /**
    * {@code only}: just the violations of these wires (null: all); {@code circles}: a round pad
    * measured as its circle (its centre less its radius), not as the polygon drawn round it.

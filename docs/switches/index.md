@@ -104,6 +104,9 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.exact.debug` | off | tool | [exact](exact/index.md#we-exact-debug) |
 | `we.exitEdge` | off | candidate | [pads](pads/index.md#we-exitedge) |
 | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
+| `we.giveBack.rest` | off | candidate | [drawing](drawing/index.md#we-giveback-rest) |
+| `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
+| `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
 | `we.grownBase` | on | default | [map](map/index.md#we-grownbase) |
 | `we.grownSites` | off | out | [map](map/index.md#we-grownsites) |
 | `we.inflateRound` | 0, off | out | [map](map/index.md#we-inflateround) |

@@ -78,6 +78,11 @@ public final class Connection {
    * changed once made, and the arrays are replaced, never written: they are shared.
    */
   public Connection copy() {
+    return copy(src, dst);
+  }
+
+  /** A copy between other pads (a trace drawn to its ball, not to the end of the ball's way out). */
+  public Connection copy(int src, int dst) {
     Connection c = new Connection(wireId, netId, src, dst);
     c.airLen = airLen;
     c.weight = weight;

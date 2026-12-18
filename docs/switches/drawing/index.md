@@ -25,6 +25,8 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | <a id="we-t9-guardonward"></a>`we.t9.guardOnward` | on | default | A wire is kept off the point where another net's wire leaves its pad only where its own way goes by that point. Off: a trace ending on the pad next door was given the point too, and wound 300 degrees round it (PCBWorld 0090: 12 violations after the first drawing, now 0). |
 | `we.cutBones` | on | default | A BGA's way out whose ball is joined by a trace ending on the way out's side, not at its end, is drawn only as far as the farthest such trace meets it: the rest would lead nowhere (mainboard PCIE_MPU_TX_P at U1-B8: 1.07 mm, a dangling track in KiCad). A dog-bone keeps its stub whole: its via stays. |
 | `we.cutBones.whole` | on | default | A way out whose routes join it only at its ball (a trace straight onto the ball) is left out: none of it leads anywhere (mainboard PCIE_MPU_TX_P at U1-B8, 1.5 mm dangling). |
+| `we.tidy` | on | default | The finished board is tidied. Round the balls of a ball grid: a way out or dog-bone of a connected ball that nothing uses is left out, as is a dog-bone's via used on one layer only; a trace that turns back at the end of a way out is pulled straight. Then all of the board, a small place at a time: ends that lead nowhere and vias that join nothing go, a stretch between two vias is laid on the layer of its ends where it fits there, vias are moved off the pads of their own net, traces are pulled straight and their corners rounded. Default since 2026-12-18; `=false` to go back. [Explained below](#we-tidy). |
+| <a id="we-tidy-pass"></a>`we.tidy.pass` | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board, and keeps what is tidied round the balls while the routing is drawn. To tell the two apart. |
 | <a id="we-t1-withdraw"></a>`we.t1.withdraw` | off | out | A wire that a repair round made worse loses the repair's discs, for good. Drawings a fifth cleaner and the mainboard over three seeds 293 per variant against 317, but decided: "its effect seems to be marginal" (the user, 2026-11-25). |
 | <a id="we-t1-withdrawlast"></a>`we.t1.withdrawLast` | off | out | With `t1.withdraw`: only the discs the last round added are taken back. |
 | <a id="we-t1-near"></a>`we.t1.near` | 0 | out | Discs from the map's corners near a trace that its own triangles do not give it. 1: in place of the repair's discs from the check; 2: both. Worse: the pull follows any disc it is given. |
@@ -121,6 +123,73 @@ farthest join is then at the way out's start, nothing of it is used, and the who
 same ball in another run: 1.5 mm, dangling). Both act on any net. The bench boards came out byte-identical
 with them, because there every route uses its way out to the end.
 
+### <a id="we-tidy"></a>The finished board tidied: `tidy`
+
+A routing that is complete and keeps every rule can still look unfinished: a stub that ends in nothing, a via that
+joins nothing, a trace that wanders where a straight one fits, a via half on a pad. None of it costs a connection, and a
+designer would clean each of them up at sight. The router does that in two places (the default since 2026-12-18;
+`-Dwe.tidy=false` leaves the routing as it was drawn).
+
+**Round the balls, while the routing is drawn.** The ways out and the dog-bones are laid before the routing and do not
+move. `cutBones` cuts a way out back to where a route joins it; three kinds of leftover remain:
+
+1. **A way out or a dog-bone of a connected ball that nothing uses.** The trace reached the ball another way, and
+   what was laid for it stayed as long as the ball itself was in use. It is left out. What belongs to an *open*
+   connection stays: routing by hand starts there.
+2. **A dog-bone's via used on one layer only.** The trace ends at the via and goes on on the ball's own layer, so the
+   hole joins nothing. The via is left out and the trace kept; not where the net has a plane or a pour, or other
+   copper of the net touches the via.
+3. **A hook.** The trace comes to the end of the way out from the side or from behind, and turns back there (by more
+   than 45 degrees). The way out and the trace are taken as one line, and the straight piece that saves the most
+   length and keeps every clearance replaces the hook. Two connections of a net that share their first stretch
+   are pulled together. At a pair this is done before its lengths are made equal, so the meander fits the new
+   lengths.
+
+On the mainboard PCIE_MPU_TX shows the first and the third side by side: P's way out at U1-B8 runs up the left
+channel to nowhere while the pair comes in on the right, and N's, at U1-A8, runs past the end of the pair, which has to
+curve back to it:
+
+![The top of the mainboard's ball grid without the tidying and with it: the unused way out of U1-B8 (second row) up the left channel and the hook of U1-A8's way out are gone, and each ball's neck runs straight to its side of the pair.](tidy-before.svg)
+![](tidy-after.svg)
+
+In the runs of 2026-12-17 a mainboard session holds one way out of the first kind (others belong to open
+connections), 8 to 16 vias with traces on one layer only, some of those too at open connections, and about six hooks at the BGA.
+
+**Then all of the board, as the last thing done to it.** Nothing is routed again: every step looks at one small place,
+makes a change only where the result keeps every rule exactly, and leaves the place as it was otherwise. The traces
+are first taken apart into *runs*: the copper two connections of a net share counts once, a run goes from one pad, via or
+branch to the next, and the pieces a trace was drawn in (a way out, the route, a stub) are one run. Then, in this order:
+
+1. **Ends that lead nowhere** are left out, and vias whose copper is all on one layer. Not on a net that still has a
+   connection open (what ends there is where routing by hand starts), and not a via that joins a plane or a pour.
+2. **A run between two vias** is laid on the layer its two ends are on already, where it fits there as it lies or as a
+   straight piece; the two vias go.
+3. **A via that overlaps a pad of its own net** from the side (solder would run off into its hole) is moved to the
+   nearest place off every pad of the net, at most 1.5 mm away, where it has room with everything else left as it is. A
+   straight piece joins it to each trace that ended on it, and to the pad. A via wholly inside a pad several times
+   its size stays: that is a thermal pad's via, put there on purpose.
+4. **Traces are pulled straight.** Any stretch of a run, up to 25 mm long, is replaced by a straight piece where that
+   fits and is shorter. This also takes the kinks where two pieces of a trace met.
+5. **Corners are rounded**, as after the routing, and now also where the joints were.
+6. **No plane may come apart.** A straight trace can cut the fill of a plane or pour between two of its pads, which
+   the board's rules do not show. The fill is estimated before and after; where a net has more connections open after,
+   the runs that did it are found and put back as they were.
+
+The two nets of a differential pair are left alone by this pass, as their lengths were made equal; so are traces drawn
+at a width of their own, and a wide trace where it changes layer through more vias than one, with those vias. A place
+the routing kept free for a way out stays free of other nets.
+
+!i What the pass does to the mainboard (five runs of 2026-12-18; on the four where KiCad counted before and after it,
+!i the open connections are the same, 11, 11, 14 and 11, with no clearance error either way; the fifth ends with 11):
+!i 2 to 5 runs laid on the layer of their ends, 44 to 53 of 68 vias moved off a pad of their net, 785 to 1040 straight
+!i pieces that make the traces 147 to 217 mm shorter, and four of every five corners rounded. On a run of the day before, of the corners that turn by more than
+!i 60 degrees within 0.2 mm, outside the pads, 2 were left of 23. It takes 23 to 39 seconds there; on the bench boards
+!i between 0.2 and 6 seconds.
+!i
+!i On ulx3s, three runs: the same connections open, no via left that joins nothing, 6 or 7 of 22 vias moved off
+!i their pad (the others are dog-bone vias under a capacitor on the back, with no free place near), and one thermal
+!i relief more that KiCad reports as starved, at a pad whose own traces the pass laid anew.
+
 ## The repair
 
 | Switch | Default | Status | What it does |
@@ -137,6 +206,7 @@ with them, because there every route uses its way out to the end.
 | <a id="we-t1-gentle"></a>`we.t1.gentle` | off | out | The repair does not negotiate: the gates narrowed at the violations are legalised, and nothing else moves. Worse. |
 | <a id="we-t1-bestrepair"></a>`we.t1.bestRepair` | off | out | The repair round that would leave fewest open, once what breaks a rule is dropped, is the one gone on from. The bench loses on km11g-big. |
 | `we.giveBack.drawn` | on | default | After the narrowed gates get their room back (`Router.giveBack`), the board is drawn again, and the room stays given back only if that drawing is clean. See below. Default since 2026-12-05; `=false` to go back. |
+| `we.giveBack.rest` | off | candidate | Where that drawing breaks a rule, only the narrowed gates on the traces concerned stay narrow; the others get their room back, and the board is drawn again. [Explained below](#we-giveback-rest). |
 
 With `--fast` the repair's negotiation has no rounds (`Options.repairRounds`, 5 otherwise) and legalises by
 `rip`. On the mainboard no repair negotiation round ever beat its round 0 (`notes/08-drawing.md`, section 11):
@@ -158,6 +228,23 @@ room stays given back only if that drawing is clean; otherwise the narrow gates 
 Measured on the night of 2026-12-04: no change on the 9 bench boards over 9 perturbations, on PCBWorld or on
 PocketBeagle. On the mainboard, three seeds, 242 open per variant against 252, fewer in 13 variants of 24 and
 more in none. Default since 2026-12-05.
+
+### <a id="we-giveback-rest"></a>The room back for the rest: `giveBack.rest`
+
+With `giveBack.drawn` the room is given back to every narrowed gate or to none. On a large board a single rule broken
+anywhere then refuses it to all of them. On the mainboard that happened in 39 of 40 variants (five seeds), in 32 of them
+for one broken rule. Over the eight variants of one seed it was always the same place, or its like 15 mm further on: a
+wide supply trace that bends round the corner of a resistor's pad, 0.010 mm too near.
+
+With `giveBack.rest` (off, a candidate since 2026-12-17) only the narrowed gates that a trace of the broken rule passes
+stay narrow. The others get their room back and the board is drawn again, up to five times in all. If no drawing is
+clean, all stay narrow, as without the switch.
+
+On that seed's eight variants, gone on from the end of the repair, the second drawing was clean each time: one or two
+gates stayed narrow and 23 to 54 got their room back. Over the eight variants 173 connections were left open against
+183, fewer in four of them and more in none. The best variant, the one that is kept, stayed at 11.
+
+!i One seed only: the other seeds and the other boards are still to be measured.
 
 ### The replay
 

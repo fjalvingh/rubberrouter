@@ -101,6 +101,16 @@ public final class Options {
    */
   public boolean breakoutBack = false;
 
+  /** The leftovers round the balls of an area array tidied when drawn ({@link to.etc.rr.realize.Tidy}; {@code -Dwe.tidy}). */
+  public boolean tidy = to.etc.rr.realize.Tidy.ON;
+
+  /**
+   * With {@link #tidy}: the finished routing is tidied as a whole, the last thing done to it ({@code PeepholePass};
+   * {@code -Dwe.tidy.pass=false} leaves that out). After it the traces are no longer one a connection: the
+   * result's wires have numbers of their own.
+   */
+  public boolean tidyPass = to.etc.rr.realize.Tidy.PASS;
+
   /**
    * The pours on layers that carry traces sorted into islands and floods ({@code plan.Pours}): an
    * island is its net's copper that other nets keep out of, a flood joins nothing for certain. Off
@@ -260,6 +270,8 @@ public final class Options {
     o.dogbone = dogbone;
     o.escape = escape;
     o.breakoutBack = breakoutBack;
+    o.tidy = tidy;
+    o.tidyPass = tidyPass;
     o.sortPours = sortPours;
     o.planeJoin = planeJoin;
     o.pairs = pairs;

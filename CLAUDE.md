@@ -12,7 +12,7 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version, no
 | File | What it holds |
 |---|---|
 | `notes/state.md` | **Read first.** Where each board stands (the baseline runs and their figures), the defaults, the candidate switches with what is owed to judge them, and what waits for the user |
-| `notes/todo.md` | The numbered to-do list (T1 to T31), the only copy |
+| `notes/todo.md` | The numbered to-do list (T1 to T35), the only copy |
 | `notes/decisions.md` | The user's decisions and principles, dated, quoted where the words were written down |
 | `notes/tried.md` | What was measured and taken out, with where its patch and evidence are |
 | `notes/boards.md` | Where the large boards came from, what was changed on the copies, the scratch tools that run and measure them |
@@ -57,18 +57,24 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-17, 08:15)
+## Now (2026-12-18, 09:45)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
 
+- **T35, the board tidied when drawn: `tidy` the default since 2026-12-18** (the user; `-Dwe.tidy=false` goes back; `notes/16-drawing.md`). Round the
+  balls unused ways out, one-layer vias and hooks go while the routing is drawn; then `PeepholePass`, the last thing done to a result (`realize.Peephole`:
+  dead ends, vias off the pads of their net, traces pulled straight, corners rounded, no plane parted; pair nets and narrowed traces left alone;
+  `-Dwe.tidy.pass=false` without it; `bench.PeepholeRun` does it to a finished run). The mainboard, five seeds, KiCad 11.6 open against 12.2 (`day18/mbt-s*`,
+  the new baseline); the bench's reference is now `day18/bench/d2` (`-Dwe.tidy=false`: `day17/bench/def`). Open: the user's word on the via rule (never on a ball?); one starved thermal more a
+  ulx3s run. `we.giveBack.rest` (2026-12-17 evening, off) gained on five seeds from checkpoints and changes nothing on the bench or ulx3s; whole mainboard
+  runs owed.
 - **T8 closed 2026-12-13; pairs the default since 2026-12-16** (`-Dwe.pairs=false` off; laid first and kept,
   price 10); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
   designers' at U8, which stays. Parked: J6, the neck, the price sweep, T8b, T23.
 - **`pairs.channel`, `.outward`, `.portLeads`, `.moveVias` the default since 2026-12-17**, together (`channel` never
-  without `moveVias`); `leftLoose` taken out: the mainboard, five seeds, KiCad 14.2 to 12.2 open (`day17/mb4-s*`, the new
-  baseline), Glasgow lays all 23 pairs it can and goes on, ulx3s 4, 3, 8 against 6, 7, 6. The bench's reference is now
-  `day17/bench/def` (its ulx3s has pairs and changed).
+  without `moveVias`); `leftLoose` taken out: the mainboard, five seeds, KiCad 14.2 to 12.2 open (`day17/mb4-s*`, the
+  baseline until 2026-12-18), Glasgow lays all 23 pairs it can and goes on, ulx3s 4, 3, 8 against 6, 7, 6.
 - **"What pairs broke"** (2026-12-17, 08:25 on): the pairs shut in the same balls of Glasgow's U8 every
   run; trials `pairs.leaveWays` (12 shut in to 4, every pair laid) and `keptNoBone`, off; the walled-in message mended.
   Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00). /ADC/A1 at U7
@@ -125,7 +131,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- `./gradlew -q test fatJar` runs the tests (365 on 2026-12-14, all passing; about 5 minutes on pere, 6 on
+- `./gradlew -q test fatJar` runs the tests (396 on 2026-12-18, all passing; about 5 minutes on pere, 6 on
   chatelet) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
