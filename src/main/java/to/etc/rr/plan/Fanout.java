@@ -67,6 +67,16 @@ public final class Fanout {
   /** mm: a pour's fill is not narrower than this (KiCad's default zone minimum width). */
   public static final double FILL = 0.25;
 
+  /**
+   * {@code -Dwe.planes.offPads=true}: a pad's via is put at the nearest place that is clear of
+   * every other pad of its net, and on such a pad only where there is no other place. Without it
+   * the nearest place to the pad is taken, which between pads of one net at a fine pitch is on the
+   * pad's neighbour: a via on a pad, which must be filled and capped. A pad several times the via
+   * across (a part's thermal pad) is not kept clear of: a via in it is how it is joined ({@link
+   * #others}).
+   */
+  static final boolean OFF_PADS = Boolean.getBoolean("we.planes.offPads");
+
   private static final int KEEPOUT = Room.KEEPOUT;
 
   private Fanout() {}
@@ -232,6 +242,10 @@ public final class Fanout {
     nextId++;
     final Geometry marginF = margin;
     Map<Integer, Pad> served = new HashMap<>(); // a new via -> the pad it was placed for
+    Map<Integer, List<Pad>> ofNet = new HashMap<>(); // (by net, its pads: OFF_PADS)
+    for (Pad p : OFF_PADS ? board.pads : List.<Pad>of()) {
+      ofNet.computeIfAbsent(p.netId, k -> new ArrayList<>()).add(p);
+    }
     for (Pad pad : lonely) {
       int layer0 = 0;
       for (int i = 0; i < nlayers; i++) {
@@ -359,7 +373,7 @@ public final class Fanout {
         room.addTrack(copper, pad.netId, layer, own(pad));
         continue;
       }
-      double[] spot = spot(pad, r, legal::test);
+      double[] spot = spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
       if (spot == null) {
         left.add(pad);
         // Why: how far the copper of its plane is, and if that is within reach, what refuses each
@@ -665,11 +679,47 @@ public final class Fanout {
         Diagnosis.Kind.PLANE_VIA, pad == null ? -1 : pad.padId, pad == null ? -1 : pad.netId, pad == null ? "" : pad.name);
   }
 
-  /** The nearest place beside {@code pad} a via of its net may stand, or null. */
-  static double[] spot(Pad pad, double r, Legal legal) {
-    for (double[] tr : tries(pad, r)) {
-      if (legal.test(tr[2], tr[3])) {
-        return new double[] {tr[2], tr[3]};
+  /**
+   * The pads among {@code pads} that a via of radius {@code r} for {@code pad} keeps clear of
+   * ({@link #OFF_PADS}): those of its net on one side of a board of {@code nlayers} layers within
+   * reach, but for a pad more than three vias across. Such a pad is a part's thermal pad, which a
+   * via in it is the way to join: often it has no other, the pins round it leaving no place beside
+   * it, and it shares the via of the pin of its net next to it, which stands in its edge.
+   */
+  static List<Pad> others(List<Pad> pads, Pad pad, double r, int nlayers) {
+    List<Pad> others = new ArrayList<>();
+    for (Pad p : pads) {
+      if (p != pad && p.netId == pad.netId && !p.isVia && p.boneOf < 0 && p.layers != null && p.layers.size() < nlayers
+          && p.shape.getEnvelopeInternal().distance(pad.shape.getEnvelopeInternal()) <= REACH + 2 * r + GAP
+          && new MinimumDiameter(p.shape).getLength() <= 6 * r) {
+        others.add(p);
+      }
+    }
+    return others;
+  }
+
+  /**
+   * The nearest place beside {@code pad} a via of its net may stand, or null: the nearest that is
+   * {@link #GAP} clear of all of {@code others} (the other pads of its net there, {@link
+   * #OFF_PADS}), and only if there is none the nearest of all.
+   */
+  static double[] spot(Pad pad, double r, Legal legal, List<Pad> others) {
+    List<double[]> tries = tries(pad, r);
+    for (int round = others.isEmpty() ? 1 : 0; round < 2; round++) {
+      for (double[] tr : tries) {
+        if (!others.isEmpty()) {
+          Point pt = Geo.point(tr[2], tr[3]);
+          boolean clear = true;
+          for (Pad p : others) {
+            clear &= p.shape.distance(pt) >= r + GAP - 1e-9;
+          }
+          if (clear != (round == 0)) {
+            continue;
+          }
+        }
+        if (legal.test(tr[2], tr[3])) {
+          return new double[] {tr[2], tr[3]};
+        }
       }
     }
     return null;

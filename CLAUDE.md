@@ -12,7 +12,7 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version, no
 | File | What it holds |
 |---|---|
 | `notes/state.md` | **Read first.** Where each board stands (the baseline runs and their figures), the defaults, the candidate switches with what is owed to judge them, and what waits for the user |
-| `notes/todo.md` | The numbered to-do list (T1 to T35), the only copy |
+| `notes/todo.md` | The numbered to-do list (T1 to T41), the only copy |
 | `notes/decisions.md` | The user's decisions and principles, dated, quoted where the words were written down |
 | `notes/tried.md` | What was measured and taken out, with where its patch and evidence are |
 | `notes/boards.md` | Where the large boards came from, what was changed on the copies, the scratch tools that run and measure them |
@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-18, 09:45)
+## Now (2026-12-19, 10:00)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -66,21 +66,25 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   balls unused ways out, one-layer vias and hooks go while the routing is drawn; then `PeepholePass`, the last thing done to a result (`realize.Peephole`:
   dead ends, vias off the pads of their net, traces pulled straight, corners rounded, no plane parted; pair nets and narrowed traces left alone;
   `-Dwe.tidy.pass=false` without it; `bench.PeepholeRun` does it to a finished run). The mainboard, five seeds, KiCad 11.6 open against 12.2 (`day18/mbt-s*`,
-  the new baseline); the bench's reference is now `day18/bench/d2` (`-Dwe.tidy=false`: `day17/bench/def`). A via left on a pad of its net is warned of in the report and the notes (the user: prevent, else allow and warn);
-  to do: the prevention where vias are placed, behind a switch. Open: one starved thermal more a ulx3s run. `we.giveBack.rest` (2026-12-17 evening, off) gained on five seeds from checkpoints and changes nothing on the bench or ulx3s; whole mainboard
-  runs owed.
+  the new baseline); the bench's reference is now `day18/bench/d2` (`-Dwe.tidy=false`: `day17/bench/def`). A via left on a pad of its net is warned of in the report and the notes (the user: allow and warn; a general
+  prevention step is not planned). **`we.planes.offPads`** (2026-12-18, off): a plane pad's via keeps off the other pads of its net (41 of the mainboard's 68
+  vias on a pad were that); **the mainboard stops with it** (the pairs' stage loses /mpu/ETH_TRD2: no via in the way, the stage hangs on which variant wins
+  a race, **T37**, `notes/16-drawing.md` 17:15 and 19:20), so it is no candidate until T37. **T37 is next after the defaults (the user, "Yes")**: a scratch probe
+  that takes back the necks given for another pair's sake when a pair fails lays 9 of 9 in the three losing cases; build it as a switch, off (`scratchpad/tb`, `day18/tb.sh`). **The defaults were decided on 2026-12-19** (the user, "yes"; the tables in `notes/11-pairs.md` 2026-12-19 08:00): `pairs.leaveWays`, `boneOffMiddle` and
+  `giveBack.rest` are the default (`=false` goes back; Glasgow KiCad 16.7 to 7.0 open, the mainboard 11.6 to 11.2, ulx3s 5.0 to 4.6), `keptNoBone` and
+  `pairs.leavePads` are taken out (`notes/tried.md`, the patches in `day19/`), `planes.offPads` waits for T37. The new baselines: the mainboard
+  `day18/mbg-s*`, ulx3s `day18/ulc-s*`, Glasgow `chatelet:day17/glasgow-os-s*` (`notes/state.md`). Running: chatelet `day17/glt.sh` (Glasgow with all three,
+  `glt.end`, about 13:15); owed after it: one mainboard seed on the new jar (`day19/rr-d19.jar`: the bench byte for byte `bench/d2`, ulx3s seed 0 the same file as `ulc-s0`, 398 tests). **To look at after T37 (the user, 2026-12-19)**, from the Python project's later work: T38 spoke traces for starved pads, T39 two traces of a net into a pad drawn as one, T40 arcs in the session, T41 perhaps a slack measure. Open: one starved thermal more a ulx3s run.
 - **T8 closed 2026-12-13; pairs the default since 2026-12-16** (`-Dwe.pairs=false` off; laid first and kept,
   price 10); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
   designers' at U8, which stays. Parked: J6, the neck, the price sweep, T8b, T23.
 - **`pairs.channel`, `.outward`, `.portLeads`, `.moveVias` the default since 2026-12-17**, together (`channel` never
   without `moveVias`); `leftLoose` taken out: the mainboard, five seeds, KiCad 14.2 to 12.2 open (`day17/mb4-s*`, the
   baseline until 2026-12-18), Glasgow lays all 23 pairs it can and goes on, ulx3s 4, 3, 8 against 6, 7, 6.
-- **"What pairs broke"** (2026-12-17, 08:25 on): the pairs shut in the same balls of Glasgow's U8 every
-  run; trials `pairs.leaveWays` (12 shut in to 4, every pair laid) and `keptNoBone`, off; the walled-in message mended.
-  Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00). /ADC/A1 at U7
-  the same at a row of pins: `pairs.leavePads`, off; three runs behind them (`glp.sh`, about 01:00). U8's N9, P9 (open with
-  or without pairs): `boneOffMiddle`, off; both routed in a quick run; five runs last (`glo.sh`, Friday 09:00).
-  **No more work on chatelet until those are done** (the user, 2026-12-17 11:00).
+- **"What pairs broke"** (2026-12-17 to 19): the pairs shut in the same balls of Glasgow's U8 every run. Answered by
+  `pairs.leaveWays` (a shut-in ball's way out kept free, the pairs laid again) and `boneOffMiddle` (a dog-bone's via
+  beside the middle of its gap), the default since 2026-12-19; `keptNoBone` and `pairs.leavePads` tried and taken out.
+  /ADC/A1 at U7 is open still.
 - **T7 paused** (a wide connection narrowed along its way; 2026-12-15): the user looks at the mainboard's narrow
   runs first; the definition so far in `notes/decisions.md`, the check `tools/narrow_check.py`
   (`notes/17-necking.md`).
@@ -131,7 +135,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- `./gradlew -q test fatJar` runs the tests (398 on 2026-12-18, all passing; about 5 minutes on pere, 6 on
+- `./gradlew -q test fatJar` runs the tests (398 on 2026-12-19, all passing; about 5 minutes on pere, 6 on
   chatelet) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.

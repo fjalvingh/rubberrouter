@@ -1048,3 +1048,259 @@ the first step (prevention) can gain little there: the dog-bone's place is the l
 
 Tests: `PeepholeTest.aViaThatStaysOnItsPadIsNamed` (and none named where it is moved off, or in a thermal pad), `PeepholePassTest.aViaLeftOnAPadOfItsNetIsWarnedOf`
 (the line and the remark; a routing without one says nothing).
+
+**The prevention step is not planned** (the user's view, "not a decision, per se, just my idea on effectiveness", after the warning: "I am not sure the prevention step will be useful. It would lead to those connections
+remaining open. Having a warning allows the designer to look at a proposed route and to fix it manually with an example."). As proposed it would have
+taken a place on a pad as the last resort and so left nothing open, but with the pass moving what can move and the rest fixed by the placement it had
+little left to gain. The rule is as built: move off in the last pass, warn of what stays.
+
+### 2026-12-18, 10:40: where the vias on pads come from: the plane via beside a pad lands on its neighbour
+
+Looked at the four left at the resistor networks (RN302-10, RN402-16, RN502-10, RN502-16; the user: "Yes"), seed 1 (`day18/mbt-s1`), scratch tools
+`scratchpad/rn/Near.java`, `On.java`, `src/to/etc/rr/plan/Tr.java`, pictures `scratchpad/rn/rn*-after.png`.
+
+**It is one cause, and it is the cause of most of them.** The GND via at (101.17, -196.23) is the plane via of RN302-**9** (`Fanout.before`), 0.42 mm up and
+0.42 across from that pad's middle; RN302-10, -11 and -12, all GND at 0.5 mm pitch, share it. `Fanout.tries` orders the places by their gap to the pad the
+via is for, then by ray: its first is that diagonal place (gap 0.0503), which is on RN302-10; the third (100.33, -196.23, the same gap, the other side) and
+the fifth (100.93, -195.97, gap 0.0529) are on no pad. `legal` asks nothing about other pads of the net (`room.clear` does not refuse the own net), so the
+first is taken. Whether the third and fifth were legal I have not checked (the board is empty there before the routing).
+
+Counted on the whole board (a via on a pad that stands within 0.04 to 0.12 mm beside another pad of its net on that side): **41 of the 68** before the pass
+(23 at resistor networks RNx02 pins 10, 12, 14, 16; 15 at U101 to U1201 pin 12 and U8; 3 at capacitors), 6 of the 22 after it (the four RN, U8-25, C32-1).
+The other 27 before: 22 capacitors, 1 resistor, 4 U (the dog-bone vias under U1 among them). The four that stay cannot move because the traces and a signal via
+routed later stand at their clearance from the via (0.476 and 0.478 mm from its middle, 0.475 needed; the via of /level/Q-F3-7 0.70 away): the reason the
+warning gives, "pads of its net lie all round", is what refused most of the places tried, not all of it.
+
+So the prevention has a narrow form that leaves nothing open: `Fanout.spot` taking the nearest place that is on no other pad of the net first, the nearest of
+all if there is none. Not built; proposed to the user.
+
+### 2026-12-18, 11:10: `we.planes.offPads`, a plane via kept off the pad's neighbours (a trial, off)
+
+The user: "build the via change as you see fit" (and the idea of moving a part a little: T36 in `todo.md`; C1506's GND pad under U1 is 0.96 x 0.91 mm with
+its middle on the lattice point of the balls' via, 0.45 mm vias at 1 mm: no shift takes it off a via).
+
+**Built** (`Fanout.OFF_PADS`, `-Dwe.planes.offPads=true`, off): `Fanout.spot(pad, r, legal, others)` tries the places in two rounds, first those `GAP`
+(0.05 mm) clear of every other pad of the net on one side within reach (`others`; not vias, not dog-bones' stand-ins), nearest first, then the rest. With the
+switch off `others` is empty and the order is the old one. Both fan-outs go through it (before the routing and among the traces). Test
+`FanoutTest.aViaIsPutClearOfTheOtherPadsOfItsNet`. Jar `day18/rr-o1.jar`.
+
+**The placing alone** (scratch `scratchpad/rn/Fo.java`: neck, ends, dog-bones, `Fanout.before`; not the router's whole order):
+
+| board | vias, off | on a pad | vias, on | on a pad |
+|---|---|---|---|---|
+| mainboard | 924 | 72 (C 27, J 2, R 1, RN 23, U 19) | 932 | 28 (C 24, R 1, U 3) |
+| ulx3s | 36 | 2 | 37 | 0 |
+| km11g-small | 0 | 0 | 0 | 0 |
+
+**The bench, one run a board** (`day18/bench/o1off`, `o1on`, against `bench/d2`): off, all nine byte for byte. On: seven byte for byte; **ulx3s** 219/607
+both, vias 159 to 162, the pass finds 2 vias on a pad where it found 11 (moved 7), warned of 2 (U6-21 twice) where 4, length ratio 1.143 to 1.125, measure
+OK; **km11g-small** (its plane vias are placed among the traces, none before) 70 to 72 plane vias, 242/242 to 247/247 connections (five joins of the plane
+more), vias 207 to 225, length ratio 1.067 to 1.103, GND's fill in 198 + 54 pieces where 205 + 47, no via on a pad where 1, measure OK. One run: whether
+km11g-small's 18 vias are the switch or the run's chance is not known; stirred runs owed (`bench.Perturb`, both sides, as no stirred set of today's defaults
+is kept), then the mainboard's seeds.
+
+The whole suite with the switch on (`JAVA_TOOL_OPTIONS=-Dwe.planes.offPads=true ./gradlew -q test --rerun -Pforks=2`, `day18/test-o1on.out`): 399 tests, none
+failed.
+
+**Runs started 11:21** (the user: "You can continue to use the chatelet for runs. The stirred runs can be started here."). Pere: `day18/stir-o1.sh`,
+`bench.Perturb` of km11g-small, km11g-big, ulx3s, nine stirrings, 2 jobs of 6 GB, off into `build/perturb/S-o1off` then on into `S-o1on`, the comparison in
+`day18/stir-o1.cmp`, its end `day18/stir-o1.end`. Chatelet (idle: Glasgow's queue ended 06:06, its runs not read yet): `day18/mbo.sh` (pid in `mbo.pid`,
+end `mbo.end`), the mainboard whole with `-Dwe.planes.offPads=true`, jar `rr-o1.jar`, seeds 0 to 4 as `mbo-s0..s4` by `mb.sh` (heat 8, 16 GB), two at a
+time (0, 1, 2 and 3, 4), against pere's `mbt-s0..s4`; a run took about 3:20 there, so the end about 21:30.
+
+### 2026-12-18, 11:40: the plan to decide the defaults tomorrow morning (the user: pere "fully around 20:00 tonight, until around 9:00 tomorrow")
+
+The user: "Let's plan the runs in such a way that we can do these decisions as soon as feasible tomorrow, so they'll get off the list. You can start whatever
+you need on pere as long as it is reasonably within the daytime memory limit". The candidates: **B** = `pairs.leaveWays` + `boneOffMiddle` + `keptNoBone`
+(Glasgow's evidence in `11-pairs.md`), **O** = `planes.offPads`, **G** = `giveBack.rest`; `pairs.leavePads` to be taken out. All with jar `day18/rr-o1.jar`
+(today's code; O off unless given).
+
+| where, when | script (pid, end file) | what | against |
+|---|---|---|---|
+| pere, 11:21 to about 12:30 | `day18/stir-o1.sh` (`stir-o1.end`) | stirred runs of km11g-small, km11g-big, ulx3s, O off and on | each other (`stir-o1.cmp`) |
+| pere, after it, to about 15:00 | `day18/aft.sh` (`aft.pid`, `aft.end`) | the suite with B on, with G on (`test-b1on.out`, `test-gbon.out`); the bench with B on (`bench/b1on`, `bench-b1on.out`); ulx3s whole seeds 0 to 2 with O (`ulo-s*`) and with B (`ulb-s*`); PCBWorld with B, O, G (`pw/d18-b`, `-o`, `-g`) | `bench/d2`, `ult-s0..s2`, `pw/d18-tidy` |
+| pere, 20:00 to about 07:30 | `day18/night.sh` (`night.pid`, `night.end`) | the mainboard whole, five seeds each: `mbb-s*` (B), `mbg-s*` (G), two at a time | `mbt-s0..s4` |
+| chatelet, 11:22 to about 21:30 | `day18/mbo.sh` (`mbo.pid`, `mbo.end`) | the mainboard whole, five seeds: `mbo-s*` (O) | `mbt-s0..s4` |
+| chatelet, then to about 02:30 | `day17/glr.sh` (`glr.pid`, `glr.end`) | Glasgow whole seeds 0 to 2: `glasgow-or-s*` (B, today's code) | last night's `lw`, `om` |
+| chatelet, then to about 07:30 | `day17/gls.sh` (`gls.pid`, `gls.end`) | Glasgow whole seeds 0 to 2: `glasgow-os-s*` (B without `keptNoBone`) | `glasgow-or-s*` |
+
+What each decision then rests on: **B** the suite, the bench, ulx3s, PCBWorld, the mainboard's five seeds, Glasgow on today's code, and `gls` for whether
+`keptNoBone` goes with it or out; **O** the stirred runs, ulx3s, PCBWorld, the mainboard's five seeds; **G** the suite, PCBWorld, the mainboard's five seeds.
+The three are judged apart, each against the baseline; what they do together shows in the baseline runs made after the defaults change.
+
+### 2026-12-18, 12:40: `planes.offPads`: the stirred runs are fine, the mainboard loses a pair
+
+**The stirred runs** (`build/perturb/S-o1off`, `S-o1on`, nine stirrings, `day18/stir-o1.cmp`; 39 and 38 minutes at two jobs): km11g-big the same in every
+run; km11g-small complete in all nine on both sides, vias median 213 (207 to 223) to 217 (213 to 225), stirring by stirring 6 more (-6 to 18), copper
+-0.22 % (-4.59 to 2.87); ulx3s (the bench's) 388 open on both sides in all nine, vias 159 to 162 (3 more, -1 to 3), copper -0.94 %. So the 18 vias more of
+km11g-small's one run were mostly that run's chance: about 2 % more vias, no connection lost.
+
+**The mainboard** (`chatelet:day18/mbo-s0..s4`, `results.txt` there; `mbo-s0`'s log and session copied here): all five seeds **stopped after 14 minutes**,
+the same in each (the pairs are laid before the seed counts): 8 of 9 pairs laid, **/mpu/ETH_TRD2 not laid** ("P and N would cross at an end: left open"),
+and the run stops where a pair is not as asked. In the baseline (`mbt-s0`) that pair is not laid at first either, neither necked nor turned, and is laid
+by `pairs.moveVias` ("plane vias moved off their way: /mpu/ETH_TRD2 (laid)"); with the switch on that step runs once and the pair stays unlaid. 702 plane
+vias against 704; one plane pad more with no place for a via (J1603-7, GND, the pad beside the pair's at J1603). The plane vias near J1603-11 are the same
+on the empty board with and without the switch (`scratchpad/rn/Fv.java`), so it is the place the via takes once it is kept off the pair's gap. Runs that lay
+only the pairs, with the pairs' debug lines, switch on and off: `chatelet:day18/st1o.sh`.
+
+Chatelet's queue went on by itself: `glr.sh` began 12:04.
+
+### 2026-12-18, 13:45: `planes.offPads` on the mainboard: one flaw of its own (a thermal pad), and a pair lost by chance, it seems
+
+Runs that lay only the pairs (`chatelet:day18/st1o-on`, `-off`, with the pairs' debug lines; `st1p-on`, `-off` with `PairsFirst` compiled with prints of
+`moveVias`' discs, `scratchpad/pf`; `st1q-on` with `Fanout` printing each place that differs from the plain one, `scratchpad/fo`; logs copied to
+`day18/st1*`).
+
+- **Where the switch changes a place**: 50 pads on the empty board (`Fo` with the printing `Fanout`), 48 in the pairs' flow: U101 to U1201 pin 11, RNx02's
+  pins, U8-2, U8-5, L1-2, D1410-1, C45-1, C1727-2, C1537-1. 45 of the 50 are at most 0.05 mm further from their pad, but on another side of it (U601-11:
+  1.27 mm from the plain place); the furthest C45-1, 0.6 mm more.
+- **The thermal pad of U8** (a flaw of the switch): U8-25 is the part's exposed pad, 2.6 x 2.6 mm, GND; nothing fits beside it, and it is joined by sharing
+  the via of pin 2, which the plain choice puts 0.06 mm inside its edge. The switch moved that via to the other side of pin 2, and U8-25 was left open
+  ("no way at all", walled in by the plane vias of U7-2, U8-5, U8-7). **Mended**: `Fanout.others` leaves out a pad more than three vias across (jar
+  `day18/rr-o2.jar`); test `FanoutTest.aViaMayStandInAThermalPadOfItsNet`.
+- **The pair**: `moveVias` sees the same seven tight places between the plane vias of J1603-7 and J1603-13 with the switch on and off and keeps the same
+  seven discs; then off lays /mpu/ETH_TRD2, on does not ("P and N would cross at an end"). No plane via near J1601 or J1603 has another place with the
+  switch. But the laying differs from its first round on: off necks PCIE_FPGA_TX at U1 (not laid) and it is laid in the `moveVias` round; on lays it at
+  once and necks /mpu/ETH_TRD3 at J1601, where nothing was moved either. The board has 702 plane vias where 704, so the numbers of the vias after them
+  shift, and with them what is tried first. So it looks like the chance of another board, not a via in the way; to know, the pairs laid alone under four
+  stirrings (`--cost h_weight=0.95`, `1.05`, `pres_growth=1.425`, `1.575`) with the switch off and on: `chatelet:day18/st1r.sh`, results `st1r.txt`.
+- `boneOffMiddle` changes no dog-bone of the mainboard or of ulx3s placed on the empty board (`scratchpad/rn/Db.java`: the same 227 and 140), so
+  tonight's `mbb` runs measure `keptNoBone`, and what the pairs' flow adds.
+- The afternoon's ulx3s and PCBWorld runs with the switch (`ulo-s*`, `pw/d18-o`) are of jar o1, before the mend.
+
+### 2026-12-18, 14:25: the afternoon's queue on pere (`day18/aft.sh`, 12:39 to 14:24), jar o1
+
+B = `pairs.leaveWays` + `boneOffMiddle` + `keptNoBone`, O = `planes.offPads` (before the thermal pad's mend), G = `giveBack.rest`.
+
+- **The suite** with B on and with G on: 399 tests, none failed, each (`test-b1on.out`, `test-gbon.out`).
+- **The bench with B on** (`bench/b1on`): all nine byte for byte `bench/d2`. B changes nothing on the bench.
+- **ulx3s whole**, seeds 0, 1, 2 (`results.txt`):
+
+| set | routed | open over the variants | vias | starved thermals | KiCad open |
+|---|---|---|---|---|---|
+| baseline `ult-s*` | 495 / 499, 489 / 492, 482 / 488 | 56, 57, 54 | 521, 529, 533 | 43, 45, 38 | 4, 3, 8 (5.0) |
+| B `ulb-s*` | 486 / 490, 488 / 490, 489 / 493 | 44, 49, 50 | 533, 519, 532 | 40, 38, 37 | 6, 3, 4 (4.3) |
+| O `ulo-s*` | 495 / 500, 490 / 494, 486 / 492 | 54, 47, 64 | 529, 531, 534 | 44, 43, 45 | 6, 5, 6 (5.7) |
+
+- **PCBWorld** (`pw/d18-b`, `d18-o`, `d18-g` against `pw/d18-tidy`): 98 / 99 and 10 / 10 in each, board by board the same clean pass, errors and
+  unconnected as the baseline.
+
+### 2026-12-18, 17:15: why `planes.offPads` loses /mpu/ETH_TRD2: no via in the way; the pairs' stage hangs on which variant wins a race
+
+**The nine runs on chatelet** (`day18/st1r.sh`, `st1r.txt`, jar o2, the pairs laid alone): `offPads` on, plain and under the four stirrings: 8 of 9
+each, /mpu/ETH_TRD2 "P and N would cross at an end". Off under the four stirrings: 9 of 9 each. **But the stirrings hardly reach the pairs' stage**:
+the four off results are one file byte for byte (md5 22830a3a), of the five on results three are one (3c4c2e32) and the two `h_weight` ones differ
+(61a060e1, 332e9712). So this was close to one run against three, not four against five; the claim "not chance" made on it at 15:50 was too strong.
+
+**No moved via is near a pair.** The plane vias of the pairs' stage printed (a scratch `Router` that prints `Fanout.before`'s bones and stops,
+`scratchpad/pv`): 914 pads served off and on, 110 of them by a via in another place (733 distinct vias off, 740 on). Against the routes of
+`off-h0.95.ses` and `on-base.ses`: none within 8 mm of an Ethernet pair (they run x 41 to 113, y -53 to -87), one within 3 mm of any pair (C44-1/C45-1's
+MGTAVTT via by U1, 2.7 then 2.35 mm from PCIE_MPU_TX, whose route does not change).
+
+**The switch on for some pads only** (a scratch `Fanout`, `-Dfs.only=REGEX` on the pad's name, `scratchpad/fs`; `day18/sub.sh`, `sub.txt`,
+`sub/NAME`; two runs on pere, four on chatelet):
+
+| the switch on for | pads served elsewhere | pairs laid | md5 of the SES |
+|---|---|---|---|
+| RN502 (the far corner) | 8 | 9 of 9 | 22830a3a (the off run) |
+| the U parts | 28 | 9 of 9 | 22830a3a |
+| C44-1, C45-1 | 3 | 9 of 9 | e39445af |
+| the resistor networks | 75 | 8 of 9 | 65611ba6 |
+| C1537-1, L1-2, D1410-1, C1727-2 | 4 | 8 of 9 | 65611ba6 |
+| all but C44, C45 | 107 | 8 of 9 | 65611ba6 |
+
+Two groups with no via in common and nothing near the pairs give the same losing result byte for byte.
+
+**Not the vias' numbers** (my second guess, wrong): the losing groups shift the ids of the plane vias after them, those at J1603 among them (4106 to
+4107, and to 4105), the keeping groups do not. But with the switch off and the vias only numbered one and two further on (`-Dfs.skip=1`, `2`;
+`day18/skip.sh`, `skip.txt`): 9 of 9, md5 22830a3a, both.
+
+**The races** (a scratch `Router` printing each variant's key and the one kept at every race of the stage, `scratchpad/rc`; `day18/race.sh`,
+`race/off`, `misc`, `rn`). The stage routes 40 connections: the pairs' and 16 plane pads that have no place for a via and get a trace (`branches`). A
+race keeps the least of (open, violations, vias, copper):
+
+- **Off**, first race: six variants at open 3, vias 11; kept variant 2 by copper, 657.886 against 658.105 mm (0.22 mm). Then variants 5, 5, 5, 3.
+- **The four pads** (`misc`): first race the same winner (2, 659.167 against 659.386); second race variants 4 to 7 now route one connection more
+  (open 3, where off has open 4 in all but one) and variant 7 is kept, not 5; then 0, 0, 3.
+- **The resistor networks** (`rn`): in the first race variant 0 routes one connection more than off (open 3, vias 9, copper 658.9 where off 4, 9,
+  614.7) and is kept for its nine vias; then 0, 5, 5, 5, 3 (one laying more).
+- In both losing runs the variant kept somewhere has /mpu/ETH_TRD3 not laid as a pair, so "necked where needed" necks it at J1601 (the summary line:
+  off necks PCIE_FPGA_TX, ETH_TRD2, ETH_TRD1; the losing runs ETH_TRD3 as well). A neck once given stays; with ETH_TRD3 necked the layings end in the
+  same place (hence the same file from two groups), ETH_TRD3 on F.Cu alone, 93.8 mm, where off has 72.1 mm with a via pair, and ETH_TRD2 finds
+  no way: "plane vias moved off their way: /mpu/ETH_TRD2 (not laid)" where off has "(laid)".
+
+**So**: a plane via moved far away changes what a variant of the negotiation ends with (one connection more or fewer of 40; how it reaches so far is
+not followed up: the rounds, the stall count and the best round are counted over the whole board), the race is decided by a via or a fifth of a
+millimetre of copper, and the key does not ask how many pairs are laid as pairs. Which pairs get necked then hangs on that choice, and no later step
+takes a neck back. The switch is the trigger, not the cause; any change that moves a plane via can do the same (seven distinct layings seen today:
+three lay nine pairs, four lose ETH_TRD2). The 13:45 reading ("the chance of another board") was nearer than 15:50's, but for another reason than the
+numbering given there. To-do T37.
+
+**For the decision**: `planes.offPads` cannot be a default while the mainboard stops with it; that says nothing against what it does. Its ulx3s and
+PCBWorld runs (jar o1, before the thermal pad's mend) are not run again until it is a candidate again. Checked for tonight: does set B lay nine of
+nine on jar o1 (`chatelet:day18/st1b.sh`), since a stage-1 loss would stop all five `mbb` runs after 14 minutes.
+
+### 2026-12-18, 19:20: T37's first reading: the neck given for another pair's sake is what costs the pair; taken back, nine of nine in all three cases
+
+**Each variant's open connections at every race** (the scratch `Router` of `scratchpad/rc` printing them too; `day18/race/misc2`, the four-pad case;
+`rn2` and the baseline were stopped for the probe below):
+
+- Only pair connections are ever open (a pair's own net, or a lead "(to b)"), no plane pad's trace. So the plane traces do not decide a race by being
+  open (they still add copper to the key).
+- Races 1 to 4: /mpu/ETH_TRD2 and /mpu/ETH_TRD1 open in every variant (ETH_TRD1 laid from race 3 on in most), **/mpu/ETH_TRD3 never open**. Race 2
+  keeps variant 7 of four at open 3, vias 11 (666.549 against 666.662 mm); races 3 and 4 keep variant 0 of six at open 2, vias 11 (752.116 against
+  752.391; the baseline keeps variant 5 there, 749.791 against 750.918).
+- Race 5 (after the plane vias moved): variant 3 with one connection open (a lead of PCIE_FPGA_TX), the others three, ETH_TRD3 open in all seven.
+  Not narrow. In variant 3 ETH_TRD2's net is routed; that P and N would cross at an end shows only when the net is split, after the race.
+- So the 17:15 entry's "a kept variant has ETH_TRD3 not laid" was wrong, and a key that counts the pairs first would not have chosen otherwise here.
+
+**Where ETH_TRD3's neck comes from**: `neckWhereNeeded`'s rule for pairs crowding at a part: a pair necked at an end and still not laid for another
+pair's trace in its way has that pair necked there too. The grants of the losing runs (a scratch `PairsFirst` recording them, `scratchpad/tb`):
+PCIE_FPGA_TX at U1, ETH_TRD2 at J1601 and J1603, ETH_TRD1 at J1601 and J1603 (each its own), and **ETH_TRD3 at J1601 for ETH_TRD1's sake**. The
+baseline has the first five and not the sixth: whether ETH_TRD3 is named in ETH_TRD1's way hangs on the variant kept in that round.
+
+**The probe** (`-Dtb=true` in that scratch `PairsFirst`; `day18/tb.sh`, `tb.txt`, `tb/NAME`; jar o2, the pairs alone, pere, 10 to 12 minutes a
+run). First form (`tb1/`, `tb1.txt`): a neck given for the sake of a pair that still fails at the end is taken back: nothing to take back, since
+ETH_TRD1 is laid and the pair that pays is a third one. Second form: **when any pair fails at the end, every neck a laid pair got for another's sake
+is taken back and the pairs are laid once more; that laying is kept only if more pairs are laid as pairs** (so never fewer than without it):
+
+| case | before | taken back | after | md5 of the SES |
+|---|---|---|---|---|
+| the four pads (`misc`) | 8 of 9, ETH_TRD2 | ETH_TRD3 at J1601 | 9 of 9 | 22830a3a (the baseline's laying) |
+| the resistor networks (`rn`) | 8 of 9, ETH_TRD2 | ETH_TRD3 at J1601 | 9 of 9 | 22830a3a |
+| `planes.offPads` on for all (`all`) | 8 of 9, ETH_TRD2 | ETH_TRD3 at J1601 | 9 of 9 | 1c59cfe4 |
+
+One laying more (about 2 minutes on pere) and only when a pair has failed; the baseline, with nothing failed, is not touched by it. Not built in
+the tree: it wants a switch, a test, its documentation, and then Glasgow (where pairs do fail at the end and crowd at J6 and U8, so it will act
+there), ulx3s and the mainboard whole.
+
+### 2026-12-19, 10:10: what the Python project did after the port, read for ideas (the user's question)
+
+`../WeaveEngine` fetched (remote-tracking refs only; its `main` and working tree untouched): 236 commits on `origin/main` after the port's base
+(083a910, 2026-11-07), the last 2026-11-23; versions 1.0.1, 1.0.2 and an unreleased 1.1. Read: the commit subjects, `ROADMAP.md`, `docs/design.md`
+13.3c. Nothing on pairs, ball grids or large boards. What bears on our open items (their numbers, on their sweep of 32 small and middle boards):
+
+- **Starved thermals (our T23, parked)**: (a) KiCad's default spoke angle is 45 degrees only for a `circle` pad; an oval or rounded pad as wide as
+  long gets 90 (check `tools/starved.py` against that). (b) Of 96 spokes of 24 starved pads, 57 taken by another net's trace or via, 14 by
+  another net's pad: room at the pad, as we found. (c) After the routing a pad short of spokes gets short traces into the fill, which KiCad counts
+  as spokes; with the other pour joins mask/thermal 96 to 38 over the sweep, the routing unchanged. (d) Room for two spokes kept as part of the pad
+  (`--spoke-room`): starved 41 to 30 but dense boards lose connections; off; their next step, unbuilt: only for the pads found starved after a
+  first routing.
+- **Two traces of one net side by side into a pad, drawn as one (our open item of the tidy pass)**: design 13.3c, `realize/ends.py`: in the
+  drawing only; the wire with the longer way takes the shorter one's where they are within a clearance all along and part again before the pad;
+  only where the net then meets itself sharply no more often.
+- **Acute meetings of one net's copper** (13.3b, `--least-angle`): measured by kind, then blunted in the drawing (a trace leaves its pad square, a
+  branch runs along its trunk and squares off); 53 to 36, 55 to 34 on their boards; about 10 % more time. We have nothing of it.
+- **A net narrowed for fine-pitch pads planned at full width except in circles round those pads** (`wide-plan`, `taper`), a wedge drawn from narrow
+  to wide; demoted to narrow all along if a connection stays open. Kin of T7 (paused): narrowing by place, not along the way.
+- **Curves written as arcs** (`qarc`, at most 90 degrees a piece; whole wraps round a pad fitted): 34 to 90 % of the turning as arcs, about a fifth
+  fewer tracks in KiCad. We write segments only.
+- **Slack measured in the drawn traces by cause** (`bench/slack.py`): a measure for our tidy pass.
+- **Pours**: a skeleton wire a pour, negotiated like any wire and not drawn, so traces do not cut it (on by default there; gives way to a trace);
+  a trace walling off a pour piece hops layers between two vias; joins chosen by cost. Ours repairs afterwards (`planes.join`).
+- **Control**: nets left unrouted by choice, two pads joined directly (a capacitor and its pin), a price on a layer, a time limit that writes the
+  best so far. And their sweep: 32 open boards in tiers with pinned sources, each checked by KiCad, between PCBWorld's and our large ones in size.
+
+The user, the same morning: "I would like to at least look at 1,2,5 and perhaps the slack measure. I cannot put a value on 3, and I think 4 we already
+did/are doing." So: T38 (spoke traces), T39 (two traces drawn as one), T40 (arcs), T41 (the slack measure, perhaps); the acute meetings and the narrowing
+by place are not taken up.

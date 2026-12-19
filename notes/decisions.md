@@ -287,5 +287,13 @@ the day has the reasons and the measurements.
   by board as before, ulx3s the same connections open, the mainboard over five seeds KiCad 11.6 open against 12.2). The user: "Make tidying default, and yes,
   commit." The rule for a via on a pad of its net, the same day: "By itself it is technically possible to have them when the vias are filled and covered,
   apparently. But that would mean we need to warn about these. Perhaps an idea would be to try to prevent them, but if nothing works to allow them and give
-  a warning in the log." So: never forbidden; prevented where the vias are placed, moved off in the last pass, and each one left warned of in the report
-  and the notes. A via wholly in a thermal pad is not warned of (my proposal, not objected to).
+  a warning in the log." So: never forbidden; moved off in the last pass, and each one left warned of in the report and the notes. On preventing them where the vias
+  are placed the user gave a view, not a decision (the same day: "It's not a decision, per se, just my idea on effectiveness. You are always welcome to
+  challenge my remarks."): "I am not sure the prevention step will be useful. It would lead to those connections remaining open. Having a warning allows
+  the designer to look at a proposed route and to fix it manually with an example." (the user wrote "designed"). It is not planned; see T35 in `todo.md`. A via wholly in a thermal pad is not warned of (my proposal, not objected to).
+- 2026-12-19, **`pairs.leaveWays`, `boneOffMiddle` and `giveBack.rest` are the default; `keptNoBone` and `pairs.leavePads` are taken out;
+  `planes.offPads` stays off until the pairs' stage is mended (T37).** Asked with the night's tables (`11-pairs.md` 2026-12-19 08:00: Glasgow 16.7 to 7.0
+  open in KiCad with the first two, the mainboard unchanged by them and 11.6 to 11.2 with `giveBack.rest`; `keptNoBone` worse on the mainboard and
+  Glasgow), "Shall I make set B and `giveBack.rest` the defaults and take `keptNoBone` and `pairs.leavePads` out of the code, tests and
+  documentation?", the user: "yes". The evening before, on T37 (a neck given for another pair's sake taken back when a pair fails) built as a
+  trial switch after these: "Yes."

@@ -230,11 +230,6 @@ public final class Breakout {
    * copied with {@link Pad#boned} set; the input is not changed.
    */
   public static Dogbone.Result place(Board board, int depth) {
-    return place(board, depth, Context.doneByKept(board));
-  }
-
-  /** {@link #place(Board, int)}; {@code done}: the nets whose balls get none, joined already by copper that is kept. */
-  static Dogbone.Result place(Board board, int depth, Set<Integer> done) {
     Map<Integer, List<Integer>> nets = board.nets();
     Map<Integer, Pad> byId = new HashMap<>();
     for (Pad p : board.pads) {
@@ -251,7 +246,6 @@ public final class Breakout {
             || ball.boned >= 0
             || board.planeNets.contains(ball.netId)
             || !nets.containsKey(ball.netId)
-            || done.contains(ball.netId)
             || ring >= depth) {
           continue;
         }

@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.planes.offPads`](../planes/index.md#we-planes-offpads) | off | candidate | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. |
 | [`we.tidy.pass`](../drawing/index.md#we-tidy-pass) | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board (ends that lead nowhere, vias off pads, traces pulled straight, corners rounded). |
 
 ## 2026-12-17
@@ -29,13 +30,13 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.pairs.outward`](../routing/index.md#we-pairs-outward) | on | default | Where a pair's two ways tie, an end facing into its own part goes last; a port may stand behind the other end's start where nothing else serves. |
 | [`we.pairs.portLeads`](../routing/index.md#we-pairs-outward) | on | default | The port of an end with more pads is placed by its leads to them. |
 | [`we.pairs.moveVias`](../routing/index.md#we-pairs-movevias) | on | default | A pair not laid for a gap at one of the router's own plane vias is laid again with those vias kept off it. |
-| [`we.pairs.leaveWays`](../routing/index.md#we-pairs-leaveways) | off | candidate | The balls the laid pairs shut in have their way out kept free, and the pairs are laid again round it. |
-| [`we.pairs.leavePads`](../routing/index.md#we-pairs-leavepads) | off | candidate | With `we.pairs.leaveWays`: the same for the pins of other parts that the laid pairs leave no place for a via. |
-| [`we.boneOffMiddle`](../routing/index.md#we-boneoffmiddle) | off | candidate | A ball that finds the middle of every gap round it taken gets its via beside a middle, where one fits. |
-| [`we.keptNoBone`](../routing/index.md#we-keptnobone) | off | candidate | A ball whose net is joined already by copper that is kept gets no way out and no dog-bone. |
+| [`we.pairs.leaveWays`](../routing/index.md#we-pairs-leaveways) | on | default | The balls the laid pairs shut in have their way out kept free, and the pairs are laid again round it (the default since 2026-12-19). |
+| [`we.pairs.leavePads`](../routing/index.md#we-pairs-leavepads) | off | out | Taken out on 2026-12-19. With `we.pairs.leaveWays`: the same for the pins of other parts that the laid pairs leave no place for a via. |
+| [`we.boneOffMiddle`](../routing/index.md#we-boneoffmiddle) | on | default | A ball that finds the middle of every gap round it taken gets its via beside a middle, where one fits (the default since 2026-12-19). |
+| [`we.keptNoBone`](../routing/index.md#we-keptnobone) | off | out | Taken out on 2026-12-19. A ball whose net is joined already by copper that is kept got no way out and no dog-bone. |
 | [`we.t9.cutCopper`](../drawing/index.md#we-t9-cutcopper) | off | candidate | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper. |
 | [`we.tidy`](../drawing/index.md#we-tidy) | on | default | The finished board is tidied: ways out and dog-bone vias that nothing uses are left out, traces that turn back at the end of a way out are pulled straight; and, since 2026-12-18, over all of the board ends that lead nowhere go, vias are moved off pads, traces are pulled straight and corners rounded. The default since 2026-12-18. |
-| [`we.giveBack.rest`](../drawing/index.md#we-giveback-rest) | off | candidate | One broken rule no longer keeps every narrowed gate narrow at the end: only those its traces pass. |
+| [`we.giveBack.rest`](../drawing/index.md#we-giveback-rest) | on | default | One broken rule no longer keeps every narrowed gate narrow at the end: only those its traces pass (the default since 2026-12-19). |
 
 ## 2026-12-15
 

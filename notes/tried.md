@@ -172,4 +172,20 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   nets in stage 1 instead of standing there as copper of no net, so that the pairs laid first leave it a way. Glasgow's
   ADC nets alone 1 open against 3, but the whole boards no gain: Glasgow KiCad 13, 20, 23 against 15, 22, 13, ulx3s 7, 5,
   7 against 6, 7, 6. Taken out on the user's word. `day17/leftLoose.patch`; `11-pairs.md` 2026-12-17 01:20. What shut in
-  the ADC's A1 is now answered by the trial `pairs.leavePads`.
+  the ADC's A1 was then tried with `pairs.leavePads` (below), and is open still.
+
+## What the pairs laid first shut in: two trials taken out (2026-12-19)
+
+- **`-Dwe.pairs.leavePads`** (with `pairs.leaveWays`): a pad of no ball grid that the laid pairs leave no place for a
+  via (a pin in a row before a large pad: Glasgow's U7, /ADC/A1 behind /ADC/A2) had the nearest such place kept free in
+  the same rounds. Glasgow's pairs alone, seed 0: the three pins free, the balls of U8 shut in 12 to 3, the same 23
+  pairs. The whole board, three seeds (2026-12-18, the jars of then): KiCad 13.0 open against 10.3 with `leaveWays`
+  alone. Taken out on the user's word. `day19/leavePads.patch` (`plan.WaysLeft.shutPads` and its test);
+  `11-pairs.md` 2026-12-17 10:00, 2026-12-18 11:40.
+- **`-Dwe.keptNoBone`**: a ball whose net kept copper joins already (a pair laid first, a locked trace) got no way out
+  and no dog-bone (Glasgow's U8: 17 second vias, 3 to 5 ways out; the mainboard's U1: 2 and 3). Alone on Glasgow no
+  gain (19, 17, 14 against 19, 17, 12). On `leaveWays` + `boneOffMiddle`: **the mainboard, five seeds, KiCad 12, 16, 14,
+  13, 13 against 11, 11, 14, 11, 11** (787 over the variants against 738), Glasgow 12, 8, 9 against 9, 5, 7, ulx3s, five
+  seeds, 23 open in all either way (255 over the variants against 279: the one place it gained, and not in what is
+  kept). Taken out on the user's word. `day19/keptNoBone.patch` (`Context.doneByKept`, the `done` nets of
+  `Dogbone.place` and `Breakout.place`, the test); `11-pairs.md` 2026-12-18 22:45, 2026-12-19 04:55 and 08:00.

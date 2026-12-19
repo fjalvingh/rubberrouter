@@ -234,4 +234,51 @@ class FanoutTest {
     // and no more than 2 % beyond it
     assertTrue(Geo.buffer(Geo.line(line), 1.0 * 1.02, 256).covers(kept));
   }
+
+  /**
+   * Between pads of one net at a fine pitch the nearest place to a pad is on its neighbour; with
+   * the other pads of the net given ({@code -Dwe.planes.offPads}) the via goes to the nearest place
+   * clear of them all, and on one of them only where nothing else is allowed.
+   */
+  @Test
+  void aViaIsPutClearOfTheOtherPadsOfItsNet() {
+    // (four pads 0.3 x 0.8 mm at 0.5 mm, the second the one the via is for)
+    List<Pad> row = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+      row.add(Pad.rect(i, 10 + 0.5 * i, 10, 0.3, 0.8, 0, 0, "", Set.of(0)));
+    }
+    Pad pad = row.get(1);
+    List<Pad> others = List.of(row.get(0), row.get(2), row.get(3));
+    double r = 0.225;
+    java.util.function.Function<double[], Double> nearest =
+        at -> others.stream().mapToDouble(p -> p.shape.distance(Geo.point(at[0], at[1]))).min().orElseThrow();
+
+    double[] plain = Fanout.spot(pad, r, (x, y) -> true, List.of());
+    assertTrue(nearest.apply(plain) < r, "the nearest place is on the next pad: " + nearest.apply(plain) + " mm from it");
+
+    double[] clear = Fanout.spot(pad, r, (x, y) -> true, others);
+    assertTrue(nearest.apply(clear) >= r + Fanout.GAP - 1e-9, "the via is " + nearest.apply(clear) + " mm from a pad of its net");
+    assertTrue(pad.shape.distance(Geo.point(clear[0], clear[1])) - r < 0.1, "and still beside its pad");
+
+    // only among the pads to its right allowed: every place there is on a pad of the net
+    Fanout.Legal narrow = (x, y) -> x > 10.8 && x < 11.6 && Math.abs(y - 10) < 0.5;
+    double[] forced = Fanout.spot(pad, r, narrow, others);
+    assertEquals(apart(Fanout.spot(pad, r, narrow, List.of()), forced), 0.0, 1e-12, "no place clear of them: the nearest of all");
+    assertTrue(nearest.apply(forced) < r + Fanout.GAP);
+  }
+
+  /**
+   * The pads a via keeps clear of are the other pads of its net on its side, not a pad several
+   * times the via across: a thermal pad is joined by the via in its edge of the pin beside it.
+   */
+  @Test
+  void aViaMayStandInAThermalPadOfItsNet() {
+    Pad pin = Pad.rect(0, 10, 10, 0.8, 0.25, 0, 0, "", Set.of(0));
+    Pad next = Pad.rect(1, 10, 10.5, 0.8, 0.25, 0, 0, "", Set.of(0));
+    Pad thermal = Pad.rect(2, 12, 10, 2.6, 2.6, 0, 0, "", Set.of(0));
+    Pad other = Pad.rect(3, 10, 9.5, 0.8, 0.25, 1, 0, "", Set.of(0));
+    Pad through = Pad.rect(4, 9, 10, 0.8, 0.8, 0, 0, "", null);
+    Pad far = Pad.rect(5, 20, 10, 0.8, 0.25, 0, 0, "", Set.of(0));
+    assertEquals(List.of(next), Fanout.others(List.of(pin, next, thermal, other, through, far), pin, 0.225, 2));
+  }
 }

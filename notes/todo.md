@@ -1,7 +1,7 @@
 # To do
 
 The numbered list, agreed with the user; the only copy. A new item takes the next free number; a done or dropped
-item keeps its number, marked so, and no number is used twice. **Next free: T36.** Each item says what it is,
+item keeps its number, marked so, and no number is used twice. **Next free: T42.** Each item says what it is,
 where it stands and what is next; the journal has the evidence (the first full write-ups of T6, T7, T8 and T12 to
 T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
 
@@ -17,7 +17,7 @@ others as postponed/parked"); change it here when the order changes.
    spread between runs; cleaning the first drawing did not carry to the end. Left: the repair's part (what turns a
    violation into an open connection), not studied.
 3. **T26 and T17**, Glasgow's long ways round and its via sites.
-4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15) and "only if needed" (T16) after that;
+4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15, T36); T37 next, 2026-12-19 (the user); then a look at T38, T39, T40 and perhaps T41 (the user, 2026-12-19; the order among them not set); and "only if needed" (T16) after that;
    T34 later (the user, 2026-12-15); T10, T8b and T23 parked; in T8 Glasgow's J6, `pairs.neck`, Bank C's Vin and a sweep of the price parked.
 
 ## Open
@@ -60,7 +60,8 @@ others as postponed/parked"); change it here when the order changes.
   **2026-12-16/17 (the user: "Focus on finishing pairs as best as we can, after that we can work on what pairs
   broke"):** done: `pairs.channel`, `outward`, `portLeads`, `moveVias` the default since 2026-12-17 (the mainboard KiCad
   14.2 to 12.2 open, Glasgow's 23 pairs laid on every seed, CPArti's USB pair laid); `leftLoose` taken out (`tried.md`).
-  Now "what pairs broke": the trials `pairs.leaveWays`, `pairs.leavePads`, `keptNoBone`, `boneOffMiddle` (`state.md`).
+  "What pairs broke": `pairs.leaveWays` and `boneOffMiddle` the default since 2026-12-19 (Glasgow KiCad 16.7 to 7.0 open);
+  `pairs.leavePads` and `keptNoBone` taken out (`tried.md`).
   Left out still: Glasgow's A1, A4 (ends 9.9 mm apart; `portApart` tried, no), ulx3s's FPDI_D1/CLK (the designers route
   them loose too).
   Was: **The current phase (the user, 2026-12-03; the goal of the coming
@@ -209,14 +210,47 @@ others as postponed/parked"); change it here when the order changes.
   finished board, not in `Fanout`), the plane nets kept whole; 14 tests; the bench byte for byte with it off, all routed and clean with it on; ulx3s by KiCad as its
   baseline, the mainboard 11.6 open over five seeds against 12.2. **The default since 2026-12-18** (the user: "Make tidying default"; `-Dwe.tidy=false` goes back;
   the new baselines in `state.md`). **The via rule, the user 2026-12-18**: prevent where it can be, else allow and warn; the warning is built (`PeepholePass.warn`, the
-  report's `WARNING: N vias stand on a pad of their own net` and a note each); **to do: the prevention where vias are placed** (a place on a pad of the net the
-  last resort; behind a switch, judged on the bench and the mainboard's seeds; the mainboard's 22 left are mostly a power ball's dog-bone via on a decoupling
-  capacitor's pad under U1, where it can gain little). **Still to do**: narrowed traces and pair nets are left alone by the pass (80 narrowed traces on the mainboard, one with a 0.06 mm fold: with T7);
+  report's `WARNING: N vias stand on a pad of their own net` and a note each); **the prevention where vias are placed is not planned** (the user's view, 2026-12-18, not a decision: "I am
+  not sure the prevention step will be useful"; the warning gives the designer a proposed route to mend by hand; the mainboard's 22 left are mostly a power
+  ball's dog-bone via on a decoupling capacitor's pad under U1, where nothing can move). **Found 2026-12-18 (`16-drawing.md`, 10:40): 41 of the mainboard's 68 are the plane via of
+  one pad standing on its neighbour of the same net** (`Fanout.tries` takes the nearest place to the pad it is for and asks nothing of the other pads of the
+  net; the pass moves 35 of them, 6 stay). **Built as `we.planes.offPads`, off** (11:10):
+  the placing alone leaves 28 of 72 on the mainboard; the bench seven boards the same, ulx3s 2 where 11, km11g-small 18 vias more in its one run. The suite with it on passes (399), the stirred
+  runs and PCBWorld are sound, **but the mainboard stops with it** (the pairs' stage loses a pair, by the race and not by a via: T37), so it waits for T37. **Still to do**: narrowed traces and pair nets are left alone by the pass (80 narrowed traces on the mainboard, one with a 0.06 mm fold: with T7);
   one starved thermal more on each ulx3s run, at a pad whose own traces the pass laid anew (the cause read off a picture only); two branches of one net that lie side by side drawn as
-  one; step 6; the two flaws of `Planes.count` the pass found (traces at full width, pours of one pad
+  one (now T39); step 6; the two flaws of `Planes.count` the pass found (traces at full width, pours of one pad
   dropped). After the pass the result's traces are runs with numbers of their own, no longer one a connection (`RoutingResult.wirePads` names the
   pads of a run that ends on two; the tests that need a trace a connection route with `Options.tidyPass = false`): to carry a connection's number through
   where its trace stays one run is open. Seed 3 of the mainboard counted 1244 connections for 1243 (`day18/mbt-s3`), not explained. Tried and out: one via for two beside each other (it merged plane vias that are each wanted).
+- **T36. A part moved a little, as a suggestion** (the user's idea, 2026-12-18: "If we would be able to 'wriggle' the position of components (like those
+  capacitors) a small amount, would that help with routing things like this?"). Not for the vias on pads (under U1 the capacitor's pad, 0.96 x 0.91 mm on a
+  1 mm lattice of 0.45 mm vias, covers a via wherever it is put; elsewhere moving the via is cheaper: `we.planes.offPads`). Where it could pay: a connection
+  left open for want of a few hundredths of a mm between two parts, a plane pad with no place for its via, a channel between a fine-pitch part and its
+  neighbour. Form agreed on for now: **a suggestion in the notes** ("moving C12 by 0.2 mm to the left would free this"), worked out from what the diagnosis
+  already holds of each open connection and each pad without a via (what refuses each place); the router does not move a part itself (a placement's
+  reasons are not in the board file, and the result would have to go back as moved footprints). **First step, not done:** count on the mainboard's and
+  ulx3s' open connections and via-less plane pads how many are that close to fitting. Later; after the open connections on the mainboard are looked at.
+
+- **T38. A pad short of spokes gets traces into its fill** (the user, 2026-12-19: "I would like to at least look at 1,2,5 and perhaps the slack
+  measure", of the ideas read in the Python project's later work, `16-drawing.md` 2026-12-19 10:10). KiCad's `starved_thermal` (T23, parked: Glasgow 82
+  to 101 a run, ulx3s 34 to 48, CPArti 49): after the routing, a plane pad that the fill reaches by fewer spokes than its zone asks gets short traces of
+  its net from the pad into the fill, which KiCad counts as spokes; nothing of the routing moves. There: `pour_spokes`, with the other pour joins
+  mask and thermal errors 96 to 38 over 32 boards. **To look at first**: whether `tools/starved.py` takes KiCad's spoke angle by pad shape (45 degrees
+  only for a `circle` pad, 90 for an oval or rounded pad as wide as long); on Glasgow and ulx3s, how many starved pads have room for such a trace;
+  where it belongs (the last pass, T35). Not started.
+- **T39. Two traces of one net side by side into a pad, drawn as one** (the user, 2026-12-19, as T38; it was an open point of T35). The Python's
+  design 13.3c (`realize/ends.py`): in the drawing only, the trace with the longer way takes the shorter one's where the two stay within a clearance of
+  each other and part again before the pad, and only where the net then meets itself sharply no more often. **To look at first**: how many such pairs
+  the mainboard, Glasgow and ulx3s have (the pass already knows a net's traces at a pad), and whether `realize.Peephole` can do it with what it has.
+  Not started.
+- **T40. Curves written to the session as arcs** (the user, 2026-12-19, as T38). We write segments only. The Python (`io/arcs.py`): `qarc`, at most 90
+  degrees a piece (KiCad's import takes any arc up to 180 as written, checked there on KiCad 10), a whole wrap round a round pad, a via or an oval's
+  end fitted as one arc and checked against the other nets' copper; 34 to 90 % of the turning as arcs, about a fifth fewer tracks in KiCad, which
+  KiCad's drag tools treat as curves. **To look at first**: what share of our tracks are corner pieces (the mainboard, ulx3s), what KiCad's import and
+  its check make of a `qarc` from us, and what the plugin's own import does with one. Not started.
+- **T41. Perhaps: slack measured in the drawn traces** (the user, 2026-12-19: "and perhaps the slack measure"). The Python's `bench/slack.py`: for a
+  routed board, the length each trace has beyond the taut way, by cause (a bend with nothing near it, a bend round a via of its own net, round a via
+  site nothing uses). A number for the tidy pass (T35) and for T2 and T26. Not started.
 - **T34. The router's notes shown in KiCad through the plugin** (the user, 2026-12-15: "visit reporting
   issues through the plugin for later"; then the same day, next after the documentation of the repair: "showing
   router comments and warnings in an attractive/useful way in the plugin"). A SES file cannot carry them (tried 2026-12-15 with KiCad 10.0.9's
@@ -289,3 +323,13 @@ others as postponed/parked"); change it here when the order changes.
   beside the jar, lost on a reinstall through the manager).
 - **T22. The check and a pad's or class's own clearance under the default's** (done 2026-12-03, `io.Check`,
   `Pad.override`).
+- **T37. The pairs' first stage does not hang on one race** (found 2026-12-18 with `we.planes.offPads`, `notes/16-drawing.md`, 17:15 and 19:20). On the
+  mainboard the stage lays the pairs again up to five times (neck, turn, plane vias moved); each time eight variants race and the least of (open,
+  violations, vias, copper) is kept, often by a fraction of a mm of copper. A plane via moved anywhere changes which variant is kept; the kept variant
+  says which pair is in a necked pair's way, and that pair is necked at the same part too ("pairs crowding at a connector"). On the mainboard
+  /mpu/ETH_TRD3 so gets a neck at J1601 for /mpu/ETH_TRD1's sake in four of seven layings seen, and with it /mpu/ETH_TRD2 is lost and the run stops; the
+  baseline's nine of nine is partly luck. **A probe (scratch, 2026-12-18): when a pair fails at the end, the necks laid pairs got for another's sake
+  are taken back and the pairs laid once more, kept only if more pairs are laid: 9 of 9 in all three losing cases tried**, two of them the baseline's
+  laying byte for byte. Ruled out by the reading: a key that counts the pairs first (the last race is not narrow, the failure shows only at the
+  split), leaving the plane traces out of the key (none is ever open). **Next (the user, 2026-12-18 evening: "Yes")**: on 2026-12-19, after the defaults are decided, build it as a switch (off), with a test; then
+  Glasgow (it will act there: pairs fail and crowd at J6, U8), ulx3s, the mainboard whole; then `planes.offPads` again.

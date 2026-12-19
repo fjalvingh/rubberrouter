@@ -414,20 +414,15 @@ public final class PairsFirst {
   }
 
   /**
-   * T8 ({@code -Dwe.pairs.leaveWays}, a trial, off): a ball of another net that the laid pairs shut in,
-   * so that it gets neither a way out nor a dog-bone any more where it had one on the board without
-   * them ({@link WaysLeft}), has that one place kept free, and the pairs are laid again round it; at
-   * most {@link #LEAVE_ROUNDS} rounds. Kept is the round with the fewest balls shut in that lays every
-   * pair the first did. Glasgow's U8 (2026-12-17): K1, K2, K3, P7, J3 and N7 shut in by the
-   * pairs' vias and traces in the gaps round them, and open at the end of every run.
+   * T8 (the default since 2026-12-19; {@code -Dwe.pairs.leaveWays=false} without): a ball of
+   * another net that the laid pairs shut in, so that it gets neither a way out nor a dog-bone any
+   * more where it had one on the board without them ({@link WaysLeft}), has that one place kept
+   * free, and the pairs are laid again round it; at most {@link #LEAVE_ROUNDS} rounds. Kept is the
+   * round with the fewest balls shut in that lays every pair the first did. Glasgow's U8
+   * (2026-12-17): K1, K2, K3, P7, J3 and N7 shut in by the pairs' vias and traces in the gaps round
+   * them, and open at the end of every run.
    */
-  static final boolean LEAVE_WAYS = Boolean.getBoolean("we.pairs.leaveWays");
-
-  /**
-   * A trial with {@link #LEAVE_WAYS} ({@code -Dwe.pairs.leavePads}, off): the same for the pads of
-   * other parts that the laid pairs leave no place for a via ({@link WaysLeft#shutPads}).
-   */
-  static final boolean LEAVE_PADS = Boolean.getBoolean("we.pairs.leavePads");
+  static final boolean LEAVE_WAYS = !"false".equals(System.getProperty("we.pairs.leaveWays"));
 
   /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
   static final int LEAVE_ROUNDS = 6;
@@ -600,11 +595,7 @@ public final class PairsFirst {
     with.obstacles = new ArrayList<>(ready.obstacles);
     with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
     Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
-    List<WaysLeft.Way> out = new ArrayList<>(WaysLeft.shut(ready, with, options, not));
-    if (LEAVE_PADS) {
-      out.addAll(WaysLeft.shutPads(ready, with, not));
-    }
-    return out;
+    return WaysLeft.shut(ready, with, options, not);
   }
 
   /**

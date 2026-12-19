@@ -3560,3 +3560,186 @@ time cannot say this; it takes a count of the traces that must pass in front of 
 `rr-on2.jar`, seed 0, the settings of chatelet's `mb4-s0`): 9 of 9 laid, none shut in, so no round; 553 s, 9.4 GB in all (heap 8). The 18 nets' copper is
 segment for segment that of `mb4-s0`. The pairs' report is the same in `mb4-s0` to `-s4`, so it holds for the five seeds, and no whole
 mainboard run is needed for `leaveWays`.
+
+
+### 2026-12-18, 11:40: Glasgow's queue on chatelet read (`glw.sh`, `glp.sh`, `glo.sh`, ended 06:06)
+
+All fourteen runs ended with status 0; each has KiCad's hole_clearance 1 and 83 to 103 starved thermals, as every Glasgow run. `chatelet:day17/results.txt`,
+the runs `chatelet:day17/glasgow-*`. Each set adds its switch to the one above; 23 pairs laid and 3 left out in every run with pairs.
+
+| set | switches | KiCad open, seeds 0, 1, 2 | mean | open over the variants | open at U8 (the router's count) |
+|---|---|---|---|---|---|
+| `kb` | the four pair switches, `keptNoBone`, `pairs.stop=false` | 19, 17, 14 | 16.7 | 190, 182, 147 | 14, 15, 11 |
+| `lw` | + `pairs.leaveWays` | 10, 10, 11 | 10.3 | 134, 109, 142 | 2, 5, 5 |
+| `lp` | + `pairs.leavePads` | 10, 17, 12 | 13.0 | 111, 201, 147 | 4, 15, 11 |
+| `om` | + `boneOffMiddle` | 6, 10, 11 | 9.0 | 89, 113, 126 | 2, 2, 8 |
+| `om-off` | `boneOffMiddle`, pairs off | 1, 0 (seeds 0, 1) | 0.5 | 41, 26 | 0, 0 |
+
+Earlier, for the same seeds: the three pair switches (`ow`) 19, 17, 12; none of them 15, 22, 13; pairs off 3, 4.
+
+- **`keptNoBone` alone gains nothing** (16.7 against `ow`'s 16.0).
+- **`leaveWays` is the gain**: every seed better, U8's open from 11 to 15 down to 2 to 5.
+- **`leavePads` on top of it shows none**: seed 0 the same, seeds 1 and 2 worse (17 and 12 against 10 and 11), with U8 back at 15 and 11 open. Three seeds
+  do not say it harms, but nothing says it helps; /ADC/A1 at U7 stays open in every run with it (2 open at U7 in all three).
+- **`boneOffMiddle`**: with pairs off Glasgow is **complete in KiCad for the first time** (seed 1: 1326 of 1326, 0 open; seed 0: 1 open, at U2; against 3
+  and 4). With pairs, on top of `lp`: 6, 10, 11 against 10, 17, 12, every seed better or the same. Not run: `boneOffMiddle` with `leaveWays` and without
+  `leavePads`, which by the above would be the set to propose.
+- What stays open with pairs: the five plane pads of +3V3 that no copper of the plane reaches (in every run, pairs or not; KiCad does not count them),
+  2 to 8 at U8 (a ball with no way out in four of the six `lw` and `om` runs: P7, K1, N7), 1 to 2 at U7, and one each at scattered parts (U2, R142, U44).
+- The pairs themselves are as before: coupled 55 to 63 % of the length.
+
+**Queued 11:38** (the user: "Sure"): `chatelet:day17/glr.sh` (pid `glr.pid`, end `glr.end`), Glasgow whole with `leaveWays`, `boneOffMiddle` and `keptNoBone`,
+without `leavePads`, seeds 0 to 2 as `glasgow-or-s0..s2`, behind `day18/mbo.sh` (by its pid, about 21:30); two at a time, about 5 hours. **With today's jar**
+(`rr-o1.jar`): last night's sets ran jars of 2026-12-17 08:45 (`lw`, `kb`, `lp`) and 10:03 (`om`), before the evening's change to `leaveWays` (kept ways
+reach past their ends, left-out pairs' balls count, 764c9cf) and before `tidy`; a default is decided on today's code, so these three runs are the evidence
+for it, at the price of not differing from `om` by `leavePads` alone. (First queued as `glq.sh` with `rr-om.jar`; stopped while it waited.)
+
+### 2026-12-18, 17:35: Glasgow with set B on today's jar (`chatelet:day17/glr.sh`, 12:04 to 17:14), and set B's pairs on the mainboard
+
+`glasgow-or-s0..s2`: jar `day18/rr-o1.jar` (today's code, tidy the default), the pair defaults, `pairs.leaveWays`, `boneOffMiddle`, `keptNoBone`,
+`pairs.stop=false`, no `leavePads`; heat 8, 22.6 GB, 2:30 to 2:50 a run.
+
+| seed | routed | open over the variants | KiCad open | starved thermals |
+|---|---|---|---|---|
+| 0 | 1321 / 1333 | 139 | 12 in 12 nets | 101 |
+| 1 | 1321 / 1329 | 111 | 8 in 8 nets | 85 |
+| 2 | 1325 / 1336 | 123 | 9 in 8 nets | 99 |
+
+Mean 9.7 open: as yesterday's jars gave with `leaveWays` (10.3) and with `leavePads` and `boneOffMiddle` on top (9.0), and against 16.7 without
+`leaveWays` (`kb`; the pairs' default alone, `night17/glasgow-on*`: 15, 22, 13). So set B holds its gain on today's code without `leavePads`. One
+hole clearance each, as before. Running: `gls.sh` (`glasgow-os-s0..s2`, the same without `keptNoBone`), two at once from 17:15, the third after.
+
+**Set B's pairs on the mainboard** (`chatelet:day18/st1b.sh`, the pairs alone, jar o1, 17:16 to 17:31): 9 of 9, the stages as the baseline's (necked
+PCIE_FPGA_TX, ETH_TRD2, ETH_TRD1; plane vias moved: ETH_TRD2 laid). So tonight's `mbb` runs on pere do not stop at the pairs (the worry after
+`planes.offPads`: `notes/16-drawing.md`, 17:15).
+
+### 2026-12-18, 22:45: Glasgow with set B without `keptNoBone` (`chatelet:day17/gls.sh`, 17:15 to 22:35); the mainboard without it started
+
+`glasgow-os-s0..s2`: `leaveWays` + `boneOffMiddle`, jar `day18/rr-o1.jar`, the same three seeds as `glasgow-or-s*` above.
+
+| seed | routed | open over the variants | KiCad open | starved thermals |
+|---|---|---|---|---|
+| 0 | 1322 / 1331 | 107 | 9 in 9 nets | 82 |
+| 1 | 1327 / 1332 | 98 | 5 in 5 nets | 100 |
+| 2 | 1324 / 1332 | 98 | 7 in 7 nets | 97 |
+
+Mean 7.0 open against 9.7 with `keptNoBone`; every seed lower (9, 5, 7 against 12, 8, 9), and the variants' sums too (107, 98, 98 against 139,
+111, 123). One hole clearance each, as before. Three seeds, so the difference is not settled, but nothing on Glasgow speaks for `keptNoBone`: by
+itself no gain (19, 17, 14 against 19, 17, 12), and on set B it costs. It was kept for the room it frees for `leaveWays`; the runs do not show
+that room used.
+
+**The mainboard has no run of set B without it**: pere's night queue (`mbb-s0..s4`) has all three switches. So that the choice can be made
+tomorrow morning: `chatelet:day18/mbs.sh`, started 22:42 (chatelet idle, 57 GB available), `mbs-s0..s4` = `leaveWays` + `boneOffMiddle`, the same
+jar, by `day18/mb.sh` (heat 8, 8 workers, 16 GB), three at a time as `day17/mb4.sh` was (3:25 for the three, 2:30 for the two then); the end
+about 05:00, `day18/mbs.end`. First results of the night on pere (22:37): `mbb-s0` KiCad 12 open in 11 nets (baseline `mbt-s0`: 11), variants
+155; `mbg-s0` 11 open in 11 nets, variants 128.
+
+### 2026-12-19, 04:55: the mainboard with set B without `keptNoBone` (`chatelet:day18/mbs.sh`, 22:42 to 04:43)
+
+`mbs-s0..s4` = `leaveWays` + `boneOffMiddle`, jar `day18/rr-o1.jar`; the baseline `mbt-s0..s4` (pere); `mbb` = the same with `keptNoBone`
+(pere's night queue, three of five in so far).
+
+| seed | baseline `mbt`: routed, variants, KiCad open | `mbs` (without `keptNoBone`) | `mbb` (with) |
+|---|---|---|---|
+| 0 | 1231 / 1243, 144, 11 | 1231 / 1243, 144, 11 | 1230 / 1244, 155, 12 |
+| 1 | 1231 / 1243, 142, 11 | 1231 / 1243, 142, 11 | 1226 / 1243, 169, 16 |
+| 2 | 1228 / 1243, 150, 14 | 1228 / 1243, 150, 14 | 1228 / 1243, 152, 14 |
+| 3 | 1230 / 1244, 157, 11 | 1230 / 1244, 157, 11 | running |
+| 4 | 1231 / 1243, 145, 11 | 1231 / 1243, 145, 11 | on chatelet, see below |
+
+**`leaveWays` + `boneOffMiddle` change nothing on the mainboard**: every seed has the baseline's routed count, the same eight open counts
+variant by variant and KiCad's count (the vias 1891 to 1899 against 1890 to 1905: the baseline's jar is the one before `rr-o1`). As expected for
+`leaveWays` (the mainboard's pairs shut in no ball); `boneOffMiddle` finds no ball to act on there either. **`keptNoBone` is what moves the
+mainboard, and for the worse** on the three seeds read: 12, 16, 14 open against 11, 11, 14, variants 155, 169, 152 against 144, 142, 150. With
+Glasgow (9.7 against 7.0 open, the entry above) nothing speaks for it on either board.
+
+**Seed 4 of pere's queue moved to chatelet** (04:53, `day18/mb4s.sh`, `mb4s.end`): pere's runs take 2:36, not the 2:15 planned, and the last two
+would have ended about 09:20, past the time pere is mine. Pere skips them by `day18/mbb-s4.over`, `mbg-s4.over` (the `SKIP` that `mb.sh` reads);
+chatelet, idle, has them done about 07:40. Pere's queue then ends about 06:45.
+
+`giveBack.rest` so far (`mbg-s0..s2`): KiCad 11, 11, 12 open against 11, 11, 14; variants 128, 128, 143 against 144, 142, 150.
+
+### 2026-12-19, 06:35: pere's night queue ended (06:29); the short checks for set B without `keptNoBone` started
+
+Seed 3: `mbb-s3` (with `keptNoBone`) 1228 / 1244, variants 140, KiCad 13 open in 11 nets (baseline 11); `mbg-s3` (`giveBack.rest`) 1230 / 1244,
+variants 151, KiCad 11 open in 9 nets (baseline 11, variants 157). Seed 4 of both: on chatelet (`mb4s.sh`).
+
+Set B without `keptNoBone` (B2) had none of the short checks (yesterday's were with it): `day18/morn.sh` on pere, 06:31, jar `rr-o1.jar`: the
+suite with B2 on and with B2 and `giveBack.rest` on (`test-b2on.out`, `test-b2g.out`), the bench against `bench/d2` (`bench-b2on.out`), ulx3s
+seeds 0 to 2 (`ulc-s*`), PCBWorld (`pw/d19-b2`, `pw-b2.out`); end `day18/morn.end`, about 07:25.
+
+### 2026-12-19, 07:20: set B without `keptNoBone` (B2), the short checks (`day18/morn.sh`, 06:31 to 07:14)
+
+- The suite with B2 on: 400 tests, none failed (`test-b2on.out`); with B2 and `giveBack.rest` on: 400, none failed (`test-b2g.out`). (400: the
+  working tree has one test more than yesterday's 399.)
+- The bench with B2 on: all nine boards byte for byte `bench/d2` (`bench-b2on.out`).
+- PCBWorld (`pw/d19-b2`): 98 / 99 and 10 / 10, `score.json` the same file as `pw/d18-tidy`, the 109 lines of `routes.txt` the same.
+- ulx3s whole, seeds 0 to 2 (`ulc-s*`), against the baseline `ult-s*` and set B with `keptNoBone` (`ulb-s*`, yesterday):
+
+| seed | baseline: routed, variants, KiCad open, starved | B2 | B (with `keptNoBone`) |
+|---|---|---|---|
+| 0 | 495 / 499, 56, 4, 43 | 493 / 498, 61, 6, 34 | 486 / 490, 44, 6, 40 |
+| 1 | 489 / 492, 57, 3, 45 | 488 / 491, 58, 5, 43 | 488 / 490, 49, 3, 38 |
+| 2 | 482 / 488, 54, 8, 38 | 492 / 495, 64, 5, 43 | 489 / 493, 50, 4, 37 |
+| sum | 167, 15 | 183, 16 | 143, 13 |
+
+**ulx3s is the board where `keptNoBone` gains** (the variants' sums lower on every seed, 13 open against 15) and B2 by itself does not (16 against
+15; the variants a little up on every seed). So the three boards do not agree on `keptNoBone`: the mainboard worse (12, 16, 14, 13 against 11, 11,
+14, 11), Glasgow worse (9.7 against 7.0), ulx3s better. Two more ulx3s seeds of each started 07:20 (`day18/ul34.sh`: `ulu-s3,4` no switch,
+`ulc-s3,4`, `ulb-s3,4`; `ul34.end`, about 07:50).
+
+### 2026-12-19, 08:00: the tables for the defaults (every run of the night in)
+
+Jar `day18/rr-o1.jar` throughout. B2 = `pairs.leaveWays` + `boneOffMiddle`; B = B2 + `keptNoBone`; G = `giveBack.rest`.
+
+**The mainboard, five seeds** (baseline `mbt-s*` pere; B2 `mbs-s*` chatelet; B `mbb-s*`, G `mbg-s*` pere, seed 4 of both chatelet `mb4s.sh`):
+
+| seed | baseline: KiCad open, variants | B2 | B | G |
+|---|---|---|---|---|
+| 0 | 11, 144 | 11, 144 | 12, 155 | 11, 128 |
+| 1 | 11, 142 | 11, 142 | 16, 169 | 11, 128 |
+| 2 | 14, 150 | 14, 150 | 14, 152 | 12, 143 |
+| 3 | 11, 157 | 11, 157 | 13, 140 | 11, 151 |
+| 4 | 11, 145 | 11, 145 | 13, 171 | 11, 137 |
+| mean, sum | 11.6, 738 | 11.6, 738 | 13.6, 787 | 11.2, 687 |
+
+B2 is the baseline (routed and the eight variants' counts the same on every seed). `keptNoBone` on top: worse on four seeds, better on none.
+G: no seed worse, one better, the variants' sum lower on every seed. No KiCad error in any run.
+
+**ulx3s whole, five seeds** (seeds 3, 4: `day18/ul34.sh`, 07:20 to 07:53; baseline seeds 3, 4 `ulu-s*` on `rr-o1.jar` with no switch):
+
+| seed | baseline: KiCad open, variants | B2 | B |
+|---|---|---|---|
+| 0 | 4, 56 | 6, 61 | 6, 44 |
+| 1 | 3, 57 | 5, 58 | 3, 49 |
+| 2 | 8, 54 | 5, 64 | 4, 50 |
+| 3 | 5, 57 | 3, 37 | 4, 50 |
+| 4 | 5, 59 | 4, 59 | 6, 62 |
+| mean, sum | 5.0, 283 | 4.6, 279 | 4.6, 255 |
+
+On five seeds B2 and B are level in KiCad's count (23 open each against 25); the variants' sum is lower with `keptNoBone` (255 against 279), which
+does not show in what is kept. G on ulx3s and the bench: byte for byte the baseline (2026-12-18).
+
+**Glasgow whole, three seeds**: B2 9, 5, 7 (7.0); B 12, 8, 9 (9.7); the pairs' default without `leaveWays`, yesterday's jars, 16.7; with
+`leavePads` on `leaveWays` 13.0 against 10.3 without.
+
+**What I propose to the user**: B2 the default (Glasgow 16.7 to 7.0, the mainboard unchanged, ulx3s level or a little better, the bench and
+PCBWorld the same, the suite passes with it on); `keptNoBone` not (the mainboard two open worse a run, Glasgow worse, ulx3s level); G the default
+(the mainboard 11.6 to 11.2 with no seed worse, nothing else moves; the suite passes with B2 and G on); `pairs.leavePads` out; `planes.offPads`
+waits for T37. **Not run yet: B2 and G together on Glasgow**: `chatelet:day17/glt.sh`, started 07:54 (`glasgow-ot-s0..s2`, `glt.end`, about 13:15).
+
+### 2026-12-19, 10:05: the defaults changed (the user, "yes")
+
+In the code: `PairsFirst.LEAVE_WAYS`, `Dogbone.OFF_MIDDLE` and `Router.GIVE_BACK_REST` are on unless `=false`; `keptNoBone` is out (`Context.doneByKept`,
+`allDoneByKept`, the `done` nets of `Dogbone.place` and `Breakout.place`, its test; `day19/keptNoBone.patch` brings it back), and so is
+`pairs.leavePads` (`WaysLeft.shutPads` with its helpers, its test; `day19/leavePads.patch`). The suite: 398 tests (two taken out), none failed
+(`day19/test-defaults.out`). The docs: the three rows and explanations as defaults with the boards' table, the two as taken out; `docs-check` OK.
+
+Running on pere (two streams of 6 GB, `day19/chk.sh`, jar `day19/rr-d19.jar`, no switch given): the bench against `day18/bench/d2`, to be byte
+for byte; ulx3s seed 0 against `day18/ulc-s0`, to be the same file. Owed after chatelet's `glt.sh`: one mainboard seed on this jar against `mbg-s0`.
+
+### 2026-12-19, 10:23: the jar with the new defaults checked (`day19/chk.sh`, `rr-d19.jar`, no switch given)
+
+The bench: all nine boards byte for byte `day18/bench/d2` (`day19/bench-d19.out`). ulx3s whole, seed 0: the same file as `day18/ulc-s0`
+(`rr-o1.jar` with the two switches given). So the defaults in the code do what the switches did. Owed still: one mainboard seed against `mbg-s0`,
+on chatelet after `glt.sh`.

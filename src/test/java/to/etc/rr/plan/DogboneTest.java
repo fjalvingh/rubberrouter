@@ -293,7 +293,7 @@ public class DogboneTest {
 
   /**
    * A part on the other side of the board covers the middles of the four gaps round a ball by a
-   * little: with the trial the ball gets its via beside a middle, clear of that part and of the
+   * little: with {@code offMiddle} the ball gets its via beside a middle, clear of that part and of the
    * other dog-bones; the others stand where they stood.
    */
   @Test
@@ -302,9 +302,9 @@ public class DogboneTest {
     double[] c = byId(board).get(14).centre();
     Pad under = Pad.rect(500, c[0], c[1], 0.5, 0.5, 0, 0, "R1-1", Set.of(1));
     board.pads.add(under);
-    Dogbone.Result without = Dogbone.place(board, 3, Set.of(), false);
+    Dogbone.Result without = Dogbone.place(board, 3, false);
     assertEquals(Set.of(15, 20, 21), balls(without));
-    Dogbone.Result with = Dogbone.place(board, 3, Set.of(), true);
+    Dogbone.Result with = Dogbone.place(board, 3, true);
     assertEquals(Set.of(14, 15, 20, 21), balls(with));
     Map<Integer, Pad> pads = byId(with.board());
     for (Dogbone.Bone b : without.bones()) {
@@ -328,38 +328,6 @@ public class DogboneTest {
       out.add(b.ball());
     }
     return out;
-  }
-
-  /**
-   * A deep ball whose net the kept copper joins already (a pair laid first: here a stub, a via, a
-   * trace on the back and a via at the pad) gets a dog-bone like any other by default, and none where
-   * the finished nets are left out ({@code -Dwe.keptNoBone}); the ball of a net the kept copper
-   * reaches and does not join still gets one.
-   */
-  @Test
-  void aBallItsKeptCopperJoinsAlreadyNeedsNoDogbone() {
-    for (boolean whole : new boolean[] {true, false}) {
-      Board board = bga(6, Set.of());
-      Map<Integer, Pad> pads = byId(board);
-      int ball = 2 * 6 + 2; // (the third ring)
-      double[] from = pads.get(ball).centre();
-      double[] to = pads.get(36 + ball).centre();
-      double[] via = {from[0] + 0.5 * PITCH, from[1] + 0.5 * PITCH};
-      keep(board, Geo.stroke(List.of(from, via), 0.075), ball, Set.of(0));
-      keep(board, Pad.circlePolygon(via[0], via[1], 0.225), ball, null);
-      keep(board, Geo.stroke(List.of(via, to), 0.075), ball, Set.of(1));
-      if (whole) {
-        keep(board, Pad.circlePolygon(to[0], to[1], 0.225), ball, null);
-      }
-      assertEquals(whole ? Set.of(ball) : Set.of(), Context.allDoneByKept(board));
-      assertTrue(Dogbone.place(board, 3, Set.of()).bones().stream().anyMatch(b -> b.ball() == ball));
-      Dogbone.Result r = Dogbone.place(board, 3, Context.allDoneByKept(board));
-      assertEquals(!whole, r.bones().stream().anyMatch(b -> b.ball() == ball));
-      // (and the same for a ball of the outer rings and its way out)
-      int second = 1 * 6 + 2;
-      assertTrue(Breakout.place(board, 3, Set.of()).bones().stream().anyMatch(b -> b.ball() == second));
-      assertTrue(Breakout.place(board, 3, Set.of(second)).bones().stream().noneMatch(b -> b.ball() == second));
-    }
   }
 
   /**

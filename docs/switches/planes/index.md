@@ -21,6 +21,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-joinrounds"></a>`we.planes.joinRounds` | 6 | knob | With `planes.join`: rounds of counting and placing, at most. They go on while a join between two groups is left to try. |
 | <a id="we-planes-joinrescue"></a>`we.planes.joinRescue` | on | knob | With `planes.join`: a join for which no way had room is given one by `Ripup.rescue` (what of the router's own is in its way goes out, the join goes in, they are put back where they fit), kept only if the board then draws clean and nothing is open that was not. |
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
+| `we.planes.offPads` | off | candidate | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. See [below](#we-planes-offpads). |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -61,6 +62,32 @@ It does what it says. On ulx3s at K = 2 there is a third less trace on In1.Cu (t
 the end is no better: KiCad open 2, 3, 6 against 4, 1, 3 on three seeds, and up to twice as slow. The traces
 kept off In1.Cu go to In2.Cu, which carries the GND pour, so the cutting moves to the other plane, and the
 signals lose a layer's worth of room. With the joins in place the cuts were mended already. It stays off.
+
+## <a id="we-planes-offpads"></a>A plane via kept off the pad's neighbours: `planes.offPads` (a trial, off)
+
+A pad of a plane net that its plane does not reach gets a via beside it, at the nearest place a via may stand. The
+copper of the pad's own net is not in a via's way, so between pads of one net at a fine pitch the nearest place is
+often **on the next pad**: at a row of ground pins 0.5 mm apart the place diagonally off the end of one pin, 0.05 mm
+from it, lies on its neighbour. A via on a pad is legal only where it is filled and capped, and the router
+[warns of each](../drawing/index.md#we-tidy) that the last pass could not move off again.
+
+With `-Dwe.planes.offPads=true` the places are tried in two rounds: first only those that are 0.05 mm clear of every
+other pad of the net on that side of the board, nearest first; and only if none of them will do, the others. No pad
+loses its via by it: a via goes onto a pad where that is the only place. A pad more than three vias across is not
+kept clear of: that is a part's thermal pad, which is joined by a via in it, often the via of the pin beside it standing
+in its edge.
+
+!i Tried on 2026-12-18. Placing the vias alone, before anything is routed: the mainboard has 72 vias on a pad of their
+!i net without the switch and 28 with it (those left are at capacitors under its large array, whose pads cover the
+!i place of a ball's via, and three more), for 8 vias more of 924. On the bench seven boards route the same; ulx3s has
+!i 2 vias on a pad at the end where it had 11, with 3 vias more; km11g-small has none where it had 1, with 18 vias and
+!i 3 % of trace more in that one run. Over runs with their input stirred km11g-small is routed in full with and without
+!i it (6 vias more) and ulx3s leaves as many open; a set of 109 small boards passes the same, board by board.
+!i 
+!i It stays off for one reason: on the mainboard the [pairs laid first](../routing/index.md#we-pairs-alone) come out one pair short
+!i with it, and the run stops there. No via stands in that pair's way. The laying of the pairs is chosen among eight
+!i variants by a narrow margin, and a plane via moved anywhere on the board is enough to change the choice; that is
+!i to be mended in the pairs' stage first.
 
 ## <a id="we-planes-stubs"></a>Plane vias laid when the signals are routed: `planes.stubs` (a trial, off)
 

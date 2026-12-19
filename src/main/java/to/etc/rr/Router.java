@@ -4655,12 +4655,13 @@ public final class Router {
   static final boolean GIVE_BACK_DRAWN = !"false".equals(System.getProperty("we.giveBack.drawn"));
 
   /**
-   * T9 trial ({@code -Dwe.giveBack.rest}, off): where the drawing breaks a rule with the room given
-   * back, only the narrowed gates its traces pass keep their narrowing, and the board is drawn
-   * again, up to {@link #GIVE_BACK_TRIES} times. Without it one broken rule anywhere refuses the
-   * room to every gate (the mainboard, 2026-12-17: refused in 39 of 40 variants, in 32 for one rule).
+   * T9 (the default since 2026-12-19; {@code -Dwe.giveBack.rest=false} without): where the drawing
+   * breaks a rule with the room given back, only the narrowed gates its traces pass keep their
+   * narrowing, and the board is drawn again, up to {@link #GIVE_BACK_TRIES} times. Without it one
+   * broken rule anywhere refuses the room to every gate (the mainboard, 2026-12-17: refused in 39 of
+   * 40 variants, in 32 for one rule).
    */
-  static final boolean GIVE_BACK_REST = Boolean.getBoolean("we.giveBack.rest");
+  static final boolean GIVE_BACK_REST = !"false".equals(System.getProperty("we.giveBack.rest"));
 
   /** How often {@link #GIVE_BACK_REST} gives back and draws. */
   static final int GIVE_BACK_TRIES = 5;

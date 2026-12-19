@@ -183,7 +183,7 @@ the routing kept free for a way out stays free of other nets.
 !w solder runs off into an open one. The router does not forbid it, as there may be no other place, but it warns: the
 !w report has a line `WARNING: 4 vias stand on a pad of their own net: they need filling and capping, or moving by hand`,
 !w followed by a line a via with its net, the pad, the place and why it was not moved (`GND: a via on C54-2 at (169.16,
-!w 94.70) (no free place within 1.5 mm: pads of its net lie all round)`). Each is also a note of the routing, so that
+!w -94.70) (no free place within 1.5 mm: pads of its net lie all round)`). Each is also a note of the routing, so that
 !w the KiCad plugin's window can go to it. The warning is given with the tidying off as well. A via wholly inside a
 !w thermal pad is not warned of.
 
@@ -214,7 +214,7 @@ the routing kept free for a way out stays free of other nets.
 | <a id="we-t1-gentle"></a>`we.t1.gentle` | off | out | The repair does not negotiate: the gates narrowed at the violations are legalised, and nothing else moves. Worse. |
 | <a id="we-t1-bestrepair"></a>`we.t1.bestRepair` | off | out | The repair round that would leave fewest open, once what breaks a rule is dropped, is the one gone on from. The bench loses on km11g-big. |
 | `we.giveBack.drawn` | on | default | After the narrowed gates get their room back (`Router.giveBack`), the board is drawn again, and the room stays given back only if that drawing is clean. See below. Default since 2026-12-05; `=false` to go back. |
-| `we.giveBack.rest` | off | candidate | Where that drawing breaks a rule, only the narrowed gates on the traces concerned stay narrow; the others get their room back, and the board is drawn again. [Explained below](#we-giveback-rest). |
+| `we.giveBack.rest` | on | default | Where that drawing breaks a rule, only the narrowed gates on the traces concerned stay narrow; the others get their room back, and the board is drawn again. [Explained below](#we-giveback-rest). |
 
 With `--fast` the repair's negotiation has no rounds (`Options.repairRounds`, 5 otherwise) and legalises by
 `rip`. On the mainboard no repair negotiation round ever beat its round 0 (`notes/08-drawing.md`, section 11):
@@ -244,15 +244,19 @@ anywhere then refuses it to all of them. On the mainboard that happened in 39 of
 for one broken rule. Over the eight variants of one seed it was always the same place, or its like 15 mm further on: a
 wide supply trace that bends round the corner of a resistor's pad, 0.010 mm too near.
 
-With `giveBack.rest` (off, a candidate since 2026-12-17) only the narrowed gates that a trace of the broken rule passes
+With `giveBack.rest` (on since 2026-12-19) only the narrowed gates that a trace of the broken rule passes
 stay narrow. The others get their room back and the board is drawn again, up to five times in all. If no drawing is
-clean, all stay narrow, as without the switch.
+clean, all stay narrow, as without it.
 
 On that seed's eight variants, gone on from the end of the repair, the second drawing was clean each time: one or two
 gates stayed narrow and 23 to 54 got their room back. Over the eight variants 173 connections were left open against
 183, fewer in four of them and more in none. The best variant, the one that is kept, stayed at 11.
 
-!i One seed only: the other seeds and the other boards are still to be measured.
+On whole runs of the mainboard, five seeds, KiCad counts 11, 11, 12, 11 and 11 connections open (11.2 on average)
+against 11, 11, 14, 11 and 11 (11.6): no seed worse and one better. Over the eight variants of each seed fewer
+connections are left open on every seed (687 in all against 738). The nine bench boards and ulx3s are routed byte for
+byte the same with it: on a board where the drawing with the room given back is clean, or no gate was narrowed, there is
+nothing for it to do. `-Dwe.giveBack.rest=false` turns it off.
 
 ### The replay
 

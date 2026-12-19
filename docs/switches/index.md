@@ -104,7 +104,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.exact.debug` | off | tool | [exact](exact/index.md#we-exact-debug) |
 | `we.exitEdge` | off | candidate | [pads](pads/index.md#we-exitedge) |
 | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
-| `we.giveBack.rest` | off | candidate | [drawing](drawing/index.md#we-giveback-rest) |
+| `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
 | `we.grownBase` | on | default | [map](map/index.md#we-grownbase) |
@@ -134,10 +134,10 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.moveVias` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-movevias) |
-| `we.pairs.leaveWays` | off | candidate | [routing](routing/index.md#we-pairs-leaveways) |
-| `we.pairs.leavePads` | off | candidate | [routing](routing/index.md#we-pairs-leavepads) |
-| `we.boneOffMiddle` | off | candidate | [routing](routing/index.md#we-boneoffmiddle) |
-| `we.keptNoBone` | off | candidate | [routing](routing/index.md#we-keptnobone) |
+| `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
+| `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |
+| `we.boneOffMiddle` | on (since 2026-12-19) | default | [routing](routing/index.md#we-boneoffmiddle) |
+| `we.keptNoBone` | off | out | [routing](routing/index.md#we-keptnobone) |
 | `we.pairs.fan` | on | knob | [routing](routing/index.md#we-pairs-fan) |
 | `we.pairs.ports` | on | knob | [routing](routing/index.md#we-pairs-ports) |
 | `we.pairs.portReach` | 8 | knob | [routing](routing/index.md#we-pairs-portreach) |
@@ -176,6 +176,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.joinNear` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinnear) |
 | `we.planes.joinRounds` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrounds) |
 | `we.planes.joinRescue` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrescue) |
+| `we.planes.offPads` | off | candidate | [planes](planes/index.md#we-planes-offpads) |
 | `we.planes.stubs` | off | candidate | [planes](planes/index.md#we-planes-stubs) |
 | `we.planes.stubs.debug` | off | tool | [planes](planes/index.md#we-planes-stubs-debug) |
 | `we.planes.stubs.first` | off | tool | [planes](planes/index.md#we-planes-stubs-first) |

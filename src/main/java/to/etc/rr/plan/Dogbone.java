@@ -51,12 +51,12 @@ public final class Dogbone {
   public static final int LEAST = 16;
 
   /**
-   * A trial ({@code -Dwe.boneOffMiddle}, off): a ball of a routed net that gets no dog-bone, the
-   * middle of each gap round it being taken, gets one beside the middle where its via fits (two
-   * resistors on the other side of the board cover the middles round two balls of Glasgow's U8 by
-   * 0.02 and 0.07 mm, and both stayed open in every run, 2026-12-17).
+   * The default since 2026-12-19 ({@code -Dwe.boneOffMiddle=false} without): a ball of a routed net
+   * that gets no dog-bone, the middle of each gap round it being taken, gets one beside the middle
+   * where its via fits (two resistors on the other side of the board cover the middles round two
+   * balls of Glasgow's U8 by 0.02 and 0.07 mm, and both stayed open in every run, 2026-12-17).
    */
-  static final boolean OFF_MIDDLE = Boolean.getBoolean("we.boneOffMiddle");
+  static final boolean OFF_MIDDLE = !"false".equals(System.getProperty("we.boneOffMiddle"));
 
   /** Of the pitch: how far from the middle of a gap such a via is at most, and the steps it is tried in. */
   static final double OFF_MOST = 0.3;
@@ -292,18 +292,11 @@ public final class Dogbone {
    * Pad#boned} set; the input is not changed.
    */
   public static Result place(Board board, int depth) {
-    return place(board, depth, Context.doneByKept(board), OFF_MIDDLE);
+    return place(board, depth, OFF_MIDDLE);
   }
 
-  static Result place(Board board, int depth, Set<Integer> done) {
-    return place(board, depth, done, OFF_MIDDLE);
-  }
-
-  /**
-   * {@link #place(Board, int)}; {@code done}: the routed nets whose balls get none, joined already by
-   * copper that is kept; {@code offMiddle}: {@link #OFF_MIDDLE}.
-   */
-  static Result place(Board board, int depth, Set<Integer> done, boolean offMiddle) {
+  /** {@link #place(Board, int)}; {@code offMiddle}: {@link #OFF_MIDDLE}. */
+  static Result place(Board board, int depth, boolean offMiddle) {
     Rules rules = board.rules;
     int nlayers = board.layers.size();
     if (nlayers < 2 || !(rules.viaDiameter > 0)) {
@@ -375,7 +368,7 @@ public final class Dogbone {
         boolean plane = board.planeNets.contains(ball.netId);
         if (ball.netId < 0
             || (plane ? Fanout.covered(board, ball) || !inner.containsKey(ball.netId)
-                : !routed.contains(ball.netId) || done.contains(ball.netId) || (ring < depth && !ball.boneAlways))) {
+                : !routed.contains(ball.netId) || (ring < depth && !ball.boneAlways))) {
           continue;
         }
         List<int[]> gaps = new ArrayList<>(); // (gap i, gap j: doubled), cost
