@@ -8,9 +8,9 @@ menu:
 What the router makes of real boards, as it leaves them: drawn from the session file it wrote, every trace and via at
 its true size. The top layer is red, the bottom blue, inner layers green and yellow; pads are gold, darker where they
 are on the bottom only. The pictures are vector drawings: open one to zoom in as far as you like. Each is one run with
-the defaults of 2026-12-19; the caption gives its figures. All but the mainboard's sessions were written with their curves as arcs
+the defaults of 2026-12-19; the caption gives its figures. The sessions were written with their curves as arcs
 ([`ses.arcs`](../switches/drawing/index.md#we-ses-arcs), a trial that changes nothing of the routing), so a curve is
-round there at any size. Every session shown checks clean against its board's rules
+round here at any size. Every session shown checks clean against its board's rules
 by the router's own check; what KiCad finds is said where it was asked.
 
 ## Boards that route in full
@@ -41,7 +41,7 @@ pads.
 
 The board the router is being made for: four layers (two of them planes), 3400 pads and a 484-ball BGA at 1.0 mm pitch
 (U1, an FPGA). The run shown routes 1231 of 1243 connections with 1891 vias. KiCad counts 11 of its 2358 connections
-open and finds no error. Over five seeds KiCad counts 11 or 12 open. It took 2 h 34 min, with a second run beside it on
+open and finds no error. Over five seeds KiCad counts 11 or 12 open. It took 2 h 42 min, with other runs beside it on
 the same machine.
 
 ![The omnibone mainboard, with its nine differential pairs: 1231 of 1243 connections.](mainboard.svg)

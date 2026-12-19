@@ -1617,3 +1617,14 @@ give-back, last fill, slide and the planes' join at a variant's end (the order i
 `joinPlanes`); the unused dog-bones and ways out left off; then the tidy pass (`PeepholePass`) and the writing. The sentence under it, section 12
 of that page and the architecture page's one picture follow. **Not gone through**: the rest of the two pages (the architecture's section 3, "the
 pipeline in detail", is older than the pairs' two stages and the tidying).
+
+### 2026-12-19 21:40: the mainboard with arcs in KiCad; its pictures drawn from it
+
+`chatelet:day18/mba-s0` (seed 0, `-Dwe.ses.arcs=true`, jar `day19/rr-arcs.jar`; 2:42 beside the last `mbp` seeds and Glasgow) against `mbd-s0`:
+the same routing (1231 of 1243, the variants 128 [19, 13, 17, 19, 13, 10, 17, 20], 1891 vias), **KiCad no error, 11 open in 11 nets, its report the
+same count for count** (37 lines, 11 unconnected; the pairs coupled 93 %). The session: 34 653 straight tracks and 4127 arcs, 38 780 where 63 008
+(62 %). The session is copied to `day19/mba-s0/`.
+
+All eight pictures of the mainboard (`docs/examples`, `docs/using/pairs`, `docs/using/bga`) drawn from it with true arcs; the pair views are as in
+seed 1, the captions hold. The examples page says seed 0's time (2 h 42 min, other runs beside it) and that the sessions were written with arcs; the
+switch's table in `docs/switches/drawing` has the mainboard's row. Still running: `chatelet:day17/glasgow-arcs-s0` (since 19:48).
