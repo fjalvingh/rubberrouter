@@ -3743,3 +3743,16 @@ for byte; ulx3s seed 0 against `day18/ulc-s0`, to be the same file. Owed after c
 The bench: all nine boards byte for byte `day18/bench/d2` (`day19/bench-d19.out`). ulx3s whole, seed 0: the same file as `day18/ulc-s0`
 (`rr-o1.jar` with the two switches given). So the defaults in the code do what the switches did. Owed still: one mainboard seed against `mbg-s0`,
 on chatelet after `glt.sh`.
+
+### 2026-12-19, 13:25: Glasgow with all three new defaults: `giveBack.rest` changes nothing there
+
+`chatelet:day17/glt.sh` (jar o1, `leaveWays` + `boneOffMiddle` + `giveBack.rest`, 07:54 to 13:24), `glasgow-ot-s0..s2` against `glasgow-os-s0..s2`
+(without `giveBack.rest`):
+
+| seed | routed | variants' sum | KiCad open | hole clearance | starved thermals | against `os` |
+|---|---|---|---|---|---|---|
+| 0 | 1322 / 1331 | 107 | 9 | 1 | 82 | the same figures, variant by variant |
+| 1 | 1327 / 1332 | 98 | 5 | 1 | 100 | the same |
+| 2 | 1324 / 1332 | 98 | 7 | 1 | 97 | the same |
+
+So Glasgow's baseline with the defaults of today is 9, 5, 7 (7.0) either way; `glasgow-ot-s*` are the runs with exactly the defaults.

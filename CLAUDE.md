@@ -57,7 +57,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-19, 10:00)
+## Now (2026-12-19, 19:50)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
@@ -69,12 +69,13 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   the new baseline); the bench's reference is now `day18/bench/d2` (`-Dwe.tidy=false`: `day17/bench/def`). A via left on a pad of its net is warned of in the report and the notes (the user: allow and warn; a general
   prevention step is not planned). **`we.planes.offPads`** (2026-12-18, off): a plane pad's via keeps off the other pads of its net (41 of the mainboard's 68
   vias on a pad were that); **the mainboard stops with it** (the pairs' stage loses /mpu/ETH_TRD2: no via in the way, the stage hangs on which variant wins
-  a race, **T37**, `notes/16-drawing.md` 17:15 and 19:20), so it is no candidate until T37. **T37 is next after the defaults (the user, "Yes")**: a scratch probe
-  that takes back the necks given for another pair's sake when a pair fails lays 9 of 9 in the three losing cases; build it as a switch, off (`scratchpad/tb`, `day18/tb.sh`). **The defaults were decided on 2026-12-19** (the user, "yes"; the tables in `notes/11-pairs.md` 2026-12-19 08:00): `pairs.leaveWays`, `boneOffMiddle` and
+  a race, **T37**, `notes/16-drawing.md` 17:15 and 19:20), so alone it is no candidate. **T37 built 2026-12-19: `we.pairs.takeBack`** (off;
+  `notes/16-drawing.md` 12:20): when a pair fails at the end of the pairs' stage, the necks laid pairs got for another pair's sake are taken back and the pairs
+  laid once more, kept if more pairs are laid; the mainboard's losing layings 9 of 9, the bench the same off and on, Glasgow and ulx3s give no neck so it cannot
+  act there. The suite passes with both on, PCBWorld the same; ulx3s whole with both, five seeds, a draw (`day18/ulp-s*`). T37's and T40's switches, tests, docs and notes are committed and pushed (2026-12-19, the user; the repository is `fjalvingh/rubberrouter` since that day). **The defaults were decided on 2026-12-19** (the user, "yes"; the tables in `notes/11-pairs.md` 2026-12-19 08:00): `pairs.leaveWays`, `boneOffMiddle` and
   `giveBack.rest` are the default (`=false` goes back; Glasgow KiCad 16.7 to 7.0 open, the mainboard 11.6 to 11.2, ulx3s 5.0 to 4.6), `keptNoBone` and
-  `pairs.leavePads` are taken out (`notes/tried.md`, the patches in `day19/`), `planes.offPads` waits for T37. The new baselines: the mainboard
-  `day18/mbg-s*`, ulx3s `day18/ulc-s*`, Glasgow `chatelet:day17/glasgow-os-s*` (`notes/state.md`). Running: chatelet `day17/glt.sh` (Glasgow with all three,
-  `glt.end`, about 13:15); owed after it: one mainboard seed on the new jar (`day19/rr-d19.jar`: the bench byte for byte `bench/d2`, ulx3s seed 0 the same file as `ulc-s0`, 398 tests). **To look at after T37 (the user, 2026-12-19)**, from the Python project's later work: T38 spoke traces for starved pads, T39 two traces of a net into a pad drawn as one, T40 arcs in the session, T41 perhaps a slack measure. Open: one starved thermal more a ulx3s run.
+  `pairs.leavePads` are taken out (`notes/tried.md`, the patches in `day19/`). The new baselines: the mainboard
+  `day18/mbg-s*`, ulx3s `day18/ulc-s*`, Glasgow `chatelet:day17/glasgow-os-s*` (`glasgow-ot-s*` with `giveBack.rest` given: the same figures; `notes/state.md`). **The mainboard with `planes.offPads` and `takeBack`, three seeds: nine pairs laid each time, but KiCad 17, 17, 15 open where 11, 11, 12** (`mbp-s0..s2`; seeds 3 and 4 stopped at 19:47, the user: why finish the rest; `notes/16-drawing.md` 19:50): `offPads` is a loss on the mainboard; `takeBack` does its work but has nothing to act on without it. **Decided 2026-12-19 (the user, "Ok, agreed."): both stay off, `takeBack` a trial, `planes.offPads` out; T37 closed.** **From the Python project's later work (the user, 2026-12-19)**: first looks at T38 (room for a spoke trace at 67 % of ulx3s' starved pads, 41 % of Glasgow's), T39 (looks only: 43 places at pads and 71 at vias on the mainboard) and T40 are in `notes/16-drawing.md` 18:00 and 18:05. **T40 built 2026-12-19 (the user: "T40 seems cheaper, let's try that"): `we.ses.arcs`** (off; `io.Arcs`): the session's curves as arcs of at most a quarter turn, the routing the same; the bench's tracks 64 to 99 % of before, ulx3s whole in KiCad the same report with 820 arcs; the suite 407 with it off, two wire-counting tests fail with it on. Running on chatelet (`day19/arcs-c.sh`, end file `day19/arcs-c.end`): the mainboard with arcs `day18/mba-s0` against `mbd-s0` (since 18:52, about 22:00) and Glasgow `day17/glasgow-arcs-s0` against `glasgow-ot-s0` (since 19:48, 22:00 to 23:00). **Both machines go off about 0:00 on 2026-12-20.** T41 perhaps a slack measure. Open: one starved thermal more a ulx3s run.
 - **T8 closed 2026-12-13; pairs the default since 2026-12-16** (`-Dwe.pairs=false` off; laid first and kept,
   price 10); the mainboard 18.0 open in KiCad (designers' pairs locked 19.0), Glasgow about 8 more than the
   designers' at U8, which stays. Parked: J6, the neck, the price sweep, T8b, T23.
@@ -116,6 +117,10 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   and tell the user, who decides whether it may finish. A run that is going wrong or is no longer useful may be
   stopped (say so, and note it in the journal): that gives the time to something else (the user, 2026-12-10,
   replacing "never stop it" of 2026-12-06).
+- **A set of runs that decides a question stops when the answer can no longer change** (the user, 2026-12-19): say
+  before the set starts what it decides and by what measure, read every result as it comes (a waiter on each result
+  line, not only on the end file), and stop the rest when they cannot turn it; the room goes to the next thing.
+  **Early only for a "no"**: a "yes" that makes a default gets every seed agreed.
 - **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
   in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
   Using chatelet as well, driven from here, is planned.
@@ -135,7 +140,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- `./gradlew -q test fatJar` runs the tests (398 on 2026-12-19, all passing; about 5 minutes on pere, 6 on
+- `./gradlew -q test fatJar` runs the tests (407 on 2026-12-19, all passing; about 5 minutes on pere, 6 on
   chatelet) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.

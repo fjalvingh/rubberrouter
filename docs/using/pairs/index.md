@@ -8,7 +8,7 @@ A differential pair is two nets that carry one signal between them: Ethernet, US
 should run side by side at a fixed gap, change layer together, and arrive with the same length. The router
 recognises pairs by their names, reports on every one of them, and can lay them as pairs.
 
-![The PCIe pairs of a four-layer board next to its 484-ball BGA, laid by the router: one pair parts round its two coupling capacitors and meets again, one has a small meander (top middle) to make its two lengths equal.](pcie-pairs.png)
+![The PCIe pairs of a four-layer board above its 484-ball BGA (the balls along the bottom), laid by the router: two pairs each part round their two coupling capacitors and join again, with meanders (the bumps on the left one) that make the two lengths of a pair equal; two more run straight down to the balls in the middle.](pcie-pairs.svg)
 
 !i **Routing as pairs is on by default** (since 2026-12-16). `-Dwe.pairs=false` (in the plugin: **More
 !i options**) routes each net of a pair like any other net, and only reports on it as a pair.
@@ -75,7 +75,7 @@ What the router does at the ends:
   part's pin field, as the custom rules allow; where P and N would cross at an end, one lead is **turned**
   round the other's pad.
 
-![Three Ethernet pairs fanning in at a 0.4 mm-pitch board-to-board connector: each pair splits to its two pins, past the ground pin between them, and leaves as a pair; one changes layer through a pair of vias on its way.](eth-pairs.png)
+![The Ethernet pairs at a 0.4 mm-pitch board-to-board connector: three arrive on the bottom layer (blue) from the left and come up through a via for each of their two traces, one arrives on the top layer (red) from above. A pair stays together up to the connector and parts only there, each trace to its own pin; the thin stretches are traces necked down among the pins.](eth-pairs.svg)
 
 ## Equal lengths: the meanders
 

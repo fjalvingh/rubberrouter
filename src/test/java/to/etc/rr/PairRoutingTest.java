@@ -793,4 +793,30 @@ class PairRoutingTest {
     assertEquals(Set.of(0, 1, 6, 7), PairsFirst.laidAsPairs(pairs, laid, all));
     assertEquals(all, PairsFirst.laidAsPairs(pairs, Map.of(), all));
   }
+
+  /**
+   * T37: a neck a laid pair got for another pair's sake is taken back when a pair fails; a pair's
+   * own necks stay, and so do those of a pair that is not laid itself. Nothing while every pair is laid.
+   */
+  @Test
+  void aNeckGivenForAnotherPairsSakeIsTakenBackWhenAPairFails() {
+    var j1 = Geo.box(0, 0, 2, 2);
+    var j3 = Geo.box(10, 0, 12, 2);
+    PairsFirst.Grant own1 = new PairsFirst.Grant("D1", "J1", j1, null);
+    PairsFirst.Grant own2 = new PairsFirst.Grant("D2", "J1", j1, null);
+    PairsFirst.Grant own2b = new PairsFirst.Grant("D2", "J3", j3, null);
+    PairsFirst.Grant sake3 = new PairsFirst.Grant("D3", "J1", j1, "D1");
+    PairsFirst.Grant sake2 = new PairsFirst.Grant("D2", "J3", j3, "D1");
+    List<PairsFirst.Grant> grants = List.of(own1, own2, sake3, own2b, sake2);
+
+    assertEquals(List.of(), PairsFirst.takenBack(grants, Set.of()), "every pair laid: nothing is taken back");
+    assertEquals(List.of(sake3), PairsFirst.takenBack(grants, Set.of("D2")), "D3 is laid, D2 is not");
+    assertEquals(List.of(sake3, sake2), PairsFirst.takenBack(grants, Set.of("D4")));
+    assertEquals(List.of(), PairsFirst.takenBack(List.of(own1, own2), Set.of("D2")), "a pair's own necks stay");
+
+    Map<String, org.locationtech.jts.geom.Geometry> necks = PairsFirst.necks(List.of(own1, own2, own2b, sake2));
+    assertEquals(Set.of("D1", "D2"), necks.keySet(), "D3 necks nowhere any more");
+    assertEquals(8.0, necks.get("D2").getArea(), 1e-9, "both of D2's ends");
+    assertEquals(4.0, necks.get("D1").getArea(), 1e-9);
+  }
 }

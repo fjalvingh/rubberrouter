@@ -240,6 +240,20 @@ public final class Check {
       String name = Dsn.str(net.get(1));
       for (List<Object> wire : Dsn.children(net, "wire")) {
         List<Object> p = Dsn.child(wire, "path");
+        if (p == null) {
+          // an arc (start, end, centre; the short way round), taken as chords of a degree
+          List<Object> q = Dsn.child(wire, "qarc");
+          if (q != null && q.size() >= 9) {
+            double[] v = new double[6];
+            for (int i = 0; i < 6; i++) {
+              v[i] = Num.parse(q.get(3 + i)) * scale;
+            }
+            wires.add(
+                new Wire(name, Dsn.str(q.get(1)), Num.parse(q.get(2)) * scale,
+                    Arcs.chords(new double[] {v[0], v[1]}, new double[] {v[2], v[3]}, new double[] {v[4], v[5]})));
+          }
+          continue;
+        }
         List<Double> nums = new ArrayList<>();
         for (Object v : p.subList(3, p.size())) {
           nums.add(Num.parse(v) * scale);

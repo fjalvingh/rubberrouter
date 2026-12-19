@@ -27,6 +27,7 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | `we.cutBones.whole` | on | default | A way out whose routes join it only at its ball (a trace straight onto the ball) is left out: none of it leads anywhere (mainboard PCIE_MPU_TX_P at U1-B8, 1.5 mm dangling). |
 | `we.tidy` | on | default | The finished board is tidied. Round the balls of a ball grid: a way out or dog-bone of a connected ball that nothing uses is left out, as is a dog-bone's via used on one layer only; a trace that turns back at the end of a way out is pulled straight. Then all of the board, a small place at a time: ends that lead nowhere and vias that join nothing go, a stretch between two vias is laid on the layer of its ends where it fits there, vias are moved off the pads of their own net, traces are pulled straight and their corners rounded. Default since 2026-12-18; `=false` to go back. [Explained below](#we-tidy). |
 | <a id="we-tidy-pass"></a>`we.tidy.pass` | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board, and keeps what is tidied round the balls while the routing is drawn. To tell the two apart. |
+| `we.ses.arcs` | off | candidate | The curves of the traces are written to the session as arcs, a quarter turn at most each, where the drawing holds them as short straight pieces. The routing is the same ([see below](#we-ses-arcs)). |
 | <a id="we-t1-withdraw"></a>`we.t1.withdraw` | off | out | A wire that a repair round made worse loses the repair's discs, for good. Drawings a fifth cleaner and the mainboard over three seeds 293 per variant against 317, but decided: "its effect seems to be marginal" (the user, 2026-11-25). |
 | <a id="we-t1-withdrawlast"></a>`we.t1.withdrawLast` | off | out | With `t1.withdraw`: only the discs the last round added are taken back. |
 | <a id="we-t1-near"></a>`we.t1.near` | 0 | out | Discs from the map's corners near a trace that its own triangles do not give it. 1: in place of the repair's discs from the check; 2: both. Worse: the pull follows any disc it is given. |
@@ -197,6 +198,51 @@ the routing kept free for a way out stays free of other nets.
 !i On ulx3s, three runs: the same connections open, no via left that joins nothing, 6 or 7 of 22 vias moved off
 !i their pad (the others are dog-bone vias under a capacitor on the back, with no free place near), and one thermal
 !i relief more that KiCad reports as starved, at a pad whose own traces the pass laid anew.
+
+### <a id="we-ses-arcs"></a>Curves written as arcs: `ses.arcs` (a trial, off)
+
+**What it answers.** A trace's curve, a rounded corner or the turn round a pad or a via, is drawn as short
+straight pieces that each turn at most 6 degrees: fifteen pieces for a quarter turn. The session holds every piece,
+and the editor that reads it makes a track of each: more than half the tracks of a routed board are such pieces. They
+look like a curve, but they cannot be dragged or edited as one.
+
+**What it does.** With `-Dwe.ses.arcs=true` the writer of the session finds each curve again: two or more corners
+in a row that turn the same way by the same angle, with pieces of the same length between them. The pieces of a
+curve touch its arc at their middles, and the straight piece before and after touches it half a piece from the
+corner; that gives the arc's centre, its radius and its two ends. The arc is written as `(wire (qarc ...))` from
+end to end, in parts of at most a quarter turn, and the straight pieces before and after end on it. Nothing of
+the routing or of the drawing changes, and the window shows the board as before; only the session differs.
+
+The arc lies a little inside the pieces it replaces, by as much as their corners stand off it. A curve is taken only
+where that is 1 µm or less, the precision the router works to; a wider curve cut so coarsely that its corners stand
+off more stays as pieces, and so does a hair's turn with a radius under 0.05 mm.
+
+!i An arc of more than a half turn is read the short way round by KiCad's import; that is why an arc is written in
+!i parts of a quarter turn at most. KiCad 10 makes an arc track of each part, on its layer, at its width and net.
+
+**On the boards.** The routing is the same with it, on every board, and the written session keeps the rules by the
+router's own measure. The tracks a session makes (a third to a half of them are single straight pieces, most of those the
+teardrops', which stay as they are):
+
+| Board | Tracks without | With | Arcs among them |
+|---|---|---|---|
+| blinkSP1 | 3129 | 2084 (67 %) | 153 |
+| km11g-small | 10 648 | 7159 (67 %) | 520 |
+| km11g-big | 18 964 | 12 117 (64 %) | 999 |
+| RAM Selector Tree | 23 323 | 17 363 (74 %) | 1788 |
+| ALU | 13 097 | 11 573 (88 %) | 612 |
+| omnibone-bareboard | 1281 | 1163 (91 %) | 19 |
+| ulx3s (the bench's part of it) | 6079 | 5692 (94 %) | 246 |
+| Word of RAM | 2460 | 2336 (95 %) | 80 |
+| Micromouse2026PCB | 2134 | 2104 (99 %) | 30 |
+| ulx3s, the whole board | 22 050 | 19 222 (87 %) | 820 |
+
+The whole ulx3s read into KiCad and checked there: 820 arc tracks, and its report is the same as without the
+switch, count for count (the same connections open, the same errors, none of them at an arc).
+
+!i It is off: a trial. A wide rounded corner is drawn in pieces of 6 degrees whatever its radius, so above a radius
+!i of 0.7 mm its corners stand off the arc by more than 1 µm and it stays as pieces; that is why some boards gain
+!i little.
 
 ## The repair
 

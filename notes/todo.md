@@ -235,19 +235,29 @@ others as postponed/parked"); change it here when the order changes.
   measure", of the ideas read in the Python project's later work, `16-drawing.md` 2026-12-19 10:10). KiCad's `starved_thermal` (T23, parked: Glasgow 82
   to 101 a run, ulx3s 34 to 48, CPArti 49): after the routing, a plane pad that the fill reaches by fewer spokes than its zone asks gets short traces of
   its net from the pad into the fill, which KiCad counts as spokes; nothing of the routing moves. There: `pour_spokes`, with the other pour joins
-  mask and thermal errors 96 to 38 over 32 boards. **To look at first**: whether `tools/starved.py` takes KiCad's spoke angle by pad shape (45 degrees
-  only for a `circle` pad, 90 for an oval or rounded pad as wide as long); on Glasgow and ulx3s, how many starved pads have room for such a trace;
-  where it belongs (the last pass, T35). Not started.
+  mask and thermal errors 96 to 38 over 32 boards. **First look (2026-12-19, `16-drawing.md` 18:00, `tools/spokeroom.py`)**: room for all the pad lacks at
+  139 of ulx3s' 206 starved pads (five seeds, 67 %) and 113 of Glasgow's 279 (three seeds, 41 %; 50 % with a trace of 0.25 mm); the traces 0.6 to
+  0.75 mm beyond the rim; Glasgow's rest are capacitors under the ball grids with the routing's own copper beside them. The mainboard has none.
+  `starved.py` only reads KiCad's report (no spoke angle in it). **Before building**: confirm on a board that KiCad counts such a trace as a spoke
+  (from memory of its source: a track with one end in the pad and the other in the fill), and whether the router's own picture of the fill is near
+  enough to KiCad's to place it. Not built.
 - **T39. Two traces of one net side by side into a pad, drawn as one** (the user, 2026-12-19, as T38; it was an open point of T35). The Python's
   design 13.3c (`realize/ends.py`): in the drawing only, the trace with the longer way takes the shorter one's where the two stay within a clearance of
-  each other and part again before the pad, and only where the net then meets itself sharply no more often. **To look at first**: how many such pairs
-  the mainboard, Glasgow and ulx3s have (the pass already knows a net's traces at a pad), and whether `realize.Peephole` can do it with what it has.
-  Not started.
+  each other and part again before the pad, and only where the net then meets itself sharply no more often. **First look (2026-12-19, `16-drawing.md`
+  18:00, `tools/sidebyside.py`)**: side by side for 0.5 mm or more from a pad: 43 on the mainboard, 9 on ulx3s, 6 on Glasgow; from a via: 71, 7 and 4;
+  most under 1 mm, the longest 5.55 mm; about 115 mm of the mainboard's 31.5 m. A matter of looks, and at vias as often as at pads. Not built.
 - **T40. Curves written to the session as arcs** (the user, 2026-12-19, as T38). We write segments only. The Python (`io/arcs.py`): `qarc`, at most 90
   degrees a piece (KiCad's import takes any arc up to 180 as written, checked there on KiCad 10), a whole wrap round a round pad, a via or an oval's
   end fitted as one arc and checked against the other nets' copper; 34 to 90 % of the turning as arcs, about a fifth fewer tracks in KiCad, which
   KiCad's drag tools treat as curves. **To look at first**: what share of our tracks are corner pieces (the mainboard, ulx3s), what KiCad's import and
-  its check make of a `qarc` from us, and what the plugin's own import does with one. Not started.
+  its check make of a `qarc` from us, and what the plugin's own import does with one. **First look (2026-12-19, `16-drawing.md` 18:05,
+  `tools/arcs.py`)**: 56 % of the mainboard's drawn pieces are chords of curves (ulx3s 44 %, Glasgow 39 %); as arcs of at most 90 degrees the
+  mainboard has 54 % of its pieces left, ulx3s 67 %, Glasgow 73 %. KiCad 10 imports `(wire (qarc ...))` as a true arc track, as written up to 180
+  degrees (above that the short way round), and its check takes it; the plugin and the check's import use that same call. **Built 2026-12-19 as `we.ses.arcs` (off)** in the session's writer (`io.Arcs`; `16-drawing.md` 18:15 and 18:35), with tests and its documentation: the
+  bench the same routing and our measure OK, tracks 64 to 99 % of before; ulx3s whole in KiCad the same report, 820 arcs, 87 % of the tracks.
+  **Open**: the mainboard and Glasgow in KiCad (running tonight); a look inside the editor; `Smooth`'s wide fillets stay as chords (their corners
+  stand more than 1 um off the arc: cutting them finer changes the drawing); the teardrops are a third to a half of all tracks; two tests count
+  the session's wires and fail with it on.
 - **T41. Perhaps: slack measured in the drawn traces** (the user, 2026-12-19: "and perhaps the slack measure"). The Python's `bench/slack.py`: for a
   routed board, the length each trace has beyond the taut way, by cause (a bend with nothing near it, a bend round a via of its own net, round a via
   site nothing uses). A number for the tidy pass (T35) and for T2 and T26. Not started.
@@ -331,5 +341,8 @@ others as postponed/parked"); change it here when the order changes.
   baseline's nine of nine is partly luck. **A probe (scratch, 2026-12-18): when a pair fails at the end, the necks laid pairs got for another's sake
   are taken back and the pairs laid once more, kept only if more pairs are laid: 9 of 9 in all three losing cases tried**, two of them the baseline's
   laying byte for byte. Ruled out by the reading: a key that counts the pairs first (the last race is not narrow, the failure shows only at the
-  split), leaving the plane traces out of the key (none is ever open). **Next (the user, 2026-12-18 evening: "Yes")**: on 2026-12-19, after the defaults are decided, build it as a switch (off), with a test; then
-  Glasgow (it will act there: pairs fail and crowd at J6, U8), ulx3s, the mainboard whole; then `planes.offPads` again.
+  split), leaving the plane traces out of the key (none is ever open). **Built 2026-12-19 as `we.pairs.takeBack` (off)**, with a test and its documentation: the two losing layings tried give the
+  probe's files byte for byte, the bench is the same off and on. It acts on no other board: Glasgow and ulx3s give no neck at all (the "it will act
+  on Glasgow" of 2026-12-18 was wrong). **Done 2026-12-19**: the mainboard whole with `planes.offPads` and `takeBack`, three seeds (two more stopped): the take-back kept each time,
+  nine of nine laid, but KiCad 17, 17, 15 open against 11, 11, 12, so `planes.offPads` is no candidate; ulx3s whole a draw; the suite passes with
+  both on. **Decided 2026-12-19 (the user)**: both stay off, `takeBack` a trial (it has nothing to act on without `offPads`), `planes.offPads` not kept. T37 is closed.

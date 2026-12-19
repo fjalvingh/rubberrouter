@@ -33,7 +33,7 @@ every option.
 - No native code. The dependencies are JTS 1.20 (geometry), Tinfour 2.2 (constrained Delaunay triangulation)
   and Gson 2.13 (settings files).
 
-The program and the plugin are on [the releases page](https://github.com/fjalvingh/topologicalrouter/releases): 0.1.0, the first, is for testing and
+The program and the plugin are on [the releases page](https://github.com/fjalvingh/rubberrouter/releases): 0.1.0, the first, is for testing and
 experimenting only. How to build them yourself is in the repository's README.
 
 ## Quick start: from KiCad

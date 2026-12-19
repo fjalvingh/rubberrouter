@@ -62,7 +62,7 @@ For working on the router:
 
 **0.1.0** is the first release, **for testing and experimenting only**: the router does not yet finish the
 hardest boards, and what it routes should be checked with KiCad's design rule check before a board is made.
-On [the releases page](https://github.com/fjalvingh/topologicalrouter/releases) are the program (`rr-0.1.0-all.jar`, run with `java -jar` on Java 25) and the
+On [the releases page](https://github.com/fjalvingh/rubberrouter/releases) are the program (`rr-0.1.0-all.jar`, run with `java -jar` on Java 25) and the
 KiCad 10 plugin (`rubberrouter-kicad-0.1.0.zip`, installed with the Plugin and Content Manager's
 **Install from File...**; the jar is inside it).
 

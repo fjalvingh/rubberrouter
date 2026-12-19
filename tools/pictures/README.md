@@ -43,4 +43,6 @@ $BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard.svg 2
 $BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-bga.svg 1400 U1 2.5
 $BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-eth.svg 1400 33 -106 119 -62
 $BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-pcie.svg 1200 133 -140 163 -105
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/pairs/pcie-pairs.svg 1000 136 -139 156 -114
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/pairs/eth-pairs.svg 1000 100 -97 120 -75
 ```

@@ -32,6 +32,7 @@ that a later change can be measured against them again.
 | `we.pairs.outward` | on | default | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
 | `we.pairs.portLeads` | on | default | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
 | `we.pairs.moveVias` | on | default | With `pairs.alone`: a pair not laid because one of the router's own vias to a plane left a gap too narrow is laid again with the vias to the planes kept off that gap ([see below](#we-pairs-movevias)). |
+| `we.pairs.takeBack` | off | candidate | With `pairs.neckNeeded`: when a pair is still not laid at the end of the pairs' stage, the necks that laid pairs were given for another pair's sake are taken back and the pairs laid once more; that laying is kept if it lays more pairs ([see below](#we-pairs-takeback)). |
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
 | `we.boneOffMiddle` | on | default | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
@@ -622,6 +623,32 @@ where, and how many times the pairs were laid again.
 
 !i On the mainboard no pair needs it (all nine are laid at full width), so a run there is the same as without any
 !i neck. It acts only where the pairs are laid first; `pairs.neck` narrows every pair in every area instead.
+
+<a id="we-pairs-takeback"></a>**`pairs.takeBack` (off, a trial): a neck given for another pair's sake is taken
+back when a pair fails.** `pairs.neckNeeded` narrows a pair for another pair's sake where pairs crowd at a part:
+the pair named in a necked pair's way narrows there too. Which pair is named hangs on how the laying before
+ended, and that laying is the best of eight variants of the negotiation, by the fewest connections open, then the
+fewest vias, then the least copper: often a fraction of a millimetre decides. And a neck once given stayed. On
+the mainboard a change far from every pair (a plane via in another place, at the other side of the board) so gave
+the pair ETH_TRD3 a neck at the connector J1601 for ETH_TRD1's sake, in four layings of seven. Narrowed there it
+took another way, 94 mm on the top layer where it had 72 mm with a via pair, and ETH_TRD2 then found no way: eight
+pairs of nine, and the run stopped after its pairs.
+
+With the switch, when a pair is still not laid after the necks, the turns and the plane vias moved, every neck that
+a pair which is laid got for another pair's sake is taken back, and the pairs are laid once more. That laying is
+kept only if it lays more pairs, so the stage never ends with fewer pairs than without the switch. A pair's own
+necks stay, and so do those of a pair that is not laid itself. It costs one laying more, and only when a pair was
+not laid. Stage 1's line says which necks were taken back, how many pairs were laid without them and with them, and
+whether the laying was kept.
+
+**On the boards.** In both losing layings of the mainboard that were tried again, the neck of ETH_TRD3 at J1601 is
+taken back and all nine pairs are laid, in about two minutes more; one of the two is then byte for byte the laying
+of the run that never lost a pair. Where no pair fails, or no neck was given for another pair's sake, nothing
+changes: the bench boards are byte for byte the same with it, and Glasgow and ulx3s give no neck at all.
+
+!i It is off. It was made for [`planes.offPads`](../planes/index.md#we-planes-offpads), with which the mainboard
+!i lost a pair and stopped. In three runs of the whole mainboard with the two together it took the neck back each
+!i time and all nine pairs were laid. Without that switch no board tried gives it anything to do, so it stays a trial.
 
 <a id="we-pairs-wrap"></a>**`pairs.wrap` (on): the outer side round the inner via.** At a turn the side on the outside passes the other
 net's via. The spacing of the two vias keeps that clear only up to about 53 degrees: at PCIE_MPU_TX's

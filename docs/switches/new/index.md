@@ -14,11 +14,18 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-19
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.ses.arcs`](../drawing/index.md#we-ses-arcs) | off | candidate | The curves of the traces are written to the session as arcs where the drawing holds them as short straight pieces; the routing is the same. |
+| [`we.pairs.takeBack`](../routing/index.md#we-pairs-takeback) | off | candidate | When a pair is still not laid at the end of the pairs' stage, the necks that laid pairs were given for another pair's sake are taken back and the pairs laid once more; kept if more pairs are laid. |
+
 ## 2026-12-18
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.planes.offPads`](../planes/index.md#we-planes-offpads) | off | candidate | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. |
+| [`we.planes.offPads`](../planes/index.md#we-planes-offpads) | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. |
 | [`we.tidy.pass`](../drawing/index.md#we-tidy-pass) | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board (ends that lead nowhere, vias off pads, traces pulled straight, corners rounded). |
 
 ## 2026-12-17

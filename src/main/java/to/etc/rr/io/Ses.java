@@ -223,16 +223,30 @@ public final class Ses {
   private static final java.util.regex.Pattern CLASS_VIA =
       java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
 
+  /**
+   * T40 ({@code -Dwe.ses.arcs}, off, a trial): a curve of a trace is written as arcs ({@code qarc},
+   * a quarter turn at most each) where the drawing holds it as chords ({@link Arcs}). The routing
+   * and the drawing are the same; only the session differs.
+   */
+  public static final boolean ARCS = Boolean.getBoolean("we.ses.arcs");
+
   /** {@link #writeSes(Design, Routed, String, boolean)} with teardrops. */
   public static void writeSes(Design design, Routed result, String path) throws IOException {
     writeSes(design, result, path, true);
   }
 
+  /** {@link #writeSes(Design, Routed, String, boolean, boolean)}, the curves as {@link #ARCS} says. */
+  public static void writeSes(Design design, Routed result, String path, boolean teardrops)
+      throws IOException {
+    writeSes(design, result, path, teardrops, ARCS);
+  }
+
   /**
    * Writes the routed traces and vias of {@code result}. With {@code teardrops}, each teardrop is
-   * added as a fan of ordinary traces (see {@link #teardropTracks}).
+   * added as a fan of ordinary traces (see {@link #teardropTracks}). With {@code arcs}, the curves
+   * of the traces are written as arcs ({@link Arcs}).
    */
-  public static void writeSes(Design design, Routed result, String path, boolean teardrops)
+  public static void writeSes(Design design, Routed result, String path, boolean teardrops, boolean arcs)
       throws IOException {
     double unitMm = Dsn.unitMm(design.unit.toLowerCase(java.util.Locale.ROOT));
     double factor = design.resolution / unitMm; // mm -> session units
@@ -363,18 +377,32 @@ public final class Ses {
           widths.add(was == null ? asWidth : was);
         }
         for (int k = 0; k < runs.size(); k++) {
-          // Points that coincide after rounding would make zero-length segments.
-          List<String> pts = new ArrayList<>();
-          for (double[] p : runs.get(k)) {
-            String s = n(p[0], factor) + " " + n(p[1], factor);
-            if (pts.isEmpty() || !s.equals(pts.get(pts.size() - 1))) {
-              pts.add(s);
+          List<Arcs.Piece> pieces =
+              arcs ? Arcs.pieces(runs.get(k)) : List.of(new Arcs.Piece(runs.get(k), null, null, null));
+          for (Arcs.Piece piece : pieces) {
+            if (piece.arc()) {
+              String from = n(piece.from()[0], factor) + " " + n(piece.from()[1], factor);
+              String to = n(piece.to()[0], factor) + " " + n(piece.to()[1], factor);
+              if (!from.equals(to)) {
+                out.add(
+                    "        (wire (qarc " + layer + " " + widths.get(k) + " " + from + " " + to + " "
+                        + n(piece.centre()[0], factor) + " " + n(piece.centre()[1], factor) + "))");
+              }
+              continue;
             }
+            // Points that coincide after rounding would make zero-length segments.
+            List<String> pts = new ArrayList<>();
+            for (double[] p : piece.path()) {
+              String s = n(p[0], factor) + " " + n(p[1], factor);
+              if (pts.isEmpty() || !s.equals(pts.get(pts.size() - 1))) {
+                pts.add(s);
+              }
+            }
+            if (pts.size() < 2) {
+              continue;
+            }
+            out.add("        (wire (path " + layer + " " + widths.get(k) + " " + String.join(" ", pts) + "))");
           }
-          if (pts.size() < 2) {
-            continue;
-          }
-          out.add("        (wire (path " + layer + " " + widths.get(k) + " " + String.join(" ", pts) + "))");
         }
         if (teardrops) {
           for (List<double[]> poly : result.teardrops().getOrDefault(wire, List.of())) {

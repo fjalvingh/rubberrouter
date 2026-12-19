@@ -107,6 +107,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
+| `we.ses.arcs` | off | candidate | [drawing](drawing/index.md#we-ses-arcs) |
 | `we.grownBase` | on | default | [map](map/index.md#we-grownbase) |
 | `we.grownSites` | off | out | [map](map/index.md#we-grownsites) |
 | `we.inflateRound` | 0, off | out | [map](map/index.md#we-inflateround) |
@@ -134,6 +135,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.moveVias` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-movevias) |
+| `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
 | `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
 | `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |
 | `we.boneOffMiddle` | on (since 2026-12-19) | default | [routing](routing/index.md#we-boneoffmiddle) |
@@ -176,7 +178,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.joinNear` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinnear) |
 | `we.planes.joinRounds` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrounds) |
 | `we.planes.joinRescue` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrescue) |
-| `we.planes.offPads` | off | candidate | [planes](planes/index.md#we-planes-offpads) |
+| `we.planes.offPads` | off | out | [planes](planes/index.md#we-planes-offpads) |
 | `we.planes.stubs` | off | candidate | [planes](planes/index.md#we-planes-stubs) |
 | `we.planes.stubs.debug` | off | tool | [planes](planes/index.md#we-planes-stubs-debug) |
 | `we.planes.stubs.first` | off | tool | [planes](planes/index.md#we-planes-stubs-first) |

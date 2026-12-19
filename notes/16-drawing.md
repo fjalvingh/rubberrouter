@@ -1304,3 +1304,248 @@ there), ulx3s and the mainboard whole.
 The user, the same morning: "I would like to at least look at 1,2,5 and perhaps the slack measure. I cannot put a value on 3, and I think 4 we already
 did/are doing." So: T38 (spoke traces), T39 (two traces drawn as one), T40 (arcs), T41 (the slack measure, perhaps); the acute meetings and the narrowing
 by place are not taken up.
+
+### 2026-12-19, 12:20: T37 built as a switch, `we.pairs.takeBack` (off); the mainboard's losing cases as the probe had them
+
+Committed before it, on the user's "Yes": the defaults of this morning and `planes.offPads` as a trial (`0a3d7da`, not pushed).
+
+**The code** (`PairsFirst`): `neckWhereNeeded` now says which necks it gave, in order (`Grant(pair, end, shape, forPair)`; `forPair` null for a
+pair's own neck, else the pair in whose way it was). `takenBackWhereNeeded`, after the necks, the turns and the plane vias moved and before
+`leaveWays` (so that the ways kept free are judged on the laying that stays): if a pair is not laid, the necks given for another's sake to pairs that
+are not failed (`takenBack`) come out of `alone.pairNecks` (`necks` of the rest, merged in the order given), the pairs are laid once more, and that
+laying is kept only if it lays more pairs; else the necks are put back. The stage's line says which necks, "N pairs laid without, M with, kept / not
+kept". A test of the choice and of the necks left (`PairRoutingTest.aNeckGivenForAnotherPairsSakeIsTakenBackWhenAPairFails`). The suite: 399 tests,
+0 failed (`day19/test-t37.out`). The switch's row, explanation, anchor and its line on the new-switches page are written.
+
+Against yesterday's probe: there the take-back came after everything; `leaveWays` was off then, so "before `leaveWays`" is the same place.
+
+**The mainboard's losing cases** (`day19/t37.sh`, `t37.txt`, `t37/NAME`; jar `day19/rr-t37.jar` (md5 c0ad5456), the pairs laid alone, seed 0, pere,
+the two side by side, 12 and 13 minutes):
+
+| case | the stage's line | md5 of the SES | the probe's |
+|---|---|---|---|
+| `planes.offPads` on for all (`all`) | /mpu/ETH_TRD3 at J1601 (given for /mpu/ETH_TRD1) taken back: 9 pairs laid without, 8 with, kept (112 s) | 1c59cfe4 | 1c59cfe4 |
+| on for the four pads (`misc`, the scratch `Fanout`, compiled against this jar) | the same, kept (165 s) | 22830a3a | 22830a3a (the baseline's laying) |
+
+Both the probe's files byte for byte.
+
+**The bench** (pere, 12:19 to 12:32, `day19/bench/t37off`, `t37on`, `bench-t37off.out`, `bench-t37on.out`): with `rr-t37.jar` all nine boards byte
+for byte `day18/bench/d2`, the switch off and on; it acts on none of them (no log has its line).
+
+**Where else it can act: nowhere yet** (13:25). Glasgow's pairs laid alone with it (`chatelet:day19/t37c.sh`, `t37g.txt`, `t37g/sN`, seeds 0 to 2;
+30 to 37 minutes each): 23 of 29 as before, and its line is not there: Glasgow gets no neck at all (no "necked down where needed"; its six pairs not laid
+are not pairs the router lays as one, not failures). ulx3s the same (no neck in `day18/ulc-s0..s4`). **So "it will act on Glasgow" (yesterday's
+entry and T37's text) was wrong**: no whole Glasgow or ulx3s run is needed for this switch; with it they are the baseline's runs.
+
+**PCBWorld with `planes.offPads`** (and `takeBack`; `pw/d19-offpads`, `day19/pw-offpads.out`, 3 minutes, pere): 98 of 99 and 10 of 10, `score.json`
+the same file as `pw/d19-b2`, the routes the same but for the times. This is the rerun owed since the thermal pad's mend.
+
+**Running** (chatelet, since 13:26): `day19/mbp.sh`, the mainboard whole with `planes.offPads` and `takeBack`, seeds 0 to 4 (`day18/mbp-sN`), at
+most three mainboards at once, against `day18/mbg-s*`; and `mbd-s0` (no switch, `rr-t37.jar`; to be `mbg-s0`'s routing), since 12:18.
+
+**The suite with `planes.offPads` and `pairs.takeBack` on** (pere, 13:42, `day19/test-t37on.out`): rc 0, 399 tests, 0 failed.
+
+**The mainboard whole on the new jar, no switch** (`chatelet:day18/mbd-s0`, `rr-t37.jar`, seed 0, 12:18 to 15:14, beside up to two other mainboards):
+1231 of 1243, 128 a variant, 1891 vias, KiCad no error and 11 open: `mbg-s0`'s figures, and the SES the same file (md5 08d542af). So the defaults in
+the code are last night's switches on the mainboard too, and `takeBack` off changes nothing there. This was the seed owed since the morning.
+
+### 2026-12-19, 16:15: ulx3s whole with `planes.offPads` (and `takeBack`): the same open, one via on a pad fewer in three seeds of five
+
+The user at 15:30: "Ok, start what is needed, leave some memory here for my work", and at 15:40: "I think you can start two more, for around 24gb max".
+`day19/ulp.sh` (two at a time), its loops stopped at 15:40 by pid (its two runs went on) and the rest by `ulp2.sh`, four runs of 6 GB at most; 15:31 to
+16:12. Jar `rr-t37.jar`, `day18/ulp-s0..s4` against `day18/ulc-s0..s4` (the baseline; `day18/results.txt`):
+
+| seed | routed | variants' sum | vias | KiCad open | starved thermals | vias on a pad before the tidy, left after | the baseline: open, variants, starved, on a pad |
+|---|---|---|---|---|---|---|---|
+| 0 | 489 / 492 | 55 | 533 | 4 | 39 | 18, 14 | 6, 61, 34, 22 and 14 |
+| 1 | 494 / 496 | 38 | 524 | 2 | 41 | 18, 14 | 5, 58, 43, 22 and 15 |
+| 2 | 489 / 493 | 43 | 526 | 5 | 47 | 18, 14 | 5, 64, 43, 22 and 14 |
+| 3 | 484 / 489 | 60 | 522 | 6 | 42 | 18, 13 | 3, 37, 48, 22 and 14 |
+| 4 | 491 / 496 | 58 | 536 | 6 | 38 | 18, 13 | 4, 59, 38, 22 and 15 |
+| sum | | 254 | 2641 | 23 (4.6) | 207 | 67 left | 23 (4.6), 279, 206, 72 left; vias 2640 |
+
+KiCad's other errors the same in every run (clearance 8, shorts 4: the board's own); dangling tracks 14 against 11. **No worse, and hardly better
+where it was meant to be**: the tidy pass moves most vias off their pads either way, so of the 22 on a pad 14 or 15 are left without the switch and 13
+or 14 with it. The switch's gain is before the pass (18 where 22), not after it.
+
+### 2026-12-19, 18:00: first looks at T38 and T39 (the user: "Can we pick up something else while waiting?"; both machines off about 0:00 tonight)
+
+**T38, a trace into the fill for a pad short of spokes** (`tools/spokeroom.py RUNDIR/kicad BOARD [REACH [WIDEST]]`, scratch). How KiCad counts
+(its zone-connection check, from memory of its source, to be confirmed on a board before anything is built): the spokes are the crossings of the
+fill's outline with the pad's, halved; then every track joined to the pad with one end inside the pad and the other inside the zone's fill counts
+as a spoke more; a pad with no spoke at all is not reported. So a short trace from the pad into the fill mends the count. `tools/starved.py` only
+reads KiCad's report, so the spoke angle by pad shape does not touch it. The tool asks, for each starved pad: a straight trace from the pad's centre,
+one of 24 directions, as wide as the zone's spokes (at most the pad's small side), ending in the fill at most 1.5 mm beyond the pad's rim, crossing
+at least 0.1 mm that is not fill (so not laid over a spoke: copper is added), clear by the pad's clearance of every other net's copper on the layer;
+two traces of a pad 40 degrees apart; as many as the pad lacks.
+
+| board (KiCad's boards of the runs) | starved | room for all the pad lacks | no room: other copper in the way | no room: no fill within reach |
+|---|---|---|---|---|
+| ulx3s, `day18/ulc-s0..s4` | 34, 43, 43, 48, 38 (206) | 23, 28, 29, 31, 28 (139, 67 %) | 3 of seed 0's 11 | 8 |
+| Glasgow, `chatelet:day17/glasgow-ot-s0..s2` (copies: `day19/gl-ot/sN`) | 82, 100, 97 (279) | 33, 42, 38 (113, 41 %) | 43, 46, 45 | 6, 12, 14 |
+| the mainboard | none (KiCad: no error) | | | |
+
+The traces: median 0.6 to 0.75 mm beyond the rim, the longest 1.4. A trace at most 0.25 mm wide (the spokes are 0.4 to 0.5): seed 0 of ulx3s 27 of
+34, of Glasgow 41 of 82; a reach of 2.5 mm adds one on Glasgow. All of Glasgow's are surface pads on B.Cu (but one), the capacitors under the ball
+grids; half of them have the routing's own traces and vias so near that nothing fits, which only leaving room while routing would mend.
+**So**: a last-pass step could take about two thirds of ulx3s' and four to five in ten of Glasgow's starved thermals; where it belongs is
+`PeepholePass` (it has the fills' outlines? it has `Planes`, not KiCad's fill: the router's own picture of the fill must be near enough, to check).
+
+**T39, two traces of one net side by side from a pad, drawn as one** (`tools/sidebyside.py RUNDIR/kicad BOARD [SHOW [NEAR]]`, scratch; the run's
+own lines from its JSON, since KiCad's board has the teardrops as tracks: the first count, on those, was 10 827 and meant nothing). Two lines of one
+net on one layer that end in the same pad (or via) and stay nearer than two nets' traces may (centre lines within the width and the clearance), by the
+length they stay so beyond the rim:
+
+| board | from a pad: 0.5 mm or more, 1 mm, 2 mm, 5 mm | copper to save | from a via: 0.5, 1, 2, 5 mm | copper to save |
+|---|---|---|---|---|
+| ulx3s (`ulc-s0`) | 9, 4, 2, 0 | 12.2 mm | 7, 2, 0, 0 | 5.1 mm |
+| Glasgow (`glasgow-ot-s0`) | 6, 1, 0, 0 | 4.7 mm | 4, 2, 0, 0 | 4.3 mm |
+| the mainboard (`mbg-s0`) | 43, 25, 6, 1 | 56.5 mm | 71, 16, 2, 0 | 59.0 mm |
+
+Taken twice as far apart: ulx3s 12 and 9, Glasgow 13 and 6. The longest: the mainboard's LINK-L at U801-16, 5.55 mm; FPGA-INT-STROBE from a via,
+4.35 mm. **So**: a matter of looks, some tens of places on the mainboard and a handful on the others, about 115 mm of the mainboard's copper
+(of 31.5 m); most are shorter than 1 mm. At a via as often as at a pad, which T39's text did not say.
+
+### 2026-12-19, 18:00: the mainboard with `planes.offPads` and `takeBack`, the first two seeds: the pairs are laid, the board ends worse
+
+`chatelet:day19/mbp.sh`, `day18/mbp-s0`, `-s1` (3:10 and 3:16, three mainboards at once):
+
+| seed | the pairs' stage | routed | variants' sum | vias | KiCad open | vias on a pad: before the pass, left | the baseline `mbg`: open, variants, vias, on a pad |
+|---|---|---|---|---|---|---|---|
+| 0 | ETH_TRD3's neck at J1601 taken back: 9 laid without, 8 with, kept (177 s) | 1225 / 1243 | 168 | 1928 | **17** | 26, 16 | 11, 128, 1891, 68 and 21 |
+| 1 | the same (197 s) | 1225 / 1243 | 146 | 1854 | **17** | 26, 17 | 11, 128, 1891 |
+
+KiCad no error in either. **T37's switch does what it was built for** (nine of nine in a whole run, twice). **`planes.offPads` costs six
+connections on each of the two seeds** for four or five vias on a pad fewer. Seeds 2 to 4 run until about 20:30.
+
+### 2026-12-19, 18:05: first look at T40, curves as arcs (the user: "No, let's look at T40 first")
+
+**How much of the drawing is curve** (`tools/arcs.py RUN.json...`, scratch; the run's own lines, no teardrops). A curve is written as chords of at
+most 6 degrees (`Relax.ARC_STEP`, the wrap round an obstacle; `Smooth.ARC_STEP`, a rounded corner), 15 pieces a quarter turn. Counted as a curve: two
+or more corners in a row turning the same way by 0.5 to 8 degrees, the chords between them alike in length (within a third):
+
+| board | lines | pieces | chords of curves | curves | of all turning | median curve, widest | as arcs of at most 90 degrees: arcs, pieces in all |
+|---|---|---|---|---|---|---|---|
+| the mainboard (`mbg-s0`) | 3716 | 52 183 | 29 261 (56 %) | 5071 | 71 % | 17, 187 degrees | 5234, 28 156 (54 % of now) |
+| ulx3s (`ulc-s0`) | 1162 | 15 241 | 6669 (44 %) | 1686 | 55 % | 17, 161 | 1697, 10 269 (67 %) |
+| Glasgow (`glasgow-ot-s0`) | 2815 | 28 347 | 10 939 (39 %) | 3156 | 55 % | 17, 171 | 3215, 20 623 (73 %) |
+
+(KiCad's boards hold more tracks than these pieces, 63 008 on the mainboard and 22 050 on ulx3s: the teardrops are tracks too.) Half the curves are
+slight bends of three corners; the rest of the turning (29 to 45 %) is in single corners, which stay.
+
+**What KiCad makes of an arc in a session** (KiCad 10.0.9; a copy of ulx3s and `ulc-s0`'s session with test wires `(wire (qarc LAYER WIDTH x1 y1
+x2 y2 cx cy))`, `scratchpad/arc`): `pcbnew.ImportSpecctraSES` makes a `PCB_ARC` of each, on its layer, at its width and net. The arc runs
+counterclockwise from the first point to the second as the session's axes stand (y up). 30, 90 (both ways round), 179 and 180 degrees come as
+written; **181 and 270 degrees come as the short way round** (179 and 90), so an arc must stay at or under 180 degrees, and a piece of at most 90 is
+safe. KiCad's check takes them as tracks (the dangling test arcs are reported as dangling tracks). **The plugin and `tools/import_ses.py` both
+import by that same call**, so both would get arcs with nothing changed in them.
+
+**What it would take here**: the drawing keeps no arcs, only the chords, so either the passes carry an arc along (`Smooth` and `Relax` know centre
+and radius when they make the chords; `Peephole`, `Tidy`, the teardrops and the narrowing come after them), or the writer finds the chord runs again
+(as the count above does) and fits the arc they were cut from: the chords stand outside the true arc and touch it at their middles, so the arc goes
+through the chords' middles and ends on the straight pieces before and after; then checked against our own rules as an arc cut finer. The second is the
+smaller change (`io.Ses` and a switch; the window's drawing and every pass stay as they are), and the session stays valid for any reader that knows
+`qarc`. The gain: about half the mainboard's pieces gone, a third on ulx3s, a quarter on Glasgow, and curves KiCad's editor drags as curves; no
+connection more or fewer.
+
+### 2026-12-19, 18:15: T40 built as a trial, `we.ses.arcs` (off): the session's curves as arcs (the user: "T40 seems cheaper, let's try that")
+
+**The fit** (`io.Arcs`, called by `Ses.writeSes` for each run of one width when the switch is on). Both makers of a curve (`Smooth.arc`, a rounded
+corner; `Relax.arc`, the turn round a disc) cut it the same way: the first and last point on the true arc, between them corners at equal steps on a
+circle a little larger, so every chord touches the arc at its middle. So a run of two or more corners that turn alike (within 1e-4) with chords
+alike between them gives: half a chord h, the turn t, the radius h / tan(t/2), the corners' circle h / sin(t/2), the centre (each corner's, along
+its bisector; averaged, and every corner must be on that circle within 1e-6 mm), the arc's start half a chord before the first corner and its end
+half a chord after the last. Where the piece before has less than half a chord left (another arc ended on it, or the line came in from the side),
+the arc starts at the first chord's middle and that corner stays; the same at the end. Written as `(wire (qarc LAYER WIDTH from to centre))` in
+parts of at most a quarter turn, the paths before and after ending on it; a part whose ends round to one point is left out.
+
+**Two limits**: a radius under 0.05 mm stays as drawn (half of ulx3s' and Glasgow's "curves" are hair's turns with a radius of a few um); and the
+arc lies inside the chords by as much as their corners stand off it, so a curve is taken only where that is 1 um or less, the tolerance of our own
+session measure ("the router works to one micron"; KiCad's check forgives 5 um). At 6 degrees a step that is a radius up to 0.73 mm; `Relax` cuts
+finer where needed (0.4 um), `Smooth` does not, so its wide fillets stay as chords. On the three large boards 98 to 99 % of the chords are in
+curves within the limit (measured from the runs' lines); on blinkSP1, with its wide fillets, 58 of 157 runs are over it. **If the gain is wanted
+there too**: `Smooth` cutting a wide fillet finer, which changes the drawing (not done).
+
+**Our own reader** (`Check.readSession`, the measure printed at the end of every run) takes a `qarc` as chords of a degree on the arc, the short
+way round (`Arcs.chords`); before, it would have failed on one.
+
+**Tests**: `io.ArcsTest` (seven: a rounded corner is one arc between its straight pieces; the same with the points on the arc taken out of the
+line; a turn of 200 degrees in three parts; two curves meeting on one straight piece; a corner that stays where its piece is too short; what is no
+curve stays; an arc read back) and `SesArcsTest` (blinkSP1 routed, its session written both ways: the same vias, every corner of either within
+1.2 um of the other's copper of that net and layer, fewer tracks, the rules kept).
+
+**First boards** (jar `day19/rr-arcs.jar`, `day19/arcs/NAME`, against `day18/bench/d2`; `tools/sescount.py` counts a path's pieces and one an arc,
+the teardrops' pieces among them): blinkSP1 3129 tracks to 2084 (153 arcs), km11g-small 10 648 to 7159 (520 arcs); the routing the same (the JSON's
+lines, vias and layers), our measure of the session OK on both with the same smallest gaps to 0.1 um.
+
+**A mistake on chatelet, mended at once** (18:11): I started the mainboard with arcs while `mbp.sh`'s three mainboards still ran (55 of 60 GB in
+use, 4 GB available); seen in the same command's output, the run and its script stopped by their pids within a minute, its directory removed; the
+three runs were not touched. Now `chatelet:day19/arcs-c.sh` waits: the mainboard with arcs (`day18/mba-s0`, against `mbd-s0`) when `mbp-s2` has ended,
+Glasgow with arcs (`day17/glasgow-arcs-s0`, against `glasgow-ot-s0`) when `mbp-s3` and `-s4` have, and only before 21:00 (the machines go off about
+0:00). On pere since 18:12: the bench and ulx3s whole seed 0 with arcs (`day19/bench-arcs.out`, `day18/ula-s0` against `ulc-s0`).
+
+### 2026-12-19, 18:35: `ses.arcs` on the bench and on ulx3s whole: the same routing, the rules kept, KiCad's report the same count for count
+
+**The bench** (pere, 18:11 to 18:28, `day19/arcs/NAME`, `day19/bench-arcs.out`, jar `rr-arcs.jar`, `-Dwe.ses.arcs=true`): on all nine boards the
+JSON's lines, vias and layers are `day18/bench/d2`'s, and our measure of the written session says OK as d2's does. Tracks (a path's pieces and one
+an arc; in brackets the paths of one piece, mostly teardrops):
+
+| board | without | with | arcs |
+|---|---|---|---|
+| ALU | 13 097 (6469) | 11 573 (88 %) | 612 |
+| blinkSP1 | 3129 (1010) | 2084 (67 %) | 153 |
+| km11g-big | 18 964 (5784) | 12 117 (64 %) | 999 |
+| km11g-small | 10 648 (3693) | 7159 (67 %) | 520 |
+| Micromouse2026PCB | 2134 (1348) | 2104 (99 %) | 30 |
+| omnibone-bareboard | 1281 (221) | 1163 (91 %) | 19 |
+| RAM Selector Tree | 23 323 (7006) | 17 363 (74 %) | 1788 |
+| ulx3s (the bench's) | 6079 (3249) | 5692 (94 %) | 246 |
+| Word of RAM | 2460 (1458) | 2336 (95 %) | 80 |
+
+**ulx3s whole, seed 0** (`day18/ula-s0` against `ulc-s0`, 18:11 to 18:31): routed 493 of 498, 61 a variant, 527 vias: the same. KiCad: 820
+`PCB_ARC` and 18 402 tracks where 22 050 tracks (87 %); its report the same in every count (956 violations: clearance 8, edge 46, shorts 4, mask
+bridges 199, starved 34, dangling 4; 6 open), none of them at one of our arcs.
+
+**Less than the first look said** (ulx3s: 10 269 of 15 241 pieces, 67 %): that count took every run of like turns, the hair's turns and the wide
+fillets too, and did not ask the chords to be alike to 1e-4. What the limits leave out is the next thing to look at if the gain is wanted: `Smooth`'s
+wide fillets (cut finer, the drawing changes) and the teardrops, a third to a half of all tracks.
+
+**The suite** (pere, 18:32 to 18:45): off, rc 0, 407 tests (399 and the eight new), 0 failed (`day19/test-arcs-off.out`). With
+`-Dwe.ses.arcs=true` (`test-arcs-on.out`): 2 of 407 fail, both because they count the session's wires, which an arc splits:
+`RouterTest.teardropsAreWrittenToTheSessionAsTraces` (16 wires of a net where 4) and `IoTest.sessionMeasuredIndependently` (8 wires where 6
+traces; its measure itself is OK). No fault of the arcs; the two would count otherwise if the switch became the default.
+
+### 2026-12-19 19:50: the mainboard with `planes.offPads` and `takeBack`, three seeds; the last two stopped
+
+`chatelet:day18/mbp-s0..s2` (jar `day19/rr-t37.jar`, both switches, 8 workers, heat 8, three at once) against `mbg-s0..s2`:
+
+| Seed | Routed | Variants' sum | Vias | KiCad open | Baseline open | Vias on a pad, moved off, left | Time |
+|---|---|---|---|---|---|---|---|
+| 0 | 1225 / 1243 | 168 | 1928 | 17 in 17 nets | 11 | 26, 10, 16 | 3:10 |
+| 1 | 1225 / 1243 | 146 | 1854 | 17 in 13 nets | 11 | 26, 9, 17 | 3:15 |
+| 2 | 1227 / 1243 | 166 | 1849 | 15 in 15 nets, 1 starved thermal | 12 | 26, 9, 17 | 3:34 |
+
+In all three the take-back acted and was kept (/mpu/ETH_TRD2 not laid, the neck /mpu/ETH_TRD3 got at J1601 taken back, nine of nine laid). The
+baseline leaves 21 vias on a pad (68 before the tidy). So: 4 to 6 connections more open for 4 to 5 vias fewer on a pad. **`planes.offPads` is a loss
+on the mainboard**, a draw on ulx3s (16:15). **Seeds 3 and 4 stopped by hand at 19:47** (the user: "If we have three mainboard runs in, and all are
+bad- why finish the rest?"; at 3:09 and 2:29 of about 3:15 to 3:35; by the pids of their `mb.sh` and `java`; their directories hold no result): the
+two could not have turned three seeds round, and the room let Glasgow with arcs (`day17/glasgow-arcs-s0`, 20 GB) start at 19:48 where it would have
+started near 20:50 or not at all. Two lines "mbp-s3/-s4 stopped by hand" stand in `chatelet:day18/results.txt` (they are what `arcs-c.sh` waited for).
+
+**Decided 19:58** (the user, on the summary of both, "Ok, agreed."): `planes.offPads` stays behind its switch, off (`out` in the documentation); `pairs.takeBack`
+stays a trial, off. T37 is closed. The same evening's rule (`notes/decisions.md`): a set of runs that decides a question is stopped when its answer
+can no longer change, early only for a "no".
+
+### 2026-12-19 20:10: the repository's new name; the pairs page's two pictures drawn again
+
+The user: the repository is now `rubberrouter` (was `topologicalrouter`); the root page of the documentation should link to it; and the page
+"Differential pairs" shows the mainboard round U1 with the pairs as they were before the tidying.
+
+- `origin` set to `git@github.com:fjalvingh/rubberrouter` (it answers: `main` at 17cf615, so `0a3d7da` is not pushed). The address changed in
+  `Version.HOME`, the README and the two pages that link the releases; `docs/index.md` links the repository under the introduction and where it names
+  "the source repository".
+- `docs/using/pairs/pcie-pairs.png` and `eth-pairs.png` (of 2026-12-15) are replaced by `pcie-pairs.svg` (32 kB; 136 -139 156 -114) and `eth-pairs.svg`
+  (15 kB; 100 -97 120 -75), by `tools/pictures/BoardPicture` from the run the examples page is drawn from (`day18/mbt-s1/tidied-d2.ses`, jar `rr-d2.jar`),
+  so the documentation shows one routed mainboard. The captions written against the new pictures and the session (TRD2 on the top layer only; TRD0, 1
+  and 3 on the bottom, one via a trace; 0.1 mm stretches at the pins). Not from today's defaults (`mbg-s1`): the examples page would then show another
+  board; drawing all of them again from `mbg-s1` is a job of its own.

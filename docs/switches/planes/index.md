@@ -21,7 +21,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-joinrounds"></a>`we.planes.joinRounds` | 6 | knob | With `planes.join`: rounds of counting and placing, at most. They go on while a join between two groups is left to try. |
 | <a id="we-planes-joinrescue"></a>`we.planes.joinRescue` | on | knob | With `planes.join`: a join for which no way had room is given one by `Ripup.rescue` (what of the router's own is in its way goes out, the join goes in, they are put back where they fit), kept only if the board then draws clean and nothing is open that was not. |
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
-| `we.planes.offPads` | off | candidate | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. See [below](#we-planes-offpads). |
+| `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -84,10 +84,15 @@ in its edge.
 !i 3 % of trace more in that one run. Over runs with their input stirred km11g-small is routed in full with and without
 !i it (6 vias more) and ulx3s leaves as many open; a set of 109 small boards passes the same, board by board.
 !i 
-!i It stays off for one reason: on the mainboard the [pairs laid first](../routing/index.md#we-pairs-alone) come out one pair short
-!i with it, and the run stops there. No via stands in that pair's way. The laying of the pairs is chosen among eight
-!i variants by a narrow margin, and a plane via moved anywhere on the board is enough to change the choice; that is
-!i to be mended in the pairs' stage first.
+!i On the mainboard the [pairs laid first](../routing/index.md#we-pairs-alone) come out one pair short with it, and
+!i the run stops there. No via stands in that pair's way: the laying of the pairs is chosen among eight variants by a
+!i narrow margin, and a plane via moved anywhere on the board is enough to change the choice.
+!i [`pairs.takeBack`](../routing/index.md#we-pairs-takeback) mends that: with the two together all nine pairs are laid.
+!i 
+!i **It stays off (2026-12-19).** The whole mainboard with the two, three runs: 17, 17 and 15 connections open where
+!i the same runs without have 11, 11 and 12, for 16 or 17 vias left on a pad at the end where 21. Fewer vias start on a
+!i pad (26 where 68), but the last pass, which moves most of them off without it, then finds little to move. ulx3s
+!i whole, five runs: 23 connections open in all with it and without, 13 or 14 vias left on a pad where 14 or 15.
 
 ## <a id="we-planes-stubs"></a>Plane vias laid when the signals are routed: `planes.stubs` (a trial, off)
 

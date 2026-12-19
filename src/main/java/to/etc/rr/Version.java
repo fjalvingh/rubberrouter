@@ -7,7 +7,7 @@ import java.io.PrintStream;
 /** The version and home page. */
 public final class Version {
   public static final String VERSION = "0.1.0";
-  public static final String HOME = "https://github.com/fjalvingh/topologicalrouter";
+  public static final String HOME = "https://github.com/fjalvingh/rubberrouter";
 
   private Version() {}
 

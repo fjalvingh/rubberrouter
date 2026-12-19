@@ -25,6 +25,9 @@ It began as a port of the Python WeaveEngine and has been developed on its own s
 plugin routes a board from inside KiCad's PCB editor and walks you through what is left to do ([the
 plugin](using/kicad-plugin/index.md)).
 
+The source code and the releases are on GitHub:
+[github.com/fjalvingh/rubberrouter](https://github.com/fjalvingh/rubberrouter).
+
 ## The documentation
 
 - [Using the router](using/index.md): getting started, reading the result; and under it the KiCad plugin,
@@ -41,8 +44,8 @@ plugin](using/kicad-plugin/index.md)).
 - [The mathematics behind it](mathematics/index.md): the mathematicians and computer scientists whose work
   each step of the router rests on.
 
-How the router is built, tested and measured, and the journal of the work, are in the source repository
-(its README, `DEVELOPMENT.md`, `notes/`).
+How the router is built, tested and measured, and the journal of the work, are in
+[the source repository](https://github.com/fjalvingh/rubberrouter) (its README, `DEVELOPMENT.md`, `notes/`).
 
 ## How this was made
 

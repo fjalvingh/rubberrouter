@@ -92,10 +92,12 @@ public final class PairsFirst {
     }
     RoutingResult first = Router.routeOnce(alone, firstArgs);
     String necked = "";
+    List<Grant> necks = List.of();
     if ((a.options != null ? a.options : new Options()).pairsNeckNeeded && !PairNets.NECK) {
       Necked n = neckWhereNeeded(board, alone, firstArgs, first);
       first = n.result();
       necked = n.said();
+      necks = n.grants();
     }
     if ((a.options != null ? a.options : new Options()).pairsTurnNeeded && !PairNets.TURN) {
       Necked t = turnWhereNeeded(board, alone, firstArgs, first);
@@ -104,6 +106,11 @@ public final class PairsFirst {
     }
     if (MOVE_VIAS) {
       Necked t = viasMovedWhereNeeded(board, alone, firstArgs, first);
+      first = t.result();
+      necked += t.said();
+    }
+    if (TAKE_BACK) {
+      Necked t = takenBackWhereNeeded(board, alone, firstArgs, first, necks);
       first = t.result();
       necked += t.said();
     }
@@ -235,8 +242,22 @@ public final class PairsFirst {
     return out;
   }
 
-  /** Stage 1 as it ended with the neck where needed, and what that said ("" if no pair needed it). */
-  record Necked(RoutingResult result, String said) {}
+  /**
+   * Stage 1 as it ended with the neck where needed, what that said ("" if no pair needed it), and
+   * the necks given, in the order they were given.
+   */
+  record Necked(RoutingResult result, String said, List<Grant> grants) {
+    Necked(RoutingResult result, String said) {
+      this(result, said, List.of());
+    }
+  }
+
+  /**
+   * A neck given to the pair {@code pair} at the part {@code end}, {@code shape} that part's pin
+   * field in the pair's rule areas. {@code forPair} is null for a neck the pair got because it was
+   * not laid itself, and else the pair in whose way it was ({@link #neckWhereNeeded}).
+   */
+  record Grant(String pair, String end, Geometry shape, String forPair) {}
 
   /** An end of a pair where it may neck down: the part's name and its pin field in the pair's rule areas. */
   record NeckEnd(String name, Geometry shape) {}
@@ -256,6 +277,7 @@ public final class PairsFirst {
     Map<String, Geometry> granted = new TreeMap<>();
     Map<String, List<String>> grantedAt = new LinkedHashMap<>();
     Map<String, List<NeckEnd>> endsOf = new HashMap<>();
+    List<Grant> grants = new ArrayList<>();
     int again = 0;
     long t0 = System.nanoTime();
     while (true) {
@@ -300,6 +322,7 @@ public final class PairsFirst {
             if (before.contains(e.name()) && !qHad.contains(e.name())) {
               qHad.add(e.name());
               granted.merge(q.name(), e.shape(), Geometry::union);
+              grants.add(new Grant(q.name(), e.name(), e.shape(), p.name()));
               more = true;
             }
           }
@@ -322,6 +345,7 @@ public final class PairsFirst {
         if (best != null) {
           had.add(best.name());
           granted.merge(p.name(), best.shape(), Geometry::union);
+          grants.add(new Grant(p.name(), best.name(), best.shape(), null));
           more = true;
         }
       }
@@ -345,7 +369,83 @@ public final class PairsFirst {
           + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
     }
     return new Necked(first, "; necked down where needed: " + String.join(", ", each) + " (the pairs laid again "
-        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)",
+        List.copyOf(grants));
+  }
+
+  /**
+   * T37 ({@code -Dwe.pairs.takeBack}, off, a trial): when a pair is still not laid after the necks,
+   * the turns and the plane vias moved, every neck that a pair which is laid got for another
+   * pair's sake ({@link #neckWhereNeeded}: "the pairs crowd there") is taken back, and the pairs are
+   * laid once more; that laying is kept only if it lays more pairs, so never fewer than without.
+   * Which pair is named in a necked pair's way hangs on which variant of the laying before was kept,
+   * often by a fraction of a millimetre of copper, and a neck once given stays: the mainboard
+   * (2026-12-18) so got /mpu/ETH_TRD3 necked at J1601 for /mpu/ETH_TRD1's sake in four layings of
+   * seven, where it then ran another way and /mpu/ETH_TRD2 found none.
+   */
+  static final boolean TAKE_BACK = Boolean.getBoolean("we.pairs.takeBack");
+
+  /**
+   * The necks of {@code grants} that {@link #TAKE_BACK} takes back when the pairs {@code failed}
+   * are not laid: those given for another pair's sake to a pair that is laid. None if no pair failed.
+   */
+  static List<Grant> takenBack(List<Grant> grants, Set<String> failed) {
+    List<Grant> back = new ArrayList<>();
+    if (failed.isEmpty()) {
+      return back;
+    }
+    for (Grant g : grants) {
+      if (g.forPair() != null && !failed.contains(g.pair())) {
+        back.add(g);
+      }
+    }
+    return back;
+  }
+
+  /** Where each pair may neck down with {@code grants} given: {@link Board#pairNecks}. */
+  static Map<String, Geometry> necks(List<Grant> grants) {
+    Map<String, Geometry> necks = new TreeMap<>();
+    for (Grant g : grants) {
+      necks.merge(g.pair(), g.shape(), Geometry::union);
+    }
+    return Map.copyOf(necks);
+  }
+
+  /** The one laying more of {@link #TAKE_BACK}, and whether it was kept. */
+  static Necked takenBackWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first, List<Grant> grants) {
+    Set<String> failed = new java.util.TreeSet<>();
+    for (Pair p : board.pairs) {
+      PairNets.Laid l = first.pairLaid.get(p.name());
+      if (l != null && l.outcome() == PairNets.Outcome.FAILED) {
+        failed.add(p.name());
+      }
+    }
+    List<Grant> back = takenBack(grants, failed);
+    if (back.isEmpty()) {
+      return new Necked(first, "");
+    }
+    long t0 = System.nanoTime();
+    List<Grant> stay = new ArrayList<>();
+    List<String> each = new ArrayList<>();
+    for (Grant g : grants) {
+      if (back.contains(g)) {
+        each.add(g.pair() + " at " + g.end() + " (given for " + g.forPair() + ")");
+      } else {
+        stay.add(g);
+      }
+    }
+    Map<String, Geometry> had = alone.pairNecks;
+    alone.pairNecks = necks(stay);
+    RoutingResult again = Router.routeOnce(alone, args);
+    int before = laidPairs(first).size();
+    int after = laidPairs(again).size();
+    boolean kept = after > before;
+    if (!kept) {
+      alone.pairNecks = had;
+    }
+    return new Necked(kept ? again : first, "; necks given for another pair's sake taken back, " + String.join(" and ", failed)
+        + " not laid: " + String.join(", ", each) + ": " + after + " pairs laid without, " + before + " with, "
+        + (kept ? "kept" : "not kept") + " (the pairs laid again 1 time, " + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
   }
 
   /**

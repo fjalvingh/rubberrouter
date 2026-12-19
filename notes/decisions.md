@@ -35,6 +35,12 @@ the day has the reasons and the measurements.
   we waste 50% of time for almost nothing." Off is checked once, when the code is ready to commit, on the nine bench
   boards (byte for byte the reference; several switches together in one check). After that only the on side is run,
   against the stored baseline; a baseline is run again only when the defaults have changed for that board.
+- **A set of runs that decides a question is stopped when its answer can no longer change** (2026-12-19): "When a vote is
+  taken by runs stop runs when the vote can no longer change"; first done to the mainboard with `planes.offPads`, three
+  seeds each 3 to 6 connections worse where the baseline's seeds differ by one, the last two stopped. So that this can be
+  seen: what the set decides and by what measure is said before it starts, and every result is read when it comes, not
+  at the set's end. **Early only for a "no"** (agreed the same day, "Yes, I agree."): a "yes" that makes a default gets
+  every seed agreed, since a seed that loses a pair or stops is what the last seeds are there to find.
 - **Ask before anything that runs more than 30 minutes** (the mainboard, perturbed sets), and before nights; a
   night or a window is used as agreed then. **Not on chatelet** (2026-12-16): "You do not need to ask my
   permission for chatelet runs. If they fit a task we agreed to do you can start them anytime regardless their
