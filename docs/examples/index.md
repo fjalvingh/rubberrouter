@@ -8,7 +8,7 @@ menu:
 What the router makes of real boards, as it leaves them: drawn from the session file it wrote, every trace and via at
 its true size. The top layer is red, the bottom blue, inner layers green and yellow; pads are gold, darker where they
 are on the bottom only. The pictures are vector drawings: open one to zoom in as far as you like. Each is one run with
-the defaults of 2026-12-18; the caption gives its figures. Every session shown checks clean against its board's rules
+the defaults of 2026-12-19; the caption gives its figures. Every session shown checks clean against its board's rules
 by the router's own check; what KiCad finds is said where it was asked.
 
 ## Boards that route in full
@@ -21,15 +21,15 @@ by the router's own check; what KiCad finds is said where it was asked.
 
 ### ulx3s
 
-![ulx3s, a four-layer FPGA board with a 381-ball BGA at 0.8 mm pitch: 489 of 492 connections, 529 vias, 15 minutes.](ulx3s.svg)
+![ulx3s, a four-layer FPGA board with a 381-ball BGA at 0.8 mm pitch: 493 of 495 connections, 528 vias, 35 minutes with a second run beside it.](ulx3s.svg)
 
 ulx3s is an open-source ECP5 board ((c) EMARD, MIT licence) with 13 differential pairs. Eight are laid as pairs and
 two are so short that they are routed as two loose nets. The other three cannot be laid as pairs: two have
 no place near their balls where a pair could start, and one has an end whose two pads are 15 mm apart.
 
-KiCad counts 3 of its 831 connections open, all at the BGA (balls A17, B11 and E17). Two of them, A17 and E17, are
-shut in by the pairs, which are laid first. The run shown is the best of three seeds; the others leave 4 and 8 open.
-KiCad also finds 45 pads with too few spokes to their plane. The 12 clearance errors and shorts it lists are the
+KiCad counts 3 of its 831 connections open: two at the BGA (balls A18 and B11) and one joint in the 3.3 V supply. The
+run shown is the best of five seeds; the others leave 4 to 6 open. KiCad also finds 48 pads with too few spokes to
+their plane. The 12 clearance errors and shorts it lists are the
 board's own: in six of its footprints (RP1 to RP3, D9, D51 and D52) drawn copper lies on or against the part's own
 pads.
 
@@ -38,8 +38,8 @@ pads.
 ### The omnibone mainboard
 
 The board the router is being made for: four layers (two of them planes), 3400 pads and a 484-ball BGA at 1.0 mm pitch
-(U1, an FPGA). The run shown routes 1231 of 1243 connections with 1893 vias. KiCad counts 11 of its 2358 connections
-open and finds no error. Over five seeds KiCad counts 11 to 14 open. It took 2 h 53 min, with a second run beside it on
+(U1, an FPGA). The run shown routes 1231 of 1243 connections with 1891 vias. KiCad counts 11 of its 2358 connections
+open and finds no error. Over five seeds KiCad counts 11 or 12 open. It took 2 h 34 min, with a second run beside it on
 the same machine.
 
 ![The omnibone mainboard, with its nine differential pairs: 1231 of 1243 connections.](mainboard.svg)

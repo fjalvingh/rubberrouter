@@ -33,7 +33,7 @@ $J/java -cp $JAR:/tmp/pics MapPicture docs/routing-explained/map.svg
 
 The pictures of `docs/examples/` are drawn by `BoardPicture` from a board (DSN) and what the router made of it (SES): a
 whole board, a part with some mm round it, or an area in mm (the DSN's coordinates). They are kept small: the mainboard
-is 700 kB. The runs of 2026-12-17: blinkSP1 and km11g-big from the bench, ulx3s seed 1, the mainboard seed 1.
+is 700 kB. The runs of 2026-12-19, with that day's defaults: blinkSP1 and km11g-big from the bench, ulx3s seed 3 (the best of five), the mainboard seed 1.
 
 ```
 BP="$J/java -cp $JAR:/tmp/pics BoardPicture"
@@ -45,4 +45,6 @@ $BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-eth.s
 $BP boards-large/omnibone-mainboard.dsn routed.ses docs/examples/mainboard-pcie.svg 1200 133 -140 163 -105
 $BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/pairs/pcie-pairs.svg 1000 136 -139 156 -114
 $BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/pairs/eth-pairs.svg 1000 100 -97 120 -75
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/bga/bga-whole.svg 1000 U1 1.2
+$BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/bga/bga-corner.svg 1000 138.3 -149.3 150.3 -137.3
 ```

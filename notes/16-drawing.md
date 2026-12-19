@@ -1549,3 +1549,18 @@ The user: the repository is now `rubberrouter` (was `topologicalrouter`); the ro
   so the documentation shows one routed mainboard. The captions written against the new pictures and the session (TRD2 on the top layer only; TRD0, 1
   and 3 on the bottom, one via a trace; 0.1 mm stretches at the pins). Not from today's defaults (`mbg-s1`): the examples page would then show another
   board; drawing all of them again from `mbg-s1` is a job of its own.
+
+### 2026-12-19 20:40: every picture of the mainboard and ulx3s drawn again, from the runs with today's defaults
+
+The user: "I would really like to do 4" (all mainboard pictures from today's defaults). `tools/pictures/BoardPicture`, jar `day18/rr-d2.jar`:
+
+- **The mainboard from `day18/mbg-s1`** (seed 1, the defaults of 2026-12-19: 1231 of 1243, 1891 vias, KiCad 11 open and no error, 2:34 beside `mbb-s1`):
+  `docs/examples/mainboard.svg`, `-bga`, `-eth`, `-pcie`; `docs/using/pairs/pcie-pairs.svg`, `eth-pairs.svg` (the same views as at 20:10; the pairs are
+  laid as in `mbt-s1`, the captions hold); and `docs/using/bga/bga-whole.svg` (U1 with 1.2 mm round it) and `bga-corner.svg` (138.3 -149.3 150.3 -137.3),
+  which replace the PNGs of 2026-12-15, drawn before the tidying.
+- **ulx3s from `day18/ulc-s3`** (seed 3, the best of the five: 493 of 495, 528 vias, KiCad 3 open: U1's A18 (FPDI_CEC) and B11 (GP0) and one joint of
+  +3V3; 48 starved thermals; 35 minutes beside `ulc-s4`): `ulx3s.svg`, `ulx3s-bga.svg`. The page's sentence on which balls the pairs shut in is taken
+  out: not looked at for this run.
+- km11g-big and blinkSP1 stay: the bench is the same with today's defaults (`bench/d2`).
+- The examples page's figures follow the runs (five seeds: the mainboard 11 or 12 open, ulx3s 3 to 6). The pairs' coupling on the mainboard in KiCad is
+  93 % in `mbg-s1` as in `mbt-s1`. Left as they are: `docs/using/planes/gnd-plane.png` (KiCad's fill) and the windows' screen shots.

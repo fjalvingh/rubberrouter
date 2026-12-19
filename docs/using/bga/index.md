@@ -8,7 +8,7 @@ A big BGA is where a board is won or lost. Hundreds of balls on a 1 mm or 0.8 mm
 to get out: the outer rings between the balls, the inner ones through vias to the layers below. The router lays
 that fan-out **before the routing starts**, the way a designer does, and then routes from the ends it made.
 
-![A 484-ball BGA at 1 mm pitch after the routing: the outer rings leave between the balls on the top layer (red), every ball further in drops through its dog-bone via to the bottom (blue) or the inner layers.](bga-whole.png)
+![A 484-ball BGA at 1 mm pitch after the routing: the outer rings leave between the balls on the top layer (red), every ball further in drops through its dog-bone via to the bottom (blue) or the inner layers.](bga-whole.svg)
 
 [TOC hierarchy]
 
@@ -20,7 +20,7 @@ round it, joined to the ball by a short trace. The router picks the gap pointing
 array where it is free and legal; a plane ball's via goes only where it lands in the plane. The ball's
 connections are then routed from the via, on any layer.
 
-![A corner of the same BGA: dog-bones (a ball, a short diagonal, a via) on most balls; along the edge, the outer rings leave straight out between the balls.](bga-corner.png)
+![A corner of the same BGA: dog-bones (a ball, a short diagonal, a via) on most balls; along the edge, the outer rings leave straight out between the balls.](bga-corner.svg)
 
 A dog-bone of a routed net that no trace ends at is left off the board. `--dogbone-depth N` sets the ring from
 which balls get one, `--no-dogbone` turns them off.
