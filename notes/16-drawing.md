@@ -1628,3 +1628,16 @@ same count for count** (37 lines, 11 unconnected; the pairs coupled 93 %). The s
 All eight pictures of the mainboard (`docs/examples`, `docs/using/pairs`, `docs/using/bga`) drawn from it with true arcs; the pair views are as in
 seed 1, the captions hold. The examples page says seed 0's time (2 h 42 min, other runs beside it) and that the sessions were written with arcs; the
 switch's table in `docs/switches/drawing` has the mainboard's row. Still running: `chatelet:day17/glasgow-arcs-s0` (since 19:48).
+
+### 2026-12-19 23:00: Glasgow with arcs in KiCad
+
+`chatelet:day17/glasgow-arcs-s0` (seed 0, `-Dwe.ses.arcs=true`, jar `day19/rr-arcs.jar`; 3:09:26, ended 22:58) against `glasgow-ot-s0`: the same
+routing (1322 of 1331, the variants 107 [17, 14, 9, 9, 14, 13, 16, 15]), **KiCad 9 open in 9 nets, hole clearance 1, starved thermals 82: every
+error count as without**. The report has 227 entries where 226: **one copper-sliver warning more** (2 where 1, both "Copper sliver (B.Cu)"; KiCad's
+report gives a sliver no place and no items, so which of the two is new is not known). A sliver is in a zone's fill; the likely cause is that the fill round
+an arc track is not the fill round its chords to the last micrometre (not shown: the place was not looked for). The session: 38 789 straight tracks and 2119 arcs, 40 908 where
+47 412 (86 %).
+
+That ends T40's runs: ulx3s (two seeds), the mainboard and Glasgow whole through KiCad, all the same routing; ulx3s and the mainboard the same
+report count for count, Glasgow one sliver warning more. What `ses.arcs` owes still is the user's look inside the editor. Nothing runs on chatelet
+or pere after this (both go off about 0:00).

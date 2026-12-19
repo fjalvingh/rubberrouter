@@ -257,7 +257,8 @@ others as postponed/parked"); change it here when the order changes.
   mainboard has 54 % of its pieces left, ulx3s 67 %, Glasgow 73 %. KiCad 10 imports `(wire (qarc ...))` as a true arc track, as written up to 180
   degrees (above that the short way round), and its check takes it; the plugin and the check's import use that same call. **Built 2026-12-19 as `we.ses.arcs` (off)** in the session's writer (`io.Arcs`; `16-drawing.md` 18:15 and 18:35), with tests and its documentation: the
   bench the same routing and our measure OK, tracks 64 to 99 % of before; ulx3s whole in KiCad the same report, 820 arcs, 87 % of the tracks.
-  **Open**: the mainboard and Glasgow in KiCad (running tonight); a look inside the editor; `Smooth`'s wide fillets stay as chords (their corners
+  The mainboard and Glasgow whole in KiCad (2026-12-19, `16-drawing.md` 21:40 and 23:00): the same routing, the mainboard's report the same (38 780 tracks where 63 008), Glasgow's the same errors and 9 open with one copper-sliver warning more (40 908 where 47 412).
+  **Open**: a look inside the editor; `Smooth`'s wide fillets stay as chords (their corners
   stand more than 1 um off the arc: cutting them finer changes the drawing); the teardrops are a third to a half of all tracks. The suite passes
   with it on (the two tests that counted the session's wires mended the same day).
 - **T41. Perhaps: slack measured in the drawn traces** (the user, 2026-12-19: "and perhaps the slack measure"). The Python's `bench/slack.py`: for a

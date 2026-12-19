@@ -237,10 +237,12 @@ teardrops', which stay as they are):
 | Micromouse2026PCB | 2134 | 2104 (99 %) | 30 |
 | ulx3s, the whole board | 22 050 | 19 222 (87 %) | 820 |
 | The omnibone mainboard | 63 008 | 38 780 (62 %) | 4127 |
+| Glasgow, the whole board | 47 412 | 40 908 (86 %) | 2119 |
 
 The whole ulx3s (two runs) and the mainboard read into KiCad and checked there: the arcs arrive as arc tracks, and
 KiCad's report is the same as without the switch, count for count (the same connections open, the same errors and
-warnings, none of them at an arc).
+warnings, none of them at an arc). Glasgow's report has the same connections open and the same errors, and one
+warning more: a second sliver of copper in a zone's fill on the bottom layer.
 
 !i It is off: a trial. A wide rounded corner is drawn in pieces of 6 degrees whatever its radius, so above a radius
 !i of 0.7 mm its corners stand off the arc by more than 1 µm and it stays as pieces; that is why some boards gain
