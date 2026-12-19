@@ -180,8 +180,16 @@ public final class Check {
     return out.toString();
   }
 
-  /** A wire of a session, in mm. */
-  public record Wire(String net, String layer, double width, List<double[]> points) {}
+  /**
+   * A wire of a session, in mm: a line through its points. Where the session gives an arc, the points
+   * are its chords of a degree and {@code centre} is the arc's centre; else {@code centre} is null.
+   */
+  public record Wire(String net, String layer, double width, List<double[]> points, double[] centre) {
+    /** A line through its points. */
+    public Wire(String net, String layer, double width, List<double[]> points) {
+      this(net, layer, width, points, null);
+    }
+  }
 
   /** A via of a session, in mm: its size from its padstack in the session (0: not given, the default's). */
   public record Via(String net, double x, double y, double diameter, double drill) {
@@ -250,7 +258,8 @@ public final class Check {
             }
             wires.add(
                 new Wire(name, Dsn.str(q.get(1)), Num.parse(q.get(2)) * scale,
-                    Arcs.chords(new double[] {v[0], v[1]}, new double[] {v[2], v[3]}, new double[] {v[4], v[5]})));
+                    Arcs.chords(new double[] {v[0], v[1]}, new double[] {v[2], v[3]}, new double[] {v[4], v[5]}),
+                    new double[] {v[4], v[5]}));
           }
           continue;
         }

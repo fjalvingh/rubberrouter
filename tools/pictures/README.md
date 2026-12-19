@@ -2,7 +2,7 @@
 
 The pictures of `docs/routing-explained/` and `notes/img/` were not drawn by hand. Each small program here builds a test board, runs the
 router's own code on it (`PlanarMap.build`, `Search.route`, `Sites`, `Relax.realize`), and writes an SVG of what
-came out. The two diagrams `pipeline.svg` and `corners.svg` are the exception: they are drawn by hand and can be
+came out. The diagrams `pipeline.svg`, `corners.svg` and `docs/overview.svg` (the root page's) are the exception: they are drawn by hand and can be
 edited as text. So are all the `sw-*.svg` of `docs/switches/` (2026-12-03): sketches, not to scale, with the
 micrometre effects drawn large.
 

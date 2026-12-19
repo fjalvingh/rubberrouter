@@ -8,7 +8,9 @@ menu:
 What the router makes of real boards, as it leaves them: drawn from the session file it wrote, every trace and via at
 its true size. The top layer is red, the bottom blue, inner layers green and yellow; pads are gold, darker where they
 are on the bottom only. The pictures are vector drawings: open one to zoom in as far as you like. Each is one run with
-the defaults of 2026-12-19; the caption gives its figures. Every session shown checks clean against its board's rules
+the defaults of 2026-12-19; the caption gives its figures. All but the mainboard's sessions were written with their curves as arcs
+([`ses.arcs`](../switches/drawing/index.md#we-ses-arcs), a trial that changes nothing of the routing), so a curve is
+round there at any size. Every session shown checks clean against its board's rules
 by the router's own check; what KiCad finds is said where it was asked.
 
 ## Boards that route in full
@@ -21,7 +23,7 @@ by the router's own check; what KiCad finds is said where it was asked.
 
 ### ulx3s
 
-![ulx3s, a four-layer FPGA board with a 381-ball BGA at 0.8 mm pitch: 493 of 495 connections, 528 vias, 35 minutes with a second run beside it.](ulx3s.svg)
+![ulx3s, a four-layer FPGA board with a 381-ball BGA at 0.8 mm pitch: 493 of 495 connections, 528 vias, 23 minutes.](ulx3s.svg)
 
 ulx3s is an open-source ECP5 board ((c) EMARD, MIT licence) with 13 differential pairs. Eight are laid as pairs and
 two are so short that they are routed as two loose nets. The other three cannot be laid as pairs: two have

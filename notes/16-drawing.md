@@ -1536,7 +1536,7 @@ started near 20:50 or not at all. Two lines "mbp-s3/-s4 stopped by hand" stand i
 stays a trial, off. T37 is closed. The same evening's rule (`notes/decisions.md`): a set of runs that decides a question is stopped when its answer
 can no longer change, early only for a "no".
 
-### 2026-12-19 20:10: the repository's new name; the pairs page's two pictures drawn again
+### 2026-12-19 20:05: the repository's new name; the pairs page's two pictures drawn again
 
 The user: the repository is now `rubberrouter` (was `topologicalrouter`); the root page of the documentation should link to it; and the page
 "Differential pairs" shows the mainboard round U1 with the pairs as they were before the tidying.
@@ -1550,12 +1550,12 @@ The user: the repository is now `rubberrouter` (was `topologicalrouter`); the ro
   and 3 on the bottom, one via a trace; 0.1 mm stretches at the pins). Not from today's defaults (`mbg-s1`): the examples page would then show another
   board; drawing all of them again from `mbg-s1` is a job of its own.
 
-### 2026-12-19 20:40: every picture of the mainboard and ulx3s drawn again, from the runs with today's defaults
+### 2026-12-19 20:12: every picture of the mainboard and ulx3s drawn again, from the runs with today's defaults
 
 The user: "I would really like to do 4" (all mainboard pictures from today's defaults). `tools/pictures/BoardPicture`, jar `day18/rr-d2.jar`:
 
 - **The mainboard from `day18/mbg-s1`** (seed 1, the defaults of 2026-12-19: 1231 of 1243, 1891 vias, KiCad 11 open and no error, 2:34 beside `mbb-s1`):
-  `docs/examples/mainboard.svg`, `-bga`, `-eth`, `-pcie`; `docs/using/pairs/pcie-pairs.svg`, `eth-pairs.svg` (the same views as at 20:10; the pairs are
+  `docs/examples/mainboard.svg`, `-bga`, `-eth`, `-pcie`; `docs/using/pairs/pcie-pairs.svg`, `eth-pairs.svg` (the same views as at 20:05; the pairs are
   laid as in `mbt-s1`, the captions hold); and `docs/using/bga/bga-whole.svg` (U1 with 1.2 mm round it) and `bga-corner.svg` (138.3 -149.3 150.3 -137.3),
   which replace the PNGs of 2026-12-15, drawn before the tidying.
 - **ulx3s from `day18/ulc-s3`** (seed 3, the best of the five: 493 of 495, 528 vias, KiCad 3 open: U1's A18 (FPDI_CEC) and B11 (GP0) and one joint of
@@ -1564,3 +1564,56 @@ The user: "I would really like to do 4" (all mainboard pictures from today's def
 - km11g-big and blinkSP1 stay: the bench is the same with today's defaults (`bench/d2`).
 - The examples page's figures follow the runs (five seeds: the mainboard 11 or 12 open, ulx3s 3 to 6). The pairs' coupling on the mainboard in KiCad is
   93 % in `mbg-s1` as in `mbt-s1`. Left as they are: `docs/using/planes/gnd-plane.png` (KiCad's fill) and the windows' screen shots.
+
+### 2026-12-19 20:16: T38, the deciding experiment: KiCad counts a trace from a starved pad into the fill as a spoke
+
+The question put before it: does KiCad's `starved_thermal` go for a pad that gets a short trace of its net from its centre into its zone's fill, where
+the first look (18:00) found room? Measure: the starved count drops by the pads given a trace, no other count rises, as many connections open.
+Scratch: `tools/spoketry.py` (spokeroom.py, writing the traces it finds: the zone's spoke width, the pad's centre to 0.05 mm past where the fill
+starts), `tools/spokeadd.py` (adds them as tracks to a copy of the checked board, fills the zones again), `tools/spokecmp.py`; then `kicad-cli pcb drc
+--refill-zones` as `kicad_check.sh` does.
+
+| Board (the run) | Starved before | Traces added | Starved after | Of the pads given a trace, still starved | Other counts | Open |
+|---|---|---|---|---|---|---|
+| ulx3s (`day18/ulc-s3`; `day19/t38`) | 48 | 31 at 30 pads | 13 | 0 of 31 | none changed | 3, 3 |
+| Glasgow (`day19/gl-ot/s0`; `day19/t38g`) | 82 | 33 | 48 | 0 of 33 | clearance 0 to 2, hole clearance 1 to 2 | 9, 9 |
+
+- **Yes: every trace counted**, 64 of 64. So T38 can be built: about two thirds of ulx3s' starved thermals and four in ten of Glasgow's are in reach
+  (the mainboard has none).
+- Five more went without a trace on their layer: three through-hole pads of ulx3s (J1-37, J2-22, J2-38) starved on B.Cu whose trace is on F.Cu (KiCad's
+  count does not ask which layer the track is on; no copper was added on B.Cu, so the router should give such a pad a trace on each layer it is
+  starved on, not lean on this), and C58-2 (ulx3s) and C190-2 (Glasgow), not looked at.
+- Glasgow's three new errors are the scratch tool's: it keeps 0.1 mm from other copper and does not know the hole clearance (0.16) nor a net's own
+  clearance (a GND trace 0.153 from a via's hole, 0.06 from U40's pad 4, 0.078 from a track). The router has the rules; a build must hold them exactly.
+- For a build (not started): the router must know where the fill is and where its spokes are (its own estimate of the fill, `plan`'s plane groups, or
+  the zone's settings: the thermal gap and spoke width are in the board file); the trace is laid after the last pass, as a trace of the plane net.
+
+**T40, the two counting tests (20:21).** `RouterTest.teardropsAreWrittenToTheSessionAsTraces` writes its two sessions with the curves as chords whatever
+the switch says (it counts the teardrops' wires); `IoTest.sessionMeasuredIndependently`, which goes through the program, asks for six wires and traces
+with the switch off and six or more with it on. With `-Dwe.ses.arcs=true` the whole suite: 407 tests, 0 failed (`day19/test-arcs2-on.out`); the two
+tests with it off pass (`test-arcs2-off.out`).
+
+### 2026-12-19 20:50: the pictures with true arcs; the root page's process picture; the detailed one brought up to date
+
+**The pictures drawn with arcs** (the user, on the pictures being of sessions with chords: "Yes, do that; it would show the actual proper look").
+`Check.Wire` has a fifth part, `centre` (null for a line; for a `qarc` the arc's centre, the points its chords of a degree as before), and
+`tools/pictures/BoardPicture` writes such a wire as the picture's own arc (`a r r 0 0 sweep dx dy`; the board's counter-clockwise is the picture's
+sweep 0; the radius to 0.1 of a unit). A session without arcs gives the page's files byte for byte (blinkSP1, km11g-big from `bench/d2`). The suite
+after the reader's change: 407, 0 failed (`day19/test-pic-off.out`). Looked at large, side by side: the chords show kinks (their corners rounded
+to the picture's 0.01 mm), the arcs are round and turn the right way.
+
+- blinkSP1 and km11g-big from `day19/arcs/` (the bench with arcs, the same routing as `bench/d2`): 27 kB where 29, 188 where 198.
+- **ulx3s seed 3 routed again with arcs** (`day18/ula-s3`, jar `day19/rr-arcs.jar`, alone on pere, 22:45): the same routing as `ulc-s3` (493 of 495,
+  528 vias, the variants' 37), KiCad's report the same count for count (967 lines, 3 open, 48 starved); 778 arcs, 17 739 straight tracks where
+  21 558. Its two pictures drawn from it (the whole board 271 kB where 269: an arc is longer to write than two short steps; the BGA 58 where 72).
+- The mainboard waits for `chatelet:day18/mba-s0` (seed 0 with arcs, about 22:00); the page will then show seed 0, whose figures are seed 1's.
+
+**The root page's picture** (the user: its arrows are misaligned, it speaks of problems, it holds implementation details; "it should just give an
+overview of the routing process"): `docs/overview.svg`, seven steps of one or two lines, no class names, the arrows drawn as a line and a
+triangle. **The detailed `routing-explained/pipeline.svg`** (the user: "if you do documentation it needs to be correct ;) So yes, let's fix it to
+the current state of affairs") drawn again from the code as it is: one routing is steps 2 to 5 (`Router.routeOnce`), done twice on a board with
+pairs (`PairsFirst`); the pairs made wide nets in the preparation and split at the end of the finish; the repair's rounds end with the settle;
+give-back, last fill, slide and the planes' join at a variant's end (the order in `Router`: `giveBack`, `fillLast`, `Slide.slide`, `fillLast`,
+`joinPlanes`); the unused dog-bones and ways out left off; then the tidy pass (`PeepholePass`) and the writing. The sentence under it, section 12
+of that page and the architecture page's one picture follow. **Not gone through**: the rest of the two pages (the architecture's section 3, "the
+pipeline in detail", is older than the pairs' two stages and the tidying).

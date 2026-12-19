@@ -1,0 +1,41 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='772' viewBox='0 0 900 772' font-family='sans-serif'>
+<rect width='900' height='772' fill='white'/>
+<rect x='40' y='318' width='820' height='229' rx='10' fill='#fbf7ec' stroke='#c9a227' stroke-width='1.5' stroke-dasharray='6 4'/>
+<text x='450' y='533' font-size='13.5' fill='#6b5a17' text-anchor='middle'>Steps 4 and 5 run as several variants side by side; the best result is kept.</text>
+<rect x='40' y='20' width='820' height='65' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>
+<text x='56' y='46' font-size='16' font-weight='bold' fill='#222'>1. Read the board</text>
+<text x='56' y='68' font-size='13.5' fill='#333'>The board as a Specctra DSN file; from the KiCad files beside it, the design rules a DSN leaves out.</text>
+<line x1='450' y1='85' x2='450' y2='104' stroke='#555' stroke-width='2'/>
+<polygon points='444,103 456,103 450,113' fill='#555'/>
+<rect x='40' y='113' width='820' height='84' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>
+<text x='56' y='139' font-size='16' font-weight='bold' fill='#222'>2. Prepare</text>
+<text x='56' y='161' font-size='13.5' fill='#333'>Ways out of ball-grid arrays and vias down to the planes are placed. The free space of every layer</text>
+<text x='56' y='180' font-size='13.5' fill='#333'>is mapped, and for each narrow place how many traces fit through it.</text>
+<line x1='450' y1='197' x2='450' y2='216' stroke='#555' stroke-width='2'/>
+<polygon points='444,215 456,215 450,225' fill='#555'/>
+<rect x='40' y='225' width='820' height='65' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>
+<text x='56' y='251' font-size='16' font-weight='bold' fill='#222'>3. Lay the differential pairs</text>
+<text x='56' y='273' font-size='13.5' fill='#333'>Each pair goes first, as one wide trace that later becomes its two traces.</text>
+<line x1='450' y1='290' x2='450' y2='323' stroke='#555' stroke-width='2'/>
+<polygon points='444,322 456,322 450,332' fill='#555'/>
+<rect x='64' y='332' width='772' height='84' rx='8' fill='#ffffff' stroke='#8a8f98' stroke-width='1.2'/>
+<text x='80' y='358' font-size='16' font-weight='bold' fill='#222'>4. Plan the routing as topology</text>
+<text x='80' y='380' font-size='13.5' fill='#333'>Each connection finds a way through the map: which side of every pad and trace it passes. Where more</text>
+<text x='80' y='399' font-size='13.5' fill='#333'>traces want a narrow place than fit, they are taken out and routed again until everything fits.</text>
+<line x1='450' y1='416' x2='450' y2='435' stroke='#555' stroke-width='2'/>
+<polygon points='444,434 456,434 450,444' fill='#555'/>
+<rect x='64' y='444' width='772' height='65' rx='8' fill='#ffffff' stroke='#8a8f98' stroke-width='1.2'/>
+<text x='80' y='470' font-size='16' font-weight='bold' fill='#222'>5. Draw the traces</text>
+<text x='80' y='492' font-size='13.5' fill='#333'>Each trace is pulled taut like a rubber band, at the rules' clearances, and checked against the rules.</text>
+<line x1='450' y1='547' x2='450' y2='566' stroke='#555' stroke-width='2'/>
+<polygon points='444,565 456,565 450,575' fill='#555'/>
+<rect x='40' y='575' width='820' height='84' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>
+<text x='56' y='601' font-size='16' font-weight='bold' fill='#222'>6. Finish</text>
+<text x='56' y='623' font-size='13.5' fill='#333'>The pairs become their two traces, of equal length. Loose ends are tidied, corners rounded,</text>
+<text x='56' y='642' font-size='13.5' fill='#333'>teardrops added.</text>
+<line x1='450' y1='659' x2='450' y2='678' stroke='#555' stroke-width='2'/>
+<polygon points='444,677 456,677 450,687' fill='#555'/>
+<rect x='40' y='687' width='820' height='65' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>
+<text x='56' y='713' font-size='16' font-weight='bold' fill='#222'>7. Write the result</text>
+<text x='56' y='735' font-size='13.5' fill='#333'>A Specctra session file (SES) for KiCad to import, and a report of what was routed and what is left.</text>
+</svg>

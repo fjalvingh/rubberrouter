@@ -238,9 +238,11 @@ others as postponed/parked"); change it here when the order changes.
   mask and thermal errors 96 to 38 over 32 boards. **First look (2026-12-19, `16-drawing.md` 18:00, `tools/spokeroom.py`)**: room for all the pad lacks at
   139 of ulx3s' 206 starved pads (five seeds, 67 %) and 113 of Glasgow's 279 (three seeds, 41 %; 50 % with a trace of 0.25 mm); the traces 0.6 to
   0.75 mm beyond the rim; Glasgow's rest are capacitors under the ball grids with the routing's own copper beside them. The mainboard has none.
-  `starved.py` only reads KiCad's report (no spoke angle in it). **Before building**: confirm on a board that KiCad counts such a trace as a spoke
-  (from memory of its source: a track with one end in the pad and the other in the fill), and whether the router's own picture of the fill is near
-  enough to KiCad's to place it. Not built.
+  `starved.py` only reads KiCad's report (no spoke angle in it). **Confirmed 2026-12-19 (`16-drawing.md` 20:16)**: traces added by script to copies of routed boards, KiCad's check again: ulx3s 48 starved to 13
+  (31 traces, every one counted, no other count changed), Glasgow 82 to 48 (33 traces, every one counted; three clearance errors that are the scratch
+  tool's, which does not hold the rules exactly). **To build** (not started): the trace laid after the last pass as a trace of the plane net, at the
+  rules' clearances, one on each layer the pad is starved on; first whether the router's own picture of the fill and its spokes is near enough to
+  KiCad's to place it.
 - **T39. Two traces of one net side by side into a pad, drawn as one** (the user, 2026-12-19, as T38; it was an open point of T35). The Python's
   design 13.3c (`realize/ends.py`): in the drawing only, the trace with the longer way takes the shorter one's where the two stay within a clearance of
   each other and part again before the pad, and only where the net then meets itself sharply no more often. **First look (2026-12-19, `16-drawing.md`
@@ -256,8 +258,8 @@ others as postponed/parked"); change it here when the order changes.
   degrees (above that the short way round), and its check takes it; the plugin and the check's import use that same call. **Built 2026-12-19 as `we.ses.arcs` (off)** in the session's writer (`io.Arcs`; `16-drawing.md` 18:15 and 18:35), with tests and its documentation: the
   bench the same routing and our measure OK, tracks 64 to 99 % of before; ulx3s whole in KiCad the same report, 820 arcs, 87 % of the tracks.
   **Open**: the mainboard and Glasgow in KiCad (running tonight); a look inside the editor; `Smooth`'s wide fillets stay as chords (their corners
-  stand more than 1 um off the arc: cutting them finer changes the drawing); the teardrops are a third to a half of all tracks; two tests count
-  the session's wires and fail with it on.
+  stand more than 1 um off the arc: cutting them finer changes the drawing); the teardrops are a third to a half of all tracks. The suite passes
+  with it on (the two tests that counted the session's wires mended the same day).
 - **T41. Perhaps: slack measured in the drawn traces** (the user, 2026-12-19: "and perhaps the slack measure"). The Python's `bench/slack.py`: for a
   routed board, the length each trace has beyond the taut way, by cause (a bend with nothing near it, a bend round a via of its own net, round a via
   site nothing uses). A number for the tidy pass (T35) and for T2 and T26. Not started.

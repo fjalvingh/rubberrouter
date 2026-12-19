@@ -25,8 +25,11 @@ capacity, the number of traces that fit through it. The drawing at the end is th
 
 ![The pipeline](pipeline.svg)
 
-Steps 1 to 3 run once. Step 4 runs eight times, in parallel, with slightly different settings; the best result
-is kept. Step 5 runs once on the kept result.
+Steps 2 to 5 are one routing. A board with differential pairs is routed twice: first its pair nets alone, and the
+pairs that are laid whole and clean are kept as locked copper; then the rest of the board round them
+([section 13](#13-differential-pairs)). Within a routing, steps 2 and 3 run once, step 4 runs eight times, in
+parallel, with slightly different settings, and the best result is kept; step 5 runs once on the kept result.
+Steps 6 and 7 run once, at the end, on the whole board.
 
 ## 3. Preparing the board
 
@@ -380,10 +383,20 @@ On the kept result:
 - **Diagnosis**: why each open connection is open, and what is in its way.
 - **Escape**: a trace out of the BGA, to a via, for each ball whose connection is open, so it can be finished by
   hand.
-- **What to draw** of each net (`redundant`), corners rounded (`Smooth`), teardrops.
+- **What to draw** of each net (`redundant`). A dog-bone or a way out of a ball that no trace uses is left off
+  the board. Corners are rounded (`Smooth`) and teardrops added.
 - **Stitch**: more vias where a trace wider than its via changes layer.
 - **Fanout**: plane vias among the traces for the plane pads that found no place on the empty board.
-- The report on differential pairs, and the session file (SES) is written.
+- Each pair that was routed as one wide trace becomes its two traces, with their lengths made equal
+  ([section 13](#13-differential-pairs)); then the reports on the differential pairs and on the planes.
+
+**The tidy pass.** When every routing is done, the whole board's copper is gone over once more (`PeepholePass`):
+dead ends are taken off, vias moved off the pads of their own net where they can be, traces pulled straight and
+their corners rounded again. The traces of the pairs are left as they are, since their lengths were made equal.
+A via that has to stay on a pad of its net is warned of
+([the switches of the drawing](../switches/drawing/index.md#we-tidy)).
+
+Then the session file (SES) is written, and measured against the rules once more.
 
 ## 13. Differential pairs
 

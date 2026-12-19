@@ -1934,8 +1934,9 @@ class RouterTest {
         count += tracks.size();
       }
     }
-    Ses.writeSes(design, result, withDrops);
-    Ses.writeSes(design, result, without, false);
+    // (the curves as chords, whatever we.ses.arcs says: an arc is a wire of its own and would be counted)
+    Ses.writeSes(design, result, withDrops, true, false);
+    Ses.writeSes(design, result, without, false, false);
     assertEquals(4, Check.readSession(without).wires().size());
     assertEquals(4 + count, Check.readSession(withDrops).wires().size());
     assertTrue(Check.measure(design, withDrops).ok()); // the fill keeps every clearance too

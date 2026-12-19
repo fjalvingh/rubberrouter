@@ -1291,10 +1291,11 @@ class IoTest {
     assertTrue(ran.out().contains("-> OK"), ran.out());
     Design design = Dsn.readDsn(dsn);
     Check.Session read = Check.readSession(ses);
-    assertEquals(6, read.wires().size());
+    // (with we.ses.arcs a curve is a wire of its own, so a trace may be several)
+    assertTrue(Ses.ARCS ? read.wires().size() >= 6 : read.wires().size() == 6, "" + read.wires().size());
     assertTrue(read.vias().isEmpty());
     Check.Measured m = Check.measure(design, ses);
-    assertTrue(m.ok() && m.crossings == 0 && m.traces == 6);
+    assertTrue(m.ok() && m.crossings == 0 && (Ses.ARCS ? m.traces >= 6 : m.traces == 6), "" + m.traces);
     double least = Math.min(m.trackToPad, m.trackToTrack);
     assertTrue(
         0.2 - 1.1e-3 <= least && least < 0.25, "" + least); // tight, but never under the rule

@@ -110,7 +110,8 @@ public final class BoardPicture {
         e.expandBy(x.width());
         if (seen(e)) {
           long t = units(x.width());
-          ends.put(t, line(byWidth.computeIfAbsent(t, k -> new StringBuilder()), x.points(), ends.get(t)));
+          StringBuilder to = byWidth.computeIfAbsent(t, k -> new StringBuilder());
+          ends.put(t, x.centre() == null ? line(to, x.points(), ends.get(t)) : arc(to, x.points(), x.centre(), ends.get(t)));
         }
       }
       if (!byWidth.isEmpty()) {
@@ -214,6 +215,30 @@ public final class BoardPicture {
       d.append("h0"); // (shorter than a unit)
     }
     return now;
+  }
+
+  /**
+   * An arc of the session (its chords, its centre), as an arc of the picture: round at any size. Never more than
+   * half a turn (the session's are a quarter at most). One too small to show is a line.
+   */
+  private long[] arc(StringBuilder d, List<double[]> points, double[] centre, long[] at) {
+    double[] from = points.get(0);
+    double[] to = points.get(points.size() - 1);
+    long[] a = {x(from[0]), y(from[1])};
+    long[] b = {x(to[0]), y(to[1])};
+    double r = Math.hypot(from[0] - centre[0], from[1] - centre[1]) * 100.0;
+    if (Arrays.equals(a, b) || r < 1.0) {
+      return line(d, points, at);
+    }
+    if (at == null || !Arrays.equals(a, at)) {
+      d.append('M').append(a[0]).append(' ').append(a[1]);
+    }
+    // (the board's y goes up, the picture's down: counter-clockwise on the board is the picture's sweep 0)
+    double cross = (from[0] - centre[0]) * (to[1] - centre[1]) - (from[1] - centre[1]) * (to[0] - centre[0]);
+    String rr = r == Math.rint(r) ? Long.toString((long) r) : String.format(Locale.ROOT, "%.1f", r);
+    d.append('a').append(rr).append(' ').append(rr).append(" 0 0 ").append(cross > 0 ? 0 : 1).append(' ')
+        .append(b[0] - a[0]).append(' ').append(b[1] - a[1]);
+    return b;
   }
 
   private static void step(StringBuilder d, long dx, long dy) {

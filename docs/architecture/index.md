@@ -21,6 +21,9 @@ its Javadoc.
     ▼
  io.Design { board.Board: outline, layers, Rules, Pads, Obstacles, Pours, nets }
     │  Router.routeBoard
+    │     PairsFirst.route, on a board with differential pairs: all of the below twice, first for the pair nets
+    │                      alone (the pairs laid whole and clean kept as locked copper), then for the rest
+    │     plan.PairNets.join: each differential pair to be routed made one wide net
     │     plan.Pours.sort: zones on layers that carry traces taken for islands (their net's copper,
     │                      a pad of it) or floods (joining nothing for certain); off: --pours-as-planes
     │     Router.neck: traces necked down inside fine-pitch parts
@@ -55,7 +58,9 @@ its Javadoc.
     │     plan.Fanout.fanout: the same once more, among the traces, for the pads left
     │     (the diagnosis of the plane pads left, from the fanout)
     │     plan.Pairs: what became of each differential pair (routed as pairs, -Dwe.pairs on: plan.PairNets)
+    │     plan.PairNets.split: each pair's wide trace made its two traces, their lengths made equal
     │     plan.Planes: what the routing leaves of each plane net that has a pour (a report)
+    │     PeepholePass.apply: the finished routing tidied, all of its copper at once (realize.Peephole)
     ▼
  RoutingResult { polylines per wire, vias, teardrops, violations, unrouted, why, pairs, Stats, Kept }
     │  io.Ses.writeSes, viz.Svg.exportResult, io.Check.measure
