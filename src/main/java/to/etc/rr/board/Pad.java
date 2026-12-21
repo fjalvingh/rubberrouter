@@ -39,6 +39,13 @@ public final class Pad {
    */
   public double override = 0.0;
 
+  /**
+   * The angle of its thermal relief's spokes on the board, degrees modulo 90, where the pad in the
+   * CAD tool's board file gives its own ({@code io.Kicad}); NaN: the tool's default (T38's
+   * estimate, {@code plan.Planes}).
+   */
+  public double spokeAngle = Double.NaN;
+
   /** A via put beside a pad to join it to its net's plane ({@code plan.Fanout}). */
   public boolean fanout;
 
@@ -97,6 +104,7 @@ public final class Pad {
     p.drill = drill;
     p.clearance = clearance;
     p.override = override;
+    p.spokeAngle = spokeAngle;
     p.fanout = fanout;
     p.anchor = anchor == null ? null : anchor.clone();
     p.boned = boned;

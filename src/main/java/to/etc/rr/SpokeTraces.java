@@ -57,7 +57,7 @@ public final class SpokeTraces {
   /** {@code r}, the routing of {@code given} (the board as read), with the traces; {@code r} itself where none is laid. */
   static RoutingResult apply(Board given, RoutingResult r) {
     long t0 = System.nanoTime();
-    Board work = board(r);
+    Board work = board(given, r);
     Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
     Map<Integer, Integer> nets = new LinkedHashMap<>();
     Map<Integer, Integer> layers = new LinkedHashMap<>();
@@ -246,13 +246,16 @@ public final class SpokeTraces {
     return 0.0;
   }
 
-  /** The routed board with every via a pad and the teardrops as copper. */
-  private static Board board(RoutingResult r) {
-    Board work = r.board.shallowCopy();
-    work.pads = new ArrayList<>(r.board.pads);
-    work.obstacles = new ArrayList<>(r.board.obstacles);
+  /** The board as given, with every via of the routing a pad and its teardrops as copper. */
+  private static Board board(Board given, RoutingResult r) {
+    // (the board as given, not the result's: a stage of the routing may have put copper of its own
+    // on that one as obstacles, the pairs laid first with the clearances they were laid at, which
+    // the result's traces and vias have already)
+    Board work = given.shallowCopy();
+    work.pads = new ArrayList<>(given.pads);
+    work.obstacles = new ArrayList<>(given.obstacles);
     Set<Integer> in = new HashSet<>();
-    for (Pad q : r.board.pads) {
+    for (Pad q : given.pads) {
       in.add(q.padId);
     }
     for (Pad v : r.vias) {

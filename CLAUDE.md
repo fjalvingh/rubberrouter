@@ -57,15 +57,17 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-21, 15:00)
+## Now (2026-12-21, 16:00)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
 
-- **T38 built 2026-12-21: `we.planes.spokeTraces`** (off, a trial; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md` 12:30 and 14:45):
-  a pad the fill joins by one spoke gets short traces of its net into the fill. ulx3s seed 3 whole: the same routing with 37 traces more, KiCad's
-  starved thermals 48 to 20, nothing else changed; seeds 0 and 1 by script 34 to 11, 43 to 18. The bench off byte for byte, the suite (410) off
-  and on. Owed: Glasgow (chatelet is away until about 2026-12-22/23). Not committed yet. The user is travelling in France.
+- **T38 built 2026-12-21: `we.planes.spokeTraces`** (off, a trial; `SpokeTraces`, `Planes.starved`; committed a3e698b; `notes/16-drawing.md`
+  12:30 to 15:45): a pad the fill joins by one spoke gets short traces of its net into the fill. ulx3s five seeds whole: the same routing with
+  the traces, KiCad's starved thermals 206 to 77, nothing else changed. Then the estimate counted as KiCad counts (spokes not joined through the
+  pad, islands, halfway across the gap, `Pad.spokeAngle` read; the pass on the board as given, not the result's: committed after a3e698b, not pushed): the same runs
+  by script 206 to 48, whole seeds 0 and 2 34 to 9 and 43 to 8 (`day21/t38/run3-s*`); the suite (412) off and on. Owed: Glasgow (chatelet is away until about 2026-12-22/23). The user
+  is travelling in France.
 - **T35, the board tidied when drawn: `tidy` the default since 2026-12-18** (the user; `-Dwe.tidy=false` goes back; `notes/16-drawing.md`). Round the
   balls unused ways out, one-layer vias and hooks go while the routing is drawn; then `PeepholePass`, the last thing done to a result (`realize.Peephole`:
   dead ends, vias off the pads of their net, traces pulled straight, corners rounded, no plane parted; pair nets and narrowed traces left alone;

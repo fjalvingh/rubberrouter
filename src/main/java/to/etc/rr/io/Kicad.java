@@ -134,6 +134,13 @@ public final class Kicad {
     /** The smaller side of the pad. */
     public double size = 0.0;
 
+    /**
+     * The angle of its thermal relief's spokes on the board where the pad gives its own ({@code
+     * thermal_bridge_angle}), turned with the pad, in the router's frame, degrees modulo 90; NaN
+     * where it does not (KiCad's default then: 45 degrees for a round pad, along its sides for any other).
+     */
+    public double spokeAngle = Double.NaN;
+
     /** Its local clearance, else its part's (0: none). */
     public double clearance = 0.0;
 
@@ -926,6 +933,10 @@ public final class Kicad {
       bared.addAll(MASKED.values());
     }
     double turn = at.size() > 2 ? at.get(2) : 0.0;
+    List<Object> bridge = child(item, "thermal_bridge_angle");
+    if (bridge != null && bridge.size() > 1 && isNumber(bridge.get(1))) {
+      pad.spokeAngle = (((-(Num.parse(bridge.get(1)) + turn)) % 90.0) + 90.0) % 90.0; // (y down in the file, up here)
+    }
     if (layers.isEmpty() && !bared.isEmpty() && size.size() == 2) {
       // a pad of mask only: copper bared where there is no pad
       double w = size.get(0);
@@ -1547,6 +1558,7 @@ public final class Kicad {
       if (best > 4.0) {
         continue;
       }
+      pad.spokeAngle = kp.spokeAngle;
       double need = kp.clearance;
       double cl = rules.clearance(pad.netId); // what its class asks already
       if (kp.clearance > cl + 1e-9) {

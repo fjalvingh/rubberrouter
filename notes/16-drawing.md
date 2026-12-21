@@ -1714,3 +1714,79 @@ board adds one wire of the pad's net); the suite 410, all pass, with the switch 
 `day21/t38/bench-off`, two at a time): all nine byte for byte as `day18/bench/d2`. **The suite with it on** (`JAVA_TOOL_OPTIONS`,
 `day21/t38/suite-on.out`): 409 of 410; the pass ran in 190 routings, laid traces only in its own test, which failed because the routing had laid the
 trace already; the test now holds either way (passes off and on).
+
+## 2026-12-21 15:30: T38, the estimate counted as KiCad counts
+
+The pads the estimate missed (about 11 a run) were studied against KiCad 10's own check (`DRC_TEST_PROVIDER_ZONE_CONNECTIONS::testZoneLayer`)
+and its filler. What the estimate did otherwise than KiCad (`Planes`, T38's path only; the plane count of the routing is not touched):
+
+1. **Its spokes all started at the pad's middle**, so a pad's spokes were one piece of fill through the pad. KiCad's go a little way into the pad
+   (J3-1, ulx3s seed 3: the fill reaches 0.3 mm into the 1.7 mm pad, not its middle). A spoke now goes 0.01 mm into its pad (`INTO_PAD`).
+2. **A spoke into an island that joins only one item does not count** ("we *are* that item"): KiCad counts such spokes only when the pad has
+   no other. The estimate looks up the piece of fill each spoke lands in; a piece touching fewer than two items of the net is an island. (Without
+   1 this could not act: every pad's spokes were one piece.)
+3. **KiCad finds a spoke halfway across the gap** (the pad grown by half the thermal gap, crossings of the fill's outline): the piece is looked
+   up at that point of the spoke.
+4. **A trace counts from inside the pad grown by half the gap** (not the pad itself), and only where the spokes fall short.
+
+A pad's own `thermal_bridge_angle` is now read from the KiCad board (`Pad.spokeAngle`), and the estimate lays its spokes at that angle; without
+one, KiCad's default (45 degrees for a round pad, along the sides for any other). ulx3s' pads give none; Glasgow's give 32 (all 45). Trying
+KiCad's default of 90 as if given on every ulx3s pad changed J3-1, C3-2 and three J1/J2 pins on In1.Cu: the candidates were the same to 1e-14 mm,
+test points lying on an edge of the fill; the default stays the code it was.
+
+On ulx3s' finished runs (`StarvedList`, `cmp2.py`; KiCad's starved lists from `day18/ulc-s*/kicad`):
+
+| estimate | seed 0: named, of them KiCad's (of 33) | seed 1 (of 41) | seed 3 (of 47) | KiCad's found | named right |
+|---|---|---|---|---|---|
+| committed (a3e698b) | 37, 24 | 37, 28 | 46, 34 | 86 of 121 (71 %) | 86 of 120 (72 %) |
+| 2 and 3 (spokes still joined through the pad) | 29, 23 | 40, 33 | 45, 37 | 93 (77 %) | 93 of 114 (82 %) |
+| 1 to 4 | 43, 26 | 49, 35 | 54, 40 | **101 (83 %)** | 101 of 146 (69 %) |
+
+A pad named in error gets a trace it did not need, no more. The traces placed (`SpokeTry`, on copies through KiCad, `kcheck.sh`;
+`day21/t38/k4-*`, `k6-*`), no other count of KiCad's changed in any:
+
+| ulx3s run | KiCad starved before | committed: traces (pads), starved after | 2 and 3 | 1 to 4 |
+|---|---|---|---|---|
+| `ulc-s0` | 34 | 32 (28), 11 | 27 (24), 12 | 38 (34), **9** |
+| `ulc-s1` | 43 | 33 (28), 18 | 35 (30), 14 | 42 (36), **9** |
+| `ulc-s3` | 48 | 37 (32), 20 | 37 (32), 17 | 43 (38), **15** |
+| sum | 125 | 102, 49 | 99, 43 | 123, **33** |
+
+With 1 to 4 (`after.py`): every trace given to a pad KiCad reported mended it, 87 of 87; no pad newly starved; 36 traces at pads KiCad did
+not report (the J1/J2 pins on In1.Cu every run, GPDI1's mounting pads, small capacitors). Of the starved pads left, 14 were named with no room
+found (2, 4, 8; J1-37/38, C3-2, C30-2, C54-2, C58-2 among them), 15 not named (6, 4, 5: C16-2, C28-2, C55-2, D0-1 and U8-10 F.Cu every run).
+
+Test: `SpokeTracesTest.aSpokeIntoAnIslandDoesNotCount` (a spoke into a piece closed by another net's trace does not count while the pad has one
+into the fill that joins another pad; without that pad both count).
+
+## 2026-12-21 15:45: T38, ulx3s whole, five seeds
+
+`day21/t38/seeds.sh` (pere, 14:57 to 15:44, two at a time, `-Xmx6g`, jar `rr-t38b.jar` = a3e698b, the estimate as committed), each against its
+`day18/ulc-sN` (the session's wire and via lines; KiCad's report but for the starved and the track counts; `seeds.out`), seed 3 from 14:16
+(`run-s3`):
+
+| seed | pads short (the pass) | traces laid (pads), mm | session | KiCad starved | other counts | open | time, resident |
+|---|---|---|---|---|---|---|---|
+| 0 | 37 | 32 (28), 53.4 | 32 lines added, none gone | 34 to 11 | the same | 6 | 21:37, 5.5 GB |
+| 1 | 37 | 33 (28), 52.4 | 33 added, none gone | 43 to 18 | the same | 5 | 22:13, 5.5 GB |
+| 2 | 53 | 49 (44), 79.6 | 49 added, none gone | 43 to 17 | the same | 5 | 24:01, 7.2 GB |
+| 3 | 46 | 37 (32), 63 | 37 added, none gone | 48 to 20 | the same | 3 | 22:10, 9.3 GB |
+| 4 | 39 | 36 (30), 64.8 | 36 added, none gone | 38 to 11 | the same | 4 | 19:28, 6.5 GB |
+| sum | | 187 | | **206 to 77** | | | |
+
+Seeds 0, 1 and 3 give in the whole run what the traces placed afterwards gave (11, 18, 20): the pass is what `SpokeTry` does. The pass takes 4
+to 5 s.
+
+With the estimate as KiCad counts (15:30), the traces placed afterwards on the same five runs: 34, 43, 43, 48, 38 to **9, 9, 8, 15, 7** (206 to
+48; `k6-*`), every trace at a pad KiCad reported mending it, no pad newly starved, no other count changed.
+
+**Confirming whole runs** (`seeds2.sh`, pere, 15:58 to 16:22, jar `rr-t38c.jar` with the estimate as KiCad counts): seed 0, 38 traces, KiCad 34 to
+**9** as by script, every trace the script's but one; **seed 2, 52 traces, 43 to 14, where the script gave 8.** Half of seed 2's traces differ, all
+on B.Cu: the pass missed C1-2, C5-2, D21-2, J3-1, U10-4 and U7-4, which KiCad reports, and named five pads it does not (`tmatch.py`). The result
+and the session hold the same copper (every wire, the vias to 0.001 mm). The cause: **the pass built its estimate on the result's board**, and a
+routing with pairs carries stage 2's board (`PairsFirst.into`: `new RoutingResult(r.board, ...)`), on which the pairs laid first are obstacles,
+their vias with the clearances they were laid at. The pass now builds on the board as given, with the result's vias as pads and its teardrops as
+copper, as the script does (`SpokeTraces.board(given, r)`); test `thePassGoesByTheGivenBoard` (a result whose board carries another net's copper:
+the same traces as without it; it fails with the result's board). Seeds 0 and 2 again with it (`seeds3.sh`, 16:26 to 16:51, jar `rr-t38d.jar`):
+seed 0 34 to **9**, seed 2 43 to **8**, every trace the script's (38 of 38, 52 of 52), nothing else changed; 21:07 and 24:40, 5.7 and 6.5 GB. The
+suite (412) with the switch off passes.

@@ -3,6 +3,7 @@ package to.etc.rr;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import to.etc.rr.board.Board;
+import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Pour;
 import to.etc.rr.board.Rules;
@@ -79,6 +81,29 @@ class SpokeTracesTest {
     assertTrue(Planes.starved(b, b, lines, net, layer, Map.of()).isEmpty());
   }
 
+  /**
+   * A spoke into a piece of fill that joins nothing but the pad itself does not count, as the CAD
+   * tool counts: A's spoke up ends in a piece closed by OTHER's trace (over it and down its right),
+   * its spoke right in the fill that joins B; A has one. Without B no piece joins anything, and
+   * then the spokes into the pieces count after all.
+   */
+  @Test
+  void aSpokeIntoAnIslandDoesNotCount() {
+    Board b = board();
+    b.pads.add(Pad.rect(1, 20, 15, 1, 1, PLANE, 0, "B", Set.of(0)));
+    Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
+    lines.put(100, List.of(new double[] {3, 12.5}, new double[] {6.4, 12.5}, new double[] {6.4, 10.75}));
+    Map<Integer, Integer> net = new LinkedHashMap<>(Map.of(100, OTHER));
+    Map<Integer, Integer> layer = new LinkedHashMap<>(Map.of(100, 0));
+    List<Planes.Starved> starved = Planes.starved(b, b, lines, net, layer, Map.of());
+    assertEquals(1, starved.size(), () -> "starved: " + starved);
+    assertEquals("A", starved.get(0).pad().name);
+    assertEquals(1, starved.get(0).spokes());
+
+    b.pads.removeIf(p -> p.name.equals("B"));
+    assertTrue(Planes.starved(b, b, lines, net, layer, Map.of()).isEmpty());
+  }
+
   /** Where the trace would have to pass another net's copper too closely, none is laid. */
   @Test
   void noTraceWhereThereIsNoRoom() {
@@ -123,5 +148,34 @@ class SpokeTracesTest {
     }
     assertEquals(1, plane);
     assertEquals(r.vias.size(), s.vias.size());
+  }
+
+  /**
+   * The pass goes by the board as given, not by the board the result carries: a stage of the
+   * routing may leave copper of its own on that one as obstacles (the pairs laid first), which the
+   * result's traces have already. Here the result's board has another net's copper where A's spoke
+   * reaches the fill; the pass lays A's trace as without it.
+   */
+  @Test
+  void thePassGoesByTheGivenBoard() {
+    assumeFalse(SpokeTraces.ON); // (the routing has laid the trace already)
+    Board b = board();
+    RoutingResult r = Router.routeBoard(b);
+    Board carried = b.shallowCopy();
+    carried.obstacles = new ArrayList<>(b.obstacles);
+    carried.obstacles.add(new Obstacle(Geo.box(5.9, 9.0, 9.0, 11.0), OTHER, Set.of(0)));
+    RoutingResult other = r.redrawn(carried, r.polylines, r.wireNet, r.wireLayer, r.vias, r.teardrops);
+    RoutingResult s = SpokeTraces.apply(b, other);
+    RoutingResult t = SpokeTraces.apply(b, r);
+    assertEquals(t.polylines.size(), s.polylines.size());
+    for (int w : t.polylines.keySet()) {
+      List<double[]> x = t.polylines.get(w);
+      List<double[]> y = s.polylines.get(w);
+      assertEquals(x.size(), y.size());
+      for (int i = 0; i < x.size(); i++) {
+        assertEquals(x.get(i)[0], y.get(i)[0], 1e-12);
+        assertEquals(x.get(i)[1], y.get(i)[1], 1e-12);
+      }
+    }
   }
 }
