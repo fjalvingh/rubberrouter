@@ -242,7 +242,13 @@ others as postponed/parked"); change it here when the order changes.
   (31 traces, every one counted, no other count changed), Glasgow 82 to 48 (33 traces, every one counted; three clearance errors that are the scratch
   tool's, which does not hold the rules exactly). **To build** (not started): the trace laid after the last pass as a trace of the plane net, at the
   rules' clearances, one on each layer the pad is starved on; first whether the router's own picture of the fill and its spokes is near enough to
-  KiCad's to place it.
+  KiCad's to place it. **That first step (2026-12-21, `16-drawing.md` 12:30)**: as it was, no (names 21 of seed 3's 47
+  starved pads); with three mends to its spokes (a spoke may end in another pad's spoke, round pads at 45 degrees, the net's trace pieces from the
+  pad into the fill counted) about 77 % of pads counted alike and about 70 % of the starved named, on three ulx3s seeds; scratch, not committed.
+  **Built 2026-12-21 as `we.planes.spokeTraces` (off)** (`SpokeTraces`, `Planes.starved`, `Board.noFill`; `16-drawing.md` 14:45): ulx3s seed 3 whole,
+  the same routing with 37 traces more, KiCad's starved 48 to 20, nothing else changed; seeds 0 and 1 (traces added to the runs' boards) 34 to 11
+  and 43 to 18. The bench off byte for byte, the suite with it on. Owed: Glasgow (chatelet; 82 to 101 starved a run, half of them where the
+  routing's own copper leaves no room), more ulx3s seeds whole; the pads the estimate misses (11 a run, mostly small capacitors).
 - **T39. Two traces of one net side by side into a pad, drawn as one** (the user, 2026-12-19, as T38; it was an open point of T35). The Python's
   design 13.3c (`realize/ends.py`): in the drawing only, the trace with the longer way takes the shorter one's where the two stay within a clearance of
   each other and part again before the pad, and only where the net then meets itself sharply no more often. **First look (2026-12-19, `16-drawing.md`

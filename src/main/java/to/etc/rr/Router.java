@@ -301,10 +301,13 @@ public final class Router {
     Options options = a.options != null ? a.options : new Options();
     // T35: the finished routing tidied, all of its copper at once (PeepholePass, -Dwe.tidy)
     if (options.tidy && options.tidyPass && !r.stopped) {
-      return PeepholePass.apply(board, r, options);
-    }
-    if (!r.stopped) {
+      r = PeepholePass.apply(board, r, options);
+    } else if (!r.stopped) {
       PeepholePass.warn(r, PeepholePass.onPads(r));
+    }
+    // T38: a pad short of spokes gets traces into its fill (SpokeTraces, -Dwe.planes.spokeTraces)
+    if (SpokeTraces.ON && !r.stopped) {
+      r = SpokeTraces.apply(board, r);
     }
     return r;
   }

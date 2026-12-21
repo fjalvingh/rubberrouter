@@ -100,6 +100,75 @@ public final class Planes {
       Map<Integer, Integer> wireLayer,
       Map<Integer, Double> wireCap,
       java.util.Set<Integer> only) {
+    return count(given, work, lines, wireNet, wireLayer, wireCap, only, null);
+  }
+
+  /**
+   * T38: a pad the fill joins through spokes that the CAD tool will find short of them on {@code
+   * layer}: it counts {@code spokes} (at least one: a pad with none it does not count), fewer than
+   * {@link #LEAST_SPOKES}. {@code fill}: the fill of its net on that layer as estimated, the
+   * spokes in it; {@code how}: the zone's settings.
+   */
+  public record Starved(Pad pad, int layer, int spokes, Pour.Fill how, PreparedGeometry fill) {}
+
+  /** T38: the least area (mm^2) of a piece of fill that joins no more than one item of its net, for a trace to end in it. */
+  static final double FIRM = 1.0;
+
+  /** The spokes the CAD tool asks of a pad joined through them, unless a rule says otherwise (KiCad's default). */
+  public static final int LEAST_SPOKES = 2;
+
+  /**
+   * T38: the pads of every poured net that the CAD tool will find short of spokes ({@link
+   * Starved}), counted its way: a spoke is laid where its end lands in the fill or in another
+   * pad's spoke (a row of pads closer than their gaps is joined spoke to spoke); a round pad's
+   * spokes go at 45 degrees; and a piece of trace of the net with one end in the pad and the other
+   * in the fill counts as a spoke more. The lines as {@link #count}.
+   */
+  public static List<Starved> starved(
+      Board given,
+      Board work,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Map<Integer, Double> wireCap) {
+    java.util.Set<Integer> poured = new java.util.HashSet<>();
+    for (Pour p : given.pours) {
+      poured.add(p.net());
+    }
+    Spokes sink = new Spokes();
+    count(given, work, lines, wireNet, wireLayer, wireCap, poured, sink);
+    List<Starved> out = new ArrayList<>();
+    for (var e : sink.counted.entrySet()) {
+      Pad p = sink.pads.get(e.getKey());
+      for (var l : e.getValue().entrySet()) {
+        int n = l.getValue();
+        if (n >= 1 && n < LEAST_SPOKES) {
+          long key = ((long) p.netId << 8) | l.getKey();
+          List<Geometry> firm = sink.fills.getOrDefault(key, List.of());
+          out.add(new Starved(p, l.getKey(), n, sink.how.get(key), PreparedGeometryFactory.prepare(firm.isEmpty() ? Geo.point(0, 0).getFactory().createPolygon() : Geo.union(firm))));
+        }
+      }
+    }
+    return out;
+  }
+
+  /** What {@link #starved} gathers while the fills are made: the spokes by pad and layer, the fills by net and layer. */
+  private static final class Spokes {
+    final Map<Integer, Map<Integer, Integer>> counted = new LinkedHashMap<>();
+    final Map<Integer, Pad> pads = new LinkedHashMap<>();
+    final Map<Long, List<Geometry>> fills = new LinkedHashMap<>();
+    final Map<Long, Pour.Fill> how = new LinkedHashMap<>();
+  }
+
+  private static List<Count> count(
+      Board given,
+      Board work,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Map<Integer, Double> wireCap,
+      java.util.Set<Integer> only,
+      Spokes sink) {
     List<Count> out = new ArrayList<>();
     Map<Integer, Map<Integer, List<Pour>>> pours = new TreeMap<>(); // net -> layer -> its pours
     for (Pour p : given.pours) {
@@ -232,6 +301,18 @@ public final class Planes {
           double least = how != null && how.least() > 0 ? how.least() : rules.baseWidth();
           double zone = how != null ? how.clearance() : 0.0;
           Geometry region = Geo.intersection(pour.outline(), inside);
+          if (sink != null) {
+            // (T38: where a rule area keeps the fill out; the CAD tool leaves it empty)
+            List<Geometry> kept = new ArrayList<>();
+            for (Pour no : work.noFill) {
+              if (no.layer() == layer && no.outline().intersects(region)) {
+                kept.add(no.outline());
+              }
+            }
+            if (!kept.isEmpty()) {
+              region = Geo.difference(region, Geo.union(kept));
+            }
+          }
           if (region.isEmpty()) {
             continue;
           }
@@ -288,8 +369,39 @@ public final class Planes {
             // still cuts it
             PreparedGeometry reached = PreparedGeometryFactory.prepare(fill);
             List<Geometry> spokes = new ArrayList<>();
-            for (Pad p : spoked) {
-              spokes.addAll(spokes(p, how, reached));
+            if (sink == null) {
+              for (Pad p : spoked) {
+                spokes.addAll(spokes(p, how, reached));
+              }
+            } else {
+              // (T38, the CAD tool's way: a spoke whose end is in another pad's spoke is laid too)
+              Map<Pad, List<Geometry[]>> all = new LinkedHashMap<>();
+              STRtree tree = new STRtree();
+              for (Pad p : spoked) {
+                List<Geometry[]> c = candidates(p, how);
+                all.put(p, c);
+                for (Geometry[] g : c) {
+                  tree.insert(g[0].getEnvelopeInternal(), g[0]);
+                }
+              }
+              for (Pad p : spoked) {
+                int laid = 0;
+                for (Geometry[] g : all.get(p)) {
+                  boolean in = reached.contains(g[1]);
+                  for (Object o : in ? List.of() : tree.query(g[1].getEnvelopeInternal())) {
+                    if (o != g[0] && ((Geometry) o).contains(g[1])) {
+                      in = true;
+                      break;
+                    }
+                  }
+                  if (in) {
+                    spokes.add(g[0]);
+                    laid++;
+                  }
+                }
+                sink.pads.put(p.padId, p);
+                sink.counted.computeIfAbsent(p.padId, x -> new TreeMap<>()).merge(layer, laid, Math::max);
+              }
             }
             if (!spokes.isEmpty()) {
               spokes.add(fill);
@@ -298,6 +410,32 @@ public final class Planes {
                 fill = Geo.difference(fill, holes);
               }
               fill = Geo.buffer(Geo.buffer(fill, -least / 2.0, 4), least / 2.0, 4);
+            }
+          }
+          if (sink != null) {
+            long key = ((long) net << 8) | layer;
+            if (how != null) {
+              sink.how.put(key, how);
+            }
+            if (!spoked.isEmpty()) {
+              // (a piece of trace of the net from the pad into the fill is a spoke more to the CAD tool)
+              PreparedGeometry in = PreparedGeometryFactory.prepare(fill);
+              for (Pad p : spoked) {
+                int more = 0;
+                for (int[] w : wiresOn.get(layer)) {
+                  List<double[]> pts = w[1] == net ? lines.get(w[0]) : List.of();
+                  for (int i = 0; i + 1 < pts.size(); i++) {
+                    Geometry a = Geo.point(pts.get(i)[0], pts.get(i)[1]);
+                    Geometry b = Geo.point(pts.get(i + 1)[0], pts.get(i + 1)[1]);
+                    if ((p.shape.covers(a) && in.covers(b)) || (p.shape.covers(b) && in.covers(a))) {
+                      more++;
+                    }
+                  }
+                }
+                if (more > 0) {
+                  sink.counted.computeIfAbsent(p.padId, x -> new TreeMap<>()).merge(layer, more, Integer::sum);
+                }
+              }
             }
           }
           for (Polygon piece : Geo.polygons(fill)) {
@@ -312,9 +450,11 @@ public final class Planes {
                   DEBUG, layer, n - 1, piece.getArea(), at.getMinX(), at.getMaxX(), at.getMinY(), at.getMaxY());
             }
             PreparedGeometry prep = PreparedGeometryFactory.prepare(piece);
+            int touches = 0;
             for (Object j : ownTree.query(piece.getEnvelopeInternal())) {
               int i = (Integer) j;
               if (prep.intersects(own.get(i))) {
+                touches++;
                 join(parent, me, ownNode.get(i));
                 if (DEBUG != null && DEBUG.equals(given.netNames.get(net))) {
                   String what = "?";
@@ -336,6 +476,11 @@ public final class Planes {
             }
             made.add(piece);
             madeNode.add(me);
+            if (sink != null && (touches >= 2 || piece.getArea() >= FIRM)) {
+              // (T38: a trace into the fill ends only in a piece the CAD tool will surely keep: one
+              // that joins the net's copper, or a large one; not an island the estimate has and it may not)
+              sink.fills.computeIfAbsent(((long) net << 8) | layer, x -> new ArrayList<>()).add(piece);
+            }
           }
         }
         pieces.put(layer, n);
@@ -438,6 +583,59 @@ public final class Planes {
                     new double[] {tx + nx, ty + ny},
                     new double[] {tx - nx, ty - ny},
                     new double[] {cx - nx, cy - ny})));
+      }
+    }
+    return out;
+  }
+
+  /**
+   * T38: every spoke the CAD tool would give a pad, each with the point that must land in the fill
+   * (or in another pad's spoke): from its middle along its own sides, a round pad's at 45 degrees
+   * (KiCad's default angle for one), as wide as the zone says (no wider than the pad), out across
+   * the gap.
+   */
+  private static List<Geometry[]> candidates(Pad p, Pour.Fill how) {
+    List<Geometry[]> out = new ArrayList<>();
+    Geometry box = org.locationtech.jts.algorithm.MinimumDiameter.getMinimumRectangle(p.shape);
+    org.locationtech.jts.geom.Coordinate[] c = box.getCoordinates();
+    if (c.length < 5) {
+      return out;
+    }
+    double cx = (c[0].x + c[2].x) / 2.0;
+    double cy = (c[0].y + c[2].y) / 2.0;
+    double[][] side = {{c[1].x - c[0].x, c[1].y - c[0].y}, {c[2].x - c[1].x, c[2].y - c[1].y}};
+    if (p.radius != null) {
+      double q = Math.sqrt(0.5) * 2.0 * p.radius;
+      double[] m = p.centre();
+      cx = m[0];
+      cy = m[1];
+      side = new double[][] {{q, q}, {-q, q}};
+    }
+    for (int k = 0; k < 2; k++) {
+      double len = Math.hypot(side[k][0], side[k][1]);
+      double across = Math.hypot(side[1 - k][0], side[1 - k][1]);
+      if (len < 1e-9) {
+        continue;
+      }
+      double ux = side[k][0] / len;
+      double uy = side[k][1] / len;
+      double half = Math.min(how.spoke(), across) / 2.0;
+      double reach = len / 2.0 + how.gap() + 0.02;
+      for (int sign = -1; sign <= 1; sign += 2) {
+        double tx = cx + sign * ux * reach;
+        double ty = cy + sign * uy * reach;
+        double nx = -uy * half;
+        double ny = ux * half;
+        out.add(
+            new Geometry[] {
+              Geo.polygon(
+                  List.of(
+                      new double[] {cx + nx, cy + ny},
+                      new double[] {tx + nx, ty + ny},
+                      new double[] {tx - nx, ty - ny},
+                      new double[] {cx - nx, cy - ny})),
+              Geo.point(tx, ty)
+            });
       }
     }
     return out;

@@ -206,6 +206,9 @@ public final class Kicad {
     /** Bounds of rule areas that let traces through. */
     public List<double[]> openAreas = new ArrayList<>();
 
+    /** Rule areas that keep the fill of copper zones out, by copper layer (canonical name; "*.Cu": all). */
+    public List<Copper> noFill = new ArrayList<>();
+
     public List<KicadPad> pads = new ArrayList<>();
 
     /** (shape, canonical layer, what it is) on copper layers. */
@@ -1348,6 +1351,24 @@ public final class Kicad {
         }
       }
     }
+    for (List<Object> rule : children(keepout, "copperpour")) {
+      if (rule.size() > 1 && "not_allowed".equals(rule.get(1))) {
+        for (List<Object> polygon : children(item, "polygon")) {
+          List<double[]> pts = new ArrayList<>();
+          for (List<Object> xy : children(child(polygon, "pts"), "xy")) {
+            pts.add(new double[] {Num.parse(xy.get(1)), -Num.parse(xy.get(2))});
+          }
+          Geometry shape = pts.size() >= 3 ? Geo.buffer(Geo.polygon(pts), 0) : null;
+          for (String l : shape == null || shape.isEmpty() ? List.<String>of() : layers(item)) {
+            for (String one : l.equals("F&B.Cu") ? List.of("F.Cu", "B.Cu") : List.of(l)) {
+              if (one.endsWith(".Cu")) {
+                out.noFill.add(new Copper(shape, one, "rule area", false));
+              }
+            }
+          }
+        }
+      }
+    }
     for (List<Object> rule : children(keepout, "tracks")) {
       if (rule.size() > 1 && "not_allowed".equals(rule.get(1))) {
         return; // it does keep traces out
@@ -1730,6 +1751,14 @@ public final class Kicad {
             board.pours.set(k, pour.within(smooth));
           }
           break;
+        }
+      }
+    }
+    // (where a rule area keeps the fill out: T38's estimate of the fill takes it out, plan.Planes)
+    for (Copper cu : kicad.noFill) {
+      for (int i = 0; i < board.layers.size(); i++) {
+        if (cu.layer().equals("*.Cu") || Integer.valueOf(i).equals(on.apply(cu.layer()))) {
+          board.noFill.add(new Pour(-1, i, cu.shape()));
         }
       }
     }

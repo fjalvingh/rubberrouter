@@ -1641,3 +1641,76 @@ an arc track is not the fill round its chords to the last micrometre (not shown:
 That ends T40's runs: ulx3s (two seeds), the mainboard and Glasgow whole through KiCad, all the same routing; ulx3s and the mainboard the same
 report count for count, Glasgow one sliver warning more. What `ses.arcs` owes still is the user's look inside the editor. Nothing runs on chatelet
 or pere after this (both go off about 0:00).
+
+### 2026-12-21 12:30: T38's first step: is the router's picture of the fill and its spokes near enough to KiCad's? Not as it was; near with three mends
+
+(The user, from France: chatelet away for a day or two; "Ok, let's do that". On pere only, no long runs.) The question: for each plane pad
+joined by spokes, does the router's own estimate (`plan.Planes`, the fill and the spokes it lays) give the count KiCad gives? Measure: per pad
+and layer, the router's count against KiCad's, on ulx3s' finished runs (`day18/ulc-s0`, `s1`, `s3`); and how many of KiCad's starved pads
+the router names (count 1), and how many it names wrongly.
+
+Scratch (`day21/t38/`): `Planes.Count` keeps the spokes laid per pad and layer (`spokes`, a report only); `bench.SpokeCount` (scratch, in
+`day21/t38/src`) runs `Planes.count` on a run's session; `kspokes.py` counts KiCad's way on the filled board (the crossings of the pad's outline
+with the fill's, halved, then the net's track pieces from the pad into the fill), which names 39 of KiCad's 47 starved pads of seed 3 and 2
+more: near enough to be the reference; `cmp2.py`, `plot.py` (the router's fill against KiCad's round one pad, `d2.png`, `four.png`).
+Scratch switches in `Planes`, not to keep as they are: `we.planes.spokeDebug=PAD`, `we.planes.spokeModel=BITS`.
+
+What the pictures showed (seed 3): **D2-1**, a row of GND pads 2.54 apart in a channel: their gaps nearly meet, KiCad's spokes run pad to pad
+and join the fill at the row's end; the router keeps a spoke only if its end is in the fill, so none. **J1-4**: a spoke from one header pin to
+the next of its net, the same. **H2-1**, a round pad: KiCad's spokes at 45 degrees (the pad's default angle), the router's along its axes.
+**C3-2**: a piece of KiCad's fill the router does not have (not found why). And KiCad counts a track of the net from the pad into the fill
+as a spoke, the router does not.
+
+| model (`spokeModel`) | seed 3: counts the same (of 155) | router names starved / of them right / KiCad's found | seed 0 (of 156; 33 starved) | seed 1 (of 156; 41) |
+|---|---|---|---|---|
+| as it was (0) | 61 | 74 / 21 / 21 of 47 | 40; 68 / 12 / 12 | 38; 83 / 18 / 18 |
+| end tested on the fill before the least width is taken (1) | 78 | | | |
+| a spoke also kept whose end is in another pad's spoke (2) | 113 | 74 / 31 / 31 | | |
+| 2 and round pads at 45 degrees (6) | 123 (spokes only) | 66 / 34 / 34 | | |
+| 6 and the net's trace pieces from the pad into the fill (14), against KiCad's spokes and tracks | 121 | 47 / 34 / 34 of 47 | 120; 36 / 23 / 23 of 33 | 120; 39 / 28 / 28 of 41 |
+
+(1 with 2 is worse, 83: too generous.) **So**: as it was, the router's picture is not near enough to place T38's traces by (it names 21 of
+47, and 53 wrongly). With the three mends (model 14) it agrees on about 77 % of the pads on three seeds and names about 70 % of KiCad's starved
+pads, about 70 % of what it names being right. Of the 13 it misses on seed 3, five are where my KiCad count and KiCad's own report differ;
+the rest: C16-2 and D0-1 (0 against 1, the C3-2 kind), C28-2, C54-2, J1-21 B.Cu, LCD1-1 (2 against 1), GPDI1-0 (an oval shield pad, 4
+against 2). Wrongly named: three pins of J1 / J2 on In1.Cu (oval on the inner layer), four U1 / U8 balls KiCad has no spoke at, D7-1, U10-4.
+A trace given where KiCad did not need one costs some copper and nothing else; a pad missed stays starved.
+
+The mends would change `Planes.count` for every caller (the peephole pass asks it whether a plane is parted), so a build keeps them to T38's own
+use or behind its switch. Nothing committed.
+
+### 2026-12-21 14:45: T38 built as a trial, `we.planes.spokeTraces` (off): ulx3s' starved thermals 48 to 20 on a whole run, nothing else changed
+
+(The user: "Yes", to building on the mended model.) `SpokeTraces`, the last thing done to a result (after `PeepholePass`): `Planes.starved`
+(the three mends of 12:30, kept to T38's own use: `Planes.count` is as it was) names the pads with one spoke; each gets, on each layer it is
+short on, straight traces of its net as wide as the net's traces from its middle (its anchor if it has one), one of 24 directions, the shortest
+first, ending 0.1 mm inside the fill at most 1.5 mm past the rim, crossing at least 0.1 mm outside the fill (not along a spoke), checked by
+`Drc.checkFor` (the margin in), two of one pad 40 degrees apart. The teardrops count as the session writes them (fans of traces).
+
+Two mends found on the way, by drawing the cases from KiCad's board (`day21/t38/kplot.py`): (1) a trace ended in a piece of the estimate's fill
+that KiCad has not, or only as a sliver (J2-4 F.Cu, C3-2 B.Cu): **a trace ends only in a piece that touches two or more items of its net or is
+1 mm^2 or more** (`Planes.FIRM`); (2) SD1-6 (ulx3s, seed 1): a trace ended under one of ulx3s' 32 rule areas that keep the pour out and let traces
+through; **the KiCad reader keeps those** (`Board.noFill`, only T38's estimate leaves them out: taking them out of the pours would change where the
+plane vias go, the routing of a bench board).
+
+Placed on the finished runs' sessions (`SpokeTry`, scratch), the traces added to copies of KiCad's boards (`spokeadd.py`, `kcheck.sh`, `after.py`):
+
+| ulx3s run | KiCad starved before | named | traces (pads) | starved after | of KiCad's starved given a trace, mended | other counts |
+|---|---|---|---|---|---|---|
+| `ulc-s0` | 34 | 37 | 32 (28) | 11 | 22 of 22 | the same |
+| `ulc-s1` | 43 | 37 | 33 (28) | 18 | 25 of 25 | the same |
+| `ulc-s3` | 48 | 46 | 37 (32) | 20 | 27 of 27 | the same |
+
+(Before the two mends seed 3 had 19 left and 4 new dangling tracks; seed 1 one dangling more.) Left on seed 3: 11 pads the estimate does not
+name, 7 named with no room found, 2 mended as a side effect.
+
+**The whole run** (pere, 14:16 to 14:38, `day21/t38/run-s3`, jar `rr-t38.jar`, seed 3 with the switch): the session is `ulc-s3`'s, every wire
+and via, with 37 wires more (63 mm; "spoke traces: 46 pads short of spokes on a layer (46 lacking); 37 traces laid at 32 pads; 4.2 s"). KiCad
+(`run-s3/kicad_check.out`): starved thermals 48 to 20, every other count the same, 3 open as before. 22:10 wall, 9.3 GB resident (`ulc-s3`
+7.2 GB; a single run, not looked at).
+
+Tests: `SpokeTracesTest` (a pad with one spoke found and given a trace, after which it has two; none where there is no room; the pass on a routed
+board adds one wire of the pad's net); the suite 410, all pass, with the switch off. **The bench with it off** (pere, 14:25 to 14:47,
+`day21/t38/bench-off`, two at a time): all nine byte for byte as `day18/bench/d2`. **The suite with it on** (`JAVA_TOOL_OPTIONS`,
+`day21/t38/suite-on.out`): 409 of 410; the pass ran in 190 routings, laid traces only in its own test, which failed because the routing had laid the
+trace already; the test now holds either way (passes off and on).

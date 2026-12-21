@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-21
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.planes.spokeTraces`](../planes/index.md#we-planes-spoketraces) | off | candidate | A pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net into the fill, which KiCad counts as spokes; nothing of the routing moves. |
+
 ## 2026-12-19
 
 | Switch | Default | Status | What it does |

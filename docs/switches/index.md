@@ -179,6 +179,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.joinRounds` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrounds) |
 | `we.planes.joinRescue` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrescue) |
 | `we.planes.offPads` | off | out | [planes](planes/index.md#we-planes-offpads) |
+| `we.planes.spokeTraces` | off | candidate | [planes](planes/index.md#we-planes-spoketraces) |
 | `we.planes.stubs` | off | candidate | [planes](planes/index.md#we-planes-stubs) |
 | `we.planes.stubs.debug` | off | tool | [planes](planes/index.md#we-planes-stubs-debug) |
 | `we.planes.stubs.first` | off | tool | [planes](planes/index.md#we-planes-stubs-first) |

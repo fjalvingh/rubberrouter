@@ -45,6 +45,12 @@ public final class Board {
   public List<Pour> pours = new ArrayList<>();
 
   /**
+   * Where a rule area keeps every zone's fill out, by layer (net -1), as the CAD tool's board file
+   * gives them: T38's estimate of the fill ({@code plan.Planes#starved}) leaves them out.
+   */
+  public List<Pour> noFill = new ArrayList<>();
+
+  /**
    * Pours that reach fewer than two pads of their net, so the routing does not count on them. The
    * CAD tool fills them all the same, and a trace or via of the net in one is joined to it.
    */
@@ -137,6 +143,7 @@ public final class Board {
     b.branchNets = branchNets;
     b.shutParts = shutParts;
     b.pours = pours;
+    b.noFill = noFill;
     b.loosePours = loosePours;
     b.margin = margin;
     b.viaKeepouts = viaKeepouts;

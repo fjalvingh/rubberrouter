@@ -22,6 +22,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-joinrescue"></a>`we.planes.joinRescue` | on | knob | With `planes.join`: a join for which no way had room is given one by `Ripup.rescue` (what of the router's own is in its way goes out, the join goes in, they are put back where they fit), kept only if the board then draws clean and nothing is open that was not. |
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
+| `we.planes.spokeTraces` | off | candidate | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, three runs, KiCad's starved thermals 34, 43, 48 to 11, 18, 20. See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -93,6 +94,42 @@ in its edge.
 !i the same runs without have 11, 11 and 12, for 16 or 17 vias left on a pad at the end where 21. Fewer vias start on a
 !i pad (26 where 68), but the last pass, which moves most of them off without it, then finds little to move. ulx3s
 !i whole, five runs: 23 connections open in all with it and without, 13 or 14 vias left on a pad where 14 or 15.
+
+## <a id="we-planes-spoketraces"></a>Traces into the fill for a pad short of spokes: `planes.spokeTraces` (a trial, off)
+
+A pad of a zone's net is joined to the fill by a thermal relief: a gap round the pad and spokes across it. KiCad
+lays a spoke only where it reaches copper of the fill, and where the routing's traces and vias take the room round a
+pad, fewer spokes reach it than the zone asks for (two, by default). KiCad's check then reports the pad as a
+*starved thermal*: an error, which a designer has to clear by hand. ulx3s has 34 to 48 of them a run, mostly
+capacitors and connector pins on the outer layers. KiCad counts a track of the pad's net that runs from the pad
+into the fill as a spoke too, so a short trace mends one.
+
+With `-Dwe.planes.spokeTraces=true`, as the last thing done to a result (after the [last pass](../drawing/index.md#we-tidy)),
+the router estimates each zone's fill and its spokes the way KiCad makes them, and finds the pads with at least one
+spoke and fewer than two. Each gets a straight trace of its net, as wide as the net's traces, from the pad's middle
+into the fill, on each layer where it is short of spokes, one for each spoke it lacks:
+
+- one of 24 directions, the shortest first, ending 0.1 mm inside the fill at most 1.5 mm beyond the pad's edge;
+- across at least 0.1 mm of the gap, so that it adds copper and does not run along a spoke the pad has;
+- into a piece of fill that joins other copper of the net or is at least 1 mm^2^ (an island in the estimate may
+  not be in KiCad's fill);
+- clear of every other net's copper, holes and the board's edge by the router's own check, its safety margin included;
+- two traces of one pad at least 40 degrees apart.
+
+Nothing else of the routing changes. The estimate follows KiCad where it matters here: a spoke is laid where its
+end lands in the fill or in another pad's spoke (a row of pads closer together than their gaps is joined spoke to
+spoke), a round pad's spokes go at 45 degrees, a trace of the net from the pad into the fill counts, and a rule
+area that keeps the fill out is left empty. It does not read a pad's own spoke angle, nor a rule that asks for
+another number of spokes.
+
+![Before and after on ulx3s (seed 3, B.Cu): pad 2 of C5, ground, has one spoke up into the fill and a trace to its via; the switch adds a trace up and to the right into the fill. Green the fill, blue the ground pads, orange ground's traces and vias, purple other nets.](sw-spoketraces.png)
+
+!i Tried on 2026-12-21 on ulx3s. The estimate names about 70 % of the pads KiCad reports, and about 70 % of the pads
+!i it names are reported by KiCad (three runs; the rest are mostly small capacitors where KiCad's fill has pieces the
+!i estimate lacks). Every trace given to a pad that KiCad reported mended it (74 of 74). The whole run of seed 3 with
+!i the switch: the same routing, 37 traces more (63 mm), KiCad's starved thermals 48 to 20 and every other count the
+!i same, 3 connections open as without; seeds 0 and 1, the traces added to the runs' boards: 34 to 11 and 43 to 18,
+!i no other count changed. It takes about 5 s.
 
 ## <a id="we-planes-stubs"></a>Plane vias laid when the signals are routed: `planes.stubs` (a trial, off)
 
