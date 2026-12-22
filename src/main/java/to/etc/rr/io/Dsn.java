@@ -578,7 +578,7 @@ public final class Dsn {
 
     // Boundary: the largest outline wins; of two kinds, the one that is not on "pcb". A boundary on
     // "pcb" is the area the design lies in; one on "signal" (or a layer) is where traces may go, the
-    // board itself where both are given (blinkSP1: a rectangle on pcb round a hexagon on signal).
+    // board itself where both are given (a rectangle on pcb round a hexagon on signal, say).
     // KiCad writes the board's outline on pcb and nothing else.
     List<Geometry> outlines = new ArrayList<>();
     List<Geometry> around = new ArrayList<>(); // (those on "pcb")

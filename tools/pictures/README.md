@@ -33,7 +33,7 @@ $J/java -cp $JAR:/tmp/pics MapPicture docs/routing-explained/map.svg
 
 The pictures of `docs/examples/` are drawn by `BoardPicture` from a board (DSN) and what the router made of it (SES): a
 whole board, a part with some mm round it, or an area in mm (the DSN's coordinates). They are kept small: the mainboard
-is 700 kB. The runs of 2026-12-19, with that day's defaults: blinkSP1 and km11g-big from the bench, ulx3s seed 3 (the best of five), the mainboard seed 0, all with `-Dwe.ses.arcs=true`, which `BoardPicture` draws as true arcs.
+is 700 kB. The runs of 2026-12-19, with that day's defaults: km11g-big from the bench (pico-vga from the bench's run of 2026-12-22), ulx3s seed 3 (the best of five), the mainboard seed 0, all with `-Dwe.ses.arcs=true`, which `BoardPicture` draws as true arcs.
 
 ```
 BP="$J/java -cp $JAR:/tmp/pics BoardPicture"

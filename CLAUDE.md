@@ -67,8 +67,9 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   basics into git (the scratch tools, the patches, the bench's reference as checksums, the baselines' small files, the licence texts), **T43** the
   boards for the testing gap (each new board measured once at today's defaults before any fix), **T44** the safety net (one command for the suite
   and the bench check, a dropped variant fails it, runs record their switches and commit, unknown `-Dwe.*` names refused), **T45** the quick wins,
-  then the larger issues from T46 on. **Next is T42.** Of T43 the bench's boards are chosen (the user, 2026-12-22: nine boards, six new, each measured once; few
-  boards, each earning its place; `todo.md` T43, `notes/18-review-3.md`); none is added or taken out yet. No hosted CI
+  then the larger issues from T46 on. **The bench's boards were changed first (the user, 2026-12-22; T43): nine boards, six new** (few
+  boards, each earning its place; `boards/README.md`, `todo.md` T43, `notes/18-review-3.md`); the reference is `tools/bench-reference.sha256`,
+  checked by `tools/bench.sh`. **Next: the perturbed baseline of the nine (asked, about an hour), then T42.** No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
@@ -161,9 +162,12 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with
   `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/javac`. A tool that needs package-private API (for example
   `Dogbone.lattice`) must be declared in that package.
-- **Bench check (byte-identical SES):** route each board of `boards/` (ALU, Micromouse2026PCB, "RAM Selector
-  Tree", "Word of RAM", blinkSP1, km11g-big, km11g-small, omnibone-bareboard, ulx3s) with the old and the new jar
-  and compare the `.ses` files:
+- **Bench check (byte-identical SES):** `tools/bench.sh JAR OUTDIR` routes the nine boards of `boards/` (pic-programmer,
+  pico-vga, rp2040-minimal, juno-chorus, lily58-pro, km11g-small, rp2350-pico2-bb48, ulx3s, km11g-big; about seven minutes,
+  two at a time, 6 GB each) and compares each session's checksum with `tools/bench-reference.sha256`; it fails on a
+  difference, a variant left out, a stop after the pairs or a missing session. `--record` writes the reference anew (only
+  for a change meant to alter the routing). rp2040-minimal and rp2350-pico2-bb48 get `-Dwe.pairs.stop=false` from the
+  script. One board by hand:
 
   ```
   java -Xmx6g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=OUT -cp JAR to.etc.rr.bench.DumpRoute OUT/NAME.json "boards/NAME.dsn" \

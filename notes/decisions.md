@@ -346,3 +346,5 @@ the day has the reasons and the measurements.
   and omnibone-bareboard go; coldfire and discretesim-hwtest are kept outside the bench, for when a routing change is judged. The measurements:
   `notes/18-review-3.md`; what is to do for the change: T43. Both published sets of autorouter test boards are in the checkout
   `~/git/routing/examples/autorouter-bench` (its own eight, and `zap25`); the new boards by Raspberry Pi, Olimex and cnlohr are from them.
+- 2026-12-22, **km11g-big and km11g-small are under the GPL version 3** (the user: "km11g's license is GPL-3.0 too"); written in `boards/README.md`.
+- 2026-12-22, **the bench's boards are changed before the rest of T42** (the user: "I think the very first thing to do would be to actually change the reference boards?"; then "Ok, do the licenses, then swap the boards. Use the Juno board."): juno-chorus takes RAM Selector Tree's place, not tiny-8088 (GPL 2 only); omnibone-bareboard leaves ("Yes, leave it out"). After the swap the baseline runs.

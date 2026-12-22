@@ -52,7 +52,7 @@ class SesArcsTest {
 
   @Test
   void theSessionWithArcsIsTheSameCopper(@TempDir Path tmp) throws Exception {
-    Design design = Dsn.readDsn("boards/blinkSP1.dsn");
+    Design design = Dsn.readDsn("boards/juno-chorus.dsn");
     RoutingResult result = Router.routeBoard(design.board);
     Path plain = tmp.resolve("plain.ses");
     Path arcs = tmp.resolve("arcs.ses");

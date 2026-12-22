@@ -1,0 +1,11 @@
+# The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
+# Recorded at commit 0a713b1 with uncommitted changes of the source.
+f5f541b179ceb22bb68ab2fd0021737481ed9c8beb47403f556955aa442e3d81  pic-programmer.ses
+3f24a917d0e98a6ff430648c30afb24a17046c1757563ab38ff6878bbee7977e  pico-vga.ses
+d5b91f278f5b9f98a9f42d05545692484a6059b2713072e8fa95ce2203ce48c9  rp2040-minimal.ses
+158508f3ddbe0b42a64c32031f67008a766e4f5bbb4640272ecffa9844b874b4  juno-chorus.ses
+b4e1d9d03792084e26036e067b5fd25388e698c89f7c878bd1e90a4c5168df5b  lily58-pro.ses
+38da8333b63c497a483a8c61893e1c76e77212f5ea4bfad04fcea276176f1207  km11g-small.ses
+8d23956dee0dcfcd58a9c2b5f74aec5c386e72b4248fc940fd8f5646832fbd3f  rp2350-pico2-bb48.ses
+5e68ff8c8e451662d4be71935ecb0ce9e8d3f550ae98504049000936b9697730  ulx3s.ses
+05e05a01445044893d6a99ce77bb19ba69983ec7b3222f1bd90ed28d329fb9a2  km11g-big.ses

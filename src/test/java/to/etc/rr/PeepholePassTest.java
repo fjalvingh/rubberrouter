@@ -23,7 +23,7 @@ import to.etc.rr.realize.Peephole;
 /** {@link PeepholePass}: the finished routing tidied by the router itself ({@code -Dwe.tidy}). */
 class PeepholePassTest {
   /**
-   * blinkSP1 routed without and with the tidying. With it every connection is still routed and no
+   * juno-chorus routed without and with the tidying. With it every connection is still routed and no
    * rule is broken, the session written of it measures clean, the traces are not longer and the
    * vias not more; every wire has its net and its layer, every via is one of the board's pads, and
    * what the result says of its vias and its copper is what it holds.
@@ -31,13 +31,13 @@ class PeepholePassTest {
   @Test
   @Tag("slow")
   void aRoutedBoardIsTidiedAndStaysClean(@TempDir Path tmp) throws Exception {
-    Design design = Dsn.readDsn("boards/blinkSP1.dsn");
+    Design design = Dsn.readDsn("boards/juno-chorus.dsn");
     Options off = new Options();
     off.tidy = false;
     RoutingResult plain = Router.routeBoard(design.board, Router.args().options(off));
     assertTrue(plain.unrouted.isEmpty(), () -> "unrouted " + plain.unrouted);
 
-    Design again = Dsn.readDsn("boards/blinkSP1.dsn");
+    Design again = Dsn.readDsn("boards/juno-chorus.dsn");
     Options on = new Options();
     on.tidy = true;
     RoutingResult tidied = Router.routeBoard(again.board, Router.args().options(on));

@@ -41,6 +41,13 @@ import to.etc.rr.util.Num;
  * <p>The tests that need the router, the command line or the settings are at the end.
  */
 class IoTest {
+  /**
+   * A small board as another program than KiCad writes a DSN: names in single quotes (one with a
+   * space in it), lengths in mil, a boundary on {@code pcb} round the one on {@code signal}, a
+   * clearance by type, numbered padstacks. Written for these tests.
+   */
+  static final String OTHER_CAD = "src/test/resources/dsn/other-cad.dsn";
+
   static final String KICAD_STYLE =
       """
       (pcb demo.dsn
@@ -102,7 +109,8 @@ class IoTest {
 
   /**
    * Of a boundary on "pcb" (the area the design lies in) and one on "signal" (where traces may
-   * go), the second is the board, whichever is larger: blinkSP1 is a hexagon in a rectangle.
+   * go), the second is the board, whichever is larger: the fixture written by another program's rules
+   * ({@link #OTHER_CAD}) is a hexagon in a rectangle.
    */
   @Test
   void signalBoundaryIsTheBoard() throws Exception {
@@ -114,9 +122,9 @@ class IoTest {
     assertTrue(both.contains("(boundary (rect pcb"));
     assertArrayEquals(
         new double[] {0.0, -10.0, 20.0, 0.0}, Geo.bounds(load("both.dsn", both).board.outline));
-    Board blink = Dsn.readDsn("boards/blinkSP1.dsn").board;
-    assertEquals(2.0 * 787.402 * 0.0254, Geo.bounds(blink.outline)[2] - Geo.bounds(blink.outline)[0], 1e-6);
-    assertEquals(6, blink.outline.getNumPoints() - 1);
+    Board hex = Dsn.readDsn(OTHER_CAD).board;
+    assertEquals(2.0 * 600.0 * 0.0254, Geo.bounds(hex.outline)[2] - Geo.bounds(hex.outline)[0], 1e-6);
+    assertEquals(6, hex.outline.getNumPoints() - 1);
   }
 
   @Test
@@ -1521,7 +1529,7 @@ class IoTest {
 
   /**
    * A DSN that quotes its strings with another character than the double quote ({@code
-   * (string_quote ')}, blinkSP1): its names are read without the quotes, a quoted name with a space
+   * (string_quote ')}, {@link #OTHER_CAD}): its names are read without the quotes, a quoted name with a space
    * in it is one name, and the session quotes its names the same way and says so, so that it reads
    * back with the same names.
    */
@@ -1536,12 +1544,13 @@ class IoTest {
     assertEquals('"', Dsn.quoteOf("(pcb x (parser (string_quote \")))"));
     assertEquals('"', Dsn.quoteOf("(pcb x)"));
 
-    Design blink = Dsn.readDsn("boards/blinkSP1.dsn");
-    assertEquals('\'', blink.quote);
-    for (String name : blink.netNames().values()) {
+    Design other = Dsn.readDsn(OTHER_CAD);
+    assertEquals('\'', other.quote);
+    for (String name : other.netNames().values()) {
       assertFalse(name.contains("'"), name);
     }
-    assertTrue(blink.netNames().containsValue("IR-A1"), blink.netNames().values().toString());
+    assertTrue(other.netNames().containsValue("LED-A1"), other.netNames().values().toString());
+    assertEquals(7, other.board.pads.size()); // (its parts' names hold a space: 'HDR 3_J1')
 
     // a small board in single quotes, a net's name with a space in it: written and read back
     Design design = load("q.dsn", KICAD_STYLE.replace("\"Net-(R1-Pad2)\"", "\"CLK A\"").replace("KiCad's Pcbnew", "PCB Layout").replace('"', '\''));

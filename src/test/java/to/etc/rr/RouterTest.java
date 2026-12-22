@@ -144,7 +144,8 @@ class RouterTest {
     Map<Integer, Double> half = new HashMap<>();
     for (var e : result.polylines.entrySet()) {
       lines.put(e.getKey(), Geo.line(e.getValue()));
-      half.put(e.getKey(), rules.width(result.wireNet.get(e.getKey())) / 2.0);
+      // (a wire narrowed to reach its pad is drawn at its own width, not its net's)
+      half.put(e.getKey(), result.wireWidth.getOrDefault(e.getKey(), rules.width(result.wireNet.get(e.getKey()))) / 2.0);
     }
     List<Integer> ids = new ArrayList<>(lines.keySet());
     for (int i = 0; i < ids.size(); i++) {
@@ -257,6 +258,24 @@ class RouterTest {
         }
       }
       parent.put(find.applyAsInt(at[0]), find.applyAsInt(at[1]));
+    }
+    // pads of the net that lie on one another are joined as they are (the router counts no connection between them)
+    List<Pad> own = new ArrayList<>();
+    for (Pad p : result.board.pads) {
+      if (p.netId == netId && !p.isVia) {
+        own.add(p);
+      }
+    }
+    for (int i = 0; i < own.size(); i++) {
+      for (int j = i + 1; j < own.size(); j++) {
+        boolean shared = false;
+        for (int l = 0; l < result.board.layers.size(); l++) {
+          shared |= own.get(i).on(l) && own.get(j).on(l);
+        }
+        if (shared && own.get(i).shape.distance(own.get(j).shape) < 1e-6) {
+          parent.put(find.applyAsInt(own.get(i).padId), find.applyAsInt(own.get(j).padId));
+        }
+      }
     }
     Set<Integer> roots = new HashSet<>();
     for (int p : pads) {
@@ -1157,11 +1176,11 @@ class RouterTest {
     assertClean(board, result);
   }
 
-  static final Path RAM = Path.of("boards", "Word of RAM.dsn");
+  static final Path JUNO = Path.of("boards", "juno-chorus.dsn");
 
   /**
-   * Sliding the vias never leaves the check worse. On blinkSP1, raced as the command line races it,
-   * variant 6 of 8 came back from {@code Slide.slide} with three violations: a round that did not
+   * Sliding the vias never leaves the check worse. On a small board of two layers, raced as the
+   * command line races it, variant 6 of 8 came back from {@code Slide.slide} with three violations: a round that did not
    * help moved its vias back, but a via moved and moved back does not leave the map as it was, and
    * the traces realised differently. The race then kept it (nothing open) over clean variants.
    */
@@ -1173,9 +1192,9 @@ class RouterTest {
         to.etc.rr.cli.Cli.route(
             to.etc.rr.cli.Cli.parse(
                 List.of(
-                    "boards/blinkSP1.dsn",
+                    "boards/pico-vga.dsn",
                     "-o",
-                    tmp.resolve("blink.ses").toString(),
+                    tmp.resolve("vga.ses").toString(),
                     "--workers",
                     "4",
                     "--portfolio",
@@ -1190,23 +1209,23 @@ class RouterTest {
     assertTrue(o.measured().ok());
   }
 
-  /** A real two-layer KiCad board: through-hole relays, two net classes. */
+  /** A real two-layer KiCad board: through-hole parts, two net classes. */
   @Test
   @Tag("slow")
-  void wordOfRamBoard(@TempDir Path tmp) throws Exception {
-    Design design = Dsn.readDsn(RAM.toString());
+  void junoChorusBoard(@TempDir Path tmp) throws Exception {
+    Design design = Dsn.readDsn(JUNO.toString());
     Board board = design.board;
-    assertEquals(128, board.pads.size());
+    assertEquals(414, board.pads.size());
     assertEquals(List.of("F.Cu", "B.Cu"), board.layers);
     Set<String> classes = new HashSet<>();
     for (int n : board.rules.netWidth.keySet()) {
       classes.add(design.netNames().get(n));
     }
-    assertEquals(Set.of("+12V", "GND"), classes);
+    assertEquals(Set.of("-VAA", "GND", "N-00000101", "N-00000102", "N-00000104", "VAA"), classes);
     RoutingResult result = route(board);
     assertTrue(result.unrouted.isEmpty());
-    assertEquals(85, result.stats.routed);
-    assertEquals(85, result.stats.connections);
+    assertEquals(297, result.stats.routed);
+    assertEquals(297, result.stats.connections);
     for (int n : board.nets().keySet()) {
       assertTrue(netIsConnected(result, n));
     }
@@ -1214,8 +1233,8 @@ class RouterTest {
     // both layers are used
     assertTrue(result.stats.wiresPerLayer.values().stream().mapToInt(i -> i).min().getAsInt() > 10);
 
-    String out = tmp.resolve("ram.ses").toString();
-    Ses.writeSes(design, result, out, false);
+    String out = tmp.resolve("juno.ses").toString();
+    Ses.writeSes(design, result, out, false, false); // (without arcs: a wire a trace)
     List<Object> session = Dsn.parseSexpr(Files.readString(Path.of(out)));
     List<?> routes = child(session, "routes");
     List<?> network = child(routes, "network_out");
@@ -1246,7 +1265,7 @@ class RouterTest {
         widths.add(((List<?>) l.get(1)).get(2));
       }
     }
-    assertEquals(Set.of("5000"), widths); // 0.5 mm at 0.1 um
+    assertEquals(Set.of("15240"), widths); // 1.524 mm at 0.1 um
   }
 
   static List<?> child(List<?> node, String name) {
@@ -1422,9 +1441,9 @@ class RouterTest {
         to.etc.rr.cli.Cli.route(
             to.etc.rr.cli.Cli.parse(
                 List.of(
-                    "boards/omnibone-bareboard.dsn",
+                    "boards/pic-programmer.dsn",
                     "-o",
-                    tmp.resolve("bare.ses").toString(),
+                    tmp.resolve("pic.ses").toString(),
                     "--workers",
                     "2",
                     "--portfolio",
@@ -1446,7 +1465,7 @@ class RouterTest {
                 + " second dies ("),
         text);
     assertEquals(1, o.result().stats.race.size());
-    assertTrue(Files.size(tmp.resolve("bare.ses")) > 0);
+    assertTrue(Files.size(tmp.resolve("pic.ses")) > 0);
   }
 
   /**
@@ -1456,14 +1475,14 @@ class RouterTest {
   @Test
   void theNotesHoldEveryOpenConnection(@TempDir Path tmp) throws Exception {
     java.io.PrintStream quiet = new java.io.PrintStream(java.io.OutputStream.nullOutputStream());
-    Path notes = tmp.resolve("bare.notes.json");
+    Path notes = tmp.resolve("pic.notes.json");
     to.etc.rr.cli.Cli.Outcome o =
         to.etc.rr.cli.Cli.route(
             to.etc.rr.cli.Cli.parse(
                 List.of(
-                    "boards/omnibone-bareboard.dsn",
+                    "boards/pic-programmer.dsn",
                     "-o",
-                    tmp.resolve("bare.ses").toString(),
+                    tmp.resolve("pic.ses").toString(),
                     "--workers",
                     "2",
                     "--portfolio",

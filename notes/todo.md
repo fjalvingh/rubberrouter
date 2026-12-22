@@ -307,8 +307,8 @@ is mended.
   nets of 53 and 30, a KiCad 9 file; its repository has a licence file), the second also a file of KiCad 9,
   which review 3 misses (L3). **Both may be used, under the GPL version 3** (the user, 2026-12-22: "Both
   amdcpu-orig and cpuexperiment can be used. Their license is also GPL 3.0"; `cpuexperiment`'s own repository
-  carries a GPL 2 text, so the copies here get a line saying version 3 by the user's word). Not yet said: the
-  licence of km11g-big and km11g-small. **omnibone-bareboard leaves the bench with the five** (the user,
+  carries a GPL 2 text, so the copies here get a line saying version 3 by the user's word). km11g-big and km11g-small: the
+  GPL version 3 too (the user, 2026-12-22: "km11g's license is GPL-3.0 too"; `boards/README.md`). **omnibone-bareboard leaves the bench with the five** (the user,
   2026-12-22: "Yes, leave it out"): it routes 33 of 33 in 2 seconds every run and tells no two versions
   apart; pic-programmer has its coarse rules at three times the size; its two tests in `RouterTest` and its
   line in `docs/switches/drawing/index.md` move to another quick board. For a cheap board the user named
@@ -336,31 +336,33 @@ is mended.
   in KiCad's own tree before one is taken. (6) **Decided 2026-12-22 (the user, "Agreed")**: the notes, `CLAUDE.md` and
   `improvements-2.md` stay tracked (they are public already and hold no secret), `review-3.md` is tracked as
   they are, and personal detail (travel, when someone is away) is kept out of tracked files from now on (P8).
-- **T43. The boards for the testing gap** (step 2; the review's section 4, B1 to B8). **The bench is decided
-  (the user, 2026-12-22, "Yes"; the measurements in `notes/18-review-3.md`): nine boards, about 700 s a pass
-  where 716 today.** Stay: km11g-small (57 s), ulx3s (175 s), km11g-big (263 s; "should definitely stay"). In:
-  pic-programmer (4 s, the quick fixture, which takes the bareboard's two tests), pico-vga (7 s, four layers
-  with planes inside), rp2040-minimal (9 s, a QFN, a pair, pours), lily58-pro (27 s, 2 open: the quick board
-  that does not complete), tiny-8088 (28 s, large nets as traces: RAM Selector Tree's kind; juno-chorus the
-  other choice), rp2350-pico2-bb48 (Olimex; 130 s with `-Dwe.pairs.stop=false`, which the bench gives it until
-  the router copes with a USB-C connector; 21 open and 29 clearance errors in KiCad today). Out: ALU, blinkSP1,
-  Micromouse2026PCB, RAM Selector Tree, Word of RAM (their author's own, taken out of his project) and
-  omnibone-bareboard. **Outside the bench**: coldfire (816 s) and discretesim-hwtest (276 s, 18 open), for when
-  a routing change is judged. Not taken: amdcpu-orig (the user: his own, and dear), testcard, zx-sizif-128,
-  `interf_u`, the `cpuexperiment` ALU board but as a KiCad 9 file for the reader. **Few boards, each earning its
-  place** (the user; `decisions.md`): the wide set of point (1) below is four to six boards at most, run when
-  a default is decided. **To do for the change**: the licence of each new board read and written down (the
-  two Raspberry Pi boards are under Raspberry Pi's design-file terms, not read: if they may not be passed on,
-  they are fetched by script against a checksum, or revision 3, which is MIT, is taken; the PCBench boards'
-  licences are GitHub's of 2023: to check at the source); each board with its `.kicad_pcb` and `.kicad_pro`
-  beside the DSN; a perturbed set of the nine as the baseline; then the six taken out, the tests (`IoTest`,
-  `RouterTest`, `CheckpointTest`, `PeepholePassTest`, `SesArcsTest`), `bench.Generators`, the tables of
-  `DEVELOPMENT.md` and `docs/switches/` moved to the new boards, a fixture written here for blinkSP1's dialect,
-  and the bench's reference made anew. **Found by the first runs, for T45 and after**: a trace narrowed to the
-  board's least width is written below it by the session's rounding (coldfire, 199 errors); the stop after the
-  pairs at a USB-C connector, with exit 0 (rp2350-pico2-bb48); 25 clearance errors at a QFN's middle pad that
-  the router's own measure does not see (the same board); KiCad one open at a pour where the router says
-  complete (zx-sizif-128). The older text: The sets cover the two
+- **T43. The boards for the testing gap** (step 2; the review's section 4, B1 to B8). **The bench's boards are
+  changed (2026-12-22; the user: "do the licenses, then swap the boards. Use the Juno board"; `notes/18-review-3.md`
+  15:40): nine boards, 712 s a pass where 716.** Stay: km11g-small, ulx3s, km11g-big ("should definitely stay").
+  In: pic-programmer (4 s, the quick fixture for a test that needs a real file), pico-vga (7 s, four layers with
+  planes inside), juno-chorus (10 s, through-hole, large nets as traces), lily58-pro (27 s, 2 open: the quick
+  board that does not complete), rp2040-minimal (28 s, a QFN, a pair, pours), rp2350-pico2-bb48 (118 s, 20 open
+  and a rule broken). Out: ALU, blinkSP1, Micromouse2026PCB, RAM Selector Tree, Word of RAM (their author's own,
+  taken out of his project) and omnibone-bareboard. Each new board has its `.kicad_pcb` and `.kicad_pro` beside
+  the DSN, with **the designers' own rules**, and its source, commit, checksum and licence text
+  (`boards/README.md`). **The bench check is `tools/bench.sh JAR OUTDIR`** against `tools/bench-reference.sha256`
+  (recorded with the jar of the swap; km11g-small, km11g-big and ulx3s byte for byte as `day22/bench/arcsdef`;
+  the run in `day22/bench/nine2`). **Both boards with a USB pair stop after the pairs at the defaults**
+  (rp2040-minimal and rp2350-pico2-bb48): the bench gives both `-Dwe.pairs.stop=false`, to be taken off when the
+  router lays such a pair or goes on by itself (T45, P/E items of the stop). **Outside the bench**: coldfire
+  (816 s) and discretesim-hwtest (276 s, 18 open), for when a routing change is judged; their files are in
+  `build/` only. Not taken: tiny-8088 (GPL 2 only), amdcpu-orig (the user: his own, and dear), testcard,
+  zx-sizif-128, `interf_u`, the `cpuexperiment` ALU board but as a KiCad 9 file for the reader. **Few boards, each
+  earning its place** (the user; `decisions.md`): the wide set of point (1) below is four to six boards at most,
+  run when a default is decided. **Licences** (read at the sources): pic-programmer CC BY-SA 4.0, lily58-pro and
+  rp2350-pico2-bb48 MIT, juno-chorus GPL 3, km11g GPL 3 (the user), the two Raspberry Pi boards under its
+  general grant for design files (that it covers these two files is not confirmed). **Still to do: the perturbed
+  set of the nine as the baseline** (81 runs, about an hour at two at once; asked 2026-12-22). The tables of
+  `docs/switches/` keep the old boards' names: they are records of what was measured then. **Found by the first
+  runs, for T45 and after**: a trace narrowed to the board's least width is written below it by the session's
+  rounding (coldfire, 199 errors); the stop after the pairs at a USB connector, with exit 0 (rp2040-minimal,
+  rp2350-pico2-bb48); 25 clearance errors at a QFN's middle pad that the router's own measure does not see
+  (rp2350-pico2-bb48); KiCad one open at a pour where the router says complete (zx-sizif-128). The older text: The sets cover the two
   ends: PCBWorld's 109 boards have 6 to 101 pins (median 24), 107 of them two layers and none a plane; the bench
   is eight two-layer boards and an old ulx3s; the five large boards are all FPGA or SiP boards with a ball array,
   and every one is tuned on. **Each new board is measured once at today's defaults (routed, KiCad's count and

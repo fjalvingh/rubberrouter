@@ -199,7 +199,7 @@ public final class Generators {
   /** The files of the real boards of the suite, where present. */
   public static Map<String, Path> realBoardFiles(Path root) {
     Map<String, Path> out = new LinkedHashMap<>();
-    String[][] files = {{"word_of_ram (KiCad, 2 layers)", "Word of RAM.dsn"}, {"alu (KiCad, 2 layers)", "ALU.dsn"}};
+    String[][] files = {{"pic_programmer (KiCad, 2 layers)", "pic-programmer.dsn"}, {"juno_chorus (KiCad, 2 layers)", "juno-chorus.dsn"}};
     for (String[] f : files) {
       Path p = root.resolve("boards").resolve(f[1]);
       if (Files.exists(p)) {

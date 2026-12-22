@@ -17,7 +17,10 @@ by the router's own check; what KiCad finds is said where it was asked.
 
 ![km11g-big, a dense two-layer board of the km11-2 project: 396 of 396 connections, 283 vias, 4 minutes.](km11g-big.svg)
 
-![blinkSP1, surface-mount parts at fine pitch: 58 of 58 connections, 35 vias, 6 seconds.](blinkSP1.svg)
+![pico-vga, Raspberry Pi's VGA, SD card and audio board for the Pico, four layers of which the two inner are planes: 92 of 92 connections, 64 vias, 7 seconds (a run of 2026-12-22; the planes are not drawn).](pico-vga.svg)
+
+KiCad finds nothing open of pico-vga's 229 connections, the planes' included, and no error that the unrouted board
+does not have.
 
 ## Boards that do not, yet
 

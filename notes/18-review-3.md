@@ -149,3 +149,72 @@ the upstream one with the benchmark's rule floor applied, `boards/rules/NAME.jso
 | coldfire | KiCad's developers | 4 | 538 | 816 s | 1 open, 199 width errors | the width rounding fault |
 
 The bench today is 716 s; km11g-big 263, ulx3s 175 and km11g-small 57 stay (495 s).
+
+## 2026-12-22, 15:00: the new boards' licences, as far as read at their sources
+
+Read by fetching each source's licence file and front page; nothing was taken from memory.
+
+| Board | Where read | What it says |
+|---|---|---|
+| pic-programmer (and coldfire, `interf_u`) | KiCad's `LICENSE.README` at tag 10.0.4 | "Licensed under CC BY-SA 4.0: - All the demo files provided in demos/*". The benchmark collection's "GPL-3.0-or-later" for it is wrong |
+| lily58-pro | kata0510/Lily58 `LICENSE` | MIT, "Copyright (c) 2018 Naoki Katahira", with notices of three earlier keyboards it draws on (Helix, crkbd, Ergo42) |
+| tiny-8088 | nkeck720/tiny-8088 `LICENSE` | the GPL version 2's text, no copyright line of the author's and no "or later"; the README: "This exists as a mirror only" |
+| rp2350-pico2-bb48 | OLIMEX/RP2350-PICO2-BB48 `LICENSE` at the pinned commit | MIT, "Copyright (c) 2025 OLIMEX LTD BULGARIA"; the text speaks of "this software", the hardware is not named apart |
+| rp2040-minimal, pico-vga | raspberrypi.com/licensing, "Design file licensing" | "Most of the design files released and hosted by us ... are made available openly, with no limitations." "Permission to use, copy, modify, and/or distribute these designs for any purpose with or without fee is hereby granted." Neither design is named there, and the files themselves were not read for a notice |
+
+- **tiny-8088 is the one that does not fit**: a design under the GPL version 2 only cannot be given out under this repository's GPL version
+  3. A test board is data beside the program, not part of it, so it may lie in the repository under its own licence, as the other boards do;
+  whether that is wanted is the user's. juno-chorus (GPL 3.0 by GitHub's record of 2023, not read at the source) is the other choice.
+- Raspberry Pi's grant reads as free of conditions; what is not confirmed is that it covers these two files ("most of the design files").
+
+## 2026-12-22, 15:40: the bench's boards changed
+
+The user: "Ok, do the licenses, then swap the boards. Use the Juno board." Done before the rest of T42, since the
+reference T42 puts into git would otherwise be made for boards that leave a day later.
+
+**The six boards**, fetched from their sources at a pinned commit or file (checksums in each `boards/*.LICENSE.md`),
+loaded and saved once by KiCad 10, tracks and vias removed and the DSN written by `tools/export_dsn.py`. **Each has
+its designers' own rules**: the benchmark collection's prepared project files change them (pic-programmer's trace
+0.5 to 0.2 mm and via 1.6 to 0.6 mm, its POWER class dropped; rp2040-minimal's clearance 0.15 to 0.127 mm), so the
+timings of 13:00 to 14:30 for those boards were on other rules than the files now in `boards/`.
+
+**The reference**, `tools/bench.sh build/libs/rr-0.1.0-all.jar day22/bench/nine2 --record` with the jar built from
+the tree of the swap (the source changes are a comment, `bench.Generators`' board names and `bench.Perturb`'s
+example; the first run, `day22/bench/nine`, with the jar of 0fade49, gave the same sessions for the eight boards it
+routed alike):
+
+| Board | Routed | Vias | Time | Peak memory | The router's measure | KiCad (routed copy against the unrouted) |
+|---|---|---|---|---|---|---|
+| pic-programmer | 124 of 124 | 0 | 4.4 s | 1.1 GB | OK | 0 open of 125, nothing added |
+| pico-vga | 92 of 92 | 64 | 7.0 s | 1.5 GB | OK | 0 open of 229; starved thermals 13 to 3 |
+| rp2040-minimal | 79 of 79 | 24 | 27.6 s | 1.6 GB | OK | 0 open of 165; starved thermals 5 to 2 |
+| juno-chorus | 297 of 297 | 7 | 10.3 s | 1.8 GB | OK | 0 open of 301, nothing added |
+| lily58-pro | 317 of 319 | 61 | 27.0 s | 3.8 GB | OK | 2 open of 438; 2 starved thermals added |
+| km11g-small | 242 of 242 | 207 | 57.3 s | 3.1 GB | OK | (as `day22/bench/arcsdef`, byte for byte) |
+| rp2350-pico2-bb48 | 125 of 145 | 110 | 118.4 s | 2.0 GB | VIOLATIONS (/USB_D+ and /USB_D-) | 21 open of 269; 29 clearance errors added |
+| ulx3s | 219 of 607 | 159 | 216.7 s | 2.6 GB | OK | (as `arcsdef`) |
+| km11g-big | 396 of 396 | 283 | 242.9 s | 6.8 GB | OK | (as `arcsdef`) |
+
+711.6 s summed (the old nine 716 s); about seven minutes on the clock two at a time. (Peak memory moves between
+runs of the same board: ulx3s 4.2 GB in the first run, 2.6 in this.)
+
+- **rp2040-minimal stops after the pairs at the defaults**, with its designers' clearance of 0.15 mm: "/USB_D: routed
+  as a pair, but its two sides come 0.1510 mm apart: left open", 23 of 25 routed and exit 0. So both boards with a
+  USB pair stop. The bench script gives both `-Dwe.pairs.stop=false`; with it rp2040-minimal routes the pair as
+  two loose nets (lengths 0.442 mm apart, over the default limit) and completes. `tools/bench.sh` counts a
+  "STOPPED" line as a failure, so that the switch cannot be forgotten on a new board.
+- **The tests moved**: `IoTest`'s two tests of the other dialect read a fixture written here
+  (`src/test/resources/dsn/other-cad.dsn`: single quotes, mils, a rectangle on `pcb` round a hexagon on `signal`);
+  `CheckpointTest`, `PeepholePassTest` and `SesArcsTest` route juno-chorus; `RouterTest`'s two-layer board test is
+  juno-chorus (pic-programmer could not take it: its solder jumper JP1 has interlocking pads of two nets, 0.45 mm
+  from a trace's middle by the test's plain distance to the pad's hull, which the router and KiCad both accept),
+  its sliding test pico-vga, the two tests of the bareboard pic-programmer. Three things of the test's own helpers
+  were widened, no router code: a narrowed wire's own width in `assertClean`, pads of one net that lie on one
+  another joined in `netIsConnected` (juno-chorus has such), and the session of the board test written without
+  arcs so that a wire is one trace.
+- **The suite**: `./gradlew -q test fatJar --rerun` 412 tests, none failed; `testSlow` 4 of 4 (CheckpointTest 83 s,
+  PeepholePassTest 58 s, RouterTest's two 35 s).
+- **The documentation**: the examples page shows pico-vga where blinkSP1 was (`docs/examples/pico-vga.svg`, drawn by
+  `BoardPicture` from the reference run); `tools/docs-check.sh` passes. The tables of `docs/switches/` keep the old
+  boards' names: they record what was measured then.
+- **km11g's licence**: the GPL version 3 (the user, 15:33).

@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * the comparison of two such sets (A/B), copper compared only where completion is equal.
  *
  * <pre>
- * ./gradlew perturb --args='[--boards ALU,blinkSP1] [--runs base,m0.015 | --margin M] [--jobs N] [--threads T]
+ * ./gradlew perturb --args='[--boards juno-chorus,lily58-pro] [--runs base,m0.015 | --margin M] [--jobs N] [--threads T]
  *     [--heap 4g] [--timeout S] [--out DIR] [--race-all] [-- extra command-line arguments]'
  *   (-Dwe.* given to Gradle go on to every run; --timeout S stops a run after S seconds, default never)
  * ./gradlew perturb --args='--compare DIR_A DIR_B'

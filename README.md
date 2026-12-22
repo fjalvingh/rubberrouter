@@ -73,8 +73,8 @@ Java 25 (see [what you need](https://etc.to/software/rubberrouter/using/#what-yo
 ```
 ./gradlew installDist                  # build/install/rr/bin/rr
 ./gradlew fatJar                       # build/libs/rr-0.1.0-all.jar
-./gradlew run --args='"boards/Word of RAM.dsn" -o out.ses'
-./run ["boards/Word of RAM.dsn"]       # builds what changed, opens the application (with the board)
+./gradlew run --args='boards/pic-programmer.dsn -o out.ses'
+./run [boards/pic-programmer.dsn]       # builds what changed, opens the application (with the board)
 ```
 
 How to run it, and what it does with a board: [Using the router](https://etc.to/software/rubberrouter/using/).

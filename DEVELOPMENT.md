@@ -8,12 +8,16 @@ How to change the router without making it worse. The code's layout is in
 
 **A change that is meant only to save time** has to give the same routing to
 the last digit, on every board, with and without it. Check it with `bench.DumpRoute` on the boards
-of `boards/` and compare the dumps; the SES files must be identical.
+of `boards/` and compare the dumps; the SES files must be identical. `tools/bench.sh JAR OUTDIR` does that
+against the recorded reference (`tools/bench-reference.sha256`, the checksum of each board's session): it routes the
+nine boards, about seven minutes two at a time, says `same` or `DIFF` for each, and fails on a difference, a
+variant left out or a board without a session. When a change is meant to alter the routing, record the reference
+anew (`--record`) and say so in the commit.
 
 **A change of the routing** is judged on results, over a spread, never on one
 run. How a pass ends depends strongly on small differences early on: on
-blinkSP1 a change of 4 % in the via price moves the result between 41 and 52
-connections, and ALU's vias change with nothing but a
+a small surface-mount board that was in the bench until 2026-12-22 a change of 4 % in the via price moved the
+result between 41 and 52 connections, and on another the vias changed with nothing but a
 different choice of diagonal in a few triangles. So:
 
 - Run each board several times with small perturbations that should not
@@ -54,7 +58,7 @@ patch beside it): that is what stops the same experiment being run twice.
 ```
 ./gradlew fatJar
 JAR=build/libs/rr-0.1.0-all.jar
-java -cp $JAR to.etc.rr.bench.DumpRoute out/blink.json "boards/blinkSP1.dsn" --portfolio 1 --quiet
+java -cp $JAR to.etc.rr.bench.DumpRoute out/lily.json boards/lily58-pro.dsn --portfolio 1 --quiet
 java -cp $JAR to.etc.rr.bench.Run --write            # every board, the metrics, bench/results-run-java.md
 java -cp $JAR to.etc.rr.bench.Run --experiments      # the boards with one part of the method off at a time
 java -cp $JAR to.etc.rr.bench.Perf                   # the performance targets
@@ -67,8 +71,7 @@ command printed and the time it took.
 
 `Perturb` runs each board with each perturbation as a `DumpRoute` in its own
 JVM (`--threads` workers, portfolio 8), as many at once as memory allows: it
-learns each board's peak heap from its first run. RAM Selector Tree fills
-a 6 GB heap, km11g-big about 5 GB, so on a 60 GB machine memory, not cores,
+learns each board's peak heap from its first run. km11g-big takes about 6 GB, so on a 60 GB machine memory, not cores,
 limits it; a set takes about half an hour. It writes every dump and
 `summary.md` (median and range of routed, vias, copper and time per board,
 and what each raced variant gave); `--compare A B` tells, per board, in how
@@ -98,15 +101,21 @@ The boards (`boards/`), and what each is for:
 
 | Board | Layers | Connections | What it tests |
 |---|---|---|---|
-| Word of RAM | 2 | 85 | through-hole, needs no vias; seconds |
-| Micromouse2026PCB | 2 | 69 | cutouts, part keepouts; seconds |
-| blinkSP1 | 2 | 58 (59) | surface-mount on one layer, fine pitch, needs vias; the board to iterate on; its saved Freerouting result (51 connections, 33 vias) is the reference |
-| ALU | 2 | 409 | large through-hole, no vias needed; design-rule repair; half a minute |
-| ulx3s | 4 | 462 (212 reachable) | planes, fanout to planes, pads in keepouts, narrowing |
-| RAM Selector Tree | 2 | 400 | nets of 73, 35 and 19 pins, many vias; minutes, for confirmation only |
-| km11g-small | 2 | 238 | a real dense two-layer board (the km11-2 project), about 160 vias; a minute |
-| km11g-big | 2 | 399 | the same project, larger: about 330 vias; two runs in nine complete (0 to 8 open), the board to judge completion on; nine minutes |
-| omnibone-bareboard | 2 | 33 | a small real board that needs a dozen vias; seconds |
+| pic-programmer | 2 | 124 | through-hole, traces of 0.5 and 0.8 mm, vias of 1.6 mm, needs no vias; 4 seconds; the board for a test that needs a real file |
+| pico-vga | 4 | 92 (229 with the pours') | four layers with planes inside, about 65 vias; 7 seconds |
+| rp2040-minimal | 2 | 79 (165) | a QFN at 0.4 mm, a USB pair, pours on both routed layers; half a minute. **At the defaults the router stops after the pairs** (the pair cannot be laid as asked at the connector): the bench gives it `-Dwe.pairs.stop=false`, and the pair is routed as two loose nets |
+| juno-chorus | 2 | 297 | through-hole, traces of 1.0 and 1.5 mm, nets of 51, 19 and 18 pins drawn as traces; 10 seconds |
+| lily58-pro | 2 | 319 (438) | a keyboard: 68 keepouts, two pours; 2 open; half a minute; the board to iterate on |
+| km11g-small | 2 | 242 | a real dense two-layer board (the km11-2 project), about 200 vias; a minute |
+| rp2350-pico2-bb48 | 4 | 145 (269) | a QFN, a USB-C connector, two pairs, three net classes; 20 open and a rule broken; two minutes. Stops after the pairs at the defaults too: the bench gives it `-Dwe.pairs.stop=false` |
+| ulx3s | 4 | 607 (219 routed) | a part of the board without its pours: fanout, pads in keepouts, narrowing; four minutes |
+| km11g-big | 2 | 396 | the same project as km11g-small, larger: about 280 vias; the board to judge completion on; four to five minutes |
+
+Where each comes from, and its licence: `boards/README.md`. Two more boards are kept outside the bench, for when
+a change of the routing is judged (their files are not in the repository; `notes/18-review-3.md`): coldfire (KiCad's
+demo, four layers, 14 minutes) and discretesim-hwtest (two layers, dense, 18 open, 5 minutes). **A board goes
+into the bench only for what no other board tests, or because it routes in seconds**: one pass is about twelve
+minutes of routing, and every change waits for it.
 
 Real boards are exported from KiCad 10 unrouted with `tools/export_dsn.py`,
 run with a `python3` that has KiCad's `pcbnew` module (tracks removed from a
@@ -151,8 +160,8 @@ nothing is unconnected (a scratch script, `pw.sh`, seven minutes for all).
 Two seeds, since a board or two flips on any small change.
 
 **Reading a perturbed set:** the kept result of a run is the best of its raced
-variants, and on a board the variants differ widely (RAM Selector Tree: 62 to
-132 vias in one run). Compare two sets over all complete variants, not over
+variants, and on a board the variants differ widely (62 to 132 vias in one run of a
+board with three large nets). Compare two sets over all complete variants, not over
 the kept results, before saying that a change costs vias or copper.
 
 One run of the mainboard, with what the last lines of the log then give (routed and
