@@ -560,3 +560,8 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
 - **A trace's width is never rounded down in the session** (`Ses.w`; coldfire's 0.19812 mm written as 0.1981, 199 errors): up by less
   than 0.1 um, within the margin. coldfire itself not run again.
 - **The whole check of all this** (`runs/day22/check-t45-7`, 18:34): 436 tests, the plugin's, the nine bench sessions the reference's.
+- **T46 begun (18:35, commit `a573bb5`, jar `runs/day22/rr-t45.jar`): the undo checker (`RR_CHECK_UNDO=1`) on the bench boards at the
+  defaults.** pic-programmer passes; pico-vga, juno-chorus and lily58-pro stop at once with "stored gate path differs after undo"
+  (`Ripup.untangle`). With `-Dwe.x.paths=true` those three pass, and km11g-small and rp2040-minimal too (not run without it), and all
+  five sessions are the reference's byte for byte. rp2350-pico2-bb48, ulx3s and km11g-big with it are running. The checker
+  compares the state after an undone try only: it says nothing of the five other corrections by itself.

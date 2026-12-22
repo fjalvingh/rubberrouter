@@ -82,9 +82,9 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   `build/eval-2026-11-17` and `build/perturb` are gone (the user): of a run not in `baselines/` only what `archive/` holds exists
   (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `todo.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43 is all but done** (2026-12-22, `notes/18-review-3.md` from 17:28): the wide set of six boards on chatelet (`~/git/routing/rr-t43`),
   `KicadFixturesTest` (a line marked FAULT holds a known fault), `export_dsn.py --keep-locked` / `--lock-nets`; the last runs are read from
-  `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and the plugin's
-  work folder (the user's). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class
-  clearance in the pairs' first stage. Next: T46. No hosted CI
+  `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and `corridorCap`'s order
+  (the plugin's work folder stays: the user). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class
+  clearance in the pairs' first stage. **T46 is under way** (`todo.md` T46). No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`

@@ -50,6 +50,7 @@ different choice of diagonal in a few triangles. So:
   make a switch the default when there is another reason for it (a fault mended, a rule kept, a board that completes).
   "Better" needs more than one seed's difference: a mean that moves because one seed moved is no gain (`giveBack.rest`,
   11.6 to 11.2 open, was one seed moving by two). Give every seed's figure, not only the mean.
+  This is the general rule; what is being tested may ask for more, or for less.
 - Each variant's stage log (`stats.race[i].stages`: committed, every
   negotiation round, negotiated, settled, drawn, each repair, finished) shows
   where a change acts. A change of the negotiation can improve the settled

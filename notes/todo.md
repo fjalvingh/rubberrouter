@@ -467,8 +467,8 @@ is mended.
   vias for 283, complete both), so a change of the routing, to be judged over perturbed runs or left.
   (1) **the gates that hold 15 wires on a mainboard run** (C4; T11): the stage log now says it for every
   run ("gates: at most N wires on one, M full at 15: nets", after `negotiated` and `settled`); to be read off the
-  next mainboard run; it decides part of T50. **For the user**: whether the plugin's work folder is removed after a good
-  import (P7): the documentation says it is there to look into a problem, so it was left.
+  next mainboard run; it decides part of T50. The plugin's work folder (P7) stays after a
+  run (the user, 2026-12-22: "keep the plugin work folder"): it is there to look into a problem.
 - **T46. The `we.x.*` corrections decided on consistency** (step 5, first; C2). Six corrections of known
   stale-state faults are off (`x.paths`, `x.restore`, `x.hold`, `x.catchUp`, `x.hist`, `x.viaApart`), left so
   on 2026-12-07 after two mainboard seeds (4 fewer routed, inside the noise). With T44's checker on: do the
@@ -551,8 +551,8 @@ is mended.
   the user inside it (first on 2026-12-15, km11g-big and 0086, `13-kicad-plugin.md`). Review 3 took the notes'
   older "not tried inside the editor" for its state and was wrong there (corrected the same day). What its text
   named after the try: Windows and macOS (finding Python and Java), now T59, not for now; the manager's install
-  and undo: done (the user, 2026-12-22: "Consider them done"). From review 3 (P7), in T45: its work folder is left in the temp directory on every run, `core.py` has no
-  test; to be looked at: what is left of the board when the session's import fails, and the router options it
+  and undo: done (the user, 2026-12-22: "Consider them done"). From review 3 (P7), in T45: its work folder is left in the temp directory on every run (it stays so, the user), `core.py` had no
+  test (it has now); to be looked at: what is left of the board when the session's import fails, and the router options it
   drops when it routes in the window (T47).
 - **T38. A pad short of spokes gets traces into its fill. Done: the default since 2026-12-22** (the user, "Yes, make it default"; begun on the user's word of 2026-12-19: "I would like to at least look at 1,2,5 and perhaps the slack
   measure", of the ideas read in the Python project's later work, `16-drawing.md` 2026-12-19 10:10). KiCad's `starved_thermal` (T23, parked: Glasgow 82
