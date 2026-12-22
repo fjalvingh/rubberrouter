@@ -303,3 +303,5 @@ the day has the reasons and the measurements.
   Glasgow), "Shall I make set B and `giveBack.rest` the defaults and take `keptNoBone` and `pairs.leavePads` out of the code, tests and
   documentation?", the user: "yes". The evening before, on T37 (a neck given for another pair's sake taken back when a pair fails) built as a
   trial switch after these: "Yes."
+- 2026-12-22, **`ses.arcs` is the default** (T40; `=false` writes the curves as straight pieces). The user looked at ulx3s seed 0 with arcs inside
+  the editor: "It looks fine."; asked "Should I make `ses.arcs` the default?", the user: "Yes".

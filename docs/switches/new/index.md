@@ -24,7 +24,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.ses.arcs`](../drawing/index.md#we-ses-arcs) | off | candidate | The curves of the traces are written to the session as arcs where the drawing holds them as short straight pieces; the routing is the same. |
+| [`we.ses.arcs`](../drawing/index.md#we-ses-arcs) | on | default | The curves of the traces are written to the session as arcs where the drawing holds them as short straight pieces; the routing is the same (the default since 2026-12-22). |
 | [`we.pairs.takeBack`](../routing/index.md#we-pairs-takeback) | off | candidate | When a pair is still not laid at the end of the pairs' stage, the necks that laid pairs were given for another pair's sake are taken back and the pairs laid once more; kept if more pairs are laid. |
 
 ## 2026-12-18

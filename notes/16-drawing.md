@@ -1889,3 +1889,23 @@ their old length, after. Dropping the others outright (`rr-t38h`, `a7-*`) cost G
 | ulx3s ulc-s0..s4 (`a8-*`) | 34, 43, 43, 48, 38 to 9, 10, 9, 15, 8 | 0 | none |
 
 Both mends act only with the switch on (the off side runs no line of them). The suite with the switch on: 412, 1 skipped (the test that assumes it off), no failure (09:33).
+
+### 2026-12-22, 10:00: T40, `ses.arcs` looked at inside the editor: fine
+
+The user opened ulx3s seed 0 with arcs (`day18/ula-s0/kicad/ulx3s.kicad_pcb`, a copy in the session's scratch; 820 arc tracks, 18 402
+segments, the session imported by the same call as the plugin's, the zones filled) in pcbnew 10 and looked at it: "It looks fine." That
+was the last thing `ses.arcs` owed; whether it becomes the default is the user's.
+
+### 2026-12-22, 10:15: `ses.arcs` the default
+
+The user, asked whether `ses.arcs` should be the default: "Yes". `Ses.ARCS` is on unless `-Dwe.ses.arcs=false`; its lines in `docs/switches/`
+(the drawing page, the index, the new switches) and the examples page say so; `tools/docs-check.sh` OK.
+
+- The suite with it on by default (pere, 10:00 to 10:06, `day22/test-arcs-default.out`): rc 0, 412 tests, 0 failed, 0 skipped.
+- The bench (pere, 10:07 to 10:14, jar `day22/rr-arcsdef.jar`, the defaults, no property; `day22/bench.sh`, two at a time, 6 GB each;
+  `day22/bench/arcsdef`, `day22/bench-arcsdef.out`): all nine sessions byte for byte `day19/arcs`'s (`rr-arcs.jar` with `-Dwe.ses.arcs=true`,
+  the same routing as `day18/bench/d2`), every one complete but ulx3s' part (219 of 607, as before) and our measure OK. Times: km11g-big 264 s,
+  RAM Selector Tree 201, ulx3s 176, km11g-small 57, ALU 12, blinkSP1 5, the rest under 3.
+
+**The bench's reference is now `day22/bench/arcsdef`**; `day18/bench/d2` is the same with `-Dwe.ses.arcs=false`.
+

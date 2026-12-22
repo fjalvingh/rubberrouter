@@ -224,11 +224,11 @@ public final class Ses {
       java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
 
   /**
-   * T40 ({@code -Dwe.ses.arcs}, off, a trial): a curve of a trace is written as arcs ({@code qarc},
-   * a quarter turn at most each) where the drawing holds it as chords ({@link Arcs}). The routing
-   * and the drawing are the same; only the session differs.
+   * T40 ({@code -Dwe.ses.arcs}, the default since 2026-12-22; {@code =false} writes chords only): a
+   * curve of a trace is written as arcs ({@code qarc}, a quarter turn at most each) where the drawing
+   * holds it as chords ({@link Arcs}). The routing and the drawing are the same; only the session differs.
    */
-  public static final boolean ARCS = Boolean.getBoolean("we.ses.arcs");
+  public static final boolean ARCS = !"false".equals(System.getProperty("we.ses.arcs"));
 
   /** {@link #writeSes(Design, Routed, String, boolean)} with teardrops. */
   public static void writeSes(Design design, Routed result, String path) throws IOException {

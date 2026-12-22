@@ -261,19 +261,6 @@ others as postponed/parked"); change it here when the order changes.
   each other and part again before the pad, and only where the net then meets itself sharply no more often. **First look (2026-12-19, `16-drawing.md`
   18:00, `tools/sidebyside.py`)**: side by side for 0.5 mm or more from a pad: 43 on the mainboard, 9 on ulx3s, 6 on Glasgow; from a via: 71, 7 and 4;
   most under 1 mm, the longest 5.55 mm; about 115 mm of the mainboard's 31.5 m. A matter of looks, and at vias as often as at pads. Not built.
-- **T40. Curves written to the session as arcs** (the user, 2026-12-19, as T38). We write segments only. The Python (`io/arcs.py`): `qarc`, at most 90
-  degrees a piece (KiCad's import takes any arc up to 180 as written, checked there on KiCad 10), a whole wrap round a round pad, a via or an oval's
-  end fitted as one arc and checked against the other nets' copper; 34 to 90 % of the turning as arcs, about a fifth fewer tracks in KiCad, which
-  KiCad's drag tools treat as curves. **To look at first**: what share of our tracks are corner pieces (the mainboard, ulx3s), what KiCad's import and
-  its check make of a `qarc` from us, and what the plugin's own import does with one. **First look (2026-12-19, `16-drawing.md` 18:05,
-  `tools/arcs.py`)**: 56 % of the mainboard's drawn pieces are chords of curves (ulx3s 44 %, Glasgow 39 %); as arcs of at most 90 degrees the
-  mainboard has 54 % of its pieces left, ulx3s 67 %, Glasgow 73 %. KiCad 10 imports `(wire (qarc ...))` as a true arc track, as written up to 180
-  degrees (above that the short way round), and its check takes it; the plugin and the check's import use that same call. **Built 2026-12-19 as `we.ses.arcs` (off)** in the session's writer (`io.Arcs`; `16-drawing.md` 18:15 and 18:35), with tests and its documentation: the
-  bench the same routing and our measure OK, tracks 64 to 99 % of before; ulx3s whole in KiCad the same report, 820 arcs, 87 % of the tracks.
-  The mainboard and Glasgow whole in KiCad (2026-12-19, `16-drawing.md` 21:40 and 23:00): the same routing, the mainboard's report the same (38 780 tracks where 63 008), Glasgow's the same errors and 9 open with one copper-sliver warning more (40 908 where 47 412).
-  **Open**: a look inside the editor; `Smooth`'s wide fillets stay as chords (their corners
-  stand more than 1 um off the arc: cutting them finer changes the drawing); the teardrops are a third to a half of all tracks. The suite passes
-  with it on (the two tests that counted the session's wires mended the same day).
 - **T41. Perhaps: slack measured in the drawn traces** (the user, 2026-12-19: "and perhaps the slack measure"). The Python's `bench/slack.py`: for a
   routed board, the length each trace has beyond the taut way, by cause (a bend with nothing near it, a bend round a via of its own net, round a via
   site nothing uses). A number for the tidy pass (T35) and for T2 and T26. Not started.
@@ -293,6 +280,19 @@ others as postponed/parked"); change it here when the order changes.
 
 ## Done or dropped
 
+- **T40. Curves written to the session as arcs. Done: the default since 2026-12-22** (the user, "Yes", after a look inside the editor; asked 2026-12-19, as T38). We wrote segments only. The Python (`io/arcs.py`): `qarc`, at most 90
+  degrees a piece (KiCad's import takes any arc up to 180 as written, checked there on KiCad 10), a whole wrap round a round pad, a via or an oval's
+  end fitted as one arc and checked against the other nets' copper; 34 to 90 % of the turning as arcs, about a fifth fewer tracks in KiCad, which
+  KiCad's drag tools treat as curves. **To look at first**: what share of our tracks are corner pieces (the mainboard, ulx3s), what KiCad's import and
+  its check make of a `qarc` from us, and what the plugin's own import does with one. **First look (2026-12-19, `16-drawing.md` 18:05,
+  `tools/arcs.py`)**: 56 % of the mainboard's drawn pieces are chords of curves (ulx3s 44 %, Glasgow 39 %); as arcs of at most 90 degrees the
+  mainboard has 54 % of its pieces left, ulx3s 67 %, Glasgow 73 %. KiCad 10 imports `(wire (qarc ...))` as a true arc track, as written up to 180
+  degrees (above that the short way round), and its check takes it; the plugin and the check's import use that same call. **Built 2026-12-19 as `we.ses.arcs` (off)** in the session's writer (`io.Arcs`; `16-drawing.md` 18:15 and 18:35), with tests and its documentation: the
+  bench the same routing and our measure OK, tracks 64 to 99 % of before; ulx3s whole in KiCad the same report, 820 arcs, 87 % of the tracks.
+  The mainboard and Glasgow whole in KiCad (2026-12-19, `16-drawing.md` 21:40 and 23:00): the same routing, the mainboard's report the same (38 780 tracks where 63 008), Glasgow's the same errors and 9 open with one copper-sliver warning more (40 908 where 47 412).
+  **Looked at inside the editor 2026-12-22** (the user, ulx3s seed 0: "It looks fine."); the default the same day, the suite 412 with it. **Left**: `Smooth`'s wide fillets stay as chords (their corners
+  stand more than 1 um off the arc: cutting them finer changes the drawing); the teardrops are a third to a half of all tracks. The suite passes
+  with it on (the two tests that counted the session's wires mended the same day).
 - **T27. Copper of a footprint between two pads of different nets that is no declared net tie. Closed 2026-12-13** (the user, "Yes": what is left, the footprints' own pad-to-bridge errors, is not the router's; every whole
   ulx3s run: 11 to 20 KiCad clearance errors and up to 3 shorts at RP1 to RP3, `09-stock-taking.md`, "`atRule`
   becomes a default". **2026-12-05 evening:** the errors are teardrops, met from the pad's side, filling the pad

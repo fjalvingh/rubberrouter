@@ -107,7 +107,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
-| `we.ses.arcs` | off | candidate | [drawing](drawing/index.md#we-ses-arcs) |
+| `we.ses.arcs` | on (since 2026-12-22) | default | [drawing](drawing/index.md#we-ses-arcs) |
 | `we.grownBase` | on | default | [map](map/index.md#we-grownbase) |
 | `we.grownSites` | off | out | [map](map/index.md#we-grownsites) |
 | `we.inflateRound` | 0, off | out | [map](map/index.md#we-inflateround) |
