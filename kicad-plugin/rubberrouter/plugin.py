@@ -193,10 +193,14 @@ class RunDialog(wx.Dialog):
                 self.take.Enable()
                 self.EndModal(wx.ID_OK)  # (the window asked already: import at once)
                 return
+            if rc != 0:
+                self.status.SetLabel("The router's window failed (exit status %s); nothing was changed. Log: %s" % (rc, os.path.join(self.work, "rubberrouter.log")))
+                self.Layout()
+                return
             self.status.SetLabel("The router's window was closed without bringing the routing back; nothing was changed.")
         else:
-            self.status.SetLabel("Router: %s (exit status %d)." % (core.STATUS.get(rc, "it ended with an error"), rc))
-            if rc in (0, 1, 3, 4) and os.path.isfile(self.ses):
+            self.status.SetLabel("Router: %s (exit status %d)." % (core.said(rc, os.path.isfile(self.ses)), rc))
+            if rc in core.WITH_RESULT and os.path.isfile(self.ses):
                 self.take.Enable()
                 if rc == 3:
                     self.take.SetLabel("Import anyway")

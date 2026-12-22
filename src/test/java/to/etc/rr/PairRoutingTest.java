@@ -53,6 +53,37 @@ class PairRoutingTest {
     return board;
   }
 
+  /**
+   * A variant that fails while the pairs are laid is said in the result, though the routing it hands
+   * on is the second stage's; so it has the exit status of its own.
+   */
+  @Test
+  void aVariantThatFailsInThePairsStageIsSaid() {
+    Options o = new Options();
+    o.pairs = true;
+    o.portfolio = 2;
+    java.util.concurrent.atomic.AtomicBoolean died = new java.util.concurrent.atomic.AtomicBoolean();
+    RoutingResult r =
+        Router.routeBoard(
+            pairBoard(false, false),
+            Router.args()
+                .options(o)
+                .workers(2)
+                .events(
+                    e -> {
+                      if (Integer.valueOf(1).equals(e.get("variant")) && !died.getAndSet(true)) {
+                        throw new IllegalStateException("the second dies");
+                      }
+                    }));
+    assertEquals(1, r.stats.dropped.size(), r.stats.dropped.toString());
+    assertTrue(
+        r.stats.dropped.get(0).startsWith("laying the pairs: variant 2 of 2 failed and is left out: "),
+        r.stats.dropped.get(0));
+    assertTrue(r.unrouted.isEmpty());
+    to.etc.rr.io.Check.Measured clean = new to.etc.rr.io.Check.Measured(0.2, 0.2);
+    assertEquals(5, to.etc.rr.cli.Notes.exit(r, clean));
+  }
+
   static RoutingResult route(Board board) {
     Options o = new Options();
     o.pairs = true;

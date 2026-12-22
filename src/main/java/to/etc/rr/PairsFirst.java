@@ -119,6 +119,7 @@ public final class PairsFirst {
       first = t.result();
       necked += t.said();
     }
+    a.dropped.replaceAll(line -> "laying the pairs: " + line);
     double firstSeconds = (System.nanoTime() - t0) / 1e9;
 
     Map<Integer, List<String>> padNames = new TreeMap<>();
@@ -893,6 +894,7 @@ public final class PairsFirst {
     c.overrides = a.overrides;
     c.others = a.others;
     c.othersEach = a.othersEach;
+    c.dropped = a.dropped; // (one list for the run)
     return c;
   }
 

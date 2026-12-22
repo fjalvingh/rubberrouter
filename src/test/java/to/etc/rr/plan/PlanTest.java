@@ -40,6 +40,7 @@ class PlanTest {
   @Test
   void anUndoneTryLeavesEverythingAsItWas() {
     boolean was = Ripup.checkUndo;
+    Ripup.checkPaths = Context.X_PATHS; // (without it stored paths go stale here: T46)
     try {
       for (String name : BOARDS) {
         Ripup.checkUndo = false;
@@ -50,6 +51,7 @@ class PlanTest {
       }
     } finally {
       Ripup.checkUndo = was;
+      Ripup.checkPaths = true;
     }
   }
 
@@ -60,6 +62,7 @@ class PlanTest {
   @Test
   void unviaOnlyEverTakesViasAway() {
     boolean was = Ripup.checkUndo;
+    Ripup.checkPaths = Context.X_PATHS; // (without it stored paths go stale here: T46)
     int gone = 0;
     try {
       Ripup.checkUndo = true;
@@ -88,6 +91,7 @@ class PlanTest {
       }
     } finally {
       Ripup.checkUndo = was;
+      Ripup.checkPaths = true;
     }
     // (these boards' vias are all needed: two nets that must cross. That vias do go where a wire
     // was in the way was measured on the bench boards, 2026-11-08.)

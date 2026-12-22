@@ -41,7 +41,7 @@ public final class Parallel {
       try {
         return Math.max(1, Integer.parseInt(env.trim()));
       } catch (NumberFormatException ex) {
-        throw new IllegalArgumentException(
+        throw new to.etc.rr.board.BadInput(
             "RR_WORKERS (or -Drr.workers) must be a whole number of workers, not '" + env.trim() + "'");
       }
     }

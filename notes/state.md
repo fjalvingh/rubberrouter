@@ -14,7 +14,7 @@ KiCad's count of open connections with the zones filled.
 
 **Since 2026-12-22 the order of work is review 3's** (`review-3.md`, section 5; `todo.md`, "Order"; the user,
 `decisions.md`): T42 (the basics into git), T43 (the boards for the testing gap, each measured at today's
-defaults before any fix), T44 (the safety net), T45 (the quick wins), then the larger issues from T46 on. **The bench's boards are changed (2026-12-22, T43): nine boards, six of them new** (pic-programmer, pico-vga, rp2040-minimal, juno-chorus,
+defaults before any fix), T44 (the safety net), T45 (the quick wins), then the larger issues from T46 on. **T44 is done (2026-12-22): `tools/check.sh` checks a change whole.** **The bench's boards are changed (2026-12-22, T43): nine boards, six of them new** (pic-programmer, pico-vga, rp2040-minimal, juno-chorus,
 lily58-pro, rp2350-pico2-bb48 beside km11g-small, ulx3s, km11g-big; `boards/README.md`, `DEVELOPMENT.md`). **The bench's reference is
 `tools/bench-reference.sha256`, checked by `tools/bench.sh JAR OUTDIR`** (the run in `day22/bench/nine2`; the three boards that stayed are byte for
 byte as `day22/bench/arcsdef`). Both boards with a USB pair stop after the pairs at the defaults, so the bench gives them

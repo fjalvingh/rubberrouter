@@ -10,6 +10,7 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 
 | Tool | What it does |
 |---|---|
+| `check.sh [OUTDIR]` | **The whole check of a change**: the suite, the jar, then `bench.sh`; says at the end which tests failed and which boards differ |
 | `bench.sh JAR OUTDIR [--record]` | The bench check: the nine boards of `boards/` routed, each session's checksum against `bench-reference.sha256` |
 | `run_board.sh JAR OUTDIR BOARD ["PROPS"] [ARGS...]` | One board whole, then KiCad's check; the jar copied, the switches, commit, time and memory written beside the result. `X`, `HEAT`, `SEED`, `WORKERS` in the environment |
 | `pw.sh JAR OUTDIR [PAR] [ARGS...]` | The 109 small boards of PCBWorld-Bench, scored by the benchmark's own script (`PCBWORLD`: its checkout) |

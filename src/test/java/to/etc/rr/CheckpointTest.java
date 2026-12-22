@@ -96,7 +96,7 @@ class CheckpointTest {
     // another run's checkpoints are refused when a stopped run goes on
     Router.Args other = args(board);
     other.checkpoints = Checkpoint.Run.goOn(dir, 2, "portfolio=2\nseed=1\n", "board juno-chorus");
-    assertThrows(IllegalStateException.class, () -> Router.routeBoard(board, other));
+    assertThrows(to.etc.rr.board.BadInput.class, () -> Router.routeBoard(board, other));
     // and taken up on purpose with other settings, from where the run stopped: what differs is
     // said; a new directory gets the new checkpoints, the old are left as they were
     Path branch = tmp.resolve("branch");
@@ -115,7 +115,7 @@ class CheckpointTest {
     // but not of another board
     Router.Args elsewhere = args(board);
     elsewhere.checkpoints = new Checkpoint.Run(null, 2, stopped, false, "portfolio=2\n", "board other");
-    assertThrows(IllegalStateException.class, () -> Router.routeBoard(board, elsewhere));
+    assertThrows(to.etc.rr.board.BadInput.class, () -> Router.routeBoard(board, elsewhere));
   }
 
   /** The options: --go-on needs the directory; at least one round between checkpoints; what a checkpoint depends on leaves out the output and the threads. */

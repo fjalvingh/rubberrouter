@@ -62,7 +62,7 @@ public final class ViaBlame {
         }
       }
     }
-    Context.Snapshot before = ctx.snapshot(); // (to check that the routing is as it was)
+    Ripup.Before before = Ripup.before(ctx); // (to check that the routing is as it was)
     List<Case> out = new ArrayList<>();
     for (Diagnosis.Open o : why) {
       if (o.planePad()) {

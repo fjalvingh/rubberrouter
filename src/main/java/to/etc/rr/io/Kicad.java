@@ -1913,6 +1913,8 @@ public final class Kicad {
         Locals.Cond cond;
         try {
           cond = compile(Dru.parseCondition(r.condition()), l, kicad, on);
+        } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
+          throw e;
         } catch (IllegalArgumentException e) {
           l.notes.add("rule '" + r.name() + "' not used: " + e.getMessage());
           continue;

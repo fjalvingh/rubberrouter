@@ -429,3 +429,39 @@ all the same; `P-rs`, the one set a baseline, is in `baselines/` on both machine
 `runs/`; `tools/docs-check.sh` passes. The suite with `bench.BoardText` and the licence resources: 412 tests, none
 failed. The bench check with that jar (`runs/day22/bench-t42`, `tools/bench.sh`): the nine sessions the
 reference's, byte for byte.
+
+## 2026-12-22, 17:14 to 17:36: T44, the safety net
+
+Built as `todo.md` T44 lists it. What it found and what was decided on the way:
+
+- **Exit statuses**: 5 a variant failed and was left out (the result is clean; it stands behind 3 and 4, before 1), 6 an
+  input that cannot be used, 7 out of memory, 8 a fault, with its stack trace. `DumpRoute` ends with 0 when the board was
+  routed and the dump written, as before, else with these. Tried by hand on the jar: 2 (a mistyped switch), 6, 7.
+- **The stricter undo checker fails at once on two tests of `PlanTest`** ("stored gate path differs after undo: layer 1
+  wire 7", from `Ripup.untangle`): the fault `we.x.paths` was made for, now shown on a small board. With
+  `-Dwe.x.paths=true` both pass. The switch stays off (T46 decides); those two tests compare the stored paths only with it.
+- `we.peephole.say` was in no switch page; `SwitchesTest` now holds the code, the list and the page together.
+- **The suite**: six ball-grid tests were 380 of `RouterTest`'s 393 s; they are in three classes of their own, unchanged.
+- **The check** (`tools/check.sh`, `runs/day22/check-t44`): 423 tests, none failed; the nine sessions the reference's byte
+  for byte, no variant left out; 9:19 in all.
+
+## 2026-12-22, 17:28 on: T43, the wide set measured once at today's defaults
+
+On the second machine (`~/git/routing/rr-t43`), all six at once, `-Xmx8g`, 4 workers, portfolio 8, with T42's jar
+(`runs/day22/bench-t42/rr.jar`, bff4456e). Fetched from the pinned sources of the benchmark collection, exported by
+`tools/export_dsn.py`: zones kept, the designers' own rules (cm5io: the upstream project, not the collection's changed
+one). No board has a locked track. Chosen: rp2040-devboard (2 layers), seven (4, a rule file), cm5io (4, 32 pairs),
+stm32h7-hdmi-sodimm (6, a rule file), buildbotics-controller (4, motor drivers), kintex-pcie (8, 38 pairs).
+
+| Board | Routed | Vias | Wall | Open by variant | KiCad, against the unrouted board |
+|---|---|---|---|---|---|
+| rp2040-devboard | 96 of 103 | 65 | 61 s | 12, 10, 8, 11, 8, 10, 9, 7 | 7 open of 139; no error added |
+| stm32h7-hdmi-sodimm | 278 of 278 | 349 | 256 s | 0, 1, 0, 5 | 0 open of 567; **199 `track_width` errors added** |
+| seven | 132 of 138 | 145 | 369 s | 11, 8, 8, 12, 6, 7, 12, 8 | 6 open of 240; no error |
+
+- **stm32h7-hdmi-sodimm: a rule's greatest width is neither kept nor measured** (for T48, a warning for T45). Its rules ask
+  0.102 mm on the inner layers (least and greatest) and 0.18 on the outer; the log lists them as taken, the traces on
+  In2.Cu and In3.Cu are 0.18, and the router says "widths as ruled -> OK". Its rule for the edge clearance at the card
+  connector is not used and the log does not say so (C5).
+- seven: both its rules are `memberOfFootprint()`, not supported, and the log says so; they ask 0.10 mm at U3 and U5 where
+  the board's 0.2 is kept. Whether the six open ones are there is not looked at.

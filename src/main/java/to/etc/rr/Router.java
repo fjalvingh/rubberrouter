@@ -137,6 +137,13 @@ public final class Router {
     public double othersEach;
 
     /**
+     * A line for each variant that failed in any routing of the run (the pairs' stage lays them
+     * several times over): shared by the arguments copied for a stage, emptied by {@link
+     * Router#routeBoard(Board, Args)}, which hands it on in {@link RoutingResult.Stats#dropped}.
+     */
+    List<String> dropped = new ArrayList<>();
+
+    /**
      * Cost parameters to set by name ({@link CostParams#set}) on top of {@code params}, or of the
      * defaults for the board when {@code params} is null (a perturbed run of the bench).
      */
@@ -297,6 +304,7 @@ public final class Router {
    * Session} for the event types).
    */
   public static RoutingResult routeBoard(Board board, Args a) {
+    a.dropped.clear();
     RoutingResult r = routeAll(board, a);
     Options options = a.options != null ? a.options : new Options();
     // T35: the finished routing tidied, all of its copper at once (PeepholePass, -Dwe.tidy)
@@ -309,6 +317,7 @@ public final class Router {
     if (SpokeTraces.ON && !r.stopped) {
       r = SpokeTraces.apply(board, r);
     }
+    r.stats.dropped = List.copyOf(a.dropped);
     return r;
   }
 
@@ -567,6 +576,7 @@ public final class Router {
       ctx.checkpoint = a.checkpoints.next(maps); // (each routing of the run counted, whether it uses them or not)
     }
     Portfolio raced = routePortfolio(ctx, a.drcRounds, a.dropViolators, resume != null);
+    a.dropped.addAll(raced.dropped());
     Realized got = raced.realized();
     Map<Integer, List<double[]>> lines = new LinkedHashMap<>(got.polylines());
     List<Drc.Violation> violations = new ArrayList<>(got.violations());
@@ -1188,7 +1198,6 @@ public final class Router {
     }
     stats.improved = better;
     stats.race = raced.race();
-    stats.dropped = raced.dropped();
     List<Integer> open = new ArrayList<>(ctx.unrouted);
     Collections.sort(open);
     Map<Integer, Connection> drawnConns = ctx.conns;

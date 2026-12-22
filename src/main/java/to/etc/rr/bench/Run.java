@@ -23,7 +23,7 @@ import to.etc.rr.topo.PlanarMap;
  * <pre>
  * java -cp ... to.etc.rr.bench.Run                 # full pipeline on every board
  * java -cp ... to.etc.rr.bench.Run --experiments   # the router with one stage off (E1 - E5)
- * java -cp ... to.etc.rr.bench.Run --write         # also write bench/results.md
+ * java -cp ... to.etc.rr.bench.Run --write         # also write bench/results-run-java.md
  * </pre>
  *
  * <p>(Peak memory is the JVM's heap in use after the run, not the process's resident set.)
@@ -143,6 +143,7 @@ public final class Run {
               + (experiments ? " --experiments" : "")
               + " --write`. Completion counts only connections that are routed with zero DRC"
               + " violations.\n\n";
+      Files.createDirectories(Path.of("bench"));
       Files.writeString(
           Path.of("bench", "results-run-java.md"),
           header + String.join("\n", lines) + "\n",

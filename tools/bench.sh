@@ -20,19 +20,19 @@ JAR=$(readlink -f "$1"); OUT=$2; shift 2
 RECORD=0; ARGS=""
 while [ $# -gt 0 ]; do case "$1" in --record) RECORD=1 ;; --) shift; ARGS="$*"; break ;; *) echo "unknown argument: $1" >&2; exit 2 ;; esac; shift; done
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/rr.jar"
-# The boards, the quick ones first; after the bar the switches a board is given.
+# The boards, the long ones first (so none of them runs on alone at the end); after the bar the switches a board is given.
 # rp2040-minimal and rp2350-pico2-bb48: at the defaults the router stops after the pairs (the USB pair cannot
 # be laid as asked, at the connector); the switch routes the rest all the same, which is what the bench is to
 # compare.
-BOARDS='pic-programmer|
-pico-vga|
-rp2040-minimal|-Dwe.pairs.stop=false
-juno-chorus|
-lily58-pro|
-km11g-small|
-rp2350-pico2-bb48|-Dwe.pairs.stop=false
+BOARDS='km11g-big|
 ulx3s|
-km11g-big|'
+rp2350-pico2-bb48|-Dwe.pairs.stop=false
+km11g-small|
+rp2040-minimal|-Dwe.pairs.stop=false
+lily58-pro|
+juno-chorus|
+pico-vga|
+pic-programmer|'
 export ROOT OUT ARGS JAVA=${JAVA:-java} BENCH_PROPS=${BENCH_PROPS:-}
 run() {
   IFS='|' read -r n props <<< "$1"
@@ -51,7 +51,8 @@ for n in $(echo "$BOARDS" | cut -d'|' -f1); do
   v=$(grep -m1 "connections routed" "$OUT/$n.log" | grep -oE '[0-9]+ vias' | head -1)
   m=$(grep -m1 "^measured" "$OUT/$n.log" | sed 's/.*-> //' | cut -c1-40)
   t=$(cut -d' ' -f1 "$OUT/$n.time" 2>/dev/null | tail -1)
-  left=$(grep -ciE "variant.*(left out|dropped)" "$OUT/$n.log")
+  # (the dump's own list: the pairs' stage counted too; no dump, no session either)
+  left=$(python3 -I -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["stats"]["dropped"]))' "$OUT/$n.json" 2>/dev/null || echo 0)
   s="-"
   if [ ! -f "$OUT/$n.ses" ] || [ "$(cat "$OUT/$n.exit")" != 0 ]; then s="NO SESSION (exit $(cat "$OUT/$n.exit"))"; bad=1
   elif [ $compare = 1 ] && [ $RECORD = 0 ] && [ -f "$REF" ]; then

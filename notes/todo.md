@@ -18,9 +18,9 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 1. **T42**, the basics, into git (T14 is part of it). **Done 2026-12-22.**
 2. **T43**, the boards for the testing gap; each new board measured once at today's defaults before any fix.
    **The bench's part done 2026-12-22** (nine boards, the reference, the perturbed baseline); left of it: the
-   wide set, a board with locked tracks kept, the reader's fixtures, a high-current board.
-3. **T44**, the safety net. **Next.**
-4. **T45**, the quick wins.
+   wide set (six boards, being measured on the second machine since 2026-12-22 17:28), a board with locked tracks kept, the reader's fixtures, a high-current board.
+3. **T44**, the safety net. **Done 2026-12-22.**
+4. **T45**, the quick wins. **Next**, after what is left of T43.
 5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
    corrections decided on consistency), **T47** (one set-up of the rules for the window and the command line),
    **T48** (rule fidelity), **T49** (a rule check after the last two passes), **T50** (T10 in a narrow form, with
@@ -441,18 +441,13 @@ is mended.
   rule for reading results on few seeds written into `DEVELOPMENT.md` (B7): "not worse" on five seeds makes a
   default, "better" needs more than one seed's difference (`giveBack.rest`'s 11.6 to 11.2 was one seed moving
   by two).
-- **T44. The safety net** (step 3). (1) One command that runs the suite and then the bench boards against
-  T42's checksums and says which board differs (P1). **No hosted CI** (the user, 2026-12-22, `decisions.md`).
-  (2) A dropped variant is carried into the result from both stages (the pairs' stage's drops reach stderr only
-  now), gives a status of its own and fails the bench check (C1: a variant that throws any `RuntimeException`,
-  the router's own consistency checks included, is left out of the race and the status does not change; the 14
-  baseline runs looked at dropped none). (3) A run's JSON and log record the `-Dwe.*` in effect, the jar's
-  digest and the commit, from `Checkpoint.switches()` and `program()` (P3). (4) An unknown `-Dwe.*` name is
-  refused at the start: a list of the known names, held against `docs/switches/index.md` by a test (C9). (5) The
-  undo checker `Ripup.same` compares the stored gate paths too (C3); T46 needs it. (6) Exit status 1 only for
-  "something open"; a fault or an out-of-memory gets another, and the plugin says which (P5). (7) More than 64
-  rule areas gives a message, not a stack trace (C17). (8) `Perturb.compare` and its helpers get tests;
-  `bench.Run --write` makes its directory (P4, G6).
+- **T44. The safety net** (step 3). **Done 2026-12-22** (`18-review-3.md`, 17:14): `tools/check.sh` (the
+  suite, then the bench; nine minutes); a failed variant of either stage in the result, exit status 5, the bench
+  check fails on it; the switches, version, commit and jar digest in a run's log and JSON; an unknown `-Dwe.*` refused
+  (`Switches`, `SwitchesTest`); 6, 7 and 8 for an input that cannot be used, no memory, a fault; more than 64 areas a
+  message; tests for `Perturb.compare`. No hosted CI (the user, 2026-12-22, `decisions.md`). Left: the plugin's new
+  messages are not tried inside the editor. **For T46**: `Ripup.same` compares the stored gate paths, and they do go
+  stale on `PlanTest`'s boards; with `-Dwe.x.paths=true` they do not. `PlanTest` compares them only with that switch.
 - **T45. The quick wins** (step 4). Each small; none changes a routing, so the bench stays byte for byte,
   unless said. (1) **Count the gates that hold 15 wires** in a finished mainboard run, and on which nets' ways
   they lie (C4; T11): an hour, and it decides part of T50. (2) A `WARNING:` line for every custom rule not

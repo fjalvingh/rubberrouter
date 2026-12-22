@@ -80,7 +80,7 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   `kicad_check.sh` gives the stored result of the mainboard's and ulx3s' baselines line for line), `bench.BoardText` writes the names and pads
   files, the licence texts are in the jar (`META-INF/`) and the plugin's zip, **new runs go under `runs/`** (ignored by git), and
   `build/eval-2026-11-17` and `build/perturb` are gone (the user): of a run not in `baselines/` only what `archive/` holds exists
-  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **Next is T44, the safety net.** No hosted CI
+  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `todo.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43's wide set** is being measured on chatelet (`~/git/routing/rr-t43`, `notes/18-review-3.md` 17:28). Next: the rest of T43, then T45. No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
@@ -166,8 +166,8 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- `./gradlew -q test fatJar` runs the tests (412 on 2026-12-22, all passing; about 5 minutes on pere, 6 on
-  chatelet) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+- **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference).
+- `./gradlew -q test fatJar` runs the tests (423 on 2026-12-22, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with

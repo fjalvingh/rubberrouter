@@ -34,6 +34,12 @@ public final class App {
   /** Runs the application (or its self-test); returns the exit status. */
   public static int main(List<String> argv) {
     Version.safeOutput();
+    try {
+      to.etc.rr.Switches.check();
+    } catch (to.etc.rr.board.BadInput e) {
+      System.err.println("rr: error: " + e.getMessage());
+      return 2;
+    }
     // Java2D chooses how it draws before the first window: ask for the graphics card now if the
     // settings do (unless the last try did not survive: the window says so and switches it off).
     String settingsPath = Settings.defaultPath();

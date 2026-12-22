@@ -223,7 +223,9 @@ public final class Locals {
       }
     }
     if (areas.size() >= 64) {
-      throw new IllegalStateException("more than 64 areas named in the design rules");
+      throw new BadInput(
+          "the design rules name more than 64 rule areas, courtyards and neck-downs together, the most the router"
+              + " keeps apart (the one too many: '" + name + "'): it cannot route the board with all its rules kept");
     }
     areas.add(new Area(name, shape, layers));
     return areas.size() - 1;

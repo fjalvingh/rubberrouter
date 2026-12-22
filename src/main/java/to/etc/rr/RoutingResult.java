@@ -228,8 +228,9 @@ public final class RoutingResult implements Ses.Routed {
     public List<Router.Raced> race = List.of();
 
     /**
-     * A line for each variant of the race that failed with an exception and was left out (which,
-     * and what it failed with); empty when none did.
+     * A line for each variant that failed with an exception and was left out of its race (which, and
+     * what it failed with), in the pairs' stage too, whatever became of that laying; empty when none
+     * did.
      */
     public List<String> dropped = List.of();
   }

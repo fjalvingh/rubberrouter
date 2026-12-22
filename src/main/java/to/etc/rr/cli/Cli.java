@@ -404,6 +404,15 @@ public final class Cli {
           "--go-on",
           "--go-on-from");
 
+  /** A {@code -Dwe.*} the router does not have is a wrong command ({@link to.etc.rr.Switches}). */
+  private static void checkSwitches() {
+    try {
+      to.etc.rr.Switches.check();
+    } catch (to.etc.rr.board.BadInput e) {
+      throw new Usage(PROG + ": error: " + e.getMessage() + "\n", 2);
+    }
+  }
+
   private static Usage error(String message) {
     return new Usage(USAGE + PROG + ": error: " + message + "\n", 2);
   }
@@ -700,13 +709,39 @@ public final class Cli {
     }
     try {
       return run(args, out, err);
-    } catch (Usage u) { // (an argument found wrong only when its file was looked for)
+    } catch (IOException | RuntimeException | Error e) {
+      return failed(e, err);
+    }
+  }
+
+  /**
+   * Says on {@code err} why a run gave no result, and returns its exit status: a wrong command (an
+   * argument may be found wrong only when its file is looked for), an input that cannot be used
+   * ({@link Notes#INPUT}), no memory left ({@link Notes#MEMORY}), or a fault of the router, with its
+   * stack trace ({@link Notes#FAULT}).
+   */
+  public static int failed(Throwable e, PrintStream err) {
+    if (e instanceof Usage u) {
       err.print(u.getMessage());
       return u.status;
-    } catch (IOException | IllegalArgumentException e) {
-      err.println(PROG + ": error: " + e.getMessage());
-      return 1;
     }
+    if (e instanceof OutOfMemoryError) {
+      err.println(
+          PROG + ": error: out of memory (" + e.getMessage() + "): give Java a larger heap, -Xmx; it had "
+              + (Runtime.getRuntime().maxMemory() >> 20) + " MB");
+      return Notes.MEMORY;
+    }
+    if (e instanceof java.nio.file.NoSuchFileException) {
+      err.println(PROG + ": error: there is no file " + e.getMessage());
+      return Notes.INPUT;
+    }
+    if (e instanceof IOException || e instanceof java.io.UncheckedIOException || e instanceof IllegalArgumentException) {
+      err.println(PROG + ": error: " + e.getMessage());
+      return Notes.INPUT;
+    }
+    err.println(PROG + ": error: the router failed, a fault of its own to report:");
+    e.printStackTrace(err);
+    return Notes.FAULT;
   }
 
   /** The board read and its rules set as the arguments say, ready to be routed. */
@@ -717,6 +752,7 @@ public final class Cli {
    * part of {@code main} before the routing.
    */
   public static Prepared prepare(Args args, PrintStream out) throws IOException {
+    checkSwitches();
     Design design = Dsn.readDsn(args.dsn, args.layers);
     Rules rules = design.board.rules;
     if (args.ignoreKeepouts) {
@@ -1360,6 +1396,8 @@ public final class Cli {
   public static Outcome route(
       Args args, PrintStream out, PrintStream err, java.util.function.Consumer<Router.Args> tune)
       throws IOException {
+    checkSwitches();
+    out.println(Version.made());
     Accel.Status status = Accel.check();
     if (!status.warning().isEmpty()) {
       err.println(status.warning());
@@ -1393,7 +1431,14 @@ public final class Cli {
               boardOf(args));
     }
     tune.accept(routerArgs);
-    RoutingResult result = Router.routeBoard(design.board, routerArgs);
+    RoutingResult result;
+    try {
+      result = Router.routeBoard(design.board, routerArgs);
+    } catch (to.etc.rr.board.BadInput e) {
+      throw e;
+    } catch (IllegalArgumentException e) { // (the input was read: from here on it is a fault, failed)
+      throw new IllegalStateException(e.toString(), e);
+    }
     if (bar != null) {
       bar.finish();
     }

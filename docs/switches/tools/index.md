@@ -57,6 +57,7 @@ most of them cost time. The stage log is the place to start: it says, per varian
 | <a id="we-t9-redraw-net"></a>`we.t9.redraw.net=NET` | With `t9.redraw`: each gate of the routed wires of NET (its full name), a line each: layer, length, capacity and load, what the wire puts on it, the wires across it, and the copper at either end with its place. Where a trace is drawn against its way, this says what its way is. |
 | <a id="we-t9-redraw-out"></a>`we.t9.redraw.out=FILE` | With `t9.redraw`: the drawing written to FILE, a line a trace (wire, net, layer, its points) and a line a via and a way out's end (net, centre, diameter), for pictures. |
 | <a id="we-t9-discs"></a>`we.t9.discs=W,W,...` | At each pull of the drawing, for these wires (their ids, as `t9.redraw.out` writes them): the discs in the order the wire passes them (place, centre, radius, side, how far the trace may turn round each) and the discs the trace touched, with where it comes on and goes off. The input of one pull, printed in full so that it can be replayed outside the router. |
+| <a id="we-peephole-say"></a>`we.peephole.say=true` | The last tidying of the finished board (`we.tidy.pass`) prints what it did and what it left, and why. |
 | `we.exact.debug=true` | See [exact](../exact/index.md). |
 | `we.planes.debug=NET` | See [planes](../planes/index.md). |
 

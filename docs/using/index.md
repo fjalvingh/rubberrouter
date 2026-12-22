@@ -121,10 +121,17 @@ The exit status says how the run ended, for scripts:
 | Status | Meaning |
 |---|---|
 | 0 | every connection routed, every pad reached, and the written SES measured clean |
-| 1 | the SES is clean, but a connection is open or a pad cannot be reached; or the board could not be read |
-| 2 | a wrong command line |
+| 1 | the SES is clean, but a connection is open or a pad cannot be reached |
+| 2 | a wrong command line, or a `-Dwe.*` switch the router does not have |
 | 3 | the written SES breaks a rule (the last line says `VIOLATIONS`): not to be used as it is |
 | 4 | the SES is clean, but a differential pair is not laid as asked: see [differential pairs](pairs/index.md#when-a-pair-cannot-be-laid) |
+| 5 | the SES is clean, but one of the routings it was chosen from failed and was left out (a line `WARNING: variant ...` says which): a fault of the router to report, with the log. Something may be open too |
+| 6 | no result: the board or a file with it could not be read, written or used, and the message says why |
+| 7 | no result: the router ran out of memory (give Java more, `-Xmx`) |
+| 8 | no result: the router failed, a fault of its own to report, with the stack trace |
+
+Status 1 with no session written comes from Java itself, which could not start the router (more memory asked for
+than there is, for example).
 
 !w **Before you have a board made**, import the session into KiCad, refill the zones and run KiCad's design
 !w rules check. The router measures its own result, but KiCad's check is the one that counts.

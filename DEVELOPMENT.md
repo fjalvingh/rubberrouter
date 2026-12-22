@@ -6,6 +6,9 @@ How to change the router without making it worse. The code's layout is in
 
 ## 1. Two kinds of change
 
+**`tools/check.sh` is the check of either**: the whole suite, then the nine bench boards against the reference, in
+one command; at the end it names the tests that failed and the boards that differ.
+
 **A change that is meant only to save time** has to give the same routing to
 the last digit, on every board, with and without it. Check it with `bench.DumpRoute` on the boards
 of `boards/` and compare the dumps; the SES files must be identical. `tools/bench.sh JAR OUTDIR` does that
@@ -197,6 +200,9 @@ The router's own count leaves the plane pads out.
 ./gradlew test --tests 'to.etc.rr.topo.*'
 ```
 
+A test class is run by one JVM, so a class whose tests take minutes is split (the `RouterBga*` tests are for that
+reason not in `RouterTest`).
+
 A test that runs out of memory leaves `build/heapdumps/java_pid<n>.hprof`.
 
 Three kinds:
@@ -227,7 +233,9 @@ Tinfour's own triangulation of the test boards.
 Passes that try something and take it back (`Ripup.untangle`, `replan`,
 `Slide`) rely on `Context.record`/`undo` and `lift`/`putBack` being exact.
 `Ripup.checkUndo` compares the state after every undone try with a snapshot:
-gate orders, corner counts, wires, vias, pieces, loads to 1e-9.
+gate orders, corner counts, wires, vias, pieces, loads to 1e-9, and the
+stored gate paths. (`PlanTest` compares those only with `-Dwe.x.paths=true`:
+without that switch they go stale on its boards, a known fault, T46.)
 `PlanTest.anUndoneTryLeavesEverythingAsItWas` runs every board with it on and
 off and requires the same decisions; switch it on in a test of any new pass
 of that kind.

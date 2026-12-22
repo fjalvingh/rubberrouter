@@ -1382,9 +1382,37 @@ class IoTest {
     List<String> notes = new to.etc.rr.Settings().applyRules(Dsn.readDsn(dsn), dsn).notes();
     assertTrue(notes.stream().anyMatch(n -> n.startsWith("WARNING: odd.kicad_pro could not be read (")), "" + notes);
     Ran ran = cli(dsn, "--quiet", "--workers", "1");
-    assertEquals(1, ran.status(), ran.out() + ran.err());
+    assertEquals(6, ran.status(), ran.out() + ran.err());
     assertTrue(ran.err().contains("odd.kicad_pro could not be read as a KiCad project"), ran.err());
     assertTrue(ran.out().contains("WARNING: odd.kicad_pro could not be read ("), ran.out());
+  }
+
+  /** Status 1 says that something is open and nothing else: a run without a result has another. */
+  @Test
+  void aRunWithoutAResultHasAStatusOfItsOwn() {
+    Ran ran = cli(tmp.resolve("not-there.dsn").toString(), "--quiet");
+    assertEquals(6, ran.status(), ran.out() + ran.err());
+    java.io.ByteArrayOutputStream err = new java.io.ByteArrayOutputStream();
+    java.io.PrintStream said = new java.io.PrintStream(err, true, StandardCharsets.UTF_8);
+    assertEquals(7, to.etc.rr.cli.Cli.failed(new OutOfMemoryError("Java heap space"), said));
+    assertTrue(err.toString(StandardCharsets.UTF_8).contains("out of memory (Java heap space)"));
+    assertEquals(8, to.etc.rr.cli.Cli.failed(new IllegalStateException("broken"), said));
+    assertEquals(8, to.etc.rr.cli.Cli.failed(new AssertionError("broken"), said));
+    assertEquals(6, to.etc.rr.cli.Cli.failed(new to.etc.rr.board.BadInput("too much"), said));
+  }
+
+  /** More rule areas than the router can keep apart: the board is refused with a message. */
+  @Test
+  void moreThan64AreasAreRefusedWithAMessage() {
+    to.etc.rr.board.Locals l = new to.etc.rr.board.Locals();
+    for (int i = 0; i < 64; i++) {
+      assertEquals(i, l.area("a" + i, to.etc.rr.geom.Geo.box(i, 0, i + 1, 1), null));
+    }
+    assertEquals(3, l.area("a3", to.etc.rr.geom.Geo.box(3, 0, 4, 1), null));
+    var e =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            to.etc.rr.board.BadInput.class, () -> l.area("a64", to.etc.rr.geom.Geo.box(64, 0, 65, 1), null));
+    assertTrue(e.getMessage().contains("more than 64 rule areas"), e.getMessage());
   }
 
   /** A project file named on the command line that is not there is an error, not passed over. */

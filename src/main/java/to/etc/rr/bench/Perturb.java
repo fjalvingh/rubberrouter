@@ -91,6 +91,10 @@ public final class Perturb {
     boolean ok;
     double wall;
     double heapPeakMb;
+
+    /** Variants that failed and were left out of their race: a fault, whatever the figures say. */
+    int dropped;
+
     List<Map<String, Object>> race = List.of();
   }
 
@@ -103,6 +107,7 @@ public final class Perturb {
       System.out.print(compare(Path.of(a.get(1)), Path.of(a.get(2))));
       return;
     }
+    to.etc.rr.Switches.check(); // (here once, not in every run of the set)
     Path boardsDir = Path.of("boards");
     Set<String> boards = null;
     List<Perturbation> runs = RUNS;
@@ -409,6 +414,7 @@ public final class Perturb {
     r.violations = d.getAsJsonArray("violations").size();
     r.ok = d.getAsJsonObject("measured").get("ok").getAsBoolean();
     r.wall = d.get("wall").getAsDouble();
+    r.dropped = s.has("dropped") ? s.getAsJsonArray("dropped").size() : 0;
     if (d.has("heap_peak_mb")) {
       r.heapPeakMb = d.get("heap_peak_mb").getAsDouble();
     }
@@ -434,14 +440,15 @@ public final class Perturb {
     }
     return String.format(
         Locale.ROOT,
-        "%s: %d/%d, %d vias, %.1f mm, %d violations, %.1f s",
+        "%s: %d/%d, %d vias, %.1f mm, %d violations, %.1f s%s",
         j.id(),
         r.routed,
         r.connections,
         r.vias,
         r.copper,
         r.violations,
-        r.wall);
+        r.wall,
+        r.dropped == 0 ? "" : ", " + r.dropped + " VARIANT(S) LEFT OUT");
   }
 
   // ---- summaries
@@ -517,6 +524,19 @@ public final class Perturb {
               ok,
               spread(of(rs, r -> r.wall), 1)));
     }
+    sb.append(leftOut("", rows));
+    return sb.toString();
+  }
+
+  /** The runs with a variant that failed and was left out, a line each ("" if none). */
+  static String leftOut(String side, List<Row> rows) {
+    StringBuilder sb = new StringBuilder();
+    for (Row r : rows) {
+      if (r.dropped > 0) {
+        sb.append(sb.isEmpty() ? "\nVARIANTS LEFT OUT" + side + " (a fault of the router: see the runs' logs)\n" : "");
+        sb.append("  - ").append(r.board).append(' ').append(r.run).append(": ").append(r.dropped).append('\n');
+      }
+    }
     return sb.toString();
   }
 
@@ -569,8 +589,10 @@ public final class Perturb {
    * board. What one side lacks or failed is named under the table, not dropped without a word.
    */
   static String compare(Path a, Path b) throws IOException {
-    Map<String, List<Row>> ra = byBoard(load(a));
-    Map<String, List<Row>> rb = byBoard(load(b));
+    List<Row> rowsA = load(a);
+    List<Row> rowsB = load(b);
+    Map<String, List<Row>> ra = byBoard(rowsA);
+    Map<String, List<Row>> rb = byBoard(rowsB);
     StringBuilder sb = new StringBuilder();
     sb.append("A = ").append(a).append(", B = ").append(b).append("\n\n");
     sb.append(
@@ -671,6 +693,7 @@ public final class Perturb {
         sb.append("  - ").append(s).append('\n');
       }
     }
+    sb.append(leftOut(" OF A", rowsA)).append(leftOut(" OF B", rowsB));
     return sb.toString();
   }
 

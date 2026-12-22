@@ -53,17 +53,30 @@ import to.etc.rr.RoutingResult;
 public final class Notes {
   private Notes() {}
 
+  /** Exit status: a file could not be read or written, or the board cannot be routed as it is. */
+  public static final int INPUT = 6;
+
+  /** Exit status: the router ran out of memory. */
+  public static final int MEMORY = 7;
+
+  /** Exit status: the router failed, a fault of its own. */
+  public static final int FAULT = 8;
+
   /**
    * The router's exit status for a result: 3 the SES breaks a rule (not to be used as it is),
    * whatever is routed; 4 clean, but a differential pair is not laid as asked (the run stopped after
-   * the pairs, or routed it as two loose nets); 1 clean, but something is open or a pad cannot be
-   * reached; 0 everything routed and clean. (2 is a wrong command.)
+   * the pairs, or routed it as two loose nets); 5 clean, but a routing variant failed and was left
+   * out (a fault of the router: the result is good, though perhaps not the one it would have been);
+   * 1 clean, but something is open or a pad cannot be reached; 0 everything routed and clean. (2 is a
+   * wrong command; {@link #INPUT}, {@link #MEMORY} and {@link #FAULT}: there is no result.)
    */
   public static int exit(RoutingResult result, Check.Measured m) {
     return !m.ok()
         ? 3
         : !result.pairsFailed.isEmpty()
             ? 4
+            : !result.stats.dropped.isEmpty()
+            ? 5
             : result.unrouted.isEmpty() && result.stats.buriedPads.isEmpty() ? 0 : 1;
   }
 
@@ -110,6 +123,7 @@ public final class Notes {
       case 1 -> "The result is clean, but some connections are open.";
       case 3 -> "The result breaks a design rule: check it before you keep it.";
       case 4 -> "A differential pair is not laid as asked.";
+      case 5 -> "The result is clean, but a routing variant failed and was left out: a fault to report.";
       default -> "The router ended with status " + exit + ".";
     };
   }

@@ -65,7 +65,22 @@ public final class DumpRoute {
         StandardCharsets.UTF_8);
   }
 
-  public static void main(String[] argv) throws Exception {
+  /**
+   * Exit status 0 when the board was routed and the dump written, whatever is open (the dump's
+   * {@code status} is the command line's); else what {@link Cli#failed} gives.
+   */
+  public static void main(String[] argv) {
+    int exit = 0;
+    try {
+      run(argv);
+    } catch (Exception | Error e) {
+      System.out.flush();
+      exit = Cli.failed(e, System.err);
+    }
+    System.exit(exit);
+  }
+
+  private static void run(String[] argv) throws Exception {
     String out = argv[0];
     List<String> args = new ArrayList<>();
     Map<String, Number> costs = new LinkedHashMap<>();
@@ -89,14 +104,14 @@ public final class DumpRoute {
       args.add("-o");
       args.add(tmp.resolve("out.ses").toString());
     }
-    List<String> run = new ArrayList<>(args);
-    run.add("--quiet");
+    List<String> cli = new ArrayList<>(args);
+    cli.add("--quiet");
     ByteArrayOutputStream text = new ByteArrayOutputStream();
     PrintStream both = tee(System.out, text);
     long t0 = System.nanoTime();
     Cli.Outcome o =
         Cli.route(
-            Cli.parse(run),
+            Cli.parse(cli),
             both,
             both,
             a -> {
@@ -144,6 +159,10 @@ public final class DumpRoute {
     dump.put("argv", args);
     dump.put("costs", costs);
     dump.put("race_all", raceAll);
+    dump.put("switches", to.etc.rr.Switches.given());
+    dump.put("version", to.etc.rr.Version.VERSION);
+    dump.put("commit", to.etc.rr.Version.COMMIT);
+    dump.put("program", to.etc.rr.plan.Checkpoint.program());
     dump.put("status", o.status());
     dump.put("wall", wall);
     dump.put("stats", stats);

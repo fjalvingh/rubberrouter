@@ -41,6 +41,23 @@ processResources {
     }
 }
 
+// The commit a jar is built from, for the runs' records (Version.COMMIT). Into the jars only: among the
+// resources it would have every test run again after every commit.
+def commitText = providers.exec {
+    commandLine 'sh', '-c', 'c=$(git rev-parse --short=12 HEAD 2>/dev/null) || { echo unknown; exit 0; }; ' +
+            '[ -z "$(git status --porcelain -- src build.gradle)" ] && echo "$c" || echo "$c with changes"'
+    ignoreExitValue = true
+}.standardOutput.asText
+tasks.register('commitFile') {
+    def file = layout.buildDirectory.file('commit/rr-commit.txt')
+    inputs.property('commit', commitText)
+    outputs.file(file)
+    doLast { file.get().asFile.text = commitText.getOrElse('unknown').trim() ?: 'unknown' }
+}
+jar {
+    from(tasks.named('commitFile')) { into 'META-INF' }
+}
+
 // One jar with everything in it: java -jar build/libs/rr-<version>-all.jar board.dsn
 tasks.register('fatJar', Jar) {
     group = 'distribution'
@@ -50,6 +67,7 @@ tasks.register('fatJar', Jar) {
         attributes 'Main-Class': application.mainClass
     }
     from sourceSets.main.output
+    from(tasks.named('commitFile')) { into 'META-INF' }
     dependsOn configurations.runtimeClasspath
     from {
         configurations.runtimeClasspath.findAll { it.name.endsWith('.jar') }.collect { zipTree(it) }
@@ -76,6 +94,8 @@ test {
     maxParallelForks = (project.findProperty('forks') ?: '4') as int
     maxHeapSize = '4g'
     systemProperty 'java.awt.headless', 'true'
+    // (SwitchesTest reads them)
+    inputs.file('docs/switches/index.md')
     testLogging {
         events 'failed'
         exceptionFormat 'full'

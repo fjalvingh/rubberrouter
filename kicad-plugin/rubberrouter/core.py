@@ -278,9 +278,24 @@ def window_command(java, jar, memory_gb, options, dsn, ses, notes=None):
 # The router's exit status (`rr`, "Running" in its documentation).
 STATUS = {
     0: "every connection routed and the result measured clean",
-    1: "the result is clean, but some connections are open (or the board could not be read)",
+    1: "the result is clean, but some connections are open",
     2: "the router was given a wrong command line",
     3: "the result breaks a design rule: check it before you keep it",
     4: "a differential pair is not laid as asked (the log says which, where and why): if the run stopped"
        " after the pairs, the result holds the pairs that were laid; lay the rest by hand, lock them and route again",
+    5: "the result is clean, but one of the routings it was chosen from failed: a fault of the router, please report"
+       " it with the log",
+    6: "the board or a file with it could not be used: the log says which and why",
+    7: "the router ran out of memory: give it more in the plugin's settings",
+    8: "the router failed, a fault of its own: please report it with the log",
 }
+# Those with a result to import.
+WITH_RESULT = (0, 1, 3, 4, 5)
+
+
+def said(rc, ses_written):
+    """What the router's exit status means. Java itself ends with 1 when it cannot start (the memory asked
+    for is not there, the jar is damaged): then there is no session."""
+    if rc in WITH_RESULT and not ses_written:
+        return "it did not start or ended without a result: see the log"
+    return STATUS.get(rc, "it ended with an error")

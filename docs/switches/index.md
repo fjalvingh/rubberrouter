@@ -61,6 +61,12 @@ Almost every switch is read once, when its class is loaded. It holds for the who
 the race and every board a program routes. (`we.t9.replay` is the exception: it runs the steps after the
 first drawing again with other values, see [the repair](drawing/index.md#the-replay).)
 
+**A name the router does not have is refused**: `-Dwe.pairs.stopp=false` ends the run at once with exit status 2 and
+says which switch it may have meant, and a switch that was taken out is refused as such. Each run's log begins with
+the version, the commit the jar was built from, a digest of the jar and the switches given; `DumpRoute` writes them
+in its JSON too (`version`, `commit`, `program`, `switches`). The list of the names is `Switches.java`, and a test
+holds it against the code and against the table below.
+
 ## Status
 
 Each table says where the switch stands on 2026-12-03:
@@ -123,6 +129,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.negLog` | off | tool | [tools](tools/index.md#we-neglog) |
 | `we.oldText` | off | out | [pads](pads/index.md#we-oldtext) |
 | `we.padArcs` | on | default | [pads](pads/index.md#we-padarcs) |
+| `we.peephole.say` | off | tool | [tools](tools/index.md#we-peephole-say) |
 | `we.pairs` | on (since 2026-12-16) | default | [routing](routing/index.md#we-pairs) |
 | `we.pairs.loose` | off | knob | [routing](routing/index.md#we-pairs-loose) |
 | `we.pairs.short` | 5 | default | [routing](routing/index.md#we-pairs-short) |

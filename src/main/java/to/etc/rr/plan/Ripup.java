@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
+import to.etc.rr.topo.Runs.GatePath;
 import to.etc.rr.topo.CostParams;
 import to.etc.rr.topo.Search;
 import to.etc.rr.topo.Search.Route;
@@ -39,6 +40,9 @@ public final class Ripup {
   public static boolean checkUndo =
       System.getenv("RR_CHECK_UNDO") != null
           && !System.getenv("RR_CHECK_UNDO").isEmpty();
+
+  /** With {@link #checkUndo}: the stored gate paths are compared too (what {@link Context#X_PATHS} mends). */
+  static boolean checkPaths = true;
 
   /** The key of a routing's quality while negotiating: violations, then length. */
   private record Key(int violations, double length) implements Comparable<Key> {
@@ -955,7 +959,7 @@ public final class Ripup {
         double before = total(ctx, nets, worth);
         Set<Integer> openBefore = new HashSet<>(ctx.unrouted);
         Map<Long, Integer> overBefore = over(ctx);
-        Context.Snapshot check = checkUndo ? ctx.snapshot() : null;
+        Before check = checkUndo ? before(ctx) : null;
         // Lifted, not ripped, and what goes in recorded: a try that does not pay is undone exactly,
         // by taking out what it put in and putting back what it lifted, last first.
         List<Connection> lifting = new ArrayList<>();
@@ -1192,7 +1196,7 @@ public final class Ripup {
       }
       Set<Integer> openBefore = new HashSet<>(ctx.unrouted);
       Map<Long, Integer> overBefore = over(ctx);
-      Context.Snapshot check = checkUndo ? ctx.snapshot() : null;
+      Before check = checkUndo ? before(ctx) : null;
       List<Object[]> lifted = new ArrayList<>();
       for (int x : move) {
         Connection c = ctx.conns.get(x);
@@ -1399,7 +1403,7 @@ public final class Ripup {
     int viasBefore = activeVias(ctx);
     Set<Integer> openBefore = new HashSet<>(ctx.unrouted);
     Map<Long, Integer> overBefore = over(ctx);
-    Context.Snapshot check = checkUndo ? ctx.snapshot() : null;
+    Before check = checkUndo ? before(ctx) : null;
     List<Connection> lifting = new ArrayList<>();
     lifting.add(conn);
     for (int x : move) {
@@ -1489,12 +1493,24 @@ public final class Ripup {
     return out;
   }
 
+  /** The routing before a try, for {@link #same}: its snapshot, and each layer's stored gate paths. */
+  record Before(Context.Snapshot snap, List<Map<Integer, GatePath>> paths) {}
+
+  static Before before(Context ctx) {
+    List<Map<Integer, GatePath>> paths = new ArrayList<>();
+    for (Layer layer : ctx.layers) {
+      paths.add(new HashMap<>(layer.paths));
+    }
+    return new Before(ctx.snapshot(), paths);
+  }
+
   /**
-   * Throws if the routing is not exactly as in {@code snap} ({@link #checkUndo}). The state's
+   * Throws if the routing is not exactly as in {@code was} ({@link #checkUndo}). The state's
    * tables may have grown since, for via sites made and taken out again (they never shrink): the
    * rows beyond have to be empty.
    */
-  static void same(Context ctx, Context.Snapshot snap) {
+  static void same(Context ctx, Before was) {
+    Context.Snapshot snap = was.snap();
     Context.Snapshot now = ctx.snapshot();
     for (int li = 0; li < now.states().size(); li++) {
       TopoState.Snapshot a = now.states().get(li);
@@ -1531,6 +1547,20 @@ public final class Ripup {
           || !a.weight().equals(b.weight())
           || !a.nets().equals(b.nets())) {
         throw new AssertionError("wires differ after undo: layer " + li);
+      }
+      if (!checkPaths) {
+        continue;
+      }
+      Map<Integer, GatePath> p = ctx.layers.get(li).paths;
+      Map<Integer, GatePath> q = was.paths().get(li);
+      for (int w : new java.util.TreeSet<>(a.paths().keySet())) {
+        GatePath x = p.get(w);
+        GatePath y = q.get(w);
+        if (x == null || y == null
+            ? x != y
+            : !java.util.Arrays.equals(x.gates, y.gates) || !java.util.Arrays.equals(x.uLeft, y.uLeft)) {
+          throw new AssertionError("stored gate path differs after undo: layer " + li + " wire " + w);
+        }
       }
     }
     boolean viasSame = now.vias().equals(snap.vias());

@@ -33,6 +33,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 |---|---|---|---|
 | [`we.planes.offPads`](../planes/index.md#we-planes-offpads) | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. |
 | [`we.tidy.pass`](../drawing/index.md#we-tidy-pass) | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board (ends that lead nowhere, vias off pads, traces pulled straight, corners rounded). |
+| [`we.peephole.say`](../tools/index.md#we-peephole-say) | off | tool | The last tidying of the finished board says what it did and what it left. |
 
 ## 2026-12-17
 

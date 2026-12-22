@@ -297,13 +297,13 @@ public final class Checkpoint {
     try (InputStream is = Files.newInputStream(file);
         DataInputStream data = new DataInputStream(new BufferedInputStream(is, 1 << 20))) {
       if (!MAGIC.equals(data.readUTF())) {
-        throw new IllegalStateException(file + " is not a checkpoint this program reads");
+        throw new to.etc.rr.board.BadInput(file + " is not a checkpoint this program reads");
       }
       String program = data.readUTF();
       String settings = data.readUTF();
       String board = data.readUTF();
       if (!board.equals(run.board)) {
-        throw new IllegalStateException(file + " is of another board");
+        throw new to.etc.rr.board.BadInput(file + " is of another board");
       }
       List<String> other = new ArrayList<>();
       if (!program.equals(run.program)) {
@@ -311,13 +311,13 @@ public final class Checkpoint {
       }
       other.addAll(differences(settings, run.settings));
       if (run.strict && !other.isEmpty()) {
-        throw new IllegalStateException(file + " is of another run: " + String.join("; ", other));
+        throw new to.etc.rr.board.BadInput(file + " is of another run: " + String.join("; ", other));
       }
       int routing = data.readInt();
       String maps = data.readUTF();
       int variant = data.readInt();
       if (routing != at.routing() || !maps.equals(at.maps()) || variant != ctx.variant) {
-        throw new IllegalStateException(file + " is of another routing of the run or of other maps");
+        throw new to.etc.rr.board.BadInput(file + " is of another routing of the run or of other maps");
       }
       int rounds = data.readInt();
       int stage = data.readInt();
@@ -418,7 +418,7 @@ public final class Checkpoint {
         other.add("class " + c);
       }
       if (run.strict && !other.isEmpty()) {
-        throw new IllegalStateException(file + " is of another run: " + String.join("; ", other));
+        throw new to.etc.rr.board.BadInput(file + " is of another run: " + String.join("; ", other));
       }
       String said = other.isEmpty() ? null : String.join("; ", other);
       if (said != null) {
@@ -540,7 +540,7 @@ public final class Checkpoint {
   }
 
   /** The program: a digest of its jar (or where its classes are, run from a build's classes). */
-  static String program() {
+  public static String program() {
     try {
       Path jar = Path.of(Checkpoint.class.getProtectionDomain().getCodeSource().getLocation().toURI());
       return Files.isRegularFile(jar) ? digest(jar) : jar.toString();
@@ -551,14 +551,8 @@ public final class Checkpoint {
 
   /** The {@code -Dwe.*} switches, one a line, by name. */
   static String switches() {
-    Map<String, String> we = new TreeMap<>();
-    for (String name : System.getProperties().stringPropertyNames()) {
-      if (name.startsWith("we.")) {
-        we.put(name, System.getProperty(name));
-      }
-    }
     StringBuilder b = new StringBuilder();
-    we.forEach((k, v) -> b.append("-D").append(k).append('=').append(v).append('\n'));
+    to.etc.rr.Switches.given().forEach((k, v) -> b.append("-D").append(k).append('=').append(v).append('\n'));
     return b.toString();
   }
 

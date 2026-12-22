@@ -155,7 +155,7 @@ public final class CostParams {
   public void set(String name, Number value) {
     Field f = field(name);
     if (f == null) {
-      throw new IllegalArgumentException("unknown cost parameter '" + name + "'");
+      throw new to.etc.rr.board.BadInput("unknown cost parameter '" + name + "'");
     }
     try {
       if (f.getType() == int.class) {
