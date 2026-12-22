@@ -62,3 +62,5 @@ word, commit baa0a7c has the file whole). The scratch results they name are in `
 - `10-days-2026-11-22-to-12-03.md`: `CLAUDE.md`'s "Start here" entries of those days, word for word (the
   summary of each day as it was written), the mainboard's results table to 2026-11-27, and the memory
   measurements of 2026-11-19.
+- `18-review-3.md`: review 3's work, T42 to T45 (from 2026-12-22): where the bench boards came from and what could stand in for them,
+  the new boards as each is measured.

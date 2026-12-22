@@ -5,14 +5,15 @@ RubberRouter, `rr` for short, is a topological PCB autorouter in Java (package `
 Python WeaveEngine (`../WeaveEngine`), whose name it carried until 2026-12-03; the journal still says WeaveEngine.
 The `-Dwe.*` switches keep their prefix, and the SES and DSN files still say `host_cad weaveengine`. **Jars built
 before the rename (all of `build/eval-2026-11-17/`) have the classes as `to.etc.weaveengine.*`; the scripts there
-name that package.** The KiCad plugin is in `kicad-plugin/` (a first version, not yet tried inside the editor).
+name that package.** The KiCad plugin is in `kicad-plugin/` (a first version; tried inside the editor by the user, T28 done).
 
 ## Where things are
 
 | File | What it holds |
 |---|---|
 | `notes/state.md` | **Read first.** Where each board stands (the baseline runs and their figures), the defaults, the candidate switches with what is owed to judge them, and what waits for the user |
-| `notes/todo.md` | The numbered to-do list (T1 to T41), the only copy |
+| `notes/todo.md` | The numbered to-do list (T1 to T58), the only copy; its "Order" is what comes next |
+| `review-3.md` | Review 3 (2026-12-22): the code, the electrical choices, the to-do list, the test boards; every finding with a code (C, P, E, L, B, F, K, G), which T42 to T58 refer to |
 | `notes/decisions.md` | The user's decisions and principles, dated, quoted where the words were written down |
 | `notes/tried.md` | What was measured and taken out, with where its patch and evidence are |
 | `notes/boards.md` | Where the large boards came from, what was changed on the copies, the scratch tools that run and measure them |
@@ -57,16 +58,24 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-22, 11:25)
+## Now (2026-12-22, 13:00)
 
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
 
+- **The order of work is review 3's since 2026-12-22** (the user; `review-3.md` section 5, `notes/todo.md` "Order", `notes/decisions.md`): **T42** the
+  basics into git (the scratch tools, the patches, the bench's reference as checksums, the baselines' small files, the licence texts), **T43** the
+  boards for the testing gap (each new board measured once at today's defaults before any fix), **T44** the safety net (one command for the suite
+  and the bench check, a dropped variant fails it, runs record their switches and commit, unknown `-Dwe.*` names refused), **T45** the quick wins,
+  then the larger issues from T46 on. **Next is T42.** Of T43 the bench's boards are chosen (the user, 2026-12-22: nine boards, six new, each measured once; few
+  boards, each earning its place; `todo.md` T43, `notes/18-review-3.md`); none is added or taken out yet. No hosted CI
+  (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
+  and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
   2026-12-21 12:30 to 2026-12-22 11:10): after the routing, a pad the fill joins by too few thermal spokes gets short traces of its net into the fill;
   the routing does not move. Glasgow whole the baseline's routing plus the traces, 279 starved to 152; ulx3s five seeds 206 to 51; CPArti by script
   247 to 132; the suite 412; the bench byte for byte (no bench board has such a pad; `day22/bench/arcsdef` stays the reference).
-  The user is travelling in France; chatelet is away until about 2026-12-22/23. Next candidates: T41 (slack measure), T39.
+  chatelet is away until about 2026-12-22/23. T41 and T39 are lower in the order now.
 - **T35, the board tidied when drawn: `tidy` the default since 2026-12-18** (the user; `-Dwe.tidy=false` goes back; `notes/16-drawing.md`). Round the
   balls unused ways out, one-layer vias and hooks go while the routing is drawn; then `PeepholePass`, the last thing done to a result (`realize.Peephole`:
   dead ends, vias off the pads of their net, traces pulled straight, corners rounded, no plane parted; pair nets and narrowed traces left alone;
@@ -102,7 +111,7 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   stopped (`notes/15-checkpoints.md`). A mainboard experiment can go on from another run's checkpoint (about
   520 MB a checkpoint).
 
-**Standing:** T10 is parked (start no run for it). A waiter tests for a run by its pid or its end file, never by
+**Standing:** No personal detail (travel, where someone is) in tracked files (the user, 2026-12-22). T10 is parked (start no run for it). A waiter tests for a run by its pid or its end file, never by
 `pgrep -f` on a text. The documentation and the comments do not refer to the Python (but for the
 acknowledgement of its author on the front page and in the README, 2026-12-15), nor to other programs or
 toolkits; the repository is to become public, so nothing secret goes into it. Scratch of earlier days:

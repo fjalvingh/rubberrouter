@@ -1,38 +1,54 @@
 # To do
 
 The numbered list, agreed with the user; the only copy. A new item takes the next free number; a done or dropped
-item keeps its number, marked so, and no number is used twice. **Next free: T42.** Each item says what it is,
+item keeps its number, marked so, and no number is used twice. **Next free: T60.** Each item says what it is,
 where it stands and what is next; the journal has the evidence (the first full write-ups of T6, T7, T8 and T12 to
-T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
+T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`). T42 to T58 come from review 3
+(`review-3.md`, 2026-12-22); the codes in them (C1, P2, E3, L1, B6, F7, K2, G4) are that review's, where each
+finding stands with its place in the code and whether it was verified or only suspected.
 
 ## Order
 
-Agreed with the user on 2026-12-12 ("Yes"), changed 2026-12-13 (the pairs' summary: "Yes, and let's mark the
-others as postponed/parked"); change it here when the order changes.
+Agreed with the user on 2026-12-22: review 3's order of work (`review-3.md`, section 5; the user: "This is
+fine", then "so that the next steps will follow the review's decided order"). It replaces the order of
+2026-12-12 and 12-13; change it here when the order changes. Each step makes the next safer or cheaper: what is
+in git cannot be lost while the rest is changed; the new boards are measured before any fix, so the fixes are
+judged on them and not fitted to them; the safety net makes a fault show before the larger changes are made.
 
-1. **T7**, a connection necked along its way (the phase from 2026-12-15; **paused the same day** while the user
-   looks at the mainboard's narrow runs; the principles so far in `decisions.md`). It is also most of what T9's
-   census left (the width family).
-2. **T9 with T1** (the phase 2026-12-13 to 15): the drawing adds a quarter of the final open and as much of the
-   spread between runs; cleaning the first drawing did not carry to the end. Left: the repair's part (what turns a
-   violation into an open connection), not studied.
-3. **T26 and T17**, Glasgow's long ways round and its via sites.
-4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15, T36); T37 next, 2026-12-19 (the user); then a look at T38 (done 2026-12-22), T39, T40 (done) and perhaps T41 (the user, 2026-12-19; the order among them not set); and "only if needed" (T16) after that;
-   T34 later (the user, 2026-12-15); T10, T8b and T23 parked; in T8 Glasgow's J6, `pairs.neck`, Bank C's Vin and a sweep of the price parked.
+1. **T42**, the basics, into git (T14 is part of it).
+2. **T43**, the boards for the testing gap; each new board measured once at today's defaults before any fix.
+3. **T44**, the safety net.
+4. **T45**, the quick wins.
+5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
+   corrections decided on consistency), **T47** (one set-up of the rules for the window and the command line),
+   **T48** (rule fidelity), **T49** (a rule check after the last two passes), **T50** (T10 in a narrow form, with
+   the gate's limit of 15 wires if T45's count shows it bites) and then **T17**, **T4** (vias by current at plane
+   pads), **T51** (meanders low and many), **T52** (the pair code's distances), **T53** (run time and memory),
+   **T54** (one clearance check), **T55** (switches read once a run), **T56** (`routeBoard` in stages, when a
+   stage is next touched), **T57** (the smaller hazards, as they are met), **T58** (traces spread into free room).
+6. The order before the review stands behind steps 1 to 4; where it falls among step 5's items is not set (the
+   review left them where the list has them): **T7**, a connection necked along its way (**paused** 2026-12-15
+   while the user looks at the mainboard's narrow runs; the principles so far in `decisions.md`); **T9** (left:
+   the repair's part, what turns a violation into an open connection, not studied; T1 is closed); **T26**,
+   Glasgow's long ways round.
+7. Lower (the review): T39, T41, T36, T26's knobs, T19. "Later" items (T3, T12, T15) and "only if needed" (T16)
+   after that; T34 later (the user, 2026-12-15); T10, T8b and T23 parked; T59 (the plugin on Windows and macOS)
+   not for now, the community's; in T8 Glasgow's J6, `pairs.neck`,
+   Bank C's Vin and a sweep of the price parked.
 
 ## Open
 
-- **T1. Results that do not jump between runs.** The mainboard's kept result moves 27 to 42 open (KiCad) and the
-  variant sum by about 25 between seeds. First cause found and fixed (6167085, `TopoState.ownPadEdge`); six
-  further changes to the negotiation and repair were out (`tried.md`). The drawing and its repair add a quarter of
-  the final open and as much spread: **T1 now goes through T9.** Judge negotiation changes by the settled count
-  (`stats.race[i].stages`).
 - **T2. A cleanup pass** (2026-11-23): straighten traces that meander where a straight line would do, and take out
   vias a trace no longer needs. See what `Slide` and `redundant` do first. Kin of T26.
 - **T3. Later: `Stitch`'s count by equal copper cross-section**: trace width x thickness against pi x drill x
   plating, from the stackup.
-- **T4. Later: a stitching pass for planes**: a pad of a wide class joined to its plane by as many vias as its width
-  asks.
+- **T4. A stitching pass for planes**: a pad of a wide class joined to its plane by as many vias as its width
+  asks. **Raised 2026-12-22 (review 3, E2; step 5 of the order, after T50 and T17)**: every plane pad gets one
+  via whatever it carries, and a 0.45/0.25 mm via is good for roughly 1 A, so a regulator's output, an inductor
+  or a FET on a plane net stands on the same single via as a pull-up resistor; the net class's width, or the
+  pad's size, is the proxy at hand. With it E5: a plane via stands 0.05 mm from its pad (`Fanout.GAP`), which
+  leaves no solder-mask web between them; the gap from the rules (the mask's least web). Both change the
+  routing: judged by runs. T43's high-current board is their test.
 - **T5. C54 and the power FETs (EXT_5V)** on the mainboard: a copper plane there looks out of place, the
   high-current line is narrow in places. Not looked at.
 - **T6. Every signal ball of a ball-grid part leaves its footprint.** Escape (3b6cbcf) and the ways out (0d8b3b0)
@@ -145,13 +161,19 @@ others as postponed/parked"); change it here when the order changes.
   done; the trial `-Dwe.planes.stubs=true` stays in the tree, off (the whole mainboard: KiCad 6 open in signal
   nets against 18, 56 in plane nets against none). If it is taken up again: first the whole-board test of the
   contested pads' vias placed first (`day9/first.sh`, prepared, not run; the rule for reading it is in the
-  journal), then a stub as a connection of the negotiation.
+  journal), then a stub as a connection of the negotiation. A narrow form, only for the connections still open
+  at the end, is T50 (review 3, 2026-12-22); T10 itself stays parked.
 - **T11. Bus nets** with 10 to 30 traces across their only way (SB*, DBG*); the mainboard's long ways round
   (MEM-START-L, 597 mm for 183) are a matter of order: the question for the user on 2026-12-05 (`state.md`).
+  2026-12-22 (review 3, C4): a gate takes at most 15 wires whatever its width (`Kernel.SLOTS`), with no price and
+  no diagnosis, and long triangle edges are not split; whether that is what stops these buses is not known. The
+  count that says so is in T45; what follows from it in T50.
 - **T12. Later: a trace takes the long way round a pad beside its line** (the search costs gate middles).
 - **T13. A real second BGA board**: Glasgow, PocketBeagle, CPArti and ulx3s from source are in `boards-large/`;
-  measured with the mainboard. Not bench boards.
-- **T14. Later: `RouteSome` and the KiCad count as bench tools.**
+  measured with the mainboard. Not bench boards. The boards still lacking (all five are of one family, and all
+  tuned on) are T43's.
+- **T14. `RouteSome` and the KiCad count as bench tools.** No longer "later": part of T42, the first step of the
+  order (2026-12-22).
 - **T15. Later: junction replan**: lift every connection with a piece on a via, delete the via, plan them as a group.
 - **T16. Only if needed: an end not narrowed where nothing is near** (220eda2 done right): test the trace's real
   shape leaving the pad against the pads beside it.
@@ -194,10 +216,6 @@ others as postponed/parked"); change it here when the order changes.
   copper the same, fewer detours (`09-stock-taking.md`). Next: other prices, the price in pitches in
   `CostParams.forMap`, then the bench, PCBWorld, Glasgow, CPArti, ulx3s. Layer directions (`layerDir=1`) lose
   (320 and 276 against 246): off.
-- **T28. The KiCad plugin** (the user, 2026-12-08; `kicad-plugin/`, `13-kicad-plugin.md`). A first version: an
-  action plugin that writes the board, exports the DSN in a Python of its own, runs the router and imports the
-  session; tried outside the editor (a small board the whole way, KiCad no error). Next: the user tries it in
-  the editor; then Windows and macOS (finding Python and Java), the manager's install, undo.
 - **T35. The board tidied when drawn** (the user, 2026-12-17: "a 'peephole' like optimization where these things are fixed, without major effort";
   how "finished" and "nice" the boards look). Figures: `16-drawing.md`, 2026-12-17 22:25 and 22:50. To do, on the finished routing, the topology left alone:
   (1) unused ways out and dog-bones left out, vias used on one layer only, hooks at a way out's end (built, `we.tidy`);
@@ -253,8 +271,224 @@ others as postponed/parked"); change it here when the order changes.
   2026-12-15). Next: the user tries it in the editor (first try: routed in the window, which then wrote none). DRC markers are out (`DRC_ITEM` is not in the Python API,
   and DRC clears them). Part of T28's line.
 
+### From review 3 (2026-12-22, `review-3.md`)
+
+None of these is started. The codes are the review's; a finding it marks "suspected" is to be shown before it
+is mended.
+
+- **T42. The basics, into git** (step 1; takes T14 in). The instruments and the evidence behind the notes live
+  in `build/eval-2026-11-17` (124 GB), which git ignores and `./gradlew clean` deletes; other baselines exist
+  only on chatelet (P2). To do: (1) the scratch tools that measure and run into `tools/`: `kicad_check.sh`,
+  `mbeval.sh`, `pw.sh`, the bench check's script, `RouteSome`, the mainboard's and Glasgow's run scripts,
+  `pairs.py`, `starved.py`, `stages.py`, `pall.py`, `psum.py` and their kin (51 files in that `tools/` alone),
+  the paths they assume made arguments; (2) the patches `tried.md` points to (over a hundred patch files there) into a
+  tracked directory; (3) the bench's reference as a tracked list of checksums, one for each board's session:
+  enough for a byte-for-byte check; (4) the baselines' small files (each run's `kicad_check.out`, the last lines
+  of its log, its properties) tracked, the bulk moved out of `build/` and copied to the second machine; (5) the
+  licence texts into the jar and the plugin's zip, and the bench boards' sources and licences written down
+  (P6). **The licence is the GPL, version 3, not "or later"** (the user, 2026-12-22: "It is 3.0"): the README
+  and the documentation's front page said "or any later version" and are corrected that day; `metadata.json`
+  said it rightly. **The boards (looked up 2026-12-22, in the Python project's repository as it is now)**: six of the nine
+  (ALU, blinkSP1, Micromouse2026PCB, RAM Selector Tree, Word of RAM, ulx3s) are byte for byte the ones that
+  repository had until its commit 3bf4377 of 2026-11-07, "Example boards: the author's own replaced by four
+  open-source boards ... credited with their licenses", the day after its GPL release. So five are its
+  author's own designs (ulx3s is EMARD's, its licence in `boards-large/ulx3s.LICENSE.md`), published for a day
+  under that repository's licence with nothing said of the boards themselves, and then taken out. Its boards
+  now: pic-programmer (2 layers, 236 pins), lily58-pro (2 layers, 495 pins, 68 keepouts), coldfire (4 layers,
+  816 pins, QFP) and hackrf-one (4 layers, 1612 pins, QFN, 9 pair nets by name, 9 zones), each a DSN with its
+  `.kicad_pcb` and `.kicad_pro`, its source and commit named, its licence beside it (CC BY-SA 4.0 for KiCad's
+  two demos, MIT, CERN-OHL-P 2.0). km11g-big, km11g-small and omnibone-bareboard are exports made here.
+  **Decided later that day: the five and the bareboard are replaced, the bench as T43 says.** What follows is
+  how the candidates were found. (The user: "we might consider replacing them with the new set".) km11-2 is the user's own design, as omnibone is (the user, that day).
+  **Candidates for what the five tested and the four do not (looked up that day, none exported or routed
+  yet)**: for the dense through-hole board with large nets drawn as traces (RAM Selector Tree 670 pins, nets
+  of 73, 35, 19; ALU 669 pins, 89), the user's own designs under `~/hobby/git` (their remotes are the user's): `amdcpu-orig` (2 layers, 920
+  through-hole pads, nets of 94, 63, 28, no zone, not routed, KiCad 10), `cpuexperiment`'s ALU board (494 pads,
+  nets of 53 and 30, a KiCad 9 file; its repository has a licence file), the second also a file of KiCad 9,
+  which review 3 misses (L3). **Both may be used, under the GPL version 3** (the user, 2026-12-22: "Both
+  amdcpu-orig and cpuexperiment can be used. Their license is also GPL 3.0"; `cpuexperiment`'s own repository
+  carries a GPL 2 text, so the copies here get a line saying version 3 by the user's word). Not yet said: the
+  licence of km11g-big and km11g-small. **omnibone-bareboard leaves the bench with the five** (the user,
+  2026-12-22: "Yes, leave it out"): it routes 33 of 33 in 2 seconds every run and tells no two versions
+  apart; pic-programmer has its coarse rules at three times the size; its two tests in `RouterTest` and its
+  line in `docs/switches/drawing/index.md` move to another quick board. For a cheap board the user named
+  `hpbone`'s `testcard` (2 layers, 405 pins, 267 connections, both kinds of pad, a zone, its own
+  `.kicad_dru`); once at the defaults: 261 of 261 in 75 s, KiCad no error and 0 open (`notes/18-review-3.md`):
+  complete and sound, but no 2-second board. **Timed that day, once each** (`notes/18-review-3.md`):
+  pic-programmer 4 s, complete; lily58-pro 25 s, 317 of 319; amdcpu-orig 456 s and 7 GB, complete; coldfire
+  813 s, 326 of 327, **and 199 `track_width` errors in KiCad: a trace narrowed to the board's least width
+  (0.19812 mm) is written as 0.1981 by the session's rounding, a fault to mend in T45**. Few boards, each
+  earning its place (the user, `decisions.md`): which go in is not decided, but **km11g-big stays and
+  amdcpu-orig is not the stand-in** (the user, 2026-12-22: his own board, and dear; another's is looked for).
+  Boards by others for that place, once each (`notes/18-review-3.md`): juno-chorus (GPL 3, 14 s), tiny-8088
+  (GPL 2, 28 s), zx-sizif-128 (MIT, 38 s; KiCad one open where the router says complete, at the poured net),
+  KiCad's `interf_u` (17 s); all complete with few vias.
+  **Not the user's** (the user, 2026-12-22; first noted here wrongly as theirs):
+  `uTracer11` with its `M93X2probe` (4 layers, 1120 pads, zones, a KiCad 8 file) and `KM11.pcb`; it is
+  another author's repository with a licence file of its own, so it stands with the boards below, not with
+  the user's. With a stated licence:
+  KiCad's demo `video` (4 layers, 2118 pads, 912 through-hole, memory buses of 10 pins a net) and, from
+  PCBench, `zx-sizif-512-ext` (MIT, 2 layers, 774 pads, a KiCad 5 file). For Word of RAM and Micromouse (128
+  and 113 pins) pic-programmer and PCBWorld do. For blinkSP1's dialect (written by another program: single
+  quotes, mil, a hexagon in a rectangle) no other such file is on this machine; `IoTest` covers the quote by a
+  text of its own and the rest by reading the file, so a small fixture written here has to take its place.
+  The licence of KiCad's demos is stated differently in two places (CC BY-SA 4.0, GPL 3 or later): to look up
+  in KiCad's own tree before one is taken. (6) **Decided 2026-12-22 (the user, "Agreed")**: the notes, `CLAUDE.md` and
+  `improvements-2.md` stay tracked (they are public already and hold no secret), `review-3.md` is tracked as
+  they are, and personal detail (travel, when someone is away) is kept out of tracked files from now on (P8).
+- **T43. The boards for the testing gap** (step 2; the review's section 4, B1 to B8). **The bench is decided
+  (the user, 2026-12-22, "Yes"; the measurements in `notes/18-review-3.md`): nine boards, about 700 s a pass
+  where 716 today.** Stay: km11g-small (57 s), ulx3s (175 s), km11g-big (263 s; "should definitely stay"). In:
+  pic-programmer (4 s, the quick fixture, which takes the bareboard's two tests), pico-vga (7 s, four layers
+  with planes inside), rp2040-minimal (9 s, a QFN, a pair, pours), lily58-pro (27 s, 2 open: the quick board
+  that does not complete), tiny-8088 (28 s, large nets as traces: RAM Selector Tree's kind; juno-chorus the
+  other choice), rp2350-pico2-bb48 (Olimex; 130 s with `-Dwe.pairs.stop=false`, which the bench gives it until
+  the router copes with a USB-C connector; 21 open and 29 clearance errors in KiCad today). Out: ALU, blinkSP1,
+  Micromouse2026PCB, RAM Selector Tree, Word of RAM (their author's own, taken out of his project) and
+  omnibone-bareboard. **Outside the bench**: coldfire (816 s) and discretesim-hwtest (276 s, 18 open), for when
+  a routing change is judged. Not taken: amdcpu-orig (the user: his own, and dear), testcard, zx-sizif-128,
+  `interf_u`, the `cpuexperiment` ALU board but as a KiCad 9 file for the reader. **Few boards, each earning its
+  place** (the user; `decisions.md`): the wide set of point (1) below is four to six boards at most, run when
+  a default is decided. **To do for the change**: the licence of each new board read and written down (the
+  two Raspberry Pi boards are under Raspberry Pi's design-file terms, not read: if they may not be passed on,
+  they are fetched by script against a checksum, or revision 3, which is MIT, is taken; the PCBench boards'
+  licences are GitHub's of 2023: to check at the source); each board with its `.kicad_pcb` and `.kicad_pro`
+  beside the DSN; a perturbed set of the nine as the baseline; then the six taken out, the tests (`IoTest`,
+  `RouterTest`, `CheckpointTest`, `PeepholePassTest`, `SesArcsTest`), `bench.Generators`, the tables of
+  `DEVELOPMENT.md` and `docs/switches/` moved to the new boards, a fixture written here for blinkSP1's dialect,
+  and the bench's reference made anew. **Found by the first runs, for T45 and after**: a trace narrowed to the
+  board's least width is written below it by the session's rounding (coldfire, 199 errors); the stop after the
+  pairs at a USB-C connector, with exit 0 (rp2350-pico2-bb48); 25 clearance errors at a QFN's middle pad that
+  the router's own measure does not see (the same board); KiCad one open at a pour where the router says
+  complete (zx-sizif-128). The older text: The sets cover the two
+  ends: PCBWorld's 109 boards have 6 to 101 pins (median 24), 107 of them two layers and none a plane; the bench
+  is eight two-layer boards and an old ulx3s; the five large boards are all FPGA or SiP boards with a ball array,
+  and every one is tuned on. **Each new board is measured once at today's defaults (routed, KiCad's count and
+  check) before any fix of T44 to T58**, so that there is a "before". To do: (1) a set that is measured and
+  never tuned on (B6): six to ten of the 33 real boards of the autorouter-bench checkout (`boards.md`; 2 to 8
+  layers, pinned sources and licences), exported with `tools/export_dsn.py`, their zones kept (that bench's own
+  preparation deletes them), chosen to hold a two-layer and a four-layer microcontroller board (B1), a carrier
+  with pairs, one of six or eight layers (B5), one with its own rule file; (2) two or three mid-size ones of
+  them into `boards/`, so that the byte-for-byte check and the perturbed sets hold a board with planes and a
+  pair (B8, G4); (3) one large board exported with its designers' locked tracks kept, `export_dsn.py` given a
+  switch for it (B2, L3: no test board holds a single kept wire); (4) a board with a fab-house rule file beside
+  it (B3), and small hand-written fixtures for the reader: a rule file with constraints and conditions the
+  reader does not take, a drill offset, a zone with a hole, more than 64 rule areas, a file saved by KiCad 8 or
+  9 (G5, L4, F1 to F9); (5) a high-current board, a converter or motor drivers (B4), for T4 and T7; (6) the
+  rule for reading results on few seeds written into `DEVELOPMENT.md` (B7): "not worse" on five seeds makes a
+  default, "better" needs more than one seed's difference (`giveBack.rest`'s 11.6 to 11.2 was one seed moving
+  by two).
+- **T44. The safety net** (step 3). (1) One command that runs the suite and then the bench boards against
+  T42's checksums and says which board differs (P1). **No hosted CI** (the user, 2026-12-22, `decisions.md`).
+  (2) A dropped variant is carried into the result from both stages (the pairs' stage's drops reach stderr only
+  now), gives a status of its own and fails the bench check (C1: a variant that throws any `RuntimeException`,
+  the router's own consistency checks included, is left out of the race and the status does not change; the 14
+  baseline runs looked at dropped none). (3) A run's JSON and log record the `-Dwe.*` in effect, the jar's
+  digest and the commit, from `Checkpoint.switches()` and `program()` (P3). (4) An unknown `-Dwe.*` name is
+  refused at the start: a list of the known names, held against `docs/switches/index.md` by a test (C9). (5) The
+  undo checker `Ripup.same` compares the stored gate paths too (C3); T46 needs it. (6) Exit status 1 only for
+  "something open"; a fault or an out-of-memory gets another, and the plugin says which (P5). (7) More than 64
+  rule areas gives a message, not a stack trace (C17). (8) `Perturb.compare` and its helpers get tests;
+  `bench.Run --write` makes its directory (P4, G6).
+- **T45. The quick wins** (step 4). Each small; none changes a routing, so the bench stays byte for byte,
+  unless said. (1) **Count the gates that hold 15 wires** in a finished mainboard run, and on which nets' ways
+  they lie (C4; T11): an hour, and it decides part of T50. (2) A `WARNING:` line for every custom rule not
+  honoured, by name and constraint (C5; the larger mend is T48). (3) The stitching's report says when its cap
+  of four was what stopped it (E3: a 5 mm trace is reported as "all as many as their width asks"). (4)
+  Resistance and current at a 10 C rise printed for every narrowed run, those in a courtyard and to the power
+  balls too (E4; what T7's definition asks of a narrowing). (5) `tools/narrow_check.py` reads `m` as milli (E6:
+  a 10 milliohm shunt is now read as 10 megohm, the unsafe direction for T7). (6) `corridorCap`'s set of
+  triangles walked in a fixed order (C13), shown byte for byte on the bench. (7) A pad's drill offset checked
+  against KiCad with a fixture, and mended if it is wrong (C19). (8) A warning where the DSN's grid is coarser
+  than the margin (F7); a stop, with a switch to go on, where the `.kicad_pcb` beside the DSN cannot be read
+  (F8). (9) The documentation's "Known limits" says what is not modelled (L5; E8 to E10: spacing beyond the
+  least clearance, reference planes and return vias, matched lengths and net topology). (10) The command
+  line's small traps (P10) and the stale comments and Python words (P11). (11) The tests that cannot fail or
+  that hang on the clock (P9). (12) The plugin's work folder removed after a run, and a test for `core.py`
+  (P7).
+- **T46. The `we.x.*` corrections decided on consistency** (step 5, first; C2). Six corrections of known
+  stale-state faults are off (`x.paths`, `x.restore`, `x.hold`, `x.catchUp`, `x.hist`, `x.viaApart`), left so
+  on 2026-12-07 after two mainboard seeds (4 fewer routed, inside the noise). With T44's checker on: do the
+  faults occur on the bench and in a mainboard run? Those that do become defaults (the rule of 2026-12-01: a
+  fix of a plain fault is on by default); the rest say why not.
+- **T47. One set-up of the rules for the window and the command line** (C20). `Cli.prepare` and
+  `Settings.applyRules` differ (the edge clearance where the project ignores it, `--ignore-keepouts`, an
+  unreadable project file; options the window cannot reach: `--no-breakout`, `--pair`, `--heat`). The plugin
+  routes in the window, every measurement is made through the command line.
+- **T48. Rule fidelity** (C5, C6, F1 to F6). (1) A custom rule whose condition is not understood applied as the
+  larger clearance (the condition's "unknown" value already does that in `Locals.pair`), not dropped. (2) The
+  constraints fab-house files use taken: `edge_clearance`, `hole_clearance`, `annular_width`, `via_diameter`,
+  `hole_to_hole`. (3) The pair names. **Decided 2026-12-22 (the user, "Agreed. It is not urgent.")**: KiCad's name rule is not
+  taken as it is; today's rule (`_P`/`_N`, `+`/`-`) stays for what is routed as a pair. Counted that day on the
+  boards, KiCad's rule (trailing digits and underscores skipped, then `P`/`N` or `+`/`-`) would add on ulx3s 33
+  pairs, 5 of them real (the serdes' `SRCLKP`, `SRXP00`, ...) and 28 the `GP`/`GN` GPIO, on the mainboard and
+  the bareboard the two supply rails `/+15` and `/-15`, on Glasgow `P12` with `N12`; ulx3s has one net class, so
+  the class cannot tell them apart. To build: a line in the log naming the nets KiCad's rule would pair and the
+  router does not, and an option that names pairs by pattern (the "flexible way" of 2026-12-03). (4)
+  The reader's gaps: a via's drill known only from KiCad's padstack name (F1), class widths against the least
+  track width (F2), zone holes and a pad's `zone_connect` (F3), kept wires written as `polyline_path` or `qarc`
+  (F5), plane layers the DSN calls "signal" (F6). Through vias only (F4) stays. T43's rule-file board and
+  fixtures are its test.
+- **T49. A rule check after the last two passes, and their plane guard** (C7, C15). The tidy pass and the spoke
+  traces run after the last internal check; only the measure of the written session sees them. A run laid anew
+  on an outer layer by the tidy pass, and a spoke trace, are not guarded against parting a pour; `Planes.count`
+  holds two fill models and the guard uses the more hopeful one.
+- **T50. T10 in a narrow form; the gate's limit** (L1, C4). The mainboard's open count has stopped moving
+  (KiCad 11, 11, 12, 11, 11); the log names the router's own vias and plane vias in the way, "its via does not
+  fit" (T17), traces across the way, and two pads no trace can reach under the rules. Only for the connections
+  still open at the end: lift the own vias the diagnosis names, route, and place them again. **The odds are not
+  known** (to be given before runs are spent on it); T10's ceiling runs say there is room (2 and 4 signals open
+  in the best variant with no plane via on the board, against 17 and 16). If T45's count shows gates at 15 wires
+  on a bus's way: long edges split, or more slots. Then T17.
+- **T51. Meanders low and many** (E1). `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm
+  high, legs at the least clearance, on the first straight stretch that fits. The usual guidance: a height of
+  about twice the pair's gap (0.4 mm on the mainboard), a bump at least three trace widths long, near the end
+  where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
+- **T52. The pair code's distances in pad pitches or pair widths** (E7). `NEAR` 1.5, `FAR_PORT` 6, `PORT_APART`
+  8, `FAN_REACH` 4, `SHORT` 5, `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a
+  board of another scale they may not fit. T43's boards with pairs are its test.
+- **T53. Run time and memory** (L2; kin of T20). 2.5 hours and 16 to 20 GB for the mainboard decide whether the
+  plugin is usable. Where they go, and what `--fast` and fewer variants cost in open connections; memory is
+  roughly a variant's copy of the map and its snapshots times the variants at work.
+- **T54. One implementation of "is this copper clear"** (C8, K1 to K5). It exists about eight times (`Drc`,
+  `Drc.Live`, `Check`, `Smooth`, `Teardrop`, `Relax`, `Peephole`) with different tolerances and models of a
+  round pad. With it the checks' gaps: hole to hole between a via and a through-hole pad (K2), two wide traces
+  never compared (K3), a teardrop against another net's (K4), the half micrometre the tolerances leave (K5).
+- **T55. Switches read once a run, not at class load** (C9), so that the suite can run both sides of one and a
+  coupling ("`channel` never without `moveVias`") is checked in code; the code of the 32 switches of status
+  "out" removed (about 500 of `Relax.java`'s lines among them).
+- **T56. `routeBoard` cut into stages with a seam** (C10): when a stage is next touched, not a project of its
+  own. With it: library code that prints and exits by itself.
+- **T57. The smaller hazards, as they are met**: one gate-is-over rule for `Kernel`, `TopoState.fits` and
+  `overflow` (C11); `TopoState.insert` checks what it is given (C12); the relax memo's missing dependency
+  (C14); the checkpoint's hand-mirrored locals (C16); a keepout dropped because its box matches a rule area's
+  (C18).
+- **T58. A pass that spreads traces into free room** (E8). A rubber-band router packs long parallel runs at the
+  least clearance, where crosstalk comes from. Kin of T2 and T41.
+- **T59. The plugin on Windows and macOS. Not for now** (the user, 2026-12-22: "I will not be able to test on
+  Windows and MacOS, so these will be solved by the community once that exists"). A known gap: the plugin and the
+  router are tried on Linux only. What is not known there: `find_python` and the finding of Java, paths with
+  spaces, line endings, and whether another processor gives the same session byte for byte (review 3, P1: Java's
+  `Math.sin` and `atan2` may differ in the last bit; not checked). No work is planned; a report from a user on
+  those systems is where it starts. It was the last open part of T28.
+
 ## Done or dropped
 
+- **T1. Results that do not jump between runs. Closed 2026-12-22** (the user, "Agreed", on review 3): the kept
+  result no longer jumps (KiCad 11, 11, 12, 11, 11 open over the mainboard's five seeds, `day18/mbg-s*`); the sum
+  over the variants still moves (128 to 151), which stays under T9. Was: the mainboard's kept result moved 27 to
+  42 open (KiCad) and the variant sum by about 25 between seeds. First cause found and fixed (6167085,
+  `TopoState.ownPadEdge`); six further changes to the negotiation and repair were out (`tried.md`). Negotiation
+  changes are judged by the settled count (`stats.race[i].stages`).
+- **T28. The KiCad plugin. Done** (the user, 2026-12-22: "T28 is already done"; begun 2026-12-08; `kicad-plugin/`,
+  `13-kicad-plugin.md`). An action plugin that writes the board, exports the DSN in a Python of its own, runs the
+  router and imports the session; tried outside the editor (a small board the whole way, KiCad no error) and by
+  the user inside it (first on 2026-12-15, km11g-big and 0086, `13-kicad-plugin.md`). Review 3 took the notes'
+  older "not tried inside the editor" for its state and was wrong there (corrected the same day). What its text
+  named after the try: Windows and macOS (finding Python and Java), now T59, not for now; the manager's install
+  and undo: done (the user, 2026-12-22: "Consider them done"). From review 3 (P7), in T45: its work folder is left in the temp directory on every run, `core.py` has no
+  test; to be looked at: what is left of the board when the session's import fails, and the router options it
+  drops when it routes in the window (T47).
 - **T38. A pad short of spokes gets traces into its fill. Done: the default since 2026-12-22** (the user, "Yes, make it default"; begun on the user's word of 2026-12-19: "I would like to at least look at 1,2,5 and perhaps the slack
   measure", of the ideas read in the Python project's later work, `16-drawing.md` 2026-12-19 10:10). KiCad's `starved_thermal` (T23, parked: Glasgow 82
   to 101 a run, ulx3s 34 to 48, CPArti 49): after the routing, a plane pad that the fill reaches by fewer spokes than its zone asks gets short traces of

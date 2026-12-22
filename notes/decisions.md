@@ -308,3 +308,41 @@ the day has the reasons and the measurements.
 - 2026-12-22, **`planes.spokeTraces` is the default** (T38; `=false` turns it off). Asked, with Glasgow's whole runs found to be the baseline's routing
   plus the traces (279 starved to 152) and ulx3s five seeds whole on HEAD's jar 206 to 51, "Should `we.planes.spokeTraces` become the default, and should
   I commit the notes?", the user: "Yes, make it default, then commit and push".
+- 2026-12-22, **review 3 and the order of work** (`review-3.md`: the code's quality, the electrical choices, the to-do list against the goal,
+  the test boards; asked for by the user). Its order of work, section 5, is the to-do list's order from that day (`todo.md`, "Order"; T42 to T58):
+  the basics into git, the boards for the testing gap (each measured before any fix), the safety net, the quick wins, then the larger issues.
+  The user, on the review with its order: "This is fine"; then "Work the review notes in the todo.md list as decided, so that the next steps
+  will follow the review's decided order." Asked for with it: every issue a code of its own, unique in the document ("the different sections
+  all start their codes at 1 making it hard to refer to a specific thing").
+- 2026-12-22, **no hosted CI**. The review's first draft proposed one; the user: "Considering that everything on this project is being worked
+  on by us, here, and tested here - what would CI gain? In addition, a full set of runs takes hours on the two machines available, and these
+  are a lot faster that the CI ones.. If we would set it up it can only hold basic testing." Agreed ("Ok"): the checks become one command run
+  from the repository on our own machines, against tracked checksums (T42, T44). A CI starts to pay in two cases, neither of them now: the
+  plugin on Windows and macOS, and somebody else sending a change.
+- 2026-12-22, **T28 is done; the plugin on Windows and macOS is not for now.** The user: "T28 is already done" (review 3 had taken the notes'
+  older "not tried inside the editor" for its state; corrected). And: "I will not be able to test on Windows and MacOS, so these will be solved
+  by the community once that exists. You can record that as a gap that will not be done for now." Recorded as T59.
+- 2026-12-22, **the answers on review 3's open points**: (1) the notes, `CLAUDE.md` and `improvements-2.md` stay tracked, `review-3.md` with them;
+  personal detail (travel, when someone is away) is kept out of tracked files from now on: "Agreed". (2) Pair names: KiCad's name rule is not
+  taken as it is (it would pair ulx3s' 28 `GP`/`GN` GPIO and the supply rails `/+15` and `/-15`); today's rule stays, the log is to name what
+  KiCad's rule would pair and the router does not, and an option is to name pairs by pattern: "Agreed. It is not urgent." (T48). (3) T1 closed:
+  "Agreed". (4) **The licence is the GPL, version 3, not "or later"**: "It is 3.0"; the README and the documentation's front page corrected.
+  The nine bench boards: "came from WeaveEngine's repo" (six of them are there, byte for byte; no source or licence is stated for them there:
+  T42). (5) The plugin manager's install and undo: "Consider them done."
+- 2026-12-22, **the bench boards**: the five boards that are the Python project's author's own (ALU, blinkSP1, Micromouse2026PCB, RAM Selector
+  Tree, Word of RAM) were taken out of that project the day after its release; "we might consider replacing them with the new set" (its four
+  open-source boards). km11-2 is the user's own design, as omnibone is. Of the user's other designs: "Both amdcpu-orig and cpuexperiment can be
+  used. Their license is also GPL 3.0." uTracer11 and its M93X2probe are not the user's (another author's, BSD 3-Clause). The candidates and
+  what each stands in for: T42 in `todo.md`; how and when the five are replaced is part of T43.
+- 2026-12-22, **few test boards, each earning its place**: "we should not have a zillion test cards unless they really add value and/or are
+  cheap to route. Running all tests on all boards like mainboard takes multiple hours and really influences progress." A board goes in only for
+  what no other board tests, or because it is cheap; its measured time is said with the proposal. omnibone-bareboard leaves the bench ("Yes,
+  leave it out"). `hpbone`'s testcard is the user's own ("Yes, testcard is mine").
+- 2026-12-22, **the bench's boards, further**: "km11-big should definitely stay." And amdcpu-orig is not wanted as the stand-in for RAM
+  Selector Tree and ALU: "this is also a board of mine AND expensive, and I'm not that experienced in this. I think we need to look for an
+  alternative." So that place goes to a board by someone else, with a licence, and cheaper than amdcpu-orig's 456 s.
+- 2026-12-22, **the bench is nine boards, about 700 s a pass** (the user, "Yes"): km11g-small, ulx3s and km11g-big stay; pic-programmer,
+  pico-vga, rp2040-minimal, lily58-pro, tiny-8088 and rp2350-pico2-bb48 come in; ALU, blinkSP1, Micromouse2026PCB, RAM Selector Tree, Word of RAM
+  and omnibone-bareboard go; coldfire and discretesim-hwtest are kept outside the bench, for when a routing change is judged. The measurements:
+  `notes/18-review-3.md`; what is to do for the change: T43. Both published sets of autorouter test boards are in the checkout
+  `~/git/routing/examples/autorouter-bench` (its own eight, and `zap25`); the new boards by Raspberry Pi, Olimex and cnlohr are from them.

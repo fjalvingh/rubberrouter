@@ -127,5 +127,5 @@ made.
 
 ## License
 
-RubberRouter is free software under the GNU General Public License, version 3
-or (at your option) any later version: see [LICENSE](LICENSE).
+RubberRouter is free software under the GNU General Public License, version 3:
+see [LICENSE](LICENSE).

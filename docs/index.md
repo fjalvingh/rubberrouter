@@ -53,5 +53,4 @@ Most of RubberRouter was written by large language models (Anthropic's Claude, i
 reviewed and tested by the project's author. Every change was checked against real boards and KiCad's own
 design rules check, but you should know how it was made when you decide how far to trust it.
 
-RubberRouter is free software under the GNU General Public License, version 3 or (at your option) any later
-version.
+RubberRouter is free software under the GNU General Public License, version 3.
