@@ -74,7 +74,8 @@ public final class Planes {
     }
   }
 
-  private record Item(Geometry shape, int net, int kind) {}
+  /** A piece of copper; {@code own}: what it asks of foreign copper beyond the rule ({@link Rules#apart}). */
+  private record Item(Geometry shape, int net, int kind, double own) {}
 
   /**
    * The count for every plane net of {@code work} that has a pour in {@code given}. {@code given}:
@@ -195,13 +196,15 @@ public final class Planes {
     for (int layer = 0; layer < work.layers.size(); layer++) {
       List<Item> items = new ArrayList<>();
       for (Pad p : work.padsOn(layer)) {
-        items.add(new Item(p.shape, p.netId, p.isVia ? Locals.VIA : Locals.PAD));
+        // (T38: what a via's hole asks beyond its ring, as the CAD tool's fill keeps it)
+        double own = sink == null ? 0.0 : p.isVia ? Math.max(p.clearance, rules.viaClearance(p)) : p.clearance;
+        items.add(new Item(p.shape, p.netId, p.isVia ? Locals.VIA : Locals.PAD, own));
       }
       for (Obstacle o : work.obstaclesOn(layer)) {
         // (a keepout is no copper: it holds traces and vias off, and a fill only if its rule area
         // says so, which the input does not tell)
         if (o.netId >= 0 || o.copper) {
-          items.add(new Item(o.shape, o.netId, Locals.OTHER));
+          items.add(new Item(o.shape, o.netId, Locals.OTHER, sink == null ? 0.0 : o.clearance));
         }
       }
       copper.put(layer, items);
@@ -221,7 +224,7 @@ public final class Planes {
               ? Geo.buffer(Geo.line(e.getValue()), width / 2.0, 4)
               : drawn(rules, e.getValue(), net, layer, wireCap.getOrDefault(w, Double.POSITIVE_INFINITY));
       stroke.put(w, s);
-      copper.get(layer).add(new Item(s, net, Locals.TRACK));
+      copper.get(layer).add(new Item(s, net, Locals.TRACK, 0.0));
       wiresOn.get(layer).add(new int[] {w, net});
     }
     for (var e : copper.entrySet()) {
@@ -338,6 +341,9 @@ public final class Planes {
               if (!Double.isNaN(ruled)) {
                 keep = ruled - rules.margin;
               }
+            }
+            if (it.own() > keep) {
+              keep = it.own();
             }
             foreign.add(Geo.buffer(it.shape(), keep, 4));
           }

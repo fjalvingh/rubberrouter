@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.prep.PreparedGeometry;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Obstacle;
@@ -41,6 +42,12 @@ public final class SpokeTraces {
 
   /** How far into the fill a trace ends (mm). */
   static final double INTO = 0.1;
+
+  /**
+   * How far inside the fill a trace's end lies every way, at least (mm): along the trace alone it may
+   * still be near the fill's edge (a neck, a slant), where the CAD tool's fill may end a little sooner.
+   */
+  static final double DEEP = 0.05;
 
   /** How much of a trace must lie outside the fill between the pad and its end (mm): copper is added. */
   static final double ACROSS = 0.1;
@@ -175,15 +182,16 @@ public final class SpokeTraces {
       Map<Integer, List<double[]>> here = on.computeIfAbsent(layer, x -> new LinkedHashMap<>());
       Drc.Fixed f = fixed.computeIfAbsent(layer, x -> Drc.fixed(work, x));
       double[] c = p.anchor != null ? p.anchor : p.centre();
-      List<double[]> tries = new ArrayList<>(); // {angle, length}
+      List<double[]> tries = new ArrayList<>(); // {angle, length, 1 if its end lies DEEP inside}
       for (int d = 0; d < DIRECTIONS; d++) {
         double a = 2.0 * Math.PI * d / DIRECTIONS;
-        double len = reach(p, s.fill(), c, a);
-        if (len > 0.0) {
-          tries.add(new double[] {a, len});
+        double[] len = reach(p, s.fill(), c, a);
+        if (len != null) {
+          tries.add(new double[] {a, len[0], len[1]});
         }
       }
-      tries.sort((x, y) -> Double.compare(x[1], y[1]));
+      // (the ways whose end lies deep in the fill first, the shortest first; then the others)
+      tries.sort((x, y) -> x[2] != y[2] ? Double.compare(y[2], x[2]) : Double.compare(x[1], y[1]));
       // (the ways the pad's own traces leave it: a trace laid close beside one leaves a sliver of
       // copper between them, which the CAD tool reports)
       List<Double> leaving = new ArrayList<>();
@@ -242,10 +250,12 @@ public final class SpokeTraces {
 
   /**
    * How long a trace from {@code c} at angle {@code a} must be to end {@link #INTO} inside the fill,
-   * after at least {@link #ACROSS} outside it beyond the pad's rim; 0 where the fill is not reached
-   * within {@link #REACH} of the rim that way.
+   * after at least {@link #ACROSS} outside it beyond the pad's rim, and whether its end then lies
+   * {@link #DEEP} inside it every way: {length, 1 or 0}; the first length at which it does, if the
+   * fill holds on that far, else the first; null where the fill is not reached within {@link #REACH}
+   * of the rim that way.
    */
-  static double reach(Pad p, PreparedGeometry fill, double[] c, double a) {
+  static double[] reach(Pad p, PreparedGeometry fill, double[] c, double a) {
     double dx = Math.cos(a);
     double dy = Math.sin(a);
     double step = 0.01;
@@ -260,17 +270,21 @@ public final class SpokeTraces {
         continue;
       }
       if (outside < ACROSS - 1e-9) {
-        return 0.0; // (the fill, or a spoke, runs onto the pad this way)
+        return null; // (the fill, or a spoke, runs onto the pad this way)
       }
       double end = t + INTO;
-      for (double u = t; u <= end + 1e-9; u += step) {
-        if (!fill.covers(Geo.point(c[0] + dx * u, c[1] + dy * u))) {
-          return 0.0; // (too thin a piece of fill here)
+      for (double u = t; u <= rim + REACH + INTO + 1e-9; u += step) {
+        Geometry q = Geo.point(c[0] + dx * u, c[1] + dy * u);
+        if (!fill.covers(q)) {
+          return u > end ? new double[] {end, 0.0} : null; // (null: too thin a piece of fill here)
+        }
+        if (u >= end - 1e-9 && fill.covers(Geo.buffer(q, DEEP, 4))) {
+          return new double[] {u, 1.0};
         }
       }
-      return end;
+      return new double[] {end, 0.0};
     }
-    return 0.0;
+    return null;
   }
 
   /** The board as given, with every via of the routing a pad and its teardrops as copper. */

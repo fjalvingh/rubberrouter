@@ -109,7 +109,9 @@ the router estimates each zone's fill and its spokes the way KiCad makes them, a
 spoke and fewer than two. Each gets a straight trace of its net, as wide as the net's traces, from the pad's middle
 into the fill, on each layer where it is short of spokes, one for each spoke it lacks:
 
-- one of 24 directions, the shortest first, ending 0.1 mm inside the fill at most 1.5 mm beyond the pad's edge;
+- one of 24 directions, ending 0.1 mm inside the fill at most 1.5 mm beyond the pad's edge; first the ways whose end
+  then lies at least 0.05 mm inside the fill every way (where it lies near the fill's edge from the side, KiCad's fill
+  may end a little sooner and the trace not count), the shortest first, then the others;
 - across at least 0.1 mm of the gap, so that it adds copper and does not run along a spoke the pad has;
 - into a piece of fill of at least 1 mm^2^ (a smaller piece in the estimate may not be in KiCad's fill: KiCad takes away a
   piece in which no trace of the net ends and no via of it stands);
@@ -127,19 +129,22 @@ Nothing else of the routing changes. The estimate follows KiCad where it matters
 - a spoke goes only a little way into its pad, so two spokes of a pad are not joined through it;
 - a spoke into a piece of fill that joins nothing but the pad itself counts only when the pad has no other spoke;
 - a trace of the net from the pad into the fill counts as a spoke, when the spokes fall short;
+- the fill keeps off another net's via as far as its hole asks (the board's hole clearance from the drill's wall,
+  where that is more than the clearance from the via's ring);
 - a rule area that keeps the fill out is left empty.
 
 It does not read a rule that asks for another number of spokes.
 
 ![Before and after on ulx3s (seed 3, B.Cu): pad 2 of C5, ground, has one spoke up into the fill and a trace to its via; the switch adds a trace up and to the right into the fill. Green the fill, blue the ground pads, orange ground's traces and vias, purple other nets.](sw-spoketraces.png)
 
-!i Tried on 2026-12-21 on ulx3s and Glasgow. On ulx3s the estimate names 83 % of the pads KiCad reports, on Glasgow
+!i Tried on 2026-12-21 and 22 on ulx3s, Glasgow and CPArti. On ulx3s the estimate names 83 % of the pads KiCad reports, on Glasgow
 !i 95 %; some of the pads it names did not need a trace. Every trace given to a pad that KiCad reported mended it, and
 !i none made another pad starved. ulx3s, five runs routed whole with the switch: KiCad's starved thermals 34, 43, 43,
 !i 48, 38 to 9, 10, 9, 15, 8, every other count the same, and the same routing and traces as when the traces are added
 !i to the finished runs. Glasgow, the traces added to three finished runs: 109, 99, 99 to 52, 50, 61; three runs routed whole: 43, 57 and 52 starved, where runs without it have 82 to 109;
 !i most of the rest are capacitors under the ball grids, where the routing's own copper leaves no room. No trace laid
-!i gave a sliver, a dangling track or a clearance error. It takes about 5 s on ulx3s, 20 s on Glasgow.
+!i gave a sliver, a dangling track or a clearance error. CPArti, the traces added to five finished runs: 51, 54, 50,
+!i 45, 47 to 25, 27, 29, 25, 26, every trace counted. It takes about 5 s on ulx3s, 8 s on CPArti, 20 s on Glasgow.
 
 ## <a id="we-planes-stubs"></a>Plane vias laid when the signals are routed: `planes.stubs` (a trial, off)
 

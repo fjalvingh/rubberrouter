@@ -66,7 +66,8 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   12:30 to 23:10): a pad the fill joins by one spoke gets short traces of its net into the fill. The estimate counts as KiCad counts. The evening's
   mends from Glasgow (9048da7: ends only in fill pieces of 1 mm² or more, the vias' hole clearance, 25 degrees from the pad's own trace):
   ulx3s five seeds whole 206 to 51 starved, nothing else changed, the script's traces exactly (`day21/t38/run4-s*`); Glasgow by script 307 to 163,
-  whole 43, 57, 52 (`day21/t38/gw*-on`), no sliver or dangling item on a trace laid; the suite (412) on. Owed: Glasgow whole against chatelet's
+  whole 43, 57, 52 (`day21/t38/gw*-on`), no sliver or dangling item on a trace laid; the suite (412) on. CPArti by script (2026-12-22) 247 to 132
+  after two more mends (vias' hole clearance in the estimate's fill; a trace's end 0.05 deep every way first). Owed: Glasgow whole against chatelet's
   `glasgow-ot-s*` (chatelet away until about 2026-12-22/23). Pere is mine until 9:00 on 2026-12-22. The user is travelling in France.
 - **T35, the board tidied when drawn: `tidy` the default since 2026-12-18** (the user; `-Dwe.tidy=false` goes back; `notes/16-drawing.md`). Round the
   balls unused ways out, one-layer vias and hooks go while the routing is drawn; then `PeepholePass`, the last thing done to a result (`realize.Peephole`:

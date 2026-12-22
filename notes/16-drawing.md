@@ -1847,3 +1847,45 @@ with it, both at once, then the suite with it on; `gw-on` (seed 0, `rr-t38e.jar`
 No sliver and no dangling item on a trace the pass laid, in any of the three; `gw-on`'s one sliver is with the jar before `BESIDE`. Whether the
 open, dangling and via lines are as without the switch is for chatelet's `glasgow-ot-s0..s2` (lines only added), when it is back. The suite with
 the switch on from 23:03.
+
+## 2026-12-22 08:45: T38 on CPArti by script (pere)
+
+`day21/t38/chk4.sh` (chk3.sh on `day17/cparti-c0..c2, m1, m2`), `rr-t38f.jar` (= 9048da7) with the scratch `cls5`. `kcheck2.sh` now copies the
+board's `.kicad_dru` too: without it the copy lost CPArti's skew rules (the first try: `skew_out_of_range` 68 to 0, the script's, not the traces').
+
+| run | named | traces (pads) | KiCad starved | other lines | mended / named, no trace / not named / given one, still | traces at pads not starved |
+|---|---|---|---|---|---|---|
+| c0 | 50 | 33 (33) | 51 to 25 | none | 26 / 15 / 6 / 0 | 7 |
+| c1 | 57 | 41 (41) | 54 to 27 | 1 dangling track more (R22-2 B.Cu) | 26 / 14 / 7 / 1 | 14 |
+| c2 | 56 | 37 (37) | 50 to 29 | 1 dangling track more (C41-1 F.Cu) | 21 / 15 / 8 / 1 | 15 |
+| m1 | 53 | 35 (35) | 45 to 27 | none | 18 / 14 / 8 / 1 (C48-1 F.Cu) | 16 |
+| m2 | 52 | 33 (33) | 47 to 26 | none | 21 / 16 / 5 / 0 | 12 |
+
+Five runs 247 to 134; the estimate names 86 % of KiCad's starved pads, but 64 of its 179 traces go to pads KiCad did not report (Glasgow and
+ulx3s far fewer). **Two traces dangle** (c1 R22-2, c2 C41-1): drawn with KiCad's fill (`kplot.py`), each ends where KiCad has no fill at all, not
+in a small piece KiCad takes away; the router saw fill there. CPArti's GND zones have their own least widths (F.Cu 0.25, B.Cu 0.145, In1 0.175)
+and its `.kicad_dru` holds only skew rules. Not yet found why; to study before the switch is offered on CPArti (the window ended 9:00).
+
+## 2026-12-22 09:00: T38, CPArti's two dangling traces and one that did not count (pere; the user: "Work out why we have dangling traces", then "why not fix it now?")
+
+**The dangling traces (c1 R22-2 B.Cu, c2 C41-1 F.Cu): the vias' hole clearance.** The router's fill (`StarvedWkt`, `plot2.py`: `kplot.py`
+with KiCad's fill made again) against KiCad's: at C41-1 the trace ends in a strip of the router's fill beside a +3V3 via (205.201, 59.674);
+KiCad's fill keeps 0.179 from that via, the router's 0.127 (the class clearance). CPArti's hole clearance is 0.254: from a 0.3 drill in a 0.45
+via, 0.179 beyond the ring. At R22-2 the router's fill keeps a channel of 0.296 between two LED vias 1 mm apart (KiCad's: about 0.19), so it
+lays C54-1 a spoke down into it that KiCad does not, and the trace ends in that spoke. Glasgow (0.16) and ulx3s (0.2) ask less. **Mend**
+(`Planes`, the estimate only, `sink != null`): each item keeps its own ask (`Item.own`: a via `max(clearance, Rules.viaClearance)`, a pad or
+obstacle its `clearance`) where that is more than the classes'. CPArti `cq-*`: no dangling track, 247 to 133; Glasgow and ulx3s (`a6-*`) as
+before (52, 50, 61; 9, 10, 9, 15, 8).
+
+**C48-1 (m1): a trace that joins but does not count.** Its end lay 0.1 inside the router's fill along the trace but only 0.014 from the fill's
+edge sideways (a neck between the gaps of C48-1 and C46-1, 1.5 apart); KiCad's fill ended 0.015 short of it. **Mend** (`SpokeTraces.reach`,
+`DEEP` 0.05): a way whose end lies 0.05 inside the fill every way (going on along the fill until it does) before any other; the others, with
+their old length, after. Dropping the others outright (`rr-t38h`, `a7-*`) cost Glasgow 53, 52, 64 (5 traces fewer); with them after (`rr-t38i`):
+
+| runs (by script) | starved | traces given that did not count | other lines |
+|---|---|---|---|
+| CPArti c0, c1, c2, m1, m2 (`cs-*`) | 51, 54, 50, 45, 47 to 25, 27, 29, 25, 26 (247 to 132) | 0 | none |
+| Glasgow ow-s0..s2 (`a8-*`) | 109, 99, 99 to 52, 50, 61 | 0 | none |
+| ulx3s ulc-s0..s4 (`a8-*`) | 34, 43, 43, 48, 38 to 9, 10, 9, 15, 8 | 0 | none |
+
+Both mends act only with the switch on (the off side runs no line of them). The suite with the switch on: 412, 1 skipped (the test that assumes it off), no failure (09:33).
