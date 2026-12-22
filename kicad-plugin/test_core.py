@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Tests of the plugin's work outside KiCad's windows (rubberrouter/core.py). Needs no KiCad and no wx.
+
+usage: python3 kicad-plugin/test_core.py
+"""
+import importlib.util
+import json
+import os
+import re
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# (core.py by its file: the package's __init__ registers the plugin with KiCad)
+spec = importlib.util.spec_from_file_location("core", os.path.join(HERE, "rubberrouter", "core.py"))
+core = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(core)
+
+
+class Commands(unittest.TestCase):
+    def test_options_go_to_java_or_to_the_router(self):
+        self.assertEqual((["-Dwe.pairs=false", "-Xss4m"], ["--seed", "3"]), core.split_options("-Dwe.pairs=false --seed 3 -Xss4m"))
+        self.assertEqual(([], []), core.split_options(""))
+
+    def test_the_routers_command(self):
+        cmd = core.router_command("java", "rr.jar", 4, 6, "-Dwe.tidy=false --seed 3", "b.dsn", "b.ses", "n.json")
+        self.assertEqual(
+            ["java", "-Xmx4g", "-Dwe.tidy=false", "-jar", "rr.jar", "b.dsn", "-o", "b.ses", "--workers", "6", "--notes", "n.json", "--seed", "3"], cmd)
+
+    def test_the_windows_command_takes_javas_options_only(self):
+        cmd = core.window_command("java", "rr.jar", 4, "-Dwe.tidy=false --seed 3", "b.dsn", "b.ses")
+        self.assertEqual(["java", "-Xmx4g", "-Dwe.tidy=false", "-jar", "rr.jar", "--app", "b.dsn", "--ses", "b.ses"], cmd)
+
+
+class Status(unittest.TestCase):
+    def test_every_status_of_the_router_is_told(self):
+        with open(os.path.join(HERE, "..", "src", "main", "java", "to", "etc", "rr", "cli", "Notes.java"), encoding="utf-8") as f:
+            notes = f.read()
+        for name in ("INPUT", "MEMORY", "FAULT"):
+            self.assertIn(int(re.search(r"\b%s = (\d+)" % name, notes).group(1)), core.STATUS, name)
+        self.assertEqual(set(range(9)), set(core.STATUS))
+
+    def test_a_status_without_its_session_is_no_result(self):
+        for rc in core.WITH_RESULT:
+            self.assertEqual(core.STATUS[rc], core.said(rc, True))
+            self.assertIn("without a result", core.said(rc, False))
+        self.assertIn("memory", core.said(7, False))
+        self.assertIn("error", core.said(-9, False))
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def path(self, name, text=None):
+        p = os.path.join(self.dir.name, name)
+        if text is not None:
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(text)
+        return p
+
+    def test_the_project_and_rules_beside_the_board_are_copied(self):
+        board = self.path("my.board.kicad_pcb", "")
+        self.path("my.board.kicad_pro", "{}")
+        os.mkdir(self.path("work"))
+        self.assertEqual([".kicad_pro"], core.stage_project(board, self.path("work")))
+        self.assertEqual(["board.kicad_pro"], os.listdir(self.path("work")))
+
+    def test_the_notes_of_a_new_routing_start_undone(self):
+        board = self.path("b.kicad_pcb")
+        routed = self.path("n.json", json.dumps({"notes": [{"id": "x", "kind": "open", "title": "é"}], "done": {"x": {}}}))
+        kept = core.keep_notes(routed, board)
+        self.assertEqual(self.path("b.rubberrouter-notes.json"), kept)
+        got = core.load_notes(kept)
+        self.assertEqual(("b.kicad_pcb", {}, "é"), (got["board"], got["done"], got["notes"][0]["title"]))
+        self.assertIn("Open connections (1, 0 done)", core.report_text(got))
+
+    def test_notes_that_are_none_are_not_kept(self):
+        for text in ("", "[]", '{"notes": 3}'):
+            self.assertIsNone(core.keep_notes(self.path("n.json", text), self.path("b.kicad_pcb")))
+        self.assertIsNone(core.load_notes(self.path("nowhere.json")))
+
+
+class Names(unittest.TestCase):
+    def test_a_pads_name_with_more_than_one_dash(self):
+        self.assertEqual(("U1", "A-3"), core.split_pad("U1-A-3", lambda r: r == "U1"))
+        self.assertEqual(("U-1", "3"), core.split_pad("U-1-3", lambda r: r == "U-1"))
+        self.assertIsNone(core.split_pad("X9-1", lambda r: False))
+
+
+if __name__ == "__main__":
+    unittest.main()

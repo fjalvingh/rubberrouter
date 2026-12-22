@@ -1373,6 +1373,12 @@ class IoTest {
     List<String> said = Dsn.readDsn(dsn).kicadProblems;
     assertEquals(1, said.size(), "" + said);
     assertTrue(said.get(0).startsWith("odd.kicad_pcb is not a KiCad board file: the board is routed on the DSN alone"), said.get(0));
+    // the command line stops at it, unless it is told to go on without
+    Ran stopped = cli(dsn, "--quiet", "--workers", "1");
+    assertEquals(6, stopped.status(), stopped.out() + stopped.err());
+    assertTrue(stopped.err().contains("odd.kicad_pcb is not a KiCad board file") && stopped.err().contains("--dsn-alone"), stopped.err());
+    Ran alone = cli(dsn, "--quiet", "--workers", "1", "--dsn-alone");
+    assertEquals(0, alone.status(), alone.out() + alone.err());
     Files.writeString(tmp.resolve("odd.kicad_pcb"), "(kicad_pcb (layers (0 \"F.Cu\" signal)))", StandardCharsets.UTF_8);
     Files.writeString(tmp.resolve("odd.kicad_pro"), "{ this is not json", StandardCharsets.UTF_8);
     said = Dsn.readDsn(dsn).kicadProblems;

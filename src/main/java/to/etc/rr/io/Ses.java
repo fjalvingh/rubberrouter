@@ -335,7 +335,7 @@ public final class Ses {
     TreeSet<Integer> nets = new TreeSet<>(byNet.keySet());
     nets.addAll(viasByNet.keySet());
     for (int net : nets) {
-      String width = n(board.rules.drawn(net), factor);
+      String width = w(board.rules.drawn(net), factor);
       out.add("      (net " + q(quote, names.getOrDefault(net, "N" + net)));
       List<Integer> wires = new ArrayList<>(byNet.getOrDefault(net, List.of()));
       wires.sort(null);
@@ -349,14 +349,14 @@ public final class Ses {
         double cap = result.wireCap().getOrDefault(wire, Double.POSITIVE_INFINITY);
         Double own = result.wireWidth().get(wire);
         int as = result.widthNet().getOrDefault(wire, net); // (the net it is drawn as)
-        String asWidth = as == net ? width : n(board.rules.drawn(as), factor);
+        String asWidth = as == net ? width : w(board.rules.drawn(as), factor);
         if (own != null) {
           runs.add(line);
-          widths.add(n(own, factor));
+          widths.add(w(own, factor));
         } else if (!board.rules.local()) {
           runs.add(line);
           widths.add(
-              Double.isInfinite(cap) ? asWidth : n(board.rules.cappedIn(as, index, 0L, cap), factor));
+              Double.isInfinite(cap) ? asWidth : w(board.rules.cappedIn(as, index, 0L, cap), factor));
         } else {
           line = board.rules.locals.split(line, index);
           int from = 0;
@@ -365,13 +365,13 @@ public final class Ses {
             double[] a = line.get(k);
             double[] b = line.get(k + 1);
             long mask = board.rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, index);
-            String w = n(board.rules.cappedIn(as, index, mask, cap), factor);
-            if (was != null && !w.equals(was)) {
+            String here = w(board.rules.cappedIn(as, index, mask, cap), factor);
+            if (was != null && !here.equals(was)) {
               runs.add(line.subList(from, k + 1));
               widths.add(was);
               from = k;
             }
-            was = w;
+            was = here;
           }
           runs.add(line.subList(from, line.size()));
           widths.add(was == null ? asWidth : was);
@@ -447,6 +447,15 @@ public final class Ses {
     out.add("  )");
     out.add(")");
     Files.writeString(Path.of(path), String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+  }
+
+  /**
+   * A trace's width in session units, never rounded down: a trace as narrow as the board allows would be
+   * written narrower than that (coldfire's 0.19812 mm as 0.1981, 199 errors in KiCad). Up by less than a
+   * step: 0.1 um in KiCad's own files, half of it on each side, within the margin.
+   */
+  static String w(double v, double factor) {
+    return Long.toString((long) Math.ceil(v * factor - 1e-4));
   }
 
   /** mm in session units, rounded (halves to even). */

@@ -327,7 +327,7 @@ public final class Teardrop {
     }
     Spatial.Tree treeP = pieceLines.isEmpty() ? null : new Spatial.Tree(pieceLines);
     double edge = rules.outlineInset() - rules.baseWidth() / 2.0;
-    // max(rules.net_width.values(), default=rules.trace_width)
+    // the widest net's width
     double widestNet = rules.traceWidth;
     boolean firstWidth = true;
     for (double v : rules.netWidth.values()) {

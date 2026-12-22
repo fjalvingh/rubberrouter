@@ -508,3 +508,55 @@ wrong the test holds what it does today, on a line marked FAULT with the review'
   routed for and left open: pin 5 (GND) of each of the four drivers, walled in by the router's own vias, and U1-8.
   The one pair (rs485) is no pair to lay (its pads 30 mm apart). As with lily58-pro, the unreachable pads
   hide in the total what moves: read the variants.
+
+## 2026-12-22: T45 (2), a warning for every custom rule not kept
+
+- A line for each kind of constraint the router does not keep to, with the rules that ask it; one for each rule whose
+  condition it does not know (both were a part of the long "from X.kicad_pcb" line, or not said); one for a track width
+  rule that holds for no net. Silkscreen, texts and courtyards are not named. Tests in `KicadFixturesTest`, whose C5 line is turned round.
+- **Corrected: "a rule's greatest width is neither kept nor measured" (17:28 above) is wrong.** The router does keep a
+  trace to a rule's `max` (`Locals.width`). On stm32h7-hdmi-sodimm the eight rules hold for **no net**: its nets' class is
+  `55Ohm-se_ADDR,Default` (KiCad joins a class that sets no width of its own with Default), and the router
+  compares `A.NetClass == '55Ohm-se_ADDR'` with the whole name. **KiCad 10.0.9, asked on a board of three nets**: `== 'X'`,
+  `== 'X*'` and `== 'Default'` hold for the net of X and Default, `!= 'X'` does not: as `hasNetclass`. Not mended yet (T48).
+- **17:57, cm5io** (T43's wide set, seed 0): **stopped after the pairs, 19 of 32 laid**, 28 minutes; by variant 12, 13, 12, 14, 12,
+  14, 13, 11 (101). KiCad: no error the unrouted board had not. Ten of the 13 pairs left meet no room in the gaps, most at the module's
+  connector (Module1); two (PCIE_RX, PCIE_TX) cannot leave an end; J12's rows are too narrow for a pair (said before the
+  routing). The second run, with `-Dwe.pairs.stop=false`, started by itself (`cm5io-nostop`). **To look at**: the router's own
+  measure says a trace of DPHY0_D2_P is 0.744 mm *inside* a pad of TR1_TAP at (149.157, -148.608), and KiCad finds no such error: one
+  of the two is wrong about that pad.
+
+## 2026-12-22, 18:08: the net class matching mended; a pair keeps the clearance of another net's class
+
+- **`A.NetClass == 'X'` now holds for a net with X among its classes** (`Dru.hasClass`, in `Kicad.compile` and `truth`; the
+  user: "Fix class matching"). `KicadFixturesTest` asks eight conditions with KiCad's answers. **stm32h7-hdmi-sodimm again**
+  (chatelet, `rr-t43/runs-cls`, seed 0): **KiCad's 199 width errors 0, no new error**; 276 of 278 where 278, KiCad 2 open in one net
+  where 0, vias 343 where 349, by variant 5, 2, 8, 2, 2, 7, 2, 10 (38) where 0, 1, 0, 5 (the race had ended early), 255 s. One seed.
+- **cm5io's clearance: the router was wrong, not KiCad.** Traces of the pair DPHY0_D2 run 0.13 to 0.53 mm from pads of the class
+  "POE TAPS" (U3-11, U3-12), which asks 1 mm. KiCad gives them as 93 *warnings* (the project sets `clearance` to
+  "warning"; some are pads against pads, the designers'), and `run_board.sh` told only errors: it now names copper findings of any
+  severity, and the router's own VIOLATIONS. No other board measured has copper clearances below "error".
+  **The cause**: in the pairs' first stage the pads of all other nets are copper of no net, and lost their class's clearance
+  with it (`PairsFirst`). A pad now asks its class's clearance there where that is more than the pairs keep themselves (only
+  there: a pad's own clearance holds inside a rule area too, where a custom rule may allow less). `PairClearanceTest`: a pair
+  between two such pads goes round; it fails without the mend. By their DSN the mainboard, Glasgow and ulx3s have no such class.
+  cm5io runs again with it (`rr-t43/runs-pc`, the stop off).
+- Not mended, the same place: a custom rule that names a class or a net does not see it in the first stage either.
+- **18:01, kintex-pcie** (wide set, seed 0): **stopped after the pairs, 36 of 38 laid**, 33 minutes, by variant 7, 7, 8, 6, 7, 7, 7, 8 (57);
+  KiCad no error. The second run (the stop off) started by itself.
+
+## 2026-12-22, 18:10: T45, more of the quick wins
+
+(3), (5), (7), (9), (10) and the grid warning of (8), as `todo.md` T45 lists them; `CliTrapsTest`, and `KicadFixturesTest`
+for the drill's offset (its C19 line turned round). rp2040-minimal byte for byte the reference. **The gate count (1)**: a line in
+each variant's stages, after `negotiated` and after `settled`; rp2040-minimal has at most 9 to 11 wires on a gate, none full at 15.
+- **Later that evening**: (4), the rest of (8), (11) and half of (12), as `todo.md` lists them (`CarryTest`, `IoTest`,
+  `kicad-plugin/test_core.py`). P9's some 70 assertions on exact text and the memory of the test forks are left as they are.
+- **(6) taken out again**: with `corridorCap`'s triangles in a `TreeSet` km11g-big's session differs from the reference (396 of 396,
+  276 vias where 283); the eight other boards are the same (`runs/day22/check-t45-5`; 435 tests pass).
+- **The gate count on the bench boards** (the same run, by variant, "settled" and "negotiated" together): **gates are full at 15 wires**
+  on km11g-big (one variant), km11g-small (one) and lily58-pro (two); most of km11g-big's variants have 13 or 14 on their fullest. ulx3s at
+  most 12, the others 11 or fewer. So the limit is met on boards far smaller than the mainboard (T50).
+- **A trace's width is never rounded down in the session** (`Ses.w`; coldfire's 0.19812 mm written as 0.1981, 199 errors): up by less
+  than 0.1 um, within the margin. coldfire itself not run again.
+- **The whole check of all this** (`runs/day22/check-t45-7`, 18:34): 436 tests, the plugin's, the nine bench sessions the reference's.

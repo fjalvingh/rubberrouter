@@ -986,11 +986,8 @@ public final class Kicad {
         double w = values.get(0);
         double h = oval && values.size() > 1 ? values.get(1) : values.get(0);
         pad.drill = Math.min(w, h);
-        List<Double> offset = numbers(child(drill, "offset"), 2);
-        double[] hxy =
-            place.at(
-                px + (!offset.isEmpty() ? offset.get(0) : 0.0),
-                py + (!offset.isEmpty() ? offset.get(1) : 0.0));
+        // (a drill's offset moves the pad's copper, not the hole: the hole is where the pad is)
+        double[] hxy = place.at(px, py);
         // An oval hole is a slot (a stadium: a line with round ends), not an ellipse, which falls
         // inside it.
         double[] run =
@@ -1861,7 +1858,8 @@ public final class Kicad {
 
   /**
    * The custom rules ({@code .kicad_dru}) and the courtyards, as {@link Locals} on the board's
-   * rules (none: left null). Returns what was taken, or "".
+   * rules (none: left null). Returns what was taken, or "". Each rule the router does not keep to is
+   * a warning ({@link Design#kicadProblems}).
    */
   static String locals(
       Design design,
@@ -1894,9 +1892,10 @@ public final class Kicad {
       try {
         raw = Dru.parse(kicad.dru);
       } catch (RuntimeException e) {
-        l.notes.add("the custom rules could not be read: " + e.getMessage());
+        design.kicadProblems.add("the custom rules could not be read, and none is used: " + e.getMessage());
         raw = List.of();
       }
+      design.kicadProblems.addAll(notTaken(raw));
       for (Dru.Rule r : raw) {
         Dru.Limits clearance = r.constraints().get("clearance");
         Dru.Limits width = r.constraints().get("track_width");
@@ -1916,7 +1915,8 @@ public final class Kicad {
         } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
           throw e;
         } catch (IllegalArgumentException e) {
-          l.notes.add("rule '" + r.name() + "' not used: " + e.getMessage());
+          design.kicadProblems.add(
+              "custom rule '" + r.name() + "' (" + String.join(", ", r.constraints().keySet()) + ") is not used: " + e.getMessage());
           continue;
         }
         Set<Integer> layers = null;
@@ -1942,6 +1942,9 @@ public final class Kicad {
         }
         l.rules.add(rule);
         used.add(r.name());
+        if (rule.width() && !holdsSomewhere(rule, l, design)) {
+          design.kicadProblems.add("custom rule '" + r.name() + "' (track_width) holds for no net of this board as the router reads it");
+        }
       }
     }
     l.prepare(reach(rules, l));
@@ -1954,6 +1957,58 @@ public final class Kicad {
       out.add(n);
     }
     return String.join(", ", out);
+  }
+
+  /** The constraints the router keeps to: {@link #locals}, {@link #pairs}. */
+  private static final Set<String> TAKEN = Set.of("clearance", "track_width", "diff_pair_gap");
+
+  /** Constraints on what no routing changes: the silkscreen, texts, where the parts stand. */
+  private static final Set<String> NOT_ROUTING =
+      Set.of("silk_clearance", "text_height", "text_thickness", "courtyard_clearance");
+
+  /** How many rules a warning names. */
+  private static final int NAMED = 8;
+
+  /**
+   * What the rules ask that the router does not keep to, a line for each kind of constraint with the
+   * rules that have it. (A rule set to be ignored asks nothing.)
+   */
+  static List<String> notTaken(List<Dru.Rule> rules) {
+    Map<String, List<String>> by = new LinkedHashMap<>();
+    for (Dru.Rule r : rules) {
+      if (r.severity().equals("ignore")) {
+        continue;
+      }
+      for (String kind : r.constraints().keySet()) {
+        boolean pair = kind.equals("skew") && r.flags().contains(WITHIN);
+        if (!TAKEN.contains(kind) && !NOT_ROUTING.contains(kind) && !pair) {
+          by.computeIfAbsent(kind, k -> new ArrayList<>()).add("'" + r.name() + "'");
+        }
+      }
+    }
+    List<String> out = new ArrayList<>();
+    for (var e : by.entrySet()) {
+      List<String> names = e.getValue();
+      int more = names.size() - NAMED;
+      out.add(
+          "the router does not keep to " + e.getKey() + ", which custom rule" + (names.size() == 1 ? " " : "s ")
+              + String.join(", ", more > 0 ? names.subList(0, NAMED) : names)
+              + (more > 0 ? " and " + more + " more" : "")
+              + (names.size() == 1 ? " asks" : " ask") + ": check the result with KiCad");
+    }
+    return out;
+  }
+
+  /** Whether the rule may hold for a trace of some net on some layer, whatever areas it is in. */
+  private static boolean holdsSomewhere(Locals.Rule rule, Locals l, Design design) {
+    for (int net : design.board.netNames.keySet()) {
+      for (int layer = 0; layer < l.layerNames.size(); layer++) {
+        if (rule.on(layer) && rule.cond().eval(l, new Locals.Side(net, Locals.TRACK, layer, 0L, 0L, -1L), Locals.NONE) != 0) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   // -- differential pairs ---------------------------------------------------------------
@@ -1978,7 +2033,6 @@ public final class Kicad {
     }
     record Custom(Dru.Rule rule, Dru.Expr cond, List<String> areas) {}
     List<Custom> custom = new ArrayList<>();
-    List<String> notes = new ArrayList<>();
     if (kicad.dru != null) {
       List<Dru.Rule> raw;
       try {
@@ -1992,9 +2046,9 @@ public final class Kicad {
         if ((!gap && !skew) || r.severity().equals("ignore")) {
           continue;
         }
-        String unused = "rule '" + r.name() + "' not used for the differential pairs: ";
+        String unused = "custom rule '" + r.name() + "' is not used for the differential pairs: ";
         if (r.layers() != null) {
-          notes.add(unused + "it holds on some layers only");
+          design.kicadProblems.add(unused + "it holds on some layers only");
           continue;
         }
         try {
@@ -2009,7 +2063,7 @@ public final class Kicad {
           }
           custom.add(new Custom(r, cond, areas));
         } catch (IllegalArgumentException e) {
-          notes.add(unused + e.getMessage());
+          design.kicadProblems.add(unused + e.getMessage());
         }
       }
     }
@@ -2085,7 +2139,6 @@ public final class Kicad {
               + " differential pairs ask (gap, width, skew limit) from "
               + String.join(" and ", from));
     }
-    said.addAll(notes);
     return String.join(", ", said);
   }
 
@@ -2177,7 +2230,7 @@ public final class Kicad {
         int v =
             switch (cmp.property().toLowerCase(java.util.Locale.ROOT)) {
               case "type" -> Dru.matches(cmp.value(), "track") ? 1 : 0;
-              case "netclass" -> Dru.matches(cmp.value(), classes[side]) ? 1 : 0;
+              case "netclass" -> Dru.hasClass(cmp.value(), classes[side]) ? 1 : 0; // (as KiCad: any of its classes)
               case "netname" -> Dru.matches(cmp.value(), names[side]) ? 1 : 0;
               default -> 2; // a layer
             };
@@ -2316,7 +2369,7 @@ public final class Kicad {
                 v = Dru.matches(value, names[s.kind()]) ? 1 : 0;
               }
             }
-            case "netclass" -> v = Dru.matches(value, lx.classOf(s.net())) ? 1 : 0;
+            case "netclass" -> v = Dru.hasClass(value, lx.classOf(s.net())) ? 1 : 0; // (as KiCad: any of its classes)
             case "netname" -> v = Dru.matches(value, lx.nameOf(s.net())) ? 1 : 0;
             default -> v = s.layer() >= 0 && s.layer() < lx.layerNames.size() && Dru.matches(value, lx.layerNames.get(s.layer())) ? 1 : 0;
           }

@@ -53,7 +53,7 @@ public final class CostParams {
   /** Connections rerouted against one snapshot of the state, in parallel. */
   public int batch = 1;
 
-  /** Per via: more than an over-full gate ever costs, see {@link #presCap}. */
+  /** Per via. */
   public double viaCost = 170.0;
 
   /** Vias one connection may take. */
@@ -81,7 +81,7 @@ public final class CostParams {
 
   public CostParams() {}
 
-  /** A copy ({@code dataclasses.replace(params)}). */
+  /** A copy. */
   public CostParams copy() {
     CostParams c = new CostParams();
     c.presFac = presFac;

@@ -702,7 +702,7 @@ public final class Check {
       return Num.parse(p.getAsString());
     }
     throw new ClassCastException(
-        "float() argument must be a string or a real number, not '" + v + "'");
+        "a number was expected, not '" + v + "'");
   }
 
   /** Board-level minimums from a .kicad_pro file that a DSN does not carry. */

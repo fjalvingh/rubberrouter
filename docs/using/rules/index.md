@@ -25,9 +25,17 @@ From the `.kicad_pcb` and `.kicad_pro`:
 - the net classes' **differential pair** width and gap.
 
 From the `.kicad_dru`, the **custom design rules**: their clearance and track width rules, with conditions on
-rule areas, courtyards, net classes, net names, the kind of copper and the layer. A rule with any other
-condition is left out, and the summary says so. The gap and skew rules of differential pairs are read for the
-pairs. Length and the other constraints are left to KiCad's check.
+rule areas, courtyards, net classes, net names, the kind of copper and the layer. The gap and skew rules of
+differential pairs are read for the pairs.
+
+!w What the router does not keep to is named in a line starting `WARNING:`, and only KiCad's check of the
+!w result tells whether the board has it:
+!w 
+!w - every other constraint (`edge_clearance`, `hole_clearance`, `hole_size`, `annular_width`, `via_diameter`,
+!w   `disallow`, lengths and so on), with the rules that ask it. Constraints on the silkscreen, on texts and on
+!w   where the parts stand are not named: no routing changes them;
+!w - a rule whose condition uses anything else, which is not used at all;
+!w - a track width rule that holds for no net of the board.
 
 The first lines of a run say what was taken:
 
@@ -42,8 +50,8 @@ vias, 17 holes, 1 texts and drawings on copper, 6 custom rules for clearances an
 
 !w A KiCad file beside the DSN that is there **and cannot be read** is named in a line starting `WARNING:`,
 !w with what the board is then routed without. Such a routing is on other rules than the board's own: mend
-!w the file and route again. A project file that cannot be read stops the command line (status 1), as does a
-!w `--kicad-pro FILE` that is not there (status 2).
+!w the file and route again. A board or project file that cannot be read stops the command line (status
+!w 6; `--dsn-alone` goes on without the board file), as does a `--kicad-pro FILE` that is not there (status 2).
 
 ## Net classes
 
@@ -81,6 +89,14 @@ exactly on a limit.
   closer to their own pads than the edge clearance. Only the vias and traces that join pads to planes keep
   clear of them.
 - Length and matched-length rules other than a pair's skew are not routed to; KiCad's check reports them.
+- **What no rule of the board asks, the router does not know**, and KiCad's check does not report it either:
+  - traces run side by side at the least clearance, also where there is room for more (crosstalk);
+  - a pair or a fast net that changes layer gets no ground via beside it, and nothing tells that a trace runs
+    over a gap in the plane beneath it;
+  - the order of the pads of a net (a terminated bus, a decoupling capacitor between its supply and the pin) is
+    not kept: a net is joined the shortest way.
+
+  Lay such nets by hand and lock them before routing: locked tracks are kept.
 
 !w **Before you have a board made**, import the session into KiCad, refill the zones and run KiCad's design
 !w rules check. The router measures its own result, but KiCad's check is the one that counts.

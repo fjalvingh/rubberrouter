@@ -266,7 +266,7 @@ public final class Dsn {
     return a;
   }
 
-  /** {@code list(zip(nums[1::2], nums[2::2]))}. */
+  /** The points of {@code nums}: the first is a width, then x and y in turn. */
   private static List<double[]> pairs(double[] nums) {
     List<double[]> pts = new ArrayList<>();
     for (int i = 1; i + 1 < nums.length; i += 2) {
@@ -1121,6 +1121,9 @@ public final class Dsn {
     }
 
     design.kicadProblems.addAll(kicadProblems);
+    if (kicad == null && !kicadProblems.isEmpty()) {
+      design.boardUnread = kicadProblems.get(0);
+    }
     design.quote = quoteOf(text);
     if (kicad != null) {
       String taken = Kicad.apply(design, kicad);

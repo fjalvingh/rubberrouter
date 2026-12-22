@@ -1,5 +1,6 @@
 package to.etc.rr.plan;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -93,9 +94,9 @@ class PlanTest {
       Ripup.checkUndo = was;
       Ripup.checkPaths = true;
     }
-    // (these boards' vias are all needed: two nets that must cross. That vias do go where a wire
-    // was in the way was measured on the bench boards, 2026-11-08.)
-    assertTrue(gone >= 0);
+    // (these boards' vias are all needed: two nets that must cross, so none goes. That vias do go where a
+    // wire was in the way was measured on the bench boards, 2026-11-08.)
+    assertEquals(0, gone);
   }
 
   /** Workers are threads, each searching on its own copy: the results do not depend on how many. */

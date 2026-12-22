@@ -42,10 +42,14 @@ kicad = 'not checked by KiCad'
 if os.path.exists(o + '/kicad_check.out'):
     k = open(o + '/kicad_check.out').read().splitlines()
     err = ', '.join(' '.join(l.split()[1:]) for l in k if l.startswith('error')) or 'no error'
+    # (a project may call a clearance a warning: copper that breaks a rule is named whatever its severity)
+    copper = ('clearance', 'hole_clearance', 'copper_edge_clearance', 'track_width', 'shorting_items', 'tracks_crossing', 'annular_width', 'drill_out_of_range')
+    warn = ', '.join(' '.join(l.split()[1:]) for l in k if l.startswith('warning') and l.split()[1] in copper)
+    err += f'; WARNINGS ON COPPER: {warn}' if warn else ''
     rat = [l for l in k if 'ratsnest' in l]
     kicad = f"KiCad: {err} | {rat[0] if rat else 'no count'}"
 print(f"{os.path.basename(o)}: exit {rc}, {head} | {kicad}")
 PY
-grep -E "^STOPPED|variant [0-9]+ of [0-9]+ failed" "$OUT/$B.log" | cut -c1-200
+grep -E "^STOPPED|-> VIOLATIONS|variant [0-9]+ of [0-9]+ failed" "$OUT/$B.log" | cut -c1-200
 echo "$(date '+%F %T') $B done"
 exit $rc

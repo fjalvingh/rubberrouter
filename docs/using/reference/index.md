@@ -43,8 +43,9 @@ Options may be abbreviated to a unique prefix and written `--opt=value`. The exi
 | `--trace-width MM`, `--clearance MM`, `--via DIAMETER DRILL` | override the DSN's rules (`--clearance` sets one clearance for every net, its class's or not) |
 | `--pair WIDTH GAP` | the trace width and the gap of every differential pair, in place of the net class's (a gap that a custom rule sets inside a rule area stays) |
 | `--ignore-keepouts` | drop the DSN's keepout areas |
+| `--dsn-alone` | where the `.kicad_pcb` beside the DSN cannot be read: route on the DSN alone, without the board's holes, own clearances, zones and custom rules (default: the run stops, status 6) |
 | `--margin MM` | extra clearance routed with, so nothing sits on a limit (default 0.001) |
-| `--workers N` | threads (default: all cores; 1 = no parallelism). The routing is the same with any number: fewer workers take longer |
+| `--workers N` | threads (default: all cores, at most 12; 1 = no parallelism). The routing is the same with any number: fewer workers take longer |
 | `--portfolio N` | routing variants raced per pass, the best kept (default 8, whatever the machine; 1 = off). The workers decide how many run at once, not how many are raced: with one worker the eight are routed one after the other |
 | `--heat N` | variants raced at once (default 4), never more than there are workers: `--workers 4 --heat 8` runs a heat's eight four at a time. Each works on one thread and holds a routing of the whole board, so a larger heat is faster on a machine with cores to spare and takes that much more memory (a large board: about 2 GB of heap per variant). A board the first heat connects completely ends there, so on such a board a larger heat lets more variants compete and the result can differ |
 | `--fast` | quicker and less thorough: what costs most time for what it gains is left out (at most 2 variants raced unless `--portfolio` says otherwise; the repair rips a wire of an over-full gap without first trying it elsewhere, and does not negotiate again after a rule was broken), and more connections may stay open. Without it the router does all it can |

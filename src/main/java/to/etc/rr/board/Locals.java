@@ -124,7 +124,7 @@ public final class Locals {
   }
 
   /** The second item of a rule about one (a track width): nothing holds of it. */
-  static final Side NONE = new Side(-2, -1, -1, 0, 0, 0);
+  public static final Side NONE = new Side(-2, -1, -1, 0, 0, 0);
 
   /** A net of the default class whose name no rule names. */
   public static final int NEUTRAL = -3;

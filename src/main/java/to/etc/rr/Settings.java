@@ -562,6 +562,10 @@ public final class Settings {
     for (String problem : design.kicadProblems) {
       notes.add("WARNING: " + problem);
     }
+    String grid = design.gridNote(margin);
+    if (grid != null) {
+      notes.add("WARNING: " + grid);
+    }
     if (edgeClearance > 0) {
       rules.edgeClearance = edgeClearance;
     } else if (found.get("edge_clearance").value() != null) {
@@ -604,10 +608,11 @@ public final class Settings {
     return Files.exists(Path.of(project)) ? project : null;
   }
 
-  /** {@code path.rsplit(".", 1)[0]}. */
+  /** The path without its extension. */
   static String rsplitDot(String path) {
     int dot = path.lastIndexOf('.');
-    return dot < 0 ? path : path.substring(0, dot);
+    // (a dot in a directory's name, ../dir/board, is no extension's)
+    return dot <= Math.max(path.lastIndexOf('/'), path.lastIndexOf(java.io.File.separatorChar)) ? path : path.substring(0, dot);
   }
 
   private static String basename(String path) {

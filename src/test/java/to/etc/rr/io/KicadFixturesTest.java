@@ -34,9 +34,7 @@ class KicadFixturesTest {
   @TempDir Path tmp;
 
   private static Design read(String name) throws Exception {
-    Design d = Dsn.readDsn(DIR.resolve(name + ".dsn").toString());
-    assertEquals(List.of(), d.kicadProblems);
-    return d;
+    return Dsn.readDsn(DIR.resolve(name + ".dsn").toString());
   }
 
   private static JsonObject truth(String name) throws Exception {
@@ -48,16 +46,83 @@ class KicadFixturesTest {
     assertEquals(at.get(1).getAsDouble(), p.getY(), 1e-6, what);
   }
 
-  /** Of a rule file such as fab houses give: what is taken, what is said not to be, and what is passed over. */
+  /** Of a rule file such as fab houses give: what is taken, and a warning for each thing that is not. */
   @Test
   void aRuleFileWithWhatTheRouterDoesNotTake() throws Exception {
     Design d = read("rules");
     assertTrue(d.kicad.contains("3 custom rules for clearances and track widths (clearance, width, both)"), d.kicad);
-    assertTrue(d.kicad.contains("rule 'footprint' not used: the function memberOfFootprint() is not supported"), d.kicad);
-    assertTrue(d.kicad.contains("rule 'wide traces' not used: the property Width is not supported"), d.kicad);
-    for (String rule : List.of("edge", "hole", "hole size", "ring", "via size", "holes apart", "physical", "no vias")) {
-      // FAULT (C5): each is left out without a word; it is to be named
-      assertFalse(d.kicad.contains("'" + rule + "'"), rule + ": " + d.kicad);
+    String not = "the router does not keep to ";
+    String check = ": check the result with KiCad";
+    assertEquals(
+        List.of(
+            not + "edge_clearance, which custom rule 'edge' asks" + check,
+            not + "hole_clearance, which custom rule 'hole' asks" + check,
+            not + "hole_size, which custom rule 'hole size' asks" + check,
+            not + "annular_width, which custom rule 'ring' asks" + check,
+            not + "via_diameter, which custom rules 'via size', 'both' ask" + check,
+            not + "hole_to_hole, which custom rule 'holes apart' asks" + check,
+            not + "physical_clearance, which custom rule 'physical' asks" + check,
+            not + "disallow, which custom rule 'no vias' asks" + check,
+            "custom rule 'footprint' (clearance) is not used: the function memberOfFootprint() is not supported",
+            "custom rule 'wide traces' (clearance) is not used: the property Width is not supported"),
+        d.kicadProblems);
+  }
+
+  /** Rules that ask nothing of the routing, or nothing at all, bring no warning; one no net meets does. */
+  @Test
+  void whichRulesBringNoWarning() throws Exception {
+    for (String e : List.of("dsn", "kicad_pcb")) {
+      Files.copy(DIR.resolve("rules." + e), tmp.resolve("rules." + e));
+    }
+    Files.writeString(
+        tmp.resolve("rules.kicad_dru"),
+        """
+        (version 1)
+        (rule "silk" (constraint silk_clearance (min 0.2mm)))
+        (rule "off" (severity ignore) (constraint edge_clearance (min 0.4mm)))
+        (rule "pair" (constraint skew (max 0.1mm) (within_diff_pairs)) (constraint diff_pair_gap (min 0.1mm)))
+        (rule "some layer" (layer inner) (condition "A.NetName == 'A'") (constraint clearance (min 0.3mm)))
+        (rule "one" (condition "A.NetName == 'A' && A.Layer == 'B.Cu'") (constraint track_width (max 0.2mm)))
+        (rule "nobody" (condition "A.hasNetclass('Power')") (constraint track_width (min 0.5mm)))
+        """,
+        StandardCharsets.UTF_8);
+    assertEquals(
+        List.of("custom rule 'nobody' (track_width) holds for no net of this board as the router reads it"),
+        Dsn.readDsn(tmp.resolve("rules.dsn").toString()).kicadProblems);
+  }
+
+  /**
+   * {@code A.NetClass == 'X'} holds for a net that has X among its classes, as KiCad 10.0.9 has it (asked on
+   * a board with a net of X, which sets no width of its own, so that its class is written "X,Default").
+   * Net A here is of "X,Default", net B of the default class.
+   */
+  @Test
+  void aRuleForANetClassHoldsForANetOfSeveral() throws Exception {
+    String dsn = Files.readString(DIR.resolve("rules.dsn"));
+    int at = dsn.indexOf("    (class kicad_default");
+    String classes = "    (class kicad_default B (circuit (use_via \"Via[0-1]_600:300_um\")) (rule (width 200) (clearance 200)))\n"
+        + "    (class \"X,Default\" A (circuit (use_via \"Via[0-1]_600:300_um\")) (rule (width 200) (clearance 200)))\n";
+    Files.writeString(tmp.resolve("rules.dsn"), dsn.substring(0, at) + classes + "  )\n  (wiring)\n)\n", StandardCharsets.UTF_8);
+    Files.copy(DIR.resolve("rules.kicad_pcb"), tmp.resolve("rules.kicad_pcb"));
+    // condition -> whether it holds for A, for B
+    Object[][] said = {
+      {"A.NetClass == 'X'", true, false},
+      {"A.NetClass == 'x'", true, false},
+      {"A.NetClass == 'X*'", true, false},
+      {"A.NetClass == 'X,Default'", true, false},
+      {"A.NetClass == 'Default'", true, true},
+      {"A.NetClass != 'X'", false, true},
+      {"A.NetClass != 'Default'", false, false},
+      {"A.hasNetclass('X')", true, false},
+    };
+    for (Object[] s : said) {
+      Files.writeString(
+          tmp.resolve("rules.kicad_dru"),
+          "(version 1)\n(rule \"r\" (condition \"" + s[0] + "\") (constraint track_width (max 0.15mm)))\n",
+          StandardCharsets.UTF_8);
+      Design d = Dsn.readDsn(tmp.resolve("rules.dsn").toString());
+      assertEquals((boolean) s[1] ? 0.15 : 0.2, d.board.rules.widthIn(d.netIds.get("A"), 0, 0L), 1e-9, s[0] + " for A");
+      assertEquals((boolean) s[2] ? 0.15 : 0.2, d.board.rules.widthIn(d.netIds.get("B"), 0, 0L), 1e-9, s[0] + " for B");
     }
   }
 
@@ -71,10 +136,8 @@ class KicadFixturesTest {
     int offset = 0;
     for (Kicad.KicadPad p : Kicad.readKicad(DIR.resolve("offset.kicad_pcb").toString()).pads) {
       JsonObject t = truth.getAsJsonObject(p.ref + "-" + p.number);
-      boolean moved = !t.get("hole").equals(t.get("copper"));
-      offset += moved ? 1 : 0;
-      // FAULT (C19): the hole of a pad with an offset is put in the middle of its copper; it is to be at "hole"
-      assertAt(t.getAsJsonArray(moved ? "copper" : "hole"), p.hole.getCentroid(), p.ref + "-" + p.number + " hole");
+      offset += t.get("hole").equals(t.get("copper")) ? 0 : 1;
+      assertAt(t.getAsJsonArray("hole"), p.hole.getCentroid(), p.ref + "-" + p.number + " hole");
     }
     assertEquals(2, offset);
   }

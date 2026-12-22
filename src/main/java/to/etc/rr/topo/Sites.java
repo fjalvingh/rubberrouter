@@ -1546,7 +1546,6 @@ public final class Sites {
    * Also those surroundings: every triangle that touches the hole. null if they do not form a ring.
    */
   private static Ring ring(PlanarMap pmap, Site site) {
-    // (py: a set; only its members matter, or it is sorted)
     TreeSet<Integer> roundHole = new TreeSet<>();
     for (int e : spokesAndHole(site)) {
       for (int j = 0; j < 2; j++) {

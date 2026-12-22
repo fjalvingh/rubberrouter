@@ -375,7 +375,7 @@ is mended.
   complete and sound, but no 2-second board. **Timed that day, once each** (`notes/18-review-3.md`):
   pic-programmer 4 s, complete; lily58-pro 25 s, 317 of 319; amdcpu-orig 456 s and 7 GB, complete; coldfire
   813 s, 326 of 327, **and 199 `track_width` errors in KiCad: a trace narrowed to the board's least width
-  (0.19812 mm) is written as 0.1981 by the session's rounding, a fault to mend in T45**. Few boards, each
+  (0.19812 mm) is written as 0.1981 by the session's rounding** (mended the same day: a width is never rounded down, `Ses.w`). Few boards, each
   earning its place (the user, `decisions.md`): which go in is not decided, but **km11g-big stays and
   amdcpu-orig is not the stand-in** (the user, 2026-12-22: his own board, and dear; another's is looked for).
   Boards by others for that place, once each (`notes/18-review-3.md`): juno-chorus (GPL 3, 14 s), tiny-8088
@@ -451,22 +451,24 @@ is mended.
   message; tests for `Perturb.compare`. No hosted CI (the user, 2026-12-22, `decisions.md`). Left: the plugin's new
   messages are not tried inside the editor. **For T46**: `Ripup.same` compares the stored gate paths, and they do go
   stale on `PlanTest`'s boards; with `-Dwe.x.paths=true` they do not. `PlanTest` compares them only with that switch.
-- **T45. The quick wins** (step 4). Each small; none changes a routing, so the bench stays byte for byte,
-  unless said. (1) **Count the gates that hold 15 wires** in a finished mainboard run, and on which nets' ways
-  they lie (C4; T11): an hour, and it decides part of T50. (2) A `WARNING:` line for every custom rule not
-  honoured, by name and constraint (C5; the larger mend is T48). (3) The stitching's report says when its cap
-  of four was what stopped it (E3: a 5 mm trace is reported as "all as many as their width asks"). (4)
-  Resistance and current at a 10 C rise printed for every narrowed run, those in a courtyard and to the power
-  balls too (E4; what T7's definition asks of a narrowing). (5) `tools/narrow_check.py` reads `m` as milli (E6:
-  a 10 milliohm shunt is now read as 10 megohm, the unsafe direction for T7). (6) `corridorCap`'s set of
-  triangles walked in a fixed order (C13), shown byte for byte on the bench. (7) A pad's drill offset (C19): checked
-  against KiCad 2026-12-22, it is wrong (the hole stays, the copper moves); to be mended, `KicadFixturesTest` turned round. (8) A warning where the DSN's grid is coarser
-  than the margin (F7); a stop, with a switch to go on, where the `.kicad_pcb` beside the DSN cannot be read
-  (F8). (9) The documentation's "Known limits" says what is not modelled (L5; E8 to E10: spacing beyond the
-  least clearance, reference planes and return vias, matched lengths and net topology). (10) The command
-  line's small traps (P10) and the stale comments and Python words (P11). (11) The tests that cannot fail or
-  that hang on the clock (P9). (12) The plugin's work folder removed after a run, and a test for `core.py`
-  (P7).
+- **T45. The quick wins** (step 4). Each small; none changes a routing, so the bench stays byte for byte, unless said.
+  **Done 2026-12-22** (`18-review-3.md`, 17:54 on): (2) a `WARNING:` for every custom rule not honoured; (3) the
+  stitching's report says when its cap of four was what stopped it; (5) `tools/narrow_check.py` reads `10m` as milliohm;
+  (7) a drill's offset leaves the hole where the pad is; (8, the half) a warning where
+  the DSN's grid is coarser than the margin; (9) "Known limits" says what is not modelled; (10) the command line's
+  traps. Beside them, both faults of the routing found by the wide set: a rule on `A.NetClass` for a net of several
+  classes, and the clearance of another net's class in the pairs' first stage.
+  (4) The narrowed supply runs of a ball array (`Router`, "drawn narrower than their class") give the worst single run's
+  length, resistance and current at a 10 C rise (`plan.Carry`). (8) The command line stops where the `.kicad_pcb`
+  cannot be read; `--dsn-alone` goes on. (11) The stale comments and Python words, the test that could not fail and the
+  one on the clock. (12, the half) `kicad-plugin/test_core.py`, run by `tools/check.sh`.
+  Also: a trace's width is never rounded down in the session (coldfire).
+  **To do**: (6) `corridorCap`'s triangles in a fixed order (C13): **not byte for byte** (a `TreeSet` moves km11g-big: 276
+  vias for 283, complete both), so a change of the routing, to be judged over perturbed runs or left.
+  (1) **the gates that hold 15 wires on a mainboard run** (C4; T11): the stage log now says it for every
+  run ("gates: at most N wires on one, M full at 15: nets", after `negotiated` and `settled`); to be read off the
+  next mainboard run; it decides part of T50. **For the user**: whether the plugin's work folder is removed after a good
+  import (P7): the documentation says it is there to look into a problem, so it was left.
 - **T46. The `we.x.*` corrections decided on consistency** (step 5, first; C2). Six corrections of known
   stale-state faults are off (`x.paths`, `x.restore`, `x.hold`, `x.catchUp`, `x.hist`, `x.viaApart`), left so
   on 2026-12-07 after two mainboard seeds (4 fewer routed, inside the noise). With T44's checker on: do the
@@ -476,8 +478,8 @@ is mended.
   `Settings.applyRules` differ (the edge clearance where the project ignores it, `--ignore-keepouts`, an
   unreadable project file; options the window cannot reach: `--no-breakout`, `--pair`, `--heat`). The plugin
   routes in the window, every measurement is made through the command line.
-- **T48. Rule fidelity** (C5, C6, F1 to F6). **Found 2026-12-22 (T43)**: a rule's greatest width is not kept and not
-  measured (stm32h7-hdmi-sodimm, 199 errors); a zone's hole is read as filled, and as a zone of its own (F3); zones on
+- **T48. Rule fidelity** (C5, C6, F1 to F6). **Found 2026-12-22 (T43)**: `A.NetClass == 'X'` did not hold for a net of the
+  classes `X,Default` (mended the same day); a zone's hole is read as filled, and as a zone of its own (F3); zones on
   `F&B.Cu` lose their settings (F9). The FAULT lines of `KicadFixturesTest` hold the last two and C5. (1) A custom rule whose condition is not understood applied as the
   larger clearance (the condition's "unknown" value already does that in `Locals.pair`), not dropped. (2) The
   constraints fab-house files use taken: `edge_clearance`, `hole_clearance`, `annular_width`, `via_diameter`,

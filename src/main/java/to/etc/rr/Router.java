@@ -28,6 +28,7 @@ import to.etc.rr.geom.Geo;
 import to.etc.rr.geom.Exits;
 import to.etc.rr.geom.Spatial;
 import to.etc.rr.io.Kicad;
+import to.etc.rr.plan.Carry;
 import to.etc.rr.plan.Breakout;
 import to.etc.rr.plan.PairNets;
 import to.etc.rr.plan.Candidates;
@@ -59,6 +60,7 @@ import to.etc.rr.realize.Teardrop;
 import to.etc.rr.realize.Terminals;
 import to.etc.rr.realize.Tidy;
 import to.etc.rr.topo.CostParams;
+import to.etc.rr.topo.Kernel;
 import to.etc.rr.topo.PlanarMap;
 import to.etc.rr.topo.Runs;
 import to.etc.rr.topo.Runs.GatePath;
@@ -1096,6 +1098,7 @@ public final class Router {
         double w = board.rules.width(n);
         double least = Double.POSITIVE_INFINITY;
         double len = 0.0;
+        double[] worst = {0.0, 0.0, 0.0}; // (the narrow run of most resistance: its length, ohms, amperes)
         for (var e : lines.entrySet()) {
           Integer net = wireNet.get(e.getKey());
           Integer layer = wireLayer.get(e.getKey());
@@ -1103,13 +1106,20 @@ public final class Router {
             continue;
           }
           List<double[]> pts = e.getValue();
+          boolean face = layer == 0 || layer == board.layers.size() - 1; // (an outer layer)
+          double[] run = {0.0, 0.0, Double.POSITIVE_INFINITY};
           for (int k = 0; k + 1 < pts.size(); k++) {
             double[] p = pts.get(k);
             double[] q = pts.get(k + 1);
             double here = board.rules.widthAt(n, layer, (p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0);
             if (here < w - 1e-9) {
-              len += Geo.hypot(q[0] - p[0], q[1] - p[1]);
+              double l = Geo.hypot(q[0] - p[0], q[1] - p[1]);
+              len += l;
               least = Math.min(least, here);
+              run = new double[] {run[0] + l, run[1] + Carry.ohms(l, here), Math.min(run[2], Carry.amps(here, face))};
+              worst = run[1] > worst[1] ? run : worst;
+            } else {
+              run = new double[] {0.0, 0.0, Double.POSITIVE_INFINITY};
             }
           }
         }
@@ -1121,7 +1131,9 @@ public final class Router {
                   + Num.g(least)
                   + " mm wide where its class asks "
                   + Num.g(w)
-                  + " mm (inside the part to reach those balls, and at narrowed ends): give it copper there, a"
+                  + " mm (inside the part to reach those balls, and at narrowed ends; the worst single run "
+                  + Carry.said(worst[0], worst[1], worst[2])
+                  + " at a 10 C rise, for copper of 35 um): give it copper there, a"
                   + " pour or a plane area, if it carries much");
           thin.add(
               board.netNames.getOrDefault(n, "net " + n)
@@ -1130,7 +1142,8 @@ public final class Router {
                   + " mm at "
                   + Num.g(least)
                   + " where its class asks "
-                  + Num.g(w));
+                  + Num.g(w)
+                  + " (worst run " + Carry.said(worst[0], worst[1], worst[2]) + ")");
         }
       }
       for (var e : fed.entrySet()) {
@@ -1153,7 +1166,8 @@ public final class Router {
       if (!thin.isEmpty()) {
         powered +=
             "; drawn narrower than their class (inside the part to reach those balls, and at narrowed"
-                + " ends; give them copper there, a pour or a plane area, if they carry much): "
+                + " ends; give them copper there, a pour or a plane area, if they carry much; the current is that of a 10 C"
+                + " rise by IPC-2221, for copper of 35 um): "
                 + String.join(", ", thin);
       }
     }
@@ -2900,6 +2914,29 @@ public final class Router {
     }
   }
 
+  /**
+   * The most wires any gate holds, and how many gates are at the most one may hold ({@code Kernel.SLOTS} less one,
+   * whatever its width), with the nets on them: past that a wire is turned away with no price told.
+   */
+  private static String fullest(Context ctx) {
+    int most = 0;
+    int full = 0;
+    Set<String> nets = new java.util.TreeSet<>();
+    for (Layer l : ctx.layers) {
+      for (int e = 0; e < l.state.gateOrder.size(); e++) {
+        var row = l.state.gateOrder.get(e);
+        most = Math.max(most, row.size());
+        if (row.size() >= Kernel.SLOTS - 1) {
+          full++;
+          for (int k = 0; k < row.size(); k++) {
+            nets.add(ctx.board.netNames.getOrDefault(l.state.netOf(row.get(k)), "?"));
+          }
+        }
+      }
+    }
+    return "  gates: at most " + most + " wires on one, " + full + " full at " + (Kernel.SLOTS - 1) + (full == 0 ? "" : ": " + String.join(", ", nets));
+  }
+
   /** Notes in {@link Context#stages} what stands now (it changes nothing). */
   private static void stage(Context ctx, String what, Realized now) {
     if (Context.CHECK_VIAS) {
@@ -2918,6 +2955,9 @@ public final class Router {
     ctx.stages.add(
         what + " open " + ctx.unrouted.size() + " over " + Ripup.overCount(ctx)
             + (now == null ? "" : " violations " + now.violations().size()) + kinds);
+    if (what.equals("negotiated") || what.equals("settled")) {
+      ctx.stages.add(fullest(ctx));
+    }
     if (now != null && to.etc.rr.realize.Relax.WHY) { // T9 measurement
       for (Layer l : ctx.layers) {
         List<String> found = to.etc.rr.realize.Relax.WHY_FOUND.remove(l.state);

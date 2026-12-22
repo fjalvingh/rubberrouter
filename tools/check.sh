@@ -29,11 +29,13 @@ for f in glob.glob(sys.argv[1] + '/*.xml'):
             bad += 1; print('  FAILED', c.get('classname') + '.' + c.get('name'))
 print(f'{n} tests, {bad} failed, {skip} skipped')
 PY
+python3 kicad-plugin/test_core.py > "$OUT/plugin.log" 2>&1; plugin=$?
 ./gradlew -q fatJar >> "$OUT/suite.log" 2>&1 || { echo "THE JAR DOES NOT BUILD: $OUT/suite.log"; exit 1; }
 JAR=$ROOT/build/libs/rr-$(sed -n "s/^version = '\(.*\)'/\1/p" build.gradle)-all.jar
 echo "the bench ... ($JAR)"
 bash "$ROOT/tools/bench.sh" "$JAR" "$OUT" | tee "$OUT/bench.txt"; bench=${PIPESTATUS[0]}
 [ $suite = 0 ] && echo "suite: passed" || echo "suite: FAILED (exit $suite, $OUT/suite.log)"
+[ $plugin = 0 ] && echo "plugin: passed" || echo "plugin: FAILED (exit $plugin, $OUT/plugin.log)"
 if [ "$bench" = 0 ]; then echo "bench: passed"
 else echo "bench: FAILED: $(grep -E 'DIFF|NO SESSION|LEFT OUT|STOPPED' "$OUT/bench.txt" | awk '{print $1}' | paste -sd' ')"; fi
-[ $suite = 0 ] && [ "$bench" = 0 ]
+[ $suite = 0 ] && [ $plugin = 0 ] && [ "$bench" = 0 ]

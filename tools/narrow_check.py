@@ -25,16 +25,19 @@ MM = 1e6
 
 
 def parse_ohms(value):
-    """A resistor's value in ohm, or None: 4.7k, 4k7, 10K, 470, 1M, 0R, R010, 0.1R, 100R 1%."""
-    tok = value.strip().split()[0].lower().replace('ω', 'r').replace('ohm', 'r') if value.strip() else ''
-    mult = {'r': 1.0, 'k': 1e3, 'm': 1e6}
-    m = re.fullmatch(r'(\d+)([rkm])(\d+)', tok)
+    """A resistor's value in ohm, or None: 4.7k, 4k7, 10K, 470, 1M, 10m (milli), 0R, R010, 0.1R, 100R 1%."""
+    tok = value.strip().split()[0] if value.strip() else ''
+    tok = re.sub('meg', 'M', tok, flags=re.I)
+    tok = re.sub('ohms?|[Ωωr]', 'R', tok, flags=re.I).replace('K', 'k')
+    tok = re.sub('(?<=[kmM])R$', '', tok)
+    mult = {'R': 1.0, 'k': 1e3, 'M': 1e6, 'm': 1e-3}  # (10m is a shunt of 10 milliohm, 10M is 10 megohm)
+    m = re.fullmatch(r'(\d+)([RkMm])(\d+)', tok)
     if m:
         return float(m.group(1) + '.' + m.group(3)) * mult[m.group(2)]
-    m = re.fullmatch(r'(\d*\.?\d+)([rkm]?)', tok)
+    m = re.fullmatch(r'(\d*\.?\d+)([RkMm]?)', tok)
     if m:
-        return float(m.group(1)) * mult.get(m.group(2) or 'r', 1.0)
-    m = re.fullmatch(r'r(\d+)', tok)
+        return float(m.group(1)) * mult.get(m.group(2) or 'R', 1.0)
+    m = re.fullmatch(r'R(\d+)', tok)
     if m:
         return float('0.' + m.group(1))
     return None

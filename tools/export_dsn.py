@@ -90,3 +90,5 @@ pads = sum(len(list(f.Pads())) for f in board.GetFootprints())
 print('%s: removed %s, kept locked %s, scoping rule areas %s; %d footprints, %d pads, %d nets, net classes %s, %d copper layers, %d zones; export %s -> %s' % (
     name, kinds, kept, area_names, len(board.GetFootprints()), pads, board.GetNetCount(), sorted(classes),
     board.GetCopperLayerCount(), len(list(board.Zones())), ok, dsn))
+if not ok:
+    raise SystemExit('the export failed')

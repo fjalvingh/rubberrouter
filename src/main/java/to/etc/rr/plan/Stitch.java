@@ -112,6 +112,7 @@ public final class Stitch {
     Map<String, int[]> perNet = new TreeMap<>(); // net name -> {vias added, vias wanted}
     int joints = 0;
     int full = 0;
+    int capped = 0; // (whose width asks more than MOST)
     for (var e : linesAt.entrySet()) {
       Pad v = byId.get(e.getKey());
       Map<Integer, List<List<double[]>>> byLayer = e.getValue();
@@ -144,10 +145,12 @@ public final class Stitch {
         }
         copper.put(l.getKey(), UnaryUnionOp.union(parts));
       }
-      int want = Math.min(MOST, (int) Math.ceil(width / (2.0 * r) - 1e-9));
+      int asked = (int) Math.ceil(width / (2.0 * r) - 1e-9);
+      int want = Math.min(MOST, asked);
       if (want < 2) {
         continue;
       }
+      capped += asked > MOST ? 1 : 0;
       joints++;
       Geometry centres = inside.computeIfAbsent(r, k -> Room.viaCentres(board, k, edge));
       double keep = room.keepOf(v.netId);
@@ -191,6 +194,7 @@ public final class Stitch {
             + joints
             + " where a trace wider than its via changes layer ("
             + (full == joints ? "all as many as their width asks" : full + " of " + joints + " as many as their width asks, the rest have no room")
+            + (capped == 0 ? "" : "; but " + capped + " by their width ask more than the " + MOST + " vias the router places at one: add the rest by hand")
             + "): "
             + String.join(", ", parts);
     return new Result(List.copyOf(added), said);

@@ -46,7 +46,7 @@ public final class PairTune {
    */
   static final boolean ROUND = !"false".equals(System.getProperty("we.pairs.tune.round"));
 
-  /** Straight pieces a rounded corner (a quarter circle) is drawn with: the SES carries no arcs. */
+  /** Straight pieces a rounded corner (a quarter circle) is drawn with (the session writes them as arcs: {@code io.Arcs}). */
   static final int ARC_PIECES = 8;
 
   /**

@@ -56,6 +56,24 @@ public final class Design {
    */
   public List<String> kicadProblems = new ArrayList<>();
 
+  /** Why the {@code .kicad_pcb} beside the DSN could not be read (null: it was, or there is none). */
+  public String boardUnread;
+
+  /**
+   * What to warn of where the session's grid, the DSN's own, is coarser than the margin (mm) the board is
+   * routed with: a point is rounded by up to half a step, and copper laid at the clearance may then stand
+   * nearer than it. Null where it is not.
+   */
+  public String gridNote(double margin) {
+    double half = Dsn.unitMm(unit.toLowerCase(java.util.Locale.ROOT)) / resolution / 2.0;
+    return half <= margin + 1e-12
+        ? null
+        : "the DSN's resolution (" + unit + " " + resolution + ") rounds the session's points by up to "
+            + to.etc.rr.util.Num.g(half) + " mm, more than the margin of " + to.etc.rr.util.Num.g(margin)
+            + " mm the board is routed with: copper may stand nearer than its clearance (export with a finer"
+            + " resolution, or give a larger margin)";
+  }
+
   /** One {@code (place ...)} of the placement section, in file units. */
   public record Placement(
       String image, String ref, double x, double y, String side, double rot) {}

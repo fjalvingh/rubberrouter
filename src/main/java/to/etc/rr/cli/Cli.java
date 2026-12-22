@@ -216,6 +216,9 @@ public final class Cli {
     /** {width, gap} of every differential pair, in place of what the input says; null: the input's. */
     public double[] pair;
     public boolean ignoreKeepouts;
+
+    /** Route on the DSN alone where the KiCad board beside it cannot be read. */
+    public boolean dsnAlone;
     public double margin = 0.001;
     public Integer workers;
     public int portfolio = 0;
@@ -259,7 +262,7 @@ public final class Cli {
           + "          [--no-ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
           + "          [--trace-width MM] [--clearance MM] [--via DIAMETER DRILL]\n"
           + "          [--pair WIDTH GAP]\n"
-          + "          [--ignore-keepouts] [--margin MM] [--workers N] [--portfolio N]\n"
+          + "          [--ignore-keepouts] [--dsn-alone] [--margin MM] [--workers N] [--portfolio N]\n"
           + "          [--heat N] [--fast] [--quiet] [--seed SEED]\n"
           + "          [--checkpoints DIR] [--checkpoint-every N] [--go-on] [--go-on-from DIR]\n"
           + "          [--notes FILE]\n"
@@ -333,9 +336,12 @@ public final class Cli {
           + "  --pair WIDTH GAP      the trace width and the gap of every differential pair (mm), in\n"
           + "                        place of the net class's\n"
           + "  --ignore-keepouts     drop the keepout areas of the DSN\n"
+          + "  --dsn-alone           where the .kicad_pcb beside the DSN cannot be read: route on the\n"
+          + "                        DSN alone, without the board's holes, own clearances, zones and\n"
+          + "                        custom rules (default: stop)\n"
           + "  --margin MM           extra clearance to route with, so nothing sits exactly on a\n"
           + "                        limit (default 0.001)\n"
-          + "  --workers N           threads to use (default: all cores; 1 = no parallelism).\n"
+          + "  --workers N           threads to use (default: all cores, at most 12; 1 = no parallelism).\n"
           + "                        The routing is the same with any number\n"
           + "  --portfolio N         routing variants raced per pass, best kept (default 8;\n"
           + "                        1 = off). The workers decide how many run at once\n"
@@ -347,7 +353,8 @@ public final class Cli {
           + "                        --portfolio says otherwise, a plainer repair), and more\n"
           + "                        connections may stay open (default: all the router can do)\n"
           + "  --quiet               no progress bar\n"
-          + "  --seed SEED\n"
+          + "  --seed N              the seed of the router's random draws: the same seed gives the\n"
+          + "                        same result\n"
           + "  --checkpoints DIR     write checkpoints of the run to DIR, to go on from where it\n"
           + "                        stopped (--go-on): each variant every so many rounds of\n"
           + "                        its negotiation and at each repair round, a file of its\n"
@@ -393,6 +400,7 @@ public final class Cli {
           "--via",
           "--pair",
           "--ignore-keepouts",
+          "--dsn-alone",
           "--margin",
           "--workers",
           "--portfolio",
@@ -564,6 +572,7 @@ public final class Cli {
         case "--narrow-nets" -> a.narrowNets = true;
         case "--no-ses-teardrops" -> a.noSesTeardrops = true;
         case "--ignore-keepouts" -> a.ignoreKeepouts = true;
+        case "--dsn-alone" -> a.dsnAlone = true;
         case "--quiet" -> a.quiet = true;
         case "--edge-clearance" -> a.edgeClearance = floatArg(name, one.get());
         case "--trace-width" -> a.traceWidth = floatArg(name, one.get());
@@ -614,6 +623,12 @@ public final class Cli {
     }
     if (a.goOn && a.goOnFrom != null) {
       throw error("argument --go-on-from: not with --go-on");
+    }
+    if (a.margin < 0) {
+      throw error("argument --margin: not less than 0, not " + Num.g(a.margin));
+    }
+    if (a.via != null && !(a.via[1] > 0 && a.via[1] < a.via[0])) {
+      throw error("argument --via: a hole of " + Num.g(a.via[1]) + " mm in a via of " + Num.g(a.via[0]) + " mm");
     }
     if (a.checkpointEvery < 1) {
       throw error("argument --checkpoint-every: at least 1, not " + a.checkpointEvery);
@@ -811,6 +826,14 @@ public final class Cli {
     }
     for (String problem : design.kicadProblems) {
       out.println("WARNING: " + problem);
+    }
+    if (design.boardUnread != null && !args.dsnAlone) {
+      throw new to.etc.rr.board.BadInput(
+          design.boardUnread + ". Mend or remove that file, or route without it all the same (--dsn-alone)");
+    }
+    String grid = design.gridNote(args.margin);
+    if (grid != null) {
+      out.println("WARNING: " + grid);
     }
     out.println(
         "rules: trace "
@@ -1655,10 +1678,11 @@ public final class Cli {
     return out.toString();
   }
 
-  /** {@code path.rsplit(".", 1)[0]}. */
+  /** The path without its extension. */
   static String rsplitDot(String path) {
     int dot = path.lastIndexOf('.');
-    return dot < 0 ? path : path.substring(0, dot);
+    // (a dot in a directory's name, ../dir/board, is no extension's)
+    return dot <= Math.max(path.lastIndexOf('/'), path.lastIndexOf(java.io.File.separatorChar)) ? path : path.substring(0, dot);
   }
 
   /** {@code os.path.splitext(path)[0]}. */

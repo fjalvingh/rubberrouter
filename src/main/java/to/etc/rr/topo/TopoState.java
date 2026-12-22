@@ -165,7 +165,7 @@ public final class TopoState {
     return corner[3 * t + k];
   }
 
-  private int netOf(int wire) {
+  public int netOf(int wire) {
     return net.getOrDefault(wire, -1);
   }
 

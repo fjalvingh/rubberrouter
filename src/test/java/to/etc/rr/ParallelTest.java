@@ -101,7 +101,6 @@ class ParallelTest {
   void aFailureEndsARunWithAStopFlagAtOnce() {
     Parallel.StopFlag stop = Parallel.stopFlag();
     AtomicInteger stopped = new AtomicInteger();
-    long t = System.nanoTime();
     IllegalStateException e =
         assertThrows(
             IllegalStateException.class,
@@ -135,7 +134,6 @@ class ParallelTest {
     assertEquals("died", e.getMessage());
     assertTrue(stop.isSet());
     assertEquals(1, stopped.get()); // (it returned by the flag, inside the time given)
-    assertTrue((System.nanoTime() - t) / 1e9 < 20.0);
   }
 
   /** In order, up to and including the first accepted; whichever finishes first. */

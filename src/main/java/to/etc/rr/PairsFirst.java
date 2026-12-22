@@ -71,12 +71,23 @@ public final class PairsFirst {
       pairNets.add(p.n());
     }
     // Stage 1: the pair nets alone (and the plane nets, whose vias the pairs must leave room for)
+    // (A pad without its net is without its class: where that asks more than the pairs keep of
+    // themselves, the pad asks it. Only there: a pad's own clearance holds inside a rule area too, where
+    // a custom rule may allow less.)
+    double kept = Double.POSITIVE_INFINITY;
+    for (Pair p : board.pairs) {
+      kept = Math.min(kept, Math.max(board.rules.clearance(-1), board.rules.between(p.p(), p.n())));
+    }
     Board alone = board.shallowCopy();
     alone.pads = new ArrayList<>();
     for (Pad q : board.pads) {
       if (q.netId >= 0 && !pairNets.contains(q.netId) && !board.planeNets.contains(q.netId)) {
         Pad c = q.copy();
         c.netId = -1;
+        double asks = board.rules.clearance(q.netId);
+        if (asks > kept + 1e-9) {
+          c.clearance = Math.max(c.clearance, asks);
+        }
         alone.pads.add(c);
       } else {
         alone.pads.add(q);
