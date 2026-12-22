@@ -171,7 +171,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 ## Build and check
 
 - **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference).
-- `./gradlew -q test fatJar` runs the tests (436 on 2026-12-22, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+- `./gradlew -q test fatJar` runs the tests (437 on 2026-12-22, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with

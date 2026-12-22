@@ -365,6 +365,24 @@ class RouterTest {
     assertTrue(why.blockers().stream().allMatch(b -> b.kind() == Diagnosis.Kind.COPPER), () -> "round it " + why.blockers());
   }
 
+  /** A pad fenced in by other pads: the report names those, not a keepout where the board has none. */
+  @Test
+  void aPadShutInByPadsIsSaidToBe() {
+    Board board = Board.rectangle(20, 20, new Rules(0.2, 0.2), null);
+    board.pads.add(Pad.circle(0, 10, 10, 0.5, 0));
+    board.pads.add(Pad.circle(1, 3, 3, 0.5, 0));
+    for (int i = 0; i < 12; i++) { // (a ring of radius 2: 0.04 mm between two of them)
+      double a = Math.PI * i / 6;
+      board.pads.add(Pad.circle(2 + i, 10 + 2 * Math.cos(a), 10 + 2 * Math.sin(a), 0.5, 1 + i));
+    }
+    RoutingResult result = route(board);
+    assertEquals(1, result.why.size());
+    Diagnosis.Open why = result.why.get(0);
+    assertEquals(Diagnosis.Cause.WALLED, why.cause());
+    assertFalse(why.blockers().isEmpty());
+    assertTrue(why.blockers().stream().allMatch(b -> b.kind() == Diagnosis.Kind.PAD && b.net() != 0), () -> "round it " + why.blockers());
+  }
+
   /**
    * A wall with a gap that holds one trace, and two connections that must pass it: one is routed,
    * and the other says why it is open ({@link Diagnosis}): no room in the gap, which lies between

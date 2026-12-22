@@ -565,3 +565,40 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   (`Ripup.untangle`). With `-Dwe.x.paths=true` those three pass, and km11g-small and rp2040-minimal too (not run without it), and all
   five sessions are the reference's byte for byte. rp2350-pico2-bb48, ulx3s and km11g-big with it are running. The checker
   compares the state after an undone try only: it says nothing of the five other corrections by itself.
+- **coldfire with the width fix** (`runs/day22/coldfire-w`, 838 s): 326 of 327, 254 vias, KiCad **no error** (199 width errors before), 1 open: the
+  routing as before.
+- **kintex-pcie with the pairs' stop off** (chatelet, T42's jar, 2470 s): 223 of 232, 494 vias, KiCad no error, 23 open in 5 nets; all eight
+  variants end with 9 unrouted (the first two, DDR_DQ2 and DDR_DM at U1: "no way at all", a keepout round them; not looked into).
+- **T46, `we.x.paths` on the whole bench** (18:49): with it on and the undo checker, rp2350-pico2-bb48, ulx3s and km11g-big pass too and are the
+  reference's byte for byte. So eight of the nine boards were run with it, all clean and unchanged; pic-programmer passes without it. The fault
+  is shown on three boards at the defaults. Owed before it is the default: the suite with it on, and a mainboard run.
+- **T46, the suite with the corrections on** (19:00, `runs/day22/suite-x`): `x.paths` alone 436 of 436; all six 435, the one that fails
+  (`RouterBgaTest.theDeepBallsOfABgaAreRoutedFromTheirDogbones`, line 71) fails with `x.hist` alone too and not with the five others. The
+  board is routed whole there; the test looks up a second-ring ball's way out that is not in the result (not looked into further).
+- **How often each fault occurs at the defaults** (a scratch jar that counts, the routing the same: nine sessions the reference's;
+  `runs/night22/xcount.patch`, logs in `runs/day22/xcount`): **`paths`**: every wire an undo moved back had a stale stored path (pico-vga 47,
+  lily58-pro 1360, ulx3s 1150, rp2350 6280). **`hist`**: new via sites that start with an old site's price: rp2350 87 046 of 184 105, ulx3s
+  1009 of 20 810, lily58-pro 448 of 6494. **`hold`**: ulx3s, 4 connections held open, all 4 placed. **`viaApart`**: rp2350 and ulx3s have vias
+  smaller than the largest. **`catchUp`**: transitions behind at 6067 of 73 269 routes read back on rp2350, 184 of 13 067 on ulx3s, never
+  another route for it. **`restore`**: sites do get another net, but the cache was never served stale.
+- **The night of 2026-12-22 to 23 on pere** (the user: until 9:00; `runs/night22`, `queue.txt`, `results.txt`, the counting jar, heat 8, 16 GB, two
+  at a time, about 2:40 each): the mainboard at the defaults, seed 0 (`c-s0`: against `mbg-s0`, the counts, the gate count of T45);
+  the five corrections without `hist`, seeds 0 to 4 (`five-s*`); `x.hist`, seeds 0 to 3 (`hist-s*`). What they decide: whether the corrections do
+  harm on the mainboard, by KiCad's open connections against `mbg-s*` (11, 11, 12, 11, 11); a set stops when it is plainly a loss.
+- **cm5io whole, the two versions** (chatelet, stop off, seed 0): T42's jar (`runs/cm5io-nostop`, 3642 s) 232 of 256, 411 vias, 19 of 32 pairs laid first,
+  variants [24, 25, 25, 32, 20, 24, 23, 23], KiCad 16 open, 95 clearance findings (a warning in that project); with the class clearance kept in
+  the pairs' first stage (`runs-pc`, 3031 s) 199 of 245, 341 vias, 18 pairs, variants [44, 48, 51, 48, 44, 50, 56, 51], **43 open**, 25 clearance (24 pad
+  against pad, the board's own; one the router's: /USB3-0-RX's P to N 0.1274 where 0.13 is asked, drawn 2.6 um short). The pairs laid are others,
+  and shut in the SD connector (54.9 mm2) and the GPIO lines. Chance or not: seeds 1 and 2 of both are running (`rr-t43/runs-seeds`). **The
+  wide set is measured.**
+- **"Round it a keepout" was often untrue**: at the rim of a pocket of free space the diagnosis said "a keepout" without looking (cm5io has no
+  rule area at all). `Diagnosis.Who.rim` names the nearest pad, kept copper or keepout, the connection's own net left out
+  (`RouterTest.aPadShutInByPadsIsSaidToBe`). Only the report; ulx3s' session the reference's (`runs/day22/rim`).
+- **The bench's ulx3s is an old export**: its DSN has 41 full keepouts, of which 32 are rule areas that forbid only copper pours (8 keepouts in
+  `boards-large/ulx3s.dsn`), and no `.kicad_pcb` beside it to say so: 254 pads lie "inside a keepout" and cannot be reached, hence 219 of 607. As
+  a check for the same bytes it works; as a measure of the router it does not. **For the user: replace it by the right export, or leave it.**
+- **The whole check of the report's fix** (`runs/day22/check-rim`): 437 tests, the nine sessions the reference's.
+- **19:15: the five corrections (without `hist`) stop the mainboard after its pairs** (`runs/night22/five-s0`, 932 s): 8 of 9 laid,
+  /mpu/ETH_TRD1 "no room in 1 gap" at J1603 (between J1603-4/6 and J1603-3/5); `mbg-s0` to `-s4` lay all nine, the same way on every seed.
+  Seeds 1 to 4 taken out of the queue; `viaApart` and the four others are tried apart on the pairs' stage alone (`-Dwe.pairs.only=true`,
+  `runs/night22/stage.txt`), and the night goes on with the four and with `hist`, a seed each in turn.

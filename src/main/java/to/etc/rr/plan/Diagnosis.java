@@ -448,7 +448,7 @@ public final class Diagnosis {
             }
             double far = Geo.hypot(m.edgeMid[2 * e] - from[0], m.edgeMid[2 * e + 1] - from[1]);
             for (int k = 0; k < 2; k++) {
-              Blocker w = who.at(l, m.edgeV[2 * e + k]);
+              Blocker w = who.at(l, m.edgeV[2 * e + k], c.netId);
               if (w != null && w.net() != c.netId) {
                 round.merge(w, far, Math::min);
               }
@@ -537,6 +537,11 @@ public final class Diagnosis {
 
     /** What the obstacle of vertex {@code v} of layer {@code l} is (null: none, open space). */
     Blocker at(Layer l, int v) {
+      return at(l, v, -1);
+    }
+
+    /** {@link #at(Layer, int)}, for a connection of {@code net}: the pads of its own net are not in its way. */
+    Blocker at(Layer l, int v, int net) {
       PlanarMap m = l.pmap;
       Site s = m.siteOfVertex.get(v);
       if (s != null) {
@@ -548,13 +553,38 @@ public final class Diagnosis {
       }
       Point at = Geo.point(m.vx[v], m.vy[v]);
       if (obs == 0) {
-        // (the rim of the free space: the board's edge, or a keepout or fixed copper that touches it)
-        return edge.distance(at) <= near
-            ? new Blocker(Kind.EDGE, 0, -1, "")
-            : new Blocker(Kind.COPPER, 0, -1, "");
+        // (the rim of the free space: the board's edge, or what touches it; the rim of a pocket is whatever closes
+        // it off, pads and the pairs laid first above all)
+        return edge.distance(at) <= near ? new Blocker(Kind.EDGE, 0, -1, "") : rim(l, at, net);
       }
       Blocker pad = pad(l, at, near);
       return pad == null ? new Blocker(Kind.COPPER, obs, kept(l, at), "") : pad;
+    }
+
+    /** What stands at a point of the rim: the nearest of the pads, the kept copper and the keepouts, not of {@code net}. */
+    private Blocker rim(Layer l, Point at, int net) {
+      double least = near;
+      Blocker best = new Blocker(Kind.COPPER, 0, -1, "");
+      for (to.etc.rr.board.Obstacle o : ctx.board.obstacles) {
+        if ((net < 0 || o.netId != net) && o.on(l.index)
+            && o.shape.getEnvelopeInternal().distance(at.getEnvelopeInternal()) < least) {
+          double d = o.shape.distance(at);
+          if (d < least) {
+            least = d;
+            best = new Blocker(Kind.COPPER, 0, o.wired ? o.netId : -1, "");
+          }
+        }
+      }
+      Spatial.Tree t = trees.get(l.index);
+      for (int i : t == null ? new int[0] : t.dwithin(at, least)) {
+        Pad p = pads.get(l.index).get(i);
+        double d = t.geom(i).distance(at);
+        if (d < least && (net < 0 || p.netId != net)) {
+          least = d;
+          best = of(ctx.board, p, byId);
+        }
+      }
+      return best;
     }
 
     /** The net of the kept trace or via nearest to a point (a pair laid first, a locked trace), or -1. */
