@@ -18,7 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.planes.spokeTraces`](../planes/index.md#we-planes-spoketraces) | off | candidate | A pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net into the fill, which KiCad counts as spokes; nothing of the routing moves. |
+| [`we.planes.spokeTraces`](../planes/index.md#we-planes-spoketraces) | on | default | A pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net into the fill, which KiCad counts as spokes; nothing of the routing moves (the default since 2026-12-22). |
 
 ## 2026-12-19
 

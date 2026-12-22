@@ -34,8 +34,8 @@ import to.etc.rr.realize.Relax;
 public final class SpokeTraces {
   private SpokeTraces() {}
 
-  /** Off unless asked for. */
-  public static final boolean ON = Boolean.getBoolean("we.planes.spokeTraces");
+  /** On unless {@code -Dwe.planes.spokeTraces=false} (the default since 2026-12-22). */
+  public static final boolean ON = !"false".equals(System.getProperty("we.planes.spokeTraces"));
 
   /** How far a trace reaches beyond the pad's rim, at most (mm). */
   static final double REACH = 1.5;

@@ -1909,3 +1909,55 @@ The user, asked whether `ses.arcs` should be the default: "Yes". `Ses.ARCS` is o
 
 **The bench's reference is now `day22/bench/arcsdef`**; `day18/bench/d2` is the same with `-Dwe.ses.arcs=false`.
 
+
+## 2026-12-22, 10:20: T38, Glasgow whole against `glasgow-ot-s*`: lines only added (pere; the user: "Let's finish T38", 40 GB until 12:00)
+
+Chatelet is still away, but pere holds copies of `glasgow-ot-s0..s2`'s KiCad boards and reports (`day19/gl-ot/sN/kicad`). Compared with the
+three whole runs with the switch (`day21/t38/gw-on`, `gw1-on`, `gw2-on`); the scratch tools `day22/t38/cmp.py` (every track, arc and via of
+both boards by pcbnew: ends, width, layer, net) and `drc.py` (KiCad's report, count by type and item by item):
+
+| seed | tracks, arcs, vias (`ot`, on) | only in `ot` | only with the switch | KiCad starved (`ot` to on) | every other line |
+|---|---|---|---|---|---|
+| 0 (`gw-on`, `rr-t38e`) | 48 523, 48 577 | 0 | 54 GND tracks (the pass's 54) | 82 to 43 | the same, count for count |
+| 1 (`gw1-on`, `rr-t38f`) | 48 361, 48 414 | 0 | 53 GND tracks (53) | 100 to 57 | the same, item for item |
+| 2 (`gw2-on`, `rr-t38f`) | 51 645, 51 706 | 0 | 61 GND tracks (61) | 97 to 52 | the same, count for count |
+
+The routing is the baseline's to the nanometre, the pass's traces added and nothing else; 279 starved to 152, no pad starved that was not.
+Where an open connection's line differs (seed 0: +1V1, -15V, Bank B's Vin+; seed 2: /FLAGA), it is KiCad naming another pair of items for
+the same open connection of the same net. So "lines only added" holds, and Glasgow owes nothing more. The mends since `rr-t38f` (the vias'
+hole clearance in the estimate's fill, a trace's end deep first) were checked by script on Glasgow (`a8-*`, 52, 50, 61, every trace counted);
+the pass runs after the routing, so a whole run is the routing above plus the script's traces.
+
+**The final jar whole** (`day22/t38/run.sh`, 10:24 to 11:03, jar `rr-t38def.jar` = `day22/rr-arcsdef.jar`, HEAD 5ddb4b9, arcs the
+default, `-Dwe.planes.spokeTraces=true`; peak about 36 GB):
+
+- The suite with the switch on (beside the first three ulx3s runs, 10:24 to 10:33, `day22/t38/suite-on.out`): rc 0, 412 tests, 1 skipped (the
+  test that assumes the switch off), 0 failed.
+- ulx3s whole, five seeds (`day22/t38/ul-sN`), each against `day18/ulc-sN` (every line of KiCad's report but the starved and track counts) and
+  the script's traces (`day21/t38/a8-ulc-sN.json`, `tmatch2.py`: looked for among the session's wires, since the session now has arcs):
+
+| seed | traces (pads) | KiCad starved | other lines differing | script's traces in the session | time, memory |
+|---|---|---|---|---|---|
+| 0 | 37 (33), 62.1 mm | 34 to 9 | 0 | 37 of 37 | 27:31, 5.3 GB |
+| 1 | 39 (33), 62.4 mm | 43 to 10 | 0 | 39 of 39 | 27:39, 7.2 GB |
+| 2 | 50 (44), 78.5 mm | 43 to 9 | 0 | 50 of 50 | 30:38, 5.4 GB |
+| 3 | 42 (37), 71.8 mm | 48 to 15 | 0 | 42 of 42 | 29:16, 5.3 GB |
+| 4 | 39 (34), 69.4 mm | 38 to 8 | 0 | 39 of 39 | 23:16, 5.2 GB |
+
+206 to 51, as by script. Seeds 0 and 3 also against `day18/ula-s0`, `ula-s3` (the same seeds with arcs) by `cmp.py`: every track, arc and via
+the same, the pass's 37 and 42 traces added (GND, 2V5_3V3, +3V3) and nothing else. The pass takes about 5 s a board.
+
+**T38 owes nothing more.** Whether `we.planes.spokeTraces` becomes the default is the user's.
+
+### 2026-12-22, 11:10: `planes.spokeTraces` the default
+
+The user, asked whether it should become the default: "Yes, make it default, then commit and push". `SpokeTraces.ON` is on unless
+`-Dwe.planes.spokeTraces=false`. `SpokeTracesTest.thePassGoesByTheGivenBoard`, which assumed the switch off, now takes the routing before the
+pass (the plane net's one wire, the pass's trace, taken off) and runs either way. Its lines in `docs/switches/` (the planes page, the index, the
+new switches), a paragraph in `routing-explained` after the tidy pass, a line in `pipeline.svg` (step 6) and `overview.svg` (Finish);
+`tools/docs-check.sh` OK.
+
+- The suite (pere, 11:14 to about 11:22, `day22/test-spokedef.out`): rc 0, 412 tests, 0 failed, 0 skipped.
+- The bench (11:14 to 11:23, jar `day22/rr-spokedef.jar`, the defaults; `day22/bench/spokedef`, `day22/spokedef.out`): all nine sessions byte
+  for byte `day22/bench/arcsdef`; every log says "spoke traces: no pad short of spokes" (the bench's ulx3s is a part of the board without its
+  pours). **`day22/bench/arcsdef` stays the bench's reference.**

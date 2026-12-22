@@ -17,7 +17,7 @@ others as postponed/parked"); change it here when the order changes.
    spread between runs; cleaning the first drawing did not carry to the end. Left: the repair's part (what turns a
    violation into an open connection), not studied.
 3. **T26 and T17**, Glasgow's long ways round and its via sites.
-4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15, T36); T37 next, 2026-12-19 (the user); then a look at T38, T39, T40 and perhaps T41 (the user, 2026-12-19; the order among them not set); and "only if needed" (T16) after that;
+4. The rest as they come up. "Later" items (T3, T4, T12, T14, T15, T36); T37 next, 2026-12-19 (the user); then a look at T38 (done 2026-12-22), T39, T40 (done) and perhaps T41 (the user, 2026-12-19; the order among them not set); and "only if needed" (T16) after that;
    T34 later (the user, 2026-12-15); T10, T8b and T23 parked; in T8 Glasgow's J6, `pairs.neck`, Bank C's Vin and a sweep of the price parked.
 
 ## Open
@@ -231,31 +231,6 @@ others as postponed/parked"); change it here when the order changes.
   reasons are not in the board file, and the result would have to go back as moved footprints). **First step, not done:** count on the mainboard's and
   ulx3s' open connections and via-less plane pads how many are that close to fitting. Later; after the open connections on the mainboard are looked at.
 
-- **T38. A pad short of spokes gets traces into its fill** (the user, 2026-12-19: "I would like to at least look at 1,2,5 and perhaps the slack
-  measure", of the ideas read in the Python project's later work, `16-drawing.md` 2026-12-19 10:10). KiCad's `starved_thermal` (T23, parked: Glasgow 82
-  to 101 a run, ulx3s 34 to 48, CPArti 49): after the routing, a plane pad that the fill reaches by fewer spokes than its zone asks gets short traces of
-  its net from the pad into the fill, which KiCad counts as spokes; nothing of the routing moves. There: `pour_spokes`, with the other pour joins
-  mask and thermal errors 96 to 38 over 32 boards. **First look (2026-12-19, `16-drawing.md` 18:00, `tools/spokeroom.py`)**: room for all the pad lacks at
-  139 of ulx3s' 206 starved pads (five seeds, 67 %) and 113 of Glasgow's 279 (three seeds, 41 %; 50 % with a trace of 0.25 mm); the traces 0.6 to
-  0.75 mm beyond the rim; Glasgow's rest are capacitors under the ball grids with the routing's own copper beside them. The mainboard has none.
-  `starved.py` only reads KiCad's report (no spoke angle in it). **Confirmed 2026-12-19 (`16-drawing.md` 20:16)**: traces added by script to copies of routed boards, KiCad's check again: ulx3s 48 starved to 13
-  (31 traces, every one counted, no other count changed), Glasgow 82 to 48 (33 traces, every one counted; three clearance errors that are the scratch
-  tool's, which does not hold the rules exactly). **To build** (not started): the trace laid after the last pass as a trace of the plane net, at the
-  rules' clearances, one on each layer the pad is starved on; first whether the router's own picture of the fill and its spokes is near enough to
-  KiCad's to place it. **That first step (2026-12-21, `16-drawing.md` 12:30)**: as it was, no (names 21 of seed 3's 47
-  starved pads); with three mends to its spokes (a spoke may end in another pad's spoke, round pads at 45 degrees, the net's trace pieces from the
-  pad into the fill counted) about 77 % of pads counted alike and about 70 % of the starved named, on three ulx3s seeds; scratch, not committed.
-  **Built 2026-12-21 as `we.planes.spokeTraces` (off)** (`SpokeTraces`, `Planes.starved`, `Board.noFill`; `16-drawing.md` 14:45): ulx3s seed 3 whole,
-  the same routing with 37 traces more, KiCad's starved 48 to 20, nothing else changed; seeds 0 and 1 (traces added to the runs' boards) 34 to 11
-  and 43 to 18. The bench off byte for byte, the suite with it on. ulx3s five seeds whole: 206 starved to 77 (`16-drawing.md` 15:45). **The estimate
-  counted as KiCad counts** (15:30: a spoke only a little way into its pad, a spoke into an island not counted, the piece found halfway across the gap,
-  traces from the pad grown by half the gap, the pad's `thermal_bridge_angle` read): it finds 83 % of KiCad's starved pads where 71 %; the same five
-  runs 206 to 48; whole runs of seeds 0 and 2 the same (after the pass was set to build on the board as given, not the result's, which carries
-  the pairs laid first as obstacles; 16:26). Left on ulx3s about 3 a run named with no room, 3 not named (C16-2, C28-2, C55-2, D0-1, U8-10 F.Cu). **Glasgow (2026-12-21 evening, pere,
-  `16-drawing.md` 17:50)**: the estimate names 95 % of KiCad's starved pads; three mends (ends only in a piece of 1 mm² or more: a small piece was
-  taken away and left a dangling trace; the added vias' hole clearance; 25 degrees from the pad's own trace: slivers); by script 307 to 163, whole
-  43, 57, 52 starved; ulx3s five whole 206 to 51. Committed 9048da7. **CPArti (2026-12-22, `16-drawing.md` 09:00)**: by script 247 to 132 after two mends (the vias' hole clearance in the
-  estimate's fill: two traces dangled; a trace's end deep in the fill first: one did not count); every trace counted on CPArti, Glasgow, ulx3s. Owed: Glasgow whole against chatelet's `glasgow-ot-s*` (lines only added).
 - **T39. Two traces of one net side by side into a pad, drawn as one** (the user, 2026-12-19, as T38; it was an open point of T35). The Python's
   design 13.3c (`realize/ends.py`): in the drawing only, the trace with the longer way takes the shorter one's where the two stay within a clearance of
   each other and part again before the pad, and only where the net then meets itself sharply no more often. **First look (2026-12-19, `16-drawing.md`
@@ -280,6 +255,31 @@ others as postponed/parked"); change it here when the order changes.
 
 ## Done or dropped
 
+- **T38. A pad short of spokes gets traces into its fill. Done: the default since 2026-12-22** (the user, "Yes, make it default"; begun on the user's word of 2026-12-19: "I would like to at least look at 1,2,5 and perhaps the slack
+  measure", of the ideas read in the Python project's later work, `16-drawing.md` 2026-12-19 10:10). KiCad's `starved_thermal` (T23, parked: Glasgow 82
+  to 101 a run, ulx3s 34 to 48, CPArti 49): after the routing, a plane pad that the fill reaches by fewer spokes than its zone asks gets short traces of
+  its net from the pad into the fill, which KiCad counts as spokes; nothing of the routing moves. There: `pour_spokes`, with the other pour joins
+  mask and thermal errors 96 to 38 over 32 boards. **First look (2026-12-19, `16-drawing.md` 18:00, `tools/spokeroom.py`)**: room for all the pad lacks at
+  139 of ulx3s' 206 starved pads (five seeds, 67 %) and 113 of Glasgow's 279 (three seeds, 41 %; 50 % with a trace of 0.25 mm); the traces 0.6 to
+  0.75 mm beyond the rim; Glasgow's rest are capacitors under the ball grids with the routing's own copper beside them. The mainboard has none.
+  `starved.py` only reads KiCad's report (no spoke angle in it). **Confirmed 2026-12-19 (`16-drawing.md` 20:16)**: traces added by script to copies of routed boards, KiCad's check again: ulx3s 48 starved to 13
+  (31 traces, every one counted, no other count changed), Glasgow 82 to 48 (33 traces, every one counted; three clearance errors that are the scratch
+  tool's, which does not hold the rules exactly). **To build** (not started): the trace laid after the last pass as a trace of the plane net, at the
+  rules' clearances, one on each layer the pad is starved on; first whether the router's own picture of the fill and its spokes is near enough to
+  KiCad's to place it. **That first step (2026-12-21, `16-drawing.md` 12:30)**: as it was, no (names 21 of seed 3's 47
+  starved pads); with three mends to its spokes (a spoke may end in another pad's spoke, round pads at 45 degrees, the net's trace pieces from the
+  pad into the fill counted) about 77 % of pads counted alike and about 70 % of the starved named, on three ulx3s seeds; scratch, not committed.
+  **Built 2026-12-21 as `we.planes.spokeTraces` (off)** (`SpokeTraces`, `Planes.starved`, `Board.noFill`; `16-drawing.md` 14:45): ulx3s seed 3 whole,
+  the same routing with 37 traces more, KiCad's starved 48 to 20, nothing else changed; seeds 0 and 1 (traces added to the runs' boards) 34 to 11
+  and 43 to 18. The bench off byte for byte, the suite with it on. ulx3s five seeds whole: 206 starved to 77 (`16-drawing.md` 15:45). **The estimate
+  counted as KiCad counts** (15:30: a spoke only a little way into its pad, a spoke into an island not counted, the piece found halfway across the gap,
+  traces from the pad grown by half the gap, the pad's `thermal_bridge_angle` read): it finds 83 % of KiCad's starved pads where 71 %; the same five
+  runs 206 to 48; whole runs of seeds 0 and 2 the same (after the pass was set to build on the board as given, not the result's, which carries
+  the pairs laid first as obstacles; 16:26). Left on ulx3s about 3 a run named with no room, 3 not named (C16-2, C28-2, C55-2, D0-1, U8-10 F.Cu). **Glasgow (2026-12-21 evening, pere,
+  `16-drawing.md` 17:50)**: the estimate names 95 % of KiCad's starved pads; three mends (ends only in a piece of 1 mm² or more: a small piece was
+  taken away and left a dangling trace; the added vias' hole clearance; 25 degrees from the pad's own trace: slivers); by script 307 to 163, whole
+  43, 57, 52 starved; ulx3s five whole 206 to 51. Committed 9048da7. **CPArti (2026-12-22, `16-drawing.md` 09:00)**: by script 247 to 132 after two mends (the vias' hole clearance in the
+  estimate's fill: two traces dangled; a trace's end deep in the fill first: one did not count); every trace counted on CPArti, Glasgow, ulx3s. **Nothing owed (2026-12-22, `16-drawing.md` 10:20)**: Glasgow's three whole runs are `glasgow-ot-s*` to the nanometre with the traces added (279 starved to 152, every other line the same); HEAD's jar with it: the suite, and ulx3s five seeds whole 206 to 51 as by script. The default since 2026-12-22 (`=false` turns it off).
 - **T40. Curves written to the session as arcs. Done: the default since 2026-12-22** (the user, "Yes", after a look inside the editor; asked 2026-12-19, as T38). We wrote segments only. The Python (`io/arcs.py`): `qarc`, at most 90
   degrees a piece (KiCad's import takes any arc up to 180 as written, checked there on KiCad 10), a whole wrap round a round pad, a via or an oval's
   end fitted as one arc and checked against the other nets' copper; 34 to 90 % of the turning as arcs, about a fifth fewer tracks in KiCad, which

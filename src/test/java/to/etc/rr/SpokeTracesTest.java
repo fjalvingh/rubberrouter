@@ -3,7 +3,6 @@ package to.etc.rr;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -151,6 +150,28 @@ class SpokeTracesTest {
   }
 
   /**
+   * The routing as it was before the pass: with the switch on (the default) the routing has laid
+   * the trace already, and on this board the plane net has no other wire.
+   */
+  private static RoutingResult beforeThePass(Board b, RoutingResult r) {
+    if (!SpokeTraces.ON) {
+      return r;
+    }
+    Map<Integer, List<double[]>> polylines = new LinkedHashMap<>();
+    Map<Integer, Integer> wireNet = new LinkedHashMap<>();
+    Map<Integer, Integer> wireLayer = new LinkedHashMap<>();
+    for (int w : r.polylines.keySet()) {
+      if (r.wireNet.get(w) != PLANE) {
+        polylines.put(w, r.polylines.get(w));
+        wireNet.put(w, r.wireNet.get(w));
+        wireLayer.put(w, r.wireLayer.get(w));
+      }
+    }
+    assertEquals(r.polylines.size() - 1, polylines.size());
+    return r.redrawn(b, polylines, wireNet, wireLayer, r.vias, r.teardrops);
+  }
+
+  /**
    * The pass goes by the board as given, not by the board the result carries: a stage of the
    * routing may leave copper of its own on that one as obstacles (the pairs laid first), which the
    * result's traces have already. Here the result's board has another net's copper where A's spoke
@@ -158,9 +179,8 @@ class SpokeTracesTest {
    */
   @Test
   void thePassGoesByTheGivenBoard() {
-    assumeFalse(SpokeTraces.ON); // (the routing has laid the trace already)
     Board b = board();
-    RoutingResult r = Router.routeBoard(b);
+    RoutingResult r = beforeThePass(b, Router.routeBoard(b));
     Board carried = b.shallowCopy();
     carried.obstacles = new ArrayList<>(b.obstacles);
     carried.obstacles.add(new Obstacle(Geo.box(5.9, 9.0, 9.0, 11.0), OTHER, Set.of(0)));

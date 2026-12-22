@@ -305,3 +305,6 @@ the day has the reasons and the measurements.
   trial switch after these: "Yes."
 - 2026-12-22, **`ses.arcs` is the default** (T40; `=false` writes the curves as straight pieces). The user looked at ulx3s seed 0 with arcs inside
   the editor: "It looks fine."; asked "Should I make `ses.arcs` the default?", the user: "Yes".
+- 2026-12-22, **`planes.spokeTraces` is the default** (T38; `=false` turns it off). Asked, with Glasgow's whole runs found to be the baseline's routing
+  plus the traces (279 starved to 152) and ulx3s five seeds whole on HEAD's jar 206 to 51, "Should `we.planes.spokeTraces` become the default, and should
+  I commit the notes?", the user: "Yes, make it default, then commit and push".

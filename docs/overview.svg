@@ -32,7 +32,7 @@
 <rect x='40' y='575' width='820' height='84' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>
 <text x='56' y='601' font-size='16' font-weight='bold' fill='#222'>6. Finish</text>
 <text x='56' y='623' font-size='13.5' fill='#333'>The pairs become their two traces, of equal length. Loose ends are tidied, corners rounded,</text>
-<text x='56' y='642' font-size='13.5' fill='#333'>teardrops added.</text>
+<text x='56' y='642' font-size='13.5' fill='#333'>teardrops added; a pad short of thermal spokes gets traces into its fill.</text>
 <line x1='450' y1='659' x2='450' y2='678' stroke='#555' stroke-width='2'/>
 <polygon points='444,677 456,677 450,687' fill='#555'/>
 <rect x='40' y='687' width='820' height='65' rx='8' fill='#f2f4f7' stroke='#5b6370' stroke-width='1.2'/>

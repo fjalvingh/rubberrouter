@@ -396,6 +396,10 @@ their corners rounded again. The traces of the pairs are left as they are, since
 A via that has to stay on a pad of its net is warned of
 ([the switches of the drawing](../switches/drawing/index.md#we-tidy)).
 
+**Traces into the fill.** Last, a pad of a zone's net that the fill will join by fewer thermal spokes than KiCad
+asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes (`SpokeTraces`;
+[the switches of the planes](../switches/planes/index.md#we-planes-spoketraces)). Nothing of the routing moves.
+
 Then the session file (SES) is written, and measured against the rules once more.
 
 ## 13. Differential pairs
