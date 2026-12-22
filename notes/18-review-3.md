@@ -487,3 +487,24 @@ wrong the test holds what it does today, on a line marked FAULT with the review'
   beside the same boards saved by KiCad 10: pads, holes, clearances, courtyards, rule areas and layers alike in all
   four; the only difference is `F&B.Cu` (kintex-pcie one zone, rp2040-devboard its ground pour). Not compared: arcs in the
   old form, padstacks by layer.
+
+## 2026-12-22, 17:46: T43, a board with locked tracks kept
+
+- **`tools/export_dsn.py` has `--keep-locked`** (the locked copper stays, in the DSN as wiring of type "fix") and
+  `--lock-nets FILE` (first locks, on the copy, all copper of the nets named). The vias the router may use are written as
+  the board without tracks has them (KiCad's export names a kept via's padstack among them). `tools/import_ses.py` puts
+  locked copper back should an import take it away, and says so; KiCad 10.0.9 leaves it.
+- **Tried whole on rp2040-devboard**, four nets locked (49 tracks, 8 vias; `runs/day22/lock-rp`): 57 locked before the
+  import and 57 after; 86 of 95 routed, KiCad 9 open (without locked copper 7: one run each, no comparison), the
+  errors those of the unrouted board; two warnings of a dangling GND via that the run without had not (not looked at).
+- **The mainboard with the designers' nine pairs locked**: from `baselines/ref/mainboard-designers`, 455 tracks and no via kept
+  (441 wires in the DSN). With no nets named the same export gives the test board's DSN but for KiCad's version and the
+  rounding of a pad's name (the start of the difference was read, not all of it). Running on chatelet since 17:45
+  (`~/git/routing/rr-t43/lock/run-s0`, seed 0, heat 8, 16 GB, T44's jar from before its commit). To be read against the locked
+  runs of 2026-12-11 (mean 19.0 open in KiCad, older code) and `day18/mbg-s*` (its own pairs, 11.2).
+- **17:47, buildbotics-controller** (wide set, seed 0): 473 of 506, 330 vias, 1115 s, by variant 8, 10, 5, 6, 10, 6, 5, 5 (55); KiCad
+  33 open of 890, no error the unrouted board had not (its 3 starved thermals now 2). The 33 are **28 pads no trace can reach**
+  under the board's rules, in the motor drivers' fine rows (U1, U11 and others; the variants' counts leave them out), and 5
+  routed for and left open: pin 5 (GND) of each of the four drivers, walled in by the router's own vias, and U1-8.
+  The one pair (rs485) is no pair to lay (its pads 30 mm apart). As with lily58-pro, the unreachable pads
+  hide in the total what moves: read the variants.

@@ -435,11 +435,13 @@ is mended.
   with pairs, one of six or eight layers (B5), one with its own rule file; (2) two or three mid-size ones of
   them into `boards/`, so that the byte-for-byte check and the perturbed sets hold a board with planes and a
   pair (B8, G4); (3) one large board exported with its designers' locked tracks kept, `export_dsn.py` given a
-  switch for it (B2, L3: no test board holds a single kept wire); (4) a board with a fab-house rule file beside
+  switch for it (B2, L3: no test board holds a single kept wire)
+  (**the switch is made, 2026-12-22**: `--keep-locked`, `--lock-nets`; the mainboard with the designers' pairs locked runs on
+  chatelet, `18-review-3.md` 17:46); (4) a board with a fab-house rule file beside
   it (B3), and small hand-written fixtures for the reader: a rule file with constraints and conditions the
   reader does not take, a drill offset, a zone with a hole, more than 64 rule areas, a file saved by KiCad 8 or
   9 (G5, L4, F1 to F9); (5) a high-current board, a converter or motor drivers (B4), for T4 and T7; (6) the
-  rule for reading results on few seeds written into `DEVELOPMENT.md` (B7): "not worse" on five seeds makes a
+  rule for reading results on few seeds written into `DEVELOPMENT.md` (B7; **written 2026-12-22**): "not worse" on five seeds makes a
   default, "better" needs more than one seed's difference (`giveBack.rest`'s 11.6 to 11.2 was one seed moving
   by two).
 - **T44. The safety net** (step 3). **Done 2026-12-22** (`18-review-3.md`, 17:14): `tools/check.sh` (the

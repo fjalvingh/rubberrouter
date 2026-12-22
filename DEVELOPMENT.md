@@ -46,6 +46,10 @@ different choice of diagonal in a few triangles. So:
   connections moves by 30 to 70 between seeds of the same code (302 / 320 /
   329 and 288 / 359 / 316, 2026-11-24), so a difference under about 40 needs
   three seeds or more. Two runs fit at once under `-Xmx16g` each.
+- **Reading few seeds.** Five seeds show a loss or a large gain, not a small one. "Not worse" on five seeds is enough to
+  make a switch the default when there is another reason for it (a fault mended, a rule kept, a board that completes).
+  "Better" needs more than one seed's difference: a mean that moves because one seed moved is no gain (`giveBack.rest`,
+  11.6 to 11.2 open, was one seed moving by two). Give every seed's figure, not only the mean.
 - Each variant's stage log (`stats.race[i].stages`: committed, every
   negotiation round, negotiated, settled, drawn, each repair, finished) shows
   where a change acts. A change of the negotiation can improve the settled
