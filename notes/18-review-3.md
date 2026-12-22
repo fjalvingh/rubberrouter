@@ -465,3 +465,25 @@ stm32h7-hdmi-sodimm (6, a rule file), buildbotics-controller (4, motor drivers),
   connector is not used and the log does not say so (C5).
 - seven: both its rules are `memberOfFootprint()`, not supported, and the log says so; they ask 0.10 mm at U3 and U5 where
   the board's 0.2 is kept. Whether the six open ones are there is not looked at.
+
+## 2026-12-22, 17:42: T43, the reader's fixtures
+
+`src/test/resources/kicad/`: four small boards built by KiCad itself (`make.py`, pcbnew 10.0.9), each with its DSN, and
+`truth.json`, what KiCad makes of them. `KicadFixturesTest` (5 tests) reads them. **Nothing is mended**: where the reader is
+wrong the test holds what it does today, on a line marked FAULT with the review's code and what is right.
+
+| Fixture | KiCad | The reader today |
+|---|---|---|
+| `rules`: a rule file with ten constraint kinds | | takes `clearance` and `track_width`; names the two rules whose condition it does not know; **passes over eight rules without a word** (C5) |
+| `offset`: a drill offset | **the copper moves, the hole stays** (C19, until now from memory) | the hole put in the middle of the copper: wrong |
+| `zonehole`: a hole in a zone's outline | not filled; one zone | **the pour is taken to fill the hole, and the hole's outline is read as a second zone** (F3) |
+| `areas`: 65 rule areas | | refused with T44's message (C17) |
+| a zone written `(layers "F&B.Cu")` | two layers | one zone on a layer of that name, so its settings are lost (F9) |
+
+- **On the real boards**: the drill offsets there are (the mainboard's 144 edge fingers, 43 pads of pico-vga, 2 of
+  rp2040-minimal) are all of pads without a hole, so C19 touches none of them. Zones with a hole: pocketbeagle 2,
+  pico-vga, rp2040-minimal and cm5io 1 each.
+- **Files of KiCad 6, 7, 8 and 9**: the originals of kintex-pcie, buildbotics-controller, rp2040-devboard and cm5io read
+  beside the same boards saved by KiCad 10: pads, holes, clearances, courtyards, rule areas and layers alike in all
+  four; the only difference is `F&B.Cu` (kintex-pcie one zone, rp2040-devboard its ground pour). Not compared: arcs in the
+  old form, padstacks by layer.

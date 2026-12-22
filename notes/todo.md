@@ -18,7 +18,8 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 1. **T42**, the basics, into git (T14 is part of it). **Done 2026-12-22.**
 2. **T43**, the boards for the testing gap; each new board measured once at today's defaults before any fix.
    **The bench's part done 2026-12-22** (nine boards, the reference, the perturbed baseline); left of it: the
-   wide set (six boards, being measured on the second machine since 2026-12-22 17:28), a board with locked tracks kept, the reader's fixtures, a high-current board.
+   wide set (six boards, being measured on the second machine since 2026-12-22 17:28), a board with locked tracks kept. **The reader's
+   fixtures are made (2026-12-22, `KicadFixturesTest`)**; the high-current board is buildbotics-controller, of the wide set.
 3. **T44**, the safety net. **Done 2026-12-22.**
 4. **T45**, the quick wins. **Next**, after what is left of T43.
 5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
@@ -456,8 +457,8 @@ is mended.
   Resistance and current at a 10 C rise printed for every narrowed run, those in a courtyard and to the power
   balls too (E4; what T7's definition asks of a narrowing). (5) `tools/narrow_check.py` reads `m` as milli (E6:
   a 10 milliohm shunt is now read as 10 megohm, the unsafe direction for T7). (6) `corridorCap`'s set of
-  triangles walked in a fixed order (C13), shown byte for byte on the bench. (7) A pad's drill offset checked
-  against KiCad with a fixture, and mended if it is wrong (C19). (8) A warning where the DSN's grid is coarser
+  triangles walked in a fixed order (C13), shown byte for byte on the bench. (7) A pad's drill offset (C19): checked
+  against KiCad 2026-12-22, it is wrong (the hole stays, the copper moves); to be mended, `KicadFixturesTest` turned round. (8) A warning where the DSN's grid is coarser
   than the margin (F7); a stop, with a switch to go on, where the `.kicad_pcb` beside the DSN cannot be read
   (F8). (9) The documentation's "Known limits" says what is not modelled (L5; E8 to E10: spacing beyond the
   least clearance, reference planes and return vias, matched lengths and net topology). (10) The command
@@ -473,7 +474,9 @@ is mended.
   `Settings.applyRules` differ (the edge clearance where the project ignores it, `--ignore-keepouts`, an
   unreadable project file; options the window cannot reach: `--no-breakout`, `--pair`, `--heat`). The plugin
   routes in the window, every measurement is made through the command line.
-- **T48. Rule fidelity** (C5, C6, F1 to F6). (1) A custom rule whose condition is not understood applied as the
+- **T48. Rule fidelity** (C5, C6, F1 to F6). **Found 2026-12-22 (T43)**: a rule's greatest width is not kept and not
+  measured (stm32h7-hdmi-sodimm, 199 errors); a zone's hole is read as filled, and as a zone of its own (F3); zones on
+  `F&B.Cu` lose their settings (F9). The FAULT lines of `KicadFixturesTest` hold the last two and C5. (1) A custom rule whose condition is not understood applied as the
   larger clearance (the condition's "unknown" value already does that in `Locals.pair`), not dropped. (2) The
   constraints fab-house files use taken: `edge_clearance`, `hole_clearance`, `annular_width`, `via_diameter`,
   `hole_to_hole`. (3) The pair names. **Decided 2026-12-22 (the user, "Agreed. It is not urgent.")**: KiCad's name rule is not

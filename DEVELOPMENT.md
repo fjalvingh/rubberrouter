@@ -218,6 +218,9 @@ Three kinds:
   in a keepout is reached where its copper is free, a via slides.
   `SitesTest.randomOperationsKeepTheInvariants` runs 10,000 random operations
   on the map and checks the rule that keeps the wires planar (`TopoState.checkInvariants`) after each.
+- **Fixtures KiCad wrote** (`io.KicadFixturesTest`, `src/test/resources/kicad/make.py`): what the reader makes of a rule
+  file, a drill offset, a zone with a hole, against what KiCad makes of them. A line marked FAULT holds a known fault
+  as it is today: whoever mends it turns the line round.
 - **Determinism tests** (`plan.PlanTest`, `ParallelTest`, `CopyTest`): the
   plan phases on ten synthetic boards decide the same with 1 and 4 worker
   threads, in batches, and with the exact-undo check on; `PlanRun` writes
