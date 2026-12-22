@@ -1,0 +1,1 @@
+-Dwe.boneOffMiddle=true -Dwe.pairs=false | --workers 8 --portfolio 8 --heat 8 --seed 1 | -Xmx20g

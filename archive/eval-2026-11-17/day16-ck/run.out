@@ -1,0 +1,12 @@
+2026-12-16 09:00:02 start, 57 GB available
+2026-12-16 11:28:19 seed 1 end 0: 1226/1243 connections routed (F.Cu: 2104, GND: 0, PWR: 0, B., 2:27:17 18282640 
+2026-12-16 11:29:39 seed 1 KiCad: unconnected_items (capped): 16 ratsnest 2358 connections, 16 open in 16 nets pairs: 9 pairs, 531 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.56; vias 18 
+2026-12-16 11:34:08 seed 0 end 0: 1230/1243 connections routed (F.Cu: 2117, GND: 0, PWR: 0, B., 2:34:04 18172780 
+2026-12-16 11:35:28 seed 0 KiCad: unconnected_items (capped): 11 ratsnest 2358 connections, 11 open in 11 nets pairs: 9 pairs, 531 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.56; vias 18 
+2026-12-16 14:01:28 seed 2 end 0: 1226/1243 connections routed (F.Cu: 2128, GND: 0, PWR: 0, B., 2:26:00 18162264 
+2026-12-16 14:02:53 seed 2 KiCad: unconnected_items (capped): 15 ratsnest 2358 connections, 15 open in 15 nets pairs: 9 pairs, 531 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.56; vias 18 
+2026-12-16 14:03:17 seed 3 end 0: 1229/1243 connections routed (F.Cu: 2122, GND: 0, PWR: 0, B., 2:26:47 18142036 
+2026-12-16 14:04:37 seed 3 KiCad: unconnected_items (capped): 13 ratsnest 2358 connections, 13 open in 13 nets pairs: 9 pairs, 531 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.56; vias 18 
+2026-12-16 15:58:37 seed 4 end 0: 1226/1243 connections routed (F.Cu: 2140, GND: 0, PWR: 0, B., 1:53:58 18251372 
+2026-12-16 15:59:59 seed 4 KiCad: unconnected_items (capped): 16 ratsnest 2358 connections, 16 open in 15 nets pairs: 9 pairs, 531 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.56; vias 18 
+2026-12-16 15:59:59 all done

@@ -295,7 +295,7 @@ Five at once because the user gave 40 GB and the set's own budget would have tak
   QFN in 3 to 5 runs each.
 - Wall times with five runs side by side are 1.4 to 1.7 times a run alone (km11g-big 392 s where 243).
 
-## 2026-12-22, 16:35: what of the 124 GB is needed
+## 2026-12-22, 16:22: what of the 124 GB is needed
 
 The user: "what do we really need? Because that seems a large amount of largely historic data no one really
 needs anymore." Counted by kind of file:
@@ -319,7 +319,7 @@ board; what that costs is the time (the mainboard three to four hours a seed).
 with a description; it compiles against today's code unchanged. Six nets of pico-vga: 51 of 51, the session's
 check passes.
 
-## 2026-12-22, 16:50: the bulk deleted, the baselines copied out
+## 2026-12-22, 16:28: the bulk deleted, the baselines copied out
 
 The user: "Yes, delete what is not needed." First the baselines copied to `baselines/` at the repository's root
 (in `.gitignore`; 396 MB, 4674 files; `rsync` without `*.ckpt`, `gc.log`, the board files of `kicad/` and
@@ -345,7 +345,7 @@ The directory is 9.1 GB where 124; the disk has 1010 GB free where 895. Left the
 and log, the 680 scripts and patches, the 462 `kicad_check.out` with their `drc.json` and `conn.txt`, 933 board
 files that are not a check's copy (0.4 GB: sources and scratch), the jars.
 
-## 2026-12-22, 17:00: the archive built
+## 2026-12-22, 16:35: the archive built
 
 The user: "The scripts and patches move into the public repo." `archive/eval-2026-11-17/`, made by
 `archive/mkarchive.py` from `build/eval-2026-11-17` with its directories kept: 3853 files, 20.0 MB (730 scripts,
@@ -354,3 +354,78 @@ patches and nets lists; 1367 result files `kicad_check.out`, `props.txt`, `time.
 of a run that KiCad checked). In the copies the repository's path reads `REPO`, the home directory `/home/USER`,
 the login name `USER`; searched after that: no home path, no login name, no mail address, no network address.
 A second build into the scratchpad gave the same files. git's ignore rules hide none of them. Not committed.
+
+## 2026-12-22, 16:47: pushed, the remainder removed
+
+The user: "Push, then remove the remainder". `main` pushed (0fade49 to 5dc9037: the review, the bench's boards, the
+archive). Then: `ref/` (the designers' routed boards, 34 MB) copied to `baselines/ref/`; each old perturbed set's
+`summary.md` (74) and printed log (56) saved as `archive/perturb/` (1.4 MB, the same replacements, not committed);
+`build/perturb` removed (2.9 GB); in `build/eval-2026-11-17` every file removed that the archive's rule does not
+take (103 798 files, 9.21 GB: sessions, dumps, logs, jars, board files, classes, pictures). Left there: 4685
+scripts and small text files, 42 MB on disk, with their real paths. `baselines/` is 429 MB. The disk has 1022 GB
+free where 895 this afternoon.
+
+## 2026-12-22, 17:00: the licences into the jar, the instruments into `tools/`, the second machine
+
+The user agreed the licence texts, then: "move the instruments under tools and finish" T42.
+
+**The licences.** Read in each library's project file on Maven Central and at its source: JTS core 1.20.0 the
+Eclipse Public License 2.0 or the Eclipse Distribution License 1.0 ("Copyright (c) 2016 Vivid Solutions" in its
+sources); TinfourCore 2.2.0 the Apache License 2.0 ("Copyright 2014 Gary W. Lucas"), with one class of JTS in it,
+`org.tinfour.vividsolutions.jts.math.DD` ("Copyright (c) 2016 Martin Davis", EPL 1.0 and EDL 1.0); Gson 2.13.2
+("Copyright (C) 2008 Google Inc.") and error_prone_annotations 2.41.0 ("Copyright 2015 The Error Prone Authors")
+the Apache License 2.0. None has a `NOTICE` file at its tag (Gson, Error Prone) or its root (Tinfour). In the
+jar now, `META-INF/`: `LICENSE` (the GPL 3, taken from the repository's root by `processResources`),
+`licenses/EDL-1.0.txt` (from JTS's repository), `licenses/Apache-2.0.txt` (apache.org; Gson's, Tinfour's and Error
+Prone's own copies are the same text), `THIRD-PARTY.txt`. In the plugin's zip: `plugins/LICENSE` and
+`plugins/THIRD-PARTY.txt`, with the plugin and not at the zip's top, since KiCad installs only the zip's known
+directories; the other two texts are inside the jar the zip holds.
+
+**The instruments** (`tools/README.md`): `kicad_check.sh` (a board of `boards-large/` or `boards/` or a path; the
+pad census is `tools/conn.py`, no longer a file outside the repository), `import_ses.py`, `fill.py`, `pairs.py`,
+`names/`; `run_board.sh` (new, from the run scripts of 2026-12-07 to 18: the jar copied, the switches, the commit
+with what is changed in the tree, time and memory, then KiCad's check and one line); `pw.sh` (no time limit on a
+board any more); `mbeval.sh`, `stages.py`, `psum.py`, `pall.py`, `diag.py`, `cell.py` (a run is its directory, a
+set its directory; `rundir.py` finds the dump); `exits.py`, `starved.py`, `grp.py`, `zoneclr.py`, `thermals.py`,
+`ball.py`, `near3.py`, `lens.py`, `detour.py`, `wound.py`, `round.py`, `hops.py`, `look.py`. In the tree:
+`bench.BoardText names|pads BOARD.dsn`, which writes what the scratch tools `NetNames` and `PadsOf` wrote.
+
+Tried on the baselines:
+
+| Tool | On | Result |
+|---|---|---|
+| `kicad_check.sh` | `baselines/day18/mbg-s0` (the mainboard) | the stored `kicad_check.out` line for line (11 open of 2358, pairs coupled 93 %) |
+| `kicad_check.sh` | `baselines/day18/ulc-s0` (ulx3s) | the stored one line for line (6 open of 831) |
+| `kicad_check.sh` | the reference run's pico-vga | 0 open of 229 |
+| `run_board.sh` | pico-vga, `runs/day22/try-pico` | 92 of 92, the session's checksum the bench reference's, KiCad 0 open |
+| `pw.sh` | `runs/day22/pw-tools`, 4 at once | 98 of 99 and 10 of 10 clean, as `pw/d18-tidy`; 0086 two unconnected |
+| `BoardText names` | the mainboard | the stored `names/omnibone-mainboard.txt` byte for byte |
+| `mbeval.sh`, `stages.py`, `exits.py`, `wound.py`, `round.py`, `look.py`, `hops.py`, `lens.py`, `detour.py` | `mbg-s0`, `mbg-s1`, the designers' board | ran, figures as the notes have them (128 a variant, KiCad 11 open) |
+| `psum.py`, `pall.py` | `baselines/perturb/P-rs`, `day22/perturb/nine` | ran |
+| `starved.py` | the ulx3s check | failed on KiCad's other wording of the error ("N spokes connected to isolated island"); mended, then ran |
+| `grp.py`, `zoneclr.py`, `thermals.py`, `ball.py`, `near3.py` | the designers' boards, a session | ran |
+| `diag.py`, `cell.py` | | **not tried**: no diagnostic run exists any more |
+
+**The second machine** answers again (the user). The baselines that existed only there are fetched into
+`baselines/`: `day17/glasgow-os-s0..s2`, `glasgow-ot-s0..s2`, `glasgow-arcs-s0`, `mb4-s0..s4`, `day18/mba-s0`,
+`mbp-s0..s2`, `mbg-s4`, `night17/cparti-on`, `glasgow-on`; `baselines/` (501 MB, 4866 files) is copied to it. Its
+run directory held 313 scripts and result files and 78 checked runs' logs that this machine did not (the runs
+made there, `day17`, `day18`, `night16` to `night19`): added to `archive/eval-2026-11-17/` with the same
+replacements (4376 files, 40 MB on disk now; no home path, login name, mail or network address). Its perturbed
+sets are the ones already in `archive/perturb/`. Its checkout could not be brought to `main` from here (no access
+to the repository from that machine in this session; it is at 0ca681a).
+
+**17:05, the second machine's run directory pruned** (the user: "Delete chatelet's obsolete data in run"). First
+the 19 fetched runs' sessions, dumps, logs and KiCad results compared there with `baselines/` (76 files, none
+differs; `ref/` the same). Then the rule used here: everything deleted but the scripts, patches and small result
+files: 227 345 files, 117.8 GB; 3953 files, 19 MB left; no checkpoint left; 228 GB free became 338 GB. Its
+`build/perturb` (2.7 GB, 65 old perturbed sets) went after it (the user: "If perturb files on chatelet is no
+longer needed you can delete those too"): its 118 summaries and set logs compared first with `archive/perturb/`,
+all the same; `P-rs`, the one set a baseline, is in `baselines/` on both machines.
+
+**Here** what was left of `build/eval-2026-11-17` (42 MB) is removed: all of it is in `archive/` but 1300 `drc.out`,
+`conn.txt` and `routes.txt` files, left out of the archive on purpose (those of the baselines are in
+`baselines/`). `DEVELOPMENT.md` and three switch pages named paths under it: now `archive/...`, `tools/` and
+`runs/`; `tools/docs-check.sh` passes. The suite with `bench.BoardText` and the licence resources: 412 tests, none
+failed. The bench check with that jar (`runs/day22/bench-t42`, `tools/bench.sh`): the nine sessions the
+reference's, byte for byte.

@@ -42,7 +42,7 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | `we.exact.early` | on | default | The small shortfalls mended right after each drawing of a layer, before it is judged: see [exact](../exact/index.md). |
 
 The evidence for the disc experiments: `notes/08-drawing.md`, 8.3 to 8.11; the patch
-`build/eval-2026-11-17/draw/night-draw-all.patch`.
+`archive/eval-2026-11-17/draw/night-draw-all.patch`.
 
 ### <a id="we-t1-corridor"></a>The corridor: `t1.corridor`
 

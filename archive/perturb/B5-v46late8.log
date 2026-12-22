@@ -1,0 +1,31 @@
+9 runs (1 boards x 9 perturbations) into build/perturb/B5-v46late8: up to 2 at once as memory allows, 4 threads each, heap 4g (48 cores, 51.3 GB free)
+[1/9] blinkSP1 m8.0E-4: 58/58, 40 vias, 1062.3 mm, 0 violations, 11.4 s
+[2/9] blinkSP1 base: 58/58, 40 vias, 1062.3 mm, 0 violations, 11.7 s
+[3/9] blinkSP1 m0.0011: 58/58, 40 vias, 1062.4 mm, 0 violations, 9.8 s
+[4/9] blinkSP1 m9.0E-4: 58/58, 40 vias, 1062.3 mm, 0 violations, 11.5 s
+[5/9] blinkSP1 m0.0012: 58/58, 40 vias, 1062.4 mm, 0 violations, 9.6 s
+[6/9] blinkSP1 h0.95: 58/58, 35 vias, 1124.4 mm, 0 violations, 9.9 s
+[7/9] blinkSP1 h1.05: 58/58, 41 vias, 1079.7 mm, 0 violations, 12.0 s
+[8/9] blinkSP1 g1.425: 58/58, 33 vias, 1044.3 mm, 0 violations, 10.9 s
+[9/9] blinkSP1 g1.575: 58/58, 37 vias, 1036.8 mm, 0 violations, 10.5 s
+
+Median (min to max) over 9 perturbations. Vias include those to planes (fanout).
+
+| board | runs | routed | vias | fanout | copper (mm) | violations | check ok | wall (s) |
+|---|---|---|---|---|---|---|---|---|
+| blinkSP1 | 9 | 58 / 58 | 40 (33 to 41) | 0 | 1062.3 (1036.8 to 1124.4) | 0 | 9 of 9 | 10.9 (9.6 to 12.0) |
+
+Raced variants per run: variant: open/violations, vias, copper (mm).
+
+- **blinkSP1**
+  - base: v0: 1/0, 37, 1343.2; v1: 2/0, 39, 1013.3; v2: 0/0, 40, 1108.0; v3: 1/0, 36, 1078.4
+  - m8.0E-4: v0: 1/0, 37, 1343.1; v1: 2/0, 39, 1013.2; v2: 0/0, 40, 1108.0; v3: 1/0, 38, 1056.6
+  - m9.0E-4: v0: 1/0, 37, 1343.1; v1: 2/0, 39, 1013.3; v2: 0/0, 40, 1108.0; v3: 4/0, 35, 1031.8
+  - m0.0011: v0: 1/0, 37, 1343.2; v1: 4/0, 34, 951.6; v2: 0/0, 40, 1108.0; v3: 1/0, 36, 1078.4
+  - m0.0012: v0: 1/0, 37, 1343.2; v1: 2/0, 32, 1053.0; v2: 0/0, 40, 1108.0; v3: 1/0, 36, 1078.4
+  - h0.95: v0: 1/0, 38, 1330.1; v1: 2/0, 27, 1070.1; v2: 0/0, 35, 1158.2; v3: 2/0, 36, 1104.3
+  - h1.05: v0: 4/0, 35, 1082.0; v1: 2/0, 33, 1205.4; v2: 0/0, 41, 1128.6; v3: 2/0, 39, 1202.3
+  - g1.425: v0: 1/0, 32, 1190.5; v1: 0/0, 33, 1088.0; v2: 0/0, 40, 1155.1; v3: 2/0, 33, 1083.1
+  - g1.575: v0: 1/0, 34, 1061.3; v1: 0/0, 43, 1196.1; v2: 0/0, 37, 1107.9; v3: 0/0, 39, 1265.0
+
+all runs: 55 s; written to build/perturb/B5-v46late8

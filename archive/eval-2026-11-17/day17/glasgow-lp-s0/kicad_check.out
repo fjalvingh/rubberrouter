@@ -1,0 +1,14 @@
+53078 tracks, 1124 vias 1124 of 0.3/0.2
+8 zones filled
+error    hole_clearance               1
+error    starved_thermal              85
+warning  lib_footprint_issues         47
+warning  lib_footprint_mismatch       6
+warning  silk_edge_clearance          77
+warning  silk_over_copper             5
+warning  silk_overlap                 2
+warning  track_dangling               8
+warning  via_dangling                 1
+unconnected_items (capped): 10
+ratsnest 1959 connections, 10 open in 10 nets
+pairs: 29 pairs, 557 mm a net: coupled 62 % of the length, together 75 % (coupled by pair: median 66 %, 2 of 29 at 80 % or more, 6 under 20 %); same layers and via count in 23; skew median 0.23 mm, most 51.30; vias 78

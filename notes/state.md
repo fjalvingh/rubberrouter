@@ -3,7 +3,10 @@
 Rewritten when something changes; not a diary (the journal is). State of 2026-12-17, 08:15. Run directories are
 under `build/eval-2026-11-17/` unless they start with `build/perturb/`; they survive a reset, not `./gradlew clean`.
 **Since 2026-12-22**: a run's script, properties, `kicad_check.out` and the end of its log are tracked under
-`archive/eval-2026-11-17/` by the same path; the baselines' whole runs are in `baselines/` (see the table below).
+`archive/eval-2026-11-17/` by the same path (a perturbed set's `summary.md` under `archive/perturb/`); the baselines' whole runs
+are in `baselines/` (see the table below; `build/perturb/P-rs` is `baselines/perturb/P-rs`, the designers' boards `baselines/ref/`).
+**Every other run's session, dump, log and jar was deleted that day** (the user): a run not in `baselines/` is made again from its
+commit, switches and board.
 "Per variant" is the sum of open connections over the eight raced variants, the fairer comparison; "KiCad" is
 KiCad's count of open connections with the zones filled.
 
@@ -104,7 +107,8 @@ default since 2026-12-13** (no other price run whole).
 
 ## The baselines, at today's defaults
 
-**Since 2026-12-22 the baselines that are on this machine are also in `baselines/`** (outside `build/`, ignored by git; the
+**Since 2026-12-22 the baselines are in `baselines/`, on both machines** (those that were only on the second fetched that day);
+they are outside `build/` and ignored by git (the
 directories named as below, without their checkpoints, KiCad board copies and `gc.log`; `perturb/P-rs` for `build/perturb/P-rs`). The
 checkpoints and KiCad copies under `build/eval-2026-11-17` were deleted that day: a run's `kicad/` there holds its `drc.json` and
 `conn.txt` only, and `tools/kicad_check.sh` makes the board again from the session.

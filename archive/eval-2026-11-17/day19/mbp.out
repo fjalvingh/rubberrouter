@@ -1,0 +1,11 @@
+2026-12-19 13:25:58 mbp-s0 start
+2026-12-19 14:00:58 mbp-s1 start
+2026-12-19 15:15:58 mbp-s2 start
+2026-12-19 16:37:53 mbp-s0 end 0: mbp-s0 rc 0: routed 1225 / 1243, per variant 168 [32, 21, 17, 23, 16, 15, 28, 16], vias 1928, wall 11409s | KiCad: no error | ratsnest 2358 connections, 17 open in 17 nets | 3:10:10 18278328
+2026-12-19 16:37:53 mbp-s3 start
+2026-12-19 17:18:13 mbp-s1 end 0: mbp-s1 rc 0: routed 1225 / 1243, per variant 146 [17, 15, 15, 16, 21, 21, 25, 16], vias 1854, wall 11738s | KiCad: no error | ratsnest 2358 connections, 17 open in 13 nets | 3:15:39 18304616
+2026-12-19 17:18:13 mbp-s4 start
+2026-12-19 18:51:52 mbp-s2 end 0: mbp-s2 rc 0: routed 1227 / 1243, per variant 166 [32, 31, 13, 20, 13, 23, 14, 20], vias 1849, wall 12853s | KiCad: starved_thermal 1 | ratsnest 2358 connections, 15 open in 15 nets | 3:34:14 18361476
+Terminated                 bash $E/day18/mb.sh mbp-s$1 $N/rr-t37.jar "$P" $1
+Terminated                 bash $E/day18/mb.sh mbp-s$1 $N/rr-t37.jar "$P" $1
+2026-12-19 19:47:23 all done

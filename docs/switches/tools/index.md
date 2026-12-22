@@ -62,7 +62,7 @@ most of them cost time. The stage log is the place to start: it says, per varian
 
 A diagnostic run of the mainboard's first drawing, as used in the notes:
 `-Dwe.stopAt=drawn -Dwe.t1.kinds=true -Dwe.t1.split=true -Dwe.t1.splitList=3000` (75 minutes; read with
-`tools/diag.py` and `tools/cell.py` in `build/eval-2026-11-17/`).
+`tools/diag.py` and `tools/cell.py`).
 
 ## Outside `we.*`
 

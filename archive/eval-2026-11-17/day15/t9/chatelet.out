@@ -1,0 +1,23 @@
+== P-rs0 () 2026-12-15 20:13:23
+== P-rs0 done 2026-12-15 20:40:38 exit 0
+all runs: 1635 s; written to build/perturb/P-rs0
+== P-rs (-Dwe.t9.repSettle=true) 2026-12-15 20:40:38
+== P-rs done 2026-12-15 21:16:14 exit 0
+all runs: 2135 s; written to build/perturb/P-rs
+-- P-rs0 -> P-rs
+Routed, open, vias, copper: median (min to max). More / same / fewer: by the connections left open (B fewer open = more). B-A: per perturbation, over those where both left as many open with as many violations.
+| board | runs | routed A | routed B | open A | open B | B routed more / same / fewer | violations A | violations B | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ALU | 9 | 409 / 409 | 409 / 409 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 5 (4 to 6) | 5 (4 to 6) | 0 | 0.00 | 21.2 (19.4 to 25.3) | 22.0 (19.1 to 24.1) |
+| Micromouse2026PCB | 9 | 69 / 69 | 69 / 69 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 5.0 (4.4 to 5.8) | 5.1 (4.3 to 5.5) |
+| RAM Selector Tree | 9 | 400 / 400 | 400 / 400 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 72 (49 to 83) | 65 (50 to 76) | 0 (-15 to 1) | 0.00 (-4.76 to 3.30) | 273.6 (219.4 to 319.2) | 301.2 (250.9 to 407.6) |
+| Word of RAM | 9 | 85 / 85 | 85 / 85 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 4.9 (4.2 to 5.4) | 4.6 (4.0 to 5.3) |
+| blinkSP1 | 9 | 58 (57 to 58) / 58 | 58 / 58 | 0 (0 to 1) | 0 | 1 / 8 / 0 | 0 | 0 | 36 (28 to 42) | 36 (35 to 41) | 0 (-1 to 3) | 0.02 (-6.86 to 3.99) | 11.2 (9.8 to 18.5) | 12.3 (10.4 to 23.8) |
+| km11g-big | 9 | 396 / 396 | 396 / 396 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 326 (314 to 370) | 281 (268 to 285) | -53 (-89 to -32) | -6.61 (-10.10 to 6.48) | 291.9 (263.3 to 579.2) | 481.5 (401.2 to 550.8) |
+| km11g-small | 9 | 245 (242 to 249) / 249 | 243 (241 to 246) / 246 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 228 (215 to 239) | 213 (207 to 223) | -14 (-25 to -5) | -2.06 (-8.18 to 2.86) | 79.1 (66.9 to 99.2) | 101.7 (93.6 to 131.2) |
+| omnibone-bareboard | 9 | 33 / 33 | 33 / 33 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 12 | 12 | 0 | 0.00 | 3.7 (3.2 to 4.3) | 4.0 (3.3 to 4.7) |
+| ulx3s | 9 | 205 (204 to 206) / 590 | 205 (204 to 206) / 590 | 384 (384 to 385) | 384 (384 to 385) | 0 / 9 / 0 | 0 | 0 | 158 (153 to 159) | 158 (153 to 159) | 0 (-2 to 3) | 0.22 (-3.81 to 1.58) | 112.5 (100.8 to 149.3) | 128.6 (106.2 to 227.6) |
+== control starts 2026-12-15 21:16:14, 44 GB available
+22:52:29 seed 1 end 0: 1223/1243 connections routed (F.Cu: 2126
+23:07:00 seed 0 end 0: 1221/1243 connections routed (F.Cu: 2136
+== all done 2026-12-15 23:07:00

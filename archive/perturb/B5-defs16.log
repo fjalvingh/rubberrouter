@@ -1,0 +1,31 @@
+9 runs (1 boards x 9 perturbations) into build/perturb/B5-defs16: up to 2 at once as memory allows, 4 threads each, heap 4g (48 cores, 50.0 GB free)
+[1/9] blinkSP1 base: 58/58, 40 vias, 1149.7 mm, 0 violations, 11.5 s
+[2/9] blinkSP1 m8.0E-4: 58/58, 39 vias, 1117.8 mm, 0 violations, 11.5 s
+[3/9] blinkSP1 m0.0011: 58/58, 39 vias, 1182.0 mm, 0 violations, 11.9 s
+[4/9] blinkSP1 m9.0E-4: 58/58, 41 vias, 1188.2 mm, 0 violations, 12.1 s
+[5/9] blinkSP1 m0.0012: 58/58, 41 vias, 1188.3 mm, 0 violations, 12.1 s
+[6/9] blinkSP1 h0.95: 58/58, 40 vias, 1213.3 mm, 0 violations, 12.1 s
+[7/9] blinkSP1 g1.425: 58/58, 44 vias, 1165.2 mm, 0 violations, 13.3 s
+[8/9] blinkSP1 h1.05: 58/58, 35 vias, 1158.0 mm, 0 violations, 19.3 s
+[9/9] blinkSP1 g1.575: 58/58, 37 vias, 1195.6 mm, 0 violations, 10.1 s
+
+Median (min to max) over 9 perturbations. Vias include those to planes (fanout).
+
+| board | runs | routed | vias | fanout | copper (mm) | violations | check ok | wall (s) |
+|---|---|---|---|---|---|---|---|---|
+| blinkSP1 | 9 | 58 / 58 | 40 (35 to 44) | 0 | 1182.0 (1117.8 to 1213.3) | 0 | 9 of 9 | 12.1 (10.1 to 19.3) |
+
+Raced variants per run: variant: open/violations, vias, copper (mm).
+
+- **blinkSP1**
+  - base: v0: 0/0, 41, 1239.5; v1: 0/0, 40, 1188.9; v2: 1/0, 32, 1066.9; v3: 1/0, 33, 1162.2
+  - m8.0E-4: v0: 0/0, 41, 1239.5; v1: 0/0, 39, 1228.6; v2: 3/0, 35, 1065.7; v3: 0/0, 39, 1173.3
+  - m9.0E-4: v0: 0/0, 41, 1239.5; v1: 1/0, 38, 1141.8; v2: 3/0, 35, 1065.7; v3: 3/0, 29, 1098.6
+  - m0.0011: v0: 0/0, 41, 1239.5; v1: 0/0, 39, 1227.4; v2: 3/0, 37, 1080.3; v3: 1/0, 32, 1196.2
+  - m0.0012: v0: 0/0, 41, 1239.5; v1: 1/0, 38, 1141.8; v2: 3/0, 37, 1080.4; v3: 1/0, 32, 1196.6
+  - h0.95: v0: 0/0, 40, 1270.8; v1: 2/0, 38, 1089.1; v2: 2/0, 33, 1140.4; v3: 2/0, 36, 1104.3
+  - h1.05: v0: 2/0, 36, 1159.4; v1: 2/0, 34, 1196.0; v2: 3/0, 35, 1264.2; v3: 3/0, 33, 1141.8; v4: 2/0, 35, 1107.8; v5: 0/0, 39, 1188.2; v6: 0/0, 35, 1181.9; v7: 2/0, 35, 1173.9
+  - g1.425: v0: 1/0, 34, 1156.6; v1: 3/0, 32, 1090.7; v2: 0/0, 45, 1249.2; v3: 0/0, 44, 1189.5
+  - g1.575: v0: 1/0, 35, 1145.9; v1: 0/0, 37, 1261.4; v2: 2/0, 35, 1145.5; v3: 1/0, 36, 1335.1
+
+all runs: 60 s; written to build/perturb/B5-defs16

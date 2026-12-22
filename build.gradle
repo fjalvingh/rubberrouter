@@ -34,6 +34,13 @@ application {
     applicationName = 'rr'
 }
 
+// The router's own licence goes into every jar beside the libraries' (src/main/resources/META-INF).
+processResources {
+    from(rootProject.file('LICENSE')) {
+        into 'META-INF'
+    }
+}
+
 // One jar with everything in it: java -jar build/libs/rr-<version>-all.jar board.dsn
 tasks.register('fatJar', Jar) {
     group = 'distribution'

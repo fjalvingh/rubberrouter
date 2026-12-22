@@ -1,0 +1,32 @@
+RubberRouter: the libraries in this jar and their licences
+===========================================================
+
+RubberRouter itself is free software under the GNU General Public License, version 3 (META-INF/LICENSE).
+This jar also holds the following libraries, unchanged, each under its own licence. The licence texts are in
+META-INF/licenses/.
+
+JTS Topology Suite, jts-core 1.20.0 (packages org.locationtech.jts)
+    Copyright (c) 2016 Vivid Solutions and the JTS contributors.
+    Dual-licensed under the Eclipse Public License 2.0 and the Eclipse Distribution License 1.0; it is
+    used and distributed here under the Eclipse Distribution License 1.0 (licenses/EDL-1.0.txt).
+    Source: https://github.com/locationtech/jts
+
+Tinfour, TinfourCore 2.2.0 (packages org.tinfour)
+    Copyright 2014 Gary W. Lucas and the Tinfour contributors.
+    Apache License, Version 2.0 (licenses/Apache-2.0.txt).
+    Source: https://github.com/gwlucastrig/Tinfour
+    Tinfour carries one class taken from the JTS Topology Suite, org.tinfour.vividsolutions.jts.math.DD:
+    Copyright (c) 2016 Martin Davis; Eclipse Public License 1.0 and Eclipse Distribution License 1.0; used and
+    distributed here under the Eclipse Distribution License 1.0 (licenses/EDL-1.0.txt).
+
+Gson 2.13.2 (packages com.google.gson)
+    Copyright (C) 2008 Google Inc.
+    Apache License, Version 2.0 (licenses/Apache-2.0.txt).
+    Source: https://github.com/google/gson
+
+Error Prone annotations 2.41.0 (packages com.google.errorprone.annotations; they come with Gson)
+    Copyright 2015 The Error Prone Authors.
+    Apache License, Version 2.0 (licenses/Apache-2.0.txt).
+    Source: https://github.com/google/error-prone
+
+None of the four ships a NOTICE file.

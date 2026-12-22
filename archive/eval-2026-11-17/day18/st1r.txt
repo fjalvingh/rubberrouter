@@ -1,0 +1,9 @@
+13:58:05 on-base: laid alone first: 8 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same) | 1 unrouted |   /mpu/ETH_TRD2 (P J1601-3, J1603-11; N J1601-2, J1603-9): not laid as a pair: P and N would cross at an end: ;
+14:14:28 off-h0.95: laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only) | 0 unrouted | 
+14:29:48 off-h1.05: laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only) | 0 unrouted | 
+14:42:09 off-g1.425: laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only) | 0 unrouted | 
+14:57:26 off-g1.575: laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only) | 0 unrouted | 
+15:11:09 on-h0.95: laid alone first: 8 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same) | 1 unrouted |   /mpu/ETH_TRD2 (P J1601-3, J1603-11; N J1601-2, J1603-9): not laid as a pair: P and N would cross at an end: ;
+15:25:36 on-h1.05: laid alone first: 8 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same) | 1 unrouted |   /mpu/ETH_TRD2 (P J1601-3, J1603-11; N J1601-2, J1603-9): not laid as a pair: P and N would cross at an end: ;
+15:37:34 on-g1.425: laid alone first: 8 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same) | 1 unrouted |   /mpu/ETH_TRD2 (P J1601-3, J1603-11; N J1601-2, J1603-9): not laid as a pair: P and N would cross at an end: ;
+15:49:22 on-g1.575: laid alone first: 8 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same) | 1 unrouted |   /mpu/ETH_TRD2 (P J1601-3, J1603-11; N J1601-2, J1603-9): not laid as a pair: P and N would cross at an end: ;

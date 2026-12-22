@@ -1,0 +1,11 @@
+0 tracks, 0 vias 
+37 zones filled
+error    hole_clearance               4
+error    starved_thermal              30
+warning  connection_width             1
+warning  isolated_copper              9
+warning  lib_footprint_issues         17
+warning  lib_footprint_mismatch       199
+unconnected_items (capped): 499
+ratsnest 1097 connections, 727 open in 331 nets
+pairs: cparti.kicad_pcb: no pair with tracks (2 pairs by name)

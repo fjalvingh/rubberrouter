@@ -62,8 +62,8 @@ java -cp $JAR to.etc.rr.bench.DumpRoute out/lily.json boards/lily58-pro.dsn --po
 java -cp $JAR to.etc.rr.bench.Run --write            # every board, the metrics, bench/results-run-java.md
 java -cp $JAR to.etc.rr.bench.Run --experiments      # the boards with one part of the method off at a time
 java -cp $JAR to.etc.rr.bench.Perf                   # the performance targets
-java -cp $JAR to.etc.rr.bench.Perturb --jobs 10 --heap 6g --out build/perturb/NEW
-java -cp $JAR to.etc.rr.bench.Perturb --compare build/perturb/OLD build/perturb/NEW
+java -cp $JAR to.etc.rr.bench.Perturb --jobs 10 --heap 6g --out runs/perturb/NEW
+java -cp $JAR to.etc.rr.bench.Perturb --compare baselines/day22/perturb/nine runs/perturb/NEW
 ```
 
 `DumpRoute` writes the routing (wires, vias, pieces, metrics), what the
@@ -156,7 +156,7 @@ tracks, so the lengths of our routing are taken from the run's JSON.
 
 **The common boards** are judged on PCBWorld-Bench, 109 small real boards kept
 outside the repository: a board passes when KiCad's DRC has no error and
-nothing is unconnected (a scratch script, `pw.sh`, seven minutes for all).
+nothing is unconnected (`tools/pw.sh JAR OUTDIR`, seven minutes for all at eight boards at once).
 Two seeds, since a board or two flips on any small change.
 
 **Reading a perturbed set:** the kept result of a run is the best of its raced

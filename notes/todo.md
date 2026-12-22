@@ -15,9 +15,11 @@ fine", then "so that the next steps will follow the review's decided order"). It
 in git cannot be lost while the rest is changed; the new boards are measured before any fix, so the fixes are
 judged on them and not fitted to them; the safety net makes a fault show before the larger changes are made.
 
-1. **T42**, the basics, into git (T14 is part of it).
+1. **T42**, the basics, into git (T14 is part of it). **Done 2026-12-22.**
 2. **T43**, the boards for the testing gap; each new board measured once at today's defaults before any fix.
-3. **T44**, the safety net.
+   **The bench's part done 2026-12-22** (nine boards, the reference, the perturbed baseline); left of it: the
+   wide set, a board with locked tracks kept, the reader's fixtures, a high-current board.
+3. **T44**, the safety net. **Next.**
 4. **T45**, the quick wins.
 5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
    corrections decided on consistency), **T47** (one set-up of the rules for the window and the command line),
@@ -276,7 +278,18 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 None of these is started. The codes are the review's; a finding it marks "suspected" is to be shown before it
 is mended.
 
-- **T42. The basics, into git** (step 1; takes T14 in). The instruments and the evidence behind the notes live
+- **T42. The basics, into git: done 2026-12-22** (`notes/18-review-3.md` 15:50 to 17:00). The archive of scripts, patches and results is `archive/` (pushed); the instruments in use are
+  in `tools/` (`tools/README.md`: `run_board.sh`, `pw.sh`, `kicad_check.sh` with a pad census of its own,
+  `mbeval.sh`, `stages.py`, `psum.py`, `pall.py` and the measuring scripts; `kicad_check.sh` gives the stored
+  result of the mainboard's and ulx3s' baselines line for line; `diag.py` and `cell.py` are not tried, no
+  diagnostic run exists), `bench.RouteSome` and `bench.BoardText` are in the tree; the licence texts are in the
+  jar and the plugin's zip (the GPL 3, the Eclipse Distribution License 1.0 for JTS, the Apache 2.0 for Tinfour,
+  Gson and the errorprone annotations, and the list `META-INF/THIRD-PARTY.txt`; the user agreed); the bench's
+  reference is `tools/bench-reference.sha256`; the baselines are in `baselines/` (not in git), new runs go under
+  `runs/` (not in git), and `build/eval-2026-11-17` and `build/perturb` are deleted (the user). The baselines are on both machines (`baselines/`, 501 MB), those that existed only on the second fetched,
+  and its runs' scripts and results added to the archive. The second machine's run directory is pruned by the same rule and its `build/perturb` deleted (the user; 120 GB).
+  **Left there: its checkout, which is at 0ca681a.** What
+  follows is the item as it was worked through. (step 1; takes T14 in). The instruments and the evidence behind the notes live
   in `build/eval-2026-11-17` (124 GB), which git ignores and `./gradlew clean` deletes; other baselines exist
   only on chatelet (P2). **Prepared 2026-12-22 (the inventory in `notes/18-review-3.md`, 15:50; nothing moved
   yet)**: (3) is done (`tools/bench-reference.sha256`, `tools/bench.sh`), and the bench boards' part of (5)
@@ -296,19 +309,30 @@ is mended.
   directories kept, into one tracked archive, so that a path in `tried.md` holds with a prefix: the patches,
   the one-off scripts, the 50 nets files, each run's `kicad_check.out`, properties, time and the last lines of
   its log; (c) the bulk: **the user asks what of it is needed at all** (2026-12-22: "a large amount of largely historic
-  data no one really needs anymore"). Counted that day (`notes/18-review-3.md` 16:35): 111.5 GB of the 124 are
+  data no one really needs anymore"). Counted that day (`notes/18-review-3.md` 16:22): 111.5 GB of the 124 are
   320 checkpoint files of runs of 2026-12-14 to 17, which name the program that wrote them and belong to runs
   nobody goes on with; 12.6 GB are KiCad copies of routed boards, made again from a session in a minute; 3.3 GB
   are 1042 jars (539 distinct), built again from a commit and a patch. Needed: the baselines new runs are read
   against (`notes/state.md`: about 15 run directories and the two sets of 2026-12-22, under 200 MB without
   their KiCad copies) and the sessions the documentation's pictures are drawn from. **Done 2026-12-22 (the user: "Yes, delete what is not needed.")**: the baselines copied to `baselines/` (ignored
-  by git, 396 MB, the directories as under `build/eval-2026-11-17`; `notes/18-review-3.md` 16:50), then deleted
+  by git, 396 MB, the directories as under `build/eval-2026-11-17`; `notes/18-review-3.md` 16:28), then deleted
   from `build/eval-2026-11-17`: the 320 checkpoints, the board files of every `kicad/` and `kicad0/` directory
   (their `drc.json` and `conn.txt` stay), the PCBWorld runs' board copies, the scripted copies of `day21/t38`,
-  the profiler recordings: 124 GB to 9.1 GB. **Still to delete: the 9 GB of older runs' sessions, dumps, logs and
-  jars, and `build/perturb` (2.9 GB, the old boards' sets), once the archive of (b) is in git**; (d) the GPL's text and the libraries' licences (JTS, Tinfour, Gson and the errorprone annotations Gson
+  the profiler recordings: 124 GB to 9.1 GB. **The remainder removed the same day, after the archive was committed and pushed (the user: "Push, then remove
+  the remainder")**: 9.2 GB of older runs' sessions, dumps, logs, jars and board files, and `build/perturb`
+  (2.9 GB; each set's `summary.md` and log first saved as `archive/perturb/`, not committed yet). The designers'
+  routed boards (`ref/`) went to `baselines/ref/` first. `build/eval-2026-11-17` is 42 MB: its scripts and small
+  result files, still in place with their real paths until the instruments are in `tools/`. **Open: where new
+  runs are written** (still under `build/`, which `./gradlew clean` deletes; a directory outside it, ignored by
+  git, when the instruments take the output directory as an argument); (d) the GPL's text and the libraries' licences (JTS, Tinfour, Gson and the errorprone annotations Gson
   brings; none of their jars carries a licence file, so each is read at its source; the jar holds no licence
-  text today) into the jar and the plugin's zip. **For the user**: whether the archive goes into the
+  text today; **read 2026-12-22 in the libraries' project files on Maven Central**: JTS core 1.20.0 the Eclipse
+  Public License 2.0 or the Eclipse Distribution License 1.0, Tinfour 2.2.0, Gson 2.13.2 and
+  error_prone_annotations 2.41.0 the Apache License 2.0; Tinfour carries one class of JTS,
+  `org.tinfour.vividsolutions.jts.math.DD`, "Copyright (c) 2016 Martin Davis", under the Eclipse Public License
+  1.0 and the Eclipse Distribution License 1.0. So three texts beside the GPL's: the EDL 1.0 (JTS taken under
+  it, not the EPL), the Apache 2.0, and a list of the libraries with version, holder, licence and source; not
+  yet looked up: whether Gson or the annotations have a NOTICE file to carry) into the jar and the plugin's zip. **For the user**: whether the archive goes into the
   public repository (299 of its files hold the home path with the login name, 76 name the machines; no
   password, key or mail address was found), as it is, with the path replaced, or kept outside; where the bulk
   goes. To do: (1) the scratch tools that measure and run into `tools/`: `kicad_check.sh`,

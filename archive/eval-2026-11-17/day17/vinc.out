@@ -1,0 +1,2 @@
+Terminated                 /usr/bin/time -f "%e s %M KB" -o $O/$N.time $JAVA -Xmx8g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=$D/hd -Dwe.pairs.only=true $P -cp ${JAR:-$D/rr.jar} to.etc.rr.bench.DumpRoute $O/$N.json boards-large/glasgow.dsn -o $O/$N.ses --workers 4 --portfolio 8 "$@" > $O/$N.log 2>&1 < /dev/null
+2026-12-17 00:29:58 vinc-s1 (-Dwe.pairs.channel=true -Dwe.pairs.debug=true --seed 1):  |  | 

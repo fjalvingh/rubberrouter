@@ -1,0 +1,610 @@
+layer 0 F.Cu
+layer 1 In1.Cu
+layer 2 In2.Cu
+layer 3 In3.Cu
+layer 4 In4.Cu
+layer 5 B.Cu
+0 GND
+1 /IO Banks/Bank C/PG
+2 Net-(U5-ILM)
+3 +3V3
+4 Net-(D14-A)
+5 /ADC/REFP_ADC
+6 +5V
+7 /USB/xVBUS
+8 /USB/VBUS
+9 /DRDY
+10 /COPI
+11 /FPGA/RAM + LVDS/DETECT
+12 unconnected-(U8B-PT29A-PadA7)
+13 /SCLK
+14 /FLAGC
+15 unconnected-(U8C-PT53A-PadA11)
+16 /SCL
+17 /FPGA/U3
+18 /FPGA/U4
+19 /NAFE_{~{RST}}
+20 /IO Banks/A.DIR0
+21 /IO Banks/A.Q0
+22 /CIPO
+23 /~{ALERT}
+24 /OE
+25 /FPGA/OEB
+26 /FLAGA
+27 /FPGA/SYNCBALL
+28 /FPGA/U5
+29 /IO Banks/C.DIR0
+30 /IO Banks/C.Q0
+31 /IO Banks/A.DIR2
+32 /IO Banks/A.Q2
+33 /IO Banks/A.DIR1
+34 /INTB
+35 /CLKREF
+36 /NAFE_{~{CS}}
+37 Net-(U10-DIR)
+38 /IO Banks/C.Q1
+39 /IO Banks/C.DIR2
+40 /IO Banks/C.Q2
+41 /IO Banks/A.DIR4
+42 /IO Banks/A.Q1
+43 /SYNC
+44 /F_MCU_~{RST}
+45 /A1
+46 /A0
+47 /WR
+48 /SDA
+49 /FPGA/U1
+50 /IO Banks/C.DIR1
+51 /IO Banks/C.Q4
+52 /IO Banks/A.Q7
+53 /IO Banks/A.Q4
+54 /IO Banks/A.DIR3
+55 /FLAGD
+56 /BOOT0
+57 /FPGA/CLK_3
+58 /CLKIF
+59 /RD
+60 /FLAGB
+61 /PKTEND
+62 /FPGA/U2
+63 /IO Banks/C.Q3
+64 /IO Banks/C.DIR4
+65 /IO Banks/C.DIR7
+66 /IO Banks/B.DIR0
+67 /IO Banks/A.DIR7
+68 /IO Banks/A.Q3
+69 /IO Banks/A.DIR5
+70 /IO Banks/A.Q5
+71 /IO Banks/C.DIR5
+72 /IO Banks/C.Q5
+73 /IO Banks/C.DIR3
+74 /IO Banks/C.Q7
+75 /IO Banks/D.Q0
+76 /IO Banks/B.DIR4
+77 /IO Banks/B.Q0
+78 /IO Banks/B.DIR1
+79 /IO Banks/A.Q6
+80 /IO Banks/A.DIR6
+81 +1V1
+82 +2V5
+83 /IO Banks/C.Q6
+84 /IO Banks/C.DIR6
+85 /IO Banks/D.Q1
+86 /IO Banks/D.DIR0
+87 /IO Banks/D.Q4
+88 /IO Banks/B.Q4
+89 /IO Banks/B.Q1
+90 /IO Banks/B.Q2
+91 /IO Banks/B.DIR2
+92 /IO Banks/D.Q2
+93 /IO Banks/D.DIR2
+94 /IO Banks/D.DIR1
+95 /IO Banks/D.DIR4
+96 /IO Banks/B.DIR6
+97 /IO Banks/B.Q6
+98 /IO Banks/B.DIR5
+99 /IO Banks/B.DIR3
+100 /IO Banks/B.Q3
+101 /FPGA/RAM + LVDS/VIO_{AUX}
+102 /IO Banks/D.DIR3
+103 /IO Banks/D.Q3
+104 /IO Banks/D.Q5
+105 /IO Banks/D.DIR6
+106 /IO Banks/D.Q6
+107 /IO Banks/B.DIR7
+108 /IO Banks/B.Q7
+109 /IO Banks/B.Q5
+110 /FPGA/RAM + LVDS/Z12_P
+111 /FPGA/RAM + LVDS/Z12_N
+112 +1V8
+113 /FPGA/RAM + LVDS/DQ7
+114 /FPGA/RAM + LVDS/DQ1
+115 /IO Banks/D.DIR5
+116 /IO Banks/D.DIR7
+117 /IO Banks/D.Q7
+118 /FPGA/RAM + LVDS/Z14_P
+119 /FPGA/RAM + LVDS/Z14_N
+120 /FPGA/RAM + LVDS/Z13_P
+121 /FPGA/RAM + LVDS/Z15_P
+122 /FPGA/RAM + LVDS/Z15_N
+123 /FPGA/RAM + LVDS/DQ6
+124 /FPGA/RAM + LVDS/DQ5
+125 /FPGA/RAM + LVDS/DQ0
+126 /FPGA/RAM + LVDS/CLK0
+127 /FPGA/RAM + LVDS/Z11_P
+128 /FPGA/RAM + LVDS/Z11_N
+129 /FPGA/RAM + LVDS/Z13_N
+130 /FPGA/RAM + LVDS/Z9_P
+131 /FPGA/RAM + LVDS/Z7_P
+132 /FPGA/RAM + LVDS/Z0_P
+133 /D2
+134 Net-(U8H-PB15B)
+135 Net-(U74-DIR)
+136 /FPGA/TDO
+137 /FPGA/RAM + LVDS/CK1
+138 unconnected-(U8E-PR44C-PadM12)
+139 /FPGA/RAM + LVDS/DQ3
+140 /FPGA/RAM + LVDS/DQ2
+141 /FPGA/RAM + LVDS/CLK1
+142 /FPGA/RAM + LVDS/DQ4
+143 /FPGA/RAM + LVDS/Z10_P
+144 /FPGA/RAM + LVDS/Z9_N
+145 /FPGA/RAM + LVDS/Z8_P
+146 /FPGA/RAM + LVDS/Z7_N
+147 /FPGA/RAM + LVDS/Z0_N
+148 /D3
+149 /FPGA/CSSPIN
+150 CFG0
+151 /FPGA/RAM + LVDS/N11
+152 /FPGA/RAM + LVDS/N12
+153 /FPGA/RAM + LVDS/DQ15
+154 unconnected-(U8E-PR35D-PadN14)
+155 /FPGA/RAM + LVDS/DQS0
+156 /FPGA/RAM + LVDS/Z6_P
+157 /FPGA/RAM + LVDS/Z10_N
+158 /FPGA/RAM + LVDS/Z8_N
+159 /FPGA/RAM + LVDS/Z4_P
+160 /FPGA/RAM + LVDS/Z5_N
+161 /FPGA/RAM + LVDS/Z5_P
+162 /D4
+163 /FPGA_DONE
+164 Net-(U8I-CFG_1)
+165 /FPGA/RAM + LVDS/CS#1
+166 /FPGA/RAM + LVDS/P12
+167 /FPGA/RAM + LVDS/DQ14
+168 /FPGA/RAM + LVDS/DQ9
+169 unconnected-(U8E-PR32B-PadP15)
+170 /FPGA/RAM + LVDS/CK0
+171 /FPGA/RAM + LVDS/Z6_N
+172 /FPGA/RAM + LVDS/Z3_P
+173 /FPGA/RAM + LVDS/Z4_N
+174 /FPGA/RAM + LVDS/Z1_P
+175 /FPGA/RAM + LVDS/Z2_P
+176 /D6
+177 /D5
+178 /FPGA_~{RESET}
+179 CFG2
+180 /FPGA/TDI
+181 /FPGA/RAM + LVDS/DQS1
+182 /FPGA/RAM + LVDS/DQ13
+183 /FPGA/RAM + LVDS/DQ8
+184 /FPGA/RAM + LVDS/DQ11
+185 /FPGA/RAM + LVDS/CS#0
+186 /FPGA/RAM + LVDS/Z3_N
+187 /FPGA/RAM + LVDS/Z1_N
+188 /FPGA/RAM + LVDS/Z2_N
+189 /D7
+190 /D1
+191 /D0
+192 /FPGA_INITn
+193 /FPGA/TCK
+194 /FPGA/TMS
+195 /FPGA/RAM + LVDS/T13
+196 /FPGA/RAM + LVDS/DQ12
+197 /FPGA/RAM + LVDS/DQ10
+198 /ADC/ADC_~{RST}
+199 /ADC/REF_NR
+200 Net-(Q1-G)
+201 /Power/IBBIN
+202 Net-(Q1-D)
+203 unconnected-(U12-PadA2)
+204 Net-(R261-Pad2)
+205 unconnected-(U12-PadA5)
+206 unconnected-(U12-PadB1)
+207 Net-(R263-Pad1)
+208 Net-(R262-Pad1)
+209 unconnected-(U12-PadB5)
+210 unconnected-(U12-PadC2)
+211 unconnected-(U12-PadC5)
+212 /ADC/MCU_LED
+213 unconnected-(U11-PadA2)
+214 Net-(R260-Pad2)
+215 unconnected-(U11-PadA5)
+216 unconnected-(U11-PadB1)
+217 Net-(R265-Pad1)
+218 Net-(R264-Pad1)
+219 unconnected-(U11-PadB5)
+220 unconnected-(U11-PadC2)
+221 unconnected-(U11-PadC5)
+222 VDDA
+223 /PG_{VBUS}
+224 unconnected-(SW1-B-PadSH)
+225 Net-(D28-A)
+226 Net-(D1-A)
+227 Net-(U5-~{FLT})
+228 /ADC/REMOTE_COM
+229 /IO Banks/Bank B/PG
+230 Net-(D5-A)
+231 /USB/CC1
+232 Net-(U21-GPIO{slash}SDO)
+233 +15V
+234 /ADC/A1_P
+235 /ADC/A1_N
+236 /ADC/A2_P
+237 /ADC/A2_N
+238 /ADC/A3_P
+239 /ADC/A3_N
+240 Net-(U7-AICOM)
+241 /ADC/A4_P
+242 /ADC/A4_N
+243 /ADC/REFL
+244 /ADC/REFH
+245 -15V
+246 /ADC/REF_BYP
+247 /ADC/REF_INT
+248 /ADC/CAPP_ADC
+249 /ADC/CAPN_ADC
+250 Net-(U7-REF_EXT)
+251 /ADC/INTB
+252 /ADC/SYNC
+253 /ADC/~{CS}
+254 /ADC/SCLK
+255 /ADC/COPI
+256 /ADC/CIPO
+257 /ADC/DRDY
+258 Net-(U7-LDO_DIG)
+259 Net-(U7-XO)
+260 Net-(U7-EXTCLK{slash}XI)
+261 Net-(U7-GPIO9)
+262 unconnected-(U7-GPIO1-Pad62)
+263 unconnected-(U7-GPIO0-Pad63)
+264 /FPGA/RAM + LVDS/CLK2
+265 Net-(U10-A)
+266 Net-(D27-A)
+267 /ENVC
+268 Net-(U21-VREF)
+269 Net-(D24-A)
+270 /ADC/SWDIO
+271 Net-(C51-Pad1)
+272 /Power/3V3LSIN
+273 /XTALOUT
+274 /ENVB
+275 /ENVA
+276 LS_3V3
+277 Net-(U10-B)
+278 /LED_CY
+279 /USB/CC2
+280 Net-(U4-INT_N)
+281 Net-(U25-~{INT})
+282 /IO Banks/Bank B/V_{SENSE}
+283 /IO Banks/Bank B/V_{IO_OUT}
+284 /IO Banks/Bank B/Z0
+285 /IO Banks/Bank B/Z1
+286 /IO Banks/Bank B/Z2
+287 /IO Banks/Bank B/Z3
+288 /IO Banks/Bank B/Z4
+289 /IO Banks/Bank B/Z5
+290 /IO Banks/Bank B/Z6
+291 /IO Banks/Bank B/Z7
+292 /ADC/A2raw_P
+293 /ADC/A2raw_N
+294 Net-(D2-A)
+295 /USB_P
+296 /XTALIN
+297 /IO Banks/Bank C/V_{SENSE}
+298 /IO Banks/Bank C/V_{IO_OUT}
+299 /IO Banks/Bank C/Z0
+300 /IO Banks/Bank C/Z1
+301 /IO Banks/Bank C/Z2
+302 /IO Banks/Bank C/Z3
+303 /IO Banks/Bank C/Z4
+304 /IO Banks/Bank C/Z5
+305 /IO Banks/Bank C/Z6
+306 /IO Banks/Bank C/Z7
+307 /ADC/A3raw_P
+308 /ADC/A3raw_N
+309 /ENVD
+310 Net-(U20-QOD)
+311 Net-(Q2-G)
+312 /Power/INVBUBO_LOCALGND
+313 /Power/EN
+314 Net-(U5-EN)
+315 unconnected-(U5-OVLO-Pad2)
+316 Net-(U5-PG)
+317 Net-(U5-DVDT)
+318 Net-(U5-ITIMER)
+319 /USB_N
+320 /FPGA/~{SYNC}
+321 unconnected-(J5-KEY-Pad7)
+322 /ADC/SWCLK
+323 unconnected-(J2-KEY-Pad7)
+324 /ADC/STM32_NRST
+325 unconnected-(U20-CT-Pad4)
+326 unconnected-(J1-SBU1-PadA8)
+327 unconnected-(J1-SBU2-PadB8)
+328 /IO Banks/Bank A/V_{SENSE}
+329 /IO Banks/Bank A/V_{IO_OUT}
+330 /IO Banks/Bank A/Z0
+331 /IO Banks/Bank A/Z1
+332 /IO Banks/Bank A/Z2
+333 /IO Banks/Bank A/Z3
+334 /IO Banks/Bank A/Z4
+335 /IO Banks/Bank A/Z5
+336 /IO Banks/Bank A/Z6
+337 /IO Banks/Bank A/Z7
+338 /ADC/A1raw_P
+339 /ADC/A1raw_N
+340 /IO Banks/Bank A/PG
+341 Net-(U1-A1)
+342 unconnected-(U1-A2-Pad3)
+343 unconnected-(U1-WP-Pad7)
+344 Net-(D4-A)
+345 Net-(U21-CAP)
+346 Net-(U24-~{INT})
+347 Net-(D26-A)
+348 Net-(D3-A)
+349 Net-(D35-K)
+350 /IO Banks/Bank D/PG
+351 Net-(D25-A)
+352 /IO Banks/Bank D/V_{SENSE}
+353 /IO Banks/Bank D/V_{IO_OUT}
+354 /IO Banks/Bank D/Z0
+355 /IO Banks/Bank D/Z1
+356 /IO Banks/Bank D/Z2
+357 /IO Banks/Bank D/Z3
+358 /IO Banks/Bank D/Z4
+359 /IO Banks/Bank D/Z5
+360 /IO Banks/Bank D/Z6
+361 /IO Banks/Bank D/Z7
+362 /ADC/A4raw_P
+363 /ADC/A4raw_N
+364 unconnected-(U21-FB3-Pad1)
+365 /IO Banks/V_{SET_D}
+366 /IO Banks/V_{SET_C}
+367 unconnected-(U21-FB2-Pad4)
+368 unconnected-(U21-FB1-Pad9)
+369 /IO Banks/V_{SET_B}
+370 /IO Banks/V_{SET_A}
+371 unconnected-(U21-FB0-Pad12)
+372 /IO Banks/Bank A/X6
+373 /IO Banks/Bank A/V_{CLAMP}
+374 Net-(D42-A)
+375 /IO Banks/Bank B/X1
+376 /IO Banks/Bank B/Y1
+377 /IO Banks/Bank B/V_{IO}
+378 Net-(D86-A)
+379 /IO Banks/C.P3
+380 Net-(D44-A)
+381 /IO Banks/A.P1
+382 Net-(D48-A)
+383 /IO Banks/A.P5
+384 Net-(U58-~{Alert})
+385 /IO Banks/Bank C/X1
+386 /IO Banks/Bank C/Y1
+387 /IO Banks/Bank C/V_{IO}
+388 /Power/BOOST_OUT15V
+389 /Power/U1FB
+390 /Power/U1SW
+391 Net-(U15-SW)
+392 Net-(U15-V_{FB})
+393 /Power/5V5OUT
+394 /Power/BO5V5IN
+395 /IO Banks/Bank B/X2
+396 Net-(D46-A)
+397 /IO Banks/Bank B/X7
+398 /IO Banks/Bank B/Y7
+399 /IO Banks/Bank B/X5
+400 /IO Banks/Bank B/Y5
+401 /Power/BU1V1IN
+402 /IO Banks/Bank D/VIO_EN
+403 Net-(U70-~{Alert})
+404 +5V5
+405 Net-(D47-A)
+406 /IO Banks/A.P4
+407 /IO Banks/Bank D/V_{CLAMP}
+408 Net-(D109-A)
+409 /Power/U2FB
+410 Net-(D89-A)
+411 /~{CY_RESET}
+412 /IO Banks/Bank D/X1
+413 /IO Banks/Bank D/Y1
+414 /IO Banks/Bank D/V_{IO}
+415 /IO Banks/Bank A/X4
+416 /IO Banks/Bank A/Y4
+417 /IO Banks/Bank A/V_{IO}
+418 /Power/VAUXLDOIN
+419 unconnected-(U17-NC-Pad4)
+420 /Power/2V5OUT
+421 Net-(D68-A)
+422 /IO Banks/B.P5
+423 /IO Banks/Bank D/X3
+424 /IO Banks/Bank D/Y3
+425 /Power/3V3OUT
+426 /LED_ERR
+427 /IO Banks/Bank A/Vin+
+428 /IO Banks/Bank A/Vin-
+429 /IO Banks/Bank A/VIO_EN
+430 /FPGA/SYNSYN
+431 Net-(U64-VOS)
+432 Net-(U64-SW)
+433 Net-(U64-S-CONF)
+434 /IO Banks/Bank B/VIO_EN
+435 Net-(D66-A)
+436 /IO Banks/B.P3
+437 Net-(U2-PD3{slash}FD11)
+438 /LED_ACT
+439 /IO Banks/Bank A/X0
+440 /Power/BOIN
+441 /IO Banks/Bank D/X6
+442 /IO Banks/Bank D/Y6
+443 /IO Banks/Bank C/V_{CLAMP}
+444 Net-(D82-A)
+445 Net-(R67-Pad2)
+446 Net-(R215-Pad1)
+447 /IO Banks/Bank D/Vin+
+448 /IO Banks/Bank A/Y0
+449 /IO Banks/Bank C/VIO_EN
+450 /IO Banks/Bank B/X3
+451 /IO Banks/Bank B/Y3
+452 Net-(D102-A)
+453 Net-(U46-~{Alert})
+454 /IO Banks/Bank B/Vin-
+455 /IO Banks/Bank B/Vin+
+456 /IO Banks/Bank D/X7
+457 /IO Banks/Bank D/Y7
+458 /IO Banks/Bank C/Y7
+459 Net-(D106-A)
+460 /IO Banks/D.P3
+461 Net-(D103-A)
+462 Net-(D64-A)
+463 /IO Banks/B.P1
+464 Net-(U40-SW)
+465 Net-(U40-VOS)
+466 Net-(D62-A)
+467 Net-(U52-VOS)
+468 /IO Banks/Bank D/Vin-
+469 Net-(U40-S-CONF)
+470 /IO Banks/Bank B/V_{CLAMP}
+471 /IO Banks/D.P6
+472 /IO Banks/Bank D/X5
+473 /IO Banks/Bank D/Y4
+474 Net-(D107-A)
+475 Net-(D43-A)
+476 /IO Banks/A.P0
+477 Net-(D63-A)
+478 /IO Banks/B.P0
+479 Net-(D105-A)
+480 /IO Banks/Bank C/X7
+481 /Power/U2SW
+482 /IO Banks/Bank D/Y5
+483 /IO Banks/A.P3
+484 Net-(D108-A)
+485 /IO Banks/D.P5
+486 Net-(U22-BS)
+487 /IO Banks/Bank D/X2
+488 Net-(U19-VIN)
+489 unconnected-(U19-NC-Pad4)
+490 Net-(U18-FB)
+491 /IO Banks/Bank C/Vin-
+492 /IO Banks/Bank C/Vin+
+493 Net-(U28-VOS)
+494 Net-(U28-SW)
+495 Net-(U28-S-CONF)
+496 /IO Banks/Bank B/Y6
+497 /IO Banks/Bank B/X4
+498 /IO Banks/Bank B/Y4
+499 unconnected-(U9-~{WP}{slash}IO_{2}-Pad3)
+500 FLASH_~{HOLD}
+501 /MCU_~{RST}
+502 Net-(D84-A)
+503 Net-(D88-A)
+504 /IO Banks/Bank B/X0
+505 /IO Banks/Bank B/Y0
+506 Net-(D70-A)
+507 Net-(D87-A)
+508 Net-(D104-A)
+509 /IO Banks/A.P7
+510 /IO Banks/A.P6
+511 /IO Banks/A.P2
+512 /IO Banks/C.P7
+513 /IO Banks/C.P6
+514 /IO Banks/C.P5
+515 /IO Banks/C.P4
+516 /IO Banks/C.P2
+517 /IO Banks/C.P1
+518 /IO Banks/C.P0
+519 Net-(U13-SW)
+520 /IO Banks/Bank A/Y5
+521 /Power/1V1OUT
+522 /IO Banks/Bank C/X6
+523 /IO Banks/Bank C/Y6
+524 /IO Banks/B.P7
+525 Net-(Y3-XB)
+526 Net-(U14-FB)
+527 /Power/BU1V8IN
+528 Net-(U14-SW)
+529 Net-(U13-FB)
+530 /IO Banks/D.P7
+531 /IO Banks/D.P4
+532 /IO Banks/D.P2
+533 /IO Banks/D.P1
+534 /IO Banks/D.P0
+535 /IO Banks/B.P6
+536 /IO Banks/B.P4
+537 /IO Banks/B.P2
+538 Net-(D69-A)
+539 /IO Banks/Bank C/X0
+540 /IO Banks/Bank C/Y0
+541 Net-(U52-S-CONF)
+542 /IO Banks/Bank A/X3
+543 /IO Banks/Bank A/Y3
+544 Net-(D110-A)
+545 /Power/1V8OUT
+546 Net-(D45-A)
+547 /IO Banks/Bank D/X4
+548 Net-(D83-A)
+549 Net-(U52-SW)
+550 Net-(D65-A)
+551 /IO Banks/Bank A/X7
+552 /IO Banks/Bank A/Y7
+553 Net-(D90-A)
+554 Net-(U33-Gate)
+555 /IO Banks/Bank C/Y2
+556 Net-(D49-A)
+557 /Power/LDOVDDAIN
+558 Net-(U45-Gate)
+559 /IO Banks/Bank A/X2
+560 /IO Banks/Bank A/Y2
+561 Net-(R132-Pad3)
+562 Net-(U69-Gate)
+563 Net-(U18-SW)
+564 /IO Banks/Bank D/X0
+565 /IO Banks/Bank D/Y0
+566 Net-(U57-Gate)
+567 /IO Banks/Bank A/X1
+568 /IO Banks/Bank C/X4
+569 /IO Banks/Bank C/Y4
+570 /IO Banks/Bank D/Y2
+571 /NAFE_CLK_{OUT}
+572 Net-(R216-Pad3)
+573 Net-(R131-Pad1)
+574 /IO Banks/Bank C/X2
+575 /IO Banks/Bank B/Y2
+576 /Power/BU3V3IN
+577 Net-(R173-Pad1)
+578 Net-(U34-~{Alert})
+579 Net-(Y3-A0)
+580 Net-(R174-Pad3)
+581 /IO Banks/Bank A/X5
+582 /IO Banks/Bank A/Y6
+583 Net-(D85-A)
+584 /IO Banks/Bank C/Y3
+585 Net-(Y3-XA)
+586 Net-(R89-Pad1)
+587 Net-(R90-Pad3)
+588 /IO Banks/Bank C/X3
+589 Net-(U74-A)
+590 unconnected-(U6-PC6-Pad17)
+591 unconnected-(U6-PA15-Pad22)
+592 /IO Banks/Bank A/Y1
+593 Net-(D67-A)
+594 /IO Banks/Bank C/X5
+595 /IO Banks/Bank C/Y5
+596 /IO Banks/Bank B/X6
+597 Net-(D50-A)
+plane 0
+plane 388
+plane 245
+plane 3
+plane 112
+plane 81

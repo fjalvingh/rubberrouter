@@ -5,8 +5,8 @@ build/kicad-plugin/rubberrouter-kicad-VERSION.zip, with the router's jar inside 
 usage: python3 kicad-plugin/package.py [JAR]   (from the repository's root; JAR: default the newest
                                                build/libs/rr-*-all.jar; build it first with ./gradlew fatJar)
 
-The zip holds metadata.json, plugins/ (the plugin, its jar in plugins/jar/) and resources/icon.png, the
-layout the manager installs from.
+The zip holds metadata.json, plugins/ (the plugin, its jar in plugins/jar/, the licence and the list of the
+jar's libraries with theirs) and resources/icon.png, the layout the manager installs from.
 """
 import glob
 import json
@@ -37,6 +37,9 @@ def main():
             if os.path.isfile(path) and not name.endswith(".pyc"):
                 z.write(path, "plugins/" + name)
         z.write(jar, "plugins/jar/" + os.path.basename(jar))
+        # the licences: KiCad installs only the zip's known directories, so they lie with the plugin
+        z.write(os.path.join(ROOT, "LICENSE"), "plugins/LICENSE")
+        z.write(os.path.join(ROOT, "src", "main", "resources", "META-INF", "THIRD-PARTY.txt"), "plugins/THIRD-PARTY.txt")
     print("%s (%s, %.1f MB)" % (out, os.path.basename(jar), os.path.getsize(out) / 1e6))
 
 

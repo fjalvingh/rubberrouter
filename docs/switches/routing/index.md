@@ -86,7 +86,7 @@ that a later change can be measured against them again.
 | `we.planes.dear` | 1 | candidate | A price in the search for a trace on a plane's only layer: see [planes](../planes/index.md). |
 
 The evidence for the `t1` switches: `notes/07-night-2026-11-22.md`, from "The night of 2026-11-23 to 24"; all
-of them as one patch in `build/eval-2026-11-17/t1/night-t1-all.patch`.
+of them as one patch in `archive/eval-2026-11-17/t1/night-t1-all.patch`.
 
 ## <a id="we-replan-more"></a>A via where it saves a long way round: `replan.more`
 

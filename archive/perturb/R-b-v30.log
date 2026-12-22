@@ -1,0 +1,31 @@
+9 runs (1 boards x 9 perturbations) into build/perturb/R-b-v30: up to 2 at once as memory allows, 4 threads each, heap 4g (48 cores, 16.9 GB free)
+[1/9] blinkSP1 base: 58/58, 40 vias, 1020.8 mm, 0 violations, 14.6 s
+[2/9] blinkSP1 m8.0E-4: 57/58, 35 vias, 1086.6 mm, 0 violations, 23.6 s
+[3/9] blinkSP1 m9.0E-4: 58/58, 40 vias, 1020.8 mm, 0 violations, 17.9 s
+[4/9] blinkSP1 m0.0011: 58/58, 40 vias, 1020.9 mm, 0 violations, 19.7 s
+[5/9] blinkSP1 m0.0012: 58/58, 40 vias, 1020.9 mm, 0 violations, 18.1 s
+[6/9] blinkSP1 h0.95: 58/58, 40 vias, 1024.2 mm, 0 violations, 15.0 s
+[7/9] blinkSP1 h1.05: 58/58, 48 vias, 1037.9 mm, 0 violations, 16.3 s
+[8/9] blinkSP1 g1.425: 58/58, 35 vias, 1038.4 mm, 0 violations, 27.2 s
+[9/9] blinkSP1 g1.575: 58/58, 32 vias, 1112.1 mm, 0 violations, 23.6 s
+
+Median (min to max) over 9 perturbations. Vias include those to planes (fanout).
+
+| board | runs | routed | vias | fanout | copper (mm) | violations | check ok | wall (s) |
+|---|---|---|---|---|---|---|---|---|
+| blinkSP1 | 9 | 58 (57 to 58) / 58 | 40 (32 to 48) | 0 | 1024.2 (1020.8 to 1112.1) | 0 | 9 of 9 | 18.1 (14.6 to 27.2) |
+
+Raced variants per run: variant: open/violations, vias, copper (mm).
+
+- **blinkSP1**
+  - base: v0: 0/0, 40, 1052.3; v1: 0/0, 41, 1127.9; v2: 2/0, 42, 1134.1; v3: 2/0, 31, 1107.2
+  - m8.0E-4: v0: 3/0, 33, 966.9; v1: 1/0, 44, 1028.3; v2: 2/0, 33, 1119.7; v3: 1/0, 35, 1117.9; v4: 4/0, 32, 1040.2; v5: 3/0, 23, 1022.3; v6: 4/0, 32, 1021.4; v7: 1/0, 40, 1158.1
+  - m9.0E-4: v0: 0/0, 40, 1052.3; v1: 1/0, 44, 1028.3; v2: 3/0, 34, 1224.2; v3: 4/0, 31, 1001.8
+  - m0.0011: v0: 0/0, 40, 1052.3; v1: 0/0, 41, 1127.9; v2: 2/0, 42, 1134.1; v3: 2/0, 31, 1107.2
+  - m0.0012: v0: 0/0, 40, 1052.3; v1: 0/0, 41, 1128.1; v2: 2/0, 42, 1134.1; v3: 2/0, 40, 1167.1
+  - h0.95: v0: 0/0, 40, 1047.5; v1: 1/0, 40, 1105.5; v2: 4/0, 33, 1040.8; v3: 3/0, 31, 1037.8
+  - h1.05: v0: 1/0, 39, 1033.2; v1: 0/0, 48, 1070.0; v2: 4/0, 37, 1157.9; v3: 1/0, 39, 1117.6
+  - g1.425: v0: 2/0, 37, 1152.8; v1: 3/0, 35, 1036.3; v2: 1/0, 42, 1171.8; v3: 1/0, 36, 1188.0; v4: 0/0, 35, 1054.2; v5: 2/0, 37, 978.3; v6: 1/0, 31, 1062.0; v7: 1/0, 32, 1021.0
+  - g1.575: v0: 4/0, 32, 982.7; v1: 3/0, 29, 1062.8; v2: 2/0, 35, 1077.5; v3: 2/0, 33, 1095.4; v4: 0/0, 41, 1170.1; v5: 2/0, 40, 1101.3; v6: 0/0, 32, 1129.0; v7: 6/0, 22, 966.3
+
+all runs: 93 s; written to build/perturb/R-b-v30

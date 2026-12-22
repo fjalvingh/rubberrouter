@@ -1,0 +1,8 @@
+glasgow-ch-s1 rc 0: routed 1311 / 1332, per variant 190 [22, 26, 24, 22, 22, 21, 28, 25], wall 7091s | KiCad: hole_clearance 1, starved_thermal 111 | ratsnest 1959 connections, 20 open in 20 nets | 1:58:13 22588268
+mb-ch-s1 rc 0: routed 33 / 41, per variant 36 [4, 5, 4, 5, 4, 5, 5, 4], wall 594s | KiCad: no error | ratsnest 2358 connections, 2306 open in 700 nets | 10:00.05 13351660
+mb-ch-s3 rc 0: routed 33 / 41, per variant 36 [4, 5, 4, 5, 4, 5, 5, 4], wall 598s | KiCad: no error | ratsnest 2358 connections, 2306 open in 700 nets | 9:59.06 12802612
+glasgow-ch-s0 rc 0: routed 1319 / 1331, per variant 151 [20, 24, 19, 21, 20, 12, 21, 14], wall 8904s | KiCad: hole_clearance 1, starved_thermal 105 | ratsnest 1959 connections, 12 open in 12 nets | 2:28:26 22502784
+mb-ch-s0 rc 0: routed 33 / 41, per variant 36 [4, 5, 4, 5, 4, 5, 5, 4], wall 607s | KiCad: no error | ratsnest 2358 connections, 2306 open in 700 nets | 10:12.93 13001756
+mb-ch-s2 rc 0: routed 33 / 41, per variant 36 [4, 5, 4, 5, 4, 5, 5, 4], wall 595s | KiCad: no error | ratsnest 2358 connections, 2306 open in 700 nets | 10:00.53 13062012
+mb-ch-s4 rc 0: routed 33 / 41, per variant 36 [4, 5, 4, 5, 4, 5, 5, 4], wall 597s | KiCad: no error | ratsnest 2358 connections, 2306 open in 700 nets | 10:04.20 12050504
+glasgow-ch-s2 rc 0: routed 1313 / 1332, per variant 178 [19, 19, 19, 21, 24, 24, 27, 25], wall 5725s | KiCad: hole_clearance 1, starved_thermal 100 | ratsnest 1959 connections, 19 open in 19 nets | 1:35:27 22486484

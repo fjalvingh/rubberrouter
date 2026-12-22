@@ -41,6 +41,13 @@ since a board or two flips on any small change. References that fail KiCad's DRC
 
 ## Running
 
+**Since 2026-12-22 the tools in use are tracked in `tools/` (`tools/README.md` lists them): `tools/run_board.sh JAR
+OUTDIR BOARD ["PROPS"] [ARGS]` runs a board whole and has KiCad check it (`X=16g HEAT=8 WORKERS=8 SEED=n` for the
+mainboard as the baselines were made), `tools/pw.sh JAR OUTDIR [PAR]` PCBWorld, `tools/bench.sh` the bench,
+`bench.RouteSome` a few nets of a real board. New runs go under `runs/` (ignored by git). The scripts named
+below are the earlier ones, as records in `archive/eval-2026-11-17/` by the same paths; they are not kept
+working.**
+
 - The mainboard: `night2/mb4.sh` (`--heat 4`, `-Xmx8g`) or `night2/pair2.sh "NAME|SEED|PROPS|ARGS|JAR" ...`
   (two side by side; at `--heat 8` up to 18 GB each). A diagnostic run stopped after the first drawing:
   `-Dwe.stopAt=drawn -Dwe.t1.kinds=true -Dwe.t1.split=true -Dwe.t1.splitList=3000` (75 min).
@@ -78,6 +85,11 @@ since a board or two flips on any small change. References that fail KiCad's DRC
   `t1/j1603.nets`, `level.nets`, `rep/*.nets`, `step4/ring12-plus2.nets`).
 
 ## Measuring
+
+**Since 2026-12-22 `tools/X` below is the tracked `tools/X`** (a run is given by its directory; a perturbed set by
+its directory). `PADS.txt` and `names/BOARD.txt` are written by `bench.BoardText pads|names BOARD.dsn`. The
+designers' boards (`ref/`) are in `baselines/ref/`. Not moved, in the archive only: `tools/dirs.py`,
+`pieces.py`, `gates.py`, the spoke scripts of T38, `t24/planes.sh`, `ViaChannel`.
 
 - KiCad's count and DRC of a session: `tools/kicad_check.sh DIR SES` (fills the zones; also a line of `pairs.py`).
 - A mainboard run beside a control: `tools/mbeval.sh RUNDIR [CONTROLDIR]`; stage by stage: `tools/stages.py RUN...`.

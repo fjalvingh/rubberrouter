@@ -1,0 +1,4 @@
+2026-12-17 01:24:15 p-s0 (-Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true -Dwe.pairs.debug=true --seed 0): 1080.20 s 7492664 KB | laid alone first: 23 of 29 | 
+2026-12-17 01:24:39 p-s1 (-Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true -Dwe.pairs.debug=true --seed 1): 1104.64 s 7338592 KB | laid alone first: 23 of 29 | 
+2026-12-17 01:38:49 p-s2 (-Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true -Dwe.pairs.debug=true --seed 2): 874.13 s 7425020 KB | laid alone first: 23 of 29 | 
+done

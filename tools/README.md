@@ -1,0 +1,60 @@
+# The tools
+
+The scripts that run the router on a board and measure what it made. Each finds the repository from its own
+place and takes the directories it reads and writes as arguments; a board is named as in `boards-large/` or
+`boards/`. **New runs go under `runs/`** (ignored by git; not under `build/`, which `./gradlew clean` deletes).
+The first lines of each script say how it is called. The Python scripts that read a board need a `python3` with
+KiCad's `pcbnew` module; some need `shapely` or `PIL`.
+
+## Running
+
+| Tool | What it does |
+|---|---|
+| `bench.sh JAR OUTDIR [--record]` | The bench check: the nine boards of `boards/` routed, each session's checksum against `bench-reference.sha256` |
+| `run_board.sh JAR OUTDIR BOARD ["PROPS"] [ARGS...]` | One board whole, then KiCad's check; the jar copied, the switches, commit, time and memory written beside the result. `X`, `HEAT`, `SEED`, `WORKERS` in the environment |
+| `pw.sh JAR OUTDIR [PAR] [ARGS...]` | The 109 small boards of PCBWorld-Bench, scored by the benchmark's own script (`PCBWORLD`: its checkout) |
+| `export_dsn.py SRC_DIR NAME OUT_DIR` | A DSN of a KiCad board, unrouted, with the stripped board and its project file beside it |
+| `java -cp JAR to.etc.rr.bench.Perturb` | The perturbed set of the bench boards (`DEVELOPMENT.md`) |
+| `java -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt BOARD.dsn` | Only the nets named in a file, on a real board |
+
+## KiCad's verdict
+
+| Tool | What it does |
+|---|---|
+| `kicad_check.sh OUTDIR SES [BOARD]` | The session imported into a copy of the board, the zones filled, KiCad's DRC and the pad census; the measure that counts |
+| `import_ses.py`, `fill.py`, `conn.py` | Its steps: a session into a board (a copy), every zone refilled, the pad census (connections needed and open, net by net) |
+| `pairs.py` | The differential pairs as routed: length, skew, the share that runs coupled |
+| `starved.py RUNDIR/kicad BOARD` | KiCad's starved thermals by net, layer and pad kind, and what stands at each pad |
+| `grp.py BOARD.kicad_pcb NET`, `zoneclr.py`, `thermals.py` | A net's pad groups as KiCad joins them; the clearance the fill really keeps; pads in a fill by shape |
+| `ball.py BOARD.kicad_pcb REF PAD...` | What each pad is joined to directly |
+| `narrow_check.py` | Where a wide connection was narrowed, and by what right |
+
+## A run's own figures
+
+| Tool | What it does |
+|---|---|
+| `mbeval.sh RUNDIR [CONTROLDIR]` | A mainboard run's figures beside a control's |
+| `stages.py RUNDIR...` | The open connections stage by stage, summed over the raced variants |
+| `psum.py SET_A SET_B`, `pall.py SET...` | Perturbed sets compared: summed per board, and over all raced variants |
+| `diag.py RUNDIR [RUNDIR2]`, `cell.py RUNDIR X0 X1 Y0 Y1` | The first drawing's violations of a diagnostic run (`-Dwe.t1.kinds=true -Dwe.t1.split=true -Dwe.t1.splitList=N`), by kind and place |
+| `near3.py SES CLEARANCE` | Traces of two nets drawn nearer than the clearance |
+| `exits.py SES [ring...]` | How the mainboard's balls of U1 leave the array |
+
+## Against the designers' routing
+
+The designers' routed boards are not in the repository (`baselines/ref/` on the working machine).
+
+| Tool | What it does |
+|---|---|
+| `lens.py REF.kicad_pcb RUN.json NAMES.txt` | Length net by net, theirs and ours |
+| `detour.py REF.kicad_pcb RUN.json NAMES.txt OUTDIR [N]` | The nets where ours is longest against theirs, with pictures |
+| `wound.py RUN.json...`, `round.py RUN.json PADS.txt`, `hops.py RUN.json NAMES.txt LAYERS` | Traces that go round more than they need, what they go round, and long ways round |
+| `look.py RUN.json PADS.txt OUT.png X0 Y0 X1 Y1` | A window of a routed board to scale |
+
+`NAMES.txt` is `names/BOARD.txt` (the nets as the router numbers them) and `PADS.txt` a board's pads and fixed
+copper; both are written by `java -cp JAR to.etc.rr.bench.BoardText names|pads BOARD.dsn`. `names/u1box.txt` is
+the box of the mainboard's U1, for `diag.py`.
+
+`pictures/` holds the programs that draw the documentation's pictures; `docs-check.sh` checks `docs/`.
+
+The scripts of earlier runs, as they were, are in `archive/`: records, not kept working.

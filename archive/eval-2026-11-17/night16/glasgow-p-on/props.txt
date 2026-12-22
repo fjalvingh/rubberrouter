@@ -1,0 +1,1 @@
+-Dwe.pairs=true -Dwe.pairs.loose=true -Dwe.pairs.stop=false -Dwe.t9.repSettle=true | --workers 8 --portfolio 8 --heat 8 --seed 0 | -Xmx20g

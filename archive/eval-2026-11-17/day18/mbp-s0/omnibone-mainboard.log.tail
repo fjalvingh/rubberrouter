@@ -1,0 +1,40 @@
+    MGTAVTT: a via on R1501-2 at (149.00, -138.00) (no free place within 1.5 mm: pads of its net lie all round)
+    +3V3: a via on C1527-1 at (160.00, -139.00) (no free place within 1.5 mm: pads of its net lie all round)
+    MGTAVCC: a via on C48-1 at (144.00, -140.00) (no free place within 1.5 mm: no room among the pads and vias there)
+    +3V3: a via on C1538-1 at (157.00, -140.00) (no free place within 1.5 mm: no room among the pads and vias there)
+    GND: a via on C1506-2 at (146.00, -146.00) (no free place within 1.5 mm: pads of its net lie all round)
+    +1V0: a via on C1506-1 at (146.00, -147.00) (no free place within 1.5 mm: pads of its net lie all round)
+    /fpga/VCCADC: a via on C1501-1 at (148.00, -146.00) (no free place within 1.5 mm: no room among the pads and vias there)
+    +1V0: a via on C1506-1 at (146.00, -148.00) (no free place within 1.5 mm: pads of its net lie all round)
+    GND: a via on C1510-2 at (155.00, -150.00) (no free place within 1.5 mm: no room among the pads and vias there)
+    GND: a via on C1517-2 at (152.00, -151.00) (no free place within 1.5 mm: pads of its net lie all round)
+    GND: a via on C1514-2 at (155.00, -153.00) (no free place within 1.5 mm: pads of its net lie all round)
+    GND: a via on C1526-2 at (153.00, -157.00) (no free place within 1.5 mm: pads of its net lie all round)
+    GND: a via on U8-25 at (228.26, -46.50) (no free place within 1.5 mm: pads of its net lie all round)
+    +5V: a via on C36-1 at (216.25, -143.13) (no free place within 1.5 mm: pads of its net lie all round)
+    +5V: a via on C32-1 at (229.75, -143.13) (no free place within 1.5 mm: pads of its net lie all round)
+    +1V0: a via on U1-L11 at (149.83, -147.75) (a trace leaves it and comes back to it)
+  9 differential pairs routed as pairs; laid alone first (1131.7 s) and kept: 9 of 9; necked down where needed: /mpu/ETH_TRD2 at J1601 and J1603 (not laid), /mpu/ETH_TRD1 at J1601 and J1603 (laid), /mpu/ETH_TRD3 at J1601 (laid) (the pairs laid again 3 times, 452.0 s); turned where needed: /mpu/ETH_TRD2 (not laid) (the pairs laid again 1 time, 171.8 s); plane vias moved off their way: /mpu/ETH_TRD2 (not laid) (the pairs laid again 1 time, 159.7 s); necks given for another pair's sake taken back, /mpu/ETH_TRD2 not laid: /mpu/ETH_TRD3 at J1601 (given for /mpu/ETH_TRD1): 9 pairs laid without, 8 with, kept (the pairs laid again 1 time, 177.1 s); 47 of 1220 lines of the other nets cross a laid pair, 23 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 2, /mpu/ETH_TRD1 0, /mpu/ETH_TRD2 2, /mpu/ETH_TRD3 0, /mpu/MPU_PCIE_CLK 17, /mpu/MPU_PCIE_RX 1, PCIE_FPGA_TX 4, PCIE_MPU_TX 1, PCIE_REFCLK 2
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+  16 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+  ways out laid before routing at U1 92 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 210 kept
+  3 pads cannot be reached by any trace under these rules, and their connections are left open. 3 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U1-W22, U10-5, U10-6.
+  differential pairs:
+    /mpu/MPU_PCIE_CLK: routed as a pair, tuned, laid alone first and kept; P 59.618 mm on F.Cu; N 59.618 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 99 %
+    /mpu/MPU_PCIE_RX: routed as a pair, 2 via pairs, laid alone first and kept; P 44.315 mm on F.Cu and B.Cu, 2 vias; N 44.398 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.084 mm (limit 0.13); coupled 96 %, together 99 %
+    PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned, laid alone first and kept; P 53.202 mm on F.Cu and B.Cu, 2 vias; N 53.202 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 97 %, together 101 %
+    PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned, laid alone first and kept; P 14.178 mm on F.Cu; N 14.178 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 78 %, together 94 %
+    PCIE_REFCLK: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 28.155 mm on F.Cu and B.Cu, 2 vias; N 28.155 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 83 %, together 100 %
+    /mpu/ETH_TRD2: routed as a pair, tuned, laid alone first and kept; P 92.070 mm on F.Cu; N 92.070 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+    /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 70.050 mm on F.Cu and B.Cu, 1 via; N 70.050 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 99 %
+    /mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 72.080 mm on F.Cu and B.Cu, 1 via; N 72.080 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 98 %, together 99 %
+    /mpu/ETH_TRD0: routed as a pair, 1 via pairs, from a port at both ends, tuned, laid alone first and kept; P 75.319 mm on F.Cu and B.Cu, 2 vias; N 75.319 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.15); coupled 85 %, together 97 %
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    BUS_5V: 34 pads, joined; its fill in 1 on PWR piece
+    GND: 737 pads, joined; its fill in 3 on GND pieces
+    +3V3: 256 pads, joined; its fill in 3 on PWR pieces
+    +5V: 52 pads, joined; its fill in 1 on PWR piece
+    +1V0: 30 pads, joined; its fill in 1 on PWR piece
+    MGTAVTT: 12 pads, joined; its fill in 1 on PWR piece
+measured from omnibone-mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1500 (rule 0.15), trace-edge 0.3016 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK

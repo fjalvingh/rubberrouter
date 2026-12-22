@@ -1,0 +1,1 @@
+-Dwe.boneOffMiddle=true -Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true -Dwe.pairs.moveVias=true -Dwe.pairs.stop=false -Dwe.pairs.leaveWays=true -Dwe.giveBack.rest=true | --workers 8 --portfolio 8 --heat 8 --seed 0 | -Xmx20g

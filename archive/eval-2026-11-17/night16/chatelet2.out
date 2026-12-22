@@ -1,0 +1,10 @@
+2026-12-16 01:32:23 second seeds (57 GB available)
+glasgow-p-off rc 0: routed 1312 / 1330, per variant 171 [21, 20, 18, 19, 22, 29, 22, 20], wall 5749s | KiCad: hole_clearance 1, starved_thermal 99 | ratsnest 1959 connections, 17 open in 17 nets | 1:35:50 22386264
+glasgow-p-on rc 0: routed 1316 / 1330, per variant 142 [17, 20, 14, 16, 19, 26, 16, 14], wall 6064s | KiCad: hole_clearance 1, starved_thermal 98 | ratsnest 1959 connections, 13 open in 13 nets | 1:41:05 22533956
+ulx3s-s1-off rc 0: routed 495 / 495, per variant 9 [0, 0, 2, 7], wall 629s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 42 | ratsnest 831 connections, 2 open in 2 nets | 10:29.34 4431416
+ulx3s-s1-on rc 0: routed 498 / 498, per variant 9 [0, 1, 1, 7], wall 716s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 49 | ratsnest 831 connections, 2 open in 2 nets | 11:56.73 4966252
+ulx3s-s2-off rc 0: routed 490 / 491, per variant 25 [4, 2, 2, 2, 1, 6, 4, 4], wall 2540s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 45 | ratsnest 831 connections, 2 open in 2 nets | 42:20.79 5504816
+glasgow-s1-off rc 0: routed 1320 / 1326, per variant 73 [9, 16, 6, 8, 11, 6, 8, 9], wall 5165s | KiCad: hole_clearance 1, starved_thermal 92 | ratsnest 1959 connections, 6 open in 6 nets | 1:26:06 22189096
+glasgow-s1-on rc 0: routed 1322 / 1326, per variant 54 [8, 8, 5, 4, 4, 8, 9, 8], wall 6424s | KiCad: hole_clearance 1, starved_thermal 102 | ratsnest 1959 connections, 4 open in 4 nets | 1:47:05 22289980
+ulx3s-s2-on rc 0: routed 491 / 492, per variant 20 [5, 2, 1, 1, 1, 4, 4, 2], wall 3177s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 47 | ratsnest 831 connections, 2 open in 2 nets | 52:57.82 6410312
+2026-12-16 03:31:29 all done

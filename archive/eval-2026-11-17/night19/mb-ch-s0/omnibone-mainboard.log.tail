@@ -1,0 +1,39 @@
+compiled kernels ready (Java 25)
+from omnibone-mainboard.kicad_pcb/.kicad_pro: the shapes of 8 custom pads (a DSN has only their outline's hull), local clearances on 8 pads, solder-mask openings wider than the clearance on 8 pads, the hole clearance, 0.2 mm, kept from vias, 17 holes, 1 texts and drawings on copper, 6 custom rules for clearances and track widths (U1 ball field clearance, U1304 pin clearance, Power-5V minimum width, U1 escape area clearance, Diff-pair neck-down at the pins, Diff pairs at full width away from the pins), what 9 differential pairs ask (gap, width, skew limit) from their net classes and 3 custom rules (Diff-pair neck-down at the pins, PCIe intra-pair skew, Ethernet intra-pair skew), 1 planes without the area a zone of higher priority takes from them
+rules: trace 0.2 mm, clearance 0.15 (0.2 for 31 nets) mm, via 0.45/0.25 (0.6/0.3 for 8 nets, 0.8/0.4 for 5 nets) mm; 4 layers, 3380 pads
+9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit 0.13 to 0.15 mm): routed as pairs; reported on after the routing
+from omnibone-mainboard.kicad_pro: edge clearance 0.3 mm
+6 nets have a copper plane and are not routed as traces: +1V0, +3V3, +5V, BUS_5V, GND, MGTAVTT
+layers GND, PWR are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)
+1 area forbids vias and lets traces through
+33/41 connections routed (F.Cu: 767, GND: 0, PWR: 0, B.Cu: 357; 18 vias), length ratio 1.165, 605.7s -> build/eval-2026-11-17/night19/mb-ch-s0/omnibone-mainboard.ses
+  unrouted: net /mpu/ETH_TRD2 (pair): J1601-3/J1601-2 -> J1603-11/J1603-9: no room in 7 gaps on its way (7 too narrow for its trace with nothing in it, the first on F.Cu between the plane via of J1603-7 and the plane via of J1603-13)
+  unrouted: net PCIE_FPGA_TX_N (to b): U1-A4 -> U1-A4': no way but across other traces; 1 trace in the way (a trace of PCIE_FPGA_TX_P (to b))
+  unrouted: net GND: J1603-2 -> J1603-14: no way at all, even across other traces: 12 gaps round what it reaches too narrow for its trace, the nearest on F.Cu between pad J1603-16 and the plane via of J1603-14
+  unrouted: net GND: J1603-8 -> J1603-14: no way at all, even across other traces: 12 gaps round what it reaches too narrow for its trace, the nearest on F.Cu between pad J1603-16 and the plane via of J1603-14
+  695 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at J1603: 3 connections open, 1 with no room in a gap, 2 walled in. In the way: the router's own: the plane via of J1603-14 (2), the plane via of J1603-1 (2), the plane via of J1603-7, the plane via of J1603-13
+    at U1: 1 connection open, 1 with traces across the way. In the way: traces of PCIE_FPGA_TX_P (to b)
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): /power/EXT_IN; routed as traces, having no plane (an island a pad of its net): /power/EXT_IN
+  8 differential pairs routed as pairs; 1 left out and reported: /mpu/ETH_TRD1 (J1603-4 and J1603-6 stand in the far row of their part, and no place near them for the pair to start); laid alone first: 6 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same); necked down where needed: PCIE_FPGA_TX at U1 (not laid), /mpu/ETH_TRD2 at J1601 and J1603 (not laid) (the pairs laid again 2 times, 240.5 s); turned where needed: /mpu/ETH_TRD2 (not laid), PCIE_FPGA_TX (not laid) (the pairs laid again 1 time, 229.4 s); 43 of 1220 lines of the other nets cross a laid pair, 21 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 2, /mpu/ETH_TRD3 0, /mpu/MPU_PCIE_CLK 8, /mpu/MPU_PCIE_RX 17, PCIE_MPU_TX 1, PCIE_REFCLK 2
+  traces necked down inside U1 to 0.165 mm; 7 nets end no wider than the pads they end on
+  16 of 18 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+  ways out laid before routing at U1 3 of 4
+  dog-bone vias under U1 158 of 159 (61 of nets whose class has a larger via: a ball's via is the board's smallest); 158 kept
+  1 pads cannot be reached by any trace under these rules, and their connections are left open. 1 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5.
+  differential pairs:
+    /mpu/MPU_PCIE_CLK: routed as a pair, 2 via pairs, tuned; P 40.538 mm on F.Cu and B.Cu, 2 vias; N 40.538 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 96 %, together 99 %
+    /mpu/MPU_PCIE_RX: routed as a pair, tuned; P 64.401 mm on F.Cu; N 64.401 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 99 %
+    PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 55.461 mm on F.Cu and B.Cu, 2 vias; N 55.461 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 101 %
+    PCIE_FPGA_TX: routed as a pair, from a port at one end; 1 of its pads not reached; P OPEN, 15.464 mm on F.Cu; N OPEN, 11.970 mm on F.Cu; not routed in full; coupled 78 %, together 87 %
+    PCIE_REFCLK: routed as a pair, 1 via pairs, from a port at one end, tuned; P 28.497 mm on F.Cu and B.Cu, 2 vias; N 28.497 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 75 %, together 88 %
+    /mpu/ETH_TRD2: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /mpu/ETH_TRD1: not routed: J1603-4 and J1603-6 stand in the far row of their part, and no place near them for the pair to start; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned; P 71.386 mm on F.Cu and B.Cu, 1 via; N 71.386 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 98 %, together 99 %
+    /mpu/ETH_TRD0: routed as a pair, 1 via pairs, from a port at both ends, tuned; P 73.676 mm on F.Cu and B.Cu, 2 vias; N 73.676 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.15); coupled 89 %, together 99 %
+STOPPED after the pairs were laid alone: 3 pairs are not as asked. The session holds the pairs that were laid and nothing else: lay these by hand (or change the placement), lock them, and route again (-Dwe.pairs.stop=false routes the rest all the same)
+  PCIE_FPGA_TX (P C11-2, U1-B4; N C12-2, U1-A4): not laid as a pair: routed as a pair, from a port at one end; 1 of its pads not reached
+  /mpu/ETH_TRD2 (P J1601-3, J1603-11; N J1601-2, J1603-9): not laid as a pair: routed as a pair, open; open where: no room in 7 gaps on its way (7 too narrow for its trace with nothing in it, the first on F.Cu between the plane via of J1603-7 and the plane via of J1603-13)
+  /mpu/ETH_TRD1 (P J1601-4, J1603-4; N J1601-5, J1603-6): not a pair the router lays as one, routed as two loose nets: J1603-4 and J1603-6 stand in the far row of their part, and no place near them for the pair to start
+measured from omnibone-mainboard.ses: smallest gap trace-pad 0.1509, trace-trace 0.1509 (rule 0.15), trace-edge 17.3863 (rule 0.3), trace-keepout 0.8056 (not inside) mm; 0 crossings; widths as ruled -> OK

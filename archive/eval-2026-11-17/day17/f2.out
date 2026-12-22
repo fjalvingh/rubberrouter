@@ -1,0 +1,4 @@
+2026-12-17 05:50:51 mb-f2c (omnibone-mainboard -Dwe.pairs.channel=true --seed 0): 839.37 s 8831108 KB | laid alone first: 7 of 9 | not laid:   PCIE_FPGA_TX,  /mpu/ETH_TRD2,
+2026-12-17 05:53:40 g-f2 (glasgow -Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true --seed 0): 1008.17 s 8204224 KB | laid alone first: 23 of 29 | not laid: 
+2026-12-17 05:54:37 mb-f2 (omnibone-mainboard -Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true -Dwe.pairs.moveVias=true --seed 0): 1065.43 s 8600476 KB | laid alone first: 9 of 9 | not laid: 
+done

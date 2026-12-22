@@ -1,0 +1,40 @@
+from cparti.kicad_pcb/.kicad_pro: the hole clearance, 0.254 mm, kept from vias, 18 holes, 4 texts and drawings on copper, what 2 differential pairs ask (gap, width, skew limit) from their net classes, 9 planes without the area a zone of higher priority takes from them
+rules: trace 0.15 mm, clearance 0.127 (0.1 for 128 nets, 0.125 for 12 nets, 0.2 for 4 nets, 0.35 for 12 nets) mm, via 0.45/0.3 mm; 4 layers, 1535 pads
+2 differential pairs (gap 0.22 mm; width 0.2771 mm; WARNING: none has a skew limit in the input, the default 0.13 mm is taken): routed as pairs; reported on after the routing
+from cparti.kicad_pro: edge clearance 0.35 mm
+8 nets have a copper plane and are not routed as traces: +1V0, +1V8, +3.3VA, +3V3, +5V, GND, GNDA, VDD
+layers In1(GND).Cu, In2(VCC).Cu are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)
+4 areas forbid traces and not vias: 1 kept clear of by traces (fan-out vias may stand in it, routed vias not), 3 on power-plane layers, where no trace is routed, left out
+65/68 connections routed (F.Cu: 550, In1(GND).Cu: 0, In2(VCC).Cu: 0, B.Cu: 54; 0 vias), length ratio 1.209, 93.4s -> build/eval-2026-11-17/night18/cparti-on/cparti.ses
+  unrouted: net /USB/USB_D+: J1-A6 -> J1-B6: it has room by the count of the gaps, but its trace broke a rule there: clearance (0.2301 mm where 0.276 is asked) on F.Cu at (149.910, -97.241), with pad J1-A6
+  unrouted: net /USB/USB_D_P/_N (pair): U23-4/U23-6 -> U2-7/U2-6: no room in 1 gap on its way (1 too narrow for its trace with nothing in it, the first on F.Cu between the plane via of C4-1 and pad C2-2)
+  335 vias placed to join pads to their net's plane
+  9 pads of a plane net are not reached by its plane and have no room beside them for a via: C125-2, C126-1, C127-1, C128-2, FB4-2, R6-1, TP9-1, U24-24, U25-7 (join them in KiCad)
+  no plane: R6-1: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, pad R6-2, pad U25-8
+  no plane: TP9-1: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, the board's edge
+  no plane: C128-2: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, the plane via of C128-1, pad C128-1
+  no plane: C126-1: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, pad C126-2, the plane via of C126-2
+  no plane: C127-1: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, pad C127-2, the plane via of C126-2
+  no plane: C125-2: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, the plane via of C125-1, pad C125-1
+  no plane: U25-7: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, pad U25-6, pad U25-8
+  no plane: FB4-2: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, pad R5-2, the plane via of R5-1
+  no plane: U24-24: its plane is within reach, but there is no place for a via or a stub: in the way pad island of GNDA, pad U24-25, pad U24-23
+  what is open, by the part in its way:
+    at U24: 4 plane pads (C125-2, C126-1, C127-1, U24-24) open, 4 with no place for a via. In the way: the board's own: pad island of GNDA, pad C126-2, 2 pads of C122, pad C127-2, 9 pads of U24, 2 pads of R47, 2 pads of R48, pad C125-1, 2 pads of R159, pad C121-2, pad U25-1, pad C123-1
+    at R5: 2 plane pads (FB4-2, R6-1) open, 2 with no place for a via. In the way: the board's own: pad island of GNDA, pad R6-2, 2 pads of R5, 2 pads of R68, pad U25-8, pad C120-2
+    at U25: 2 plane pads (C128-2, U25-7) open, 2 with no place for a via. In the way: the board's own: pad island of GNDA, pad C128-1, 3 pads of U25, pad R6-2, pad R68-2
+    at C2: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of C4-1
+    at J1: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad J1-A6
+    at island of GNDA: 1 plane pad (TP9-1) open, 1 with no place for a via. In the way: the board's own: pad island of GNDA, the board's edge
+  pours on layers that carry traces: 4 kept as their nets' copper (nothing else in them): +1V0, +1V8, +3V3, GNDA; 8 left to the fill (other nets' pads in them; routed as if not there): +5V (2), /Power/SW_5V, GND (2), GNDA, VDC, VDD; routed as traces, having no plane (an island a pad of its net): /Power/SW_5V, VDC
+  1 differential pair routed as pairs; 1 routed as two loose nets: /USB/USB_D+/- (U23-2 lies in the way out of U23-3 and U23-1, and no place near them to meet, and no place near them for the pair to start); laid alone first: 0 of 2, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same); turned where needed: /USB/USB_D_P/_N (not laid) (the pairs laid again 1 time, 58.0 s); 0 of 443 lines of the other nets cross a laid pair, 0 on a layer of both their ends (priced at 10.00 pitches a line)
+  45 of 45 plane pads with no place for a via are joined to their plane by a trace: C123-1, R102-2, C49-2, C53-2, C122-1, U1-C10, U1-D7, U1-E4, U1-H15, U1-J2, U1-J12, U1-M13, U1-N10, U1-P7, J16-19, J16-20, U4-1, C39-2, R11-1, C122-2, C26-1, U1-F8, U1-G8, C85-2, R67-2, C120-1, R151-2, R154-2, R152-2, R153-2, R29-1, R69-2, C84-2, R35-1, R33-1, R59-2, U8-7, U7-7, R155-1, C25-2, C65-2, C68-2, C67-2, U5-2, U5-2@1
+  dog-bone vias under U1 61 of 74; 61 kept
+  differential pairs:
+    /USB/USB_D+/-: routed as two loose nets, a warning: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: U23-2 lies in the way out of U23-3 and U23-1, and no place near them to meet, and no place near them for the pair to start; P 3.022 mm on F.Cu; N 5.576 mm on F.Cu; lengths differ by 2.553 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 26 %
+    /USB/USB_D_P/_N: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+WARNING: 1 pair is too short to need coupling, routed as two loose nets:
+  /USB/USB_D+/- (P U23-3, J1-A6, J1-B6; N U23-1, J1-A7, J1-B7): routed as two loose nets: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: U23-2 lies in the way out of U23-3 and U23-1, and no place near them to meet, and no place near them for the pair to start
+STOPPED after the pairs were laid alone: 1 pair is not as asked. The session holds the pairs that were laid and nothing else: lay these by hand (or change the placement), lock them, and route again (-Dwe.pairs.stop=false routes the rest all the same)
+  /USB/USB_D_P/_N (P U23-4, U2-7; N U23-6, U2-6): not laid as a pair: routed as a pair, open; open where: no room in 1 gap on its way (1 too narrow for its trace with nothing in it, the first on F.Cu between the plane via of C4-1 and pad C2-2)
+measured from cparti.ses: smallest gap trace-pad inf, trace-trace inf (rule 0.127), trace-edge inf (rule 0.35) mm; 0 crossings; widths as ruled -> OK

@@ -23,6 +23,7 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version; tr
 | `README.md` | What it is, building, tests, benchmarks |
 | `archive/eval-2026-11-17/` | The scripts, patches and small result files of the runs the notes name, by the notes' paths (records; `archive/README.md`) |
 | `baselines/` | Not in git: the whole runs new runs are read against (`notes/state.md`), copied out of `build/` |
+| `tools/` | The tools that run and measure, kept working (`tools/README.md`); new runs go under `runs/` (not in git) |
 | `kicad-plugin/` | The KiCad plugin (first version, 2026-12-08; `notes/13-kicad-plugin.md`, T28): its package, `package.py` builds the manager's zip |
 
 **How to write them.** The evidence goes in the journal (a dated entry, every number). The conclusion goes in
@@ -72,11 +73,14 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   then the larger issues from T46 on. **The bench's boards were changed first (the user, 2026-12-22; T43): nine boards, six new** (few
   boards, each earning its place; `boards/README.md`, `todo.md` T43, `notes/18-review-3.md`); the reference is `tools/bench-reference.sha256`,
   checked by `tools/bench.sh`; the perturbed baseline of the nine is `day22/perturb/nine` (35 minutes at `--jobs 5 --heap 6g`, every run
-  with `-Dwe.pairs.stop=false`). **T42 is under way (2026-12-22; `todo.md` T42, `notes/18-review-3.md` 15:50 to 17:00)**: the scripts, patches and small result files
+  with `-Dwe.pairs.stop=false`). **T42 is under way (2026-12-22; `todo.md` T42, `notes/18-review-3.md` 15:50 on)**: the scripts, patches and small result files
   of `build/eval-2026-11-17` are in `archive/eval-2026-11-17/` (the user: into the public repository; paths in the notes hold under it), `RouteSome`
   is `bench.RouteSome` (the user), the baselines are copied to `baselines/` (ignored by git) and the checkpoints and KiCad copies deleted (the
-  user; 124 GB to 9 GB). **Left of T42**: the instruments in use into `tools/` (`kicad_check.sh` and its kin, a pad census of our own), the licence
-  texts into the jar and the plugin's zip, and the last 9 GB of older runs and `build/perturb` deleted once the archive is committed. No hosted CI
+  user; 124 GB to 9 GB). **T42 is done** (2026-12-22; the baselines are on both machines): the instruments in use are in `tools/` (`tools/README.md`;
+  `kicad_check.sh` gives the stored result of the mainboard's and ulx3s' baselines line for line), `bench.BoardText` writes the names and pads
+  files, the licence texts are in the jar (`META-INF/`) and the plugin's zip, **new runs go under `runs/`** (ignored by git), and
+  `build/eval-2026-11-17` and `build/perturb` are gone (the user): of a run not in `baselines/` only what `archive/` holds exists
+  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **Next is T44, the safety net.** No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
@@ -194,4 +198,6 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
   The last lines of the log give routed/open with causes, the dog-bones, the plane pads not reached, the plane
   groups and the SES measure. `local state check on: ...` comes from `-Dwe.check.local` and is not an error. The
-  measure that counts is KiCad's (`tools/kicad_check.sh`, `notes/boards.md`).
+  measure that counts is KiCad's (`tools/kicad_check.sh OUTDIR SES [BOARD]`; `tools/run_board.sh JAR OUTDIR BOARD` does the run
+  and the check and writes the switches, the commit, time and memory beside them: `X=16g HEAT=8 WORKERS=8 tools/run_board.sh JAR
+  runs/NAME omnibone-mainboard "-Dwe.check.local=true"`).

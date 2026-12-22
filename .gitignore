@@ -19,3 +19,6 @@ __pycache__/
 
 # the runs new runs are read against, copied out of build/ (notes/state.md); too large for git
 /baselines/
+
+# new runs (tools/run_board.sh, tools/bench.sh, tools/pw.sh take the directory): not under build/, which ./gradlew clean deletes
+/runs/

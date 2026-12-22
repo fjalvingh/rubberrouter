@@ -1,0 +1,1 @@
+-Dwe.pairs.channel=true | --workers 8 --portfolio 8 --heat 8 --seed 4 | -Xmx16g
