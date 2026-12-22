@@ -251,8 +251,10 @@ others as postponed/parked"); change it here when the order changes.
   counted as KiCad counts** (15:30: a spoke only a little way into its pad, a spoke into an island not counted, the piece found halfway across the gap,
   traces from the pad grown by half the gap, the pad's `thermal_bridge_angle` read): it finds 83 % of KiCad's starved pads where 71 %; the same five
   runs 206 to 48; whole runs of seeds 0 and 2 the same (after the pass was set to build on the board as given, not the result's, which carries
-  the pairs laid first as obstacles; 16:26). Owed: Glasgow (chatelet; 82 to 101 starved a run, half of them where the routing's own copper leaves no room); left on ulx3s
-  about 3 a run named with no room, 3 not named (C16-2, C28-2, C55-2, D0-1, U8-10 F.Cu).
+  the pairs laid first as obstacles; 16:26). Left on ulx3s about 3 a run named with no room, 3 not named (C16-2, C28-2, C55-2, D0-1, U8-10 F.Cu). **Glasgow (2026-12-21 evening, pere,
+  `16-drawing.md` 17:50)**: the estimate names 95 % of KiCad's starved pads; three mends (ends only in a piece of 1 mm² or more: a small piece was
+  taken away and left a dangling trace; the added vias' hole clearance; 25 degrees from the pad's own trace: slivers); by script 307 to 163, whole
+  43, 57, 52 starved; ulx3s five whole 206 to 51. Uncommitted. Owed: Glasgow whole against chatelet's `glasgow-ot-s*` (lines only added).
 - **T39. Two traces of one net side by side into a pad, drawn as one** (the user, 2026-12-19, as T38; it was an open point of T35). The Python's
   design 13.3c (`realize/ends.py`): in the drawing only, the trace with the longer way takes the shorter one's where the two stay within a clearance of
   each other and part again before the pad, and only where the net then meets itself sharply no more often. **First look (2026-12-19, `16-drawing.md`

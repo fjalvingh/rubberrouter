@@ -51,6 +51,9 @@ public final class SpokeTraces {
   /** The least angle between two traces of one pad (radians). */
   static final double APART = Math.toRadians(40.0);
 
+  /** The least angle (radians) between a trace and one the pad has already: closer, the CAD tool finds a sliver of copper between them (it looks for angles under 20 degrees). */
+  static final double BESIDE = Math.toRadians(25.0);
+
   /** One trace laid: its pad, layer and line. */
   public record Laid(Pad pad, int layer, List<double[]> line) {}
 
@@ -181,6 +184,26 @@ public final class SpokeTraces {
         }
       }
       tries.sort((x, y) -> Double.compare(x[1], y[1]));
+      // (the ways the pad's own traces leave it: a trace laid close beside one leaves a sliver of
+      // copper between them, which the CAD tool reports)
+      List<Double> leaving = new ArrayList<>();
+      for (var e : here.entrySet()) {
+        if (!Integer.valueOf(p.netId).equals(wireNet.get(e.getKey()))) {
+          continue;
+        }
+        List<double[]> pts = e.getValue();
+        for (int i = 0; i + 1 < pts.size(); i++) {
+          double[] u = pts.get(i);
+          double[] v = pts.get(i + 1);
+          boolean inU = p.shape.covers(Geo.point(u[0], u[1]));
+          boolean inV = p.shape.covers(Geo.point(v[0], v[1]));
+          if (inU != inV) {
+            double[] from = inU ? u : v;
+            double[] to = inU ? v : u;
+            leaving.add(Math.atan2(to[1] - from[1], to[0] - from[0]));
+          }
+        }
+      }
       List<Double> taken = new ArrayList<>();
       int want = Planes.LEAST_SPOKES - s.spokes();
       for (double[] t : tries) {
@@ -188,6 +211,10 @@ public final class SpokeTraces {
           break;
         }
         boolean near = false;
+        for (double a : leaving) {
+          double d = Math.abs(Math.IEEEremainder(a - t[0], 2.0 * Math.PI));
+          near |= d < BESIDE;
+        }
         for (double a : taken) {
           double d = Math.abs(Math.IEEEremainder(a - t[0], 2.0 * Math.PI));
           near |= d < APART;
@@ -260,7 +287,10 @@ public final class SpokeTraces {
     }
     for (Pad v : r.vias) {
       if (!in.contains(v.padId)) {
-        work.pads.add(v);
+        // (with what the hole clearance asks of it, as the router's own vias have it)
+        Pad c = v.copy();
+        c.clearance = Math.max(c.clearance, given.rules.viaClearance(c));
+        work.pads.add(c);
       }
     }
     for (var e : r.teardrops.entrySet()) {

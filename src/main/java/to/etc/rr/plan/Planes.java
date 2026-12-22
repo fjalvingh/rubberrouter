@@ -111,7 +111,7 @@ public final class Planes {
    */
   public record Starved(Pad pad, int layer, int spokes, Pour.Fill how, PreparedGeometry fill) {}
 
-  /** T38: the least area (mm^2) of a piece of fill that joins no more than one item of its net, for a trace to end in it. */
+  /** T38: the least area (mm^2) of a piece of fill for a trace to end in it. */
   static final double FIRM = 1.0;
 
   /** T38: how far a spoke goes into its pad (mm). */
@@ -490,9 +490,10 @@ public final class Planes {
               kept.add(piece);
               keptTouches.add(touches);
             }
-            if (sink != null && (touches >= 2 || piece.getArea() >= FIRM)) {
-              // (T38: a trace into the fill ends only in a piece the CAD tool will surely keep: one
-              // that joins the net's copper, or a large one; not an island the estimate has and it may not)
+            if (sink != null && piece.getArea() >= FIRM) {
+              // (T38: a trace into the fill ends only in a piece the CAD tool will surely keep, a large
+              // one: a small one the estimate has it may not, even where it touches the net's copper
+              // (it holds such a piece only where a trace ends in it or a via's middle is in it))
               sink.fills.computeIfAbsent(((long) net << 8) | layer, x -> new ArrayList<>()).add(piece);
             }
           }

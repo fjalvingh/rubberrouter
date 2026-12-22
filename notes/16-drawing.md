@@ -1790,3 +1790,60 @@ copper, as the script does (`SpokeTraces.board(given, r)`); test `thePassGoesByT
 the same traces as without it; it fails with the result's board). Seeds 0 and 2 again with it (`seeds3.sh`, 16:26 to 16:51, jar `rr-t38d.jar`):
 seed 0 34 to **9**, seed 2 43 to **8**, every trace the script's (38 of 38, 52 of 52), nothing else changed; 21:07 and 24:40, 5.7 and 6.5 GB. The
 suite (412) with the switch off passes.
+
+## 2026-12-21 17:50: T38 on Glasgow (pere), the trace's end, the via's hole
+
+Chatelet is away; the user: start on pere, and the machine is mine from 17:50 to 9:00 on 2026-12-22. Glasgow's stored runs on pere are
+`day17/glasgow-ow-s0..s2` (2026-12-17's switches, before `leaveWays`; enough to judge the estimate against KiCad). By script (`chk*.sh`,
+`kcheck2.sh`, `after.py`), the traces added to copies of KiCad's boards:
+
+| version | Glasgow s0, s1, s2 starved (109, 99, 99) | new KiCad errors | ulx3s s0..s4 (206) |
+|---|---|---|---|
+| 6691aac | 57, 54, 63 (174); named 130, 120, 122, of them KiCad's 104, 94, 94 (95 %) | a dangling GND track (C224-2, B.Cu) on every seed; on s0 a hole clearance (0.156 where 0.16, a GND trace by a +3V3 via) | 48 |
+| + a piece kept only where an item of the net is anchored (a pad, a via's middle, a trace's end) | 64, 59, 68 | the same | 70 |
+| + the vias the pass adds given their hole clearance | | hole clearance gone | the same |
+| **+ a trace ends only in a piece of 1 mm^2 or more** (not also in a smaller one touching two items) | **46, 44, 56 (146)** | none but copper slivers, 2 more on s0, 1 on s1 (a warning; KiCad gives no place) | **48** (9, 9, 8, 15, 7) |
+
+The dangling track: C224-2's trace ended in a small piece of the estimate beside Y3's GND trace and via; KiCad has no fill there (the zone's
+outline covers it). KiCad keeps a piece that holds an anchor of the net (a track's end, a via's middle); the via's middle lies in C226-1's thermal
+gap, so the piece holds none and is taken away. The anchor rule as tried counted the via's disc, which the estimate's piece includes, so it did not
+find this one, and it cost elsewhere: taken out. The rule kept: a trace ends only in a piece of 1 mm^2 or more. The hole clearance: the check the
+pass uses takes a via's hole clearance from the pad's `clearance`, which the router's own fan-out vias have (`Fanout`) and the result's vias the
+pass made pads of did not; now each gets `rules.viaClearance` (`SpokeTraces.board`). Jar `rr-t38e.jar`.
+
+Started 17:51: `gw.sh`, Glasgow whole seed 0 with today's defaults (`-Dwe.pairs.stop=false`), without and with the switch, at once, heat 8,
+`-Xmx18g` each. The slivers: `sliver.py` halves seed 0's traces through KiCad (`sl0.out`).
+
+**The slivers** (`sliver.py`, halving seed 0's 82 traces through KiCad, 18:00): U24-12 and U25-12 (GND, B.Cu), each a trace at about 20 degrees
+from the pad's own trace to its via; the copper between the two is KiCad's sliver (it looks for angles under 20 degrees). A trace now keeps
+`BESIDE` from the traces that leave its pad already (two new traces of a pad keep `APART`, 40 degrees, as before). By script on the eight stored
+runs (`chk-a4`, `chk-a5`):
+
+| `BESIDE` | Glasgow s0, s1, s2 starved left | new KiCad warnings | ulx3s s0..s4 left |
+|---|---|---|---|
+| none | 46, 44, 56 (146) | 3 copper slivers | 9, 9, 8, 15, 7 (48) |
+| 40 degrees | 59, 57, 65 (181) | none | 10, 10, 9, 15, 9 (53) |
+| **25 degrees** | **52, 50, 61 (163)** | none | **9, 10, 9, 15, 8 (51)** |
+
+25 degrees kept (jar `rr-t38f.jar`). Glasgow by script: 307 starved to 163, no new error or warning; ulx3s 206 to 51. (`gw.sh`'s run with
+the switch has `rr-t38e.jar`, before this rule.)
+
+**18:45: the run without the switch stopped** (the user: why check the switches off all the time). The pass runs after the routing, so a run with
+it is the run without it plus the traces; Glasgow's baselines with today's defaults are chatelet's `day17/glasgow-ot-s0..s2`, to be compared when
+it is back; the suite off is not owed for changes only on the switch's path. `gw-off` had run 55 min (20 GB). The night's queue (`night2.sh`, jar
+`rr-t38f.jar`, from 18:46): ulx3s whole seeds 0..4 with the switch (against `day18/ulc-s*` and the script's traces), then Glasgow seeds 1 and 2
+with it, both at once, then the suite with it on; `gw-on` (seed 0, `rr-t38e.jar`) goes on.
+
+**The night's whole runs** (pere, with the switch only):
+
+| run | jar | traces (pads) | KiCad starved | other counts | against |
+|---|---|---|---|---|---|
+| ulx3s s0..s4 (`run4-s*`, 18:46 to 20:07, two at a time beside Glasgow) | `rr-t38f.jar` | 37, 39, 50, 42, 39 | 34, 43, 43, 48, 38 to **9, 10, 9, 15, 8** (206 to 51) | the same as `day18/ulc-s*` | every trace the script's (37, 39, 50, 42, 39 of as many) |
+| Glasgow s0 (`gw-on`, 17:51 to 20:34, 2:44, 20.5 GB) | `rr-t38e.jar` (before `BESIDE`) | 54 (54); 101 pads named | **43** (chatelet's `glasgow-ot-s0`: 82) | 9 open (as `ot-s0`), 1 hole clearance (as `ot-s0`), 1 copper sliver, 3 dangling tracks, 2 dangling vias; to compare with `ot-s0` when chatelet is back | |
+
+| Glasgow s1 (`gw1-on`, 20:35 to 23:02, 2:27, 20.5 GB) | `rr-t38f.jar` | 53 (53); 114 pads named | **57** (pere's older `ow-s1`: 99) | 5 open, 1 hole clearance (H5, as every run), no sliver, 3 dangling tracks (signal nets near 158,109: not the traces), no dangling via | |
+| Glasgow s2 (`gw2-on`, 20:35 to 22:49, 2:14, 20.4 GB) | `rr-t38f.jar` | 61 (61); 121 pads named | **52** (`ow-s2`: 99) | 7 open, 1 hole clearance (H5), no sliver, 2 dangling tracks (signal nets), 2 dangling +3V3 vias | |
+
+No sliver and no dangling item on a trace the pass laid, in any of the three; `gw-on`'s one sliver is with the jar before `BESIDE`. Whether the
+open, dangling and via lines are as without the switch is for chatelet's `glasgow-ot-s0..s2` (lines only added), when it is back. The suite with
+the switch on from 23:03.
