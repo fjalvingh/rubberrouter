@@ -1,0 +1,12 @@
+2026-12-17 17:23:16 tests
+2026-12-17 17:28:06 tests done, exit 0: 377 tests, 0 failed
+2026-12-17 17:28:06 start s0
+2026-12-17 17:28:06 start s2
+2026-12-17 17:50:53 end s0
+2026-12-17 17:50:53 start s1
+2026-12-17 18:01:43 end s2
+2026-12-17 18:10:12 end s1
+ul-on-s0 rc 0: routed 497 / 500, per variant 55 [7, 9, 2, 11, 6, 4, 10, 6], wall 1355s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 41 | ratsnest 831 connections, 5 open in 5 nets | 22:35.69 6684348
+ul-on-s2 rc 0: routed 489 / 492, per variant 59 [7, 2, 5, 7, 10, 11, 9, 8], wall 2007s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 36 | ratsnest 831 connections, 5 open in 5 nets | 33:27.40 6086140
+ul-on-s1 rc 0: routed 493 / 497, per variant 49 [3, 3, 8, 8, 8, 10, 3, 6], wall 1148s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 42 | ratsnest 831 connections, 5 open in 5 nets | 19:08.35 9335948
+2026-12-17 18:10:12 all done

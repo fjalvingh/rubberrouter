@@ -1,0 +1,137 @@
+package to.etc.weaveengine.plan;
+
+/** Feature switches for the section 17.3 experiments (plan/context.py {@code Options}). */
+public final class Options {
+  /** Phase 1 (E2). */
+  public boolean globalSelection = true;
+
+  /** Phase 2 ordering; false = shortest first (E1). */
+  public boolean regretOrder = true;
+
+  /** Airwire-crossing and closure costs (E3). */
+  public boolean lookahead = true;
+
+  /** Demand map (E4). */
+  public boolean demand = true;
+
+  /** Phase 3 (E5). */
+  public boolean ripup = true;
+
+  /** Phase 4: reroute each wire once, keep it if shorter. */
+  public boolean refine = true;
+
+  /** Routes may change layer through vias (12.3). */
+  public boolean vias = true;
+
+  /** Move each via to where its traces run straighter (13.3). */
+  public boolean slide = true;
+
+  /** Round sharp corners where the design rules leave room. */
+  public boolean smooth = true;
+
+  /** Undo long detours by moving the wires in their way ({@link Ripup#untangle}). */
+  public boolean untangle = true;
+
+  /**
+   * Let the wires and vias in the way of an open connection give way to it ({@link Ripup#rescue}).
+   */
+  public boolean rescue = true;
+
+  /** Narrower traces for nets whose pads their width cannot reach ({@code router.reach}). */
+  public boolean narrow = true;
+
+  /**
+   * No traces on the layers the design declares as power planes ({@code Board.powerLayers}); false
+   * routes on them as on a signal layer.
+   */
+  public boolean planes = true;
+
+  /** A via beside each pad its net's plane does not reach ({@link Fanout}). */
+  public boolean fanout = true;
+
+  /**
+   * Those vias are placed before the routing, where the board is still empty ({@link
+   * Fanout#before}), and after it only for the pads that had no place then; false: all after it.
+   */
+  public boolean fanoutFirst = true;
+
+  /** Vias in the gaps of area arrays (BGAs) before routing ({@link Dogbone}). */
+  public boolean dogbone = true;
+
+  /**
+   * A ball of an area array whose connection stays open gets a trace to a via outside the array
+   * ({@link Escape}).
+   */
+  public boolean escape = true;
+
+  /**
+   * A ball of an area array that is shut in on its own layer and gets no dog-bone has its way out
+   * between the balls outside it laid before routing ({@link Breakout}).
+   */
+  public boolean breakout = true;
+
+  /** From which ring of an array a ball of a routed net gets a dog-bone. */
+  public int dogboneDepth = Dogbone.DEPTH;
+
+  /** Teardrops where traces meet pads and vias. */
+  public boolean teardrops = true;
+
+  /** mm beyond the pad. */
+  public double teardropMaxLength = 1.0;
+
+  /** mm across. */
+  public double teardropMaxWidth = 2.0;
+
+  /** Clearances a teardrop keeps from foreign copper, else it is left out. */
+  public double teardropBreathing = 1.5;
+
+  /** Routing variants raced per pass; 0 = one per worker (at most 8), 1 = off. */
+  public int portfolio = 0;
+
+  /**
+   * Race every variant to its end and keep the best, instead of taking the first that connects
+   * everything (more time, for a better routing; and to see what every variant does).
+   */
+  public boolean raceAll = false;
+
+  /**
+   * Variants raced at once (a heat). Each holds a routing of the whole board, so a larger heat
+   * takes that much more memory; each works on one thread. A board that the first heat connects
+   * completely ends there, so with a larger heat more variants compete for such a board.
+   */
+  public int heat = 4;
+
+  public Options() {}
+
+  /** A copy ({@code dataclasses.replace(options)}). */
+  public Options copy() {
+    Options o = new Options();
+    o.globalSelection = globalSelection;
+    o.regretOrder = regretOrder;
+    o.lookahead = lookahead;
+    o.demand = demand;
+    o.ripup = ripup;
+    o.refine = refine;
+    o.vias = vias;
+    o.slide = slide;
+    o.smooth = smooth;
+    o.untangle = untangle;
+    o.rescue = rescue;
+    o.narrow = narrow;
+    o.planes = planes;
+    o.fanout = fanout;
+    o.fanoutFirst = fanoutFirst;
+    o.dogbone = dogbone;
+    o.escape = escape;
+    o.breakout = breakout;
+    o.dogboneDepth = dogboneDepth;
+    o.teardrops = teardrops;
+    o.teardropMaxLength = teardropMaxLength;
+    o.teardropMaxWidth = teardropMaxWidth;
+    o.teardropBreathing = teardropBreathing;
+    o.portfolio = portfolio;
+    o.raceAll = raceAll;
+    o.heat = heat;
+    return o;
+  }
+}

@@ -1,0 +1,1 @@
+2 build/eval-2026-11-17/day12/rr-o5.jar -Dwe.pairs.others=0

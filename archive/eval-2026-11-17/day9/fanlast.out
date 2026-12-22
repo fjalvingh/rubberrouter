@@ -1,0 +1,18 @@
+== fanlast start 2026-12-09 14:44:06, 35 GB available
+14:44:06 start mb-n9-l0 (35 GB available)
+23:29:37 mb-n9-l0 rc 0
+mb-n9-l0: 1664/1815 | error    skew_out_of_range            9 ratsnest 2358 connections, 116 open in 21 nets 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:45:31
+	Maximum resident set size (kbytes): 9510028
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1500 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6889 x no room for a via site at this point of the triangle
+23:31:51 start mb-n9-l1 (18 GB available)
+09:27:19 mb-n9-l1 rc 0
+mb-n9-l1: 1670/1815 | error    skew_out_of_range            9 ratsnest 2358 connections, 103 open in 20 nets 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 9:55:27
+	Maximum resident set size (kbytes): 9483304
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3438 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6926 x no room for a via site at this point of the triangle
+== fanlast done 2026-12-10 09:29:03

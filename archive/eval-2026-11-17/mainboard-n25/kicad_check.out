@@ -1,0 +1,11 @@
+69051 tracks, 1994 vias
+23 zones filled
+error    skew_out_of_range            9
+warning  copper_sliver                1
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  track_dangling               13
+warning  via_dangling                 10
+unconnected_items (capped): 38
+ratsnest 2358 connections, 38 open in 31 nets

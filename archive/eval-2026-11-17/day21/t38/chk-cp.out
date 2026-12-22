@@ -1,0 +1,5 @@
+08:41:28 cp-cparti-c0: 50 starved, 33 traces at 33 pads, 8.3 s |  starved_thermal 51 -> 25; unconnected 61 -> 61; | 26 mended, given 1, named;15 still, no trace, named;6 still, no trace, not named;
+08:41:57 cp-cparti-c1: 57 starved, 41 traces at 41 pads, 8.6 s |  starved_thermal 54 -> 27; track_dangling 28 -> 29; unconnected 60 -> 60; | 26 mended, given 1, named;14 still, no trace, named;7 still, no trace, not named;1 still, given 1, named;
+08:42:27 cp-cparti-c2: 56 starved, 37 traces at 37 pads, 8.5 s |  starved_thermal 50 -> 29; track_dangling 31 -> 32; unconnected 63 -> 63; | 21 mended, given 1, named;15 still, no trace, named;8 still, no trace, not named;1 still, given 1, named;
+08:42:57 cp-cparti-m1: 53 starved, 35 traces at 35 pads, 8.4 s |  starved_thermal 45 -> 27; unconnected 60 -> 60; | 18 mended, given 1, named;14 still, no trace, named;8 still, no trace, not named;1 still, given 1, named;
+08:43:27 cp-cparti-m2: 52 starved, 33 traces at 33 pads, 8.6 s |  starved_thermal 47 -> 26; unconnected 59 -> 59; | 21 mended, given 1, named;16 still, no trace, named;5 still, no trace, not named;

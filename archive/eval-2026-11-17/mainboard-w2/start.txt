@@ -1,0 +1,4 @@
+11:32
+HEAD a38839e, --workers 24 --portfolio 8 --heat 8, -Xmx16g
+exit 0
+13:10

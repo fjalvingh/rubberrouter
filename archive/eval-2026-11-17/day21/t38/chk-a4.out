@@ -1,0 +1,8 @@
+17:58:22 a4-glasgow-ow-s0: 130 starved, 66 traces at 66 pads, 30.2 s |  starved_thermal 109 -> 59; unconnected 19 -> 19; | 55 still, no trace, named;49 mended, given 1, named;4 still, no trace, not named;
+18:00:10 a4-glasgow-ow-s1: 120 starved, 55 traces at 55 pads, 40.5 s |  starved_thermal 99 -> 57; unconnected 17 -> 17; | 52 still, no trace, named;42 mended, given 1, named;5 still, no trace, not named;
+18:01:39 a4-glasgow-ow-s2: 122 starved, 47 traces at 47 pads, 27.6 s |  starved_thermal 99 -> 65; unconnected 12 -> 12; | 60 still, no trace, named;34 mended, given 1, named;5 still, no trace, not named;
+18:02:09 a4-ulc-s0: 43 starved, 36 traces at 32 pads, 8.3 s |  starved_thermal 34 -> 10; unconnected 6 -> 6; | 23 mended, given 1, named;6 still, no trace, not named;3 still, no trace, named;1 mended, no trace, not named;
+18:02:36 a4-ulc-s1: 49 starved, 39 traces at 33 pads, 7.5 s |  starved_thermal 43 -> 10; unconnected 5 -> 5; | 30 mended, given 1, named;5 still, no trace, named;4 still, no trace, not named;2 mended, no trace, not named;
+18:03:01 a4-ulc-s2: 57 starved, 50 traces at 44 pads, 7.1 s |  starved_thermal 43 -> 9; unconnected 5 -> 5; | 35 mended, given 1, named;5 still, no trace, named;3 still, no trace, not named;
+18:03:24 a4-ulc-s3: 54 starved, 41 traces at 36 pads, 6.4 s |  starved_thermal 48 -> 15; unconnected 3 -> 3; | 32 mended, given 1, named;8 still, no trace, named;5 still, no trace, not named;2 mended, no trace, not named;
+18:03:42 a4-ulc-s4: 47 starved, 38 traces at 33 pads, 4.9 s |  starved_thermal 38 -> 9; unconnected 4 -> 4; | 28 mended, given 1, named;5 still, no trace, not named;3 still, no trace, named;1 mended, no trace, not named;

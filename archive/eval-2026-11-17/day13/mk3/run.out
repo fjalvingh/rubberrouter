@@ -1,0 +1,9 @@
+21:03:38 start
+21:23:29 B starts from A's routing_2_variant_0_round_20
+21:41:40 C starts from A's routing_2_variant_0_repair_round_2
+22:13:25 A end 0
+22:17:36 B end 0
+22:20:02 C end 0
+B: SES THE SAME
+C: SES DIFFER
+A = mb-ck1

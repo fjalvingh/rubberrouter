@@ -1,0 +1,123 @@
+== night9 start 2026-12-09 22:02:25, 44 GB available
+22:02:25 start mb-n9-d1 (44 GB available)
+22:02:25 start mb-n9-d0 (44 GB available)
+23:51:53 mb-n9-d1 rc 0
+mb-n9-d1: 1225/1243 | error    skew_out_of_range            9 ratsnest 2358 connections, 16 open in 15 nets 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:49:28
+	Maximum resident set size (kbytes): 18112096
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1501 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  9161 x no room for a via site at this point of the triangle
+23:54:14 mb-n9-d0 rc 0
+mb-n9-d0: 1224/1243 | error    skew_out_of_range            8 ratsnest 2358 connections, 18 open in 16 nets 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:51:49
+	Maximum resident set size (kbytes): 18032440
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1500 (rule 0.15), trace-edge 0.3438 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  9253 x no room for a via site at this point of the triangle
+seed 0: the SES is that of mb-n7-d0, byte for byte
+seed 1: the SES is that of mb-n7-d1, byte for byte
+23:55:48 start mb-n9-x1 (41 GB available)
+23:55:48 start mb-n9-x0 (41 GB available)
+01:42:59 mb-n9-x0 rc 0
+mb-n9-x0: 1223/1243 | error    skew_out_of_range            3 ratsnest 2358 connections, 18 open in 17 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, tuned; P 43.980 mm on F.Cu; N 43.980 mm on F.Cu; lengths differ by 0.000 
+/mpu/MPU_PCIE_RX: routed as a pair, 2 via pairs; P 59.122 mm on F.Cu and B.Cu, 2 vias; N 59.030 mm on F.Cu and
+PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end; 1 of its pads not reached; P OPEN, 55.227 
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 17.495 mm on F.Cu; N 17.495 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, from a port at one end; 1 of its pads not reached; P OPEN, 33.850 mm on F.Cu an
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 72.683 mm on F.Cu and B.Cu, 1 via; N 72.683 mm on F.Cu 
+/mpu/ETH_TRD1: routed as a pair, not tuned: no room beside the shorter trace for its meander; P 70.811 mm on F
+/mpu/ETH_TRD3: routed as a pair, tuned; P 72.980 mm on F.Cu; N 72.980 mm on F.Cu; lengths differ by 0.000 mm (
+/mpu/ETH_TRD0: routed as a pair, 1 via pairs, tuned; P 80.590 mm on F.Cu and B.Cu, 1 via; N 80.590 mm on F.Cu 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:47:11
+	Maximum resident set size (kbytes): 18214616
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3246 (rule 0.3), trace-keepout 0.1568 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6856 x no room for a via site at this point of the triangle
+01:47:39 mb-n9-x1 rc 0
+mb-n9-x1: 1220/1243 | ratsnest 2358 connections, 22 open in 20 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, 2 via pairs, tuned; P 51.749 mm on F.Cu and B.Cu, 2 vias; N 51.749 mm on 
+/mpu/MPU_PCIE_RX: routed as a pair, 2 via pairs, tuned; P 48.628 mm on F.Cu and B.Cu, 2 vias; N 48.628 mm on F
+PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 68.263 mm on F.Cu and B.Cu, 2 via
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 15.662 mm on F.Cu; N 15.662 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, from a port at one end; 2 of its pads not reached; P OPEN, 16.350 mm on F.Cu, 1
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 81.625 mm on F.Cu and B.Cu, 1 via; N 81.625 mm on F.Cu 
+/mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; P 69.702 mm on F.Cu and B.Cu, 1 via; N 69.702 mm on F.Cu 
+/mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned; P 72.944 mm on F.Cu and B.Cu, 1 via; N 72.944 mm on F.Cu 
+/mpu/ETH_TRD0: routed as a pair, tuned; P 81.836 mm on F.Cu; N 81.836 mm on F.Cu; lengths differ by 0.000 mm (
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:51:51
+	Maximum resident set size (kbytes): 18087820
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3438 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  7783 x no room for a via site at this point of the triangle
+01:49:04 start mb-n9-x2 (40 GB available)
+01:49:04 start mb-n9-x3 (40 GB available)
+03:31:55 mb-n9-x2 rc 0
+mb-n9-x2: 1223/1243 | error    skew_out_of_range            1 ratsnest 2358 connections, 19 open in 16 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, tuned; P 57.111 mm on F.Cu; N 57.111 mm on F.Cu; lengths differ by 0.000 
+/mpu/MPU_PCIE_RX: routed as a pair, tuned; P 60.791 mm on F.Cu; N 60.791 mm on F.Cu; lengths differ by 0.000 m
+PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 58.385 mm on F.Cu and B.Cu, 2 via
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 15.448 mm on F.Cu; N 15.448 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, from a port at one end, tuned; P 47.179 mm on F.Cu and B.Cu, 2 vias; N 47.179 m
+/mpu/ETH_TRD2: routed as a pair, not tuned: no room beside the shorter trace for its meander; P 71.783 mm on F
+/mpu/ETH_TRD1: routed as a pair, tuned; P 69.570 mm on F.Cu; N 69.570 mm on F.Cu; lengths differ by 0.000 mm (
+/mpu/ETH_TRD3: routed as a pair, 1 via pairs; P 71.743 mm on F.Cu and B.Cu, 1 via; N 71.743 mm on F.Cu and B.C
+/mpu/ETH_TRD0: routed as a pair, 1 via pairs, tuned; P 81.276 mm on F.Cu and B.Cu, 1 via; N 81.276 mm on F.Cu 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:42:51
+	Maximum resident set size (kbytes): 18135104
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3156 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6846 x no room for a via site at this point of the triangle
+03:42:44 mb-n9-x3 rc 0
+mb-n9-x3: 1221/1245 | error    skew_out_of_range            1 ratsnest 2358 connections, 21 open in 20 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, 2 via pairs; P 46.808 mm on F.Cu and B.Cu, 2 vias; N 46.815 mm on F.Cu an
+/mpu/MPU_PCIE_RX: routed as a pair, tuned; P 48.228 mm on F.Cu; N 48.228 mm on F.Cu; lengths differ by 0.000 m
+PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 58.926 mm on F.Cu and B.Cu, 2 via
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 16.939 mm on F.Cu; N 16.939 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, from a port at one end, not tuned: no room beside the shorter trace for its mea
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 87.807 mm on F.Cu and B.Cu, 1 via; N 87.807 mm on F.Cu 
+/mpu/ETH_TRD1: routed as a pair, but its copper comes 0.1957 mm from a trace of /mpu/ETH_nLED2 where the rules
+/mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned; P 71.442 mm on F.Cu and B.Cu, 1 via; N 71.442 mm on F.Cu 
+/mpu/ETH_TRD0: routed as a pair, 1 via pairs, tuned; P 76.029 mm on F.Cu and B.Cu, 1 via; N 76.029 mm on F.Cu 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:53:40
+	Maximum resident set size (kbytes): 17963772
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1499 (rule 0.15), trace-edge 0.3231 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  7203 x no room for a via site at this point of the triangle
+03:44:14 start mb-n9-x4 (40 GB available)
+03:44:14 start mb-n9-k0 (40 GB available)
+05:28:18 mb-n9-k0 rc 0
+mb-n9-k0: 1219/1243 | error    skew_out_of_range            1 ratsnest 2358 connections, 23 open in 22 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, 2 via pairs, tuned; P 52.272 mm on F.Cu and B.Cu, 2 vias; N 52.272 mm on 
+/mpu/MPU_PCIE_RX: routed as a pair, 2 via pairs, tuned; P 48.106 mm on F.Cu and B.Cu, 2 vias; N 48.106 mm on F
+PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 60.924 mm on F.Cu and B.Cu, 2 via
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 14.637 mm on F.Cu; N 14.637 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, 2 via pairs, from a port at one end; 1 of its pads not reached; P OPEN, 17.101 
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 72.099 mm on F.Cu and B.Cu, 1 via; N 72.099 mm on F.Cu 
+/mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; P 69.703 mm on F.Cu and B.Cu, 1 via; N 69.703 mm on F.Cu 
+/mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned; P 71.335 mm on F.Cu and B.Cu, 1 via; N 71.335 mm on F.Cu 
+/mpu/ETH_TRD0: routed as a pair, tuned; P 85.853 mm on F.Cu; N 85.853 mm on F.Cu; lengths differ by 0.000 mm (
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:44:03
+	Maximum resident set size (kbytes): 18050644
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1499 (rule 0.15), trace-edge 0.3030 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6662 x no room for a via site at this point of the triangle
+05:33:20 mb-n9-x4 rc 0
+mb-n9-x4: 1220/1243 | error    skew_out_of_range            1 ratsnest 2358 connections, 22 open in 20 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, tuned; P 41.298 mm on F.Cu; N 41.298 mm on F.Cu; lengths differ by 0.000 
+/mpu/MPU_PCIE_RX: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+PCIE_MPU_TX: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 17.487 mm on F.Cu; N 17.487 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, from a port at one end; 1 of its pads not reached; P OPEN, 33.747 mm on F.Cu an
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 75.443 mm on F.Cu and B.Cu, 1 via; N 75.443 mm on F.Cu 
+/mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; P 73.284 mm on F.Cu and B.Cu, 1 via; N 73.284 mm on F.Cu 
+/mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned; P 73.847 mm on F.Cu and B.Cu, 1 via; N 73.847 mm on F.Cu 
+/mpu/ETH_TRD0: routed as a pair, 1 via pairs, tuned; P 82.751 mm on F.Cu and B.Cu, 1 via; N 82.751 mm on F.Cu 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:49:05
+	Maximum resident set size (kbytes): 18137260
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3015 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6834 x no room for a via site at this point of the triangle
+the neck everywhere, seed 0: the SES DIFFERS from mb-n8-k0
+== night9 done 2026-12-10 05:34:49

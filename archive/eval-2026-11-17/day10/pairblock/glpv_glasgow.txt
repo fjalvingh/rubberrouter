@@ -1,0 +1,179 @@
+lines 1130, crossing a pair 244, crossing it on a layer both ends are on 21; pairs with kept copper 29
+  /ADC/A1                      length   128.8 mm (both nets)  crossed by  57 lines,   6 on a layer of both ends
+  /ADC/A1raw                   length    20.0 mm (both nets)  crossed by   4 lines,   3 on a layer of both ends
+  /ADC/A2                      length   208.5 mm (both nets)  crossed by  87 lines,   0 on a layer of both ends
+  /ADC/A2raw                   length    19.6 mm (both nets)  crossed by   1 lines,   0 on a layer of both ends
+  /ADC/A3                      length    52.1 mm (both nets)  crossed by  14 lines,   1 on a layer of both ends
+  /ADC/A3raw                   length    21.1 mm (both nets)  crossed by   4 lines,   0 on a layer of both ends
+  /ADC/A4                      length   149.8 mm (both nets)  crossed by  53 lines,   2 on a layer of both ends
+  /ADC/A4raw                   length    22.4 mm (both nets)  crossed by   4 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z0          length    33.7 mm (both nets)  crossed by  26 lines,   0 on a layer of both ends
+  /FPGA/RAM + LVDS/Z1          length    32.8 mm (both nets)  crossed by  24 lines,   0 on a layer of both ends
+  /FPGA/RAM + LVDS/Z10         length    24.3 mm (both nets)  crossed by  33 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z11         length    35.5 mm (both nets)  crossed by  32 lines,   4 on a layer of both ends
+  /FPGA/RAM + LVDS/Z12         length    33.0 mm (both nets)  crossed by  37 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z13         length    48.1 mm (both nets)  crossed by  42 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z14         length    27.0 mm (both nets)  crossed by  35 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z15         length    45.4 mm (both nets)  crossed by  47 lines,   1 on a layer of both ends
+  /FPGA/RAM + LVDS/Z2          length    25.4 mm (both nets)  crossed by  25 lines,   0 on a layer of both ends
+  /FPGA/RAM + LVDS/Z3          length    29.8 mm (both nets)  crossed by  24 lines,   0 on a layer of both ends
+  /FPGA/RAM + LVDS/Z4          length    25.7 mm (both nets)  crossed by  27 lines,   1 on a layer of both ends
+  /FPGA/RAM + LVDS/Z5          length    34.9 mm (both nets)  crossed by  29 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z6          length    22.4 mm (both nets)  crossed by  22 lines,   1 on a layer of both ends
+  /FPGA/RAM + LVDS/Z7          length    37.5 mm (both nets)  crossed by  33 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z8          length    28.3 mm (both nets)  crossed by  29 lines,   2 on a layer of both ends
+  /FPGA/RAM + LVDS/Z9          length    44.7 mm (both nets)  crossed by  33 lines,   2 on a layer of both ends
+  /IO Banks/Bank A/Vin         length    32.2 mm (both nets)  crossed by   0 lines,   0 on a layer of both ends
+  /IO Banks/Bank B/Vin         length    33.2 mm (both nets)  crossed by   0 lines,   0 on a layer of both ends
+  /IO Banks/Bank C/Vin         length    32.5 mm (both nets)  crossed by   0 lines,   0 on a layer of both ends
+  /IO Banks/Bank D/Vin         length    32.3 mm (both nets)  crossed by   0 lines,   0 on a layer of both ends
+  /USB                         length    81.1 mm (both nets)  crossed by  21 lines,   2 on a layer of both ends
+nets crossing: +15V +2V5 +5V +5V5 /A0 /A1 /D1 /D2 /D3 /D4 /D5 /D6 /D7 /ENVA /ENVB /ENVC /ENVD /FLAGA /FLAGB /FLAGC /FLAGD /FPGA/RAM + LVDS/VIO_{AUX} /FPGA/SYNCBALL /FPGA/TCK /FPGA/TDI /FPGA/TDO /FPGA/TMS /FPGA/U1 /FPGA/U2 /FPGA/U3 /FPGA/U4 /FPGA/U5 /FPGA_DONE /FPGA_~{RESET} /IO Banks/A.DIR7 /IO Banks/A.P0 /IO Banks/A.P1 /IO Banks/B.DIR0 /IO Banks/B.DIR1 /IO Banks/B.DIR2 /IO Banks/B.DIR3 /IO Banks/B.DIR4 /IO Banks/B.DIR5 /IO Banks/B.DIR6 /IO Banks/B.DIR7 /IO Banks/B.Q0 /IO Banks/B.Q1 /IO Banks/B.Q2 /IO Banks/B.Q3 /IO Banks/B.Q4 /IO Banks/B.Q5 /IO Banks/B.Q6 /IO Banks/B.Q7 /IO Banks/Bank B/PG /IO Banks/Bank B/V_{IO} /IO Banks/Bank B/V_{SENSE} /IO Banks/Bank B/Y0 /IO Banks/Bank B/Y1 /IO Banks/Bank B/Y2 /IO Banks/Bank B/Y3 /IO Banks/Bank B/Y4 /IO Banks/Bank B/Y5 /IO Banks/Bank B/Y6 /IO Banks/Bank B/Y7 /IO Banks/Bank B/Z0 /IO Banks/Bank B/Z1 /IO Banks/Bank B/Z2 /IO Banks/Bank B/Z3 /IO Banks/Bank B/Z4 /IO Banks/Bank B/Z5 /IO Banks/Bank B/Z6 /IO Banks/Bank B/Z7 /IO Banks/Bank C/PG /IO Banks/Bank C/V_{IO} /IO Banks/Bank C/X0 /IO Banks/Bank C/X1 /IO Banks/Bank C/X2 /IO Banks/Bank C/X3 /IO Banks/Bank C/X4 /IO Banks/Bank C/X5 /IO Banks/Bank C/X6 /IO Banks/Bank C/X7 /IO Banks/Bank D/PG /IO Banks/Bank D/V_{IO_OUT} /IO Banks/Bank D/V_{IO} /IO Banks/Bank D/V_{SENSE} /IO Banks/Bank D/Y0 /IO Banks/Bank D/Y1 /IO Banks/Bank D/Y2 /IO Banks/Bank D/Y3 /IO Banks/Bank D/Y4 /IO Banks/Bank D/Y5 /IO Banks/Bank D/Y6 /IO Banks/Bank D/Y7 /IO Banks/Bank D/Z0 /IO Banks/Bank D/Z1 /IO Banks/Bank D/Z2 /IO Banks/Bank D/Z3 /IO Banks/Bank D/Z4 /IO Banks/Bank D/Z5 /IO Banks/Bank D/Z6 /IO Banks/Bank D/Z7 /IO Banks/C.DIR0 /IO Banks/C.DIR1 /IO Banks/C.DIR2 /IO Banks/C.DIR3 /IO Banks/C.DIR4 /IO Banks/C.DIR5 /IO Banks/C.DIR6 /IO Banks/C.DIR7 /IO Banks/D.DIR7 /IO Banks/D.P0 /IO Banks/V_{SET_B} /IO Banks/V_{SET_C} /IO Banks/V_{SET_D} /LED_ACT /LED_CY /LED_ERR /MCU_~{RST} /OE /PG_{VBUS} /PKTEND /Power/1V1OUT /Power/BU1V1IN /Power/U1FB /Power/VAUXLDOIN /RD /SCL /SDA /USB/CC1 /USB/xVBUS /WR /XTALIN /~{ALERT} /~{CY_RESET} LS_3V3 Net-(C51-Pad1) Net-(D102-A) Net-(Q1-G) Net-(R215-Pad1) Net-(R216-Pad3) Net-(U10-DIR) Net-(U18-SW) Net-(U24-~{INT}) Net-(U64-VOS) Net-(U7-AICOM) Net-(U74-DIR) Net-(U8H-PB15B)
+  crosses: +15V -> /ADC/A2(other layer), /ADC/A3(other layer), /ADC/A4(other layer)
+  crosses: +2V5 -> /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /USB
+  crosses: +5V -> /ADC/A1(other layer), /ADC/A3, /ADC/A3(other layer), /FPGA/RAM + LVDS/Z13, /FPGA/RAM + LVDS/Z15, /USB(other layer)
+  crosses: +5V5 -> /ADC/A1, /ADC/A1(other layer), /ADC/A2(other layer), /ADC/A2raw(other layer), /ADC/A4(other layer)
+  crosses: /A0 -> /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /A1 -> /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /D1 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /D2 -> /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /D3 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z7(other layer)
+  crosses: /D4 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /D5 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /D6 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /D7 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /ENVA -> /USB(other layer)
+  crosses: /ENVB -> /ADC/A2(other layer)
+  crosses: /ENVC -> /ADC/A1, /ADC/A3raw(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /ENVD -> /ADC/A2(other layer), /ADC/A4, /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z13, /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z5, /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FLAGA -> /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /FLAGB -> /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /FLAGC -> /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /FLAGD -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /FPGA/RAM + LVDS/VIO_{AUX} -> /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FPGA/SYNCBALL -> /FPGA/RAM + LVDS/Z10, /FPGA/RAM + LVDS/Z11, /FPGA/RAM + LVDS/Z12, /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14, /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z7, /FPGA/RAM + LVDS/Z8, /FPGA/RAM + LVDS/Z9
+  crosses: /FPGA/TCK -> /ADC/A1(other layer), /ADC/A3(other layer)
+  crosses: /FPGA/TDI -> /ADC/A1(other layer), /ADC/A3(other layer)
+  crosses: /FPGA/TDO -> /ADC/A1, /ADC/A3(other layer)
+  crosses: /FPGA/TMS -> /ADC/A1(other layer), /ADC/A3(other layer)
+  crosses: /FPGA/U1 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FPGA/U2 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FPGA/U3 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FPGA/U4 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FPGA/U5 -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /FPGA_DONE -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z11, /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z9(other layer), /USB(other layer)
+  crosses: /FPGA_~{RESET} -> /ADC/A1, /ADC/A3(other layer), /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z11, /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/A.DIR7 -> /ADC/A1raw(other layer)
+  crosses: /IO Banks/A.P0 -> /ADC/A1raw
+  crosses: /IO Banks/A.P1 -> /ADC/A1raw
+  crosses: /IO Banks/B.DIR0 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR1 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR2 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR3 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR4 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR5 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR6 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.DIR7 -> /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q0 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q1 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q2 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q3 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q4 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q5 -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q6 -> /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/B.Q7 -> /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: /IO Banks/Bank B/PG -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/V_{IO} -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/V_{SENSE} -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y0 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y1 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y2 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y3 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y4 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y5 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y6 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Y7 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z0 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z1 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z2 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z3 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z4 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z5 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z6 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank B/Z7 -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank C/PG -> /ADC/A3(other layer)
+  crosses: /IO Banks/Bank C/V_{IO} -> /ADC/A3raw(other layer)
+  crosses: /IO Banks/Bank C/X0 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X1 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X2 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X3 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X4 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X5 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X6 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank C/X7 -> /ADC/A1(other layer)
+  crosses: /IO Banks/Bank D/PG -> /ADC/A2(other layer)
+  crosses: /IO Banks/Bank D/V_{IO_OUT} -> /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/V_{IO} -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/V_{SENSE} -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y0 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y1 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y2 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y3 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y4 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y5 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y6 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Y7 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z0 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z1 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z2 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z3 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z4 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z5 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z6 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/Bank D/Z7 -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /IO Banks/C.DIR0 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR1 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR2 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR3 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR4 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR5 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR6 -> /ADC/A1(other layer)
+  crosses: /IO Banks/C.DIR7 -> /ADC/A1(other layer), /ADC/A3raw(other layer)
+  crosses: /IO Banks/D.DIR7 -> /ADC/A4raw(other layer)
+  crosses: /IO Banks/D.P0 -> /ADC/A4raw
+  crosses: /IO Banks/V_{SET_B} -> /ADC/A2(other layer), /ADC/A4(other layer), /ADC/A4raw(other layer)
+  crosses: /IO Banks/V_{SET_C} -> /ADC/A1(other layer)
+  crosses: /IO Banks/V_{SET_D} -> /ADC/A2(other layer), /ADC/A4(other layer)
+  crosses: /LED_ACT -> /USB(other layer)
+  crosses: /LED_CY -> /FPGA/RAM + LVDS/Z15(other layer), /USB(other layer)
+  crosses: /LED_ERR -> /USB(other layer)
+  crosses: /MCU_~{RST} -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11, /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7, /FPGA/RAM + LVDS/Z8(other layer), /FPGA/RAM + LVDS/Z9
+  crosses: /OE -> /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /PG_{VBUS} -> /USB(other layer)
+  crosses: /PKTEND -> /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /Power/1V1OUT -> /USB(other layer)
+  crosses: /Power/BU1V1IN -> /USB(other layer)
+  crosses: /Power/U1FB -> /ADC/A2(other layer)
+  crosses: /Power/VAUXLDOIN -> /USB(other layer)
+  crosses: /RD -> /FPGA/RAM + LVDS/Z14(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /SCL -> /ADC/A1, /ADC/A1(other layer), /ADC/A2(other layer), /ADC/A3(other layer), /ADC/A4(other layer), /USB(other layer)
+  crosses: /SDA -> /ADC/A1, /ADC/A1(other layer), /ADC/A2(other layer), /ADC/A3(other layer), /ADC/A4(other layer), /USB(other layer)
+  crosses: /USB/CC1 -> /USB(other layer)
+  crosses: /USB/xVBUS -> /USB
+  crosses: /WR -> /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /XTALIN -> /USB(other layer)
+  crosses: /~{ALERT} -> /ADC/A1(other layer), /ADC/A2(other layer), /ADC/A4(other layer), /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z15(other layer)
+  crosses: /~{CY_RESET} -> /USB(other layer)
+  crosses: LS_3V3 -> /ADC/A1(other layer), /ADC/A1raw, /ADC/A4, /ADC/A4raw, /USB(other layer)
+  crosses: Net-(C51-Pad1) -> /ADC/A2(other layer)
+  crosses: Net-(D102-A) -> /ADC/A4(other layer)
+  crosses: Net-(Q1-G) -> /ADC/A2(other layer), /ADC/A4(other layer), /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z4(other layer), /USB(other layer)
+  crosses: Net-(R215-Pad1) -> /ADC/A4(other layer)
+  crosses: Net-(R216-Pad3) -> /ADC/A4(other layer)
+  crosses: Net-(U10-DIR) -> /FPGA/RAM + LVDS/Z10, /FPGA/RAM + LVDS/Z11(other layer), /FPGA/RAM + LVDS/Z12, /FPGA/RAM + LVDS/Z13(other layer), /FPGA/RAM + LVDS/Z14, /FPGA/RAM + LVDS/Z15(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4, /FPGA/RAM + LVDS/Z5, /FPGA/RAM + LVDS/Z6, /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8, /FPGA/RAM + LVDS/Z9(other layer)
+  crosses: Net-(U18-SW) -> /USB(other layer)
+  crosses: Net-(U24-~{INT}) -> /ADC/A1(other layer)
+  crosses: Net-(U64-VOS) -> /ADC/A4(other layer)
+  crosses: Net-(U7-AICOM) -> /ADC/A3(other layer)
+  crosses: Net-(U74-DIR) -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer)
+  crosses: Net-(U8H-PB15B) -> /FPGA/RAM + LVDS/Z0(other layer), /FPGA/RAM + LVDS/Z1(other layer), /FPGA/RAM + LVDS/Z10(other layer), /FPGA/RAM + LVDS/Z2(other layer), /FPGA/RAM + LVDS/Z3(other layer), /FPGA/RAM + LVDS/Z4(other layer), /FPGA/RAM + LVDS/Z5(other layer), /FPGA/RAM + LVDS/Z6(other layer), /FPGA/RAM + LVDS/Z7(other layer), /FPGA/RAM + LVDS/Z8(other layer)

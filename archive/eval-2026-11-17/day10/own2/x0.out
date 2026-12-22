@@ -1,0 +1,2 @@
+x0: rc 0 38/39 routed; 9 of 9 routed as a pair; 144.04 s 4381116 KB; same session as own/p0: yes
+build/eval-2026-11-17/day10/own2/x0.ses: OK  trace-pad 0.1501 trace-trace 0.1509 (rule 0.1500) trace-edge 0.3438 (rule 0.3000) keepout 0.2558 | via-via 0.1863 holes 0.4085 (rule 0.2500) | NEW via-pad 0.1594 via-edge 0.4000 via-keepout 0.5400 outside 0 | wrongWidth [] crossings 0 viasInKeepout 0 | 1215 traces 860 vias, 1.1 s

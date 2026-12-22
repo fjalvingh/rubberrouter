@@ -1,0 +1,2901 @@
+diff --git a/README.md b/README.md
+index 9d74161..5c31782 100644
+--- a/README.md
++++ b/README.md
+@@ -74,16 +74,33 @@ the way follows, with what stands there: the router's own traces and vias,
+ which it could have put elsewhere, or the board's own pads, copper and edge,
+ which only a change of the board moves.
+ 
+-Differential pairs are recognised and reported on, but not yet routed as
+-pairs: each of the two nets is routed by itself, like any other net. Two nets
+-whose names differ only in a trailing `_P`/`_N` or `+`/`-` are a pair. With the
+-KiCad files beside the DSN, the pair's gap and width come from its net class
+-(`diff_pair_gap`, `diff_pair_width` in the `.kicad_pro`), and from the custom
+-rules the gap inside named rule areas (`diff_pair_gap`) and the skew limit
+-(`skew` with `within_diff_pairs`). The line after the rules says how many pairs
+-there are and what is asked of them. After the routing there is one line per
+-pair: whether both nets are routed, the length of each net's traces, its layers
+-and vias, and the difference of the two lengths against the skew limit.
++Differential pairs are recognised, routed as pairs where that is simple, and
++reported on. Two nets whose names differ only in a trailing `_P`/`_N` or
++`+`/`-` are a pair. With the KiCad files beside the DSN, the pair's gap and
++width come from its net class (`diff_pair_gap`, `diff_pair_width` in the
++`.kicad_pro`), and from the custom rules the gap inside named rule areas
++(`diff_pair_gap`) and the skew limit (`skew` with `within_diff_pairs`). The
++line after the rules says how many pairs there are and what is asked of them.
++
++A pair is laid as one where each of its two nets is a single connection and
++the pads of the two lie side by side at both ends (no further apart than a
++quarter of the connection's length): the way is searched for with room for
++both traces and the gap, the second trace is laid through the same gaps next
++to the first, and the two are drawn side by side at the pair's gap (the gap
++asked, with the routing margin, and never less than the clearance of the two
++nets), each joined to its pads by a short slanted run. Where that cannot be
++(the way would change layer, the pair does not fit where one trace does, a
++trace of another net lies between the two) each net is routed by itself, as
++any net is; so is every pair whose nets have more than two pads. Not done yet:
++a pair that changes layer through a pair of vias, making the two lengths equal
++(the trace that is slanted in is the longer by a few tenths of a millimetre),
++and the narrower gap of a neck-down area between the two parallel traces.
++`--no-pairs` routes every pair's nets each by itself.
++
++After the routing there is one line per pair: whether both nets are routed,
++the length of each net's traces, its layers and vias, the difference of the
++two lengths against the skew limit, whether the two were laid as a pair, and
++over what part of their length the two traces run at the pair's gap.
+ 
+ ### Using it with KiCad
+ 
+@@ -125,8 +142,9 @@ where two classes meet, as KiCad checks it), and reads the custom design rules
+ (`.kicad_dru`) beside the board: their clearance and track width rules, with
+ conditions on rule areas, courtyards, net classes, net names, the kind of
+ copper and the layer (a rule with any other condition is left out, and the
+-summary says so); the gap and skew rules of differential pairs are read for
+-the report on the pairs only, and length and the other constraints are left to
++summary says so); the gap rules of differential pairs are read for the pairs that are laid as
++one, their skew rules for the report on the pairs only, and length and the
++other constraints are left to
+ KiCad's check. Inside a fine-pitch part (a BGA's ball field) whose pads are too close
+ for a trace of the default width to pass between them, but not for one the
+ board's minimum width allows, traces are necked down within its courtyard
+@@ -154,6 +172,7 @@ which balls get one, `--no-dogbone` turns it off.
+ | `--no-teardrops`, `--no-ses-teardrops` | no teardrops at all, or teardrops drawn but kept out of the SES |
+ | `--no-fanout`, `--fanout-last` | no vias joining pads to their net's plane, or those vias placed only when the board is routed (default: before the routing, and after it for the pads that had no place) |
+ | `--no-dogbone`, `--dogbone-depth N` | no dog-bone vias under BGAs before routing, or the ring of the array from which balls get one (default 3) |
++| `--no-pairs` | the two nets of every differential pair routed each by itself (default: laid as a pair where each net is one connection with its pads beside the other's at both ends) |
+ | `--no-narrowing` | never route a net narrower than its class to reach fine-pitch pins |
+ | `--edge-clearance MM`, `--kicad-pro FILE` | the copper-to-edge clearance, or the KiCad project to take it from |
+ | `--trace-width MM`, `--clearance MM`, `--via DIAMETER DRILL` | override the DSN's rules (`--clearance` sets one clearance for every net, its class's or not) |
+diff --git a/docs/architecture.md b/docs/architecture.md
+index f23b2f8..df5cb1a 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -36,7 +36,7 @@ explain why the code is as it is.
+     │     realize.Smooth, realize.Teardrop: corners rounded, teardrops, per layer
+     │     plan.Fanout.fanout: the same once more, among the traces, for the pads left
+     │     plan.Diagnosis: why each thing left open is open, and what stands in its way
+-    │     plan.Pairs: what became of each differential pair (a report; they are not routed as pairs)
++    │     plan.Pairs: what became of each differential pair (laid as a pair or not, how much at its gap)
+     ▼
+  RoutingResult { polylines per wire, vias, teardrops, violations, unrouted, why, pairs, Stats, Kept }
+     │  io.Ses.writeSes, viz.Svg.exportResult, io.Check.measure
+@@ -59,7 +59,7 @@ of the same name; the module's functions are its static methods in camelCase.
+ | `Pad` | a pad or via: shape per layer, net, hole, local and hole clearance, component |
+ | `Obstacle` | copper that is not a pad: keepout, fixed trace, text, drawing; with its net (or none) and layers |
+ | `Pour` | a zone: its outline, net and layer; a net with a pour is not routed as traces |
+-| `Pair` | a differential pair: its two nets, the name they share, and what the input asks of it (gap, width, skew limit, the gap inside named rule areas; NaN where it says nothing). `named` finds the pairs by the nets' names (a trailing `_P`/`_N` or `+`/`-`). Not used by the routing yet: read for the report of `plan.Pairs` |
++| `Pair` | a differential pair: its two nets, the name they share, and what the input asks of it (gap, width, skew limit, the gap inside named rule areas; NaN where it says nothing). `named` finds the pairs by the nets' names (a trailing `_P`/`_N` or `+`/`-`). `gapIn` (in the areas of a mask) and `gapAt` (at a place of a plan) give the gap its two traces are drawn with: what is asked there with the routing margin, never less than the clearance the two nets keep anyway. Used by `plan.Coupling`, `realize.Relax`, `realize.Coupled` and the report of `plan.Pairs` |
+ | `Component` | a placed part: reference, position, rotation, outline, its pads |
+ 
+ Units are millimetres as `double`, epsilon 1e-6.
+@@ -93,10 +93,10 @@ This is the core (design 6 to 9, 12.2).
+ | Class | Role |
+ |---|---|
+ | `PlanarMap` | a layer's triangulation as flat arrays: vertices, edges, triangles, neighbours, per-half-edge transitions (`tr`), edge kinds (gate, wall, pad terminal), owners, capacities, where local rules hold the gate's mix (`edgeMix`: what a wire of each kind of net puts on it, `on`), pad centres and anchors. Mutable: via sites add and flip edges; every change is logged (`siteLog`) and stamped per edge (`edgeChanged`) |
+-| `TopoState` | the wires: per gate the ordered wires crossing it (`gateOrder`), per triangle corner the count of wires cutting it, each wire's steps; `insert`, `remove`, `tally` (load, with same-net runs counted once), history prices, stamps, `checkInvariants`, `copy`, `journal` |
++| `TopoState` | the wires: per gate the ordered wires crossing it (`gateOrder`), per triangle corner the count of wires cutting it, each wire's steps; `insert`, `remove`, `tally` (load, with same-net runs counted once), `reweigh` (a wire that is in given another weight), history prices, stamps, `checkInvariants`, `copy`, `journal`; `rider`: the wires of differential pairs laid as one (the wire that rides -> the wire it lies beside), kept by `plan.Context`, in every snapshot and copy, read by the drawing |
+ | `Step` | one step of a wire: gate, triangle, corner, slot |
+-| `Kernel` | the A* over `(half-edge, slot)` nodes (`astar`, design 8), its admissible estimate that knows the net's own copper (`estimate`, 8.4), reading a path back (`walkBack`), and the via points a search may change layer at (`viaPoints`, `roomy`). Hot loops on flat arrays and a per-thread `Workspace` |
+-| `Search` | one search on one layer with its options (normal, hard capacity, relaxed, through pads of the net, with seeds and reach): `Search.search` returns the `Route` and what was reached; the cache of own-copper distance maps |
++| `Kernel` | the A* over `(half-edge, slot)` nodes (`astar`, design 8), its admissible estimate that knows the net's own copper (`estimate`, 8.4), reading a path back (`walkBack`), and the via points a search may change layer at (`viaPoints`, `roomy`). Hot loops on flat arrays and a per-thread `Workspace`. `Query.only`: per gate the places a wire may take (for a wire that is to lie beside another) |
++| `Search` | one search on one layer with its options (normal, hard capacity, relaxed, through pads of the net, with seeds and reach, in a corridor of gates, at given places on given gates: `only`): `Search.search` returns the `Route` and what was reached; the cache of own-copper distance maps |
+ | `Sites`, `Site` | via sites in the map (design 12.2): create, legalise (flip), wake, sleep, move, delete, with log, rewind, replay and journal undo |
+ | `Barrier` | union-find over obstacle groups for the barrier-closure cost (design 9.5) |
+ | `Runs` | airwire paths and `crossCount` of two gate paths (design 9.4) |
+@@ -106,9 +106,10 @@ This is the core (design 6 to 9, 12.2).
+ 
+ | Class | Role |
+ |---|---|
+-| `Context` | the whole routing of one board: layers (`Layer`: map, state, barrier, capacities, history), connections, the unrouted set, airwire index, demand map, parameters, options. `decompose` and `spanningPairs` make the connections (a spanning tree per net over groups of touching pads); `commit`, `rip`, `lift`, `putBack`, `record`, `undo`, `snapshot`, `restore`; `wireCopper` (what a wire adds, a ride beside its net's copper counted as the search counts it); `copy` for a worker thread |
+-| `Connection` | a connection, or a piece of one through vias (`parent`, `pieces`, `sites`), with its marks of failure |
+-| `Paths`, `Plan`, `Legal` | the route of a connection across layers (`Paths.find`, design 12.3: a chain of searches, one per layer, seeded at via points), committing it with retries (`place`), finding the triangle a point lies in (`locate`: the triangles sorted into cells, kept up to date triangle by triangle from the edges a map change touched, `PlanarMap.movedEdges`; `-Dwe.check.locate=true` compares the cells with a fresh sorting after every update), the legal positions of vias (`Legal`: free on every layer, outside `Board.viaKeepouts`), the result in pieces with joints (`Plan`) |
++| `Context` | the whole routing of one board: layers (`Layer`: map, state, barrier, capacities, history), connections, the unrouted set, airwire index, demand map, parameters, options. `decompose` and `spanningPairs` make the connections (a spanning tree per net over groups of touching pads); `commit`, `rip`, `lift`, `putBack`, `record`, `undo`, `snapshot`, `restore`; `wireCopper` (what a wire adds, a ride beside its net's copper counted as the search counts it); `copy` for a worker thread. For differential pairs laid as one: `partner` (the mate that waits to be laid beside a connection), `asked` (the weight a way is searched with: the pair's while the mate waits), `commit` laying the mate beside the connection or refusing, `commitAlone`, `apart`, `held` |
++| `Connection` | a connection, or a piece of one through vias (`parent`, `pieces`, `sites`), with its marks of failure; of a differential pair that can be laid as one its `mate`, what the pair takes beyond its two traces (`pairExtra`), and whether it `carries` its mate, `rides` beside it, or was parted from it (`apart`). `whole()` of a piece is its connection, of a rider the one that carries it |
++| `Coupling` | differential pairs laid as one (the first stage: on one layer, each net one connection). `pairUp` finds them when the context is made: each net of the pair has one connection, the two share a layer, and at both ends the two nets' pads are within a quarter of the connections' length of each other (`NEAR`). `beside` finds the mate's way next to a connection that is in: the shortest through that one's gates at the place next to it (`Search.only`) and, near its own pads, through gates that pass within `ROUND` times the distance to the other's pad; refused if the other crosses a gate without it away from its pads, or a foreign wire passes between a pad of the one and a pad of the other |
++| `Paths`, `Plan`, `Legal` | the route of a connection across layers (`Paths.find`, design 12.3: a chain of searches, one per layer, seeded at via points), committing it with retries (`place`; for one of a differential pair whose mate waits: as a pair if the way with room for both is on one layer and no detour, else by its own way, `How.alone`), finding the triangle a point lies in (`locate`: the triangles sorted into cells, kept up to date triangle by triangle from the edges a map change touched, `PlanarMap.movedEdges`; `-Dwe.check.locate=true` compares the cells with a fresh sorting after every update), the legal positions of vias (`Legal`: free on every layer, outside `Board.viaKeepouts`), the result in pieces with joints (`Plan`) |
+ | `Candidates` | Phase 1: K diverse candidates per connection on the empty map, scored (`generateAll`); `routeBatch`, the reroute of a batch of connections used by every later phase |
+ | `Select` | Phase 1: one candidate per connection for all at once (iterated conditional modes, design 10) |
+ | `Commit` | Phase 2: commit in regret order, replaying the chosen candidate, then a corridor search, then a free one |
+@@ -118,15 +119,16 @@ This is the core (design 6 to 9, 12.2).
+ | `Dogbone` | before routing, a via in a gap of an area array (BGA) for each deep ball and each ball of a plane net, joined by a stub: the lattice of the array (`lattice`), the gaps by a least-cost assignment (`assign`, the gap away from the array's middle cheapest), each via and stub kept clear of everything (`Room`); the stub is a pad of the ball's net, the via stands for the ball in its connections (`Pad.boned`, `Pad.boneOf`, `Pad.terminal`) |
+ | `Room` | what a via and stub put down by themselves keep clear of, per layer, and the test of it (`Fanout`, `Dogbone`): clearances, the distance between drilled holes (within a net too), the areas that forbid vias |
+ | `Diagnosis` | why what should be joined is not, found on the finished routing and leaving it as it is. Per open connection: taken off for a rule its trace broke that no repair mended (`RULE`, from `Context.broke`, which `Router.routeOnce` fills in); else its cheapest way with ever more allowed: room everywhere (it is put in as `Ripup.fill` would and taken out again exactly: it goes, `FITS`, or the via it needs does not fit, `VIA`, with what `Context.commit` refused it for, `Context.Refusal`), through gates with no room (`CHANNEL`), across other wires (`CROSSING`), none (`WALLED`). The gates on that way with no room (`Tight`: where, what stands at its two ends, the wires on it, whether it is too narrow by itself or was narrowed by the rule repair), and all that is in the way (`Blocker`), each known as the router's own (a wire, a via, a plane via, a dog-bone: it could give way) or the board's (a pad, fixed copper, the edge). Per plane pad left (from `Fanout`, through `Room.refusers`): no copper of its plane within reach and how far it is (`NO_PLANE`), or what refuses each place its via could stand at, and how many places only the router's own refuse (`NO_PLACE`, `Open.free`). `issues` puts the open things together by the part in their way |
+-| `Pairs` | the report on the board's differential pairs after the routing, which it leaves as it is: per pair (`Report`) and for each of its two nets (`Half`) whether it is routed in full, the length of its traces as drawn, its layers and its vias; `differ` and `over` hold the two lengths against the pair's skew limit |
+-| `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, narrow, planes, fanout and fanoutFirst, dogbone and dogboneDepth, teardrops and their sizes, portfolio, raceAll, heat) |
++| `Pairs` | the report on the board's differential pairs after the routing, which it leaves as it is: per pair (`Report`) and for each of its two nets (`Half`) whether it is routed in full, the length of its traces as drawn, its layers and its vias; `differ` and `over` hold the two lengths against the pair's skew limit; `coupled` says whether the two were laid as one, and `share` over what part of their length the two traces run on one layer at the pair's spacing, to within a tenth of the gap (`NEAR`; measured on the traces, for any pair) |
++| `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, pairs, narrow, planes, fanout and fanoutFirst, dogbone and dogboneDepth, teardrops and their sizes, portfolio, raceAll, heat) |
+ | `Events`, `Progress` | the sinks a routing reports into: snapshots of the routing as it stands, progress per phase |
+ 
+ ### `realize`: topology to coordinates
+ 
+ | Class | Role |
+ |---|---|
+-| `Relax`, `RelaxKernel` | the rubber band with thickness (design 13.1): each wire pulled taut against discs at the vertices it passes, radii from the wires between; kept per wire while nothing on its gates changed; repair discs after the check (13.2). The kernel departs from the design's funnel in four places, each met on a real board: a disc is not dropped while the string that would leave runs through it (`held`, `cuts`, `drops`: the limit on the turn round a disc is an estimate); a disc that shows only behind the one the string is on is not touched (`behind`); a string that still has discs of its own is blocked by a disc of the other string only where it runs through it; and a string hung from a new disc does not go back to an earlier disc of that side. What the wires of a gate keep from a vertex is worked out for the local rules of everything within that distance (`Locals.placeWithin`), not of the vertex alone. A repair disc at a vertex of the wire's own route only widens the wire's disc there, and the wires on the far side of a repaired wire get the disc with it (`cutAll`). An arc held beyond the disc's limit is drawn as it is, up to `HELD_MOST`, not as a chord, and an end straightened into its pad keeps the wire's own extra clearance too (`mergePressedEnds`, `besides`) |
++| `Relax`, `RelaxKernel` | the rubber band with thickness (design 13.1): each wire pulled taut against discs at the vertices it passes, radii from the wires between; kept per wire while nothing on its gates changed; repair discs after the check (13.2). The kernel departs from the design's funnel in four places, each met on a real board: a disc is not dropped while the string that would leave runs through it (`held`, `cuts`, `drops`: the limit on the turn round a disc is an estimate); a disc that shows only behind the one the string is on is not touched (`behind`); a string that still has discs of its own is blocked by a disc of the other string only where it runs through it; and a string hung from a new disc does not go back to an earlier disc of that side. What the wires of a gate keep from a vertex is worked out for the local rules of everything within that distance (`Locals.placeWithin`), not of the vertex alone. A repair disc at a vertex of the wire's own route only widens the wire's disc there, and the wires on the far side of a repaired wire get the disc with it (`cutAll`). An arc held beyond the disc's limit is drawn as it is, up to `HELD_MOST`, not as a chord, and an end straightened into its pad keeps the wire's own extra clearance too (`mergePressedEnds`, `besides`). The two wires of a differential pair laid as one keep the pair's gap from each other where that is more than their clearance (`Run.spacing`, `Pair.gapAt`), and `realize` draws the rider as the other's parallel where the check has nothing against it (`Coupled`) |
++| `Coupled` | the second trace of a differential pair laid as one drawn as the first one's parallel: pulled taut each by itself, the two run at their spacing only round the corners they share, and a pin pitch apart on a straight run between pins. The rider's line becomes the offset of the other's by the two half widths and the gap (`Pair.gapIn`; never nearer than outside every rule area), joined to its own pulled line by slanted runs as long as wide: from the edges of its pads, or, if the check objects to that, between the first and the last gate the two share; if it objects to that too, the rider stays as pulled |
+ | `Terminals` | where a trace leaves its pad: ends pressed against a corner moved to the next edge, ends at via sites |
+ | `Drc` | the check of the realised geometry: trace to foreign copper, trace to trace, to the edge, to vias |
+ | `Smooth` | sharp corners rounded into arcs where the rules leave room |
+@@ -152,7 +154,7 @@ This is the core (design 6 to 9, 12.2).
+   and unreachable pads (`whyBuried`), and why each open connection or plane
+   pad is open (`whyNote`), summed up by what is in the way (`whyNotes`); the
+   differential pairs with the rules (`pairsNote`) and one line for each after
+-  the routing (`pairNote`).
++  the routing (`pairNote`); `--no-pairs` routes every pair's nets each by itself.
+ - `app`: the Swing desktop application. `App` (start, look, graphics card),
+   `MainWindow` (tool bar, job, timer, dialogs), `RoutingPanel` (the numbers),
+   `BoardView` (the board, zoom, pan, selection, live routing), `SettingsDialog`,
+@@ -226,6 +228,21 @@ This is the core (design 6 to 9, 12.2).
+      owners of the vias at the corners of the place (`Context.Refusal`).
+      (It comes last: earlier it takes room `untangle`, `unvia` and `replan`
+      use.)
++   - Differential pairs (`Coupling`, `Options.pairs`): in every one of these phases a
++     connection whose mate waits (`Context.partner`) is searched for with the weight of the
++     two as one (`Context.asked`: both traces and the gap), and `Paths.place` commits it as a
++     pair if that way is on one layer and no more than `Ripup.DETOUR` times its own way: the
++     mate is then laid beside it (`Coupling.beside`), the first carries what the pair takes
++     beyond its two traces (`TopoState.reweigh`), and the two are ripped, lifted, put back,
++     recorded and restored as one, as the pieces of a route through vias are. Where the mate
++     cannot lie beside it, or the way changes layer or is a detour, the connection goes in by
++     its own way at its own weight and its mate is routed like any other net. A mate that is
++     routed by itself already is taken out and laid beside a connection routed later on one
++     layer, if it can lie there (else put back exactly). A commit of a connection that lies
++     beside its mate already is nothing, so no phase routes it twice; `Context.copper` counts
++     the pair as the one that carries. A pair laid as one whose traces break a rule that no
++     repair mends is taken off as one and routed as two nets for the rest of the pass
++     (`Context.apart`).
+    - Geometry: `Router.realize` per layer in threads; DRC feedback
+      (`penalise` lowers capacities and raises history at the violation,
+      then up to five rounds of rip-up and `legalise`), up to `drcRounds`
+@@ -257,10 +274,10 @@ This is the core (design 6 to 9, 12.2).
+    taken out again, `Context.record` and `undo`); the traces and the routing
+    kept for going on from are taken before it.
+    The report on the differential pairs is made here too (`Pairs.report`),
+-   from the traces as drawn, their layers, the vias kept and what is open. The
+-   pairs are known from the nets' names when the board is read (`Pair.named`
+-   in `Dsn`, their rules in `Kicad.pairs`); no step before this one looks at
+-   them, so the two nets of a pair are routed as any two nets are.
++   from the traces as drawn, their layers, the vias kept, what is open and
++   which connections lie beside their mates. The pairs are known from the
++   nets' names when the board is read (`Pair.named` in `Dsn`, their rules in
++   `Kicad.pairs`).
+ 8. **Result.** `redundant` chose what to draw of each net (a tree over
+    pads and vias, shortest wires first; a dog-bone's ball, stub and via are one
+    piece, and its via is no dead end); a dog-bone of a routed net that no trace
+@@ -276,6 +293,12 @@ runs again. The result is kept only if it is better by `Key`.
+ - A **connection** is a wire from pad to pad on one layer, or a parent with
+   **pieces**, each a wire from pad or via to via or pad, and **sites**, the
+   vias it has pieces on. Ripping any piece rips the whole.
++- A **differential pair laid as one** is two connections, each still its own
++  with its own wire: the one that was routed `carries`, its mate `rides`
++  next to it on every gate the two share, which is all of them but those
++  near the pads (`TopoState.rider`). Ripping either rips both. Not yet: a pair through vias, a pair whose nets have more
++  than two pads, the two lengths made equal, and the narrower gap of a
++  neck-down area for the parallel (the corners inside such an area keep it).
+ - A **wire** is a sequence of `Step`s: the gates it crosses, in which triangle,
+   cutting which corner, at which slot in the gate's order. `TopoState` holds
+   the orders; the invariant of design 7.2 guarantees the set is planar.
+@@ -287,7 +310,9 @@ runs again. The result is kept only if it is better by `Key`.
+   (`TopoState.hist`), and the present-congestion factor in `CostParams`.
+ - **Weight and load**: a connection's weight (`Connection.weight`) is the room
+   of its class in traces of the board's narrowest net, and a gate's capacity is
+-  counted in the same unit. What a wire adds to a gate's load is its weight,
++  counted in the same unit. The one of a pair laid as one that carries weighs
++  `pairExtra` more: the pair's gap in place of the clearance each of the two
++  would keep from the other. What a wire adds to a gate's load is its weight,
+   except where local rules make nets narrower than their class (the neck
+   inside a ball field): there it adds what its trace takes at that gate
+   (`PlanarMap.on`, from `Locals.View.shares`). The search, the loads of
+diff --git a/docs/development.md b/docs/development.md
+index 9600051..4875221 100644
+--- a/docs/development.md
++++ b/docs/development.md
+@@ -131,7 +131,8 @@ Four kinds:
+ 
+ - **Behaviour tests** (`RouterTest`, `topo.SearchTest`, `topo.TopoStateTest`,
+   `topo.SitesTest`, `topo.CopyTest`, `io.IoTest`, `plan.ContextTest`,
+-  `plan.DogboneTest`, `plan.FanoutTest`, `realize.RelaxKernelTest` (the pull
++  `plan.DogboneTest`, `plan.FanoutTest`, `plan.CouplingTest` and
++  `PairRoutingTest` (differential pairs laid as one), `realize.RelaxKernelTest` (the pull
+   kernel on rows captured from real boards), `LocalRulesTest`,
+   `ClassClearanceTest`, `OwnCopperTest`, `SessionTest`, `VizTest`,
+   `app.AppTest`, ...). They build
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index bc5e245..23b4c43 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -1331,6 +1331,9 @@ public final class Router {
+       Context ctx, int drcRounds, boolean dropViolators, boolean resumed) {
+     Options opts = ctx.options;
+     ctx.broke.clear(); // (what an earlier pass took off for a rule is negotiated for again)
++    for (Connection conn : ctx.conns.values()) {
++      conn.apart = false;
++    }
+     if (!resumed) {
+       // Phase 1: candidates for every connection on the empty map, one chosen per connection.
+       Map<Integer, List<Candidate>> cands = new LinkedHashMap<>();
+@@ -1418,7 +1421,7 @@ public final class Router {
+           for (int w : v.wires) {
+             Connection c = ctx.conns.get(w);
+             if (c != null) {
+-              hold.add(c.parent != null ? c.parent : w);
++              hold.add(c.whole());
+               if (!named.containsKey(c.whole())) {
+                 named.put(c.whole(), whole(ctx, v));
+               }
+@@ -1499,8 +1502,13 @@ public final class Router {
+       }
+       for (var e : dropped.entrySet()) {
+         int w = e.getKey();
+-        if (ctx.conns.containsKey(w)) { // not a piece of a connection ripped up a moment ago
++        // not a piece of a connection ripped up a moment ago, nor the other of a pair laid as one
++        // that went with it
++        if (ctx.conns.containsKey(w) && ctx.conns.get(w).routed()) {
+           ctx.broke.put(ctx.conns.get(w).whole(), whole(ctx, e.getValue())); // (for the diagnosis)
++          if (ctx.conns.get(w).carries || ctx.conns.get(w).rides) {
++            ctx.apart(ctx.conns.get(w)); // (drawn as a pair it broke a rule: each by itself now)
++          }
+           ctx.rip(w);
+         }
+       }
+@@ -1595,6 +1603,10 @@ public final class Router {
+       Context.Snapshot here = ctx.snapshot();
+       Set<Integer> rest = new HashSet<>(ctx.unrouted);
+       rest.remove(w);
++      Connection mate = ctx.partner(ctx.conns.get(w));
++      if (mate != null) {
++        rest.remove(mate.wireId); // (the two of a pair go in as one)
++      }
+       if (Ripup.fill(ctx, rest) == 0) {
+         continue;
+       }
+diff --git a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+index 3b770a4..913dbe5 100644
+--- a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
++++ b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+@@ -239,6 +239,10 @@ public final class DumpRoute {
+       m.put("routed", r.routed());
+       m.put("differ", r.differ());
+       m.put("over", r.over());
++      m.put("coupled", r.coupled());
++      if (!Double.isNaN(r.share())) {
++        m.put("share", r.share());
++      }
+       m.put("p", half(r.p(), result));
+       m.put("n", half(r.n(), result));
+       m.put("said", Cli.pairNote(r, result.board));
+diff --git a/src/main/java/to/etc/weaveengine/board/Pair.java b/src/main/java/to/etc/weaveengine/board/Pair.java
+index 3cb7aed..b3ff1eb 100644
+--- a/src/main/java/to/etc/weaveengine/board/Pair.java
++++ b/src/main/java/to/etc/weaveengine/board/Pair.java
+@@ -14,8 +14,10 @@ import java.util.Map;
+  * margin not in it) and NaN where it says nothing. A DSN gives the names only; the gap, the width
+  * and the skew limit come from the KiCad project and custom rules beside it ({@code io.Kicad}).
+  *
+- * <p>The router does not route a pair as one yet: its two nets are routed as any two are, and what
+- * became of them is reported after the routing ({@code plan.Pairs}).
++ * <p>Where each net of a pair has one connection and their pads lie side by side at both ends, the
++ * router lays the two as one ({@code plan.Coupling}): through the same gaps, this gap apart
++ * ({@link #gapIn}, {@link #gapAt}). Any other pair's nets are routed as any two are. What became
++ * of each is reported after the routing ({@code plan.Pairs}).
+  *
+  * @param name the name the two share, without the ending
+  * @param p the net of the positive side ({@code _P}, {@code +})
+@@ -36,6 +38,50 @@ public record Pair(
+     this(name, p, n, Double.NaN, Double.NaN, Double.NaN, Map.of());
+   }
+ 
++  /**
++   * The gap its two traces are drawn with in the areas of {@code mask} on a layer ({@link
++   * Rules#maskAt}): what the input asks there, with the routing margin as every clearance has it,
++   * and never less than {@code between}, the clearance the two nets keep from each other there
++   * anyway (the margin in it).
++   */
++  public double gapIn(Rules rules, long mask, double between) {
++    double g = gap;
++    if (mask != 0 && rules.locals != null) {
++      for (var e : areaGap.entrySet()) {
++        for (int i = 0; i < rules.locals.areas.size(); i++) {
++          if ((mask >> i & 1) != 0 && rules.locals.areas.get(i).name.equals(e.getKey())) {
++            g = e.getValue();
++          }
++        }
++      }
++    }
++    return Double.isNaN(g) ? between : Math.max(g + rules.margin, between);
++  }
++
++  /**
++   * {@link #gapIn} for a plan, at a place where the areas are known as sure or maybe ({@link
++   * Locals.Place}; null: no local rules): in an area that may hold the place the larger of the
++   * gap there and the gap without.
++   */
++  public double gapAt(Rules rules, Locals.Place place, double between) {
++    double g = gap;
++    if (place != null && rules.locals != null) {
++      for (var e : areaGap.entrySet()) {
++        for (int i = 0; i < rules.locals.areas.size(); i++) {
++          if (!rules.locals.areas.get(i).name.equals(e.getKey())) {
++            continue;
++          }
++          if ((place.ownIn() >> i & 1) != 0) {
++            g = e.getValue();
++          } else if ((place.ownMaybe() >> i & 1) != 0 && !(g >= e.getValue())) {
++            g = e.getValue();
++          }
++        }
++      }
++    }
++    return Double.isNaN(g) ? between : Math.max(g + rules.margin, between);
++  }
++
+   /**
+    * The pairs among these nets (id -> name), in the order their positive nets appear. A name that
+    * is nothing but an ending is no pair's.
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index 63793ec..1d234a5 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -193,6 +193,7 @@ public final class Cli {
+     public boolean noFanout;
+     public boolean fanoutLast;
+     public boolean noDogbone;
++    public boolean noPairs;
+     public boolean routePowerLayers;
+     public Integer dogboneDepth;
+     public boolean noNarrowing;
+@@ -226,7 +227,7 @@ public final class Cli {
+   static final String USAGE =
+       "usage: weaveengine [-h] [--version] [-o OUTPUT] [--layers LAYER [LAYER ...]] [--svg SVG]\n"
+           + "                   [--no-vias] [--no-teardrops] [--no-fanout] [--fanout-last]\n"
+-          + "                   [--no-dogbone]\n"
++          + "                   [--no-dogbone] [--no-pairs]\n"
+           + "                   [--dogbone-depth N] [--route-power-layers] [--no-narrowing]\n"
+           + "                   [--no-ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
+           + "                   [--trace-width MM] [--clearance MM] [--via DIAMETER DRILL]\n"
+@@ -258,6 +259,10 @@ public final class Cli {
+           + "  --dogbone-depth N     the ring of a BGA from which its balls get a dog-bone via\n"
+           + "                        (default 3: the outer two rings leave on their own layer;\n"
+           + "                        balls of a net with a plane get one in any ring)\n"
++          + "  --no-pairs            route the two nets of every differential pair each by itself\n"
++          + "                        (default: laid as a pair, side by side at the pair's gap,\n"
++          + "                        where each net is one connection with its pads beside the\n"
++          + "                        other's at both ends)\n"
+           + "  --route-power-layers  route traces on the layers the DSN declares as power planes\n"
+           + "                        too (default: vias pass through them, no trace lies there)\n"
+           + "  --no-narrowing        never route a net narrower than its class, even where its\n"
+@@ -296,6 +301,7 @@ public final class Cli {
+           "--no-fanout",
+           "--fanout-last",
+           "--no-dogbone",
++          "--no-pairs",
+           "--route-power-layers",
+           "--dogbone-depth",
+           "--no-narrowing",
+@@ -436,6 +442,7 @@ public final class Cli {
+         case "--no-fanout" -> a.noFanout = true;
+         case "--fanout-last" -> a.fanoutLast = true;
+         case "--no-dogbone" -> a.noDogbone = true;
++        case "--no-pairs" -> a.noPairs = true;
+         case "--route-power-layers" -> a.routePowerLayers = true;
+         case "--dogbone-depth" -> a.dogboneDepth = intArg(name, one.get());
+         case "--no-narrowing" -> a.noNarrowing = true;
+@@ -678,6 +685,7 @@ public final class Cli {
+     options.fanout = !args.noFanout;
+     options.fanoutFirst = !args.fanoutLast;
+     options.dogbone = !args.noDogbone;
++    options.pairs = !args.noPairs;
+     options.planes = !args.routePowerLayers;
+     if (args.dogboneDepth != null) {
+       options.dogboneDepth = args.dogboneDepth;
+@@ -972,7 +980,8 @@ public final class Cli {
+     return pairs.size()
+         + (pairs.size() == 1 ? " differential pair" : " differential pairs")
+         + (known.isEmpty() ? "" : " (" + String.join("; ", known) + ")")
+-        + ": not routed as pairs yet, each net by itself; reported on after the routing";
++        + ": laid as a pair where each net is one connection with its pads side by side at both"
++        + " ends, else each net by itself; reported on after the routing";
+   }
+ 
+   /**
+@@ -1011,7 +1020,14 @@ public final class Cli {
+                       ? ", OVER the limit of " + Num.g(limit)
+                       : " (limit " + Num.g(limit) + ")");
+     }
+-    return r.pair().name() + ": " + sides[0] + "; " + sides[1] + "; " + skew;
++    String side =
++        Double.isNaN(r.share())
++            ? ""
++            : "; "
++                + (r.coupled() ? "laid as a pair, " : "each by itself, ")
++                + Math.round(100.0 * r.share())
++                + " % of the length at the pair's gap";
++    return r.pair().name() + ": " + sides[0] + "; " + sides[1] + "; " + skew + side;
+   }
+ 
+   /** A connection's end by name: a dog-bone's via by its ball's. */
+@@ -1139,7 +1155,9 @@ public final class Cli {
+       out.println("  " + unreachableNote(stats.buriedPads, result.board));
+     }
+     if (!result.pairs.isEmpty()) {
+-      out.println("  differential pairs, each net routed by itself:");
++      long coupled = result.pairs.stream().filter(Pairs.Report::coupled).count();
++      out.println(
++          "  differential pairs, " + coupled + " of " + result.pairs.size() + " laid as a pair:");
+       for (Pairs.Report r : result.pairs) {
+         out.println("    " + pairNote(r, result.board));
+       }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Candidates.java b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+index 1ca9597..c5c8969 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Candidates.java
++++ b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+@@ -75,7 +75,7 @@ public final class Candidates {
+   }
+ 
+   private static Search.Options plain(Context ctx, Connection conn) {
+-    return Search.options().params(ctx.params).weight(conn.weight).net(conn.netId);
++    return Search.options().params(ctx.params).weight(ctx.asked(conn)).net(conn.netId);
+   }
+ 
+   static List<Route> layerRoutes(
+diff --git a/src/main/java/to/etc/weaveengine/plan/Commit.java b/src/main/java/to/etc/weaveengine/plan/Commit.java
+index 6c4490b..0e25031 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Commit.java
++++ b/src/main/java/to/etc/weaveengine/plan/Commit.java
+@@ -137,7 +137,7 @@ public final class Commit {
+         .params(ctx.params)
+         .mode("corridor")
+         .corridor(gates)
+-        .weight(conn.weight)
++        .weight(ctx.asked(conn))
+         .net(conn.netId);
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/plan/Connection.java b/src/main/java/to/etc/weaveengine/plan/Connection.java
+index de511ee..839f035 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Connection.java
++++ b/src/main/java/to/etc/weaveengine/plan/Connection.java
+@@ -45,6 +45,36 @@ public final class Connection {
+ 
+   public Integer parent;
+ 
++  /**
++   * The other connection of its differential pair, where the two can be laid as one ({@link
++   * Context#pairUp}): each net of the pair has this one connection, and their pads lie side by
++   * side at both ends. Null: none, and nothing below holds.
++   */
++  public Integer mate;
++
++  /**
++   * What the two laid as one take beyond the weights of the two by themselves, in the unit of
++   * {@link #weight}: the pair's gap in place of the clearances each would keep from the other.
++   * Negative where the gap is less than those.
++   */
++  public double pairExtra;
++
++  /**
++   * Laid as one with its mate: this is the one that was routed, and its mate lies beside it on
++   * every gate between the pads ({@link #rides}). Its wire weighs {@link #pairExtra} more than
++   * {@link #weight}. The two come and go together, as the pieces of a route through vias do.
++   */
++  public boolean carries;
++
++  /** Laid beside its mate, which {@link #carries}. */
++  public boolean rides;
++
++  /**
++   * The two were laid as one and taken off for a rule their traces broke: for the rest of this
++   * pass each is routed by itself ({@link Context#apart}).
++   */
++  public boolean apart;
++
+   public Connection(int wireId, int netId, int src, int dst) {
+     this.wireId = wireId;
+     this.netId = netId;
+@@ -56,9 +86,12 @@ public final class Connection {
+     return layer != null || pieces.length > 0;
+   }
+ 
+-  /** {@code conn.parent or conn.wire_id}: the connection this one is a piece of, or itself. */
++  /**
++   * {@code conn.parent or conn.wire_id}: the connection this one is a piece of, or itself; for one
++   * that rides beside its mate, the mate: what is taken out as one.
++   */
+   public int whole() {
+-    return parent != null ? parent : wireId;
++    return parent != null ? parent : rides ? mate : wireId;
+   }
+ 
+   /**
+@@ -78,6 +111,11 @@ public final class Connection {
+     c.pieces = pieces;
+     c.sites = sites;
+     c.parent = parent;
++    c.mate = mate;
++    c.pairExtra = pairExtra;
++    c.carries = carries;
++    c.rides = rides;
++    c.apart = apart;
+     return c;
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 83dc35a..7da7529 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -183,6 +183,7 @@ public final class Context {
+       }
+     }
+     this.pairs = Set.copyOf(two);
++    Coupling.pairUp(this, centre);
+     this.unrouted = new LinkedHashSet<>(conns.keySet());
+     this.nextWire = conns.size() + 1;
+     int maxPad = -1;
+@@ -543,6 +544,110 @@ public final class Context {
+     return new Decomposed(pairs, buried);
+   }
+ 
++  // ---- differential pairs laid as one ----
++
++  /**
++   * The mate of {@code conn} that would be laid beside it if it were routed now on one layer: the
++   * other connection of its differential pair ({@link Connection#mate}), while neither is routed.
++   * Null: none, {@code conn} is routed by itself.
++   */
++  public Connection partner(Connection conn) {
++    if (conn.mate == null || conn.apart || conn.routed()) {
++      return null;
++    }
++    Connection mate = conns.get(conn.mate);
++    return mate == null || mate.routed() ? null : mate;
++  }
++
++  /**
++   * The weight a way for {@code conn} is searched with: its own, or, while its mate waits to be
++   * laid beside it ({@link #partner}), what the two take as one, so that every gate on the way
++   * has room for both.
++   */
++  public double asked(Connection conn) {
++    Connection mate = partner(conn);
++    return mate == null ? conn.weight : conn.weight + mate.weight + conn.pairExtra;
++  }
++
++  /**
++   * From now on the pair this connection is of is routed as two nets that are no pair (it was
++   * laid as one, and its traces as drawn broke a rule): nothing if it is of none.
++   */
++  public void apart(Connection conn) {
++    if (conn.mate != null) {
++      conn.apart = true;
++      conns.get(conn.mate).apart = true;
++    }
++  }
++
++  /**
++   * Whether {@code w} is to be left as it is for {@code hold}: it is held, or it could only go in
++   * as one with a mate that is ({@link #partner}).
++   */
++  public boolean held(Set<Integer> hold, int w) {
++    if (hold.contains(w)) {
++      return true;
++    }
++    Connection mate = partner(conns.get(w));
++    return mate != null && hold.contains(mate.wireId);
++  }
++
++  /**
++   * Lays {@code mate} beside {@code conn}, which has just been put in on one layer ({@link
++   * Coupling#beside}): from then on the two are one ({@link Connection#carries}). False, with
++   * nothing changed, if it cannot lie there, or if {@code hard} and a gate would be over-full.
++   */
++  private boolean couple(Connection conn, Connection mate, boolean hard) {
++    Layer layer = layers.get(conn.layer);
++    TopoState state = layer.state;
++    List<Step> steps = Coupling.beside(this, conn, mate);
++    if (steps == null) {
++      return false;
++    }
++    state.insert(mate.wireId, steps, mate.weight, mate.netId);
++    state.reweigh(conn.wireId, conn.weight + conn.pairExtra);
++    if (hard) {
++      boolean over = false;
++      for (int w : new int[] {conn.wireId, mate.wireId}) {
++        for (Step s : state.wirePath.get(w)) {
++          over |= state.overflow(s.edge()) != 0;
++        }
++      }
++      if (over) {
++        state.remove(mate.wireId);
++        state.reweigh(conn.wireId, conn.weight);
++        return false;
++      }
++    }
++    mate.layer = conn.layer;
++    mate.rides = true;
++    conn.carries = true;
++    state.rider.put(mate.wireId, conn.wireId);
++    return true;
++  }
++
++  /**
++   * Takes out the wire that rides beside {@code conn} ({@link Connection#carries}), which is
++   * {@code conn} by itself again; returns the connection that rode. (The caller notes it as
++   * waiting.)
++   */
++  private Connection unride(Connection conn) {
++    Connection mate = conns.get(conn.mate);
++    Layer layer = layers.get(mate.layer);
++    layer.state.remove(mate.wireId);
++    layer.state.rider.remove(mate.wireId);
++    if (layer.paths.remove(mate.wireId) == null) {
++      throw new IllegalStateException("wire " + mate.wireId + " has no path"); // (KeyError)
++    }
++    if (layer.state.wirePath.containsKey(conn.wireId)) {
++      layer.state.reweigh(conn.wireId, conn.weight);
++    }
++    mate.layer = null;
++    mate.rides = false;
++    conn.carries = false;
++    return mate;
++  }
++
+   // ---- vias (12.3) ----
+ 
+   public boolean vias() {
+@@ -800,29 +905,85 @@ public final class Context {
+    * whether the result will do; if it says no, that too leaves nothing changed.
+    */
+   public boolean commit(Connection conn, Plan how, Predicate<List<Connection>> within) {
++    return commit(conn, how, within, false);
++  }
++
++  /**
++   * {@link #commit(Connection, Plan)} of a connection whose mate waits to be laid beside it
++   * ({@link #partner}), by itself: the two are routed as two nets that are no pair.
++   */
++  public boolean commitAlone(Connection conn, Plan how) {
++    return commit(conn, how, null, true);
++  }
++
++  /**
++   * A connection of a differential pair whose mate waits ({@link #partner}), routed on one layer
++   * with no via, takes its mate with it: the mate is laid beside it through the same gates, and
++   * the two come and go together from then on. If the mate cannot lie there the commit is
++   * refused, unless {@code alone}. (One that already lies beside its mate is in: nothing to do.)
++   */
++  private boolean commit(
++      Connection conn, Plan how, Predicate<List<Connection>> within, boolean alone) {
++    if (conn.rides) {
++      return true;
++    }
+     checkTouched("before commit of " + conn.wireId);
+-    boolean done = commitPlan(conn, how, within);
++    boolean done = commitPlan(conn, how, within, alone);
+     checkTouched((done ? "after commit of " : "after failed commit of ") + conn.wireId);
+     return done;
+   }
+ 
+-  private boolean commitPlan(Connection conn, Plan how, Predicate<List<Connection>> within) {
++  private boolean commitPlan(
++      Connection conn, Plan how, Predicate<List<Connection>> within, boolean alone) {
+     List<Route> routes = how.routes;
+     List<Plan.Joint> joints = how.joints;
+     int nextsWire = nextWire;
+     int nextsPad = nextPad;
+     if (joints.isEmpty()) {
++      Connection mate = alone ? null : partner(conn);
+       lay(conn, routes.get(0).layer, routes.get(0).steps);
++      // Its mate is routed already, by itself: it is taken out and laid beside this one if it
++      // can lie there, else put back exactly.
++      Connection apart =
++          alone || mate != null || conn.mate == null || conn.apart ? null : conns.get(conn.mate);
++      Lifted was = null;
++      if (apart != null && apart.routed() && !apart.carries && !apart.rides) {
++        was = lift(apart);
++        if (couple(conn, apart, how.hard)) {
++          mate = apart;
++        } else {
++          putBack(apart, was);
++          was = null;
++        }
++      } else if (mate != null && !couple(conn, mate, how.hard)) {
++        layers.get(conn.layer).state.remove(conn.wireId);
++        conn.layer = null;
++        return false;
++      }
+       laid(conn);
+       waiting(conn, false);
++      if (mate != null) {
++        laid(mate);
++        waiting(mate, false);
++      }
+       if (trail != null) {
++        Lifted before = was;
+         trail.add(
+             () -> {
+               Layer layer = layers.get(conn.layer);
++              Connection rode = conn.carries ? unride(conn) : null;
++              if (rode != null && before != null) {
++                waiting(rode, true);
++                putBack(rode, before); // (it was routed by itself before this: as it was)
++                rode = null;
++              }
+               layer.state.remove(conn.wireId);
+               layer.paths.remove(conn.wireId);
+               conn.layer = null;
+               waiting(conn, true);
++              if (rode != null) {
++                waiting(rode, true);
++              }
+             });
+       }
+       return true;
+@@ -1157,8 +1318,8 @@ public final class Context {
+ 
+   /**
+    * Removes the connection this wire belongs to: all its pieces, and from the maps the vias no
+-   * other connection has a trace on. The barrier is not updated (append-only); rebuild it per
+-   * round.
++   * other connection has a trace on; of a differential pair laid as one, both. The barrier is not
++   * updated (append-only); rebuild it per round.
+    */
+   public void rip(int wireId) {
+     checkState("before rip of " + wireId);
+@@ -1167,6 +1328,10 @@ public final class Context {
+     if (conn.parent != null) {
+       conn = conns.get(conn.parent);
+     }
++    if (conn.rides) {
++      conn = conns.get(conn.mate); // the two of a pair laid as one go together
++    }
++    Connection rode = conn.carries ? unride(conn) : null;
+     int[] wires = conn.pieces.length > 0 ? conn.pieces : new int[] {conn.wireId};
+     for (int w : wires) {
+       Layer layer = layers.get(conns.get(w).layer);
+@@ -1211,12 +1376,15 @@ public final class Context {
+     checkState("after rip of " + wireId);
+     checkTouched("after rip of " + wireId);
+     waiting(conn, true);
++    if (rode != null) {
++      waiting(rode, true);
++    }
+   }
+ 
+   /**
+    * One piece of a lifted connection: the wire, its layer, and its steps with their present places.
+    */
+-  public record LiftedPiece(Connection piece, int layer, List<Step> steps) {}
++  public record LiftedPiece(Connection piece, int layer, List<Step> steps, double weight) {}
+ 
+   /** A via of a lifted connection: its pad, net and keep-off. */
+   public record LiftedVia(int pad, int net, double keep) {}
+@@ -1228,17 +1396,25 @@ public final class Context {
+       int[] ofPieces,
+       int[] ofSites,
+       List<LiftedVia> vias,
+-      List<int[]> marks) {}
++      List<int[]> marks,
++      Connection whole,
++      Connection rider) {}
+ 
+   /**
+    * Takes a routed connection out ({@link #rip}) and returns what {@link #putBack} needs to have it
+    * exactly as it was: its pieces with their places on every gate, its vias, and how far the maps'
+    * logs had got.
+    */
+-  public Lifted lift(Connection conn) {
++  public Lifted lift(Connection given) {
++    // (of a differential pair laid as one: both, whichever of the two is named)
++    Connection conn = given.rides ? conns.get(given.mate) : given;
++    Connection rider = conn.carries ? conns.get(conn.mate) : null;
+     checkTouched("before lift of " + conn.wireId);
+     List<LiftedPiece> pieces = new ArrayList<>();
+-    int[] wires = conn.pieces.length > 0 ? conn.pieces : new int[] {conn.wireId};
++    int[] wires =
++        conn.pieces.length > 0
++            ? conn.pieces
++            : rider != null ? new int[] {conn.wireId, rider.wireId} : new int[] {conn.wireId};
+     for (int n = 0; n < wires.length; n++) {
+       int w = wires[n];
+       Connection piece = conns.get(w);
+@@ -1262,14 +1438,15 @@ public final class Context {
+         }
+         steps.add(new Step(s.edge(), s.tri(), s.corner(), slot));
+       }
+-      pieces.add(new LiftedPiece(piece, piece.layer, steps));
++      pieces.add(new LiftedPiece(piece, piece.layer, steps, state.weight.get(w)));
+     }
+     Map<Integer, Site> site = layers.get(0).pmap.sites;
+     List<LiftedVia> vias = new ArrayList<>();
+     for (int pad : conn.sites) {
+       vias.add(new LiftedVia(pad, site.get(pad).net, site.get(pad).keep));
+     }
+-    Lifted saved = new Lifted(pieces, conn.layer, conn.pieces, conn.sites, vias, mark());
++    Lifted saved =
++        new Lifted(pieces, conn.layer, conn.pieces, conn.sites, vias, mark(), conn, rider);
+     rip(conn.wireId);
+     return saved;
+   }
+@@ -1278,7 +1455,8 @@ public final class Context {
+    * Undoes {@link #lift}: the connection, its vias and every other wire are as they were. Nothing
+    * may have been put in since (searching is fine).
+    */
+-  public void putBack(Connection conn, Lifted saved) {
++  public void putBack(Connection given, Lifted saved) {
++    Connection conn = saved.whole();
+     for (int i = 0; i < layers.size(); i++) {
+       Layer layer = layers.get(i);
+       int[] mark = saved.marks().get(i);
+@@ -1295,7 +1473,7 @@ public final class Context {
+       conns.put(piece.wireId, piece);
+       piece.layer = lp.layer();
+       Layer layer = layers.get(lp.layer());
+-      layer.state.insert(piece.wireId, lp.steps(), piece.weight, piece.netId);
++      layer.state.insert(piece.wireId, lp.steps(), lp.weight(), piece.netId);
+       layer.paths.put(piece.wireId, Runs.pathFromSteps(layer.pmap, lp.steps()));
+     }
+     for (LiftedVia v : saved.vias()) {
+@@ -1307,6 +1485,13 @@ public final class Context {
+     conn.pieces = saved.ofPieces();
+     conn.sites = saved.ofSites();
+     waiting(conn, false);
++    Connection rider = saved.rider();
++    if (rider != null) {
++      rider.rides = true;
++      conn.carries = true;
++      layers.get(rider.layer).state.rider.put(rider.wireId, conn.wireId);
++      waiting(rider, false);
++    }
+     checkTouched("after putBack of " + conn.wireId);
+   }
+ 
+@@ -1459,6 +1644,8 @@ public final class Context {
+     }
+     for (Connection c : conns.values()) {
+       c.layer = null;
++      c.carries = false;
++      c.rides = false;
+       for (Layer l : layers) {
+         if (l.state.wirePath.containsKey(c.wireId)) {
+           c.layer = l.index;
+@@ -1466,6 +1653,12 @@ public final class Context {
+         }
+       }
+     }
++    for (Layer l : layers) { // the pairs laid as one: the states know them
++      for (var e : l.state.rider.entrySet()) {
++        conns.get(e.getKey()).rides = true;
++        conns.get(e.getValue()).carries = true;
++      }
++    }
+     unrouted = new LinkedHashSet<>();
+     for (Connection c : conns.values()) {
+       if (c.parent == null && !c.routed()) {
+@@ -1684,11 +1877,17 @@ public final class Context {
+     return total;
+   }
+ 
+-  /** {@link #wireCopper} of every routed connection, its pieces together. */
++  /**
++   * {@link #wireCopper} of every routed connection, its pieces together; not of one that lies
++   * beside its mate ({@link Connection#rides}).
++   */
+   public Map<Integer, Double> copper() {
+     Map<Integer, Double> out = new LinkedHashMap<>();
+     for (Layer layer : layers) {
+       for (int w : layer.state.wirePath.keySet()) {
++        if (conns.get(w).rides) {
++          continue; // (it goes where its mate goes: that one's copper speaks for the two)
++        }
+         int whole = conns.get(w).whole();
+         out.put(whole, out.getOrDefault(whole, 0.0) + wireCopper(layer, w));
+       }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Coupling.java b/src/main/java/to/etc/weaveengine/plan/Coupling.java
+new file mode 100644
+index 0000000..1975dbd
+--- /dev/null
++++ b/src/main/java/to/etc/weaveengine/plan/Coupling.java
+@@ -0,0 +1,250 @@
++package to.etc.weaveengine.plan;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import to.etc.weaveengine.board.Pair;
++import to.etc.weaveengine.board.Rules;
++import to.etc.weaveengine.geom.Geo;
++import to.etc.weaveengine.topo.PlanarMap;
++import to.etc.weaveengine.topo.Search;
++import to.etc.weaveengine.topo.Search.Route;
++import to.etc.weaveengine.topo.Step;
++import to.etc.weaveengine.topo.TopoState;
++import to.etc.weaveengine.util.IntList;
++
++/**
++ * The two nets of a differential pair laid as one (the first stage: on one layer, each net one
++ * connection).
++ *
++ * <p>The two connections of such a pair are mates ({@link Connection#mate}). Whichever of them is
++ * routed first, on one layer and with no via, takes the other with it: the other is laid through
++ * the same gates, next to it in each gate's order, and through the few gates between its own pads
++ * and the first and last gate the two share ({@link #beside}). While both wait, a way for either
++ * is searched with what the two take as one ({@link Context#asked}), so that it has room for both;
++ * once in, the first carries what the pair takes beyond its two traces ({@link
++ * Connection#pairExtra}) and the two come and go together ({@link Context#rip}, {@code lift},
++ * {@code putBack}, {@code snapshot}). The drawing keeps the pair's gap between them and draws the
++ * second as the first one's parallel ({@code realize.Coupled}).
++ *
++ * <p>Where the mate cannot lie beside it (a wire between the two, no way round a pad), where the
++ * way with room for both changes layer, or where that way is a detour beside the way the one has
++ * by itself, each is routed by itself as any two nets are: at its own weight, the pair not known
++ * ({@link Paths#place}, {@link Context#commitAlone}). One routed by itself is laid beside its mate
++ * after all when that one is routed later on one layer and it can lie there ({@link
++ * Context#commit}). A pair laid as one whose traces, as drawn, break a rule that no repair mends
++ * is routed as two nets for the rest of the pass ({@link Context#apart}).
++ */
++public final class Coupling {
++  private Coupling() {}
++
++  /**
++   * Of the length of a pair's connections: how far apart the two nets' pads may be at either end
++   * for the two to be laid as one. Beyond it most of the way would be the two coming together.
++   */
++  public static final double NEAR = 0.25;
++
++  /**
++   * Of the distance between the two pads at an end: how far from its own pad the mate may go to
++   * come beside the other ({@link #beside}). Enough to pass the other's pad where that one leaves
++   * away from it; not enough to go round a part.
++   */
++  public static final double ROUND = 1.5;
++
++  /**
++   * Finds the differential pairs that can be laid as one and makes their connections mates: each
++   * net of the pair has one connection, the two share a layer, and at both ends the pads of the
++   * two nets are within {@link #NEAR} of the connections' length of each other. {@code centre}:
++   * pad -> where it is.
++   */
++  static void pairUp(Context ctx, Map<Integer, double[]> centre) {
++    if (!ctx.options.pairs || ctx.board.pairs.isEmpty()) {
++      return;
++    }
++    Map<Integer, List<Connection>> byNet = new HashMap<>();
++    for (Connection c : ctx.conns.values()) {
++      byNet.computeIfAbsent(c.netId, k -> new ArrayList<>()).add(c);
++    }
++    Rules rules = ctx.board.rules;
++    for (Pair pair : ctx.board.pairs) {
++      List<Connection> ps = byNet.get(pair.p());
++      List<Connection> ns = byNet.get(pair.n());
++      if (ps == null || ns == null || ps.size() != 1 || ns.size() != 1) {
++        continue;
++      }
++      Connection a = ps.get(0);
++      Connection b = ns.get(0);
++      if (a.mate != null || b.mate != null) {
++        continue;
++      }
++      boolean shared = false;
++      for (int la : a.layers) {
++        for (int lb : b.layers) {
++          shared |= la == lb;
++        }
++      }
++      if (!shared) {
++        continue;
++      }
++      double straight =
++          Math.max(dist(centre, a.src, b.src), dist(centre, a.dst, b.dst)); // src by src
++      double crossed = Math.max(dist(centre, a.src, b.dst), dist(centre, a.dst, b.src));
++      if (Math.min(straight, crossed) > NEAR * Math.min(a.airLen, b.airLen)) {
++        continue;
++      }
++      double extra =
++          (gap(rules, pair) - rules.clearance(a.netId) - rules.clearance(b.netId)
++                  + rules.baseClearance())
++              / rules.pitch();
++      a.mate = b.wireId;
++      b.mate = a.wireId;
++      a.pairExtra = extra;
++      b.pairExtra = extra;
++    }
++  }
++
++  private static double dist(Map<Integer, double[]> centre, int p, int q) {
++    double[] a = centre.get(p);
++    double[] b = centre.get(q);
++    return Geo.hypot(a[0] - b[0], a[1] - b[1]);
++  }
++
++  /**
++   * The gap between the two traces of a pair where no rule area says otherwise: what the input
++   * asks (with the routing margin, as every clearance has it), and never less than the clearance
++   * the two nets keep from each other anyway.
++   */
++  public static double gap(Rules rules, Pair pair) {
++    return pair.gapIn(rules, 0L, rules.between(pair.p(), pair.n()));
++  }
++
++  /**
++   * The way for {@code mate} beside {@code lead}, which is in on one layer: through the gates of
++   * {@code lead} at the place next to it on either side, and near its own two pads through any
++   * gate that passes within {@link #ROUND} times the distance to the nearer pad of {@code lead}.
++   * The shortest such way. Null if there is none; if {@code lead} crosses a gate without it other
++   * than as near to its own pads (the two are then apart on the way, with something between);
++   * or if another wire passes between a pad of the one and a pad of the other.
++   *
++   * <p>Nothing can come between the two on the gates they share: a wire has no way in between two
++   * neighbours that run through the same gates. Near the pads, where each has gates of its own,
++   * that is not known here: there the check of the drawing says whether the two can be drawn side
++   * by side ({@code realize.Coupled}).
++   */
++  static List<Step> beside(Context ctx, Connection lead, Connection mate) {
++    Layer layer = ctx.layers.get(lead.layer);
++    PlanarMap pmap = layer.pmap;
++    TopoState state = layer.state;
++    List<Integer> srcEdges = pmap.padEdges.get(mate.src);
++    List<Integer> dstEdges = pmap.padEdges.get(mate.dst);
++    if (srcEdges == null || dstEdges == null) {
++      return null;
++    }
++    Set<Integer> corridor = new HashSet<>();
++    Map<Integer, Long> only = new HashMap<>();
++    for (Step s : state.wirePath.get(lead.wireId)) {
++      int e = s.edge();
++      if (pmap.edgeKind[e] == PlanarMap.TERMINAL) {
++        continue; // an edge of its own pad: the mate does not cross that
++      }
++      IntList row = state.gateOrder.get(e);
++      corridor.add(e);
++      only.put(e, 3L << row.index(lead.wireId));
++    }
++    corridor.addAll(srcEdges);
++    corridor.addAll(dstEdges);
++    // Each pad of the one with the nearer pad of the other, and how far a gate may pass from it.
++    double[][] mine = {pmap.padCentre.get(mate.src), pmap.padCentre.get(mate.dst)};
++    double[][] its = {pmap.padCentre.get(lead.src), pmap.padCentre.get(lead.dst)};
++    double[] reach = new double[2];
++    double[] back = new double[2];
++    for (int i = 0; i < 2; i++) {
++      reach[i] = ROUND * Math.min(dist(mine[i], its[0]), dist(mine[i], its[1]));
++      back[i] = ROUND * Math.min(dist(its[i], mine[0]), dist(its[i], mine[1]));
++    }
++    for (int e = 0; e < pmap.numEdges; e++) {
++      if (pmap.edgeKind[e] == PlanarMap.GATE
++          && !corridor.contains(e)
++          && (passes(pmap, e, mine[0], reach[0]) || passes(pmap, e, mine[1], reach[1]))) {
++        corridor.add(e);
++      }
++    }
++    // No wire may lie between the two where they leave their pads: none crosses a gate from a
++    // pad of the one to a pad of the other.
++    Set<Integer> ofLead = ring(pmap, lead);
++    Set<Integer> ofMate = ring(pmap, mate);
++    for (int e = 0; e < pmap.numEdges; e++) {
++      if (pmap.edgeKind[e] != PlanarMap.GATE || e >= state.gateOrder.size() || state.usage(e) == 0) {
++        continue;
++      }
++      int u = pmap.edgeV[2 * e];
++      int v = pmap.edgeV[2 * e + 1];
++      if ((ofLead.contains(u) && ofMate.contains(v)) || (ofLead.contains(v) && ofMate.contains(u))) {
++        IntList row = state.gateOrder.get(e);
++        for (int k = 0; k < row.size(); k++) {
++          if (row.get(k) != lead.wireId) {
++            return null;
++          }
++        }
++      }
++    }
++    Route r =
++        Search.route(
++            pmap,
++            state,
++            mate.src,
++            mate.dst,
++            Search.options()
++                .params(ctx.params)
++                .mode("corridor")
++                .corridor(corridor)
++                .only(only)
++                .congestion(false)
++                .weight(mate.weight)
++                .net(mate.netId));
++    if (r == null || !r.lead.isEmpty()) {
++      return null;
++    }
++    Set<Integer> shared = new HashSet<>();
++    for (Step s : r.steps) {
++      shared.add(s.edge());
++    }
++    for (int e : only.keySet()) {
++      if (!shared.contains(e) && !passes(pmap, e, its[0], back[0]) && !passes(pmap, e, its[1], back[1])) {
++        return null;
++      }
++    }
++    return r.steps;
++  }
++
++
++  private static double dist(double[] a, double[] b) {
++    return Geo.hypot(a[0] - b[0], a[1] - b[1]);
++  }
++
++  /** Whether gate e passes within {@code reach} of the point {@code at}. */
++  private static boolean passes(PlanarMap pmap, int e, double[] at, double reach) {
++    int u = pmap.edgeV[2 * e];
++    int v = pmap.edgeV[2 * e + 1];
++    double gx = pmap.vx[v] - pmap.vx[u];
++    double gy = pmap.vy[v] - pmap.vy[u];
++    double t = ((at[0] - pmap.vx[u]) * gx + (at[1] - pmap.vy[u]) * gy) / (gx * gx + gy * gy);
++    t = Math.max(0.0, Math.min(1.0, t));
++    return Geo.hypot(at[0] - pmap.vx[u] - t * gx, at[1] - pmap.vy[u] - t * gy) <= reach;
++  }
++
++  /** The vertices of the map on the edges of a connection's two pads. */
++  private static Set<Integer> ring(PlanarMap pmap, Connection conn) {
++    Set<Integer> out = new HashSet<>();
++    for (int pad : new int[] {conn.src, conn.dst}) {
++      for (int e : pmap.padEdges.getOrDefault(pad, List.of())) {
++        out.add(pmap.edgeV[2 * e]);
++        out.add(pmap.edgeV[2 * e + 1]);
++      }
++    }
++    return out;
++  }
++}
+diff --git a/src/main/java/to/etc/weaveengine/plan/Diagnosis.java b/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
+index 0b3dc4c..1c6b1cd 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
++++ b/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
+@@ -177,6 +177,9 @@ public final class Diagnosis {
+ 
+   private static Open of(Context ctx, Connection c, Who who) {
+     to.etc.weaveengine.realize.Drc.Violation v = ctx.broke.get(c.wireId);
++    if (v == null && ctx.partner(c) != null) {
++      v = ctx.broke.get(c.mate); // (laid as one with its mate, and taken off with it)
++    }
+     if (v != null) {
+       List<Blocker> with = new ArrayList<>();
+       for (int x : v.wires) {
+@@ -216,7 +219,7 @@ public final class Diagnosis {
+       for (Search.Route r : way.routes) {
+         Layer l = ctx.layers.get(r.layer);
+         for (int e : r.gates()) {
+-          if (!l.state.fits(e, c.weight, c.netId)) {
++          if (!l.state.fits(e, ctx.asked(c), c.netId)) {
+             tight.add(tight(ctx, l, e, c, who));
+           }
+         }
+@@ -325,7 +328,7 @@ public final class Diagnosis {
+         m.edgeMid[2 * e],
+         m.edgeMid[2 * e + 1],
+         s.cap[e] - s.load[e],
+-        s.on(e, c.weight, c.netId),
++        s.on(e, ctx.asked(c), c.netId),
+         m.edgeKind[e] == PlanarMap.WALL_EDGE ? 0.0 : Math.max(0.0, m.capacity(e, m.edgeWidth[e]) - s.cap[e]),
+         who.at(l, m.edgeV[2 * e]),
+         who.at(l, m.edgeV[2 * e + 1]),
+@@ -367,7 +370,7 @@ public final class Diagnosis {
+                 ends[1],
+                 Search.options()
+                     .params(ctx.params)
+-                    .weight(c.weight)
++                    .weight(ctx.asked(c))
+                     .net(c.netId)
+                     .reach(true)
+                     .target(goal)
+@@ -389,7 +392,7 @@ public final class Diagnosis {
+               continue;
+             }
+             if (m.edgeKind[e] == PlanarMap.GATE
+-                && l.state.cap[e] + 1e-9 < l.state.on(e, c.weight, c.netId)
++                && l.state.cap[e] + 1e-9 < l.state.on(e, ctx.asked(c), c.netId)
+                 && seen.add(e)) {
+               out.add(tight(ctx, l, e, c, who));
+             }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Options.java b/src/main/java/to/etc/weaveengine/plan/Options.java
+index 27bebdc..4cd8976 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Options.java
++++ b/src/main/java/to/etc/weaveengine/plan/Options.java
+@@ -37,6 +37,12 @@ public final class Options {
+    */
+   public boolean rescue = true;
+ 
++  /**
++   * The two nets of a differential pair laid as one where each has one connection and their pads
++   * lie side by side at both ends ({@link Context#pairUp}); false: each routed by itself.
++   */
++  public boolean pairs = true;
++
+   /** Narrower traces for nets whose pads their width cannot reach ({@code router.reach}). */
+   public boolean narrow = true;
+ 
+@@ -105,6 +111,7 @@ public final class Options {
+     o.smooth = smooth;
+     o.untangle = untangle;
+     o.rescue = rescue;
++    o.pairs = pairs;
+     o.narrow = narrow;
+     o.planes = planes;
+     o.fanout = fanout;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Pairs.java b/src/main/java/to/etc/weaveengine/plan/Pairs.java
+index bd0e749..0fa916c 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Pairs.java
++++ b/src/main/java/to/etc/weaveengine/plan/Pairs.java
+@@ -10,6 +10,8 @@ import java.util.TreeSet;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Pad;
+ import to.etc.weaveengine.board.Pair;
++import to.etc.weaveengine.board.Rules;
++import to.etc.weaveengine.geom.Geo;
+ import to.etc.weaveengine.realize.Relax;
+ 
+ /**
+@@ -17,8 +19,10 @@ import to.etc.weaveengine.realize.Relax;
+  * nets whether it is routed in full, how long its traces are, on which layers and with how many
+  * vias, so that the difference of the two lengths can be held against the pair's skew limit.
+  *
+- * <p>Nothing here changes the routing: the two nets of a pair are routed as any two nets are, and
+- * this reads what was drawn when the routing is done.
++ * <p>Nothing here changes the routing: this reads what was drawn when the routing is done. Whether
++ * the two nets were laid as one ({@link Coupling}) is told from the connections, and how much of
++ * their length the two traces run side by side at the pair's gap is measured on the traces
++ * themselves, for any pair.
+  */
+ public final class Pairs {
+   private Pairs() {}
+@@ -34,8 +38,17 @@ public final class Pairs {
+    */
+   public record Half(int net, boolean routed, double length, List<Integer> layers, int vias) {}
+ 
+-  /** A pair and its two nets as routed. */
+-  public record Report(Pair pair, Half p, Half n) {
++  /** Of the gap: how far from it two traces may be and still count as running at it. */
++  public static final double NEAR = 0.1;
++
++  /**
++   * A pair and its two nets as routed.
++   *
++   * @param coupled the two were laid as one: through the same gaps, next to each other
++   * @param share the part of the two nets' length (0 to 1) over which their traces are on one
++   *     layer and the pair's gap apart, to within {@link #NEAR} of the gap (NaN: no trace)
++   */
++  public record Report(Pair pair, Half p, Half n, boolean coupled, double share) {
+     /** Whether both nets are routed in full. */
+     public boolean routed() {
+       return p.routed() && n.routed();
+@@ -87,16 +100,96 @@ public final class Pairs {
+     }
+     // (in wire order: a sum is the same every run)
+     List<Integer> wires = List.copyOf(new TreeSet<>(lines.keySet()));
++    Set<Integer> riding = new HashSet<>(); // nets laid beside their pair's other net
++    for (Connection c : conns.values()) {
++      if (c.rides || c.carries) {
++        riding.add(c.netId);
++      }
++    }
+     for (Pair pair : board.pairs) {
+       out.add(
+           new Report(
+               pair,
+               half(pair.p(), lost, wires, lines, wireNet, wireLayer, vias),
+-              half(pair.n(), lost, wires, lines, wireNet, wireLayer, vias)));
++              half(pair.n(), lost, wires, lines, wireNet, wireLayer, vias),
++              riding.contains(pair.p()) && riding.contains(pair.n()),
++              share(board, pair, wires, lines, wireNet, wireLayer)));
+     }
+     return out;
+   }
+ 
++  /**
++   * The part of the two nets' length over which their traces run on one layer at the pair's
++   * spacing there (the two widths and the gap, {@link Pair#gapIn}), to within {@link #NEAR} of the
++   * gap: each trace in steps no longer than that spacing, each step held against the nearest
++   * trace of the other net on its layer.
++   */
++  static double share(
++      Board board,
++      Pair pair,
++      List<Integer> wires,
++      Map<Integer, List<double[]>> lines,
++      Map<Integer, Integer> wireNet,
++      Map<Integer, Integer> wireLayer) {
++    Rules rules = board.rules;
++    double all = 0.0;
++    double beside = 0.0;
++    for (int w : wires) {
++      Integer net = wireNet.get(w);
++      Integer layer = wireLayer.get(w);
++      if (net == null || layer == null || (net != pair.p() && net != pair.n())) {
++        continue;
++      }
++      int other = net == pair.p() ? pair.n() : pair.p();
++      List<double[]> line = lines.get(w);
++      for (int k = 0; k + 1 < line.size(); k++) {
++        double[] a = line.get(k);
++        double[] b = line.get(k + 1);
++        double len = Geo.hypot(b[0] - a[0], b[1] - a[1]);
++        if (len <= 0.0) {
++          continue;
++        }
++        all += len;
++        long mask = rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, layer);
++        double between = rules.pair(Rules.track(net, layer, mask), Rules.track(other, layer, mask));
++        double gap = pair.gapIn(rules, mask, between);
++        double apart = (rules.widthIn(net, layer, mask) + rules.widthIn(other, layer, mask)) / 2.0 + gap;
++        int steps = Math.max(1, (int) Math.ceil(len / apart));
++        for (int i = 0; i < steps; i++) {
++          double t = (i + 0.5) / steps;
++          double x = a[0] + t * (b[0] - a[0]);
++          double y = a[1] + t * (b[1] - a[1]);
++          double least = Double.POSITIVE_INFINITY;
++          for (int v : wires) {
++            Integer of = wireNet.get(v);
++            if (of != null && of == other && layer.equals(wireLayer.get(v))) {
++              least = Math.min(least, distance(lines.get(v), x, y));
++            }
++          }
++          if (Math.abs(least - apart) <= NEAR * gap) {
++            beside += len / steps;
++          }
++        }
++      }
++    }
++    return all > 0.0 ? beside / all : Double.NaN;
++  }
++
++  /** How far the point x y is from a line. */
++  private static double distance(List<double[]> line, double x, double y) {
++    double least = Double.POSITIVE_INFINITY;
++    for (int k = 0; k + 1 < line.size(); k++) {
++      double[] a = line.get(k);
++      double[] b = line.get(k + 1);
++      double dx = b[0] - a[0];
++      double dy = b[1] - a[1];
++      double l2 = dx * dx + dy * dy;
++      double t = l2 > 0.0 ? Math.max(0.0, Math.min(1.0, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0.0;
++      least = Math.min(least, Geo.hypot(x - a[0] - t * dx, y - a[1] - t * dy));
++    }
++    return least;
++  }
++
+   private static Half half(
+       int net,
+       Set<Integer> lost,
+diff --git a/src/main/java/to/etc/weaveengine/plan/Paths.java b/src/main/java/to/etc/weaveengine/plan/Paths.java
+index 49df732..353b380 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Paths.java
++++ b/src/main/java/to/etc/weaveengine/plan/Paths.java
+@@ -72,6 +72,12 @@ public final class Paths {
+     public boolean hardCap;
+     public boolean congestion = true;
+ 
++    /**
++     * Searched at the connection's own weight, with no room for its mate beside it ({@link
++     * Context#asked}), and committed by itself.
++     */
++    public boolean alone;
++
+     public How copy() {
+       How h = new How();
+       h.maxVias = maxVias;
+@@ -84,6 +90,7 @@ public final class Paths {
+       h.mode = mode;
+       h.hardCap = hardCap;
+       h.congestion = congestion;
++      h.alone = alone;
+       return h;
+     }
+ 
+@@ -593,15 +600,41 @@ public final class Paths {
+    * Commits {@code path}. If it does not fit as planned, plans again ({@code how}: as the first
+    * plan was made), twice at most: without the point where a via did not fit, or, if it has no via,
+    * without going through pads of its net.
++   *
++   * <p>For one of a differential pair whose mate waits ({@link Context#partner}), {@code path}
++   * is the way for the two as one; see within.
+    */
+   public static boolean place(Context ctx, Connection conn, Plan path, How how) {
++    if (conn.rides) {
++      return true; // (it went in beside its mate since it was listed)
++    }
+     how = how.copy();
++    if (!how.alone && ctx.partner(conn) != null) {
++      // One of a differential pair whose mate waits: the way was searched for with room for the
++      // two. They go in as a pair if that way is on one layer, is no detour beside the way this
++      // one has by itself ({@link Ripup#DETOUR}), and the mate can lie beside it. Else the two
++      // are routed as two nets that are no pair: this one now, by its own way.
++      How single = how.copy();
++      single.alone = true;
++      single.first = null;
++      Plan solo = find(ctx, conn, single);
++      if (path != null
++          && path.joints.isEmpty()
++          && (solo == null
++              || path.length()
++                  <= Ripup.DETOUR * solo.length() + 2.0 * ctx.layers.get(0).pmap.pitch)
++          && ctx.commit(conn, path)) {
++        return true;
++      }
++      how = single;
++      path = solo;
++    }
+     List<double[]> struck = new ArrayList<>();
+     for (int i = 0; i < 3; i++) {
+       if (path == null) {
+         return false;
+       }
+-      if (ctx.commit(conn, path)) {
++      if (how.alone ? ctx.commitAlone(conn, path) : ctx.commit(conn, path)) {
+         return true;
+       }
+       struck.addAll(path.vias());
+@@ -633,7 +666,7 @@ public final class Paths {
+   private static Search.Options search(Context ctx, Connection conn, double[] goal, How how) {
+     return Search.options()
+         .params(ctx.params)
+-        .weight(conn.weight)
++        .weight(how.alone ? conn.weight : ctx.asked(conn))
+         .net(conn.netId)
+         .reach(true)
+         .target(goal)
+@@ -834,7 +867,9 @@ public final class Paths {
+         between.add(joints.get(i));
+       }
+     }
+-    return new Plan(routes, between, cost, how.through ? fromPad : null);
++    Plan plan = new Plan(routes, between, cost, how.through ? fromPad : null);
++    plan.hard = how.hardCap;
++    return plan;
+   }
+ 
+   private static long key(int layer, int pad) {
+diff --git a/src/main/java/to/etc/weaveengine/plan/Plan.java b/src/main/java/to/etc/weaveengine/plan/Plan.java
+index a9b6fc8..c6ccef0 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Plan.java
++++ b/src/main/java/to/etc/weaveengine/plan/Plan.java
+@@ -42,6 +42,12 @@ public final class Plan {
+   /** Per layer, what the search from the connection's pad found ({@link Paths#find}); or null. */
+   public Map<Integer, Search.Found> first;
+ 
++  /**
++   * Found with no gate to be over-full ({@link Paths.How#hardCap}): what goes in with it (the
++   * mate of a differential pair, laid beside it) must leave none over-full either.
++   */
++  public boolean hard;
++
+   public Plan(
+       List<Route> routes, List<Joint> joints, double cost, Map<Integer, Search.Found> first) {
+     this.routes = routes;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Ripup.java b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+index d3da79d..39fbfbb 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Ripup.java
++++ b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+@@ -238,7 +238,7 @@ public final class Ripup {
+       int before = ctx.unrouted.size();
+       List<Integer> open = new ArrayList<>();
+       for (int w : ctx.unrouted) {
+-        if (!hold.contains(w)) {
++        if (!ctx.held(hold, w)) {
+           open.add(w);
+         }
+       }
+@@ -249,6 +249,9 @@ public final class Ripup {
+           });
+       for (int w : open) {
+         Connection conn = ctx.conns.get(w);
++        if (conn.rides) {
++          continue; // (it went in beside its mate a moment ago)
++        }
+         Paths.place(
+             ctx, conn, Paths.find(ctx, conn, Paths.how().hardCap(true)), Paths.how().hardCap(true));
+       }
+@@ -404,7 +407,7 @@ public final class Ripup {
+             shortWay.routes) { // and what fills the gates of the short way that have no room for it
+           TopoState state = ctx.layers.get(r.layer).state;
+           for (int g : r.gates()) {
+-            if (!state.fits(g, conn.weight, conn.netId)) {
++            if (!state.fits(g, ctx.asked(conn), conn.netId)) {
+               for (int x : state.gateOrder.get(g).toArray()) {
+                 move.add(ctx.conns.get(x).whole());
+               }
+@@ -608,7 +611,7 @@ public final class Ripup {
+       List<Integer> open = new ArrayList<>();
+       for (int w : ctx.unrouted) {
+         Connection c = ctx.conns.get(w);
+-        if (c != null && c.parent == null && !hold.contains(w) && !ctx.broke.containsKey(w)) {
++        if (c != null && c.parent == null && !ctx.held(hold, w) && !ctx.broke.containsKey(w)) {
+           open.add(w);
+         }
+       }
+@@ -650,7 +653,7 @@ public final class Ripup {
+     for (Route r : way.routes) { // and what fills the gates of that way that have no room for it
+       TopoState state = ctx.layers.get(r.layer).state;
+       for (int g : r.gates()) {
+-        if (!state.fits(g, conn.weight, conn.netId)) {
++        if (!state.fits(g, ctx.asked(conn), conn.netId)) {
+           for (int x : state.gateOrder.get(g).toArray()) {
+             move.add(ctx.conns.get(x).whole());
+           }
+@@ -806,7 +809,7 @@ public final class Ripup {
+     for (Route r : way.routes) { // and what fills the gates of that way that have no room for it
+       TopoState state = ctx.layers.get(r.layer).state;
+       for (int g : r.gates()) {
+-        if (!state.fits(g, conn.weight, conn.netId)) {
++        if (!state.fits(g, ctx.asked(conn), conn.netId)) {
+           for (int x : state.gateOrder.get(g).toArray()) {
+             move.add(ctx.conns.get(x).whole());
+           }
+@@ -964,7 +967,8 @@ public final class Ripup {
+       // (putBack) has afresh; where it is, is in the gates' orders above.
+       if (!stepsWithoutSlots(a.paths()).equals(stepsWithoutSlots(b.paths()))
+           || !a.weight().equals(b.weight())
+-          || !a.nets().equals(b.nets())) {
++          || !a.nets().equals(b.nets())
++          || !a.rider().equals(b.rider())) {
+         throw new AssertionError("wires differ after undo: layer " + li);
+       }
+     }
+diff --git a/src/main/java/to/etc/weaveengine/realize/Coupled.java b/src/main/java/to/etc/weaveengine/realize/Coupled.java
+new file mode 100644
+index 0000000..d74e541
+--- /dev/null
++++ b/src/main/java/to/etc/weaveengine/realize/Coupled.java
+@@ -0,0 +1,415 @@
++package to.etc.weaveengine.realize;
++
++import java.util.ArrayList;
++import java.util.HashSet;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import to.etc.weaveengine.board.Board;
++import to.etc.weaveengine.board.Pair;
++import to.etc.weaveengine.board.Rules;
++import to.etc.weaveengine.geom.Geo;
++import to.etc.weaveengine.topo.PlanarMap;
++import to.etc.weaveengine.topo.Step;
++import to.etc.weaveengine.topo.TopoState;
++
++/**
++ * The second trace of a differential pair laid as one ({@code TopoState.rider}), drawn as the
++ * first one's parallel.
++ *
++ * <p>Pulled taut each by itself ({@link Relax}), two neighbours run side by side at their spacing
++ * only where they go round the same corners; on a straight run between pins a pin pitch apart
++ * they stay a pin pitch apart. So the rider is drawn as the offset of the other's line by the
++ * pair's spacing (the two widths and the gap: {@link Pair#gapIn}), on the side it lies on, and
++ * joined to its own pulled line by a slanted run as long as it is wide. There are two ways to do
++ * that: from where the rider leaves its pad to where it enters its other pad (all of its own
++ * pulled line goes: near the pads that is where two traces pulled each by itself come too near
++ * each other); or between the first and the last gate the two share (its own way to the first
++ * and from the last stays: for a rider that passes something on that way). Nothing lies between
++ * the two on the gates they share, so the offset moves the rider only through room that was the
++ * pair's. Whether the result keeps the rules is for the check to say ({@link Relax#realize}): a
++ * parallel it objects to is given up for the next way, and that for the rider's own pulled line.
++ */
++final class Coupled {
++  private Coupled() {}
++
++  /** The pair these two nets are, or null. */
++  static Pair pairOf(Board board, int a, int b) {
++    for (Pair p : board.pairs) {
++      if ((p.p() == a && p.n() == b) || (p.p() == b && p.n() == a)) {
++        return p;
++      }
++    }
++    return null;
++  }
++
++  /**
++   * Rider wire -> its line as the parallel of the wire it lies beside, in the ways one can be
++   * made (from the edges of its pads; between the gates the two share), for every rider of the
++   * state that has one, in order of wire id. {@code lines}: the wires as pulled.
++   */
++  static Map<Integer, List<List<double[]>>> parallels(
++      TopoState state, Board board, Map<Integer, List<double[]>> lines) {
++    Map<Integer, List<List<double[]>>> out = new LinkedHashMap<>();
++    PlanarMap pmap = state.map;
++    for (var e : state.rider.entrySet()) {
++      int rider = e.getKey();
++      int lead = e.getValue();
++      List<Step> mine = state.wirePath.get(rider);
++      List<Step> its = state.wirePath.get(lead);
++      List<double[]> a = lines.get(lead);
++      List<double[]> b = lines.get(rider);
++      if (mine == null || its == null || a == null || b == null || a.size() < 2 || b.size() < 2) {
++        continue;
++      }
++      int netLead = pmap.padNet.getOrDefault(pmap.edgeOwner[its.get(0).edge()], -1);
++      int netRider = pmap.padNet.getOrDefault(pmap.edgeOwner[mine.get(0).edge()], -1);
++      Pair pair = pairOf(board, netLead, netRider);
++      if (pair == null) {
++        continue;
++      }
++      // The first and the last gate the two share, in the order of the one that leads.
++      Set<Integer> crossed = new HashSet<>();
++      for (Step s : mine) {
++        crossed.add(s.edge());
++      }
++      int first = -1;
++      int last = -1;
++      for (Step s : its) {
++        if (pmap.edgeKind[s.edge()] == PlanarMap.GATE && crossed.contains(s.edge())) {
++          if (first < 0) {
++            first = s.edge();
++          }
++          last = s.edge();
++        }
++      }
++      // Where the rider leaves its own line for the parallel, and comes back to it: the edges
++      // of its own pads, or the first and the last gate it shares with the other.
++      List<List<double[]>> ways = new ArrayList<>();
++      List<double[]> line =
++          parallel(
++              pmap, board.rules, pair, netLead, netRider, a, b,
++              mine.get(0).edge(), mine.get(mine.size() - 1).edge(), false);
++      if (line != null) {
++        ways.add(line);
++      }
++      if (first >= 0 && first != last) {
++        boolean along = false; // whether the rider crosses them in that order
++        for (Step s : mine) {
++          if (s.edge() == first || s.edge() == last) {
++            along = s.edge() == first;
++            break;
++          }
++        }
++        line =
++            parallel(
++                pmap, board.rules, pair, netLead, netRider, a, b,
++                along ? first : last, along ? last : first, true);
++        if (line != null) {
++          ways.add(line);
++        }
++      }
++      if (!ways.isEmpty()) {
++        out.put(rider, ways);
++      }
++    }
++    return out;
++  }
++
++  /** Where a line crosses a gate: the segment of the line, and the point. */
++  private record Crossing(int seg, double t, double x, double y) {}
++
++  /** The first (or last) point at which {@code line} crosses gate e, or null. */
++  private static Crossing crossing(PlanarMap pmap, int e, List<double[]> line, boolean firstOne) {
++    double ux = pmap.vx[pmap.edgeV[2 * e]];
++    double uy = pmap.vy[pmap.edgeV[2 * e]];
++    double gx = pmap.vx[pmap.edgeV[2 * e + 1]] - ux;
++    double gy = pmap.vy[pmap.edgeV[2 * e + 1]] - uy;
++    Crossing found = null;
++    for (int k = 0; k + 1 < line.size(); k++) {
++      double[] p = line.get(k);
++      double[] q = line.get(k + 1);
++      double dx = q[0] - p[0];
++      double dy = q[1] - p[1];
++      double den = dx * gy - dy * gx;
++      if (Math.abs(den) < 1e-12) {
++        continue;
++      }
++      double t = ((ux - p[0]) * gy - (uy - p[1]) * gx) / den;
++      double g = ((ux - p[0]) * dy - (uy - p[1]) * dx) / den;
++      if (t < -1e-9 || t > 1.0 + 1e-9 || g < -1e-9 || g > 1.0 + 1e-9) {
++        continue;
++      }
++      found = new Crossing(k, t, p[0] + t * dx, p[1] + t * dy);
++      if (firstOne) {
++        break;
++      }
++    }
++    return found;
++  }
++
++  /** The point of {@code line} nearest to x y: its segment, how far along that, and the point. */
++  private static Crossing nearest(List<double[]> line, double x, double y) {
++    Crossing best = null;
++    double least = Double.POSITIVE_INFINITY;
++    for (int k = 0; k + 1 < line.size(); k++) {
++      double[] p = line.get(k);
++      double[] q = line.get(k + 1);
++      double dx = q[0] - p[0];
++      double dy = q[1] - p[1];
++      double l2 = dx * dx + dy * dy;
++      double t = l2 > 0.0 ? Math.max(0.0, Math.min(1.0, ((x - p[0]) * dx + (y - p[1]) * dy) / l2)) : 0.0;
++      double d = Geo.hypot(x - p[0] - t * dx, y - p[1] - t * dy);
++      if (d < least) {
++        least = d;
++        best = new Crossing(k, t, p[0] + t * dx, p[1] + t * dy);
++      }
++    }
++    return best;
++  }
++
++  /**
++   * The rider's line {@code b} with the stretch between its edges {@code from} and {@code to}
++   * (in the order it crosses them: with {@code gates} two gates the other crosses too, else the
++   * edges of its own pads) drawn as the parallel of {@code a}; null if none can be made (a line
++   * does not cross its edge, the offset folds in a corner too tight for it, nothing is left
++   * between the slanted runs).
++   */
++  private static List<double[]> parallel(
++      PlanarMap pmap,
++      Rules rules,
++      Pair pair,
++      int netLead,
++      int netRider,
++      List<double[]> a,
++      List<double[]> b,
++      int from,
++      int to,
++      boolean gates) {
++    Crossing ra = crossing(pmap, from, b, true);
++    Crossing rb = crossing(pmap, to, b, false);
++    if (ra == null || rb == null || ra.seg() + ra.t() >= rb.seg() + rb.t()) {
++      return null;
++    }
++    // The stretch of the leading line beside those two places: where it crosses the same two
++    // gates, or beside the pads the point of it nearest to where the rider leaves its pad.
++    Crossing ca = gates ? crossing(pmap, from, a, true) : nearest(a, ra.x(), ra.y());
++    Crossing cb = gates ? crossing(pmap, to, a, true) : nearest(a, rb.x(), rb.y());
++    if (ca == null || cb == null) {
++      return null;
++    }
++    boolean reversed = ca.seg() + ca.t() > cb.seg() + cb.t();
++    if (reversed) { // the rider runs the other way: turned round for this, and back at the end
++      b = new ArrayList<>(b.reversed());
++      Crossing was = ra;
++      ra = new Crossing(b.size() - 2 - rb.seg(), 1.0 - rb.t(), rb.x(), rb.y());
++      rb = new Crossing(b.size() - 2 - was.seg(), 1.0 - was.t(), was.x(), was.y());
++      was = ca;
++      ca = cb;
++      cb = was;
++    }
++    if (ca.seg() + ca.t() >= cb.seg() + cb.t()) {
++      return null;
++    }
++    List<double[]> stretch = new ArrayList<>();
++    stretch.add(new double[] {ca.x(), ca.y()});
++    for (int k = ca.seg() + 1; k <= cb.seg(); k++) {
++      stretch.add(a.get(k));
++    }
++    stretch.add(new double[] {cb.x(), cb.y()});
++    if (rules.local()) {
++      stretch = rules.locals.split(stretch, pmap.layer);
++    }
++    List<double[]> pts = new ArrayList<>();
++    for (double[] p : stretch) { // (no stretch of no length)
++      if (pts.isEmpty() || Geo.hypot(p[0] - pts.get(pts.size() - 1)[0], p[1] - pts.get(pts.size() - 1)[1]) > 1e-9) {
++        pts.add(p);
++      }
++    }
++    int m = pts.size() - 1;
++    if (m < 1) {
++      return null;
++    }
++    double[] dx = new double[m];
++    double[] dy = new double[m];
++    double[] len = new double[m];
++    double[] apart = new double[m];
++    for (int i = 0; i < m; i++) {
++      double[] p = pts.get(i);
++      double[] q = pts.get(i + 1);
++      len[i] = Geo.hypot(q[0] - p[0], q[1] - p[1]);
++      dx[i] = (q[0] - p[0]) / len[i];
++      dy[i] = (q[1] - p[1]) / len[i];
++    }
++    // The side the rider is on: where it leaves its own line, seen along the leading line.
++    double side = dx[0] * (ra.y() - ca.y()) - dy[0] * (ra.x() - ca.x());
++    if (Math.abs(side) < 1e-12) {
++      return null;
++    }
++    double sign = side > 0 ? 1.0 : -1.0; // +1: on its left
++    // How far apart the two are beside each segment: the rules where the leading trace is, and
++    // where that puts the rider (near the edge of a rule area the two can be in and out of it);
++    // and never less than outside every area. (Inside an area that lets the two come nearer, the
++    // neck-down at fine-pitch pins, the parallel so stays at the gap of the open board: where
++    // the two cross the area's edge at a slant, one is in and the other out for a stretch, and
++    // the nearer gap would hold for neither.)
++    double open = apart(rules, pair, pmap.layer, netLead, netRider, 0L, 0L);
++    for (int i = 0; i < m; i++) {
++      double[] p = pts.get(i);
++      double[] q = pts.get(i + 1);
++      long mask = rules.maskAt((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0, pmap.layer);
++      double s = Math.max(open, apart(rules, pair, pmap.layer, netLead, netRider, mask, mask));
++      for (int round = 0; round < 4; round++) {
++        double most = s;
++        for (double t : new double[] {0.1, 0.5, 0.9}) {
++          double x = p[0] + t * (q[0] - p[0]) - sign * s * dy[i];
++          double y = p[1] + t * (q[1] - p[1]) + sign * s * dx[i];
++          most =
++              Math.max(
++                  most,
++                  apart(rules, pair, pmap.layer, netLead, netRider, mask, rules.maskAt(x, y, pmap.layer)));
++        }
++        if (most <= s) {
++          break;
++        }
++        s = most;
++      }
++      apart[i] = s;
++    }
++    // The offset line: each segment moved over, joined where two meet.
++    List<double[]> off = new ArrayList<>();
++    double[] taken = new double[m]; // of each segment, what the joins at its ends have used
++    off.add(new double[] {pts.get(0)[0] - sign * apart[0] * dy[0], pts.get(0)[1] + sign * apart[0] * dx[0]});
++    for (int i = 0; i + 1 < m; i++) {
++      double[] p = pts.get(i + 1);
++      double nx0 = -sign * dy[i];
++      double ny0 = sign * dx[i];
++      double nx1 = -sign * dy[i + 1];
++      double ny1 = sign * dx[i + 1];
++      double cross = dx[i] * dy[i + 1] - dy[i] * dx[i + 1];
++      double dot = dx[i] * dx[i + 1] + dy[i] * dy[i + 1];
++      double angle = Math.atan2(Math.abs(cross), dot);
++      if (Math.abs(apart[i] - apart[i + 1]) > 1e-9) {
++        // Where the rules change (the edge of a rule area): a slanted run on the side where the
++        // two may be nearer, so that it never has them nearer than the other side allows.
++        double step = Math.abs(apart[i] - apart[i + 1]);
++        if (apart[i] < apart[i + 1]) {
++          double back = Math.min(step, len[i] - taken[i]);
++          taken[i] += back;
++          off.add(new double[] {p[0] + apart[i] * nx0 - back * dx[i], p[1] + apart[i] * ny0 - back * dy[i]});
++          off.add(new double[] {p[0] + apart[i + 1] * nx1, p[1] + apart[i + 1] * ny1});
++        } else {
++          double forth = Math.min(step, len[i + 1]);
++          taken[i + 1] += forth;
++          off.add(new double[] {p[0] + apart[i] * nx0, p[1] + apart[i] * ny0});
++          off.add(
++              new double[] {
++                p[0] + apart[i + 1] * nx1 + forth * dx[i + 1], p[1] + apart[i + 1] * ny1 + forth * dy[i + 1]
++              });
++        }
++        continue;
++      }
++      double s = apart[i];
++      if (angle < 1e-9) {
++        off.add(new double[] {p[0] + s * nx0, p[1] + s * ny0});
++        continue;
++      }
++      if (dot < -0.999) {
++        return null; // (the line turns back on itself)
++      }
++      boolean inside = cross * sign > 0; // the rider is on the inside of the turn
++      if (inside || angle <= 1.5 * Relax.ARC_STEP) {
++        double reach = s * Math.tan(angle / 2.0);
++        if (inside) {
++          taken[i] += reach;
++          taken[i + 1] += reach;
++          if (taken[i] > len[i] + 1e-9 || taken[i + 1] > len[i + 1] + 1e-9) {
++            return null; // the corner is tighter than the offset: it would fold
++          }
++        }
++        off.add(new double[] {p[0] + s * (nx0 + nx1) / (1.0 + dot), p[1] + s * (ny0 + ny1) / (1.0 + dot)});
++      } else {
++        // Round the outside of a sharp corner: an arc about it.
++        int steps = (int) Math.ceil(angle / Relax.ARC_STEP);
++        double turn = cross > 0 ? angle : -angle;
++        for (int k = 0; k <= steps; k++) {
++          double w = turn * k / steps;
++          double c = Math.cos(w);
++          double sn = Math.sin(w);
++          off.add(new double[] {p[0] + s * (nx0 * c - ny0 * sn), p[1] + s * (nx0 * sn + ny0 * c)});
++        }
++      }
++    }
++    for (int i = 0; i < m; i++) {
++      if (taken[i] > len[i] + 1e-9) {
++        return null;
++      }
++    }
++    off.add(
++        new double[] {
++          pts.get(m)[0] - sign * apart[m - 1] * dy[m - 1], pts.get(m)[1] + sign * apart[m - 1] * dx[m - 1]
++        });
++    // From its own line at each of the two gates a slanted run to the parallel, as long as wide.
++    double total = Relax.polylineLength(off);
++    double in = Geo.hypot(ra.x() - off.get(0)[0], ra.y() - off.get(0)[1]);
++    double out = Geo.hypot(rb.x() - off.get(off.size() - 1)[0], rb.y() - off.get(off.size() - 1)[1]);
++    if (!(in + out < total)) {
++      return null;
++    }
++    List<double[]> line = new ArrayList<>(b.subList(0, ra.seg() + 1));
++    add(line, new double[] {ra.x(), ra.y()});
++    for (double[] p : between(off, in, total - out)) {
++      add(line, p);
++    }
++    add(line, new double[] {rb.x(), rb.y()});
++    for (double[] p : b.subList(rb.seg() + 1, b.size())) {
++      add(line, p);
++    }
++    if (line.size() < 2) {
++      return null;
++    }
++    return reversed ? new ArrayList<>(line.reversed()) : line;
++  }
++
++  /**
++   * The centreline distance the two traces keep where the leading one lies in the areas of {@code
++   * its} and the rider in those of {@code mine}: half of each one's width there, and the pair's
++   * gap (the larger of the two places'), never less than the clearance the two keep anyway.
++   */
++  private static double apart(
++      Rules rules, Pair pair, int layer, int netLead, int netRider, long its, long mine) {
++    double between = rules.pair(Rules.track(netLead, layer, its), Rules.track(netRider, layer, mine));
++    return (rules.widthIn(netLead, layer, its) + rules.widthIn(netRider, layer, mine)) / 2.0
++        + Math.max(pair.gapIn(rules, its, between), pair.gapIn(rules, mine, between));
++  }
++
++  /** Adds a point to a line unless it is where the line ends already. */
++  private static void add(List<double[]> line, double[] p) {
++    if (line.isEmpty()
++        || Geo.hypot(p[0] - line.get(line.size() - 1)[0], p[1] - line.get(line.size() - 1)[1]) > 1e-7) {
++      line.add(p);
++    }
++  }
++
++  /** The part of a line between two lengths along it. */
++  private static List<double[]> between(List<double[]> line, double from, double to) {
++    List<double[]> out = new ArrayList<>();
++    double done = 0.0;
++    for (int k = 0; k + 1 < line.size(); k++) {
++      double[] p = line.get(k);
++      double[] q = line.get(k + 1);
++      double l = Geo.hypot(q[0] - p[0], q[1] - p[1]);
++      if (l > 0.0 && done + l >= from && done <= to) {
++        double t0 = Math.max(0.0, (from - done) / l);
++        double t1 = Math.min(1.0, (to - done) / l);
++        if (out.isEmpty()) {
++          out.add(new double[] {p[0] + t0 * (q[0] - p[0]), p[1] + t0 * (q[1] - p[1])});
++        }
++        out.add(new double[] {p[0] + t1 * (q[0] - p[0]), p[1] + t1 * (q[1] - p[1])});
++      }
++      done += l;
++    }
++    return out;
++  }
++}
+diff --git a/src/main/java/to/etc/weaveengine/realize/Drc.java b/src/main/java/to/etc/weaveengine/realize/Drc.java
+index 5d15f0d..9c92418 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Drc.java
++++ b/src/main/java/to/etc/weaveengine/realize/Drc.java
+@@ -139,6 +139,20 @@ public final class Drc {
+   /** Checks the traces of one layer against that layer's copper, the board edge and each other. */
+   public static List<Violation> check(
+       Board board, Map<Integer, List<double[]>> polylines, Map<Integer, Integer> wireNet, int layer) {
++    return check(board, polylines, wireNet, layer, null);
++  }
++
++  /**
++   * {@link #check(Board, Map, Map, int)} of the traces of the wires {@code only} (null: of all):
++   * each of them against the copper, the edge and every other trace. What a full check finds that
++   * names none of them is not found here.
++   */
++  public static List<Violation> check(
++      Board board,
++      Map<Integer, List<double[]>> polylines,
++      Map<Integer, Integer> wireNet,
++      int layer,
++      java.util.Set<Integer> only) {
+     Rules rules = board.rules;
+     double slack = Math.max(TOL, rules.margin * MARGIN_SLACK);
+     List<Violation> out = new ArrayList<>();
+@@ -169,6 +183,9 @@ public final class Drc {
+       }
+       Spatial.Tree tree = new Spatial.Tree(shapes);
+       for (Piece p : pieces) {
++        if (only != null && !only.contains(p.wire())) {
++          continue;
++        }
+         for (int c : tree.dwithin(p.line(), far + widest - slack)) {
+           int net = copper.get(c).net();
+           if (net >= 0 && net == p.net()) {
+@@ -193,6 +210,9 @@ public final class Drc {
+     // Trace to board edge.
+     Geometry boundary = board.outline.getBoundary(); // the edge and its cutouts
+     for (Piece p : pieces) {
++      if (only != null && !only.contains(p.wire())) {
++        continue;
++      }
+       LineString line = p.line();
+       double need = edge + p.half();
+       double dist = line.distance(boundary);
+@@ -213,15 +233,20 @@ public final class Drc {
+     double reach = rules.widestAny() + 2 * widest - slack;
+     for (int i = 0; i < pieces.size(); i++) {
+       Piece a = pieces.get(i);
++      if (only != null && !only.contains(a.wire())) {
++        continue;
++      }
+       for (int j : tree.dwithin(a.line(), reach)) {
+-        if (i >= j) {
++        Piece b = pieces.get(j);
++        // (each two once: with all of them the earlier piece first; of two that are both asked
++        // for likewise, and one that is not asked for is met only from the one that is)
++        if (i == j || (i > j && (only == null || only.contains(b.wire())))) {
+           continue;
+         }
+-        Piece b = pieces.get(j);
+         if (a.wire() == b.wire()) {
+           continue;
+         }
+-        int[] pair = {a.wire(), b.wire()};
++        int[] pair = i < j ? new int[] {a.wire(), b.wire()} : new int[] {b.wire(), a.wire()};
+         double need = rules.pair(a.side(), b.side()) + a.half() + b.half();
+         if (wireNet.getOrDefault(pair[0], -1).equals(wireNet.getOrDefault(pair[1], -2))) {
+           continue; // one net: its traces may touch, overlap and share a trunk
+diff --git a/src/main/java/to/etc/weaveengine/realize/Relax.java b/src/main/java/to/etc/weaveengine/realize/Relax.java
+index 983fdcd..ab94adc 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Relax.java
++++ b/src/main/java/to/etc/weaveengine/realize/Relax.java
+@@ -16,6 +16,7 @@ import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Locals;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+ import to.etc.weaveengine.geom.Spatial;
+@@ -260,6 +261,12 @@ public final class Relax {
+     /** Per wire: what its net's class asks beyond the base clearance ({@link Rules#clearanceExtra}). */
+     final Map<Integer, Double> more = new LinkedHashMap<>();
+ 
++    /**
++     * The wires of the differential pairs laid as one ({@code TopoState.rider}), each with its
++     * pair: the two keep the pair's gap from each other.
++     */
++    final Map<Integer, Pair> twin = new HashMap<>();
++
+     /** Where local rules hold: the answers about places, and each vertex's place (else null). */
+     final Locals.View view;
+ 
+@@ -306,6 +313,13 @@ public final class Relax {
+         half.put(e.getKey(), board.rules.extra(e.getValue()));
+         more.put(e.getKey(), board.rules.clearanceExtra(e.getValue()));
+       }
++      for (var e : state.rider.entrySet()) {
++        Pair pair = Coupled.pairOf(board, wireNet.get(e.getKey()), wireNet.get(e.getValue()));
++        if (pair != null) {
++          twin.put(e.getKey(), pair);
++          twin.put(e.getValue(), pair);
++        }
++      }
+       // Corners of each wire's own two pads. A wire owes its own pad no clearance, so it is not
+       // held away from them (that would bend it right after the pad).
+       for (var e : pmap.padEdges.entrySet()) {
+@@ -346,12 +360,26 @@ public final class Relax {
+       if (n1 == wireNet.get(w2) && n1 >= 0) {
+         return 0.0;
+       }
++      int n2 = wireNet.get(w2);
++      // The two of a differential pair laid as one: the pair's gap, where that is more.
++      Pair pair = twin.isEmpty() ? null : twin.get(w1);
++      if (pair != null && !pair.equals(twin.get(w2))) {
++        pair = null;
++      }
+       if (view == null) {
+-        return d + half.get(w1) + half.get(w2) + pyMax(more.get(w1), more.get(w2));
++        double s = d + half.get(w1) + half.get(w2) + pyMax(more.get(w1), more.get(w2));
++        if (pair != null) {
++          double between = board.rules.between(n1, n2);
++          s += pair.gapAt(board.rules, null, between) - between;
++        }
++        return s;
+       }
+       // (where local rules hold: the two traces' widths there, and what the rules give the pair)
+-      int n2 = wireNet.get(w2);
+-      return (view.width(n1, p, true) + view.width(n2, p, true)) / 2.0 + view.between(n1, n2, p);
++      double between = view.between(n1, n2, p);
++      if (pair != null) {
++        between = pair.gapAt(board.rules, p, between);
++      }
++      return (view.width(n1, p, true) + view.width(n2, p, true)) / 2.0 + between;
+     }
+ 
+     /** The place of a vertex of the map, for the local rules. */
+@@ -1453,8 +1481,71 @@ public final class Relax {
+     double bestSum = 0.0;
+     for (int round = 0; round < repairRounds + 1; round++) {
+       Report report = new Report();
+-      Map<Integer, List<double[]>> lines = board.rules.split(relax(state, board, cuts, report), pmap.layer);
+-      List<Drc.Violation> violations = Drc.check(board, lines, wireNet, pmap.layer);
++      Map<Integer, List<double[]>> pulled = relax(state, board, cuts, report);
++      Map<Integer, List<double[]>> lines = board.rules.split(pulled, pmap.layer);
++      List<Drc.Violation> violations;
++      // The second trace of each differential pair laid as one, as the first one's parallel
++      // where the check has nothing against it (from the edges of its pads, else from the gates
++      // the two share); else as it was pulled, by itself.
++      Map<Integer, List<List<double[]>>> ways =
++          state.rider.isEmpty() ? Map.of() : Coupled.parallels(state, board, pulled);
++      Map<Integer, List<double[]>> twins = new LinkedHashMap<>();
++      for (var e : ways.entrySet()) {
++        twins.put(e.getKey(), e.getValue().remove(0));
++      }
++      Set<Integer> again = null; // the riders whose line has changed since the last check
++      violations = List.of();
++      while (true) {
++        if (!twins.isEmpty() || again != null) {
++          Map<Integer, List<double[]>> with = new LinkedHashMap<>(pulled);
++          with.putAll(twins); // (a key that is there keeps its place)
++          lines = board.rules.split(with, pmap.layer);
++        }
++        if (again == null) {
++          violations = Drc.check(board, lines, wireNet, pmap.layer);
++        } else {
++          // Only they are checked again: what the check found that names none of them stands.
++          List<Drc.Violation> stand = new ArrayList<>();
++          for (Drc.Violation v : violations) {
++            boolean changed = false;
++            for (int w : v.wires) {
++              changed |= again.contains(w);
++            }
++            if (!changed) {
++              stand.add(v);
++            }
++          }
++          stand.addAll(Drc.check(board, lines, wireNet, pmap.layer, again));
++          violations = stand;
++        }
++        // What the check objects to: a parallel it names goes; of two parallels it names
++        // together, the one of the wire that came later.
++        Set<Integer> named = new HashSet<>();
++        for (Drc.Violation v : violations) {
++          int both = 0;
++          int most = -1;
++          for (int w : v.wires) {
++            if (twins.containsKey(w)) {
++              both++;
++              most = Math.max(most, w);
++            }
++          }
++          if (both > 0) {
++            named.add(most);
++          }
++        }
++        if (named.isEmpty()) {
++          break;
++        }
++        for (int w : named) { // its next way, or none
++          if (ways.get(w).isEmpty()) {
++            twins.remove(w);
++          } else {
++            twins.put(w, ways.get(w).remove(0));
++          }
++        }
++        again = named;
++      }
+       double compensated = 0.0; // (Python's sum(): compensated)
+       for (Drc.Violation v : violations) {
+         compensated += v.required - v.distance;
+diff --git a/src/main/java/to/etc/weaveengine/topo/Kernel.java b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+index 2b4f9ed..17a1e8b 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Kernel.java
++++ b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+@@ -191,6 +191,12 @@ public final class Kernel {
+     /** Per edge, or null: no corridor. */
+     public boolean[] corridor;
+ 
++    /**
++     * Per edge, or null: the places on it the wire may take (bit p: place p); 0: any. (A wire
++     * that is to lie beside another on the gates of that one.)
++     */
++    public long[] only;
++
+     public boolean relaxed;
+     public double pres;
+     public boolean useHist;
+@@ -328,6 +334,7 @@ public final class Kernel {
+     final boolean usePenalty = penalty != null;
+     final boolean[] corridor = q.corridor;
+     final boolean useCorridor = corridor != null;
++    final long[] only = q.only;
+     final boolean relaxed = q.relaxed;
+     final double pres = q.pres;
+     final boolean useHist = q.useHist;
+@@ -497,6 +504,9 @@ public final class Kernel {
+         }
+         int nxt = tr[o + 1];
+         int pb = tr[o + 5] != 0 ? r : nb - r;
++        if (only != null && only[b] != 0 && ((only[b] >> pb) & 1) == 0) {
++          continue;
++        }
+         if (((ride[b] >> pb) & 1) != 0) {
+           c += tlen[2 * he + j] * (here ? RIDE : 1.0);
+         } else {
+diff --git a/src/main/java/to/etc/weaveengine/topo/Search.java b/src/main/java/to/etc/weaveengine/topo/Search.java
+index 9749213..44a77a5 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Search.java
++++ b/src/main/java/to/etc/weaveengine/topo/Search.java
+@@ -179,6 +179,12 @@ public final class Search {
+ 
+     public Set<Integer> corridor;
+ 
++    /**
++     * Gate -> the places on it the wire may take (bit p: place p); a gate not named: any. For a
++     * wire that is to lie beside another on that one's gates.
++     */
++    public Map<Integer, Long> only;
++
+     /** Adds a per-gate cost (candidate diversification). */
+     public Map<Integer, Double> penalty;
+ 
+@@ -225,6 +231,11 @@ public final class Search {
+       return this;
+     }
+ 
++    public Options only(Map<Integer, Long> places) {
++      only = places;
++      return this;
++    }
++
+     public Options penalty(Map<Integer, Double> p) {
+       penalty = p;
+       return this;
+@@ -470,6 +481,12 @@ public final class Search {
+         q.corridor[e] = true;
+       }
+     }
++    if (o.only != null && !o.only.isEmpty()) {
++      q.only = new long[pmap.numEdges];
++      for (var e : o.only.entrySet()) {
++        q.only[e.getKey()] = e.getValue();
++      }
++    }
+     double[] t = here ? pmap.padCentre.get(dstPad) : o.target;
+     q.tx = t[0];
+     q.ty = t[1];
+diff --git a/src/main/java/to/etc/weaveengine/topo/TopoState.java b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+index 747be8a..0d1dac7 100644
+--- a/src/main/java/to/etc/weaveengine/topo/TopoState.java
++++ b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
++import java.util.TreeMap;
+ import java.util.TreeSet;
+ import to.etc.weaveengine.util.IntList;
+ 
+@@ -55,6 +56,15 @@ public final class TopoState {
+ 
+   public Map<Integer, Set<Integer>> byNet = new HashMap<>();
+ 
++  /**
++   * The two wires of a differential pair laid as one: the wire that rides -> the wire it lies
++   * beside on every gate they share. The planner sets and clears it ({@code plan.Context}); the
++   * state only carries it (a wire taken out and put in again by its id keeps its entry), for
++   * the drawing, which keeps the pair's gap between the two and draws the rider as the other's
++   * parallel.
++   */
++  public Map<Integer, Integer> rider = new TreeMap<>();
++
+   public double[] hist;
+ 
+   /** Counts the times a wire has come or gone: what was worked out from the wires holds while it stands. */
+@@ -122,6 +132,7 @@ public final class TopoState {
+     for (var e : byNet.entrySet()) {
+       s.byNet.put(e.getKey(), new TreeSet<>(e.getValue()));
+     }
++    s.rider = new TreeMap<>(rider);
+     s.hist = hist.clone();
+     s.epoch = epoch;
+     s.stamp = stamp.clone();
+@@ -453,6 +464,23 @@ public final class TopoState {
+     weight.remove(wireId);
+   }
+ 
++  /**
++   * Gives wire {@code wireId}, which is in, another weight: the loads of its gates are counted
++   * again. (The wire of a differential pair that carries what the pair takes beyond its two
++   * traces.)
++   */
++  public void reweigh(int wireId, double w) {
++    if (weight.get(wireId) == w) {
++      return;
++    }
++    epoch++;
++    weight.put(wireId, w);
++    for (Step s : wirePath.get(wireId)) {
++      load[s.edge()] = tally(s.edge());
++      stamp[s.edge()] = epoch;
++    }
++  }
++
+   /** What {@link #snapshot} takes and {@link #restore} puts back. */
+   public record Snapshot(
+       List<int[]> order,
+@@ -460,7 +488,8 @@ public final class TopoState {
+       Map<Integer, List<Step>> paths,
+       double[] load,
+       Map<Integer, Double> weight,
+-      Map<Integer, Integer> nets) {}
++      Map<Integer, Integer> nets,
++      Map<Integer, Integer> rider) {}
+ 
+   public Snapshot snapshot() {
+     // The nets go too: a snapshot is also restored elsewhere (a raced variant's parent, a routing
+@@ -478,11 +507,13 @@ public final class TopoState {
+         nets.put(e.getKey(), n);
+       }
+     }
+-    return new Snapshot(order, corner.clone(), paths, load.clone(), new HashMap<>(weight), nets);
++    return new Snapshot(
++        order, corner.clone(), paths, load.clone(), new HashMap<>(weight), nets, new TreeMap<>(rider));
+   }
+ 
+   public void restore(Snapshot snap) {
+     net.putAll(snap.nets());
++    rider = new TreeMap<>(snap.rider());
+     epoch++;
+     stamp = new long[snap.order().size()];
+     Arrays.fill(stamp, epoch);
+diff --git a/src/test/java/to/etc/weaveengine/PairRoutingTest.java b/src/test/java/to/etc/weaveengine/PairRoutingTest.java
+new file mode 100644
+index 0000000..f0427a9
+--- /dev/null
++++ b/src/test/java/to/etc/weaveengine/PairRoutingTest.java
+@@ -0,0 +1,135 @@
++package to.etc.weaveengine;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.List;
++import org.junit.jupiter.api.Test;
++import to.etc.weaveengine.board.Board;
++import to.etc.weaveengine.geom.Geo;
++import to.etc.weaveengine.plan.Options;
++import to.etc.weaveengine.plan.Pairs;
++import to.etc.weaveengine.plan.PlanBoards;
++import to.etc.weaveengine.realize.Relax;
++
++/**
++ * Differential pairs routed as pairs, end to end ({@code plan.Coupling}, {@code
++ * realize.Coupled}): the two traces of a pair whose pads lie side by side run through the same
++ * gaps at the pair's gap; where that cannot be, each net is routed by itself; and a board
++ * without pairs routes as it did.
++ */
++class PairRoutingTest {
++  /** The one wire of a net in a result. */
++  private static int wireOf(RoutingResult result, int net) {
++    int found = -1;
++    for (var e : result.wireNet.entrySet()) {
++      if (e.getValue() == net && result.polylines.containsKey(e.getKey())) {
++        assertEquals(-1, found, "net " + net + " has more than one trace");
++        found = e.getKey();
++      }
++    }
++    assertTrue(found >= 0, "net " + net + " has no trace");
++    return found;
++  }
++
++  @Test
++  void aPairWithItsPadsSideBySideIsDrawnAtItsGap() {
++    for (double pitch : new double[] {1.0, 2.0}) {
++      Board board = PlanBoards.pairBoard(pitch);
++      RoutingResult result = RouterTest.route(board);
++      assertTrue(result.unrouted.isEmpty());
++      RouterTest.assertClean(board, result);
++      Pairs.Report r = result.pairs.get(0);
++      assertTrue(r.routed() && r.coupled());
++      // Both on one layer, with no via, and all but the ends at the pads side by side: the two
++      // widths' halves and the gap of 0.3 mm apart, where the nets' clearance alone is 0.2.
++      assertEquals(r.p().layers(), r.n().layers());
++      assertEquals(1, r.p().layers().size());
++      assertEquals(0, r.p().vias() + r.n().vias());
++      assertTrue(r.share() > (pitch == 1.0 ? 0.85 : 0.7), "share " + r.share());
++      List<double[]> p = result.polylines.get(wireOf(result, 0));
++      List<double[]> n = result.polylines.get(wireOf(result, 1));
++      for (double x = 9.0; x <= 22.0; x += 1.0) {
++        double least = Double.POSITIVE_INFINITY;
++        for (int k = 0; k + 1 < p.size(); k++) {
++          least = Math.min(least, Geo.line(List.of(p.get(k), p.get(k + 1))).distance(Geo.point(x, yAt(n, x))));
++        }
++        assertEquals(0.5, least, 1e-3, "at x " + x);
++      }
++      // The two lengths differ by no more than the two slanted runs at the pads take.
++      assertTrue(r.differ() < pitch, "differ " + r.differ());
++      String said = to.etc.weaveengine.cli.Cli.pairNote(r, result.board);
++      assertTrue(said.contains("laid as a pair, " + Math.round(100 * r.share()) + " % of the length"), said);
++    }
++  }
++
++  /** Where the line is at x (it runs from left to right). */
++  private static double yAt(List<double[]> line, double x) {
++    for (int k = 0; k + 1 < line.size(); k++) {
++      double[] a = line.get(k);
++      double[] b = line.get(k + 1);
++      if ((a[0] - x) * (b[0] - x) <= 0 && a[0] != b[0]) {
++        return a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1]);
++      }
++    }
++    throw new AssertionError("no point at x " + x);
++  }
++
++  /**
++   * A wall on the front between the two ends of the pair, with a slit in it that has room for one
++   * trace and not for the two of the pair with their gap: the pair cannot go through as one.
++   */
++  @Test
++  void aPairThatDoesNotFitThroughAGapIsRoutedAsTwoNets() {
++    Board board = PlanBoards.pairBoard();
++    for (double[] y : new double[][] {{0.0, 9.6}, {10.4, 20.0}}) {
++      board.addKeepout(
++          List.of(
++              new double[] {14.5, y[0]},
++              new double[] {15.5, y[0]},
++              new double[] {15.5, y[1]},
++              new double[] {14.5, y[1]}),
++          PlanBoards.FRONT);
++    }
++    RoutingResult result = RouterTest.route(board);
++    assertTrue(result.unrouted.isEmpty());
++    RouterTest.assertClean(board, result);
++    Pairs.Report r = result.pairs.get(0);
++    assertTrue(r.routed());
++    assertFalse(r.coupled());
++    // One of the two has the slit, the other goes under the wall on the back.
++    assertEquals(2, r.p().vias() + r.n().vias());
++    // With the pairs switched off the board routes as well, and no better.
++    Options off = new Options();
++    off.pairs = false;
++    RoutingResult alone = RouterTest.route(board, off);
++    assertTrue(alone.unrouted.isEmpty());
++    assertEquals(alone.vias.size(), result.vias.size());
++  }
++
++  @Test
++  void switchedOffEachNetOfAPairIsRoutedByItself() {
++    Options off = new Options();
++    off.pairs = false;
++    Board board = PlanBoards.pairBoard();
++    RoutingResult result = RouterTest.route(board, off);
++    assertTrue(result.unrouted.isEmpty());
++    RouterTest.assertClean(board, result);
++    Pairs.Report r = result.pairs.get(0);
++    assertTrue(r.routed());
++    assertFalse(r.coupled());
++    // Each pulled taut by itself: a pin pitch apart, not at the gap.
++    assertTrue(r.share() < 0.1, "share " + r.share());
++    // And exactly the routing of the board with no pair named on it.
++    Board plain = PlanBoards.pairBoard();
++    plain.pairs = new java.util.ArrayList<>();
++    RoutingResult alone = RouterTest.route(plain);
++    assertEquals(result.polylines.keySet(), alone.polylines.keySet());
++    for (int w : result.polylines.keySet()) {
++      assertEquals(
++          Geo.line(result.polylines.get(w)).toText(), Geo.line(alone.polylines.get(w)).toText());
++    }
++    assertEquals(Relax.polylineLength(result.polylines.get(wireOf(result, 0))), r.p().length(), 1e-9);
++  }
++}
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index 0e9ae20..68844d7 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -464,10 +464,19 @@ class RouterTest {
+     assertTrue(
+         said.startsWith("CLK: P " + Num.fixed(clk.p().length(), 3) + " mm on F.Cu and B.Cu, 2 vias; N ")
+             && said.endsWith(
+-                "lengths differ by " + Num.fixed(clk.differ(), 3) + " mm, OVER the limit of 0.5"),
++                "lengths differ by "
++                    + Num.fixed(clk.differ(), 3)
++                    + " mm, OVER the limit of 0.5; each by itself, 0 % of the length at the pair's gap"),
+         said);
+     said = to.etc.weaveengine.cli.Cli.pairNote(tx, result.board);
+-    assertTrue(said.endsWith("lengths differ by " + Num.fixed(tx.differ(), 3) + " mm"), said);
++    assertTrue(
++        said.endsWith(
++            "lengths differ by "
++                + Num.fixed(tx.differ(), 3)
++                + " mm; each by itself, 0 % of the length at the pair's gap"),
++        said);
++    // Neither is laid as a pair: every way changes layer, and a pair is laid as one on one layer.
++    assertFalse(tx.coupled() || clk.coupled());
+     // The same routing as without the pairs: they are a report.
+     Board single = twoPairBoard();
+     single.pairs = new ArrayList<>();
+diff --git a/src/test/java/to/etc/weaveengine/io/IoTest.java b/src/test/java/to/etc/weaveengine/io/IoTest.java
+index e5cd37a..a42148b 100644
+--- a/src/test/java/to/etc/weaveengine/io/IoTest.java
++++ b/src/test/java/to/etc/weaveengine/io/IoTest.java
+@@ -332,8 +332,8 @@ class IoTest {
+     }
+     assertTrue(Pair.named(Map.of(0, "A_P", 1, "B_N")).isEmpty());
+     assertEquals(
+-        "3 differential pairs: not routed as pairs yet, each net by itself; reported on after the"
+-            + " routing",
++        "3 differential pairs: laid as a pair where each net is one connection with its pads side"
++            + " by side at both ends, else each net by itself; reported on after the routing",
+         to.etc.weaveengine.cli.Cli.pairsNote(pairs));
+     assertEquals("", to.etc.weaveengine.cli.Cli.pairsNote(List.of()));
+   }
+@@ -383,7 +383,8 @@ class IoTest {
+     }
+     assertEquals(
+         "9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit"
+-            + " 0.13 to 0.15 mm): not routed as pairs yet, each net by itself; reported on after"
++            + " 0.13 to 0.15 mm): laid as a pair where each net is one connection with its pads"
++            + " side by side at both ends, else each net by itself; reported on after"
+             + " the routing",
+         to.etc.weaveengine.cli.Cli.pairsNote(pairs));
+     assertTrue(
+@@ -426,13 +427,18 @@ class IoTest {
+     }
+     Ran ran = cli(dsn, "--quiet", "--workers", "1", "-o", tmp.resolve("pairs.ses").toString());
+     assertEquals(0, ran.status(), ran.out() + ran.err());
+-    assertTrue(ran.out().contains("\n2 differential pairs: not routed as pairs yet"), ran.out());
++    assertTrue(ran.out().contains("\n2 differential pairs: laid as a pair where"), ran.out());
++    // TX has its pads side by side at both ends and is laid as a pair; the pads of CLK are too
++    // far apart at one end for its length, and its two nets are routed each by itself.
+     assertTrue(
+-        ran.out().contains("\n  differential pairs, each net routed by itself:\n    /a/TX: P 20.000 mm on ")
++        ran.out().contains("\n  differential pairs, 1 of 2 laid as a pair:\n    /a/TX: P ")
+             && ran.out().contains("\n    CLK: P 20.000 mm on ")
+             && ran.out().contains("; N 15.000 mm on "),
+         ran.out());
+-    Matcher m = Pattern.compile("CLK: .*; lengths differ by (\\S+) mm\n").matcher(ran.out());
++    assertTrue(Pattern.compile("/a/TX: .*; laid as a pair, \\d+ % of the length at the pair's gap\n").matcher(ran.out()).find(), ran.out());
++    Matcher m =
++        Pattern.compile("CLK: .*; lengths differ by (\\S+) mm; each by itself, 0 % of the length at the pair's gap\n")
++            .matcher(ran.out());
+     assertTrue(m.find(), ran.out());
+     assertEquals(5.0, Double.parseDouble(m.group(1)), 1e-3);
+   }
+diff --git a/src/test/java/to/etc/weaveengine/plan/CouplingTest.java b/src/test/java/to/etc/weaveengine/plan/CouplingTest.java
+new file mode 100644
+index 0000000..b332273
+--- /dev/null
++++ b/src/test/java/to/etc/weaveengine/plan/CouplingTest.java
+@@ -0,0 +1,280 @@
++package to.etc.weaveengine.plan;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNotNull;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import org.junit.jupiter.api.Test;
++import to.etc.weaveengine.board.Board;
++import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.topo.Step;
++import to.etc.weaveengine.topo.TopoState;
++import to.etc.weaveengine.util.IntList;
++
++/**
++ * The two nets of a differential pair laid as one ({@link Coupling}), on the context: the mate
++ * goes in beside the one that is routed, the two come and go together, and where the mate cannot
++ * lie beside it each is routed by itself.
++ */
++class CouplingTest {
++  private static Connection of(Context ctx, int net) {
++    for (Connection c : ctx.conns.values()) {
++      if (c.netId == net && c.parent == null) {
++        return c;
++      }
++    }
++    throw new AssertionError("no connection of net " + net);
++  }
++
++  /** Whether the two wires are neighbours on every gate both cross, and how many those are. */
++  private static int sideBySide(Context ctx, Connection a, Connection b) {
++    TopoState state = ctx.layers.get(a.layer).state;
++    Set<Integer> gates = new HashSet<>();
++    for (Step s : state.wirePath.get(a.wireId)) {
++      gates.add(s.edge());
++    }
++    int shared = 0;
++    for (Step s : state.wirePath.get(b.wireId)) {
++      if (gates.contains(s.edge())) {
++        IntList row = state.gateOrder.get(s.edge());
++        assertEquals(1, Math.abs(row.index(a.wireId) - row.index(b.wireId)), "gate " + s.edge());
++        shared++;
++      }
++    }
++    return shared;
++  }
++
++  private static void assertEmpty(Context ctx) {
++    for (Layer layer : ctx.layers) {
++      assertTrue(layer.state.wirePath.isEmpty());
++      assertTrue(layer.state.rider.isEmpty());
++      assertTrue(layer.paths.isEmpty());
++      for (int e = 0; e < layer.pmap.numEdges; e++) {
++        assertEquals(0, layer.state.usage(e));
++        assertEquals(0.0, layer.state.load[e], 1e-9);
++      }
++    }
++  }
++
++  @Test
++  void thePairsThatCanBeLaidAsOneAreFound() {
++    Context ctx = ContextTest.context(PlanBoards.pairBoard(), new Options());
++    Connection p = of(ctx, 0);
++    Connection n = of(ctx, 1);
++    assertEquals(n.wireId, p.mate);
++    assertEquals(p.wireId, n.mate);
++    assertNull(of(ctx, 2).mate);
++    // gap 0.3 where the two would keep 0.2 from each other: the pair takes 0.1 mm more than two
++    assertEquals(0.1 / ctx.board.rules.pitch(), p.pairExtra, 1e-9);
++    assertEquals(p.weight + n.weight + p.pairExtra, ctx.asked(p), 1e-12);
++    // Switched off, and where the pads are too far apart for the length, there are no mates.
++    Options off = new Options();
++    off.pairs = false;
++    assertNull(of(ContextTest.context(PlanBoards.pairBoard(), off), 0).mate);
++    Board wide = PlanBoards.pairBoard();
++    wide.pads.set(2, Pad.rect(1, 5, 16.0, 0.6, 0.6, 1, 0.0, "", Set.of(0)));
++    assertNull(of(ContextTest.context(wide, new Options()), 0).mate);
++    // A net of three pads is two connections: no pair laid as one.
++    Board three = PlanBoards.pairBoard();
++    three.pads.add(Pad.rect(20, 15, 3, 0.6, 0.6, 1, 0.0, "", Set.of(0)));
++    assertNull(of(ContextTest.context(three, new Options()), 0).mate);
++  }
++
++  @Test
++  void theMateIsLaidBesideTheOneThatIsRouted() {
++    Context ctx = ContextTest.context(PlanBoards.pairBoard(), new Options());
++    Connection p = of(ctx, 0);
++    Connection n = of(ctx, 1);
++    // Whichever is routed first takes the other with it: here the negative one.
++    Plan plan = Paths.find(ctx, n);
++    assertNotNull(plan);
++    assertTrue(plan.joints.isEmpty());
++    assertTrue(Paths.place(ctx, n, plan));
++    assertTrue(n.carries && p.rides && !n.rides && !p.carries);
++    assertTrue(p.routed() && n.routed());
++    assertEquals(n.layer, p.layer);
++    assertEquals(n.wireId, p.whole());
++    assertEquals(n.wireId, n.whole());
++    assertFalse(ctx.unrouted.contains(p.wireId) || ctx.unrouted.contains(n.wireId));
++    TopoState state = ctx.layers.get(n.layer).state;
++    assertEquals(Map.of(p.wireId, n.wireId), state.rider);
++    sideBySide(ctx, p, n);
++    assertTrue(state.checkInvariants());
++    // The one that was routed carries what the pair takes beyond its two traces.
++    assertEquals(n.weight + n.pairExtra, state.weight.get(n.wireId), 1e-12);
++    assertEquals(p.weight, state.weight.get(p.wireId), 1e-12);
++    for (Step s : state.wirePath.get(n.wireId)) {
++      assertEquals(state.tally(s.edge()), state.load[s.edge()], 1e-9);
++    }
++    // Once in, each is searched for at its own weight, and a commit of the rider is nothing.
++    assertEquals(p.weight, ctx.asked(p), 0.0);
++    assertTrue(Paths.place(ctx, p, null));
++    // Only the one that leads has copper of its own in the count of detours.
++    assertEquals(Set.of(n.wireId), ctx.copper().keySet());
++  }
++
++  @Test
++  void theTwoOfAPairComeAndGoTogether() {
++    Ripup.checkUndo = true;
++    try {
++      Context ctx = ContextTest.context(PlanBoards.pairBoard(), new Options());
++      Connection p = of(ctx, 0);
++      Connection n = of(ctx, 1);
++      assertTrue(Paths.place(ctx, p, Paths.find(ctx, p)));
++      assertTrue(p.carries && n.rides);
++      Context.Snapshot laid = ctx.snapshot();
++      // Ripping the leader takes the rider out, and ripping the rider the leader.
++      for (Connection which : List.of(p, n)) {
++        ctx.rip(which.wireId);
++        assertFalse(p.routed() || n.routed() || p.carries || n.rides);
++        assertTrue(ctx.unrouted.contains(p.wireId) && ctx.unrouted.contains(n.wireId));
++        assertEmpty(ctx);
++        assertEquals(p.weight + n.weight + p.pairExtra, ctx.asked(n), 1e-12);
++        assertTrue(Paths.place(ctx, p, Paths.find(ctx, p)));
++        assertTrue(p.carries && n.rides);
++        Ripup.same(ctx, laid);
++      }
++      // Lifted by either name and put back, everything is as it was.
++      for (Connection which : List.of(p, n)) {
++        Context.Lifted saved = ctx.lift(which);
++        assertFalse(p.routed() || n.routed() || p.carries || n.rides);
++        assertEmpty(ctx);
++        ctx.putBack(which, saved);
++        assertTrue(p.carries && n.rides && !ctx.unrouted.contains(p.wireId) && !ctx.unrouted.contains(n.wireId));
++        Ripup.same(ctx, laid);
++      }
++      // A recorded commit is undone as one.
++      ctx.rip(p.wireId);
++      ctx.record();
++      assertTrue(ctx.commit(n, Paths.find(ctx, n)));
++      assertTrue(n.carries && p.rides);
++      ctx.undo();
++      assertFalse(p.routed() || n.routed() || n.carries || p.rides);
++      assertEmpty(ctx);
++      // A snapshot knows which two lie as one, on this context and on a copy of it.
++      ctx.restore(laid);
++      assertTrue(p.carries && n.rides && !ctx.unrouted.contains(p.wireId) && !ctx.unrouted.contains(n.wireId));
++      Ripup.same(ctx, laid);
++      Context copy = ctx.copy();
++      assertTrue(of(copy, 0).carries && of(copy, 1).rides);
++      copy.rip(of(copy, 1).wireId);
++      assertEmpty(copy);
++      assertTrue(p.carries && n.rides); // (the copy's own)
++      Ripup.same(ctx, laid);
++    } finally {
++      Ripup.checkUndo = false;
++    }
++  }
++
++  @Test
++  void whereTheMateCannotLieBesideItEachIsRoutedByItself() {
++    Context ctx = ContextTest.context(PlanBoards.pairBoard(), new Options());
++    Connection p = of(ctx, 0);
++    Connection n = of(ctx, 1);
++    Connection a = of(ctx, 2);
++    assertNotNull(a);
++    // A wire of another net between the two rows of pads all the way, from well before them to
++    // well beyond: the pair's two nets have it between them, and neither can lie beside the
++    // other.
++    Board between = PlanBoards.pairBoard(2.0);
++    between.pads.set(4, Pad.rect(2, 1.2, 10.0, 0.4, 0.4, 2, 0.0, "", Set.of(0)));
++    between.pads.set(5, Pad.rect(12, 28.8, 10.0, 0.4, 0.4, 2, 0.0, "", Set.of(0)));
++    ctx = ContextTest.context(between, new Options());
++    p = of(ctx, 0);
++    n = of(ctx, 1);
++    a = of(ctx, 2);
++    assertEquals(n.wireId, p.mate);
++    assertTrue(Paths.place(ctx, a, Paths.find(ctx, a)));
++    Plan plan = Paths.find(ctx, p);
++    assertNotNull(plan);
++    // The commit as a pair is refused and leaves nothing; placed, it goes in by itself.
++    Context.Snapshot before = ctx.snapshot();
++    if (plan.joints.isEmpty()) {
++      assertFalse(ctx.commit(p, plan));
++      Ripup.same(ctx, before);
++      assertFalse(p.routed() || n.routed());
++    }
++    assertTrue(Paths.place(ctx, p, plan));
++    assertTrue(p.routed() && !p.carries && !n.routed() && !n.rides);
++    assertTrue(ctx.unrouted.contains(n.wireId) && !ctx.unrouted.contains(p.wireId));
++    for (Layer layer : ctx.layers) {
++      assertTrue(layer.state.rider.isEmpty());
++      if (layer.state.wirePath.containsKey(p.wireId)) {
++        assertEquals(p.weight, layer.state.weight.get(p.wireId), 0.0);
++      }
++    }
++    // Its mate is then a connection like any other: searched at its own weight, routed alone.
++    assertEquals(n.weight, ctx.asked(n), 0.0);
++    assertTrue(Paths.place(ctx, n, Paths.find(ctx, n)));
++    assertTrue(n.routed() && !n.rides && !n.carries && !ctx.unrouted.contains(n.wireId));
++    // Ripping one of two that lie apart leaves the other.
++    ctx.rip(p.wireId);
++    assertTrue(n.routed() && !p.routed());
++  }
++
++  @Test
++  void aMateRoutedByItselfIsLaidBesideTheOneRoutedAfterIt() {
++    Ripup.checkUndo = true;
++    try {
++      Context ctx = ContextTest.context(PlanBoards.pairBoard(), new Options());
++      Connection p = of(ctx, 0);
++      Connection n = of(ctx, 1);
++      // Each by itself, as two nets that are no pair: at its own weight, the mate left open.
++      Paths.How alone = Paths.how();
++      alone.alone = true;
++      assertTrue(Paths.place(ctx, p, Paths.find(ctx, p, alone), alone));
++      assertTrue(p.routed() && !p.carries && !n.routed());
++      Context.Snapshot one = ctx.snapshot();
++      // The other is then routed for itself; in a try that is undone, all is as it was.
++      assertEquals(n.weight, ctx.asked(n), 0.0);
++      ctx.record();
++      assertTrue(Paths.place(ctx, n, Paths.find(ctx, n)));
++      assertTrue(n.carries && p.rides);
++      ctx.undo();
++      assertTrue(p.routed() && !p.rides && !n.routed() && !n.carries);
++      Ripup.same(ctx, one);
++      // Kept, the one that was there lies beside the one that came.
++      assertTrue(Paths.place(ctx, n, Paths.find(ctx, n)));
++      assertTrue(n.carries && p.rides);
++      assertEquals(n.layer, p.layer);
++      sideBySide(ctx, p, n);
++      TopoState state = ctx.layers.get(n.layer).state;
++      assertEquals(Map.of(p.wireId, n.wireId), state.rider);
++      assertEquals(n.weight + n.pairExtra, state.weight.get(n.wireId), 1e-12);
++      assertTrue(state.checkInvariants());
++    } finally {
++      Ripup.checkUndo = false;
++    }
++  }
++
++  @Test
++  void aPairTakenOffForARuleIsRoutedAsTwoNets() {
++    Context ctx = ContextTest.context(PlanBoards.pairBoard(), new Options());
++    Connection p = of(ctx, 0);
++    Connection n = of(ctx, 1);
++    assertTrue(Paths.place(ctx, p, Paths.find(ctx, p)));
++    assertTrue(p.carries && n.rides);
++    // (as the router does where the traces of a pair laid as one break a rule that no repair mends)
++    ctx.apart(n);
++    ctx.rip(n.wireId);
++    assertFalse(p.routed() || n.routed());
++    assertNull(ctx.partner(p));
++    assertEquals(p.weight, ctx.asked(p), 0.0);
++    assertTrue(Paths.place(ctx, p, Paths.find(ctx, p)));
++    assertTrue(p.routed() && !p.carries && !n.routed());
++    assertTrue(Paths.place(ctx, n, Paths.find(ctx, n)));
++    assertTrue(n.routed() && !n.carries && !p.rides);
++    for (Layer layer : ctx.layers) {
++      assertTrue(layer.state.rider.isEmpty());
++    }
++    // A connection of no pair has nothing to part.
++    ctx.apart(of(ctx, 2));
++    assertFalse(of(ctx, 2).apart);
++  }
++}
+diff --git a/src/test/java/to/etc/weaveengine/plan/PlanBoards.java b/src/test/java/to/etc/weaveengine/plan/PlanBoards.java
+index 98cd95b..9ea336b 100644
+--- a/src/test/java/to/etc/weaveengine/plan/PlanBoards.java
++++ b/src/test/java/to/etc/weaveengine/plan/PlanBoards.java
+@@ -9,6 +9,7 @@ import to.etc.weaveengine.TestBoards;
+ import to.etc.weaveengine.bench.Generators;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+ 
+@@ -49,6 +50,32 @@ public final class PlanBoards {
+     return board;
+   }
+ 
++  /** {@link #pairBoard(double)} with the pads of the pair a millimetre apart. */
++  public static Board pairBoard() {
++    return pairBoard(1.0);
++  }
++
++  /**
++   * A differential pair D_P, D_N (nets 0 and 1) with its pads {@code pitch} apart at both ends of
++   * a 20 mm run, and a net either side of it (2 and 3); all pads on the front of a two-layer
++   * board. The pair's gap is 0.3 mm where the nets' clearance is 0.2, its skew limit 0.5 mm.
++   */
++  public static Board pairBoard(double pitch) {
++    Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
++    String[] names = {"D_P", "D_N", "A", "B"};
++    double[] ys = {10.0 - pitch / 2.0, 10.0 + pitch / 2.0, 6.0, 14.0};
++    for (int i = 0; i < 4; i++) {
++      board.netNames.put(i, names[i]);
++      board.pads.add(Pad.rect(i, 5, ys[i], 0.6, 0.6, i, 0.0, "", FRONT));
++      board.pads.add(Pad.rect(10 + i, 25, ys[i], 0.6, 0.6, i, 0.0, "", FRONT));
++    }
++    Pair named = Pair.named(board.netNames).get(0);
++    board.pairs =
++        new ArrayList<>(
++            List.of(new Pair(named.name(), named.p(), named.n(), 0.3, 0.2, 0.5, Map.of())));
++    return board;
++  }
++
+   /** tests/conftest.py's grid board, with nets of four or five pads. */
+   public static Board multiBoard() {
+     Board board = TestBoards.gridBoard(6, 10.0, 4, 1.0);

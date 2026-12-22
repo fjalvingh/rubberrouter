@@ -1,0 +1,25 @@
++3V3
+/FPGA/U5
+/IO Banks/B.DIR0
+/MCU_~{RST}
+/LED_ACT
++1V1
++2V5
++5V
+/ENVB
+/FPGA/TDO
+/SCL
++15V
+/FPGA/TDI
+/D1
+/D0
+/IO Banks/B.DIR1
+/FPGA_DONE
+Net-(U74-DIR)
+/IO Banks/B.DIR7
+/IO Banks/B.DIR6
+/IO Banks/B.Q2
+/IO Banks/B.Q3
+/IO Banks/B.DIR2
+/IO Banks/B.Q1
+GND

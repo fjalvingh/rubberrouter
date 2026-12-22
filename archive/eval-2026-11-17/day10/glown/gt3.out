@@ -1,0 +1,31 @@
+gt3 (-Dwe.pairs.turn=true): rc 0 191/205 routed; 21 of 29 routed as a pair; 739.63 s 4537664 KB
+  pair /FPGA/RAM + LVDS/Z12: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 63 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z14: routed as a pair, tuned; coupled 79 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z13: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 87 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z15: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 81 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z11: routed as a pair, open; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z9: routed as a pair, open; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z7: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 66 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z0: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 66 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z10: routed as a pair, tuned; coupled 68 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z8: routed as a pair, open; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z6: routed as a pair, tuned; coupled 71 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z4: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 68 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z5: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 75 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z3: routed as a pair, 2 via pairs, tuned; coupled 78 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z1: routed as a pair, 2 via pairs, tuned; coupled 82 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z2: routed as a pair, tuned; coupled 79 %, skew 0.000
+  pair /ADC/A1: routed as two loose nets: R30-1 and R35-1 are 9.88 mm apart; coupled 58 %, skew 11.863
+  pair /ADC/A2: routed as a pair, 1 via pairs, from a port at both ends; coupled 86 %, skew 6.130
+  pair /ADC/A3: routed as a pair, 1 via pairs, from a port at one end; coupled 55 %, skew 11.890
+  pair /ADC/A4: routed as two loose nets: C50-1 and R38-1 are 9.84 mm apart; coupled 0 %, skew 12.305
+  pair /ADC/A2raw: routed as two loose nets: P has 3 pads and N 3, but no two ends; coupled 0 %, skew 0.124
+  pair /USB: routed as a pair, 1 via pairs, from a port at one end; coupled 65 %, skew 1.653
+  pair /ADC/A3raw: routed as two loose nets: P has 3 pads and N 3, but no two ends; coupled 0 %, skew 1.002
+  pair /ADC/A1raw: routed as two loose nets: P has 3 pads and N 3, but no two ends; coupled 0 %, skew 0.052
+  pair /ADC/A4raw: routed as two loose nets: P has 3 pads and N 3, but no two ends; coupled 0 %, skew 1.181
+  pair /IO Banks/Bank A/Vin: P and N would cross at an end: left open [end mid [140.26487323415293, -85.20487373415291] facing [0.7071067811865474, -0.7071067811865477] anchor [140.36492884369082, -85
+  pair /IO Banks/Bank D/Vin: routed as a pair, from a port at one end; coupled 58 %, skew 9.437
+  pair /IO Banks/Bank B/Vin: routed as a pair, from a port at one end; coupled 58 %, skew 9.434
+  pair /IO Banks/Bank C/Vin: P and N would cross at an end: left open [end mid [177.26487323415293, -85.20487373415291] facing [0.7071067811865474, -0.7071067811865477] anchor [177.36492884369082, -85
+build/eval-2026-11-17/day10/glown/gt3.ses: OK  trace-pad 0.1003 trace-trace 0.1006 (rule 0.1000) trace-edge 0.6017 (rule 0.5000) keepout 0.1010 | via-via 0.1620 holes 0.2620 (rule 0.2500) | NEW via-pad 0.1011 via-edge 0.9937 via-keepout 0.0086 outside 0 | wrongWidth [] crossings 0 viasInKeepout 0 | 3655 traces 504 vias, 1.0 s

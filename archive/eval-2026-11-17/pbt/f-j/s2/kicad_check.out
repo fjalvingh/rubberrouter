@@ -1,0 +1,12 @@
+9712 tracks, 215 vias 215 of 0.635/0.381
+19 zones filled
+warning  lib_footprint_issues         50
+warning  silk_edge_clearance          9
+warning  silk_over_copper             45
+warning  silk_overlap                 14
+warning  text_height                  57
+warning  text_thickness               5
+warning  via_dangling                 30
+unconnected_items (capped): 1
+ratsnest 296 connections, 1 open in 1 nets
+pairs: pocketbeagle.kicad_pcb: no pair with tracks (0 pairs by name)

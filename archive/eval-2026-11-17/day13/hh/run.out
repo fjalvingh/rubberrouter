@@ -1,0 +1,6 @@
+04:34:19 copied
+05:02:01 H2 end: 1215/1244 connection
+05:02:01 H1 end: 1217/1243 connection
+-rw-rw-r-- 1 USER USER  91871753 Dec 14 04:03 dg-r1
+-rw-rw-r-- 1 USER USER 211665184 Dec 14 04:34 dg-r2
+-rw-rw-r-- 1 USER USER 211624386 Dec 14 04:38 dg-r2

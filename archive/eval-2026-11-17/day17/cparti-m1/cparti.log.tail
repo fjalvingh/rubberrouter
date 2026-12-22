@@ -1,0 +1,40 @@
+    at C29: 5 connections open, 5 with no room in a gap. In the way: the router's own: the plane via of C29-2 (5), a via of /FPGA banks 34-35/IO_2 (4), the plane via of U1-T1 (2), a via of BTN4; traces of /FPGA banks 34-35/IO_0 (4), /FPGA banks 34-35/IO_6 (4), /FPGA banks 34-35/IO_7 (4), /FPGA banks 34-35/IO_1 (4), /config/PROGRAM, /FPGA banks 34-35/IO_11, /FPGA banks 34-35/IO_15
+    at C38: 5 connections open, 4 with no room in a gap, 1 with traces across the way. In the way: the router's own: the plane via of C38-1 (4), a via of HF_Bn_ctrl_V2 (4), the plane via of U1-K6, the plane via of U1-L6, a via of SPIm_SCK, the plane via of C38-2; traces of /FPGA banks 34-35/IO_14 (4), +1V8 (4), +3V3, BTN1
+    at U24: 1 connection and 4 plane pads (C125-2, C126-1, C127-1, U24-24) open, 1 walled in, 4 with no place for a via. In the way: the router's own: the plane via of C61-1, a via of SW0; traces of +1V0
+    at C51: 4 connections open, 4 with no room in a gap. In the way: the router's own: the way out of U1-R15 (4), the plane via of C51-2 (4), the way out of U1-T15 (4); traces of SRAM_A2 (4), SRAM_CE (4)
+    at C23: 3 connections open, 3 with no room in a gap. In the way: traces of SRAM_A13 (3)
+    at C48: 3 connections open, 1 with no room in a gap, 2 with traces across the way. In the way: the router's own: a via of SRAM_D2 (3), the way out of U1-K15, the way out of U1-J16; traces of SRAM_D3 (3), /FPGA banks 14-15/EMCCLK (3), SRAM_D2 (3), +3V3 (2), BTN0, SRAM_A4, /FPGA banks 34-35/IO_11, /FPGA banks 34-35/IO_15, SRAM_D0, Net-(U1A-IO_L3P_T0_DQS_PUDC_B_14), /LEDs/DIG_5, /LEDs/DIG_6 and 5 more
+    at C50: 3 connections open, 3 with no room in a gap. In the way: the router's own: the way out of U1-R6 (3), the plane via of C50-2 (3), a via of /FPGA banks 34-35/IO_2, the plane via of C29-2; traces of SRAM_LB (3), SRAM_A13 (2), /FPGA banks 34-35/IO_1, /FPGA banks 34-35/IO_6, /FPGA banks 34-35/IO_0, /FPGA banks 34-35/IO_7
+    at C28: 2 connections open, 2 with no room in a gap. In the way: the router's own: a via of B_{n}ON (2), a via of +3V3 (2), the plane via of U1-A11, the plane via of C53-1, a via of SYS_{lock}; traces of SYS_{lock} (2), BMUX_{lock} (2), SW0 (2), SW1 (2), B_{n}ON
+    at C57: 2 connections open, 2 with no room in a gap. In the way: the router's own: a via of FPGA_CFG_D2 (2), a via of DAC_D0 (2), the plane via of C57-2 (2), the way out of U1-H16, the plane via of U1-F16; traces of Net-(U1A-IO_L3P_T0_DQS_PUDC_B_14) (2), DAC_D2
+    at R5: 2 plane pads (FB4-2, R6-1) open, 2 with no place for a via. In the way: the board's own: pad island of GNDA, pad R6-2, 2 pads of R5, 2 pads of R68, pad U25-8, pad C120-2
+    at U25: 2 plane pads (C128-2, U25-7) open, 2 with no place for a via. In the way: the board's own: pad island of GNDA, pad C128-1, 3 pads of U25, pad R6-2, pad R68-2
+    at C14: 1 connection open, 1 with no room in a gap. In the way: traces of SRAM_LB
+    at C31: 1 connection open, 1 with no room in a gap. In the way: traces of /FPGA banks 34-35/IO_4, /FPGA banks 34-35/IO_9, /FPGA banks 34-35/IO_8
+    at J1: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad J1-A6
+    at R161: 1 connection open, 1 with traces across the way. In the way: traces of BMUX_{lock}, /LEDs/DIG_5, /LEDs/7SEG_{CLK}_5V, /LEDs/DIG_6, /LEDs/7SEG_{DIN}_5V, FPGA_CFG_D2, +1V8, FPGA_CFG_D0, /config/INIT, SPIm_SCK, DAC_MODE, /FPGA banks 34-35/IO_14 and 2 more
+    at R20: 1 connection open, 1 with traces across the way. In the way: the router's own: the dog-bone of U1-C4, the dog-bone of U1-D4; traces of SW5, SW6
+    at U4: 1 connection open, 1 with no room in a gap. In the way: traces of DAC_D8, DAC_D10
+    at island of GNDA: 1 plane pad (TP9-1) open, 1 with no place for a via. In the way: the board's own: pad island of GNDA, the board's edge
+  pours on layers that carry traces: 4 kept as their nets' copper (nothing else in them): +1V0, +1V8, +3V3, GNDA; 8 left to the fill (other nets' pads in them; routed as if not there): +5V (2), /Power/SW_5V, GND (2), GNDA, VDC, VDD; routed as traces, having no plane (an island a pad of its net): /Power/SW_5V, VDC
+  1 differential pair routed as pairs; 1 routed as two loose nets: /USB/USB_D+/- (U23-2 lies in the way out of U23-3 and U23-1, and no place near them to meet, and no place near them for the pair to start); laid alone first (122.2 s) and kept: 1 of 2; 1 too short to need coupling, routed as two loose nets; turned where needed: /USB/USB_D_P/_N (not laid) (the pairs laid again 1 time, 50.2 s); plane vias moved off their way: /USB/USB_D_P/_N (laid) (the pairs laid again 1 time, 46.9 s); 0 of 443 lines of the other nets cross a laid pair, 0 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /USB/USB_D_P/_N 0
+  8 nets end no wider than the pads they end on
+  39 of 48 plane pads with no place for a via are joined to their plane by a trace: C123-1, R102-2, C49-2, C53-2, C122-1, U1-A6, U1-C10, U1-J2, U1-L16, U1-T11, J16-19, J16-20, U4-1, C39-2, R11-1, C122-2, C26-1, C85-2, R67-2, C120-1, R151-2, R154-2, R152-2, R153-2, R29-1, R69-2, C84-2, R35-1, R33-1, R59-2, U8-7, U7-7, R155-1, C25-2, C65-2, C68-2, C67-2, U5-2, U5-2@1
+  ways out laid before routing at U1 68 of 69
+  dog-bone vias under U1 125 of 144; 125 kept
+  8 pads cannot be reached by any trace under these rules, and their connections are left open. 8 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): NT1-1, NT1-2, NT2-1, NT2-2, NT3-1, NT3-2, NT4-1, NT4-2.
+  differential pairs:
+    /USB/USB_D+/-: routed as two loose nets, a warning: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: U23-2 lies in the way out of U23-3 and U23-1, and no place near them to meet, and no place near them for the pair to start; P 5.482 mm on F.Cu; N OPEN, 3.093 mm on F.Cu; not routed in full; coupled 0 %, together 25 %
+    /USB/USB_D_P/_N: routed as a pair, tuned, laid alone first and kept; P 15.411 mm on F.Cu; N 15.411 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 86 %, together 97 %
+WARNING: 1 pair is too short to need coupling, routed as two loose nets:
+  /USB/USB_D+/- (P U23-3, J1-A6, J1-B6; N U23-1, J1-A7, J1-B7): routed as two loose nets: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: U23-2 lies in the way out of U23-3 and U23-1, and no place near them to meet, and no place near them for the pair to start
+  the plane nets as the routing leaves them, by an estimate of the fill: 7 connections open
+    +3V3: 150 pads in 7 groups (6 open; the largest 143, 5 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: U1-D7 | U1-E4 | U1-H15 | U1-N10 | U1-P7 | U1-J12 U1-M13
+    GND: 366 pads, joined; its fill in 620 on F.Cu, 1 on In1(GND).Cu, 186 on B.Cu pieces
+    +1V8: 18 pads in 2 groups (1 open; the largest 16, 0 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: U1-F8 U1-G8
+    +1V0: 26 pads, joined; its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces
+    +5V: 51 pads, joined; its fill in 19 on F.Cu, 2 on In2(VCC).Cu, 22 on B.Cu pieces
+    GNDA: 19 pads, joined; its fill in 19 on F.Cu, 1 on In1(GND).Cu, 1 on B.Cu pieces
+    +3.3VA: 9 pads, joined; its fill in 1 on In2(VCC).Cu piece
+    VDD: 11 pads, joined; its fill in 14 on F.Cu, 1 on In2(VCC).Cu pieces
+measured from cparti.ses: smallest gap trace-pad 0.1276, trace-trace 0.1272 (rule 0.127), trace-edge 0.3600 (rule 0.35), trace-keepout 0.1280 (not inside) mm; 0 crossings; widths as ruled -> OK

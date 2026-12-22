@@ -1,0 +1,1 @@
+build/eval-2026-11-17/day10/own/mb4/omnibone-mainboard.dsn seed 4 heat 8 16g

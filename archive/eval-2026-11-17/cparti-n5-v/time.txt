@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.viaPitches=46 -Xmx8g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/cparti-n5-v -cp build/eval-2026-11-17/cparti-n5-v/rr.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/cparti-n5-v/cparti.json boards-large/cparti.dsn -o build/eval-2026-11-17/cparti-n5-v/cparti.ses --workers 4 --portfolio 8 --heat 4 --seed 0"
+	User time (seconds): 17649.97
+	System time (seconds): 81.60
+	Percent of CPU this job got: 393%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:15:11
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9407668
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 82
+	Minor (reclaiming a frame) page faults: 13203788
+	Voluntary context switches: 1348831
+	Involuntary context switches: 92924
+	Swaps: 0
+	File system inputs: 11984
+	File system outputs: 6656
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,38 @@
+## no pairs kept
+ways out laid before routing at U1 93 of 93
+  93 balls want one, 0 of them of kept pairs, of which 0 got one
+  bones: dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest)
+  bones on balls of kept pairs: []
+  deep balls of routed nets with none: []
+## mb-on-s0/omnibone-mainboard.json: 9 pairs kept, 61 traces, 18 vias
+ways out laid before routing at U1 89 of 89
+  none: U1-A4 ring 1 PCIE_FPGA_TX_N  (of a kept pair)
+      way to (142.50, -136.50): [PAIR COPPER PCIE_FPGA_TX_P ]
+  none: U1-A8 ring 1 PCIE_MPU_TX_N  (of a kept pair)
+      way to (146.50, -136.50): []
+  none: U1-B4 ring 2 PCIE_FPGA_TX_P  (of a kept pair)
+      way to (142.00, -136.50): []
+      way to (143.00, -136.50): []
+  none: U1-B8 ring 2 PCIE_MPU_TX_P  (of a kept pair)
+      way to (146.00, -136.50): []
+      way to (147.00, -136.50): [PAIR COPPER PCIE_MPU_TX_N ]
+  93 balls want one, 4 of them of kept pairs, of which 0 got one
+  bones: dog-bone vias under U1 214 of 225 (67 of nets whose class has a larger via: a ball's via is the board's smallest)
+  bones on balls of kept pairs: []
+  deep balls of routed nets with none: [U1-E6(pair) PCIE_REFCLK_N, U1-F6(pair) PCIE_REFCLK_P]
+## mb-on-s1/omnibone-mainboard.json: 9 pairs kept, 61 traces, 18 vias
+ways out laid before routing at U1 89 of 89
+  none: U1-A4 ring 1 PCIE_FPGA_TX_N  (of a kept pair)
+      way to (142.50, -136.50): [PAIR COPPER PCIE_FPGA_TX_P ]
+  none: U1-A8 ring 1 PCIE_MPU_TX_N  (of a kept pair)
+      way to (146.50, -136.50): []
+  none: U1-B4 ring 2 PCIE_FPGA_TX_P  (of a kept pair)
+      way to (142.00, -136.50): []
+      way to (143.00, -136.50): []
+  none: U1-B8 ring 2 PCIE_MPU_TX_P  (of a kept pair)
+      way to (146.00, -136.50): []
+      way to (147.00, -136.50): [PAIR COPPER PCIE_MPU_TX_N ]
+  93 balls want one, 4 of them of kept pairs, of which 0 got one
+  bones: dog-bone vias under U1 214 of 225 (67 of nets whose class has a larger via: a ball's via is the board's smallest)
+  bones on balls of kept pairs: []
+  deep balls of routed nets with none: [U1-E6(pair) PCIE_REFCLK_N, U1-F6(pair) PCIE_REFCLK_P]

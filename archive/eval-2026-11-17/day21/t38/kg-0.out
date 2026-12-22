@@ -1,0 +1,6 @@
+70 traces added at 70 pads
+  copper_sliver                    3 -> 5
+  hole_clearance                   1 -> 2
+  starved_thermal                109 -> 57
+  track_dangling                   5 -> 6
+  unconnected                     19 -> 19

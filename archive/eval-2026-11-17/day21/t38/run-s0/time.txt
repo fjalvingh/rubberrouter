@@ -1,0 +1,35 @@
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 1 dog-bone vias used on one layer left out, 13 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 1224 traces are 1157 runs
+tidy: 0 ends that lead nowhere left out (0.0 mm), 0 vias used on one layer left out
+tidy: 0 runs laid on the layer their ends are on, 0 vias fewer
+tidy: 22 vias on a pad of their net, 8 moved off
+tidy: 322 straight pieces, 67.0 mm shorter, 36 times over 0.5 mm at once
+tidy: 143 corners rounded, 525 left sharp
+tidy: 4 runs put back, not to cut a plane
+tidy: the pass took 33.6 s
+spoke traces: 37 pads short of spokes on a layer (37 spokes lacking); 32 traces laid at 28 pads, 53.4 mm; 4.6 s
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.planes.spokeTraces=true -Xmx6g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/day21/t38/run-s0 -cp build/eval-2026-11-17/day21/t38/rr-t38b.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/day21/t38/run-s0/ulx3s.json boards-large/ulx3s.dsn -o build/eval-2026-11-17/day21/t38/run-s0/ulx3s.ses --workers 4 --portfolio 8 --seed 0"
+	User time (seconds): 4515.78
+	System time (seconds): 12.13
+	Percent of CPU this job got: 349%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 21:36.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5492148
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 6
+	Minor (reclaiming a frame) page faults: 4887852
+	Voluntary context switches: 524000
+	Involuntary context switches: 57718
+	Swaps: 0
+	File system inputs: 24
+	File system outputs: 4312
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

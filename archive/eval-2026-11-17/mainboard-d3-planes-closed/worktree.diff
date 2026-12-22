@@ -1,0 +1,643 @@
+diff --git a/README.md b/README.md
+index 3dc43cd..734ad12 100644
+--- a/README.md
++++ b/README.md
+@@ -82,7 +82,11 @@ with the reason.
+    (**B**) and run the design rules check.
+ 
+ Copper pours are left to KiCad: a net that has a zone is not routed as traces.
+-A pad its pour does not reach gets a via beside it down to the pour.
++A pad its pour does not reach gets a via beside it down to the pour, or a
++short trace to a via of its net that stands in the pour already.
++
++A rule area that forbids vias and allows tracks (a `via_keepout` in the DSN)
++takes no via of any kind; traces pass through it.
+ 
+ The known limitations are the Python's, listed in
+ [`../WeaveEngine/README.md`](../WeaveEngine/README.md): keep the KiCad files
+diff --git a/docs/architecture.md b/docs/architecture.md
+index f368777..32a7cbe 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -67,7 +67,7 @@ Units are millimetres as `double`, epsilon 1e-6.
+ | `Kicad` | reads the `.kicad_pcb`, `.kicad_pro` and `.kicad_dru` beside a DSN for what the DSN leaves out (design 4.1): local and hole clearances, drills, text and drawings on copper, custom pad outlines, mask openings, project minimums, named rule areas, courtyards and the custom rules; `apply` puts them on the `Design` (the rules as `Rules.locals`) |
+ | `Dru` | the `.kicad_dru` reader: rules, their layers and constraints (values with units, as KiCad reads them), and the conditions understood (`parseCondition`) |
+ | `Ses` | the Specctra session writer: wires as polyline paths, vias, teardrops as fans of short traces (`teardropTracks`) |
+-| `Check` | the independent check of a written SES against the rules: reads the session back and measures every trace against pads, keepouts, fixed copper and the board edge |
++| `Check` | the independent check of a written SES against the rules: reads the session back and measures every trace against pads, keepouts, fixed copper and the board edge, and every via against the areas that forbid vias and the holes of the other vias |
+ 
+ ### `geom`: geometry
+ 
+@@ -102,15 +102,15 @@ This is the core (design 6 to 9, 12.2).
+ |---|---|
+ | `Context` | the whole routing of one board: layers (`Layer`: map, state, barrier, capacities, history), connections, the unrouted set, airwire index, demand map, parameters, options. `decompose` and `spanningPairs` make the connections (a spanning tree per net over groups of touching pads); `commit`, `rip`, `lift`, `putBack`, `record`, `undo`, `snapshot`, `restore`; `wireCopper` (what a wire adds, a ride beside its net's copper counted as the search counts it); `copy` for a worker thread |
+ | `Connection` | a connection, or a piece of one through vias (`parent`, `pieces`, `sites`), with its marks of failure |
+-| `Paths`, `Plan`, `Legal` | the route of a connection across layers (`Paths.find`, design 12.3: a chain of searches, one per layer, seeded at via points), committing it with retries (`place`), the legal positions of vias (`Legal`), the result in pieces with joints (`Plan`) |
++| `Paths`, `Plan`, `Legal` | the route of a connection across layers (`Paths.find`, design 12.3: a chain of searches, one per layer, seeded at via points), committing it with retries (`place`), the legal positions of vias (`Legal`: free on every layer, outside `Board.viaKeepouts`), the result in pieces with joints (`Plan`) |
+ | `Candidates` | Phase 1: K diverse candidates per connection on the empty map, scored (`generateAll`); `routeBatch`, the reroute of a batch of connections used by every later phase |
+ | `Select` | Phase 1: one candidate per connection for all at once (iterated conditional modes, design 10) |
+ | `Commit` | Phase 2: commit in regret order, replaying the chosen candidate, then a corridor search, then a free one |
+ | `Ripup` | Phase 3 `negotiate` (negotiated congestion), and Phase 4 `settle`: `legalise`, `refine`, `fill`, `untangle` (undo long detours), `unvia` (vias that a wire in the way keeps: the wire is moved), `replan` (vias where a trace would do), `viaWorth` |
+ | `Slide` | vias moved towards the line between their traces' corners, with the geometry checked (design 13.3) |
+-| `Fanout` | after routing, a via beside each pad its net's pour does not reach (design 11.2) |
++| `Fanout` | after routing, a via beside each pad its net's pour does not reach (design 11.2), or a trace to a via of its net that stands in the pour already |
+ | `Dogbone` | before routing, a via in a gap of an area array (BGA) for each deep ball and each ball of a plane net, joined by a stub: the lattice of the array (`lattice`), the gaps by a least-cost assignment (`assign`, the gap away from the array's middle cheapest), each via and stub kept clear of everything (`Room`); the stub is a pad of the ball's net, the via stands for the ball in its connections (`Pad.boned`, `Pad.boneOf`, `Pad.terminal`) |
+-| `Room` | what a via and stub put down by themselves keep clear of, per layer, and the test of it (`Fanout`, `Dogbone`) |
++| `Room` | what a via and stub put down by themselves keep clear of, per layer, and the test of it (`Fanout`, `Dogbone`): clearances, the distance between drilled holes (within a net too), the areas that forbid vias |
+ | `Options` | the feature switches (phases, vias, slide, smooth, untangle, narrow, fanout, dogbone, teardrops, portfolio) |
+ | `Events`, `Progress` | the sinks a routing reports into: snapshots of the routing as it stands, progress per phase |
+ 
+@@ -208,7 +208,8 @@ This is the core (design 6 to 9, 12.2).
+      times; what still violates is dropped; a settle again if repair
+      disturbed anything; `Slide.slide`.
+ 5. **Fanout** (`Fanout.fanout`): vias from pads to their plane, placed last so
+-   that they take no room a trace needed.
++   that they take no room a trace needed. A pad beside a via of its net that
++   stands in the plane already (a dog-bone, a fanout via) is joined to that one.
+ 6. **Result.** `redundant` chooses what to draw of each net (a tree over
+    pads and vias, shortest wires first; a dog-bone's ball, stub and via are one
+    piece, and its via is no dead end); a dog-bone of a routed net that no trace
+diff --git a/src/main/java/to/etc/weaveengine/Settings.java b/src/main/java/to/etc/weaveengine/Settings.java
+index d105d73..83d8469 100644
+--- a/src/main/java/to/etc/weaveengine/Settings.java
++++ b/src/main/java/to/etc/weaveengine/Settings.java
+@@ -520,8 +520,12 @@ public final class Settings {
+           kept.add(o);
+         }
+       }
+-      notes.add("ignoring " + (board.obstacles.size() - kept.size()) + " keepout areas");
++      notes.add(
++          "ignoring "
++              + (board.obstacles.size() - kept.size() + board.viaKeepouts.size())
++              + " keepout areas");
+       board.obstacles = kept;
++      board.viaKeepouts = new ArrayList<>();
+     }
+     if (traceWidth > 0) {
+       rules.traceWidth = traceWidth;
+diff --git a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+index 2bec874..c593831 100644
+--- a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
++++ b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+@@ -184,6 +184,10 @@ public final class DumpRoute {
+     m.put("track_to_pad", o.measured().trackToPad);
+     m.put("track_to_track", o.measured().trackToTrack);
+     m.put("track_to_edge", o.measured().trackToEdge);
++    m.put("vias_in_keepout", o.measured().viasInKeepout);
++    if (Double.isFinite(o.measured().holeToHole)) {
++      m.put("hole_to_hole", o.measured().holeToHole);
++    }
+     m.put("crossings", o.measured().crossings);
+     dump.put("measured", m);
+     dump.put("printed", text.toString(StandardCharsets.UTF_8));
+diff --git a/src/main/java/to/etc/weaveengine/board/Board.java b/src/main/java/to/etc/weaveengine/board/Board.java
+index a3c4680..a5e6018 100644
+--- a/src/main/java/to/etc/weaveengine/board/Board.java
++++ b/src/main/java/to/etc/weaveengine/board/Board.java
+@@ -34,6 +34,12 @@ public final class Board {
+   /** Drawings on KiCad's Margin layer: kept clear of by {@code plan.Fanout} only. */
+   public List<Geometry> margin = new ArrayList<>();
+ 
++  /**
++   * Areas no via may stand in, though traces may pass (a DSN's {@code via_keepout}; in KiCad a rule
++   * area that forbids vias only). On whatever layer they are drawn: a via goes through them all.
++   */
++  public List<Geometry> viaKeepouts = new ArrayList<>();
++
+   public List<Component> components = new ArrayList<>();
+ 
+   public Board(Polygon outline) {
+@@ -63,6 +69,7 @@ public final class Board {
+     b.planeNets = planeNets;
+     b.pours = pours;
+     b.margin = margin;
++    b.viaKeepouts = viaKeepouts;
+     b.components = components;
+     return b;
+   }
+@@ -79,6 +86,21 @@ public final class Board {
+     obstacles.add(new Obstacle(Geo.polygon(vertices), -1, layers));
+   }
+ 
++  public void addViaKeepout(List<double[]> vertices) {
++    viaKeepouts.add(Geo.polygon(vertices));
++  }
++
++  /**
++   * Where the centre of a via of radius {@code r} may not be for the via keepouts (its copper stays
++   * out of them by the rules' margin), or null if the board has none.
++   */
++  public Geometry noVias(double r) {
++    if (viaKeepouts.isEmpty()) {
++      return null;
++    }
++    return Geo.buffer(Geo.union(viaKeepouts), r + rules.margin);
++  }
++
+   /** Whether traces may be routed on a layer: not on a power plane's. */
+   public boolean traces(int layer) {
+     return !powerLayers.contains(layer);
+diff --git a/src/main/java/to/etc/weaveengine/board/Rules.java b/src/main/java/to/etc/weaveengine/board/Rules.java
+index 08cd7b5..3a5013f 100644
+--- a/src/main/java/to/etc/weaveengine/board/Rules.java
++++ b/src/main/java/to/etc/weaveengine/board/Rules.java
+@@ -41,6 +41,12 @@ public final class Rules {
+   /** What a via asks of foreign copper beyond {@code clearance} (0: nothing; see {@link #apart}). */
+   public double viaClearance = 0.0;
+ 
++  /**
++   * mm between the walls of two drilled holes, of one net or of two (KiCad's default minimum; the
++   * board's own from its project).
++   */
++  public double holeToHole = 0.25;
++
+   /** Safety margin, already in {@code clearance}; added to every clearance an item asks for itself. */
+   public double margin = 0.0;
+ 
+@@ -75,6 +81,7 @@ public final class Rules {
+     r.viaDiameter = viaDiameter;
+     r.viaDrill = viaDrill;
+     r.viaClearance = viaClearance;
++    r.holeToHole = holeToHole;
+     r.margin = margin;
+     r.minWidth = minWidth;
+     r.netDrawn = new LinkedHashMap<>(netDrawn);
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index 6a70258..68660b7 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -528,8 +528,12 @@ public final class Cli {
+           kept.add(o);
+         }
+       }
+-      out.println("ignoring " + (design.board.obstacles.size() - kept.size()) + " keepout areas");
++      out.println(
++          "ignoring "
++              + (design.board.obstacles.size() - kept.size() + design.board.viaKeepouts.size())
++              + " keepout areas");
+       design.board.obstacles = kept;
++      design.board.viaKeepouts = new ArrayList<>();
+     }
+     if (args.traceWidth != null && args.traceWidth != 0.0) {
+       rules.traceWidth = args.traceWidth;
+@@ -632,6 +636,11 @@ public final class Cli {
+                       + ": vias pass, no trace is routed there"
+                       + " (--route-power-layers routes on them too)"));
+     }
++    if (!design.board.viaKeepouts.isEmpty()) {
++      int n = design.board.viaKeepouts.size();
++      out.println(
++          n + (n == 1 ? " area forbids" : " areas forbid") + " vias and lets traces through");
++    }
+     // Route slightly wider than the rules; report against the rules themselves.
+     double wantClearance = rules.clearance;
+     double wantEdge = rules.edgeClearanceOrDefault();
+@@ -778,6 +787,14 @@ public final class Cli {
+             + m.crossings
+             + " crossings; widths "
+             + (m.wrongWidth.isEmpty() ? "as ruled" : "WRONG for " + String.join(", ", m.wrongWidth))
++            + (m.viasInKeepout == 0 ? "" : "; " + m.viasInKeepout + " vias in an area that forbids vias")
++            + (m.holeToHole >= m.requiredHoles - 1.1e-3
++                ? ""
++                : "; via holes "
++                    + fixed(m.holeToHole, 4)
++                    + " apart (rule "
++                    + Num.g(m.requiredHoles)
++                    + ")")
+             + " -> "
+             + (m.ok() ? "OK" : "VIOLATIONS"));
+     if (args.svg != null) {
+diff --git a/src/main/java/to/etc/weaveengine/io/Check.java b/src/main/java/to/etc/weaveengine/io/Check.java
+index 5e470eb..1875bd4 100644
+--- a/src/main/java/to/etc/weaveengine/io/Check.java
++++ b/src/main/java/to/etc/weaveengine/io/Check.java
+@@ -62,6 +62,15 @@ public final class Check {
+     public List<String> wrongWidth = new ArrayList<>();
+     public int crossings = 0;
+ 
++    /** Vias whose copper is in an area that forbids vias ({@code Board.viaKeepouts}). */
++    public int viasInKeepout = 0;
++
++    /** Smallest gap between the holes of two vias, of one net or of two. */
++    public double holeToHole = Double.POSITIVE_INFINITY;
++
++    /** What the rules ask of it. */
++    public double requiredHoles = 0.0;
++
+     /** Includes the short wide traces that make up teardrops. */
+     public int traces = 0;
+ 
+@@ -79,7 +88,9 @@ public final class Check {
+           && trackToEdge >= requiredEdge - tol
+           && trackToKeepout >= -tol
+           && wrongWidth.isEmpty()
+-          && crossings == 0;
++          && crossings == 0
++          && viasInKeepout == 0
++          && holeToHole >= requiredHoles - tol;
+     }
+   }
+ 
+@@ -204,6 +215,22 @@ public final class Check {
+       geoms.add(l.shape());
+     }
+     Spatial.Tree tree = new Spatial.Tree(geoms);
++    // The vias themselves: none in an area that forbids them, their holes apart.
++    out.requiredHoles = rules.holeToHole;
++    Geometry noVias = board.viaKeepouts.isEmpty() ? null : Geo.union(board.viaKeepouts);
++    List<Via> drilled = session.vias();
++    for (int i = 0; i < drilled.size(); i++) {
++      Via v = drilled.get(i);
++      if (noVias != null
++          && noVias.distance(Geo.point(v.x(), v.y())) < rules.viaDiameter / 2.0 - 1.1e-3) {
++        out.viasInKeepout++;
++      }
++      for (int j = i + 1; j < drilled.size(); j++) {
++        Via u = drilled.get(j);
++        out.holeToHole =
++            Math.min(out.holeToHole, Geo.hypot(v.x() - u.x(), v.y() - u.y()) - rules.viaDrill);
++      }
++    }
+     if (rules.local()) {
+       measureLocal(design, session, out, cl, outline, layerIndex, pads, padNet, keepouts, tree);
+       return out;
+diff --git a/src/main/java/to/etc/weaveengine/io/Dsn.java b/src/main/java/to/etc/weaveengine/io/Dsn.java
+index 553393a..e0ecb65 100644
+--- a/src/main/java/to/etc/weaveengine/io/Dsn.java
++++ b/src/main/java/to/etc/weaveengine/io/Dsn.java
+@@ -678,6 +678,17 @@ public final class Dsn {
+         board.powerLayers.add(i);
+       }
+     }
++    // An area that keeps vias out and lets traces through. KiCad writes it once for each of its
++    // layers; a via goes through every layer, so it is one area whatever the layers used.
++    for (List<Object> k : children(structure, "via_keepout")) {
++      for (Object desc : k.subList(1, k.size())) {
++        Shape got = desc instanceof List ? shape(desc, scale) : null;
++        if (got != null
++            && board.viaKeepouts.stream().noneMatch(g -> g.equalsExact(got.geom(), 1e-9))) {
++          board.viaKeepouts.add(got.geom());
++        }
++      }
++    }
+ 
+     // A KiCad board beside the DSN says more than its export does (io/Kicad); first, which rule
+     // areas let traces through.
+diff --git a/src/main/java/to/etc/weaveengine/io/Kicad.java b/src/main/java/to/etc/weaveengine/io/Kicad.java
+index 1f3ce28..a0c0d83 100644
+--- a/src/main/java/to/etc/weaveengine/io/Kicad.java
++++ b/src/main/java/to/etc/weaveengine/io/Kicad.java
+@@ -248,6 +248,7 @@ public final class Kicad {
+     out.put("via_annulus", getOrZero(rules, "min_via_annular_width"));
+     out.put("via_diameter", getOrZero(rules, "min_via_diameter"));
+     out.put("min_drill", getOrZero(rules, "min_through_hole_diameter"));
++    out.put("hole_to_hole", getOrZero(rules, "min_hole_to_hole"));
+     return out;
+   }
+ 
+@@ -1257,6 +1258,9 @@ public final class Kicad {
+               + Num.g(drill)
+               + " mm, the board's minimum ring and drill");
+     }
++    if (r.getOrDefault("hole_to_hole", 0.0) > 0.0) {
++      rules.holeToHole = r.get("hole_to_hole");
++    }
+     double hole = r.getOrDefault("hole_clearance", 0.0);
+     if (hole > (rules.viaDiameter - rules.viaDrill) / 2.0 + 1e-9) {
+       rules.viaClearance = hole - (rules.viaDiameter - rules.viaDrill) / 2.0;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Dogbone.java b/src/main/java/to/etc/weaveengine/plan/Dogbone.java
+index 16edcb7..0b64745 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Dogbone.java
++++ b/src/main/java/to/etc/weaveengine/plan/Dogbone.java
+@@ -164,7 +164,7 @@ public final class Dogbone {
+     double r = rules.viaDiameter / 2.0;
+     boolean local = rules.local();
+     double edge = rules.edgeClearanceOrDefault();
+-    Geometry insideVia = Geo.buffer(board.outline, -(edge + r));
++    Geometry insideVia = Room.viaCentres(board, r, edge);
+     Geometry inEdge = Geo.buffer(board.outline, -edge);
+     Geometry margin = null;
+     if (!board.margin.isEmpty()) {
+diff --git a/src/main/java/to/etc/weaveengine/plan/Fanout.java b/src/main/java/to/etc/weaveengine/plan/Fanout.java
+index 781983a..28a69ce 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Fanout.java
++++ b/src/main/java/to/etc/weaveengine/plan/Fanout.java
+@@ -35,9 +35,11 @@ import to.etc.weaveengine.geom.Spatial;
+  * each such pad gets a via beside it where a via may stand among everything else (pads, keepouts,
+  * the traces and vias of other nets, on every layer) and lands inside a plane of its net, joined to
+  * the pad by a short straight trace that keeps its clearances too and is no wider than the pad is
+- * across (where the board's minimum width is known, and never below it or a local rule's); or it shares a via of its net
+- * placed close by. Done after routing, it never takes room a trace needed; a pad with no such place
+- * is left as it was, and named.
++ * across (where the board's minimum width is known, and never below it or a local rule's); or it
++ * shares a via of its net close by, one placed here or one the board has in a plane of the net
++ * already (a dog-bone). A via stands in no area that forbids vias, and its hole keeps the rules'
++ * distance from every other hole. Done after routing, it never takes room a trace needed; a pad
++ * with no such place is left as it was, and named.
+  */
+ public final class Fanout {
+   /** Rays round a pad a via is tried along. */
+@@ -123,7 +125,7 @@ public final class Fanout {
+     java.util.function.IntToDoubleFunction keepOf = room::keepOf;
+     boolean local = rules.local();
+     double edge = rules.edgeClearanceOrDefault();
+-    Geometry insideVia = Geo.buffer(board.outline, -(edge + r));
++    Geometry insideVia = Room.viaCentres(board, r, edge);
+     Geometry inEdge = Geo.buffer(board.outline, -edge);
+     Geometry margin = null; // (KiCad holds copper off these too)
+     if (!board.margin.isEmpty()) {
+@@ -175,6 +177,22 @@ public final class Fanout {
+       }
+     }
+ 
++    // The vias these nets have on the board already (dog-bones) that stand in a plane of their
++    // net: a pad beside one is joined to it, as to a via placed here.
++    Map<Integer, List<Pad>> standing = new LinkedHashMap<>();
++    for (Pad v : board.pads) {
++      if (v.isVia && wanted.contains(v.netId)) {
++        double[] vc = v.centre();
++        Point at = Geo.point(vc[0], vc[1]);
++        for (PourFill pf : pours.getOrDefault(v.netId, List.of())) {
++          if (pf.inner().contains(at)) {
++            standing.computeIfAbsent(v.netId, k -> new ArrayList<>()).add(v);
++            break;
++          }
++        }
++      }
++    }
++
+     List<Pad> vias = new ArrayList<>();
+     List<Trace> traces = new ArrayList<>();
+     List<Pad> left = new ArrayList<>();
+@@ -226,6 +244,12 @@ public final class Fanout {
+           near.add(v);
+         }
+       }
++      for (Pad v : standing.getOrDefault(pad.netId, List.of())) {
++        double[] vc = v.centre();
++        if (pad.shape.distance(Geo.point(vc[0], vc[1])) - r <= SHARE) {
++          near.add(v);
++        }
++      }
+       near.sort(Comparator.comparingDouble(v -> Geo.hypot(v.centre()[0] - start[0], v.centre()[1] - start[1])));
+       Pad shared = null;
+       for (Pad v : near) {
+@@ -236,6 +260,11 @@ public final class Fanout {
+       }
+       if (shared != null) {
+         traces.add(new Trace(pad.netId, layer, List.of(start, shared.centre()), cap));
++        // (later vias and stubs keep clear of this stub too)
++        room.addTrack(
++            stub(rules, local, pad.netId, layer, List.of(start, shared.centre()), half, cap),
++            pad.netId,
++            layer);
+         continue;
+       }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/plan/Legal.java b/src/main/java/to/etc/weaveengine/plan/Legal.java
+index ba6b16a..1a8be24 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Legal.java
++++ b/src/main/java/to/etc/weaveengine/plan/Legal.java
+@@ -11,7 +11,8 @@ import to.etc.weaveengine.geom.Geo;
+ 
+ /**
+  * Where a via's centre may be (plan/path.py {@code Legal}): inside every layer's free space, shrunk
+- * so that the via copper keeps its clearance from fixed copper and the board edge. The exact
++ * so that the via copper keeps its clearance from fixed copper and the board edge, and outside the
++ * areas that forbid vias ({@code Board.viaKeepouts}). The exact
+  * regions, and a coarse grid of them for testing many points at once. Other vias and the traces are
+  * checked separately.
+  *
+@@ -50,6 +51,13 @@ public final class Legal {
+       regions.add(region);
+       locators.add(new IndexedPointInAreaLocator(region));
+     }
++    // (and out of the areas that forbid vias)
++    Geometry none = ctx.board.noVias(rules.viaDiameter / 2.0 / Math.cos(Math.PI / 16.0));
++    if (none != null) {
++      Geometry region = Geo.difference(ctx.board.outline, none);
++      regions.add(region);
++      locators.add(new IndexedPointInAreaLocator(region));
++    }
+     double[] b = Geo.bounds(ctx.board.outline);
+     x0 = b[0];
+     y0 = b[1];
+diff --git a/src/main/java/to/etc/weaveengine/plan/Room.java b/src/main/java/to/etc/weaveengine/plan/Room.java
+index 1318d35..71c9314 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Room.java
++++ b/src/main/java/to/etc/weaveengine/plan/Room.java
+@@ -1,7 +1,9 @@
+ package to.etc.weaveengine.plan;
+ 
+ import java.util.ArrayList;
++import java.util.Collections;
+ import java.util.HashSet;
++import java.util.IdentityHashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
+@@ -25,9 +27,6 @@ final class Room {
+   /** Net -2: a keepout. */
+   static final int KEEPOUT = -2;
+ 
+-  /** mm a via keeps from a through-hole pad of its own net (drill to drill: KiCad's default minimum). */
+-  static final double HOLES = 0.25;
+-
+   /**
+    * Something on a layer to keep clear of: shape, net (-2: keepout), what it asks of foreign copper,
+    * and for the local rules, what it asks of its own ({@link Rules#apart}) and what it is to them.
+@@ -45,9 +44,15 @@ final class Room {
+   private final List<Spatial.Tree> trees = new ArrayList<>();
+   private final boolean[] stale;
+ 
+-  /** The through-hole pads (a drill a via keeps {@link #HOLES} from, even within the net). */
++  /**
++   * The through-hole pads (a drill a via keeps {@code rules.holeToHole} from, even within the net;
++   * the pad's copper stands for its hole, whose size the board does not give).
++   */
+   private final Set<Geometry> through = new HashSet<>();
+ 
++  /** The vias, the board's and the added ones: a new via's hole keeps {@code rules.holeToHole} from theirs. */
++  private final Set<Geometry> vias = Collections.newSetFromMap(new IdentityHashMap<>());
++
+   /** mm: the most anything asks (what a test looks round a shape for). */
+   double widest;
+ 
+@@ -82,12 +87,24 @@ final class Room {
+       }
+     }
+     for (Pad p : board.pads) {
+-      if (!p.isVia && (p.layers == null || (p.layers.size() == nlayers && nlayers > 1))) {
++      if (p.isVia) {
++        vias.add(p.shape);
++      } else if (p.layers == null || (p.layers.size() == nlayers && nlayers > 1)) {
+         through.add(p.shape);
+       }
+     }
+   }
+ 
++  /**
++   * Where the centre of a new via may be for the board's edge and its via keepouts: {@code r} the
++   * via's radius, {@code edge} what copper keeps from the edge.
++   */
++  static Geometry viaCentres(Board board, double r, double edge) {
++    Geometry inside = Geo.buffer(board.outline, -(edge + r));
++    Geometry none = board.noVias(r);
++    return none == null ? inside : Geo.difference(inside, none);
++  }
++
+   /** What a via of {@code net} keeps from foreign copper. */
+   double keepOf(int net) {
+     return rules.apart(net, rules.viaClearance);
+@@ -125,6 +142,7 @@ final class Room {
+ 
+   /** A via of {@code net}, on every layer. */
+   void addVia(Pad via) {
++    vias.add(via.shape);
+     for (int i = 0; i < nlayers; i++) {
+       add(i, new Thing(via.shape, via.netId, keepOf(via.netId), rules.viaClearance,
+           local ? Rules.side(via.netId, Locals.VIA, i, rules.maskOf(via.shape, i)) : null));
+@@ -169,7 +187,9 @@ final class Room {
+ 
+   /**
+    * Whether {@code shape} (copper of {@code net}) keeps {@code need} from everything foreign on
+-   * {@code layer}, and, if {@code drilled} (a via), {@link #HOLES} from every through-hole pad.
++   * {@code layer}, and, if {@code drilled} (a via), its hole {@code rules.holeToHole} from the hole
++   * of every through-hole pad and every via, of its own net too: copper of one net may touch, two
++   * holes may not.
+    * Where local rules hold, the pair's clearance by the rules: the new copper as a via or a trace
+    * where it is, what it asks of its own beyond them as {@code need} does.
+    */
+@@ -180,10 +200,20 @@ final class Room {
+     if (t == null) {
+       return true;
+     }
+-    for (int i : t.dwithin(shape, widest + need)) {
++    Coordinate at = drilled ? shape.getEnvelopeInternal().centre() : null;
++    double look = Math.max(widest + need, drilled ? rules.viaDrill + rules.holeToHole : 0.0);
++    for (int i : t.dwithin(shape, look)) {
+       Thing th = things.get(layer).get(i);
++      if (drilled
++          && vias.contains(th.shape())
++          && at.distance(th.shape().getEnvelopeInternal().centre())
++              < rules.viaDrill + rules.holeToHole - 1e-9) {
++        return false; // (hole to hole: every via has the board's one drill)
++      }
+       if (th.net() == net) {
+-        if (drilled && through.contains(th.shape()) && shape.distance(th.shape()) < HOLES - 1e-9) {
++        if (drilled
++            && through.contains(th.shape())
++            && shape.distance(th.shape()) < rules.holeToHole - 1e-9) {
+           return false; // (drill to drill, even within the net)
+         }
+         continue;
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index 9a3e0fa..3a9af49 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -393,6 +393,42 @@ class RouterTest {
+     assertEquals(Set.of(1), two.powerLayers);
+   }
+ 
++  /**
++   * An area that forbids vias and lets traces through, over the middle of the wall board: the
++   * vias stand outside it, the traces on the back cross it. The check of the written session
++   * counts vias in such an area.
++   */
++  @Test
++  void routedViasStayOutOfAnAreaThatForbidsVias(@TempDir Path tmp) throws Exception {
++    Board free = twoLayerWallBoard();
++    Board board = twoLayerWallBoard();
++    board.addViaKeepout(
++        pts(new double[] {9, 0}, new double[] {21, 0}, new double[] {21, 20}, new double[] {9, 20}));
++    Geometry area = board.viaKeepouts.get(0);
++    RoutingResult result = route(board);
++    assertTrue(result.unrouted.isEmpty() && result.stats.routed == 3);
++    assertEquals(6, result.vias.size());
++    for (Pad via : result.vias) {
++      assertFalse(via.shape.intersects(area), () -> "via at " + via.centre()[0]);
++    }
++    assertClean(board, result);
++    String out = tmp.resolve("novias.ses").toString();
++    Ses.writeSes(design("novias", board), result, out);
++    Check.Measured m = Check.measure(design("novias", board), out);
++    assertEquals(0, m.viasInKeepout);
++    assertTrue(m.ok());
++
++    // Without the area the vias go beside the wall, inside it; the check says so.
++    RoutingResult before = route(free);
++    long inside = before.vias.stream().filter(v -> v.shape.intersects(area)).count();
++    assertTrue(inside > 0);
++    String was = tmp.resolve("free.ses").toString();
++    Ses.writeSes(design("free", free), before, was);
++    Check.Measured bad = Check.measure(design("free", board), was);
++    assertEquals(inside, bad.viasInKeepout);
++    assertFalse(bad.ok());
++  }
++
+   /** A through-hole pad is on a power plane's layer too, but no trace reaches it there. */
+   @Test
+   void throughHolePadsAreNotJoinedOnAPowerLayer() {
+diff --git a/src/test/java/to/etc/weaveengine/io/IoTest.java b/src/test/java/to/etc/weaveengine/io/IoTest.java
+index 154d40b..883795a 100644
+--- a/src/test/java/to/etc/weaveengine/io/IoTest.java
++++ b/src/test/java/to/etc/weaveengine/io/IoTest.java
+@@ -157,6 +157,28 @@ class IoTest {
+     assertEquals(Set.of(1), some.powerLayers);
+   }
+ 
++  /**
++   * An area that forbids vias only is written once for each of its layers: it is one area, and no
++   * obstacle to traces.
++   */
++  @Test
++  void viaKeepoutsAreRead() throws Exception {
++    Board plain = load("plain.dsn", KICAD_STYLE).board;
++    assertTrue(plain.viaKeepouts.isEmpty());
++    String with =
++        KICAD_STYLE.replace(
++            "(via \"Via[0-1]_800:400_um\")",
++            "(via_keepout \"\" (polygon F.Cu 0  2000 -1000  8000 -1000  8000 -3000  2000 -3000  2000 -1000))\n"
++                + "(via_keepout \"\" (polygon B.Cu 0  2000 -1000  8000 -1000  8000 -3000  2000 -3000  2000 -1000))\n"
++                + "(via \"Via[0-1]_800:400_um\")");
++    assertTrue(with.contains("via_keepout"));
++    Board board = load("novias.dsn", with).board;
++    assertEquals(1, board.viaKeepouts.size());
++    assertArrayEquals(new double[] {2, -3, 8, -1}, Geo.bounds(board.viaKeepouts.get(0)), 1e-9);
++    assertEquals(plain.obstacles.size(), board.obstacles.size());
++    assertEquals(6.6 * 2.6, board.noVias(0.3).getEnvelopeInternal().getArea(), 1e-9);
++  }
++
+   @Test
+   void dsnRoundTrip() throws Exception {
+     Board board = Generators.channel(6, 8);
+diff --git a/src/test/java/to/etc/weaveengine/plan/DogboneTest.java b/src/test/java/to/etc/weaveengine/plan/DogboneTest.java
+index bca18e5..796c5af 100644
+--- a/src/test/java/to/etc/weaveengine/plan/DogboneTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/DogboneTest.java
+@@ -195,6 +195,25 @@ public class DogboneTest {
+     assertEquals(3, Fanout.lonely(board).size());
+   }
+ 
++  /**
++   * An area that forbids vias over the left half of the array: the deep balls there get no
++   * dog-bone, those of the right half get theirs in gaps clear of the area.
++   */
++  @Test
++  void noDogboneInAnAreaThatForbidsVias() {
++    Board board = bga(8, Set.of());
++    assertEquals(16, Dogbone.place(board, 3).bones().size());
++    board.addViaKeepout(
++        List.of(new double[] {15, 15}, new double[] {20, 15}, new double[] {20, 25}, new double[] {15, 25}));
++    Dogbone.Result r = Dogbone.place(board, 3);
++    Map<Integer, Pad> pads = byId(r.board());
++    assertEquals(8, r.bones().size());
++    for (Dogbone.Bone b : r.bones()) {
++      assertFalse(pads.get(b.via()).shape.intersects(board.viaKeepouts.get(0)));
++      assertTrue(pads.get(b.ball()).centre()[0] > 20);
++    }
++  }
++
+   @Test
+   void noArrayNoDogbones() {
+     Board board = bga(8, Set.of());

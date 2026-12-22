@@ -1,0 +1,3 @@
+t26-dear2-p4: 483/483 15:09.46 |  trace-pad 0.1270, trace-trace 0.1270 (rule 0.127), trace-edge 0.5227 (rule 0.5), trace-ke | KiCad: clearance 27, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 7, solder_mask_bridge 199, starved_thermal 38,  ratsnest 831 connections, 2 open in 2 nets
+t26-dear4-p4: 479/479 17:39.34 |  trace-pad 0.1270, trace-trace 0.1271 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-ke | KiCad: clearance 20, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 5, solder_mask_bridge 199, starved_thermal 45,  ratsnest 831 connections, 4 open in 2 nets
+ULXDONE

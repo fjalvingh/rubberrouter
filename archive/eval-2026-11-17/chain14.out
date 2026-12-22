@@ -1,0 +1,8 @@
+01:27:28 bn level s1 rc 0 2726.15s
+01:32:48 bn level s2 rc 0 3045.95s
+01:34:42 bn level s0 rc 0 3159.78s
+03:36:30 mainboard build/eval-2026-11-17/mainboard-bn0 rc 0
+warning  via_dangling                 14
+unconnected_items (capped): 30
+ratsnest 2358 connections, 30 open in 27 nets
+03:37:48 chain14 done

@@ -1,0 +1,6 @@
+squeeze3|-Dwe.t1.squeeze=3|t1/union.nets|1
+sqcap|-Dwe.t1.squeeze=3 -Dwe.t1.cap=100|t1/union.nets|0
+sqcap|-Dwe.t1.squeeze=3 -Dwe.t1.cap=100|t1/union.nets|1
+sqcap|-Dwe.t1.squeeze=3 -Dwe.t1.cap=100|rep/level.nets|0
+sqcap|-Dwe.t1.squeeze=3 -Dwe.t1.cap=100|rep/level.nets|1
+sqcap|-Dwe.t1.squeeze=3 -Dwe.t1.cap=100|rep/level.nets|2

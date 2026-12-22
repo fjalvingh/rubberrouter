@@ -1,0 +1,1136 @@
+diff --git a/README.md b/README.md
+index 3fb060b..9d74161 100644
+--- a/README.md
++++ b/README.md
+@@ -74,6 +74,17 @@ the way follows, with what stands there: the router's own traces and vias,
+ which it could have put elsewhere, or the board's own pads, copper and edge,
+ which only a change of the board moves.
+ 
++Differential pairs are recognised and reported on, but not yet routed as
++pairs: each of the two nets is routed by itself, like any other net. Two nets
++whose names differ only in a trailing `_P`/`_N` or `+`/`-` are a pair. With the
++KiCad files beside the DSN, the pair's gap and width come from its net class
++(`diff_pair_gap`, `diff_pair_width` in the `.kicad_pro`), and from the custom
++rules the gap inside named rule areas (`diff_pair_gap`) and the skew limit
++(`skew` with `within_diff_pairs`). The line after the rules says how many pairs
++there are and what is asked of them. After the routing there is one line per
++pair: whether both nets are routed, the length of each net's traces, its layers
++and vias, and the difference of the two lengths against the skew limit.
++
+ ### Using it with KiCad
+ 
+ 1. In the PCB editor: **File → Export → Specctra DSN…** Save the `.dsn` next to
+@@ -114,8 +125,9 @@ where two classes meet, as KiCad checks it), and reads the custom design rules
+ (`.kicad_dru`) beside the board: their clearance and track width rules, with
+ conditions on rule areas, courtyards, net classes, net names, the kind of
+ copper and the layer (a rule with any other condition is left out, and the
+-summary says so); skew, length and the other constraints are left to KiCad's
+-check. Inside a fine-pitch part (a BGA's ball field) whose pads are too close
++summary says so); the gap and skew rules of differential pairs are read for
++the report on the pairs only, and length and the other constraints are left to
++KiCad's check. Inside a fine-pitch part (a BGA's ball field) whose pads are too close
+ for a trace of the default width to pass between them, but not for one the
+ board's minimum width allows, traces are necked down within its courtyard
+ (`--no-narrowing` turns that off with the other narrowing).
+diff --git a/docs/architecture.md b/docs/architecture.md
+index a50e010..f23b2f8 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -36,8 +36,9 @@ explain why the code is as it is.
+     │     realize.Smooth, realize.Teardrop: corners rounded, teardrops, per layer
+     │     plan.Fanout.fanout: the same once more, among the traces, for the pads left
+     │     plan.Diagnosis: why each thing left open is open, and what stands in its way
++    │     plan.Pairs: what became of each differential pair (a report; they are not routed as pairs)
+     ▼
+- RoutingResult { polylines per wire, vias, teardrops, violations, unrouted, why, Stats, Kept }
++ RoutingResult { polylines per wire, vias, teardrops, violations, unrouted, why, pairs, Stats, Kept }
+     │  io.Ses.writeSes, viz.Svg.exportResult, io.Check.measure
+     ▼
+  board.ses
+@@ -52,12 +53,13 @@ of the same name; the module's functions are its static methods in camelCase.
+ 
+ | Class | Role |
+ |---|---|
+-| `Board` | outline (JTS polygon with holes for cutouts), layer names, the layers declared power planes (`powerLayers`), `Rules`, pads, obstacles, the areas that forbid vias only (`viaKeepouts`), pours, nets, components; `Board.rectangle` for synthetic boards |
++| `Board` | outline (JTS polygon with holes for cutouts), layer names, the layers declared power planes (`powerLayers`), `Rules`, pads, obstacles, the areas that forbid vias only (`viaKeepouts`), pours, nets, components, the differential pairs (`pairs`); `Board.rectangle` for synthetic boards |
+ | `Rules` | trace width, clearance, via diameter, drill and clearance, edge clearance, the routing margin, per-net widths and clearances of the nets in other classes (`netWidth`, `netClearance`; two items keep the larger of their classes' clearances, `between`, `against`, `apart`; the map is built for the smallest, `baseClearance`, and a stricter class's traces carry the difference, `clearanceExtra`), the board's minimum track width from the KiCad project (`minWidth`), the narrowest a trace may be written in a place (`leastIn`) and a width capped by a pad (`cappedIn`), the distance between via holes (`holeToHole`), the width a narrowed net is drawn at (`netDrawn`), the rules that hold only in places or for some items (`locals`; `pair`, `widthIn`, `maskAt`, `split`, `view` answer with them, and as the classes without); the built-in defaults live here |
+ | `Locals` | custom design rules and neck-downs: the areas they name (rule areas, courtyards) as bits, the rules in file order (the last that holds wins, tested both ways round), a condition being true, false or unknown for an item (`Side`: what it surely and maybe is in); `pair` and `width` exactly for laid copper, `View` for plans: what an item asks at a `Place`, the base width and clearance there, the scale of a gate's capacity and how much of its weight each kind of net puts on a gate there (`shares`); `split` cuts a trace where it crosses an area's edge |
+ | `Pad` | a pad or via: shape per layer, net, hole, local and hole clearance, component |
+ | `Obstacle` | copper that is not a pad: keepout, fixed trace, text, drawing; with its net (or none) and layers |
+ | `Pour` | a zone: its outline, net and layer; a net with a pour is not routed as traces |
++| `Pair` | a differential pair: its two nets, the name they share, and what the input asks of it (gap, width, skew limit, the gap inside named rule areas; NaN where it says nothing). `named` finds the pairs by the nets' names (a trailing `_P`/`_N` or `+`/`-`). Not used by the routing yet: read for the report of `plan.Pairs` |
+ | `Component` | a placed part: reference, position, rotation, outline, its pads |
+ 
+ Units are millimetres as `double`, epsilon 1e-6.
+@@ -68,8 +70,8 @@ Units are millimetres as `double`, epsilon 1e-6.
+ |---|---|
+ | `Dsn` | the Specctra DSN reader (s-expressions, `parseSexpr`): structure, placement, library, network, wiring; rule defaults when a DSN leaves them out (design 4); `writeDsn` for tests |
+ | `Design` | what `readDsn` returns: the `Board`, the DSN's name, unit and resolution, net ids and names, placements, via shapes, what was defaulted |
+-| `Kicad` | reads the `.kicad_pcb`, `.kicad_pro` and `.kicad_dru` beside a DSN for what the DSN leaves out (design 4.1): local and hole clearances, drills, text and drawings on copper, custom pad outlines, mask openings, project minimums, named rule areas, courtyards, the copper zones (priority, clearance, rounded corners) and the custom rules; `apply` puts them on the `Design` (the rules as `Rules.locals`), rounds a pour's corners as its zone's fill has them and takes out of a pour what a zone of another net and higher priority covers (`overlaid`: KiCad fills that one there) |
+-| `Dru` | the `.kicad_dru` reader: rules, their layers and constraints (values with units, as KiCad reads them), and the conditions understood (`parseCondition`) |
++| `Kicad` | reads the `.kicad_pcb`, `.kicad_pro` and `.kicad_dru` beside a DSN for what the DSN leaves out (design 4.1): local and hole clearances, drills, text and drawings on copper, custom pad outlines, mask openings, project minimums, named rule areas, courtyards, the copper zones (priority, clearance, rounded corners), the custom rules and the net classes' pair gap and width (`projectPairs`); `apply` puts them on the `Design` (the rules as `Rules.locals`; what the differential pairs ask on `Board.pairs`, `pairs`: the class's gap and width, a rule's `diff_pair_gap` for the board or inside the rule areas its condition names, a rule's `skew` within pairs, the last rule that holds for both nets counting), rounds a pour's corners as its zone's fill has them and takes out of a pour what a zone of another net and higher priority covers (`overlaid`: KiCad fills that one there) |
++| `Dru` | the `.kicad_dru` reader: rules, their layers and constraints (values with units, as KiCad reads them; a constraint's words without a value, such as `within_diff_pairs`, as `flags`), and the conditions understood (`parseCondition`) |
+ | `Ses` | the Specctra session writer: wires as polyline paths, vias, teardrops as fans of short traces (`teardropTracks`) |
+ | `Check` | the independent check of a written SES against the rules: reads the session back and measures every trace against pads, keepouts, fixed copper and the board edge, and every via against the areas that forbid vias and the holes of the other vias |
+ 
+@@ -116,6 +118,7 @@ This is the core (design 6 to 9, 12.2).
+ | `Dogbone` | before routing, a via in a gap of an area array (BGA) for each deep ball and each ball of a plane net, joined by a stub: the lattice of the array (`lattice`), the gaps by a least-cost assignment (`assign`, the gap away from the array's middle cheapest), each via and stub kept clear of everything (`Room`); the stub is a pad of the ball's net, the via stands for the ball in its connections (`Pad.boned`, `Pad.boneOf`, `Pad.terminal`) |
+ | `Room` | what a via and stub put down by themselves keep clear of, per layer, and the test of it (`Fanout`, `Dogbone`): clearances, the distance between drilled holes (within a net too), the areas that forbid vias |
+ | `Diagnosis` | why what should be joined is not, found on the finished routing and leaving it as it is. Per open connection: taken off for a rule its trace broke that no repair mended (`RULE`, from `Context.broke`, which `Router.routeOnce` fills in); else its cheapest way with ever more allowed: room everywhere (it is put in as `Ripup.fill` would and taken out again exactly: it goes, `FITS`, or the via it needs does not fit, `VIA`, with what `Context.commit` refused it for, `Context.Refusal`), through gates with no room (`CHANNEL`), across other wires (`CROSSING`), none (`WALLED`). The gates on that way with no room (`Tight`: where, what stands at its two ends, the wires on it, whether it is too narrow by itself or was narrowed by the rule repair), and all that is in the way (`Blocker`), each known as the router's own (a wire, a via, a plane via, a dog-bone: it could give way) or the board's (a pad, fixed copper, the edge). Per plane pad left (from `Fanout`, through `Room.refusers`): no copper of its plane within reach and how far it is (`NO_PLANE`), or what refuses each place its via could stand at, and how many places only the router's own refuse (`NO_PLACE`, `Open.free`). `issues` puts the open things together by the part in their way |
++| `Pairs` | the report on the board's differential pairs after the routing, which it leaves as it is: per pair (`Report`) and for each of its two nets (`Half`) whether it is routed in full, the length of its traces as drawn, its layers and its vias; `differ` and `over` hold the two lengths against the pair's skew limit |
+ | `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, narrow, planes, fanout and fanoutFirst, dogbone and dogboneDepth, teardrops and their sizes, portfolio, raceAll, heat) |
+ | `Events`, `Progress` | the sinks a routing reports into: snapshots of the routing as it stands, progress per phase |
+ 
+@@ -134,7 +137,7 @@ This is the core (design 6 to 9, 12.2).
+ | Class | Role |
+ |---|---|
+ | `Router` | the pipeline (design 10): `routeBoard` (neck, dog-bones, plane vias first, maps, context, raced variants, smoothing and teardrops, fanout, diagnosis, result), `routeOnce` (Phases 1 to 4, realisation, repair, `drop` of violators, settle again, `fillLast`, slide), `realize`, `penalise` (DRC feedback into prices), `redundant` (what to draw), `Key` (how good a routing is: open, violations, vias, copper), `Raced` (what each raced variant gave), `Kept` and `adopt` (a routing carried to another copy of the maps: raced variants, Improve) |
+-| `RoutingResult` | the result: polylines, nets and layers per wire, vias, teardrops, violations, unrouted, `why` (the `Diagnosis.Open` of each thing left open), `wireCap` (traces written narrower than their net: plane stubs), `Stats`, the `Kept` routing to go on from |
++| `RoutingResult` | the result: polylines, nets and layers per wire, vias, teardrops, violations, unrouted, `why` (the `Diagnosis.Open` of each thing left open), `pairs` (the `Pairs.Report` of each differential pair), `wireCap` (traces written narrower than their net: plane stubs), `Stats`, the `Kept` routing to go on from |
+ | `Parallel` | the thread pool: `run` a batch (results merged in submission order), `firstAccepted` (a heat of tasks that can stop the rest when one is accepted; the race accepts none, so every heat runs to its end), `StopFlag` with a parent, `Stopped` |
+ | `Settings` | the application's settings file (the Python's, byte for byte), descriptions for the editor, rules detected in a board, `costParams` |
+ | `Session` | the router on a background thread for a front end: `Session.Job`, events as maps through a queue, cancel |
+@@ -147,7 +150,9 @@ This is the core (design 6 to 9, 12.2).
+ - `cli.Cli`: the command line, parsing as argparse does; `prepare` (read, apply
+   KiCad, rules, notes), `route`, the notes about narrowed nets, planes left
+   and unreachable pads (`whyBuried`), and why each open connection or plane
+-  pad is open (`whyNote`), summed up by what is in the way (`whyNotes`).
++  pad is open (`whyNote`), summed up by what is in the way (`whyNotes`); the
++  differential pairs with the rules (`pairsNote`) and one line for each after
++  the routing (`pairNote`).
+ - `app`: the Swing desktop application. `App` (start, look, graphics card),
+   `MainWindow` (tool bar, job, timer, dialogs), `RoutingPanel` (the numbers),
+   `BoardView` (the board, zoom, pan, selection, live routing), `SettingsDialog`,
+@@ -251,10 +256,15 @@ This is the core (design 6 to 9, 12.2).
+    routing left them and leaves them so (a connection with room is put in and
+    taken out again, `Context.record` and `undo`); the traces and the routing
+    kept for going on from are taken before it.
++   The report on the differential pairs is made here too (`Pairs.report`),
++   from the traces as drawn, their layers, the vias kept and what is open. The
++   pairs are known from the nets' names when the board is read (`Pair.named`
++   in `Dsn`, their rules in `Kicad.pairs`); no step before this one looks at
++   them, so the two nets of a pair are routed as any two nets are.
+ 8. **Result.** `redundant` chose what to draw of each net (a tree over
+    pads and vias, shortest wires first; a dog-bone's ball, stub and via are one
+    piece, and its via is no dead end); a dog-bone of a routed net that no trace
+-   ends at is left off, the stubs of the others and of the plane vias are written as traces; `RoutingResult` with `Stats`, the diagnosis (`why`) and the
++   ends at is left off, the stubs of the others and of the plane vias are written as traces; `RoutingResult` with `Stats`, the diagnosis (`why`), the pairs' report (`pairs`) and the
+    `Kept` routing.
+ 
+ **Going on from a routing** (`Args.resume`, design 23a): the maps are built
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 7cb6d8e..bc5e245 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -36,6 +36,7 @@ import to.etc.weaveengine.plan.Events;
+ import to.etc.weaveengine.plan.Fanout;
+ import to.etc.weaveengine.plan.Layer;
+ import to.etc.weaveengine.plan.Options;
++import to.etc.weaveengine.plan.Pairs;
+ import to.etc.weaveengine.plan.Progress;
+ import to.etc.weaveengine.plan.Ripup;
+ import to.etc.weaveengine.plan.Select;
+@@ -666,6 +667,9 @@ public final class Router {
+     result.kept = routing;
+     result.wireCap = wireCap;
+     result.why = List.copyOf(why);
++    // What became of the differential pairs (plan.Pairs): read from what was drawn, as the above.
++    result.pairs =
++        List.copyOf(Pairs.report(work, ctx.conns, open, buried, lines, wireNet, wireLayer, vias));
+     return result;
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/RoutingResult.java b/src/main/java/to/etc/weaveengine/RoutingResult.java
+index 6f2d8e1..ecb74b4 100644
+--- a/src/main/java/to/etc/weaveengine/RoutingResult.java
++++ b/src/main/java/to/etc/weaveengine/RoutingResult.java
+@@ -10,6 +10,7 @@ import to.etc.weaveengine.io.Ses;
+ import to.etc.weaveengine.plan.Connection;
+ import to.etc.weaveengine.plan.Diagnosis;
+ import to.etc.weaveengine.plan.Layer;
++import to.etc.weaveengine.plan.Pairs;
+ import to.etc.weaveengine.realize.Drc;
+ import to.etc.weaveengine.topo.PlanarMap;
+ import to.etc.weaveengine.topo.TopoState;
+@@ -48,6 +49,13 @@ public final class RoutingResult implements Ses.Routed {
+    */
+   public List<Diagnosis.Open> why = List.of();
+ 
++  /**
++   * What became of each differential pair of the board, in the board's order: whether its two nets
++   * are routed, how long, on which layers, with how many vias ({@code plan.Pairs}). The pairs are
++   * not routed as pairs: this is a report.
++   */
++  public List<Pairs.Report> pairs = List.of();
++
+   /** The numbers of a routing (the Python's {@code stats} dict; its keys in camelCase). */
+   public static final class Stats {
+     public int connections;
+@@ -161,6 +169,7 @@ public final class RoutingResult implements Ses.Routed {
+     r.kept = kept;
+     r.wireCap = wireCap;
+     r.why = why;
++    r.pairs = pairs;
+     return r;
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+index 915cecf..3b770a4 100644
+--- a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
++++ b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+@@ -17,6 +17,7 @@ import to.etc.weaveengine.RoutingResult;
+ import to.etc.weaveengine.board.Pad;
+ import to.etc.weaveengine.cli.Cli;
+ import to.etc.weaveengine.plan.Diagnosis;
++import to.etc.weaveengine.plan.Pairs;
+ import to.etc.weaveengine.realize.Drc;
+ import com.google.gson.GsonBuilder;
+ 
+@@ -217,6 +218,33 @@ public final class DumpRoute {
+       why.add(m);
+     }
+     dump.put("why", why);
++    // the differential pairs: what the input asks of each, and how its two nets came out
++    // (plan.Pairs)
++    List<Object> pairs = new ArrayList<>();
++    for (Pairs.Report r : result.pairs) {
++      Map<String, Object> m = new LinkedHashMap<>();
++      m.put("name", r.pair().name());
++      if (!Double.isNaN(r.pair().gap())) {
++        m.put("gap", r.pair().gap());
++      }
++      if (!Double.isNaN(r.pair().width())) {
++        m.put("width", r.pair().width());
++      }
++      if (!r.pair().areaGap().isEmpty()) {
++        m.put("area_gap", r.pair().areaGap());
++      }
++      if (!Double.isNaN(r.pair().skew())) {
++        m.put("skew_limit", r.pair().skew());
++      }
++      m.put("routed", r.routed());
++      m.put("differ", r.differ());
++      m.put("over", r.over());
++      m.put("p", half(r.p(), result));
++      m.put("n", half(r.n(), result));
++      m.put("said", Cli.pairNote(r, result.board));
++      pairs.add(m);
++    }
++    dump.put("pairs", pairs);
+     List<String> violations = new ArrayList<>();
+     for (Drc.Violation v : result.violations) {
+       violations.add(v.kind);
+@@ -250,6 +278,20 @@ public final class DumpRoute {
+     Files.writeString(Path.of(out), json, StandardCharsets.UTF_8);
+   }
+ 
++  private static Map<String, Object> half(Pairs.Half h, RoutingResult result) {
++    Map<String, Object> m = new LinkedHashMap<>();
++    m.put("net", result.board.netNames.getOrDefault(h.net(), String.valueOf(h.net())));
++    m.put("routed", h.routed());
++    m.put("length", h.length());
++    List<String> layers = new ArrayList<>();
++    for (int layer : h.layers()) {
++      layers.add(result.board.layers.get(layer));
++    }
++    m.put("layers", layers);
++    m.put("vias", h.vias());
++    return m;
++  }
++
+   private static Map<String, Object> blocker(Diagnosis.Blocker b, RoutingResult result) {
+     Map<String, Object> m = new LinkedHashMap<>();
+     m.put("kind", b.kind().name());
+diff --git a/src/main/java/to/etc/weaveengine/board/Board.java b/src/main/java/to/etc/weaveengine/board/Board.java
+index a5e6018..95331c9 100644
+--- a/src/main/java/to/etc/weaveengine/board/Board.java
++++ b/src/main/java/to/etc/weaveengine/board/Board.java
+@@ -42,6 +42,12 @@ public final class Board {
+ 
+   public List<Component> components = new ArrayList<>();
+ 
++  /**
++   * The differential pairs among the nets ({@link Pair}), as the reader of the board found them.
++   * They are reported on after the routing, not routed as pairs.
++   */
++  public List<Pair> pairs = new ArrayList<>();
++
+   public Board(Polygon outline) {
+     this.outline = outline;
+   }
+@@ -71,6 +77,7 @@ public final class Board {
+     b.margin = margin;
+     b.viaKeepouts = viaKeepouts;
+     b.components = components;
++    b.pairs = pairs;
+     return b;
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index 8385377..63793ec 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -8,7 +8,9 @@ import java.util.ArrayList;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.TreeMap;
++import java.util.TreeSet;
+ import org.locationtech.jts.geom.Geometry;
+ import to.etc.weaveengine.Accel;
+ import to.etc.weaveengine.ProgressEstimate;
+@@ -18,6 +20,7 @@ import to.etc.weaveengine.Version;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Obstacle;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+ import to.etc.weaveengine.io.Check;
+@@ -27,6 +30,7 @@ import to.etc.weaveengine.io.Ses;
+ import to.etc.weaveengine.plan.Connection;
+ import to.etc.weaveengine.plan.Diagnosis;
+ import to.etc.weaveengine.plan.Options;
++import to.etc.weaveengine.plan.Pairs;
+ import to.etc.weaveengine.util.Num;
+ import to.etc.weaveengine.viz.Svg;
+ 
+@@ -594,6 +598,10 @@ public final class Cli {
+             + " layers, "
+             + design.board.pads.size()
+             + " pads");
++    String paired = pairsNote(design.board.pairs);
++    if (!paired.isEmpty()) {
++      out.println(paired);
++    }
+     String pro =
+         args.kicadPro != null && !args.kicadPro.isEmpty()
+             ? args.kicadPro
+@@ -904,6 +912,108 @@ public final class Cli {
+     return out;
+   }
+ 
++  /**
++   * "0.13", or "0.13 to 0.15" for the smallest and the largest of the values (those not known left
++   * out; "" if none is).
++   */
++  private static String span(List<Double> values) {
++    double low = Double.POSITIVE_INFINITY;
++    double high = Double.NEGATIVE_INFINITY;
++    for (double v : values) {
++      if (!Double.isNaN(v)) {
++        low = Math.min(low, v);
++        high = Math.max(high, v);
++      }
++    }
++    return low > high ? "" : low == high ? Num.g(low) : Num.g(low) + " to " + Num.g(high);
++  }
++
++  /**
++   * The line of the board's differential pairs ({@code board.Pair}) for where its rules are said:
++   * how many, and the gap, width and skew limit the input gives them ("" for a board without
++   * pairs).
++   */
++  public static String pairsNote(List<Pair> pairs) {
++    if (pairs.isEmpty()) {
++      return "";
++    }
++    List<Double> gaps = new ArrayList<>();
++    List<Double> widths = new ArrayList<>();
++    List<Double> skews = new ArrayList<>();
++    List<Double> inAreas = new ArrayList<>();
++    Set<String> areas = new TreeSet<>();
++    for (Pair p : pairs) {
++      gaps.add(p.gap());
++      widths.add(p.width());
++      skews.add(p.skew());
++      inAreas.addAll(p.areaGap().values());
++      areas.addAll(p.areaGap().keySet());
++    }
++    List<String> known = new ArrayList<>();
++    if (!span(gaps).isEmpty()) {
++      known.add(
++          "gap "
++              + span(gaps)
++              + " mm"
++              + (areas.isEmpty()
++                  ? ""
++                  : ", "
++                      + span(inAreas)
++                      + " mm in "
++                      + areas.size()
++                      + (areas.size() == 1 ? " rule area" : " rule areas")));
++    }
++    if (!span(widths).isEmpty()) {
++      known.add("width " + span(widths) + " mm");
++    }
++    if (!span(skews).isEmpty()) {
++      known.add("skew limit " + span(skews) + " mm");
++    }
++    return pairs.size()
++        + (pairs.size() == 1 ? " differential pair" : " differential pairs")
++        + (known.isEmpty() ? "" : " (" + String.join("; ", known) + ")")
++        + ": not routed as pairs yet, each net by itself; reported on after the routing";
++  }
++
++  /**
++   * What became of a differential pair, in a line: each net's length, layers and vias, and how the
++   * two lengths differ against the pair's skew limit.
++   */
++  public static String pairNote(Pairs.Report r, Board board) {
++    String[] sides = new String[2];
++    Pairs.Half[] halves = {r.p(), r.n()};
++    for (int i = 0; i < 2; i++) {
++      Pairs.Half h = halves[i];
++      List<String> on = new ArrayList<>();
++      for (int layer : h.layers()) {
++        on.add(board.layers.get(layer));
++      }
++      sides[i] =
++          (i == 0 ? "P " : "N ")
++              + (h.routed() ? "" : "OPEN, ")
++              + (on.isEmpty()
++                  ? "no trace"
++                  : fixed(h.length(), 3) + " mm on " + String.join(" and ", on))
++              + (h.vias() == 0 ? "" : ", " + h.vias() + (h.vias() == 1 ? " via" : " vias"));
++    }
++    double limit = r.pair().skew();
++    String skew;
++    if (!r.routed()) {
++      skew = "not routed in full";
++    } else {
++      skew =
++          "lengths differ by "
++              + fixed(r.differ(), 3)
++              + " mm"
++              + (Double.isNaN(limit)
++                  ? ""
++                  : r.over()
++                      ? ", OVER the limit of " + Num.g(limit)
++                      : " (limit " + Num.g(limit) + ")");
++    }
++    return r.pair().name() + ": " + sides[0] + "; " + sides[1] + "; " + skew;
++  }
++
+   /** A connection's end by name: a dog-bone's via by its ball's. */
+   static String end(Map<Integer, Pad> pads, int pad) {
+     Pad p = pads.get(pad);
+@@ -1028,6 +1138,12 @@ public final class Cli {
+     if (!stats.buriedPads.isEmpty()) {
+       out.println("  " + unreachableNote(stats.buriedPads, result.board));
+     }
++    if (!result.pairs.isEmpty()) {
++      out.println("  differential pairs, each net routed by itself:");
++      for (Pairs.Report r : result.pairs) {
++        out.println("    " + pairNote(r, result.board));
++      }
++    }
+     Check.Measured m = Check.measure(design, output, wantClearance, wantEdge);
+     out.println(
+         "measured from "
+diff --git a/src/main/java/to/etc/weaveengine/io/Dru.java b/src/main/java/to/etc/weaveengine/io/Dru.java
+index 9103011..020bda6 100644
+--- a/src/main/java/to/etc/weaveengine/io/Dru.java
++++ b/src/main/java/to/etc/weaveengine/io/Dru.java
+@@ -13,8 +13,10 @@ import to.etc.weaveengine.util.Num;
+  *
+  * <p>A rule is {@code (rule "name" (layer ...) (condition "...") (constraint kind (min v) (opt v)
+  * (max v)) (severity ...))}. Of the constraints only {@code clearance} and {@code track_width}
+- * concern the router; the others (skew, lengths, hole sizes, diff-pair gaps) are left to KiCad's
+- * own check. A value needs its unit, as KiCad reads it: without one the constraint does nothing.
++ * concern the routing; {@code diff_pair_gap} and {@code skew} are read for the differential pairs
++ * ({@code board.Pair}), which are reported on and not yet routed as pairs; the others (lengths,
++ * hole sizes) are left to KiCad's own check. A value needs its unit, as KiCad reads it: without one
++ * the constraint does nothing.
+  *
+  * <p>The conditions understood are {@code &&}, {@code ||}, {@code !} and brackets over
+  * {@code A}/{@code B}{@code .intersectsArea('name')}, {@code .enclosedByArea}, {@code
+@@ -26,14 +28,19 @@ import to.etc.weaveengine.util.Num;
+ public final class Dru {
+   private Dru() {}
+ 
+-  /** One rule as written: its layers (null: every one), condition ("" for none) and constraints. */
++  /**
++   * One rule as written: its layers (null: every one), condition ("" for none) and constraints.
++   * {@code flags}: the words a constraint has besides its values, each as {@code kind word} ({@code
++   * skew within_diff_pairs}).
++   */
+   public record Rule(
+       String name,
+       List<String> layers,
+       String condition,
+       Map<String, Limits> constraints,
+       String severity,
+-      List<String> unitless) {}
++      List<String> unitless,
++      List<String> flags) {}
+ 
+   /** A constraint's values in mm (NaN: not given). */
+   public record Limits(double min, double opt, double max) {}
+@@ -60,6 +67,7 @@ public final class Dru {
+       String severity = "";
+       Map<String, Limits> constraints = new LinkedHashMap<>();
+       List<String> unitless = new ArrayList<>();
++      List<String> flags = new ArrayList<>();
+       for (Object x : item.subList(Math.min(2, item.size()), item.size())) {
+         if (!(x instanceof List<?> xl) || xl.isEmpty()) {
+           continue;
+@@ -99,6 +107,10 @@ public final class Dru {
+                   }
+                   v[at] = mm;
+                 }
++              } else if (y instanceof List<?> yl
++                  && yl.size() == 1
++                  && yl.get(0) instanceof String word) {
++                flags.add(kind + " " + word);
+               }
+             }
+             constraints.put(kind, new Limits(v[0], v[1], v[2]));
+@@ -106,7 +118,7 @@ public final class Dru {
+           default -> {}
+         }
+       }
+-      out.add(new Rule(name, layers, condition, constraints, severity, unitless));
++      out.add(new Rule(name, layers, condition, constraints, severity, unitless, flags));
+     }
+     return out;
+   }
+diff --git a/src/main/java/to/etc/weaveengine/io/Dsn.java b/src/main/java/to/etc/weaveengine/io/Dsn.java
+index e0ecb65..6cdec60 100644
+--- a/src/main/java/to/etc/weaveengine/io/Dsn.java
++++ b/src/main/java/to/etc/weaveengine/io/Dsn.java
+@@ -24,6 +24,7 @@ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Component;
+ import to.etc.weaveengine.board.Obstacle;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Pour;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+@@ -792,6 +793,8 @@ public final class Dsn {
+       }
+     }
+     board.netNames = design.netNames();
++    // Differential pairs, by the names of their nets; their rules come from the KiCad project.
++    board.pairs = Pair.named(board.netNames);
+     for (NetClass c : classes) {
+       if (truthy(c.width()) && Math.abs(c.width() - width) > 1e-9) {
+         for (Object name : c.cls().subList(Math.min(2, c.cls().size()), c.cls().size())) {
+diff --git a/src/main/java/to/etc/weaveengine/io/Kicad.java b/src/main/java/to/etc/weaveengine/io/Kicad.java
+index d6099d8..3ef9a2c 100644
+--- a/src/main/java/to/etc/weaveengine/io/Kicad.java
++++ b/src/main/java/to/etc/weaveengine/io/Kicad.java
+@@ -27,6 +27,7 @@ import org.locationtech.jts.geom.Polygon;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Locals;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Pour;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+@@ -44,7 +45,8 @@ import to.etc.weaveengine.util.Num;
+  * edge: boards draw there what is not an edge, closer to their own pads than that, and taken as
+  * edge those pads could not be reached. Only the vias and traces that join pads to planes keep
+  * clear of them, being optional: {@code Board.margin}.) When the board ({@code .kicad_pcb}) and
+- * project ({@code .kicad_pro}) of the same name lie beside the DSN, they are read for these.
++ * project ({@code .kicad_pro}) of the same name lie beside the DSN, they are read for these, and
++ * with the custom rules ({@code .kicad_dru}) for what the differential pairs ask ({@link #pairs}).
+  *
+  * <p>Coordinates here are those of KiCad's DSN export: millimetres, y turned over.
+  *
+@@ -196,6 +198,12 @@ public final class Kicad {
+ 
+     /** The custom rules file beside the board (null: none). */
+     public String dru;
++
++    /**
++     * Net class -> the gap and the width its differential pairs are drawn with ({@link
++     * #projectPairs}).
++     */
++    public Map<String, double[]> pairClasses = new LinkedHashMap<>();
+   }
+ 
+   // -- the project ------------------------------------------------------------------
+@@ -263,6 +271,34 @@ public final class Kicad {
+     return out;
+   }
+ 
++  /**
++   * Net class -> the gap and the width of its differential pairs, in mm (NaN: not set), from the
++   * {@code net_settings} of a .kicad_pro file.
++   */
++  public static Map<String, double[]> projectPairs(String path) throws IOException {
++    Map<String, double[]> out = new LinkedHashMap<>();
++    JsonElement settings = readJson(path).getAsJsonObject().get("net_settings");
++    JsonElement classes =
++        settings != null && settings.isJsonObject()
++            ? settings.getAsJsonObject().get("classes")
++            : null;
++    if (classes == null || !classes.isJsonArray()) {
++      return out;
++    }
++    for (JsonElement c : classes.getAsJsonArray()) {
++      if (!c.isJsonObject() || !c.getAsJsonObject().has("name")) {
++        continue;
++      }
++      JsonObject cls = c.getAsJsonObject();
++      double gap = getOrZero(cls, "diff_pair_gap");
++      double width = getOrZero(cls, "diff_pair_width");
++      out.put(
++          cls.get("name").getAsString(),
++          new double[] {gap > 0.0 ? gap : Double.NaN, width > 0.0 ? width : Double.NaN});
++    }
++    return out;
++  }
++
+   /** {@code os.path.splitext(path)[0]}. */
+   static String stem(String path) {
+     int slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf(java.io.File.separatorChar));
+@@ -305,6 +341,11 @@ public final class Kicad {
+           | RuntimeException e) { // (OSError, ValueError, KeyError, TypeError)
+         // left without
+       }
++      try {
++        out.pairClasses = projectPairs(stem + ".kicad_pro");
++      } catch (IOException | RuntimeException e) {
++        // left without
++      }
+     }
+     if (Files.exists(Path.of(stem + ".kicad_dru"))) {
+       try {
+@@ -1233,8 +1274,8 @@ public final class Kicad {
+    * Puts into {@code design} (as {@link Dsn#readDsn} made it) what {@code kicad} adds: the board's
+    * minimum clearance, vias as large as its minimum ring and drill, the hole clearance (from vias,
+    * from pads whose ring is narrow, and from holes on layers their pad has no copper on), local
+-   * clearances, text and drawings on copper. Returns a line saying what was taken, or "" if
+-   * nothing was.
++   * clearances, text and drawings on copper; and on the board's differential pairs what is asked
++   * of them ({@link #pairs}). Returns a line saying what was taken, or "" if nothing was.
+    */
+   public static String apply(Design design, KicadBoard kicad) {
+     Board board = design.board;
+@@ -1517,6 +1558,10 @@ public final class Kicad {
+     if (!custom.isEmpty()) {
+       said.add(custom);
+     }
++    String paired = pairs(design, kicad);
++    if (!paired.isEmpty()) {
++      said.add(paired);
++    }
+     List<Zone> own = new ArrayList<>();
+     for (Pour pour : board.pours) {
+       own.add(zoneOf(pour, design, kicad, on));
+@@ -1722,6 +1767,236 @@ public final class Kicad {
+     return String.join(", ", out);
+   }
+ 
++  // -- differential pairs ---------------------------------------------------------------
++
++  /** The word that makes a {@code skew} constraint one between the two nets of a pair. */
++  static final String WITHIN = "skew within_diff_pairs";
++
++  /**
++   * Puts on the board's differential pairs ({@link Pair}) what the project and the custom rules
++   * ask of them: the gap and the width of their net class ({@code diff_pair_gap}, {@code
++   * diff_pair_width}; of two classes the larger), a rule's {@code diff_pair_gap} (its {@code opt},
++   * else its {@code min}) for the whole board or inside the rule areas its condition names, and a
++   * rule's {@code skew} limit that holds within pairs. As for the clearances, the last rule that
++   * holds counts. A rule holds for a pair if its condition is true of the two traces both ways
++   * round; one that depends on a courtyard or a layer cannot be told and is not used. Nothing here
++   * changes the routing or the local rules. Returns what was taken, or "".
++   */
++  static String pairs(Design design, KicadBoard kicad) {
++    Board board = design.board;
++    if (board.pairs.isEmpty()) {
++      return "";
++    }
++    record Custom(Dru.Rule rule, Dru.Expr cond, List<String> areas) {}
++    List<Custom> custom = new ArrayList<>();
++    List<String> notes = new ArrayList<>();
++    if (kicad.dru != null) {
++      List<Dru.Rule> raw;
++      try {
++        raw = Dru.parse(kicad.dru);
++      } catch (RuntimeException e) {
++        raw = List.of(); // (said with the local rules)
++      }
++      for (Dru.Rule r : raw) {
++        boolean gap = r.constraints().containsKey("diff_pair_gap");
++        boolean skew = r.constraints().containsKey("skew") && r.flags().contains(WITHIN);
++        if ((!gap && !skew) || r.severity().equals("ignore")) {
++          continue;
++        }
++        String unused = "rule '" + r.name() + "' not used for the differential pairs: ";
++        if (r.layers() != null) {
++          notes.add(unused + "it holds on some layers only");
++          continue;
++        }
++        try {
++          Dru.Expr cond = Dru.parseCondition(r.condition());
++          Set<String> named = new LinkedHashSet<>();
++          areasOf(cond, named);
++          List<String> areas = new ArrayList<>();
++          for (String name : named) {
++            if (kicad.areas.stream().anyMatch(a -> a.name().equals(name))) {
++              areas.add(name);
++            }
++          }
++          custom.add(new Custom(r, cond, areas));
++        } catch (IllegalArgumentException e) {
++          notes.add(unused + e.getMessage());
++        }
++      }
++    }
++    Set<String> used = new LinkedHashSet<>();
++    boolean classes = false;
++    List<Pair> out = new ArrayList<>();
++    for (Pair pair : board.pairs) {
++      String[] names = {
++        board.netNames.getOrDefault(pair.p(), ""), board.netNames.getOrDefault(pair.n(), "")
++      };
++      String[] cls = {
++        board.rules.netClass.getOrDefault(pair.p(), "Default"),
++        board.rules.netClass.getOrDefault(pair.n(), "Default")
++      };
++      double gap = larger(pairClass(kicad, cls[0])[0], pairClass(kicad, cls[1])[0]);
++      double width = larger(pairClass(kicad, cls[0])[1], pairClass(kicad, cls[1])[1]);
++      classes |= !Double.isNaN(gap) || !Double.isNaN(width);
++      double skew = pair.skew();
++      Map<String, Double> areaGap = new LinkedHashMap<>();
++      for (Custom c : custom) {
++        boolean everywhere = holds(c.cond(), names, cls, Set.of());
++        Dru.Limits limit = c.rule().constraints().get("skew");
++        if (everywhere
++            && limit != null
++            && !Double.isNaN(limit.max())
++            && c.rule().flags().contains(WITHIN)) {
++          skew = limit.max();
++          used.add(c.rule().name());
++        }
++        limit = c.rule().constraints().get("diff_pair_gap");
++        double g =
++            limit == null ? Double.NaN : Double.isNaN(limit.opt()) ? limit.min() : limit.opt();
++        if (Double.isNaN(g)) {
++          continue;
++        }
++        if (everywhere) {
++          gap = g;
++          areaGap.clear();
++          used.add(c.rule().name());
++          continue;
++        }
++        for (String area : c.areas()) {
++          if (holds(c.cond(), names, cls, Set.of(area))) {
++            areaGap.remove(area); // (the last rule that holds there, in its place)
++            areaGap.put(area, g);
++            used.add(c.rule().name());
++          }
++        }
++      }
++      out.add(
++          new Pair(
++              pair.name(),
++              pair.p(),
++              pair.n(),
++              gap,
++              width,
++              skew,
++              Collections.unmodifiableMap(areaGap)));
++    }
++    board.pairs = out;
++    List<String> said = new ArrayList<>();
++    if (classes || !used.isEmpty()) {
++      List<String> from = new ArrayList<>();
++      if (classes) {
++        from.add("their net classes");
++      }
++      if (!used.isEmpty()) {
++        from.add(used.size() + " custom rules (" + String.join(", ", used) + ")");
++      }
++      said.add(
++          "what "
++              + out.size()
++              + " differential pairs ask (gap, width, skew limit) from "
++              + String.join(" and ", from));
++    }
++    said.addAll(notes);
++    return String.join(", ", said);
++  }
++
++  /** The larger of two values, or the one there is (NaN: neither). */
++  private static double larger(double a, double b) {
++    return Double.isNaN(a) ? b : Double.isNaN(b) ? a : Math.max(a, b);
++  }
++
++  /**
++   * The gap and width of a net class's pairs. A net of several classes has them written as one
++   * name with commas (in the DSN): the first of them the project sets them for counts.
++   */
++  private static double[] pairClass(KicadBoard kicad, String cls) {
++    double[] got = kicad.pairClasses.get(cls);
++    if (got != null) {
++      return got;
++    }
++    for (String part : cls.split(",")) {
++      got = kicad.pairClasses.get(part.strip());
++      if (got != null) {
++        return got;
++      }
++    }
++    return new double[] {Double.NaN, Double.NaN};
++  }
++
++  /** The rule areas a condition names, in its order. */
++  private static void areasOf(Dru.Expr e, Set<String> into) {
++    switch (e) {
++      case Dru.Literal lit -> {}
++      case Dru.Compare cmp -> {}
++      case Dru.Not n -> areasOf(n.inner(), into);
++      case Dru.And and -> {
++        areasOf(and.left(), into);
++        areasOf(and.right(), into);
++      }
++      case Dru.Or or -> {
++        areasOf(or.left(), into);
++        areasOf(or.right(), into);
++      }
++      case Dru.Call call -> {
++        String what = Dru.FUNCTIONS.get(call.function().toLowerCase(java.util.Locale.ROOT));
++        if (what.equals("area") || what.equals("enclosed")) {
++          into.add(call.argument());
++        }
++      }
++    }
++  }
++
++  /**
++   * Whether a rule's condition is true of the two traces of a pair, either as its A with the other
++   * as B, while both run inside the rule areas named {@code in} and no others.
++   */
++  static boolean holds(Dru.Expr cond, String[] names, String[] classes, Set<String> in) {
++    return truth(cond, names, classes, in, 0) == 1 && truth(cond, names, classes, in, 1) == 1;
++  }
++
++  /** A condition for the traces of two nets, the one at {@code a} as A: 1, 0, or 2 for unknown. */
++  private static int truth(Dru.Expr e, String[] names, String[] classes, Set<String> in, int a) {
++    switch (e) {
++      case Dru.Literal lit -> {
++        return lit.value() ? 1 : 0;
++      }
++      case Dru.Not n -> {
++        int v = truth(n.inner(), names, classes, in, a);
++        return v == 2 ? 2 : 1 - v;
++      }
++      case Dru.And and -> {
++        int u = truth(and.left(), names, classes, in, a);
++        int v = truth(and.right(), names, classes, in, a);
++        return u == 0 || v == 0 ? 0 : u == 1 && v == 1 ? 1 : 2;
++      }
++      case Dru.Or or -> {
++        int u = truth(or.left(), names, classes, in, a);
++        int v = truth(or.right(), names, classes, in, a);
++        return u == 1 || v == 1 ? 1 : u == 0 && v == 0 ? 0 : 2;
++      }
++      case Dru.Call call -> {
++        int side = call.side() == 'A' ? a : 1 - a;
++        String what = Dru.FUNCTIONS.get(call.function().toLowerCase(java.util.Locale.ROOT));
++        return switch (what) {
++          case "class" -> Dru.matches(call.argument(), classes[side]) ? 1 : 0;
++          case "area", "enclosed" -> in.contains(call.argument()) ? 1 : 0;
++          default -> 2; // a courtyard: where the pair runs is not known
++        };
++      }
++      case Dru.Compare cmp -> {
++        int side = cmp.side() == 'A' ? a : 1 - a;
++        int v =
++            switch (cmp.property().toLowerCase(java.util.Locale.ROOT)) {
++              case "type" -> Dru.matches(cmp.value(), "track") ? 1 : 0;
++              case "netclass" -> Dru.matches(cmp.value(), classes[side]) ? 1 : 0;
++              case "netname" -> Dru.matches(cmp.value(), names[side]) ? 1 : 0;
++              default -> 2; // a layer
++            };
++        return v == 2 ? 2 : cmp.equal() ? v : 1 - v;
++      }
++    }
++  }
++
+   /**
+    * How far copper may reach towards an item, beyond which it cannot meet it: the largest clearance
+    * any rule asks (a margin's worth more), and a trace of the default width.
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index be6d270..0e9ae20 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -36,6 +36,7 @@ import to.etc.weaveengine.bench.Generators;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Obstacle;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Pour;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+@@ -48,6 +49,7 @@ import to.etc.weaveengine.plan.Diagnosis;
+ import to.etc.weaveengine.plan.Fanout;
+ import to.etc.weaveengine.plan.Layer;
+ import to.etc.weaveengine.plan.Options;
++import to.etc.weaveengine.plan.Pairs;
+ import to.etc.weaveengine.plan.PlanBoards;
+ import to.etc.weaveengine.realize.Relax;
+ import to.etc.weaveengine.realize.Teardrop;
+@@ -392,6 +394,105 @@ class RouterTest {
+     return board;
+   }
+ 
++  /**
++   * Two differential pairs with front-only pads either side of a front-layer wall, so that each
++   * net needs two vias: TX with its two nets alike, CLK with its negative net 5 mm shorter. TX has
++   * no skew limit, CLK one of 0.5 mm.
++   */
++  static Board twoPairBoard() {
++    Set<Integer> front = Set.of(0);
++    Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
++    String[] names = {"/a/TX_P", "/a/TX_N", "CLK+", "CLK-"};
++    double[] ys = {4, 7, 13, 16};
++    for (int i = 0; i < 4; i++) {
++      board.netNames.put(i, names[i]);
++      board.pads.add(Pad.rect(i, 5, ys[i], 1.2, 0.8, i, 0.0, "", front));
++      board.pads.add(Pad.rect(10 + i, i == 3 ? 20 : 25, ys[i], 1.2, 0.8, i, 0.0, "", front));
++    }
++    board.addKeepout(
++        pts(
++            new double[] {14.5, 0},
++            new double[] {15.5, 0},
++            new double[] {15.5, 20},
++            new double[] {14.5, 20}),
++        front);
++    board.pairs = new ArrayList<>(Pair.named(board.netNames));
++    Pair clk = board.pairs.get(1);
++    board.pairs.set(1, new Pair(clk.name(), clk.p(), clk.n(), 0.2, 0.2, 0.5, Map.of()));
++    return board;
++  }
++
++  /**
++   * The pairs of a board are reported on after the routing ({@link Pairs}): for each net of each
++   * pair whether it is routed, the length of its traces, its layers and its vias, and the
++   * difference of the two lengths against the pair's skew limit. The routing itself is that of
++   * four single nets.
++   */
++  @Test
++  void theDifferentialPairsAreReportedOn() {
++    Board board = twoPairBoard();
++    RoutingResult result = route(board);
++    assertTrue(result.unrouted.isEmpty());
++    assertClean(board, result);
++    assertEquals(2, result.pairs.size());
++    assertEquals(List.of("/a/TX", "CLK"), result.pairs.stream().map(r -> r.pair().name()).toList());
++    assertEquals(result.pairs, result.summary().pairs);
++    for (Pairs.Report r : result.pairs) {
++      assertTrue(r.routed());
++      for (Pairs.Half h : List.of(r.p(), r.n())) {
++        double length = 0.0;
++        for (var e : new TreeMap<>(result.polylines).entrySet()) {
++          if (result.wireNet.get(e.getKey()) == h.net()) {
++            length += Relax.polylineLength(e.getValue());
++          }
++        }
++        assertEquals(length, h.length(), 1e-9);
++        assertEquals(List.of(0, 1), h.layers());
++        assertEquals(2, h.vias());
++        assertEquals(2, result.vias.stream().filter(v -> v.netId == h.net()).count());
++      }
++    }
++    Pairs.Report tx = result.pairs.get(0);
++    Pairs.Report clk = result.pairs.get(1);
++    assertEquals(
++        List.of(0, 1, 2, 3), List.of(tx.p().net(), tx.n().net(), clk.p().net(), clk.n().net()));
++    assertTrue(tx.p().length() >= 20.0 && tx.n().length() >= 20.0);
++    assertFalse(tx.over()); // (no limit is known)
++    assertTrue(clk.p().length() >= 20.0 && clk.n().length() < 19.0);
++    assertTrue(clk.differ() > 1.0 && clk.over());
++    String said = to.etc.weaveengine.cli.Cli.pairNote(clk, result.board);
++    assertTrue(
++        said.startsWith("CLK: P " + Num.fixed(clk.p().length(), 3) + " mm on F.Cu and B.Cu, 2 vias; N ")
++            && said.endsWith(
++                "lengths differ by " + Num.fixed(clk.differ(), 3) + " mm, OVER the limit of 0.5"),
++        said);
++    said = to.etc.weaveengine.cli.Cli.pairNote(tx, result.board);
++    assertTrue(said.endsWith("lengths differ by " + Num.fixed(tx.differ(), 3) + " mm"), said);
++    // The same routing as without the pairs: they are a report.
++    Board single = twoPairBoard();
++    single.pairs = new ArrayList<>();
++    RoutingResult alone = route(single);
++    assertTrue(alone.pairs.isEmpty());
++    assertEquals(result.polylines.keySet(), alone.polylines.keySet());
++    for (int w : result.polylines.keySet()) {
++      assertEquals(
++          Geo.line(result.polylines.get(w)).toText(), Geo.line(alone.polylines.get(w)).toText());
++    }
++    // Without vias nothing passes the wall: both nets of both pairs are open, and no length is
++    // held against a limit.
++    Options noVias = new Options();
++    noVias.vias = false;
++    RoutingResult open = route(twoPairBoard(), noVias);
++    assertEquals(2, open.pairs.size());
++    for (Pairs.Report r : open.pairs) {
++      assertFalse(r.routed() || r.over() || r.p().routed() || r.n().routed());
++      assertEquals(0.0, r.p().length() + r.n().length(), 0.0);
++      assertEquals(
++          r.pair().name() + ": P OPEN, no trace; N OPEN, no trace; not routed in full",
++          to.etc.weaveengine.cli.Cli.pairNote(r, open.board));
++    }
++  }
++
+   @Test
+   void viasCarryConnectionsUnderAWall() {
+     Board board = twoLayerWallBoard();
+diff --git a/src/test/java/to/etc/weaveengine/io/IoTest.java b/src/test/java/to/etc/weaveengine/io/IoTest.java
+index e0ea378..e5cd37a 100644
+--- a/src/test/java/to/etc/weaveengine/io/IoTest.java
++++ b/src/test/java/to/etc/weaveengine/io/IoTest.java
+@@ -33,6 +33,7 @@ import to.etc.weaveengine.bench.Generators;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Obstacle;
+ import to.etc.weaveengine.board.Pad;
++import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+ import to.etc.weaveengine.util.Num;
+@@ -305,6 +306,137 @@ class IoTest {
+     assertTrue(Math.abs(rules.extra(gnd) - 0.125) < 1e-9);
+   }
+ 
++  /**
++   * Two nets whose names differ only in a trailing _P/_N or +/- are a differential pair, as KiCad
++   * takes them; a net with no partner is none, whatever its name ends in.
++   */
++  @Test
++  void pairsAreKnownByTheNamesOfTheirNets() {
++    Map<Integer, String> names = new LinkedHashMap<>();
++    String[] all = {
++      "GND", "/usb/D-", "PCIE_TX_N", "/usb/D+", "PCIE_PERST_N", "PCIE_TX_P", "/level/F1OFF_N",
++      "clk_p", "clk_n", "_P", "_N", "+", "-", "RX_P", "RX_Q", "/eth/TRD0_P", "/eth/TRD1_N",
++      "/eth/TRD0_N"
++    };
++    for (int i = 0; i < all.length; i++) {
++      names.put(i, all[i]);
++    }
++    List<Pair> pairs = Pair.named(names);
++    // (in the order of their positive nets; the case is as written; an ending alone is no name)
++    assertEquals(
++        List.of("/usb/D:3:1", "PCIE_TX:5:2", "/eth/TRD0:15:17"),
++        pairs.stream().map(p -> p.name() + ":" + p.p() + ":" + p.n()).toList());
++    for (Pair p : pairs) { // nothing but the names is known
++      assertTrue(Double.isNaN(p.gap()) && Double.isNaN(p.width()) && Double.isNaN(p.skew()));
++      assertTrue(p.areaGap().isEmpty());
++    }
++    assertTrue(Pair.named(Map.of(0, "A_P", 1, "B_N")).isEmpty());
++    assertEquals(
++        "3 differential pairs: not routed as pairs yet, each net by itself; reported on after the"
++            + " routing",
++        to.etc.weaveengine.cli.Cli.pairsNote(pairs));
++    assertEquals("", to.etc.weaveengine.cli.Cli.pairsNote(List.of()));
++  }
++
++  /**
++   * The omnibone mainboard's nine pairs, and what its project and custom rules ask of them: the gap
++   * and width of their net class, the gap of the neck-down rule inside its four rule areas, and
++   * the skew limits, which go by the nets' names.
++   */
++  @Test
++  void theMainboardsPairsAndWhatItsRulesAskOfThem() throws Exception {
++    Design design = Dsn.readDsn("boards-large/omnibone-mainboard.dsn");
++    List<Pair> pairs = design.board.pairs;
++    assertEquals(
++        new TreeSet<>(
++            List.of(
++                "/mpu/ETH_TRD0",
++                "/mpu/ETH_TRD1",
++                "/mpu/ETH_TRD2",
++                "/mpu/ETH_TRD3",
++                "/mpu/MPU_PCIE_CLK",
++                "/mpu/MPU_PCIE_RX",
++                "PCIE_FPGA_TX",
++                "PCIE_MPU_TX",
++                "PCIE_REFCLK")),
++        new TreeSet<>(pairs.stream().map(Pair::name).toList()));
++    assertEquals(9, pairs.size());
++    Set<Integer> paired = new HashSet<>();
++    for (Pair p : pairs) {
++      assertEquals(p.name() + "_P", design.board.netNames.get(p.p()));
++      assertEquals(p.name() + "_N", design.board.netNames.get(p.n()));
++      assertEquals("DiffPair-100", design.board.rules.netClass.get(p.p()));
++      paired.add(p.p());
++      paired.add(p.n());
++      assertEquals(0.203, p.gap(), 1e-12);
++      assertEquals(0.205, p.width(), 1e-12);
++      assertEquals(
++          List.of("NECK_M1_ETH", "NECK_M1_PCIE", "NECK_U1", "NECK_JACK"),
++          List.copyOf(p.areaGap().keySet()));
++      for (double gap : p.areaGap().values()) {
++        assertEquals(0.1, gap, 1e-12);
++      }
++      assertEquals(p.name().startsWith("/mpu/ETH_TRD") ? 0.15 : 0.13, p.skew(), 1e-12, p.name());
++    }
++    for (String alone : List.of("PCIE_PERST_N", "/level/F1OFF_N", "/level/FCPU_SET_N")) {
++      assertFalse(paired.contains(design.netIds.get(alone)), alone);
++    }
++    assertEquals(
++        "9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit"
++            + " 0.13 to 0.15 mm): not routed as pairs yet, each net by itself; reported on after"
++            + " the routing",
++        to.etc.weaveengine.cli.Cli.pairsNote(pairs));
++    assertTrue(
++        design.kicad.contains(
++            "what 9 differential pairs ask (gap, width, skew limit) from their net classes and 3"
++                + " custom rules (Diff-pair neck-down at the pins, PCIe intra-pair skew, Ethernet"
++                + " intra-pair skew)"),
++        design.kicad);
++    // The rules that are read for the pairs are no local rules: those are as they were.
++    assertTrue(design.kicad.contains("6 custom rules for clearances and track widths"), design.kicad);
++    List<Dru.Rule> rules =
++        Dru.parse(Files.readString(Path.of("boards-large/omnibone-mainboard.kicad_dru")));
++    Dru.Rule skew = rules.stream().filter(r -> r.name().equals("PCIe intra-pair skew")).findFirst().get();
++    assertEquals(List.of("skew within_diff_pairs"), skew.flags());
++    assertEquals(0.13, skew.constraints().get("skew").max(), 1e-12);
++  }
++
++  /**
++   * A DSN alone gives the pairs by name and nothing of their rules; routed from the command line,
++   * the pairs are said with the rules and each is reported on after the routing.
++   */
++  @Test
++  void theCommandLineReportsOnThePairsOfADsn() throws Exception {
++    Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
++    String[] names = {"/a/TX_P", "/a/TX_N", "CLK+", "CLK-", "RESET_N"};
++    double[] ys = {3, 6, 9, 12, 15};
++    for (int i = 0; i < names.length; i++) {
++      board.netNames.put(i, names[i]);
++      board.pads.add(Pad.circle(i, 5, ys[i], 0.5, i));
++      board.pads.add(Pad.circle(10 + i, i == 3 ? 20 : 25, ys[i], 0.5, i));
++    }
++    String dsn = tmp.resolve("pairs.dsn").toString();
++    Dsn.writeDsn(board, dsn);
++    Design design = Dsn.readDsn(dsn);
++    assertEquals(
++        List.of("/a/TX", "CLK"), design.board.pairs.stream().map(Pair::name).toList());
++    for (Pair p : design.board.pairs) {
++      assertEquals(p.name().equals("CLK") ? "CLK+" : "/a/TX_P", design.board.netNames.get(p.p()));
++      assertTrue(Double.isNaN(p.gap()) && Double.isNaN(p.width()) && Double.isNaN(p.skew()));
++    }
++    Ran ran = cli(dsn, "--quiet", "--workers", "1", "-o", tmp.resolve("pairs.ses").toString());
++    assertEquals(0, ran.status(), ran.out() + ran.err());
++    assertTrue(ran.out().contains("\n2 differential pairs: not routed as pairs yet"), ran.out());
++    assertTrue(
++        ran.out().contains("\n  differential pairs, each net routed by itself:\n    /a/TX: P 20.000 mm on ")
++            && ran.out().contains("\n    CLK: P 20.000 mm on ")
++            && ran.out().contains("; N 15.000 mm on "),
++        ran.out());
++    Matcher m = Pattern.compile("CLK: .*; lengths differ by (\\S+) mm\n").matcher(ran.out());
++    assertTrue(m.find(), ran.out());
++    assertEquals(5.0, Double.parseDouble(m.group(1)), 1e-3);
++  }
++
+   /** The first half of test_kicad_project_rules (the second needs the CLI). */
+   @Test
+   void kicadProjectRules() throws Exception {

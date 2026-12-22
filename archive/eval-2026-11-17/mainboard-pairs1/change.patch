@@ -1,0 +1,264 @@
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index b46e878..1e9b572 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -1820,7 +1820,7 @@ public final class Router {
+     }
+     TreeSet<Integer> left = new TreeSet<>();
+     for (int p : buried) {
+-      if (netOf.get(p) >= 0) {
++      if (netOf.get(p) >= 0 && !rules.fixedWidth.contains(netOf.get(p))) {
+         left.add(netOf.get(p));
+       }
+     }
+diff --git a/src/main/java/to/etc/rr/RoutingResult.java b/src/main/java/to/etc/rr/RoutingResult.java
+index eef33ab..a0ac8cd 100644
+--- a/src/main/java/to/etc/rr/RoutingResult.java
++++ b/src/main/java/to/etc/rr/RoutingResult.java
+@@ -35,6 +35,9 @@ public final class RoutingResult implements Ses.Routed {
+ 
+   /** Wire id -> the width it is drawn and written at where not its net's ({@link Ses.Routed#wireWidth}). */
+   public Map<Integer, Double> wireWidth = Map.of();
++
++  /** Wire id -> the net it is drawn as where not its own ({@link Ses.Routed#widthNet}). */
++  public Map<Integer, Integer> widthNet = Map.of();
+   public final List<Drc.Violation> violations;
+   public final List<Integer> unrouted;
+   public final List<Pad> vias;
+@@ -214,6 +217,7 @@ public final class RoutingResult implements Ses.Routed {
+     r.kept = kept;
+     r.wireCap = wireCap;
+     r.wireWidth = wireWidth;
++    r.widthNet = widthNet;
+     r.why = why;
+     r.pairs = pairs;
+     r.planes = planes;
+@@ -266,6 +270,11 @@ public final class RoutingResult implements Ses.Routed {
+     return wireWidth;
+   }
+ 
++  @Override
++  public Map<Integer, Integer> widthNet() {
++    return widthNet;
++  }
++
+   @Override
+   public List<Pad> vias() {
+     return vias;
+diff --git a/src/main/java/to/etc/rr/board/Locals.java b/src/main/java/to/etc/rr/board/Locals.java
+index 2d13331..176497f 100644
+--- a/src/main/java/to/etc/rr/board/Locals.java
++++ b/src/main/java/to/etc/rr/board/Locals.java
+@@ -520,6 +520,9 @@ public final class Locals {
+    */
+   String signature(Rules r, int net) {
+     StringBuilder s = new StringBuilder(classOf(net)).append('|').append(r.clearance(net)).append('|');
++    if (r.fixedWidth.contains(net)) {
++      s.append("w|");
++    }
+     for (String p : names) {
+       s.append(to.etc.rr.io.Dru.matches(p, nameOf(net)) ? '1' : '0');
+     }
+@@ -615,6 +618,9 @@ public final class Locals {
+   /** The width of a net's trace in the areas of {@code mask} on {@code layer}. */
+   public double width(Rules r, int net, int layer, long mask) {
+     double w = r.width(net);
++    if (r.fixedWidth.contains(net)) {
++      return w;
++    }
+     for (var e : necks.entrySet()) {
+       if ((mask & (1L << e.getKey())) != 0) {
+         w = Math.min(w, e.getValue());
+diff --git a/src/main/java/to/etc/rr/board/Rules.java b/src/main/java/to/etc/rr/board/Rules.java
+index d69dab7..187783c 100644
+--- a/src/main/java/to/etc/rr/board/Rules.java
++++ b/src/main/java/to/etc/rr/board/Rules.java
+@@ -71,6 +71,13 @@ public final class Rules {
+   /** Net -> its class's name (KiCad's), for nets not of the default class; for the {@link #locals}. */
+   public Map<Integer, String> netClass = new LinkedHashMap<>();
+ 
++  /**
++   * Nets whose traces are as wide as {@link #netWidth} says everywhere: no local rule, neck-down or
++   * narrowing changes it (the wide net of a differential pair, {@code plan.PairNets}: its width is the
++   * copper of the two traces and the gap the pair is drawn as).
++   */
++  public java.util.Set<Integer> fixedWidth = new java.util.HashSet<>();
++
+   /**
+    * Rules that hold only in places or for some items (a {@code .kicad_dru}, the neck-downs of fine
+    * pitch parts); null: none. See {@link #local}.
+@@ -101,6 +108,7 @@ public final class Rules {
+     r.minWidth = minWidth;
+     r.netDrawn = new LinkedHashMap<>(netDrawn);
+     r.netClass = new LinkedHashMap<>(netClass);
++    r.fixedWidth = new java.util.HashSet<>(fixedWidth);
+     r.locals = locals == null ? null : locals.copy();
+     return r;
+   }
+diff --git a/src/main/java/to/etc/rr/io/Ses.java b/src/main/java/to/etc/rr/io/Ses.java
+index 27464f7..b127d68 100644
+--- a/src/main/java/to/etc/rr/io/Ses.java
++++ b/src/main/java/to/etc/rr/io/Ses.java
+@@ -60,6 +60,15 @@ public final class Ses {
+       return Map.of();
+     }
+ 
++    /**
++     * Wire id -> the net whose rules give its width where that is not its own net's (a lead of a
++     * differential pair routed as a net of its own, {@code plan.PairNets}: drawn as it was routed,
++     * necked or narrowed as that net was, not at the pair net's width).
++     */
++    default Map<Integer, Integer> widthNet() {
++      return Map.of();
++    }
++
+     List<Pad> vias();
+ 
+     /** Wire id -> its teardrops (six points each, see {@code realize.Teardrop}). */
+@@ -327,13 +336,15 @@ public final class Ses {
+         List<String> widths = new ArrayList<>();
+         double cap = result.wireCap().getOrDefault(wire, Double.POSITIVE_INFINITY);
+         Double own = result.wireWidth().get(wire);
++        int as = result.widthNet().getOrDefault(wire, net); // (the net it is drawn as)
++        String asWidth = as == net ? width : n(board.rules.drawn(as), factor);
+         if (own != null) {
+           runs.add(line);
+           widths.add(n(own, factor));
+         } else if (!board.rules.local()) {
+           runs.add(line);
+           widths.add(
+-              Double.isInfinite(cap) ? width : n(board.rules.cappedIn(net, index, 0L, cap), factor));
++              Double.isInfinite(cap) ? asWidth : n(board.rules.cappedIn(as, index, 0L, cap), factor));
+         } else {
+           line = board.rules.locals.split(line, index);
+           int from = 0;
+@@ -342,7 +353,7 @@ public final class Ses {
+             double[] a = line.get(k);
+             double[] b = line.get(k + 1);
+             long mask = board.rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, index);
+-            String w = n(board.rules.cappedIn(net, index, mask, cap), factor);
++            String w = n(board.rules.cappedIn(as, index, mask, cap), factor);
+             if (was != null && !w.equals(was)) {
+               runs.add(line.subList(from, k + 1));
+               widths.add(was);
+@@ -351,7 +362,7 @@ public final class Ses {
+             was = w;
+           }
+           runs.add(line.subList(from, line.size()));
+-          widths.add(was == null ? width : was);
++          widths.add(was == null ? asWidth : was);
+         }
+         for (int k = 0; k < runs.size(); k++) {
+           // Points that coincide after rounding would make zero-length segments.
+@@ -372,8 +383,8 @@ public final class Ses {
+             double[] at = poly.get(0);
+             double drawn =
+                 board.rules.local()
+-                    ? board.rules.drawnIn(net, index, board.rules.maskAt(at[0], at[1], index))
+-                    : board.rules.drawn(net);
++                    ? board.rules.drawnIn(as, index, board.rules.maskAt(at[0], at[1], index))
++                    : board.rules.drawn(as);
+             for (Track t : teardropTracks(poly, drawn)) {
+               String ax = n(t.start()[0], factor);
+               String ay = n(t.start()[1], factor);
+diff --git a/src/main/java/to/etc/rr/plan/PairNets.java b/src/main/java/to/etc/rr/plan/PairNets.java
+index f67f5be..8ea0fe9 100644
+--- a/src/main/java/to/etc/rr/plan/PairNets.java
++++ b/src/main/java/to/etc/rr/plan/PairNets.java
+@@ -554,6 +554,7 @@ public final class PairNets {
+       double viaHalf =
+           Math.max(Math.max(half, turn), Math.max((viaD + between) / 2.0, (drill + rules.holeToHole) / 2.0)) + 1e-4;
+       rules.netWidth.put(net, 2.0 * half + width);
++      rules.fixedWidth.add(net); // (two traces and their gap: no local rule narrows that)
+       rules.netClearance.put(net, between);
+       rules.netVia.put(net, new double[] {2.0 * viaHalf + viaD, 2.0 * viaHalf + drill});
+       String cls = rules.netClass.get(pair.p());
+@@ -1303,10 +1304,13 @@ public final class PairNets {
+     Set<Integer> lost = new HashSet<>();
+     int connections = 0;
+     int routed = 0;
+-    // the lead nets' traces and vias go back to the pair's nets they are part of
++    // the lead nets' traces and vias go back to the pair's nets they are part of (a trace drawn as
++    // its lead net was routed: necked, say, where the lead had a pad in a ball field)
++    Map<Integer, Integer> widthNet = new LinkedHashMap<>(r.widthNet);
+     for (var e : j.realNet().entrySet()) {
+       for (var w : wireNet.entrySet()) {
+         if (w.getValue().intValue() == e.getKey()) {
++          widthNet.put(w.getKey(), e.getKey());
+           w.setValue(e.getValue());
+         }
+       }
+@@ -1664,6 +1668,7 @@ public final class PairNets {
+     out.kept = r.kept;
+     out.wireCap = caps;
+     out.wireWidth = widths;
++    out.widthNet = widthNet;
+     out.why = r.why;
+     out.viaBlame = r.viaBlame;
+     out.escapes = r.escapes;
+@@ -1709,17 +1714,17 @@ public final class PairNets {
+    * it keeps the clearance from all other copper on {@code layer}.
+    */
+   static String laidBadly(Fat f, List<double[]> line, List<double[]> pLine, List<double[]> nLine, End head, End tail, List<Pad> vias, int layer, Clear clear) {
+-    double least = f.width();
+-    for (End e : java.util.Arrays.asList(head, tail)) {
+-      if (e != null) {
+-        least = Math.min(least, e.leadWidth());
+-      }
+-    }
+-    double tt = least + f.clearance() - 1e-6;
+     LineString p = Geo.line(pLine);
+     LineString n = Geo.line(nLine);
+-    if (p.distance(n) < tt) {
+-      return "its two sides come " + to.etc.rr.util.Num.fixed(Math.max(0.0, p.distance(n) - f.width()), 4) + " mm apart"
++    // (each side as it is drawn: its leads at their width, the rest at the pair's)
++    double apart = Double.POSITIVE_INFINITY;
++    for (Drawn a : drawn(f, pLine, head, tail, true)) {
++      for (Drawn b : drawn(f, nLine, head, tail, false)) {
++        apart = Math.min(apart, a.line().distance(b.line()) - (a.width() + b.width()) / 2.0);
++      }
++    }
++    if (apart < f.clearance() - 1e-6) {
++      return "its two sides come " + to.etc.rr.util.Num.fixed(Math.max(0.0, apart), 4) + " mm apart"
+           + (Boolean.getBoolean("we.pairs.debug") ? " ends " + (head == null ? "-" : java.util.Arrays.toString(head.mid()) + "/" + java.util.Arrays.toString(head.facing()) + "/" + java.util.Arrays.toString(head.anchor()) + " fanned " + head.fanned()) + " ; " + (tail == null ? "-" : java.util.Arrays.toString(tail.mid()) + "/" + java.util.Arrays.toString(tail.facing()) + "/" + java.util.Arrays.toString(tail.anchor()) + " fanned " + tail.fanned()) + " at " + java.util.Arrays.toString(org.locationtech.jts.operation.distance.DistanceOp.nearestPoints(p, n)) + " line " + Geo.line(line) + " P " + p + " N " + n : "");
+     }
+     for (Pad v : vias) {
+@@ -1759,6 +1764,38 @@ public final class PairNets {
+     return null;
+   }
+ 
++  /** A stretch of a side and the width it is drawn at. */
++  record Drawn(LineString line, double width) {}
++
++  /**
++   * A side of a piece as {@code split} draws it: where it starts at {@code head} or stops at {@code
++   * tail} with a lead narrower than the pair, that lead (the side's first or last points, as many as
++   * the lead has) at the lead's width, the rest at the pair's.
++   */
++  static List<Drawn> drawn(Fat f, List<double[]> side, End head, End tail, boolean isP) {
++    int from = 0;
++    int to = side.size();
++    List<Drawn> out = new ArrayList<>();
++    if (head != null && head.leadWidth() < f.width() - 1e-9) {
++      int m = Math.min((isP ? head.pLead() : head.nLead()).size(), side.size());
++      if (m >= 2) {
++        out.add(new Drawn(Geo.line(side.subList(0, m)), head.leadWidth()));
++        from = m - 1;
++      }
++    }
++    if (tail != null && tail.leadWidth() < f.width() - 1e-9) {
++      int m = Math.min((isP ? tail.pLead() : tail.nLead()).size(), side.size() - from);
++      if (m >= 2) {
++        out.add(new Drawn(Geo.line(side.subList(side.size() - m, side.size())), tail.leadWidth()));
++        to = side.size() - m + 1;
++      }
++    }
++    if (to - from >= 2) {
++      out.add(new Drawn(Geo.line(side.subList(from, to)), f.width()));
++    }
++    return out;
++  }
++
+   private static List<double[]> reversed(List<double[]> l) {
+     List<double[]> out = new ArrayList<>(l);
+     java.util.Collections.reverse(out);

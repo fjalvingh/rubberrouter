@@ -1,0 +1,8 @@
+08:13:53 mainboard build/eval-2026-11-17/mainboard-r81 rc 0
+warning  via_dangling                 14
+unconnected_items (capped): 27
+ratsnest 2358 connections, 27 open in 23 nets
+08:19:15 mainboard build/eval-2026-11-17/mainboard-r80 rc 0
+warning  via_dangling                 14
+unconnected_items (capped): 30
+ratsnest 2358 connections, 30 open in 27 nets

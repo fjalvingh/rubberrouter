@@ -1,0 +1,34 @@
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 2 dog-bone vias used on one layer left out, 13 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 1232 traces are 1163 runs
+tidy: 0 ends that lead nowhere left out (0.0 mm), 0 vias used on one layer left out
+tidy: 1 runs laid on the layer their ends are on, 1 vias fewer
+tidy: 22 vias on a pad of their net, 7 moved off
+tidy: 267 straight pieces, 32.9 mm shorter, 15 times over 0.5 mm at once
+tidy: 134 corners rounded, 482 left sharp
+tidy: the pass took 11.8 s
+spoke traces: 47 pads short of spokes on a layer (47 spokes lacking); 39 traces laid at 34 pads, 68.6 mm; 4.6 s
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.planes.spokeTraces=true -Xmx6g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/day21/t38/run4-s4 -cp build/eval-2026-11-17/day21/t38/rr-t38f.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/day21/t38/run4-s4/ulx3s.json boards-large/ulx3s.dsn -o build/eval-2026-11-17/day21/t38/run4-s4/ulx3s.ses --workers 4 --portfolio 8 --seed 4"
+	User time (seconds): 3914.69
+	System time (seconds): 13.89
+	Percent of CPU this job got: 351%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 18:36.86
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5385504
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 5598016
+	Voluntary context switches: 449873
+	Involuntary context switches: 15193
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 3856
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

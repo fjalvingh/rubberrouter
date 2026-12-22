@@ -1,0 +1,38 @@
+Mem:              60          19          37           0           3          41
+05:50:15 mainboard build/eval-2026-11-17/mainboard-lg1 rc 0
+warning  via_dangling                 13
+unconnected_items (capped): 23
+ratsnest 2358 connections, 23 open in 21 nets
+06:11:32 mainboard build/eval-2026-11-17/mainboard-lg2 rc 0
+warning  via_dangling                 15
+unconnected_items (capped): 30
+ratsnest 2358 connections, 30 open in 25 nets
+===== mainboard-lg1 (seed 1) [-Dwe.endsLeast=true -Dwe.grownBase=true ]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:23:43
+1218/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1304; 1898 vias), length ratio 1.172, 8613.0s -> build/eval-2026-11-17/mainboard-lg1/mainboard.ses
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+error    skew_out_of_range            8
+ratsnest 2358 connections, 23 open in 21 nets
+mainboard-lg1 routed 1218 vias 1898 open per variant [31, 26, 36, 33, 30, 37, 23, 24] sum 240
+   causes {'RULE': 5, 'VIA': 7, 'CHANNEL': 9, 'CROSSING': 2} narrowed 0 too narrow empty 3
+   KiCad open: signals 23, planes 0
+mainboard-p11 routed 1215 vias 1855 open per variant [38, 35, 39, 41, 55, 35, 42, 39] sum 324
+   causes {'CHANNEL': 10, 'RULE': 19, 'CROSSING': 4, 'VIA': 2} narrowed 3 too narrow empty 4
+   KiCad open: signals 35, planes 0
+per variant against the control: fewer in 7 more in 1 same in 0 sum 324 -> 240
+measured from mainboard.ses: smallest gap trace-pad 0.1503, trace-trace 0.1505 (rule 0.15), trace-edge 0.3121 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+===== mainboard-lg2 (seed 2) [-Dwe.endsLeast=true -Dwe.grownBase=true ]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:45:01
+1211/1243 connections routed (F.Cu: 2131, GND: 0, PWR: 0, B.Cu: 1288; 1892 vias), length ratio 1.236, 9890.1s -> build/eval-2026-11-17/mainboard-lg2/mainboard.ses
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+error    skew_out_of_range            9
+ratsnest 2358 connections, 30 open in 25 nets
+mainboard-lg2 routed 1211 vias 1892 open per variant [30, 40, 47, 31, 33, 37, 43, 42] sum 303
+   causes {'RULE': 14, 'CHANNEL': 11, 'VIA': 2, 'CROSSING': 3} narrowed 0 too narrow empty 4
+   KiCad open: signals 29, planes 1
+mainboard-p12 routed 1224 vias 1868 open per variant [26, 35, 30, 26, 30, 47, 40, 41] sum 275
+   causes {'VIA': 5, 'CHANNEL': 6, 'RULE': 10, 'CROSSING': 4, 'FITS': 1} narrowed 1 too narrow empty 1
+   KiCad open: signals 26, planes 1
+per variant against the control: fewer in 1 more in 7 same in 0 sum 275 -> 303
+measured from mainboard.ses: smallest gap trace-pad 0.1503, trace-trace 0.1501 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+06:13:01

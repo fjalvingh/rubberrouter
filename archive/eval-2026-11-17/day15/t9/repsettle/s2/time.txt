@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.check.local=true -Dwe.pairs=true -Dwe.t9.repSettle=true -Xmx12g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/day15/t9/repsettle/s2 -Xlog:gc:file=build/eval-2026-11-17/day15/t9/repsettle/s2/gc.log -cp REPO/build/eval-2026-11-17/day15/t9/rr-repsettle.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/day15/t9/repsettle/s2/mainboard.json boards-large/omnibone-mainboard.dsn -o build/eval-2026-11-17/day15/t9/repsettle/s2/mainboard.ses --portfolio 8 --workers 4 --heat 8 --seed 2 --go-on-from build/eval-2026-11-17/day15/t9/go-s2"
+	User time (seconds): 50026.35
+	System time (seconds): 157.92
+	Percent of CPU this job got: 593%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:21:01
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 13804092
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 7
+	Minor (reclaiming a frame) page faults: 4845434
+	Voluntary context switches: 2678088
+	Involuntary context switches: 306348
+	Swaps: 0
+	File system inputs: 9520944
+	File system outputs: 21224
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

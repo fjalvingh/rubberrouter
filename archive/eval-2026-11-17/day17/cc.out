@@ -1,0 +1,29 @@
+2026-12-17 16:08:26 start s2
+2026-12-17 16:08:26 start s0
+2026-12-17 16:31:44 end s0
+2026-12-17 16:31:44 start s1
+2026-12-17 16:35:47 end s2
+2026-12-17 16:54:41 end s1
+ul-lw-s0 rc 0: routed 491 / 495, per variant 58 [7, 5, 7, 10, 7, 11, 3, 8], wall 1616s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 44 | ratsnest 831 connections, 5 open in 5 nets | 26:56.75 9227528
+ul-lw-s2 rc 0: routed 487 / 491, per variant 45 [7, 3, 3, 9, 6, 4, 9, 4], wall 1810s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 43 | ratsnest 831 connections, 5 open in 5 nets | 30:10.70 9259672
+ul-lw-s1 rc 0: routed 499 / 502, per variant 36 [5, 4, 7, 2, 5, 5, 4, 4], wall 1318s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 48 | ratsnest 831 connections, 4 open in 4 nets | 21:57.81 9349752
+ul-cc-s0 rc 0: routed 487 / 493, per variant 43 [5, 5, 5, 4, 7, 8, 5, 4], wall 1388s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 39 | ratsnest 831 connections, 7 open in 7 nets | 23:08.69 6209216
+ul-cc-s2 rc 0: routed 491 / 493, per variant 46 [8, 4, 7, 7, 12, 3, 0, 5], wall 1631s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 41 | ratsnest 831 connections, 2 open in 2 nets | 27:10.75 5866396
+ul-cc-s1 rc 0: routed 491 / 496, per variant 56 [7, 3, 5, 7, 9, 9, 10, 6], wall 1368s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 47 | ratsnest 831 connections, 7 open in 6 nets | 22:48.20 9453248
+2026-12-17 16:54:41 P-cc, 5 jobs, 38 GB available
+2026-12-17 17:23:11 P-cc done, exit 0
+all runs: 1710 s; written to build/perturb/P-cc
+Routed, open, vias, copper: median (min to max). More / same / fewer: by the connections left open (B fewer open = more). B-A: per perturbation, over those where both left as many open with as many violations.
+| board | runs | routed A | routed B | open A | open B | B routed more / same / fewer | violations A | violations B | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ALU | 9 | 409 / 409 | 409 / 409 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 5 (4 to 6) | 5 (4 to 6) | 0 | 0.00 | 22.0 (19.1 to 24.1) | 19.9 (13.3 to 25.6) |
+| Micromouse2026PCB | 9 | 69 / 69 | 69 / 69 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 5.1 (4.3 to 5.5) | 3.7 (2.3 to 4.9) |
+| RAM Selector Tree | 9 | 400 / 400 | 400 / 400 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 65 (50 to 76) | 65 (50 to 76) | 0 | 0.00 | 301.2 (250.9 to 407.6) | 280.1 (232.4 to 415.2) |
+| Word of RAM | 9 | 85 / 85 | 85 / 85 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 4.6 (4.0 to 5.3) | 3.4 (2.5 to 4.5) |
+| blinkSP1 | 9 | 58 / 58 | 58 / 58 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 36 (35 to 41) | 36 (35 to 41) | 0 (-1 to 0) | 0.00 (0.00 to 10.10) | 12.3 (10.4 to 23.8) | 11.1 (8.0 to 22.9) |
+| km11g-big | 9 | 396 / 396 | 396 / 396 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 281 (268 to 285) | 283 (268 to 289) | 2 (-15 to 19) | -0.60 (-2.95 to 2.84) | 481.5 (401.2 to 550.8) | 470.8 (353.5 to 531.2) |
+| km11g-small | 9 | 243 (241 to 246) / 246 | 244 (241 to 253) / 253 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 213 (207 to 223) | 218 (212 to 224) | 6 (-2 to 11) | -1.58 (-4.69 to 8.36) | 101.7 (93.6 to 131.2) | 99.1 (67.7 to 132.7) |
+| omnibone-bareboard | 9 | 33 / 33 | 33 / 33 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 12 | 12 | 0 | 0.00 | 4.0 (3.3 to 4.7) | 2.9 (2.1 to 4.5) |
+NOT COMPARED (1): what one side lacks or failed
+  - ulx3s: not in B
+2026-12-17 17:23:11 all done

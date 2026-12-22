@@ -1,0 +1,370 @@
+diff --git a/src/main/java/to/etc/weaveengine/realize/Relax.java b/src/main/java/to/etc/weaveengine/realize/Relax.java
+index 983fdcd..a78f50c 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Relax.java
++++ b/src/main/java/to/etc/weaveengine/realize/Relax.java
+@@ -1,5 +1,6 @@
+ package to.etc.weaveengine.realize;
+ 
++import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Comparator;
+ import java.util.HashMap;
+@@ -267,6 +268,9 @@ public final class Relax {
+     final Map<Integer, Set<Integer>> ring = new LinkedHashMap<>();
+     final Map<Integer, Set<Integer>> own = new HashMap<>();
+     final Map<Integer, Sites.Keep> viaKeep;
++
++    /** The widest keep-off of a via that stands on the layer. */
++    final double widestKeep;
+     final Map<Integer, Site> hole = new HashMap<>();
+     final Map<Long, double[]> kept = new HashMap<>();
+ 
+@@ -324,6 +328,13 @@ public final class Relax {
+       // Vertices of active via sites (12.2): a wire of another net keeps the via's keep-off from
+       // them, whatever lies in between.
+       viaKeep = Sites.keepAt(pmap);
++      double widest = 0.0;
++      for (Site site : pmap.sites.values()) {
++        if (site.active()) {
++          widest = Math.max(widest, site.keep);
++        }
++      }
++      widestKeep = widest;
+       for (Site site : pmap.sites.values()) {
+         for (int v : site.verts) {
+           hole.put(v, site);
+@@ -492,6 +503,118 @@ public final class Relax {
+       return hole.get(a) == site || hole.get(b) == site ? 0.0 : angle(site.centre, vxy(a), vxy(b));
+     }
+ 
++    /**
++     * What stands beyond the side a c of triangle t, the side wire w passes along without crossing
++     * it, and reaches over it: vias of other nets and corners of pads there that the wire must keep
++     * further from than they are from the side. A disc for each, in the order they lie along the side from a to c.
++     *
++     * <p>(A wire has a disc for every end of a gate it crosses, and in a map whose edges are all
++     * Delaunay nothing else is near enough to matter. An edge that could not be flipped when a via
++     * came to stand beside it leaves the via an end of no gate the wire crosses: the trace ran
++     * along the edge, through the via's keep-off or its copper.)
++     *
++     * <p>{@code path}: the edges the wire crosses. What lies behind one of them lies on the wire's
++     * other side or further along its way, and is not looked at from here.
++     */
++    List<Making> beyond(int w, int t, int a, int c, boolean left, Set<Integer> path) {
++      double reach = widestKeep + pyMax(beside(w, view == null ? null : place(a)), 0.0) + d;
++      double ax = pmap.vx[a];
++      double ay = pmap.vy[a];
++      double cx = pmap.vx[c];
++      double cy = pmap.vy[c];
++      int first = -1;
++      for (int k = 0; k < 3; k++) {
++        int e = pmap.triE[3 * t + k];
++        int u = pmap.edgeV[2 * e];
++        int v = pmap.edgeV[2 * e + 1];
++        if ((u == a && v == c) || (u == c && v == a)) {
++          first = e;
++        }
++      }
++      if (first < 0) {
++        return List.of();
++      }
++      List<Making> found = null;
++      List<double[]> along = null;
++      Set<Integer> seen = new HashSet<>();
++      seen.add(t);
++      ArrayDeque<int[]> todo = new ArrayDeque<>();
++      todo.add(new int[] {t, first});
++      Set<Object> had = new HashSet<>();
++      for (int looked = 0; !todo.isEmpty() && looked < 24; looked++) {
++        int[] from = todo.poll();
++        int e = from[1];
++        int t2 = pmap.edgeT[2 * e] == from[0] ? pmap.edgeT[2 * e + 1] : pmap.edgeT[2 * e];
++        if (t2 < 0 || !seen.add(t2)) {
++          continue;
++        }
++        int u = pmap.edgeV[2 * e];
++        int v = pmap.edgeV[2 * e + 1];
++        int x = -1;
++        for (int k = 0; k < 3; k++) {
++          int q = pmap.triV[3 * t2 + k];
++          if (q != u && q != v) {
++            x = q;
++          }
++        }
++        if (x < 0) {
++          continue;
++        }
++        Site site = hole.get(x);
++        Sites.Keep vk = viaKeep.get(x);
++        double via = vk == null || site == null || !site.active() || wireNet.get(w) == vk.net() ? 0.0 : vk.keep();
++        boolean passed = site != null && (site == hole.get(a) || site == hole.get(c));
++        if (x != a && x != c && !passed && !own.get(w).contains(x) && had.add(via > 0.0 ? site : (Object) x)) {
++          // What the wire itself keeps from it. (Wires that run between it and the side keep
++          // their own distance and are told of it by the repair, {@link #cutAll}.)
++          double r = via + beside(w, view == null ? null : place(x));
++          double[] at = via > 0.0 ? site.centre : vxy(x);
++          if (r > 0.0 && toSegment(at[0], at[1], ax, ay, cx, cy) < r) {
++            if (found == null) {
++              found = new ArrayList<>();
++              along = new ArrayList<>();
++            }
++            double s = (at[0] - ax) * (cx - ax) + (at[1] - ay) * (cy - ay);
++            int k = 0;
++            while (k < found.size() && along.get(k)[0] <= s) {
++              k++;
++            }
++            found.add(k, new Making(at, r, left, -1, first, 0, Math.PI, false));
++            along.add(k, new double[] {s});
++          }
++        }
++        for (int k = 0; k < 3; k++) {
++          int e2 = pmap.triE[3 * t2 + k];
++          if (e2 == e || path.contains(e2) || pmap.edgeKind[e2] != PlanarMap.GATE) {
++            continue;
++          }
++          int p = pmap.edgeV[2 * e2];
++          int q = pmap.edgeV[2 * e2 + 1];
++          double near =
++              pyMin(
++                  pyMin(
++                      toSegment(pmap.vx[p], pmap.vy[p], ax, ay, cx, cy),
++                      toSegment(pmap.vx[q], pmap.vy[q], ax, ay, cx, cy)),
++                  pyMin(
++                      toSegment(ax, ay, pmap.vx[p], pmap.vy[p], pmap.vx[q], pmap.vy[q]),
++                      toSegment(cx, cy, pmap.vx[p], pmap.vy[p], pmap.vx[q], pmap.vy[q])));
++          if (near < reach) {
++            todo.add(new int[] {t2, e2});
++          }
++        }
++      }
++      return found == null ? List.of() : found;
++    }
++
++    /** Distance from the point (px, py) to the segment from (ax, ay) to (bx, by). */
++    static double toSegment(double px, double py, double ax, double ay, double bx, double by) {
++      double dx = bx - ax;
++      double dy = by - ay;
++      double dd = dx * dx + dy * dy;
++      double s = dd == 0.0 ? 0.0 : pyMin(1.0, pyMax(0.0, ((px - ax) * dx + (py - ay) * dy) / dd));
++      return Geo.hypot(px - ax - s * dx, py - ay - s * dy);
++    }
++
+     /** A disc of {@link #sleeve} while it is being made. */
+     static final class Making {
+       double x;
+@@ -527,6 +650,7 @@ public final class Relax {
+       List<Making> out = new ArrayList<>();
+       int[] was = {-1, -1};
+       int[] at = {-1, -1};
++      Set<Integer> path = null;
+       for (int i = 0; i < steps.size(); i++) {
+         int e = steps.get(i).edge();
+         int t = steps.get(i).tri();
+@@ -588,6 +712,15 @@ public final class Relax {
+             out.get(at[side]).swept += corner(t, vertex, true); // the next corner of the same via's hole
+             continue;
+           }
++          if (was[side] >= 0 && i > 0) {
++            if (path == null) {
++              path = new HashSet<>();
++              for (Step step : steps) {
++                path.add(step.edge());
++              }
++            }
++            out.addAll(beyond(w, t, was[side], vertex, side == 0, path));
++          }
+           // A via is one round thing to go round, not the three corners of its hole.
+           out.add(
+               new Making(
+@@ -663,34 +796,72 @@ public final class Relax {
+     /**
+      * {@code discs} with one more for every point near them where a foreign wire leaves its pad, or
+      * null if there is no such point.
++     *
++     * <p>A point is guarded once for every time the wire goes by its pad on a side, at the corner of
++     * the pad nearest to it. (It was guarded at the first corner the wire came to: for a point at
++     * the far end of the pad the guard then stood before corners that lie inside it, and the pull
++     * dropped it.)
+      */
+     List<Disc> guarded(int w, List<Disc> discs, Map<Integer, List<Near>> near) {
+-      List<Disc> out = new ArrayList<>();
++      int n = discs.size();
++      // per disc: the points guarded at it
++      List<List<Near>> at = new ArrayList<>(n);
++      // per side: the points met since the wire came by their pad, and the disc each is guarded at
++      List<Map<Guard, Integer>> met = List.of(new LinkedHashMap<>(), new LinkedHashMap<>());
++      boolean any = false;
++      for (int i = 0; i < n; i++) {
++        at.add(null);
++        Disc disc = discs.get(i);
++        Map<Guard, Integer> mine = met.get(disc.left() ? 1 : 0);
++        List<Near> there = near.get(disc.vertex());
++        if (there == null) {
++          if (disc.vertex() >= 0) { // (a disc that is no corner of the map does not end the pad)
++            mine.clear();
++          }
++          continue;
++        }
++        for (Near p : there) {
++          int other = p.wire();
++          if (other == w || (wireNet.get(other) >= 0 && wireNet.get(other).equals(wireNet.get(w)))) {
++            continue;
++          }
++          Guard g = new Guard(other, p.px(), p.py());
++          Integer had = mine.get(g);
++          if (had != null) {
++            Disc was = discs.get(had);
++            if (Geo.hypot(p.px() - disc.x(), p.py() - disc.y()) >= Geo.hypot(p.px() - was.x(), p.py() - was.y())) {
++              continue;
++            }
++            at.get(had).remove(p);
++          }
++          mine.put(g, i);
++          if (at.get(i) == null) {
++            at.set(i, new ArrayList<>());
++          }
++          at.get(i).add(p);
++          any = true;
++        }
++      }
++      if (!any) {
++        return null;
++      }
++      // per disc: the guards that come before it in the row
++      List<List<Disc>> pre = new ArrayList<>(n + 1);
++      for (int i = 0; i <= n; i++) {
++        pre.add(new ArrayList<>());
++      }
+       boolean found = false;
+-      // per side: the points guarded since the wire came by them
+-      List<Set<Guard>> done = List.of(new HashSet<>(), new HashSet<>());
+-      for (Disc disc : discs) {
++      for (int i = 0; i < n; i++) {
++        Disc disc = discs.get(i);
+         double x = disc.x();
+         double y = disc.y();
+         double r = disc.r();
+         boolean left = disc.left();
+-        Set<Guard> mine = done.get(left ? 1 : 0);
+         List<Turned> before = new ArrayList<>();
+         List<Turned> after = new ArrayList<>();
+-        List<Near> there = near.get(disc.vertex());
+-        if (there == null) {
+-          mine.clear();
+-          there = List.of();
+-        }
++        List<Near> there = at.get(i) == null ? List.of() : at.get(i);
+         for (Near p : there) {
+           int other = p.wire();
+-          Guard g = new Guard(other, p.px(), p.py());
+-          if (other == w
+-              || (wireNet.get(other) >= 0 && wireNet.get(other).equals(wireNet.get(w)))
+-              || mine.contains(g)) {
+-            continue;
+-          }
+-          mine.add(g);
+           double room = beside(disc.e(), disc.vertex(), disc.k(), other);
+           if (Geo.hypot(p.px() - x, p.py() - y) + room <= r + 1e-9) {
+             continue; // the vertex keeps the wire further away already
+@@ -709,14 +880,22 @@ public final class Relax {
+         before.sort(TURNED_ORDER.reversed());
+         after.sort(TURNED_ORDER);
+         for (Turned t : before) {
+-          out.add(t.disc());
++          pre.get(i).add(t.disc());
+         }
+-        out.add(disc);
+         for (Turned t : after) {
+-          out.add(t.disc());
++          pre.get(i + 1).add(t.disc());
+         }
+       }
+-      return found ? out : null;
++      if (!found) {
++        return null;
++      }
++      List<Disc> out = new ArrayList<>();
++      for (int i = 0; i < n; i++) {
++        out.addAll(pre.get(i));
++        out.add(discs.get(i));
++      }
++      out.addAll(pre.get(n));
++      return out;
+     }
+ 
+     /**
+diff --git a/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java b/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java
+index 82a4174..3ca57e8 100644
+--- a/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java
++++ b/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java
+@@ -212,6 +212,22 @@ public final class RelaxKernel {
+     return Num.floorMod(Math.atan2(turn, ahead), TWO_PI) > most[b] && cuts(x, y, r, a, c, b, h);
+   }
+ 
++  /**
++   * Whether the string that would reach c with the last disc of {@code mine} dropped runs through
++   * that disc: the string from the disc it would then really start from, which is the last one
++   * before it that c does not lift it off as well. ({@link #held} asks this of the disc just
++   * before; where that one is lifted off too, its place on it is no place the string will be, and
++   * a disc that reaches over that place held a string that passes far from it.)
++   */
++  static boolean cutsFrom(
++      double[] x, double[] y, double[] r, boolean[] left, double[] most, int[] mine, int n, int c, double[] h) {
++    int k = n - 2;
++    while (k > 0 && lifts(x, y, r, left, most, mine[k - 1], mine[k], c, h)) {
++      k--;
++    }
++    return k == n - 2 || cuts(x, y, r, mine[k], c, mine[n - 1], h);
++  }
++
+   /**
+    * Whether the string a -> b -> c lets go of disc b: it comes off it ({@link #lifts}) and is not
+    * held on it ({@link #held}).
+@@ -294,7 +310,8 @@ public final class RelaxKernel {
+       return pack(n, m); // within the disc the string is on already: never touched
+     }
+     while (n > 1 && lifts(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)) {
+-      if (held(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)) {
++      if (held(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)
++          && cutsFrom(x, y, r, left, most, mine, n, c, h)) {
+         // The string that dropping the disc would leave runs through it.
+         if (!last && behind(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)) {
+           return pack(n, m); // c shows only on its far side: never touched
+diff --git a/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java b/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java
+index 3c00eae..07e223f 100644
+--- a/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java
++++ b/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java
+@@ -140,4 +140,33 @@ class RelaxKernelTest {
+       last[side] = out[j];
+     }
+   }
++
++  /**
++   * A short wire with discs far to its left that it never comes near, the last two of them guards
++   * that reach over the one before them. The string to the end lifts off all of them. A guard was
++   * taken to be held: the string from the disc before it runs through it, but only because that
++   * string starts inside it, on a disc the string is lifted off as well. The trace then went all
++   * the way round the guard, through the pad. (Captured on the mainboard, U1-AB21.)
++   */
++  @Test
++  void aDiscThatReachesOverOneTheStringLeavesDoesNotHoldIt() throws Exception {
++    JsonObject f;
++    try (var in = RelaxKernelTest.class.getResourceAsStream("/realize/guard.json")) {
++      f = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
++    }
++    double[] x = Fixtures.doubles(f.getAsJsonArray("x"));
++    double[] y = Fixtures.doubles(f.getAsJsonArray("y"));
++    double[] r = Fixtures.doubles(f.getAsJsonArray("r"));
++    boolean[] left = Fixtures.bools(f.getAsJsonArray("left"));
++    double[] most = Fixtures.doubles(f.getAsJsonArray("most"));
++    int[] ptr = {0, x.length};
++    int[] outPtr = new int[2];
++    int[] out = new int[x.length];
++    double[] come = new double[2 * x.length];
++    double[] go = new double[2 * x.length];
++    int n = RelaxKernel.pull(ptr, x, y, r, left, most, outPtr, out, come, go);
++    for (int j = 0; j < n; j++) {
++      assertEquals(0.0, Math.abs(r[out[j]]), "the string touches disc " + out[j] + ": " + Arrays.toString(Arrays.copyOf(out, n)));
++    }
++  }
+ }

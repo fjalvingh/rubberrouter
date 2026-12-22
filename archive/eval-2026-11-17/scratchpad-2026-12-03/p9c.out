@@ -1,0 +1,165 @@
+rules: trace 0.254 mm, clearance 0.254 mm, via 0.6/0.4 mm; 2 layers, 27 pads
+from 0056_nrf2rfm69_nrf2rfm69.kicad_pro: edge clearance 0.001 mm
+wire 11 net /IRQ layer 1 pads ?
+   drawn: (27.278, -40.420) (28.334, -42.254) (28.524, -42.712) (28.524, -43.208) (28.334, -43.666) (27.984, -44.016) (27.526, -44.206) (27.030, -44.206) (26.572, -44.016) (26.222, -43.666) (26.032, -43.208) (25.984, -42.712) (25.794, -42.254) (25.444, -41.904) (24.986, -41.714) (24.490, -41.666) (24.032, -41.476) (23.682, -41.126) (23.492, -40.668) (23.444, -40.172) (23.254, -39.714) (22.904, -39.364) (22.446, -39.174) (21.145, -38.746) (21.084, -38.568) (21.074, -38.545) (21.069, -38.533) (20.975, -38.576) (20.939, -35.152) (19.957, -17.164) 
+   step e507 (27.526, -41.666) obs 18 - (27.984, -41.476) obs 18 kind 2 slot 0 order 11 | corner -
+   step e502 (27.526, -41.714) obs 2 - (27.984, -41.476) obs 18 kind 0 slot 0 order 11 | corner (27.984, -41.476) obs 18
+   step e501 (27.984, -41.904) obs 2 - (27.984, -41.476) obs 18 kind 0 slot 0 order 11 | corner (27.984, -41.476) obs 18
+   step e530 (28.334, -42.254) obs 2 - (27.984, -41.476) obs 18 kind 0 slot 0 order 11 | corner (27.984, -41.476) obs 18
+   step e528 (28.334, -42.254) obs 2 - (28.334, -41.126) obs 18 kind 0 slot 0 order 11 | corner (28.334, -42.254) obs 2
+   step e523 (28.334, -42.254) obs 2 - (29.690, -41.981) obs 14 kind 0 slot 0 order 11 8 | corner (28.334, -42.254) obs 2
+   step e525 (28.524, -42.712) obs 2 - (29.690, -41.981) obs 14 kind 0 slot 0 order 11 8 | corner (29.690, -41.981) obs 14
+   step e519 (28.524, -42.712) obs 2 - (29.690, -42.867) obs 14 kind 0 slot 0 order 11 8 | corner (28.524, -42.712) obs 2
+   step e521 (28.524, -43.208) obs 2 - (29.690, -42.867) obs 14 kind 0 slot 0 order 11 8 | corner (29.690, -42.867) obs 14
+   step e517 (28.524, -43.208) obs 2 - (29.860, -43.037) obs 14 kind 0 slot 0 order 11 8 | corner (28.524, -43.208) obs 2
+   step e390 (28.334, -43.666) obs 2 - (29.860, -43.037) obs 14 kind 0 slot 0 order 11 8 | corner (29.860, -43.037) obs 14
+   step e389 (28.992, -44.771) obs 0 - (28.334, -43.666) obs 2 kind 0 slot 1 order 8 11 | corner (28.334, -43.666) obs 2
+   step e387 (28.992, -44.771) obs 0 - (27.984, -44.016) obs 2 kind 0 slot 1 order 8 11 | corner (28.992, -44.771) obs 0
+   step e385 (27.979, -44.771) obs 0 - (27.984, -44.016) obs 2 kind 0 slot 1 order 8 11 | corner (27.984, -44.016) obs 2
+   step e393 (27.979, -44.771) obs 0 - (27.526, -44.206) obs 2 kind 0 slot 1 order 8 11 | corner (27.979, -44.771) obs 0
+   step e391 (26.966, -44.771) obs 0 - (27.526, -44.206) obs 2 kind 0 slot 1 order 8 11 | corner (27.526, -44.206) obs 2
+   step e399 (26.966, -44.771) obs 0 - (27.030, -44.206) obs 2 kind 0 slot 1 order 8 11 | corner (26.966, -44.771) obs 0
+   step e397 (26.966, -44.771) obs 0 - (26.572, -44.016) obs 2 kind 0 slot 1 order 8 11 | corner (26.966, -44.771) obs 0
+   step e395 (25.954, -44.771) obs 0 - (26.572, -44.016) obs 2 kind 0 slot 1 order 8 11 | corner (26.572, -44.016) obs 2
+   step e407 (25.954, -44.771) obs 0 - (26.222, -43.666) obs 2 kind 0 slot 1 order 8 11 | corner (25.954, -44.771) obs 0
+   step e406 (25.794, -43.666) obs 1 - (26.222, -43.666) obs 2 kind 0 slot 0 order 11 | corner (26.222, -43.666) obs 2
+   step e484 (25.794, -43.666) obs 1 - (26.032, -43.208) obs 2 kind 0 slot 0 order 11 | corner (25.794, -43.666) obs 1
+   step e482 (25.984, -43.208) obs 1 - (26.032, -43.208) obs 2 kind 0 slot 0 order 11 | corner (26.032, -43.208) obs 2
+   step e486 (25.984, -42.712) obs 1 - (26.032, -43.208) obs 2 kind 0 slot 0 order 11 | corner (26.032, -43.208) obs 2
+   step e490 (25.984, -42.712) obs 1 - (26.032, -42.712) obs 2 kind 0 slot 0 order 11 | corner (25.984, -42.712) obs 1
+   step e488 (25.794, -42.254) obs 1 - (26.032, -42.712) obs 2 kind 0 slot 0 order 11 | corner (26.032, -42.712) obs 2
+   step e494 (25.794, -42.254) obs 1 - (26.222, -42.254) obs 2 kind 0 slot 0 order 11 | corner (25.794, -42.254) obs 1
+   step e493 (25.794, -42.254) obs 1 - (26.222, -41.126) obs 18 kind 0 slot 0 order 11 10 | corner (25.794, -42.254) obs 1
+   step e499 (25.794, -42.254) obs 1 - (25.794, -41.126) obs 4 kind 0 slot 0 order 11 | corner (25.794, -42.254) obs 1
+   step e497 (25.794, -42.254) obs 1 - (25.444, -41.476) obs 4 kind 0 slot 0 order 11 | corner (25.794, -42.254) obs 1
+   step e448 (25.444, -41.904) obs 1 - (25.444, -41.476) obs 4 kind 0 slot 0 order 11 | corner (25.444, -41.476) obs 4
+   step e449 (24.986, -41.714) obs 1 - (25.444, -41.476) obs 4 kind 0 slot 0 order 11 | corner (25.444, -41.476) obs 4
+   step e453 (24.986, -41.714) obs 1 - (24.986, -41.666) obs 4 kind 0 slot 0 order 11 | corner (24.986, -41.714) obs 1
+   step e451 (24.490, -41.714) obs 1 - (24.986, -41.666) obs 4 kind 0 slot 0 order 11 | corner (24.986, -41.666) obs 4
+   step e459 (24.490, -41.714) obs 1 - (24.490, -41.666) obs 4 kind 0 slot 0 order 11 | corner (24.490, -41.714) obs 1
+   step e457 (24.490, -41.714) obs 1 - (24.032, -41.476) obs 4 kind 0 slot 0 order 11 | corner (24.490, -41.714) obs 1
+   step e455 (24.032, -41.904) obs 1 - (24.032, -41.476) obs 4 kind 0 slot 0 order 11 | corner (24.032, -41.476) obs 4
+   step e463 (24.032, -41.904) obs 1 - (23.682, -41.126) obs 4 kind 0 slot 0 order 11 | corner (24.032, -41.904) obs 1
+   step e461 (23.682, -42.254) obs 1 - (23.682, -41.126) obs 4 kind 0 slot 0 order 11 | corner (23.682, -41.126) obs 4
+   step e465 (23.682, -41.126) obs 4 - (23.254, -42.254) obs 6 kind 0 slot 0 order 11 | corner (23.682, -41.126) obs 4
+   step e589 (23.254, -41.126) obs 3 - (23.682, -41.126) obs 4 kind 0 slot 0 order 11 | corner (23.682, -41.126) obs 4
+   step e587 (23.254, -41.126) obs 3 - (23.492, -40.668) obs 4 kind 0 slot 0 order 11 | corner (23.254, -41.126) obs 3
+   step e585 (23.444, -40.668) obs 3 - (23.492, -40.668) obs 4 kind 0 slot 0 order 11 | corner (23.492, -40.668) obs 4
+   step e590 (23.444, -40.172) obs 3 - (23.492, -40.668) obs 4 kind 0 slot 0 order 11 | corner (23.492, -40.668) obs 4
+   step e594 (23.444, -40.172) obs 3 - (23.492, -40.172) obs 4 kind 0 slot 0 order 11 | corner (23.444, -40.172) obs 3
+   step e592 (23.254, -39.714) obs 3 - (23.492, -40.172) obs 4 kind 0 slot 0 order 11 | corner (23.492, -40.172) obs 4
+   step e598 (23.254, -39.714) obs 3 - (23.682, -39.714) obs 4 kind 0 slot 0 order 11 | corner (23.254, -39.714) obs 3
+   step e597 (23.254, -39.714) obs 3 - (23.145, -38.746) obs 19 kind 0 slot 0 order 11 9 | corner (23.254, -39.714) obs 3
+   step e600 (22.904, -39.364) obs 3 - (23.145, -38.746) obs 19 kind 0 slot 0 order 11 9 | corner (23.145, -38.746) obs 19
+   step e532 (22.904, -39.364) obs 3 - (22.769, -38.746) obs 10 kind 0 slot 0 order 11 | corner (22.904, -39.364) obs 3
+   step e533 (22.446, -39.174) obs 3 - (22.769, -38.746) obs 10 kind 0 slot 0 order 11 | corner (22.769, -38.746) obs 10
+   step e537 (22.446, -39.174) obs 3 - (21.957, -38.746) obs 10 kind 0 slot 0 order 11 | corner (22.446, -39.174) obs 3
+   step e535 (21.950, -39.174) obs 3 - (21.957, -38.746) obs 10 kind 0 slot 0 order 11 | corner (21.957, -38.746) obs 10
+   step e539 (21.492, -39.364) obs 3 - (21.957, -38.746) obs 10 kind 0 slot 0 order 11 | corner (21.957, -38.746) obs 10
+   step e543 (21.492, -39.364) obs 3 - (21.145, -38.746) obs 10 kind 0 slot 0 order 11 | corner (21.492, -39.364) obs 3
+   step e541 (21.142, -39.714) obs 3 - (21.145, -38.746) obs 10 kind 0 slot 1 order 7 11 | corner (21.145, -38.746) obs 10
+   step e552 (20.769, -38.746) obs 9 - (21.145, -38.746) obs 10 kind 0 slot 0 order 11 | corner (21.145, -38.746) obs 10
+   step e714 (20.939, -38.576) obs 9 - (21.145, -38.746) obs 10 kind 0 slot 0 order 11 | corner (21.145, -38.746) obs 10
+   step e720 (20.939, -38.576) obs 9 - (20.975, -38.576) obs 10 kind 0 slot 0 order 11 | corner (20.939, -38.576) obs 9
+   step e718 (20.939, -38.576) obs 9 - (20.975, -37.720) obs 10 kind 0 slot 0 order 11 | corner (20.939, -38.576) obs 9
+   step e716 (20.939, -37.720) obs 9 - (20.975, -37.720) obs 10 kind 0 slot 0 order 11 | corner (20.975, -37.720) obs 10
+   step e724 (20.939, -37.720) obs 9 - (20.975, -36.864) obs 10 kind 0 slot 0 order 11 | corner (20.939, -37.720) obs 9
+   step e722 (20.939, -36.864) obs 9 - (20.975, -36.864) obs 10 kind 0 slot 0 order 11 | corner (20.975, -36.864) obs 10
+   step e727 (20.939, -36.864) obs 9 - (20.975, -36.008) obs 10 kind 0 slot 0 order 11 | corner (20.939, -36.864) obs 9
+   step e706 (20.939, -36.008) obs 9 - (20.975, -36.008) obs 10 kind 0 slot 0 order 11 | corner (20.975, -36.008) obs 10
+   step e707 (20.939, -35.152) obs 9 - (20.975, -36.008) obs 10 kind 0 slot 0 order 11 | corner (20.975, -36.008) obs 10
+   step e712 (20.939, -35.152) obs 9 - (20.975, -35.152) obs 10 kind 0 slot 0 order 11 | corner (20.939, -35.152) obs 9
+   step e710 (20.939, -35.152) obs 9 - (21.145, -34.982) obs 10 kind 0 slot 0 order 11 | corner (20.939, -35.152) obs 9
+   step e71 (20.769, -34.982) obs 9 - (21.145, -34.982) obs 10 kind 0 slot 0 order 11 | corner (21.145, -34.982) obs 10
+   step e72 (16.841, -30.891) obs 0 - (21.145, -34.982) obs 10 kind 0 slot 1 order 6 11 | corner (21.145, -34.982) obs 10
+   step e77 (16.841, -29.900) obs 0 - (21.145, -34.982) obs 10 kind 0 slot 1 order 6 11 | corner (21.145, -34.982) obs 10
+   step e75 (16.841, -29.900) obs 0 - (21.957, -34.982) obs 10 kind 0 slot 1 order 6 11 | corner (16.841, -29.900) obs 0
+   step e73 (16.841, -29.900) obs 0 - (22.769, -34.982) obs 10 kind 0 slot 1 order 6 11 | corner (16.841, -29.900) obs 0
+   step e82 (16.841, -28.909) obs 0 - (22.769, -34.982) obs 10 kind 0 slot 1 order 6 11 | corner (22.769, -34.982) obs 10
+   step e83 (16.841, -28.909) obs 0 - (23.145, -34.982) obs 19 kind 0 slot 1 order 6 11 | corner (16.841, -28.909) obs 0
+   step e85 (16.841, -27.917) obs 0 - (23.145, -34.982) obs 19 kind 0 slot 1 order 6 11 | corner (23.145, -34.982) obs 19
+   step e295 (16.841, -27.917) obs 0 - (29.987, -28.278) obs 30 kind 0 slot 1 order 6 11 | corner (16.841, -27.917) obs 0
+   step e297 (16.841, -26.926) obs 0 - (29.987, -28.278) obs 30 kind 0 slot 1 order 6 11 | corner (29.987, -28.278) obs 30
+   step e947 (16.841, -25.934) obs 0 - (29.987, -28.278) obs 30 kind 0 slot 1 order 6 11 | corner (29.987, -28.278) obs 30
+   step e305 (16.841, -25.934) obs 0 - (23.957, -19.046) obs 21 kind 0 slot 1 order 6 11 | corner (16.841, -25.934) obs 0
+   step e303 (16.841, -25.934) obs 0 - (23.145, -19.046) obs 21 kind 0 slot 1 order 6 11 | corner (16.841, -25.934) obs 0
+   step e299 (16.841, -24.943) obs 0 - (23.145, -19.046) obs 21 kind 0 slot 1 order 6 11 | corner (23.145, -19.046) obs 21
+   step e105 (16.841, -24.943) obs 0 - (22.769, -19.046) obs 13 kind 0 slot 1 order 6 11 | corner (16.841, -24.943) obs 0
+   step e103 (16.841, -24.943) obs 0 - (21.957, -19.046) obs 13 kind 0 slot 1 order 6 11 | corner (16.841, -24.943) obs 0
+   step e101 (16.841, -23.952) obs 0 - (21.957, -19.046) obs 13 kind 0 slot 1 order 6 11 | corner (21.957, -19.046) obs 13
+   step e109 (16.841, -23.952) obs 0 - (21.145, -19.046) obs 13 kind 0 slot 1 order 6 11 | corner (16.841, -23.952) obs 0
+   step e107 (16.841, -22.960) obs 0 - (21.145, -19.046) obs 13 kind 0 slot 1 order 6 11 | corner (21.145, -19.046) obs 13
+   step e115 (16.841, -22.960) obs 0 - (20.769, -19.046) obs 12 kind 0 slot 1 order 6 11 | corner (16.841, -22.960) obs 0
+   step e114 (19.957, -19.046) obs 12 - (20.769, -19.046) obs 12 kind 2 slot 0 order 11 | corner (20.769, -19.046) obs 12
+wire 7 net /CSN layer 1 pads ?
+   drawn: (22.198, -40.420) (21.054, -39.335) (20.802, -39.122) (20.774, -39.095) (20.748, -39.065) (20.725, -39.034) (20.704, -39.001) (20.686, -38.966) (20.670, -38.930) (19.957, -36.864) 
+   step e542 (21.492, -39.364) obs 3 - (21.142, -39.714) obs 3 kind 2 slot 0 order 7 | corner -
+   step e541 (21.142, -39.714) obs 3 - (21.145, -38.746) obs 10 kind 0 slot 0 order 7 11 | corner (21.142, -39.714) obs 3
+   step e551 (21.142, -39.714) obs 3 - (20.769, -38.746) obs 9 kind 0 slot 0 order 7 | corner (21.142, -39.714) obs 3
+   step e550 (20.714, -39.714) obs 7 - (20.769, -38.746) obs 9 kind 0 slot 0 order 6 7 | corner (20.769, -38.746) obs 9
+   step e680 (20.364, -39.364) obs 7 - (20.769, -38.746) obs 9 kind 0 slot 0 order 6 7 | corner (20.769, -38.746) obs 9
+   step e682 (19.957, -38.746) obs 9 - (20.769, -38.746) obs 9 kind 2 slot 0 order 7 | corner (20.769, -38.746) obs 9
+wire 6 net Net-(U1-Pad1) layer 1 pads ?
+   drawn: (22.198, -42.960) (21.142, -41.126) (20.952, -40.668) (20.904, -40.172) (20.714, -39.714) (20.364, -39.364) (19.145, -38.746) (18.975, -38.576) (18.939, -35.152) (17.957, -17.164) 
+   step e572 (21.950, -41.714) obs 6 - (21.492, -41.904) obs 6 kind 2 slot 0 order 6 | corner -
+   step e568 (21.492, -41.476) obs 3 - (21.492, -41.904) obs 6 kind 0 slot 0 order 6 | corner (21.492, -41.904) obs 6
+   step e559 (21.492, -41.476) obs 3 - (20.904, -41.884) obs 5 kind 0 slot 0 order 6 | corner (21.492, -41.476) obs 3
+   step e561 (21.142, -41.126) obs 3 - (20.904, -41.884) obs 5 kind 0 slot 0 order 6 | corner (20.904, -41.884) obs 5
+   step e563 (21.142, -41.126) obs 3 - (20.734, -41.714) obs 5 kind 0 slot 0 order 6 | corner (21.142, -41.126) obs 3
+   step e565 (21.142, -41.126) obs 3 - (20.714, -41.126) obs 7 kind 0 slot 0 order 6 | corner (21.142, -41.126) obs 3
+   step e555 (21.142, -41.126) obs 3 - (20.904, -40.668) obs 7 kind 0 slot 0 order 6 | corner (21.142, -41.126) obs 3
+   step e557 (20.952, -40.668) obs 3 - (20.904, -40.668) obs 7 kind 0 slot 0 order 6 | corner (20.904, -40.668) obs 7
+   step e553 (20.952, -40.668) obs 3 - (20.904, -40.172) obs 7 kind 0 slot 0 order 6 | corner (20.952, -40.668) obs 3
+   step e545 (20.952, -40.172) obs 3 - (20.904, -40.172) obs 7 kind 0 slot 0 order 6 | corner (20.904, -40.172) obs 7
+   step e547 (21.142, -39.714) obs 3 - (20.904, -40.172) obs 7 kind 0 slot 0 order 6 | corner (20.904, -40.172) obs 7
+   step e549 (21.142, -39.714) obs 3 - (20.714, -39.714) obs 7 kind 0 slot 0 order 6 | corner (21.142, -39.714) obs 3
+   step e550 (20.714, -39.714) obs 7 - (20.769, -38.746) obs 9 kind 0 slot 0 order 6 7 | corner (20.714, -39.714) obs 7
+   step e680 (20.364, -39.364) obs 7 - (20.769, -38.746) obs 9 kind 0 slot 0 order 6 7 | corner (20.769, -38.746) obs 9
+   step e666 (20.364, -39.364) obs 7 - (19.957, -38.746) obs 9 kind 0 slot 0 order 6 | corner (20.364, -39.364) obs 7
+   step e667 (19.906, -39.174) obs 7 - (19.957, -38.746) obs 9 kind 0 slot 0 order 6 | corner (19.957, -38.746) obs 9
+   step e669 (19.410, -39.174) obs 7 - (19.957, -38.746) obs 9 kind 0 slot 0 order 6 | corner (19.957, -38.746) obs 9
+   step e673 (19.410, -39.174) obs 7 - (19.145, -38.746) obs 9 kind 0 slot 0 order 6 | corner (19.410, -39.174) obs 7
+   step e671 (18.952, -39.364) obs 7 - (19.145, -38.746) obs 9 kind 0 slot 0 order 6 | corner (19.145, -38.746) obs 9
+   step e678 (18.769, -38.746) obs 8 - (19.145, -38.746) obs 9 kind 0 slot 0 order 6 | corner (19.145, -38.746) obs 9
+   step e691 (18.939, -38.576) obs 8 - (19.145, -38.746) obs 9 kind 0 slot 0 order 6 | corner (19.145, -38.746) obs 9
+   step e697 (18.939, -38.576) obs 8 - (18.975, -38.576) obs 9 kind 0 slot 0 order 6 | corner (18.939, -38.576) obs 8
+   step e695 (18.939, -38.576) obs 8 - (18.975, -37.720) obs 9 kind 0 slot 0 order 6 | corner (18.939, -38.576) obs 8
+   step e693 (18.939, -37.720) obs 8 - (18.975, -37.720) obs 9 kind 0 slot 0 order 6 | corner (18.975, -37.720) obs 9
+   step e701 (18.939, -37.720) obs 8 - (18.975, -36.864) obs 9 kind 0 slot 0 order 6 | corner (18.939, -37.720) obs 8
+   step e699 (18.939, -36.864) obs 8 - (18.975, -36.864) obs 9 kind 0 slot 0 order 6 | corner (18.975, -36.864) obs 9
+   step e704 (18.939, -36.864) obs 8 - (18.975, -36.008) obs 9 kind 0 slot 0 order 6 | corner (18.939, -36.864) obs 8
+   step e683 (18.939, -36.008) obs 8 - (18.975, -36.008) obs 9 kind 0 slot 0 order 6 | corner (18.975, -36.008) obs 9
+   step e684 (18.939, -35.152) obs 8 - (18.975, -36.008) obs 9 kind 0 slot 0 order 6 | corner (18.975, -36.008) obs 9
+   step e689 (18.939, -35.152) obs 8 - (18.975, -35.152) obs 9 kind 0 slot 0 order 6 | corner (18.939, -35.152) obs 8
+   step e687 (18.939, -35.152) obs 8 - (19.145, -34.982) obs 9 kind 0 slot 0 order 6 | corner (18.939, -35.152) obs 8
+   step e61 (18.769, -34.982) obs 8 - (19.145, -34.982) obs 9 kind 0 slot 0 order 6 | corner (19.145, -34.982) obs 9
+   step e62 (16.841, -32.874) obs 0 - (19.145, -34.982) obs 9 kind 0 slot 0 order 6 | corner (19.145, -34.982) obs 9
+   step e63 (16.841, -31.883) obs 0 - (19.145, -34.982) obs 9 kind 0 slot 0 order 6 | corner (19.145, -34.982) obs 9
+   step e65 (16.841, -31.883) obs 0 - (19.957, -34.982) obs 9 kind 0 slot 0 order 6 | corner (16.841, -31.883) obs 0
+   step e67 (16.841, -31.883) obs 0 - (20.769, -34.982) obs 9 kind 0 slot 0 order 6 | corner (16.841, -31.883) obs 0
+   step e69 (16.841, -30.891) obs 0 - (20.769, -34.982) obs 9 kind 0 slot 0 order 6 | corner (20.769, -34.982) obs 9
+   step e72 (16.841, -30.891) obs 0 - (21.145, -34.982) obs 10 kind 0 slot 0 order 6 11 | corner (16.841, -30.891) obs 0
+   step e77 (16.841, -29.900) obs 0 - (21.145, -34.982) obs 10 kind 0 slot 0 order 6 11 | corner (21.145, -34.982) obs 10
+   step e75 (16.841, -29.900) obs 0 - (21.957, -34.982) obs 10 kind 0 slot 0 order 6 11 | corner (16.841, -29.900) obs 0
+   step e73 (16.841, -29.900) obs 0 - (22.769, -34.982) obs 10 kind 0 slot 0 order 6 11 | corner (16.841, -29.900) obs 0
+   step e82 (16.841, -28.909) obs 0 - (22.769, -34.982) obs 10 kind 0 slot 0 order 6 11 | corner (22.769, -34.982) obs 10
+   step e83 (16.841, -28.909) obs 0 - (23.145, -34.982) obs 19 kind 0 slot 0 order 6 11 | corner (16.841, -28.909) obs 0
+   step e85 (16.841, -27.917) obs 0 - (23.145, -34.982) obs 19 kind 0 slot 0 order 6 11 | corner (23.145, -34.982) obs 19
+   step e295 (16.841, -27.917) obs 0 - (29.987, -28.278) obs 30 kind 0 slot 0 order 6 11 | corner (16.841, -27.917) obs 0
+   step e297 (16.841, -26.926) obs 0 - (29.987, -28.278) obs 30 kind 0 slot 0 order 6 11 | corner (29.987, -28.278) obs 30
+   step e947 (16.841, -25.934) obs 0 - (29.987, -28.278) obs 30 kind 0 slot 0 order 6 11 | corner (29.987, -28.278) obs 30
+   step e305 (16.841, -25.934) obs 0 - (23.957, -19.046) obs 21 kind 0 slot 0 order 6 11 | corner (16.841, -25.934) obs 0
+   step e303 (16.841, -25.934) obs 0 - (23.145, -19.046) obs 21 kind 0 slot 0 order 6 11 | corner (16.841, -25.934) obs 0
+   step e299 (16.841, -24.943) obs 0 - (23.145, -19.046) obs 21 kind 0 slot 0 order 6 11 | corner (23.145, -19.046) obs 21
+   step e105 (16.841, -24.943) obs 0 - (22.769, -19.046) obs 13 kind 0 slot 0 order 6 11 | corner (16.841, -24.943) obs 0
+   step e103 (16.841, -24.943) obs 0 - (21.957, -19.046) obs 13 kind 0 slot 0 order 6 11 | corner (16.841, -24.943) obs 0
+   step e101 (16.841, -23.952) obs 0 - (21.957, -19.046) obs 13 kind 0 slot 0 order 6 11 | corner (21.957, -19.046) obs 13
+   step e109 (16.841, -23.952) obs 0 - (21.145, -19.046) obs 13 kind 0 slot 0 order 6 11 | corner (16.841, -23.952) obs 0
+   step e107 (16.841, -22.960) obs 0 - (21.145, -19.046) obs 13 kind 0 slot 0 order 6 11 | corner (21.145, -19.046) obs 13
+   step e115 (16.841, -22.960) obs 0 - (20.769, -19.046) obs 12 kind 0 slot 0 order 6 11 | corner (16.841, -22.960) obs 0
+   step e113 (16.841, -22.960) obs 0 - (19.957, -19.046) obs 12 kind 0 slot 0 order 6 | corner (16.841, -22.960) obs 0
+   step e111 (16.841, -21.969) obs 0 - (19.957, -19.046) obs 12 kind 0 slot 0 order 6 | corner (19.957, -19.046) obs 12
+   step e119 (16.841, -21.969) obs 0 - (19.145, -19.046) obs 12 kind 0 slot 0 order 6 | corner (16.841, -21.969) obs 0
+   step e117 (16.841, -20.977) obs 0 - (19.145, -19.046) obs 12 kind 0 slot 0 order 6 | corner (19.145, -19.046) obs 12
+   step e125 (16.841, -20.977) obs 0 - (18.769, -19.046) obs 11 kind 0 slot 0 order 6 | corner (16.841, -20.977) obs 0
+   step e124 (17.957, -19.046) obs 11 - (18.769, -19.046) obs 11 kind 2 slot 0 order 6 | corner (18.769, -19.046) obs 11

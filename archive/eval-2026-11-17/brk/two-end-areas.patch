@@ -1,0 +1,66 @@
+diff -ruN A/src/main/java/to/etc/weaveengine/Router.java B/src/main/java/to/etc/weaveengine/Router.java
+--- a/src/main/java/to/etc/weaveengine/Router.java	2026-11-22 08:45:14.378238879 +0100
++++ b/src/main/java/to/etc/weaveengine/Router.java	2026-11-22 08:45:14.388274486 +0100
+@@ -1148,9 +1148,10 @@
+     int done = 0;
+     for (int n : wide) {
+       double width = rules.width(n);
+-      // per set of layers: the pads of the net narrower than its trace, and the narrowest
++      // per set of layers: the pads of the net narrower than its trace, each with its area and
++      // the width of an end on it
+       Map<Set<Integer>, List<Geometry>> zones = new LinkedHashMap<>();
+-      Map<Set<Integer>, Double> least = new LinkedHashMap<>();
++      Map<Set<Integer>, List<Double>> widths = new LinkedHashMap<>();
+       for (int id : nets.get(n)) {
+         Pad p = byId.get(id);
+         if (p == null || p.isVia || p.boneOf >= 0) {
+@@ -1163,20 +1164,39 @@
+         }
+         Set<Integer> on = p.layers == null ? Set.of() : Set.copyOf(p.layers);
+         zones.computeIfAbsent(on, k -> new ArrayList<>()).add(endZone(board, p, width));
+-        least.merge(on, endWidth(board, p, side), Math::min);
++        widths.computeIfAbsent(on, k -> new ArrayList<>()).add(endWidth(board, p, side));
+       }
+       for (var e : zones.entrySet()) {
+-        if (l.areas.size() >= 62) {
+-          break; // (the rules' areas are bits of a long; what is left keeps its width)
++        // Two areas at most: the narrowest pads (those within a quarter of the narrowest), and
++        // the rest at the narrowest of those, so that one fine-pitch pin does not make the
++        // net's ends on its larger pads as narrow as itself.
++        List<Double> ws = widths.get(e.getKey());
++        double narrow = Collections.min(ws);
++        double rest = Double.POSITIVE_INFINITY;
++        for (double w : ws) {
++          if (w >= ENDS * narrow) {
++            rest = Math.min(rest, w);
++          }
+         }
+-        double to = least.get(e.getKey());
+-        if (width < ENDS * to) {
+-          continue; // (not worth an area: the trace is hardly wider than the pad)
++        for (int group = 0; group < 2; group++) {
++          double to = group == 0 ? narrow : rest;
++          if (Double.isInfinite(to) || width < ENDS * to) {
++            continue; // (none, or not worth an area: the trace is hardly wider than the pad)
++          }
++          if (l.areas.size() >= 62) {
++            break; // (the rules' areas are bits of a long; what is left keeps its width)
++          }
++          List<Geometry> parts = new ArrayList<>();
++          for (int k = 0; k < ws.size(); k++) {
++            if ((ws.get(k) < ENDS * narrow) == (group == 0)) {
++              parts.add(e.getValue().get(k));
++            }
++          }
++          Geometry shape = parts.size() == 1 ? parts.get(0) : org.locationtech.jts.operation.union.UnaryUnionOp.union(parts);
++          int bit = l.area("ends of " + board.netNames.getOrDefault(n, "net " + n), shape, e.getKey().isEmpty() ? null : e.getKey());
++          l.ends.put(bit, new Locals.End(Set.of(n), to));
++          done++;
+         }
+-        Geometry shape = e.getValue().size() == 1 ? e.getValue().get(0) : org.locationtech.jts.operation.union.UnaryUnionOp.union(e.getValue());
+-        int bit = l.area("ends of " + board.netNames.getOrDefault(n, "net " + n), shape, e.getKey().isEmpty() ? null : e.getKey());
+-        l.ends.put(bit, new Locals.End(Set.of(n), to));
+-        done++;
+       }
+     }
+     if (done == 0) {

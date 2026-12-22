@@ -1,0 +1,411 @@
+package to.etc.weaveengine.plan;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.operation.distance.DistanceOp;
+import org.locationtech.jts.operation.union.UnaryUnionOp;
+import to.etc.weaveengine.board.Board;
+import to.etc.weaveengine.board.Locals;
+import to.etc.weaveengine.board.Obstacle;
+import to.etc.weaveengine.board.Pad;
+import to.etc.weaveengine.board.Pour;
+import to.etc.weaveengine.board.Rules;
+import to.etc.weaveengine.geom.Geo;
+import to.etc.weaveengine.geom.Spatial;
+
+/**
+ * Vias that join pads to their net's plane (plan/fanout.py, design 11.2).
+ *
+ * <p>A net with a copper plane (a pour, in KiCad a zone) is not routed as traces: the plane joins
+ * its pads when the CAD tool fills it. A pad the plane does not reach, because the plane is on
+ * another layer (an inner ground plane, the ground pour on the back of a two-layer board) or does
+ * not extend to it, stays unconnected unless something takes it there. Once the board is routed,
+ * each such pad gets a via beside it where a via may stand among everything else (pads, keepouts,
+ * the traces and vias of other nets, on every layer) and lands inside a plane of its net, joined to
+ * the pad by a short straight trace that keeps its clearances too; or it shares a via of its net
+ * placed close by. Done after routing, it never takes room a trace needed; a pad with no such place
+ * is left as it was, and named.
+ */
+public final class Fanout2 {
+  /** Rays round a pad a via is tried along. */
+  public static final int DIRECTIONS = 24;
+
+  /** mm beyond the pad a via is looked for. */
+  public static final double REACH = 2.0;
+
+  /** mm between the places tried along a ray. */
+  public static final double STEP = 0.1;
+
+  /** mm: a via of the net this near the pad is joined to instead of a new one. */
+  public static final double SHARE = 1.0;
+
+  /** mm between a pad and its via. */
+  public static final double GAP = 0.05;
+
+  /** mm: a pour's fill is not narrower than this (KiCad's default zone minimum width). */
+  public static final double FILL = 0.25;
+
+  private static final int KEEPOUT = Room.KEEPOUT;
+
+  private Fanout2() {}
+
+  /** Other copper to keep clear of (a teardrop): its shape, net and layer. */
+  public record Shape(Geometry shape, int net, int layer) {}
+
+  /** A trace to add: its net, layer and points. */
+  public record Trace(int net, int layer, List<double[]> points) {}
+
+  /** The vias to add, the traces to add, and the pads that were left with no place for one. */
+  public record Result(List<Pad> vias, List<Trace> traces, List<Pad> left) {}
+
+  /** Whether a plane of the pad's net reaches the pad on a layer it has copper on. */
+  public static boolean covered(Board board, Pad pad) {
+    double[] c = pad.centre();
+    Point centre = Geo.point(c[0], c[1]);
+    for (Pour p : board.pours) {
+      if (p.net() == pad.netId && pad.on(p.layer()) && p.outline().contains(centre)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static double FLOOR = 0.2;
+
+  private static Geometry stub(Rules rules, boolean local, int net, int layer, List<double[]> line, double half) {
+    return Room.stroke(line, half);
+  }
+
+  /**
+   * For the routed {@code board} (its vias among its pads), its traces and other copper {@code
+   * shapes} (teardrops): the vias to add, the traces to add, and the pads that were left with no
+   * place for one. {@code anchors}: per layer, where traces end on the pads whose centre lies in a
+   * keepout ({@code pmap.padAnchor}); a stub starts there.
+   */
+  public static Result fanout(
+      Board board,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Collection<Shape> shapes) {
+    return fanout(board, lines, wireNet, wireLayer, shapes, null);
+  }
+
+  public static Result fanout(
+      Board board,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Collection<Shape> shapes,
+      List<Map<Integer, double[]>> anchors) {
+    Rules rules = board.rules;
+    List<Pad> lonely = lonely(board);
+    if (lonely.isEmpty()) {
+      return new Result(List.of(), List.of(), List.of());
+    }
+    double r = rules.viaDiameter / 2.0;
+    Room room = new Room(board);
+    java.util.function.IntToDoubleFunction keepOf = room::keepOf;
+    boolean local = rules.local();
+    double edge = rules.edgeClearanceOrDefault();
+    Geometry insideVia = Geo.buffer(board.outline, -(edge + r));
+    Geometry inEdge = Geo.buffer(board.outline, -edge);
+    Geometry margin = null; // (KiCad holds copper off these too)
+    if (!board.margin.isEmpty()) {
+      List<Geometry> ms = new ArrayList<>();
+      for (Geometry m : board.margin) {
+        ms.add(Geo.buffer(m, edge));
+      }
+      margin = UnaryUnionOp.union(ms);
+    }
+    int nlayers = board.layers.size();
+    room.addLines(lines, wireNet, wireLayer);
+    if (shapes != null) {
+      for (Shape s : shapes) {
+        room.addTrack(s.shape(), s.net(), s.layer());
+      }
+    }
+    room.measure();
+    final double widestF = room.widest;
+
+    // net -> (layer, its fill, for a trace that ends in it; its outline drawn in by a via's radius,
+    // for a via: the fill flows round a via of its net, wherever there is room for the via among
+    // foreign copper)
+    record PourFill(int at, Geometry fill, Geometry inner) {}
+    Map<Integer, List<PourFill>> pours = new LinkedHashMap<>();
+    Set<Integer> wanted = new HashSet<>();
+    for (Pad p : lonely) {
+      wanted.add(p.netId);
+    }
+    for (Pour pour : board.pours) {
+      if (wanted.contains(pour.net())) {
+        // Roughly where KiCad's fill of a pour of ``net`` will be: its outline, held off the board
+        // edge and foreign copper, without the parts narrower than a fill's minimum width.
+        Spatial.Tree t = room.tree(pour.layer());
+        List<Geometry> held = new ArrayList<>();
+        if (t != null) {
+          for (int i : t.dwithin(pour.outline(), widestF)) {
+            Room.Thing th = room.things.get(pour.layer()).get(i);
+            if (th.net() != pour.net()) {
+              held.add(Geo.buffer(th.shape(), th.net() != KEEPOUT ? th.asks() : 0.0, 4));
+            }
+          }
+        }
+        Geometry fill = pour.outline().intersection(inEdge);
+        if (!held.isEmpty()) {
+          fill = fill.difference(UnaryUnionOp.union(held));
+        }
+        fill = Geo.buffer(Geo.buffer(fill, -FILL / 2.0), FILL / 2.0);
+        pours.computeIfAbsent(pour.net(), k -> new ArrayList<>()).add(new PourFill(pour.layer(), fill, Geo.buffer(pour.outline(), -r)));
+      }
+    }
+
+    List<Pad> vias = new ArrayList<>();
+    List<Trace> traces = new ArrayList<>();
+    List<Pad> left = new ArrayList<>();
+    int nextId = -1;
+    for (Pad p : board.pads) {
+      nextId = Math.max(nextId, p.padId);
+    }
+    nextId++;
+    final Geometry marginF = margin;
+    for (Pad pad : lonely) {
+      int layer0 = 0;
+      for (int i = 0; i < nlayers; i++) {
+        if (pad.on(i)) {
+          layer0 = i;
+          break;
+        }
+      }
+      final int layer = layer0;
+      double keep = keepOf.applyAsDouble(pad.netId);
+      double clearance = rules.clearance(pad.netId);
+      // (not from a centre in a keepout)
+      double[] start =
+          anchors != null && anchors.get(layer).containsKey(pad.padId)
+              ? anchors.get(layer).get(pad.padId)
+              : pad.centre();
+      org.locationtech.jts.geom.Envelope env = pad.shape.getEnvelopeInternal();
+      double half =
+          Math.min(
+                  local
+                      ? rules.drawnIn(pad.netId, layer, rules.maskAt(start[0], start[1], layer))
+                      : rules.drawn(pad.netId),
+                  Math.max(FLOOR, Math.min(env.getWidth(), env.getHeight())))
+              / 2.0;
+
+      interface Xy {
+        boolean test(double x, double y);
+      }
+      Xy stubOk =
+          (x, y) -> {
+            Geometry stub = stub(rules, local, pad.netId, layer, List.of(start, new double[] {x, y}), half);
+            if (marginF != null && stub.difference(pad.shape).intersects(marginF)) {
+              return false;
+            }
+            return inEdge.contains(stub) && room.clear(stub, pad.netId, layer, clearance, false);
+          };
+
+      List<Pad> near = new ArrayList<>();
+      for (Pad v : vias) {
+        double[] vc = v.centre();
+        if (v.netId == pad.netId && pad.shape.distance(Geo.point(vc[0], vc[1])) - r <= SHARE) {
+          near.add(v);
+        }
+      }
+      near.sort(Comparator.comparingDouble(v -> Geo.hypot(v.centre()[0] - start[0], v.centre()[1] - start[1])));
+      Pad shared = null;
+      for (Pad v : near) {
+        if (stubOk.test(v.centre()[0], v.centre()[1])) {
+          shared = v;
+          break;
+        }
+      }
+      if (shared != null) {
+        traces.add(new Trace(pad.netId, layer, List.of(start, shared.centre())));
+        continue;
+      }
+
+      List<PourFill> mine = pours.getOrDefault(pad.netId, List.of());
+      Xy legal =
+          (x, y) -> {
+            // (inside a plane on a layer the pad has no copper on: a via into its own layer's plane
+            // joins nothing)
+            Point pt = Geo.point(x, y);
+            if (!insideVia.contains(pt)) {
+              return false;
+            }
+            boolean inPlane = false;
+            for (PourFill pf : mine) {
+              if (!pad.on(pf.at()) && pf.inner().contains(pt)) {
+                inPlane = true;
+                break;
+              }
+            }
+            if (!inPlane) {
+              return false;
+            }
+            Geometry disc = Pad.circlePolygon(x, y, r);
+            if (marginF != null && disc.intersects(marginF)) {
+              return false;
+            }
+            for (Pad v : vias) {
+              double[] vc = v.centre();
+              double apart = room.viaApart(pad.netId, disc, v.netId, v.shape);
+              if (Geo.hypot(x - vc[0], y - vc[1]) < 2 * r + apart - 1e-9) {
+                return false;
+              }
+            }
+            for (int i = 0; i < nlayers; i++) {
+              if (!room.clear(disc, pad.netId, i, keep, true)) {
+                return false;
+              }
+            }
+            return stubOk.test(x, y);
+          };
+
+      // A plane of its net on its own layer that stops short of it: a short trace into the plane,
+      // no via.
+      double[] into = null;
+      for (PourFill pf : mine) {
+        if (pf.at() == layer && pad.shape.distance(pf.fill()) <= REACH) {
+          Geometry inner = Geo.buffer(pf.fill(), -(half + GAP));
+          if (!inner.isEmpty()) {
+            Coordinate q = DistanceOp.nearestPoints(inner, Geo.point(start[0], start[1]))[0];
+            if (pad.shape.distance(Geo.point(q.x, q.y)) <= REACH && stubOk.test(q.x, q.y)) {
+              into = new double[] {q.x, q.y};
+              break;
+            }
+          }
+        }
+      }
+      if (into != null) {
+        traces.add(new Trace(pad.netId, layer, List.of(start, into)));
+        room.addTrack(stub(rules, local, pad.netId, layer, List.of(start, into), half), pad.netId, layer);
+        continue;
+      }
+      double[] spot = spot(pad, r, legal::test);
+      if (spot == null) {
+        left.add(pad);
+        continue;
+      }
+      Pad via = Pad.circle(nextId, spot[0], spot[1], r, pad.netId, "via" + nextId, null, true);
+      via.fanout = true;
+      nextId++;
+      vias.add(via);
+      traces.add(new Trace(pad.netId, layer, List.of(start, spot)));
+      // (later vias and stubs keep clear of this one and its stub)
+      room.addVia(via);
+      room.addTrack(stub(rules, local, pad.netId, layer, List.of(start, spot), half), pad.netId, layer);
+    }
+    return new Result(vias, traces, left);
+  }
+
+  /**
+   * The pads of plane nets no plane reaches, by itself or through copper of its net it touches (an
+   * exposed pad's own holes, say).
+   */
+  public static List<Pad> lonely(Board board) {
+    Map<Integer, List<Pad>> byNet = new TreeMap<>();
+    for (Pad p : board.pads) {
+      if (board.planeNets.contains(p.netId) && !p.isVia && p.terminal()) { // (a dog-bone is in its plane)
+        byNet.computeIfAbsent(p.netId, k -> new ArrayList<>()).add(p);
+      }
+    }
+    List<Pad> out = new ArrayList<>();
+    for (List<Pad> pads : byNet.values()) {
+      Set<Integer> reached = new LinkedHashSet<>();
+      for (Pad p : pads) {
+        if (covered(board, p)) {
+          reached.add(p.padId);
+        }
+      }
+      boolean grew = true;
+      while (grew) {
+        grew = false;
+        for (Pad p : pads) {
+          if (reached.contains(p.padId)) {
+            continue;
+          }
+          for (Pad q : pads) {
+            if (reached.contains(q.padId) && q.shape.intersects(p.shape) && (p.layers == null || q.layers == null || !disjoint(p.layers, q.layers))) {
+              reached.add(p.padId);
+              grew = true;
+              break;
+            }
+          }
+        }
+      }
+      for (Pad p : pads) {
+        if (!reached.contains(p.padId)) {
+          out.add(p);
+        }
+      }
+    }
+    return out;
+  }
+
+  private static boolean disjoint(Set<Integer> a, Set<Integer> b) {
+    for (int x : a) {
+      if (b.contains(x)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  interface Legal {
+    boolean test(double x, double y);
+  }
+
+  /** The nearest place beside {@code pad} a via of its net may stand, or null. */
+  static double[] spot(Pad pad, double r, Legal legal) {
+    double[] c = pad.centre();
+    double cx = c[0];
+    double cy = c[1];
+    List<double[]> tries = new ArrayList<>(); // (gap, k, x, y)
+    for (int k = 0; k < DIRECTIONS; k++) {
+      double dx = Math.cos(2 * Math.PI * k / DIRECTIONS);
+      double dy = Math.sin(2 * Math.PI * k / DIRECTIONS);
+      double t = 0.0;
+      while (t < 20.0 && pad.shape.distance(Geo.point(cx + t * dx, cy + t * dy)) < r + GAP) { // out of the pad
+        t += STEP / 2;
+      }
+      while (t < 20.0) {
+        double gap = pad.shape.distance(Geo.point(cx + t * dx, cy + t * dy)) - r;
+        if (gap > REACH) {
+          break;
+        }
+        tries.add(new double[] {gap, k, cx + t * dx, cy + t * dy});
+        t += STEP;
+      }
+    }
+    tries.sort(
+        (a, b) -> {
+          for (int i = 0; i < 4; i++) {
+            int cmp = Double.compare(a[i], b[i]);
+            if (cmp != 0) {
+              return cmp;
+            }
+          }
+          return 0;
+        });
+    for (double[] tr : tries) {
+      if (legal.test(tr[2], tr[3])) {
+        return new double[] {tr[2], tr[3]};
+      }
+    }
+    return null;
+  }
+}

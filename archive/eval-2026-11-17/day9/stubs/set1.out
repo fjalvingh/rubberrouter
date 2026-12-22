@@ -1,0 +1,3 @@
+s0b (-Dwe.planes.stubs=true -Dwe.planes.stubs.debug=true --fanout-last, seed 0): rc 0 179/184 routed; fanout vias 200, plane pads left 18, stubs 378; 304.34 s 5069920 KB
+l0 ( --fanout-last, seed 0): rc 0 600/620 routed; fanout vias 689, plane pads left 19, stubs 992; 8822.80 s 3425536 KB
+f0 ( , seed 0): rc 0 38/39 routed; fanout vias 697, plane pads left 0, stubs 913; 201.25 s 4324164 KB

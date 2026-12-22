@@ -1,0 +1,1 @@
+-Dwe.pairs.leaveWays=true -Dwe.t9.cutCopper=true | --workers 4 --portfolio 8 --seed 2 | -Xmx8g

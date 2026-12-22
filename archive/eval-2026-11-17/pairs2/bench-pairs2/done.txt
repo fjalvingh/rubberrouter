@@ -1,0 +1,10 @@
+RAM Selector Tree exit=0 355 s
+km11g-small exit=0 56 s
+km11g-big exit=0 463 s
+ulx3s exit=0 62 s
+Micromouse2026PCB exit=0 5 s
+Word of RAM exit=0 4 s
+ALU exit=0 26 s
+blinkSP1 exit=0 17 s
+omnibone-bareboard exit=0 3 s
+all done

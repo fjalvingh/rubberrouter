@@ -1,0 +1,2 @@
+ulx3s-on rc 0: routed 499 / 504, per variant 70 [14, 6, 7, 13, 9, 4, 10, 7], wall 1257s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 45 | ratsnest 831 connections, 6 open in 6 nets | 20:57.45 7181248
+glasgow-s1 rc 0: routed 192 / 206, per variant 19 [2, 1, 4, 2, 4, 3, 1, 2], wall 958s | KiCad: hole_clearance 1, starved_thermal 62 | ratsnest 1959 connections, 1546 open in 517 nets | 15:58.56 8455424

@@ -1,0 +1,40 @@
+    at Q1: 1 connection open, 1 with traces across the way. In the way: traces of LE_F (2), FPGA_MODE_SLAVE (2), FPGA-TP2-H, FPGA-INTER-IO-L, SB9, FPGA-SKIP-L, SB8, FPGA-TP1-H, FPGA-MS-IR-DISABLE-L, DRV_EN_S2, SB15, FPGA-MD-DIR-L and 1 more
+    at Q601: 1 connection open, 1 with traces across the way. In the way: the router's own: the plane via of Q601-4, a via of EMA1-L; traces of EMA0-L (2), SB11 (2), C0-L, /level/INIT_PG, NTS-STALL-L, SB1, MEM-START-L, /level/POK_RX, MD8-L, MD10-L, LE_S2, EMA1-L and 7 more
+    at Q7: 1 connection open, 1 with traces across the way. In the way: traces of JTAG_TDO (2), Net-(D1418-K), /mpu/LED_nPWR, /mpu/MPU_FPGA_DONE, /mpu/MPU_SPI0_SCLK, +1V8, DBG18, LED10, DBG19, SB2, FPGA_INIT_B, /fpga/CFG_FCS_B and 2 more
+    at R1303: 1 connection open, 1 with traces across the way. In the way: the router's own: the plane via of R1303-2, a via of RD_OE_S3; traces of SB13 (4), SB14 (3), SB10 (2), SB12, FPGA-NOT-LAST-TRANSFER-L, SB0, SB3, SB4, SB5, SB6, SB7, /level/NO_CPU and 5 more
+    at R1313: 1 connection open, 1 with traces across the way. In the way: traces of SB14 (2), SB13 (2), LE_S3 (2), SB15, DRV_EN_F3, RD_OE_S3, SB10, JTAG_TMS, FPGA_INIT_B, /mpu/MPU_JTAG_TCK, DRV_EN_F1, /fpga/GNDADC
+    at R1613: 1 connection open, 1 whose via does not fit. In the way: traces of /mpu/SD_CMD
+    at R1627: 1 connection open, 1 whose trace broke a rule. In the way: traces of DBG2
+    at R4: 1 connection open, 1 with traces across the way. In the way: traces of JTAG_TDI (2), FPGA_MODE_SLAVE, JTAG_TMS
+    at R40: 1 connection open, 1 whose via does not fit. In the way: the router's own: the way out of U1-A16; traces of DBG14
+    at R41: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad U10-6
+    at R44: 1 connection open, 1 whose via does not fit. In the way: the router's own: the plane via of R44-2, a via of /debugging/LA2, the plane via of R25-2, the plane via of C54-2; traces of /power/EXT_PRESENT
+    at RN102: 1 connection open, 1 whose via does not fit
+    at RN1202: 1 connection open, 1 whose via does not fit. In the way: traces of /level/Q-S8-8
+    at RN1402: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad RN1402-4
+    at RN1405: 1 connection open, 1 whose trace broke a rule. In the way: traces of DBG9
+    at RN1408: 1 connection open, 1 with traces across the way. In the way: traces of SB1 (2), LED3, /mpu/MPU_JTAG_TDO, DBG15, LED5, FPGA_DONE
+    at RN402: 1 connection open, 1 whose via does not fit. In the way: traces of /level/Q-F4-7 (2)
+    at RN602: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of /level/Q-S2-8
+    at RN801: 1 connection open, 1 with traces across the way. In the way: traces of SB13 (2), /level/OE_F1 (2), SB14 (2), SB12, FPGA-TP2-H, /level/DRVEN_F1_G, FPGA-TS3-L, FPGA-TS2-L, DRV_EN_F3, SB11, LE_S4, FPGA-TS4-L and 3 more
+    at U1202: 1 connection open, 1 with traces across the way. In the way: traces of SB10 (2), SB12 (2), SB13 (2), SB14 (2), SB9
+    at U302: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of /level/DRVEN_F1_G; traces of SB1, /level/OE_F1
+    at U5: 1 connection open, 1 whose via does not fit. In the way: the router's own: the way out of U1-K21, the way out of U1-K22, the way out of U1-J22, the plane via of U1-H21, the plane via of U1-L22, a via of LED13; traces of BUS_5V_PRESENT, /power/FB3N
+    at U801: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of TP1-H, a via of TP4-H, a via of MD9-L; traces of MD8-L (2), SB11 (2), TP2-H (2), MEM-START-L, LINK-DATA-L, MD10-L, MD11-L, /level/INIT_PG, /level/POK_RX, TP3-H, TP4-H, TS3-L and 1 more
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): /power/EXT_IN; routed as traces, having no plane (an island a pad of its net): /power/EXT_IN
+  traces necked down inside U1 to 0.14 mm; 9 nets end no wider than the pads they end on
+  15 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1510-1, R46-1
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 with the board's smallest via, their class's does not fit); 218 kept
+  2 pads cannot be reached by any trace under these rules, and their connections are left open. 2 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5, U10-6.
+  differential pairs, each net routed by itself:
+    /mpu/MPU_PCIE_CLK: P 40.744 mm on F.Cu; N 41.747 mm on F.Cu and B.Cu, 2 vias; lengths differ by 1.003 mm, OVER the limit of 0.13
+    /mpu/MPU_PCIE_RX: P 48.830 mm on F.Cu; N 61.248 mm on F.Cu and B.Cu, 2 vias; lengths differ by 12.418 mm, OVER the limit of 0.13
+    PCIE_MPU_TX: P 55.751 mm on F.Cu; N 54.193 mm on F.Cu; lengths differ by 1.559 mm, OVER the limit of 0.13
+    PCIE_FPGA_TX: P 13.941 mm on F.Cu; N 13.714 mm on F.Cu; lengths differ by 0.227 mm, OVER the limit of 0.13
+    PCIE_REFCLK: P 30.635 mm on F.Cu and B.Cu, 2 vias; N 38.183 mm on F.Cu and B.Cu, 4 vias; lengths differ by 7.549 mm, OVER the limit of 0.13
+    /mpu/ETH_TRD2: P 102.806 mm on F.Cu and B.Cu, 1 via; N 113.774 mm on F.Cu and B.Cu, 1 via; lengths differ by 10.967 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD1: P 116.236 mm on F.Cu and B.Cu, 1 via; N 112.138 mm on F.Cu and B.Cu, 1 via; lengths differ by 4.098 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD3: P 105.099 mm on F.Cu and B.Cu, 1 via; N 76.528 mm on F.Cu and B.Cu, 2 vias; lengths differ by 28.571 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD0: P 84.676 mm on F.Cu and B.Cu, 1 via; N 103.412 mm on F.Cu and B.Cu, 1 via; lengths differ by 18.736 mm, OVER the limit of 0.15
+measured from mainboard.ses: smallest gap trace-pad 0.1596, trace-trace 0.1537 (rule 0.15), trace-edge 0.3100 (rule 0.3), trace-keepout 0.1600 (not inside) mm; 0 crossings; widths as ruled -> OK

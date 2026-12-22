@@ -1,0 +1,331 @@
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index 6290790..d08d022 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -350,7 +350,7 @@ public final class Router {
+       remarks.addAll(sorted.remarks());
+     }
+     // T8: each differential pair that can be is routed as one net of its own (plan.PairNets, -Dwe.pairs)
+-    PairNets.Joined joinedPairs = options.pairs ? PairNets.join(board, PairNets.LOOSE, apart) : null;
++    PairNets.Joined joinedPairs = options.pairs ? PairNets.join(board, PairNets.LOOSE || options.pairsLeftLoose, apart) : null;
+     if (joinedPairs != null) {
+       board = joinedPairs.board();
+     }
+@@ -526,6 +526,22 @@ public final class Router {
+         l.pmap.others = on.isEmpty() ? null : new to.etc.rr.topo.Others(on, each);
+       }
+     }
++    if (joinedPairs != null && options.pairsRowEnd > 0.0 && !joinedPairs.fats().isEmpty()) {
++      double each = options.pairsRowEnd * runParams.viaCost;
++      to.etc.rr.plan.RowEnds.Priced rowEnds = to.etc.rr.plan.RowEnds.of(joinedPairs.given(), joinedPairs.fats(), each / 2.0);
++      for (Layer l : layers) {
++        Map<Integer, List<double[]>> on = rowEnds.byLayer().get(l.index);
++        if (on != null) {
++          l.pmap.netOthers = new HashMap<>();
++          for (var e : on.entrySet()) {
++            l.pmap.netOthers.put(e.getKey(), new to.etc.rr.topo.Others(e.getValue(), each));
++          }
++        }
++      }
++      if (!rowEnds.said().isEmpty()) {
++        System.out.println("pairs.rowEnd: " + rowEnds.said() + " (" + to.etc.rr.util.Num.fixed(each, 1) + " a line)");
++      }
++    }
+     Context ctx =
+         new Context(board, layers, pairs, runParams, options, a.seed, workers, progress, a.events);
+     ctx.stop = a.stop;
+diff --git a/src/main/java/to/etc/rr/plan/Options.java b/src/main/java/to/etc/rr/plan/Options.java
+index 6ccb078..8ce3791 100644
+--- a/src/main/java/to/etc/rr/plan/Options.java
++++ b/src/main/java/to/etc/rr/plan/Options.java
+@@ -124,6 +124,21 @@ public final class Options {
+    */
+   public boolean pairsAlone = !"false".equals(System.getProperty("we.pairs.alone"));
+ 
++  /**
++   * T8, with {@link #pairs}: a pair that is not laid as one (its ends too far apart, more than two)
++   * is routed as two loose nets while the pairs are routed, not left as copper of no net, so that
++   * the pairs laid first leave it a way ({@code -Dwe.pairs.leftLoose}, a trial, off; Glasgow's ADC
++   * A1, its pads at U7 shut in by the A2 pair, 2026-12-16).
++   */
++  public boolean pairsLeftLoose = Boolean.getBoolean("we.pairs.leftLoose");
++
++  /**
++   * T8 ({@code -Dwe.pairs.rowEnd=N}, a trial, 0: off): at a footprint of two rows of pads on one
++   * layer, a pair with an end there pays N vias for each end of the other row it goes round on that
++   * layer ({@link RowEnds}; Glasgow's J6, the designers' way under the near row, 2026-12-16).
++   */
++  public double pairsRowEnd = Double.parseDouble(System.getProperty("we.pairs.rowEnd", "0"));
++
+   /** T8: a pair that cannot be laid stops the run after the pairs ({@code -Dwe.pairs.stop}, on). */
+   public boolean pairsStop = !"false".equals(System.getProperty("we.pairs.stop"));
+ 
+@@ -265,6 +280,8 @@ public final class Options {
+     o.pairs = pairs;
+     o.pairsAlone = pairsAlone;
+     o.pairsStop = pairsStop;
++    o.pairsLeftLoose = pairsLeftLoose;
++    o.pairsRowEnd = pairsRowEnd;
+     o.pairsOthers = pairsOthers;
+     o.pairsNeckNeeded = pairsNeckNeeded;
+     o.pairsTurnNeeded = pairsTurnNeeded;
+diff --git a/src/main/java/to/etc/rr/topo/PlanarMap.java b/src/main/java/to/etc/rr/topo/PlanarMap.java
+index 565e709..f6b5de4 100644
+--- a/src/main/java/to/etc/rr/topo/PlanarMap.java
++++ b/src/main/java/to/etc/rr/topo/PlanarMap.java
+@@ -2,6 +2,7 @@ package to.etc.rr.topo;
+ 
+ import java.util.ArrayList;
+ import java.util.Arrays;
++import java.util.HashMap;
+ import java.util.HashSet;
+ import java.util.IdentityHashMap;
+ import java.util.LinkedHashMap;
+@@ -266,6 +267,12 @@ public final class PlanarMap {
+   /** A price on the gates for the other nets' lines, or null ({@link Others}; T8's pairs laid first). */
+   public Others others;
+ 
++  /**
++   * Prices on the gates for one net each, or null: net -> its price (T8, {@code -Dwe.pairs.rowEnd}: a
++   * pair going round the end of another row of pads of a footprint it ends at, {@code plan.RowEnds}).
++   */
++  public Map<Integer, Others> netOthers;
++
+   private PlanarMap() {}
+ 
+   /**
+@@ -362,6 +369,12 @@ public final class PlanarMap {
+     m.freeSlots = new ArrayList<>(freeSlots);
+     m.movedWires = new LinkedHashSet<>(movedWires);
+     m.others = others == null ? null : others.copy();
++    if (netOthers != null) {
++      m.netOthers = new HashMap<>();
++      for (var e : netOthers.entrySet()) {
++        m.netOthers.put(e.getKey(), e.getValue().copy());
++      }
++    }
+     return m;
+   }
+ 
+diff --git a/src/main/java/to/etc/rr/topo/Search.java b/src/main/java/to/etc/rr/topo/Search.java
+index ea58fa4..1c9697c 100644
+--- a/src/main/java/to/etc/rr/topo/Search.java
++++ b/src/main/java/to/etc/rr/topo/Search.java
+@@ -524,6 +524,15 @@ public final class Search {
+     }
+     Kernel.Query q = new Kernel.Query();
+     double[] others = pmap.others != null ? pmap.others.costs(pmap) : null;
++    Others mine = pmap.netOthers != null && o.net >= 0 ? pmap.netOthers.get(o.net) : null;
++    if (mine != null) {
++      double[] add = mine.costs(pmap);
++      double[] sum = others != null ? Arrays.copyOf(others, pmap.numEdges) : new double[pmap.numEdges];
++      for (int e = 0; e < pmap.numEdges; e++) {
++        sum[e] += add[e];
++      }
++      others = sum;
++    }
+     if (o.penalty != null && !o.penalty.isEmpty()) {
+       q.penalty = others != null ? Arrays.copyOf(others, pmap.numEdges) : new double[pmap.numEdges];
+       for (var e : o.penalty.entrySet()) {
+diff --git a/src/main/java/to/etc/rr/plan/RowEnds.java b/src/main/java/to/etc/rr/plan/RowEnds.java
+new file mode 100644
+index 0000000..90eeead
+--- /dev/null
++++ b/src/main/java/to/etc/rr/plan/RowEnds.java
+@@ -0,0 +1,196 @@
++package to.etc.rr.plan;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeMap;
++import to.etc.rr.board.Board;
++import to.etc.rr.board.Pad;
++
++/**
++ * T8 ({@code -Dwe.pairs.rowEnd=N}, a trial): the room round the ends of a connector's rows is for
++ * few. At a footprint whose pads stand in two parallel rows on one layer (Glasgow's J6, a 2 x 30 at
++ * 0.5 mm), a pair whose pins are in the row away from its other end gets past the other row either
++ * under it, by a via pair in the channel between the rows and a layer below (as the designers lay
++ * all eight such pairs at J6), or round an end of it on the pads' layer. Alone, round the end is far
++ * the cheaper (Z1: 3 to 4 mm of trace against two layer changes, about 60 mm at 46 pitches a via),
++ * so the first pairs take the room there and the later ones find none. Here each row's ends get a
++ * line out along the row, and a pair with an end at that footprint pays {@code N} vias for each line
++ * of the other row that it crosses on the pads' layer: going round costs what the way under costs.
++ *
++ * <p>A line runs {@code N} vias' worth of trace halved past the end: further round costs that much
++ * in length again.
++ */
++public final class RowEnds {
++  private RowEnds() {}
++
++  /** Pads of one footprint in one row: their layer, the line's two ends out of each end. */
++  record Row(List<Pad> pads, int layer, double[] lo, double[] hi, double[] u) {}
++
++  /** What was priced: per layer, net -> the lines {x0, y0, x1, y1} it pays for; and a line to say. */
++  public record Priced(Map<Integer, Map<Integer, List<double[]>>> byLayer, String said) {}
++
++  /**
++   * The lines for the pairs' wide nets (and their lead-ins) of {@code fats}, on {@code given}'s pads,
++   * {@code length} mm long.
++   */
++  public static Priced of(Board given, List<PairNets.Fat> fats, double length) {
++    Map<String, List<Pad>> byPart = new TreeMap<>();
++    for (Pad q : given.pads) {
++      int dash = q.name.lastIndexOf('-');
++      if (q.isVia || q.boneOf >= 0 || dash <= 0) { // (pins of no net too: copper where a row ends
++        continue;
++      }
++      byPart.computeIfAbsent(q.name.substring(0, dash), k -> new ArrayList<>()).add(q);
++    }
++    // the parts with two rows, by the pads of the pairs in them
++    Map<Integer, Row> rowOf = new HashMap<>(); // pad id -> its row
++    Map<Row, List<Row>> others = new HashMap<>(); // a row -> the other row of its part
++    List<String> parts = new ArrayList<>();
++    for (var e : byPart.entrySet()) {
++      List<Row> rows = rows(e.getValue(), length);
++      if (rows == null) {
++        continue;
++      }
++      boolean used = false;
++      for (PairNets.Fat f : fats) {
++        for (Pad q : e.getValue()) {
++          used |= q.netId == f.pair().p() || q.netId == f.pair().n();
++        }
++      }
++      if (!used) {
++        continue;
++      }
++      parts.add(e.getKey() + " (" + rows.get(0).pads().size() + " and " + rows.get(1).pads().size() + ")");
++      others.put(rows.get(0), List.of(rows.get(1)));
++      others.put(rows.get(1), List.of(rows.get(0)));
++      for (Row r : rows) {
++        for (Pad q : r.pads()) {
++          rowOf.put(q.padId, r);
++        }
++      }
++    }
++    Map<Integer, Map<Integer, List<double[]>>> byLayer = new TreeMap<>();
++    int pairs = 0;
++    for (PairNets.Fat f : fats) {
++      Map<Row, Boolean> mine = new LinkedHashMap<>();
++      for (Pad q : given.pads) {
++        Row r = rowOf.get(q.padId);
++        if (r != null && (q.netId == f.pair().p() || q.netId == f.pair().n())) {
++          mine.put(r, true);
++        }
++      }
++      boolean any = false;
++      for (Row r : mine.keySet()) {
++        for (Row o : others.get(r)) {
++          if (mine.containsKey(o)) {
++            continue; // (a pair with pads in both rows: neither row's ends are another's)
++          }
++          any = true;
++          List<double[]> lines = new ArrayList<>();
++          lines.add(new double[] {o.lo()[0], o.lo()[1], o.lo()[2], o.lo()[3]});
++          lines.add(new double[] {o.hi()[0], o.hi()[1], o.hi()[2], o.hi()[3]});
++          Map<Integer, List<double[]>> on = byLayer.computeIfAbsent(o.layer(), k -> new HashMap<>());
++          on.computeIfAbsent(f.net(), k -> new ArrayList<>()).addAll(lines);
++          for (int lead : f.leadNets()) {
++            on.computeIfAbsent(lead, k -> new ArrayList<>()).addAll(lines);
++          }
++        }
++      }
++      pairs += any ? 1 : 0;
++    }
++    String said = parts.isEmpty() ? "" : pairs + " pairs pay for going round the end of another row at " + String.join(", ", parts);
++    return new Priced(byLayer, said);
++  }
++
++  /**
++   * The two rows of a part's pads, or null where they are not two parallel rows of four pads or
++   * more on one layer (four pads more beside them, mounting pads, allowed).
++   */
++  static List<Row> rows(List<Pad> pads, double length) {
++    if (pads.size() < 8) {
++      return null;
++    }
++    double mx = 0;
++    double my = 0;
++    for (Pad q : pads) {
++      double[] c = q.centre();
++      mx += c[0];
++      my += c[1];
++    }
++    mx /= pads.size();
++    my /= pads.size();
++    double cxx = 0;
++    double cyy = 0;
++    double cxy = 0;
++    for (Pad q : pads) {
++      double[] c = q.centre();
++      cxx += (c[0] - mx) * (c[0] - mx);
++      cyy += (c[1] - my) * (c[1] - my);
++      cxy += (c[0] - mx) * (c[1] - my);
++    }
++    double angle = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
++    double[] u = {Math.cos(angle), Math.sin(angle)};
++    // by the distance across the rows
++    List<Pad> sorted = new ArrayList<>(pads);
++    sorted.sort((a, b) -> Double.compare(across(a, u), across(b, u)));
++    List<List<Pad>> groups = new ArrayList<>();
++    double last = Double.NaN;
++    for (Pad q : sorted) {
++      double w = across(q, u);
++      if (groups.isEmpty() || Math.abs(w - last) > 0.05) {
++        groups.add(new ArrayList<>());
++      }
++      groups.get(groups.size() - 1).add(q);
++      last = w;
++    }
++    List<List<Pad>> rows = new ArrayList<>();
++    int rest = 0;
++    for (List<Pad> g : groups) {
++      if (g.size() >= 4) {
++        rows.add(g);
++      } else {
++        rest += g.size();
++      }
++    }
++    if (rows.size() != 2 || rest > 4) {
++      return null;
++    }
++    List<Row> out = new ArrayList<>();
++    for (List<Pad> g : rows) {
++      Set<Integer> l = g.get(0).layers;
++      if (l == null || l.size() != 1) {
++        return null;
++      }
++      for (Pad q : g) {
++        if (!l.equals(q.layers)) {
++          return null;
++        }
++      }
++      g.sort((a, b) -> Double.compare(along(a, u), along(b, u)));
++      double[] a = g.get(0).centre();
++      double[] b = g.get(g.size() - 1).centre();
++      out.add(
++          new Row(
++              List.copyOf(g),
++              l.iterator().next(),
++              new double[] {a[0], a[1], a[0] - u[0] * length, a[1] - u[1] * length},
++              new double[] {b[0], b[1], b[0] + u[0] * length, b[1] + u[1] * length},
++              u));
++    }
++    return out;
++  }
++
++  private static double along(Pad q, double[] u) {
++    double[] c = q.centre();
++    return c[0] * u[0] + c[1] * u[1];
++  }
++
++  private static double across(Pad q, double[] u) {
++    double[] c = q.centre();
++    return -c[0] * u[1] + c[1] * u[0];
++  }
++}

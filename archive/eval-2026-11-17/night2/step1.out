@@ -1,0 +1,24 @@
+Mem:              60          10          23           0          27          49
+00:12:10 mainboard build/eval-2026-11-17/mainboard-g1 rc 0
+warning  via_dangling                 10
+unconnected_items (capped): 23
+ratsnest 2358 connections, 23 open in 22 nets
+00:14:11 mainboard build/eval-2026-11-17/mainboard-g0 rc 0
+warning  via_dangling                 15
+unconnected_items (capped): 27
+ratsnest 2358 connections, 27 open in 26 nets
+===== mainboard-g1 (seed ) [ ]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:17:15
+	Maximum resident set size (kbytes): 17934764
+1218/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1283; 1884 vias), length ratio 1.199, 8226.3s -> build/eval-2026-11-17/mainboard-g1/mainboard.ses
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+error    skew_out_of_range            9
+error    starved_thermal              1
+ratsnest 2358 connections, 23 open in 22 nets
+mainboard-g1 routed 1218 vias 1884 open per variant [36, 34, 31, 38, 26, 35, 23, 25] sum 248
+   causes {'RULE': 5, 'VIA': 2, 'CHANNEL': 13, 'CROSSING': 3} narrowed 0 too narrow empty 3
+   KiCad open: signals 23, planes 0
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1501 (rule 0.15), trace-edge 0.3222 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+===== mainboard-1 (seed ) [ ]
+grep: build/eval-2026-11-17/mainboard-1/mainboard.log: No such file or directory
+00:15:30

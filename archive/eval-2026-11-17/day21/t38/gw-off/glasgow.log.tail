@@ -1,0 +1,7 @@
+compiled kernels ready (Java 25)
+from glasgow.kicad_pcb/.kicad_pro: the shapes of 9 custom pads (a DSN has only their outline's hull), the hole clearance, 0.16 mm, kept from vias, 5 holes, 1 texts and drawings on copper, what 29 differential pairs ask (gap, width, skew limit) from their net classes, 1 planes without the area a zone of higher priority takes from them
+rules: trace 0.09 mm, clearance 0.1 mm, via 0.3/0.2 mm; 6 layers, 2557 pads
+29 differential pairs (gap 0.1 mm; width 0.09 mm; WARNING: none has a skew limit in the input, the default 0.13 mm is taken): routed as pairs; reported on after the routing
+from glasgow.kicad_pro: edge clearance 0.5 mm
+5 nets have a copper plane and are not routed as traces: +1V1, +1V8, +3V3, -15V, GND
+layers In1.Cu, In4.Cu are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)

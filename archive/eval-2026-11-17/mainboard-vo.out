@@ -1,0 +1,10 @@
+00:27:46 mainboard build/eval-2026-11-17/mainboard-vo1 rc 0
+warning  via_dangling                 14
+unconnected_items (capped): 27
+ratsnest 2358 connections, 27 open in 23 nets
+00:33:00 mainboard build/eval-2026-11-17/mainboard-vo0 rc 0
+warning  via_dangling                 14
+unconnected_items (capped): 30
+ratsnest 2358 connections, 30 open in 27 nets
+00:40:12 mainboard build/eval-2026-11-17/mainboard-vo2 rc 0
+00:40:12 chain12 done

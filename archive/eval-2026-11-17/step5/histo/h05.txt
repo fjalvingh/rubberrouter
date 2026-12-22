@@ -1,0 +1,869 @@
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:       6331367      627260056  [I (java.base@25.0.5)
+   2:        282996      293545528  [D (java.base@25.0.5)
+   3:       1396559       90885032  [Ljava.lang.Object; (java.base@25.0.5)
+   4:       1331469       53258760  java.util.LinkedHashMap$Entry (java.base@25.0.5)
+   5:       1494241       35861784  java.util.ArrayList (java.base@25.0.5)
+   6:        704492       33815616  to.etc.weaveengine.topo.Sites$EdgeRow
+   7:       2082161       33314576  java.lang.Integer (java.base@25.0.5)
+   8:        858013       27456416  java.util.HashMap$Node (java.base@25.0.5)
+   9:       1140285       27366840  to.etc.weaveengine.util.IntList
+  10:        682730       27309200  org.locationtech.jts.geom.Coordinate
+  11:       1085644       26055456  to.etc.weaveengine.topo.Sites$TriRow
+  12:       1077286       25854864  to.etc.weaveengine.topo.Sites$EdgeTris
+  13:       1068940       25654560  to.etc.weaveengine.topo.Sites$TriAt
+  14:            90       23998008  [J (java.base@25.0.5)
+  15:        712670       22805440  to.etc.weaveengine.topo.Step
+  16:         26677       21151744  [Ljdk.internal.vm.FillerElement; (java.base@25.0.5)
+  17:        813611       19526664  java.util.ImmutableCollections$List12 (java.base@25.0.5)
+  18:        803187       19276488  to.etc.weaveengine.topo.Sites$TriNbrs
+  19:         24121       17758504  [B (java.base@25.0.5)
+  20:         12976       17306456  [Ljava.util.HashMap$Node; (java.base@25.0.5)
+  21:        406214       16248560  to.etc.weaveengine.topo.Sites$FlipEntry
+  22:        322361       12894440  org.locationtech.jts.index.intervalrtree.IntervalRTreeBranchNode
+  23:        516037       12384888  to.etc.weaveengine.topo.Sites$SpokeChange
+  24:        322394       10316608  org.locationtech.jts.index.intervalrtree.IntervalRTreeLeafNode
+  25:        322394        7737456  org.locationtech.jts.geom.LineSegment
+  26:        298278        7158672  to.etc.weaveengine.topo.Sites$EdgeAt
+  27:        169685        4072440  to.etc.weaveengine.topo.Sites$Claim
+  28:         23756        3192560  [Lorg.locationtech.jts.geom.Coordinate;
+  29:          7112        1787600  [Z (java.base@25.0.5)
+  30:         35062        1682976  org.locationtech.jts.geom.Envelope
+  31:         32969        1582512  java.util.TreeMap (java.base@25.0.5)
+  32:         16704        1069056  to.etc.weaveengine.topo.Site
+  33:         16176        1035264  java.util.LinkedHashMap (java.base@25.0.5)
+  34:         17881         961856  [[D (java.base@25.0.5)
+  35:         16704         935424  to.etc.weaveengine.topo.Sites$SiteEntry
+  36:         27540         881280  org.locationtech.jts.geom.LinearRing
+  37:         20285         811400  to.etc.weaveengine.topo.Sites$GateNote
+  38:         13922         779632  to.etc.weaveengine.topo.Sites$DeleteEntry
+  39:         30068         721632  java.util.ImmutableCollections$ListN (java.base@25.0.5)
+  40:         29996         719904  to.etc.weaveengine.topo.Sites$CntNote
+  41:         14773         590920  org.locationtech.jts.geom.Polygon
+  42:         23793         571032  java.lang.String (java.base@25.0.5)
+  43:         23753         570072  org.locationtech.jts.geom.impl.CoordinateArraySequence
+  44:         13970         558800  java.util.TreeMap$Entry (java.base@25.0.5)
+  45:         32943         527088  java.util.TreeSet (java.base@25.0.5)
+  46:         17302         415248  to.etc.weaveengine.topo.Sites$Slot
+  47:          6414         410496  to.etc.weaveengine.board.Pad
+  48:         16762         402288  java.lang.Double (java.base@25.0.5)
+  49:          2857         370664  java.lang.Class (java.base@25.0.5)
+  50:          7617         365616  java.util.HashMap (java.base@25.0.5)
+  51:         14773         261208  [Lorg.locationtech.jts.geom.LinearRing;
+  52:          3991         223496  to.etc.weaveengine.topo.Search$Route
+  53:          6494         207808  java.util.concurrent.ConcurrentHashMap$Node (java.base@25.0.5)
+  54:          2586         206880  to.etc.weaveengine.plan.Connection
+  55:         12403         198448  to.etc.weaveengine.topo.Sites$WiresNote
+  56:          7104         170496  to.etc.weaveengine.topo.Runs$GatePath
+  57:          3990         159600  to.etc.weaveengine.plan.Candidates$Candidate
+  58:          5462         131088  to.etc.weaveengine.topo.Barrier$Link
+  59:          4685         112440  java.util.ImmutableCollections$Set12 (java.base@25.0.5)
+  60:          6330         101280  java.util.TreeMap$KeySet (java.base@25.0.5)
+  61:          3804          60864  java.util.HashMap$EntrySet (java.base@25.0.5)
+  62:           225          57288  [C (java.base@25.0.5)
+  63:            59          57200  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@25.0.5)
+  64:          1076          51648  to.etc.weaveengine.plan.Dogbone$Bone
+  65:           867          41616  java.lang.invoke.MemberName (java.base@25.0.5)
+  66:           546          41496  [Ljava.lang.ref.SoftReference; (java.base@25.0.5)
+  67:           577          36928  to.etc.weaveengine.board.Component
+  68:           858          34320  java.lang.invoke.MethodType (java.base@25.0.5)
+  69:           820          27960  [Ljava.lang.Class; (java.base@25.0.5)
+  70:           577          27696  to.etc.weaveengine.io.Design$Placement
+  71:           859          27488  jdk.internal.util.WeakReferenceKey (java.base@25.0.5)
+  72:           845          27040  to.etc.weaveengine.board.Locals$View$WidthKey
+  73:           443          24808  to.etc.weaveengine.board.Locals$Place
+  74:          1406          22496  java.lang.Object (java.base@25.0.5)
+  75:           658          21056  java.lang.invoke.LambdaForm$Name (java.base@25.0.5)
+  76:           691          16584  java.lang.invoke.ResolvedMethodName (java.base@25.0.5)
+  77:             1          16400  [Ljdk.internal.ref.PhantomCleanable; (java.base@25.0.5)
+  78:            86          15752  [Ljava.lang.invoke.MethodHandle; (java.base@25.0.5)
+  79:           592          14208  java.util.LinkedHashMap$LinkedEntrySet (java.base@25.0.5)
+  80:           478          13704  [Ljava.lang.String; (java.base@25.0.5)
+  81:           565          13560  [Lorg.locationtech.jts.geom.Geometry;
+  82:           332          13280  java.lang.invoke.MethodTypeForm (java.base@25.0.5)
+  83:           526          12624  to.etc.weaveengine.board.Locals$View$AskKey
+  84:           283          11320  java.lang.invoke.DirectMethodHandle (java.base@25.0.5)
+  85:           281          11240  sun.security.util.KnownOIDs (java.base@25.0.5)
+  86:           234          11232  java.lang.invoke.LambdaForm (java.base@25.0.5)
+  87:           341          10912  jdk.internal.math.FDBigInteger (java.base@25.0.5)
+  88:           239          10720  [Ljava.lang.invoke.LambdaForm$Name; (java.base@25.0.5)
+  89:           441          10584  to.etc.weaveengine.board.Locals$View$BaseKey
+  90:           262          10480  java.lang.ref.SoftReference (java.base@25.0.5)
+  91:           367           8808  java.lang.module.ModuleDescriptor$Exports (java.base@25.0.5)
+  92:           366           8784  java.util.ImmutableCollections$SetN (java.base@25.0.5)
+  93:           213           8520  java.lang.classfile.Opcode (java.base@25.0.5)
+  94:           180           7200  java.math.BigInteger (java.base@25.0.5)
+  95:            73           6424  java.lang.reflect.Method (java.base@25.0.5)
+  96:           262           6288  java.lang.Long (java.base@25.0.5)
+  97:           247           5928  java.lang.invoke.LambdaForm$NamedFunction (java.base@25.0.5)
+  98:           232           5568  to.etc.weaveengine.plan.Context$NetPair
+  99:            76           5472  java.lang.reflect.Field (java.base@25.0.5)
+ 100:            80           5120  java.util.concurrent.ConcurrentHashMap (java.base@25.0.5)
+ 101:           125           5000  java.lang.invoke.BoundMethodHandle$Species_LL (java.base@25.0.5)
+ 102:            61           4880  java.net.URI (java.base@25.0.5)
+ 103:           119           4760  org.locationtech.jts.index.chain.MonotoneChain
+ 104:            98           4704  java.lang.invoke.MethodHandleImpl$CountingWrapper (java.base@25.0.5)
+ 105:           139           4448  java.lang.module.ModuleDescriptor$Requires (java.base@25.0.5)
+ 106:            68           4352  java.security.Provider$Service (java.base@25.0.5)
+ 107:           261           4176  java.util.HashSet (java.base@25.0.5)
+ 108:            20           4160  to.etc.weaveengine.topo.PlanarMap
+ 109:           172           4128  java.security.Provider$ServiceKey (java.base@25.0.5)
+ 110:             1           4112  [Ljava.lang.classfile.constantpool.PoolEntry; (java.base@25.0.5)
+ 111:             1           4112  [Ljava.nio.ByteBuffer; (java.base@25.0.5)
+ 112:           256           4096  java.lang.Byte (java.base@25.0.5)
+ 113:           256           4096  java.lang.Short (java.base@25.0.5)
+ 114:            61           3904  java.lang.module.ModuleDescriptor (java.base@25.0.5)
+ 115:            94           3760  to.etc.weaveengine.board.Obstacle
+ 116:            67           3752  java.lang.Module (java.base@25.0.5)
+ 117:            74           3552  java.lang.invoke.DirectMethodHandle$Constructor (java.base@25.0.5)
+ 118:            61           3416  jdk.internal.module.ModuleReferenceImpl (java.base@25.0.5)
+ 119:            80           3200  java.lang.invoke.BoundMethodHandle$Species_L (java.base@25.0.5)
+ 120:            48           3072  jdk.internal.classfile.impl.AbstractPoolEntry$Utf8EntryImpl (java.base@25.0.5)
+ 121:           119           2856  org.locationtech.jts.index.strtree.ItemBoundable
+ 122:            25           2800  java.lang.Thread (java.base@25.0.5)
+ 123:           107           2568  java.lang.ProcessEnvironment$Value (java.base@25.0.5)
+ 124:           107           2568  java.lang.ProcessEnvironment$Variable (java.base@25.0.5)
+ 125:           103           2472  [[C (java.base@25.0.5)
+ 126:            45           2160  java.lang.invoke.DirectMethodHandle$Accessor (java.base@25.0.5)
+ 127:            52           2080  java.lang.invoke.BoundMethodHandle$Species_I (java.base@25.0.5)
+ 128:           128           2048  java.lang.Character (java.base@25.0.5)
+ 129:            82           1968  java.security.Provider$UString (java.base@25.0.5)
+ 130:            60           1920  jdk.internal.loader.BuiltinClassLoader$LoadedModule (java.base@25.0.5)
+ 131:            39           1872  java.lang.invoke.BoundMethodHandle$Species_LLLL (java.base@25.0.5)
+ 132:             6           1824  [Lorg.locationtech.jts.geom.Polygon;
+ 133:            53           1696  java.lang.Package (java.base@25.0.5)
+ 134:            52           1664  java.lang.invoke.LambdaForm$Kind (java.base@25.0.5)
+ 135:            20           1600  to.etc.weaveengine.topo.TopoState
+ 136:            40           1592  [Ljava.math.BigInteger; (java.base@25.0.5)
+ 137:            52           1496  [Ljava.lang.constant.ClassDesc; (java.base@25.0.5)
+ 138:            62           1488  jdk.internal.constant.MethodTypeDescImpl (java.base@25.0.5)
+ 139:            61           1464  java.lang.module.ResolvedModule (java.base@25.0.5)
+ 140:            59           1416  java.lang.module.ModuleDescriptor$Provides (java.base@25.0.5)
+ 141:            59           1416  jdk.internal.constant.ClassOrInterfaceDescImpl (java.base@25.0.5)
+ 142:            29           1392  java.lang.invoke.LambdaFormEditor$Transform (java.base@25.0.5)
+ 143:             1           1376  [Ljdk.internal.math.FDBigInteger; (java.base@25.0.5)
+ 144:            57           1368  jdk.internal.module.ServicesCatalog$ServiceProvider (java.base@25.0.5)
+ 145:            28           1344  java.lang.Thread$FieldHolder (java.base@25.0.5)
+ 146:            42           1344  org.locationtech.jts.geom.prep.PreparedPolygon
+ 147:            25           1200  java.lang.invoke.BoundMethodHandle$Species_LLL (java.base@25.0.5)
+ 148:            30           1200  jdk.internal.util.SoftReferenceKey (java.base@25.0.5)
+ 149:             8           1152  [Ljava.lang.invoke.MemberName; (java.base@25.0.5)
+ 150:             1           1144  [Lsun.security.util.KnownOIDs; (java.base@25.0.5)
+ 151:             7           1136  [S (java.base@25.0.5)
+ 152:            28           1120  java.io.ObjectStreamField (java.base@25.0.5)
+ 153:            46           1104  java.lang.invoke.Invokers (java.base@25.0.5)
+ 154:            23           1104  java.lang.invoke.MethodHandleImpl$AsVarargsCollector (java.base@25.0.5)
+ 155:            46           1104  java.util.LinkedHashMap$LinkedKeySet (java.base@25.0.5)
+ 156:             1           1040  [Ljava.lang.Byte; (java.base@25.0.5)
+ 157:             1           1040  [Ljava.lang.Integer; (java.base@25.0.5)
+ 158:             1           1040  [Ljava.lang.Long; (java.base@25.0.5)
+ 159:             1           1040  [Ljava.lang.Short; (java.base@25.0.5)
+ 160:            26           1040  java.math.BigDecimal (java.base@25.0.5)
+ 161:            31            992  java.lang.invoke.VarHandle$AccessMode (java.base@25.0.5)
+ 162:            61            976  jdk.internal.module.SystemModuleFinders$1 (java.base@25.0.5)
+ 163:            20            960  to.etc.weaveengine.plan.Layer
+ 164:            29            928  java.util.Locale (java.base@25.0.5)
+ 165:            58            928  jdk.internal.module.SystemModuleFinders$2 (java.base@25.0.5)
+ 166:            29            928  sun.util.locale.BaseLocale (java.base@25.0.5)
+ 167:            23            920  java.lang.reflect.AccessFlag (java.base@25.0.5)
+ 168:            38            912  java.util.LinkedHashMap$LinkedValues (java.base@25.0.5)
+ 169:            14            896  java.lang.Class$ReflectionData (java.base@25.0.5)
+ 170:            16            896  to.etc.weaveengine.plan.Paths$LocateGrid
+ 171:             1            872  [Ljava.lang.classfile.Opcode; (java.base@25.0.5)
+ 172:            36            864  java.util.KeyValueHolder (java.base@25.0.5)
+ 173:            10            832  [Ljava.lang.reflect.AccessFlag; (java.base@25.0.5)
+ 174:            26            832  java.lang.reflect.ClassFileFormatVersion (java.base@25.0.5)
+ 175:            26            832  org.locationtech.jts.index.strtree.STRtree
+ 176:            26            832  org.locationtech.jts.noding.MCIndexSegmentSetMutualIntersector
+ 177:             6            816  to.etc.weaveengine.topo.CostParams
+ 178:            20            800  to.etc.weaveengine.geom.FreeSpace
+ 179:            33            792  org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator
+ 180:            33            792  org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator$IntervalIndexedGeometry
+ 181:            33            792  org.locationtech.jts.index.intervalrtree.SortedPackedIntervalRTree
+ 182:            32            768  java.security.Provider$EngineDescription (java.base@25.0.5)
+ 183:            10            720  sun.invoke.util.Wrapper (java.base@25.0.5)
+ 184:            28            672  java.util.concurrent.CopyOnWriteArrayList (java.base@25.0.5)
+ 185:            28            672  java.util.jar.Attributes$Name (java.base@25.0.5)
+ 186:            14            672  to.etc.weaveengine.board.Locals$Area
+ 187:            27            648  jdk.internal.classfile.impl.StackMapGenerator$Type (java.base@25.0.5)
+ 188:             2            624  [Lorg.locationtech.jts.geom.LineString;
+ 189:            26            624  java.lang.classfile.Opcode$Kind (java.base@25.0.5)
+ 190:            26            624  org.locationtech.jts.index.strtree.STRtree$STRtreeNode
+ 191:            26            624  org.locationtech.jts.noding.NodedSegmentString
+ 192:            26            624  org.locationtech.jts.noding.SegmentNodeList
+ 193:             3            576  [Ljava.lang.invoke.LambdaForm; (java.base@25.0.5)
+ 194:            10            560  java.lang.invoke.BoundMethodHandle$Species_LLLLL (java.base@25.0.5)
+ 195:             7            560  java.util.concurrent.TimeUnit (java.base@25.0.5)
+ 196:             5            560  to.etc.weaveengine.plan.Context
+ 197:             1            528  [Ljava.lang.Character; (java.base@25.0.5)
+ 198:             1            528  [Ljava.util.concurrent.ForkJoinPool$WorkQueue; (java.base@25.0.5)
+ 199:            13            520  jdk.internal.classfile.impl.AbstractPoolEntry$ClassEntryImpl (java.base@25.0.5)
+ 200:            16            512  java.lang.ref.ReferenceQueue (java.base@25.0.5)
+ 201:             8            512  java.nio.DirectByteBuffer (java.base@25.0.5)
+ 202:            16            512  jdk.internal.classfile.impl.AbstractPoolEntry$MethodRefEntryImpl (java.base@25.0.5)
+ 203:            16            512  jdk.internal.classfile.impl.AbstractPoolEntry$NameAndTypeEntryImpl (java.base@25.0.5)
+ 204:             6            480  [Ljava.lang.ThreadLocal$ThreadLocalMap$Entry; (java.base@25.0.5)
+ 205:            15            480  java.lang.ThreadLocal$ThreadLocalMap$Entry (java.base@25.0.5)
+ 206:            20            480  to.etc.weaveengine.topo.Barrier
+ 207:            11            472  [Ljava.lang.invoke.MethodType; (java.base@25.0.5)
+ 208:            29            464  java.util.LinkedHashSet (java.base@25.0.5)
+ 209:            19            456  java.util.regex.Pattern$BmpCharProperty (java.base@25.0.5)
+ 210:            11            440  java.lang.OutOfMemoryError (java.base@25.0.5)
+ 211:             1            432  [[[C (java.base@25.0.5)
+ 212:             6            432  java.lang.reflect.Constructor (java.base@25.0.5)
+ 213:            18            432  to.etc.weaveengine.plan.Context$LiftedPiece
+ 214:            26            416  org.locationtech.jts.noding.FastSegmentSetIntersectionFinder
+ 215:            10            400  java.lang.classfile.TypeKind (java.base@25.0.5)
+ 216:            10            400  to.etc.weaveengine.plan.Context$Lifted
+ 217:             5            400  to.etc.weaveengine.topo.Kernel$Workspace
+ 218:             6            392  [Ljava.lang.reflect.Method; (java.base@25.0.5)
+ 219:            16            384  java.lang.StringConcatHelper$Concat1 (java.base@25.0.5)
+ 220:            12            384  jdk.internal.constant.DirectMethodHandleDescImpl (java.base@25.0.5)
+ 221:            12            384  sun.security.jca.ProviderConfig (java.base@25.0.5)
+ 222:             8            384  to.etc.weaveengine.topo.Search$Extent
+ 223:             1            360  java.util.concurrent.ForkJoinPool (java.base@25.0.5)
+ 224:             9            360  jdk.internal.constant.PrimitiveClassDescImpl (java.base@25.0.5)
+ 225:            15            360  to.etc.weaveengine.io.Kicad$$Lambda/0x000000001107fa48
+ 226:            11            352  java.lang.constant.DirectMethodHandleDesc$Kind (java.base@25.0.5)
+ 227:             4            352  java.util.regex.Pattern (java.base@25.0.5)
+ 228:            22            352  java.util.regex.Pattern$$Lambda/0x800000027 (java.base@25.0.5)
+ 229:            11            352  to.etc.weaveengine.topo.Search$Own
+ 230:            11            352  to.etc.weaveengine.topo.Search$OwnKey
+ 231:             2            344  [Ljava.lang.reflect.Field; (java.base@25.0.5)
+ 232:             7            336  java.lang.invoke.BoundMethodHandle$SpeciesData (java.base@25.0.5)
+ 233:             6            336  java.nio.DirectLongBufferU (java.base@25.0.5)
+ 234:             6            336  to.etc.weaveengine.board.Locals$Rule
+ 235:             7            336  to.etc.weaveengine.topo.Search$Far
+ 236:             8            320  java.lang.invoke.VarHandle$AccessDescriptor (java.base@25.0.5)
+ 237:             5            320  java.net.URL (java.base@25.0.5)
+ 238:            10            320  java.util.ArrayList$Itr (java.base@25.0.5)
+ 239:            10            320  java.util.regex.Pattern$Curly (java.base@25.0.5)
+ 240:            13            312  com.google.gson.internal.bind.TypeAdapters$29
+ 241:            13            312  jdk.internal.constant.ArrayClassDescImpl (java.base@25.0.5)
+ 242:             3            312  to.etc.weaveengine.board.Rules
+ 243:            10            288  [Ljava.io.ObjectStreamField; (java.base@25.0.5)
+ 244:             2            288  [Ljava.lang.invoke.VarHandle$AccessMode; (java.base@25.0.5)
+ 245:            18            288  java.lang.ref.ReferenceQueue$Lock (java.base@25.0.5)
+ 246:             9            288  java.lang.reflect.AccessFlag$Location (java.base@25.0.5)
+ 247:             6            288  java.util.stream.StreamOpFlag (java.base@25.0.5)
+ 248:             7            280  [Ljava.lang.invoke.BoundMethodHandle$SpeciesData; (java.base@25.0.5)
+ 249:             5            280  to.etc.weaveengine.topo.Search$Reach
+ 250:            11            264  java.util.regex.Pattern$BmpCharPropertyGreedy (java.base@25.0.5)
+ 251:            11            264  sun.reflect.generics.tree.SimpleClassTypeSignature (java.base@25.0.5)
+ 252:             8            256  java.lang.invoke.VarForm (java.base@25.0.5)
+ 253:             8            256  java.math.RoundingMode (java.base@25.0.5)
+ 254:             8            256  java.util.Hashtable$Entry (java.base@25.0.5)
+ 255:             4            256  to.etc.weaveengine.board.Board
+ 256:             8            256  to.etc.weaveengine.plan.Context$LiftedVia
+ 257:            10            240  com.google.gson.stream.JsonToken
+ 258:             6            240  java.io.FileDescriptor (java.base@25.0.5)
+ 259:             6            240  java.lang.invoke.LambdaForm$BasicType (java.base@25.0.5)
+ 260:            10            240  java.lang.invoke.MethodHandleImpl$Intrinsic (java.base@25.0.5)
+ 261:            10            240  java.nio.charset.CoderResult (java.base@25.0.5)
+ 262:            10            240  java.nio.file.StandardOpenOption (java.base@25.0.5)
+ 263:             6            240  java.security.CodeSource (java.base@25.0.5)
+ 264:             6            240  java.util.EnumMap (java.base@25.0.5)
+ 265:            15            240  sun.invoke.util.ValueConversions$WrapperCache (java.base@25.0.5)
+ 266:            10            240  to.etc.weaveengine.io.Kicad$$Lambda/0x000000001107fc70
+ 267:            10            240  to.etc.weaveengine.topo.Search$NetPads
+ 268:             1            224  [Ljava.lang.invoke.LambdaForm$Kind; (java.base@25.0.5)
+ 269:             7            224  java.io.File (java.base@25.0.5)
+ 270:             7            224  java.lang.classfile.attribute.StackMapFrameInfo$SimpleVerificationTypeInfo (java.base@25.0.5)
+ 271:             7            224  java.security.ProtectionDomain (java.base@25.0.5)
+ 272:            14            224  java.util.HashMap$KeySet (java.base@25.0.5)
+ 273:             7            224  org.locationtech.jts.math.DD
+ 274:             7            224  org.tinfour.vividsolutions.jts.math.DD
+ 275:             9            216  java.lang.invoke.StringConcatFactory$InlineHiddenClassStrategy$MethodHandlePair (java.base@25.0.5)
+ 276:             9            216  java.util.regex.Pattern$$Lambda/0x800000030 (java.base@25.0.5)
+ 277:             3            216  sun.security.provider.NativePRNG$RandomIO (java.base@25.0.5)
+ 278:             3            216  to.etc.weaveengine.board.Locals
+ 279:            13            208  java.text.NumberFormat$Field (java.base@25.0.5)
+ 280:             4            200  [Ljava.lang.invoke.LambdaForm$NamedFunction; (java.base@25.0.5)
+ 281:             5            200  java.util.WeakHashMap$Entry (java.base@25.0.5)
+ 282:             5            200  sun.util.locale.provider.LocaleProviderAdapter$Type (java.base@25.0.5)
+ 283:             3            192  [Lsun.invoke.util.Wrapper; (java.base@25.0.5)
+ 284:            11            192  [Lsun.reflect.generics.tree.TypeArgument; (java.base@25.0.5)
+ 285:             6            192  java.lang.invoke.MethodHandles$Lookup (java.base@25.0.5)
+ 286:             3            192  java.nio.DirectByteBufferR (java.base@25.0.5)
+ 287:             6            192  java.util.ImmutableCollections$MapN (java.base@25.0.5)
+ 288:             4            192  java.util.concurrent.ThreadPoolExecutor$Worker (java.base@25.0.5)
+ 289:             8            192  java.util.regex.Pattern$GroupHead (java.base@25.0.5)
+ 290:             8            192  java.util.regex.Pattern$GroupTail (java.base@25.0.5)
+ 291:             6            192  org.locationtech.jts.geom.MultiPolygon
+ 292:             6            192  org.locationtech.jts.geom.PrecisionModel
+ 293:             4            192  to.etc.weaveengine.plan.Paths$How
+ 294:             2            176  java.text.DecimalFormatSymbols (java.base@25.0.5)
+ 295:            11            176  java.util.concurrent.atomic.AtomicInteger (java.base@25.0.5)
+ 296:            11            176  sun.reflect.generics.tree.ClassTypeSignature (java.base@25.0.5)
+ 297:             1            176  to.etc.weaveengine.topo.Kernel$Query
+ 298:             1            168  [[Ljava.math.BigInteger; (java.base@25.0.5)
+ 299:             3            168  java.io.FileCleanable (java.base@25.0.5)
+ 300:             3            168  java.nio.HeapByteBuffer (java.base@25.0.5)
+ 301:             7            168  jdk.internal.classfile.impl.AnnotationImpl (java.base@25.0.5)
+ 302:             7            168  to.etc.weaveengine.board.Pour
+ 303:             2            160  [Ljava.lang.constant.DirectMethodHandleDesc$Kind; (java.base@25.0.5)
+ 304:             2            160  [Ljava.util.WeakHashMap$Entry; (java.base@25.0.5)
+ 305:             4            160  java.lang.invoke.DirectMethodHandle$Interface (java.base@25.0.5)
+ 306:             5            160  java.lang.invoke.VarHandle$AccessType (java.base@25.0.5)
+ 307:             4            160  jdk.internal.loader.NativeLibraries$NativeLibraryImpl (java.base@25.0.5)
+ 308:             3            144  [F (java.base@25.0.5)
+ 309:             2            144  [Ljava.math.BigDecimal; (java.base@25.0.5)
+ 310:             6            144  java.lang.Thread$State (java.base@25.0.5)
+ 311:             3            144  java.lang.ThreadGroup (java.base@25.0.5)
+ 312:             6            144  java.lang.ThreadLocal$ThreadLocalMap (java.base@25.0.5)
+ 313:             3            144  java.lang.invoke.VarHandleReferences$FieldInstanceReadWrite (java.base@25.0.5)
+ 314:             1            144  java.text.DecimalFormat (java.base@25.0.5)
+ 315:             3            144  java.util.Hashtable (java.base@25.0.5)
+ 316:             6            144  java.util.regex.Pattern$$Lambda/0x800000028 (java.base@25.0.5)
+ 317:             6            144  jdk.internal.classfile.impl.UnboundAttribute$UnboundRuntimeVisibleAnnotationsAttribute (java.base@25.0.5)
+ 318:             6            144  jdk.internal.perf.PerfCounter (java.base@25.0.5)
+ 319:             3            144  jdk.internal.ref.CleanerImpl$PhantomCleanableRef (java.base@25.0.5)
+ 320:             6            144  org.locationtech.jts.geom.GeometryFactory
+ 321:             1            144  sun.nio.fs.UnixFileAttributes (java.base@25.0.5)
+ 322:             6            144  to.etc.weaveengine.io.Kicad$$Lambda/0x00000000110848b0
+ 323:             3            128  [Ljava.util.Hashtable$Entry; (java.base@25.0.5)
+ 324:             4            128  java.lang.module.ModuleDescriptor$Requires$Modifier (java.base@25.0.5)
+ 325:             4            128  java.lang.ref.WeakReference (java.base@25.0.5)
+ 326:             4            128  java.util.Collections$UnmodifiableMap (java.base@25.0.5)
+ 327:             4            128  java.util.concurrent.FutureTask (java.base@25.0.5)
+ 328:             4            128  java.util.regex.Pattern$Branch (java.base@25.0.5)
+ 329:             4            128  jdk.internal.loader.NativeLibraries (java.base@25.0.5)
+ 330:             4            128  jdk.internal.util.ClassFileDumper (java.base@25.0.5)
+ 331:             4            128  sun.reflect.generics.repository.ClassRepository (java.base@25.0.5)
+ 332:             4            128  to.etc.weaveengine.Parallel$$Lambda/0x00000000110baa90
+ 333:             1            120  [Ljava.lang.classfile.Opcode$Kind; (java.base@25.0.5)
+ 334:             3            120  [Ljava.lang.invoke.LambdaForm$BasicType; (java.base@25.0.5)
+ 335:             1            120  [Ljava.lang.reflect.ClassFileFormatVersion; (java.base@25.0.5)
+ 336:             5            120  [Ljava.lang.reflect.Constructor; (java.base@25.0.5)
+ 337:             5            120  com.google.gson.internal.bind.TypeAdapters$30
+ 338:             5            120  java.lang.String$$StringConcat/0x0000000011074000 (java.base@25.0.5)
+ 339:             5            120  java.lang.classfile.AttributeMapper$AttributeStability (java.base@25.0.5)
+ 340:             1            120  java.lang.ref.Finalizer$FinalizerThread (java.base@25.0.5)
+ 341:             5            120  java.util.stream.StreamOpFlag$Type (java.base@25.0.5)
+ 342:             3            120  jdk.internal.math.FloatingDecimal$BinaryToASCIIBuffer (java.base@25.0.5)
+ 343:             5            120  jdk.internal.math.FloatingDecimal$PreparedASCIIToBinaryBuffer (java.base@25.0.5)
+ 344:             1            120  jdk.internal.misc.InnocuousThread (java.base@25.0.5)
+ 345:             5            120  jdk.internal.reflect.DirectConstructorHandleAccessor (java.base@25.0.5)
+ 346:             5            120  jdk.internal.util.ReferencedKeyMap (java.base@25.0.5)
+ 347:             3            120  sun.util.locale.provider.LocaleResources$ResourceReference (java.base@25.0.5)
+ 348:             3            120  sun.util.resources.Bundles$BundleReference (java.base@25.0.5)
+ 349:             5            120  to.etc.weaveengine.io.Kicad$$Lambda/0x0000000011084450
+ 350:             5            120  to.etc.weaveengine.plan.Paths$Reached
+ 351:             5            120  to.etc.weaveengine.topo.Search$PadReach
+ 352:             7            112  [Ljava.security.Principal; (java.base@25.0.5)
+ 353:             3            112  [Lsun.invoke.util.ValueConversions$WrapperCache; (java.base@25.0.5)
+ 354:             1            112  java.lang.ref.Reference$ReferenceHandler (java.base@25.0.5)
+ 355:             2            112  java.nio.DirectIntBufferRU (java.base@25.0.5)
+ 356:             2            112  java.security.Security$1 (java.base@25.0.5)
+ 357:             2            112  to.etc.weaveengine.board.Locals$View
+ 358:             4            104  [Ljava.lang.reflect.Type; (java.base@25.0.5)
+ 359:             1            104  java.util.jar.JarFile$JarFileEntry (java.base@25.0.5)
+ 360:             1            104  jdk.internal.loader.ClassLoaders$AppClassLoader (java.base@25.0.5)
+ 361:             1            104  jdk.internal.loader.ClassLoaders$BootClassLoader (java.base@25.0.5)
+ 362:             1            104  jdk.internal.loader.ClassLoaders$PlatformClassLoader (java.base@25.0.5)
+ 363:             1            104  sun.security.jca.ProviderList$1 (java.base@25.0.5)
+ 364:             1            104  sun.security.provider.Sun (java.base@25.0.5)
+ 365:             3             96  [Ljava.lang.invoke.LambdaFormEditor$Transform; (java.base@25.0.5)
+ 366:             4             96  [Ljava.util.regex.Pattern$Node; (java.base@25.0.5)
+ 367:             1             96  [Lsun.util.locale.BaseLocale; (java.base@25.0.5)
+ 368:             1             96  [[J (java.base@25.0.5)
+ 369:             6             96  com.google.gson.TypeAdapter$NullSafeTypeAdapter
+ 370:             3             96  java.lang.Runtime$Version (java.base@25.0.5)
+ 371:             3             96  java.lang.constant.DynamicConstantDesc$AnonymousDynamicConstantDesc (java.base@25.0.5)
+ 372:             4             96  java.lang.module.ModuleDescriptor$Opens (java.base@25.0.5)
+ 373:             4             96  java.math.MathContext (java.base@25.0.5)
+ 374:             2             96  java.util.WeakHashMap (java.base@25.0.5)
+ 375:             4             96  java.util.concurrent.atomic.AtomicLong (java.base@25.0.5)
+ 376:             3             96  java.util.concurrent.locks.ReentrantLock$NonfairSync (java.base@25.0.5)
+ 377:             6             96  java.util.regex.Pattern$BitClass (java.base@25.0.5)
+ 378:             4             96  java.util.regex.Pattern$Qtype (java.base@25.0.5)
+ 379:             3             96  java.util.stream.MatchOps$MatchKind (java.base@25.0.5)
+ 380:             4             96  java.util.stream.StreamShape (java.base@25.0.5)
+ 381:             4             96  jdk.internal.classfile.impl.AbstractPoolEntry$Utf8EntryImpl$State (java.base@25.0.5)
+ 382:             1             96  jdk.internal.jimage.ImageReader$SharedImageReader (java.base@25.0.5)
+ 383:             4             96  jdk.internal.vm.Continuation$Pinned (java.base@25.0.5)
+ 384:             2             96  sun.nio.cs.StreamEncoder (java.base@25.0.5)
+ 385:             2             96  sun.nio.cs.UTF_8$Encoder (java.base@25.0.5)
+ 386:             3             96  sun.nio.fs.UnixPath (java.base@25.0.5)
+ 387:             4             96  sun.reflect.generics.tree.ClassSignature (java.base@25.0.5)
+ 388:             3             96  sun.util.resources.Bundles$CacheKey (java.base@25.0.5)
+ 389:             3             96  to.etc.weaveengine.plan.Paths$Points
+ 390:             3             96  to.etc.weaveengine.plan.Ripup$$Lambda/0x00000000110c89d0
+ 391:             4             88  [Lsun.reflect.generics.tree.ClassTypeSignature; (java.base@25.0.5)
+ 392:             1             88  to.etc.weaveengine.cli.Cli$Args
+ 393:             2             80  [Ljava.lang.OutOfMemoryError; (java.base@25.0.5)
+ 394:             2             80  [Ljava.util.stream.StreamOpFlag$Type; (java.base@25.0.5)
+ 395:             2             80  [Lsun.security.jca.ProviderConfig; (java.base@25.0.5)
+ 396:             2             80  [[Ljava.lang.invoke.MethodHandle; (java.base@25.0.5)
+ 397:             2             80  java.io.BufferedOutputStream (java.base@25.0.5)
+ 398:             2             80  java.io.BufferedWriter (java.base@25.0.5)
+ 399:             2             80  java.io.FileInputStream (java.base@25.0.5)
+ 400:             2             80  java.io.PrintStream (java.base@25.0.5)
+ 401:             2             80  java.lang.ModuleLayer (java.base@25.0.5)
+ 402:             2             80  java.lang.invoke.VarHandleInts$FieldInstanceReadWrite (java.base@25.0.5)
+ 403:             2             80  java.lang.module.Configuration (java.base@25.0.5)
+ 404:             1             80  java.util.concurrent.ThreadPoolExecutor (java.base@25.0.5)
+ 405:             1             80  java.util.zip.ZipFile$Source (java.base@25.0.5)
+ 406:             5             80  jdk.internal.util.Preconditions$4 (java.base@25.0.5)
+ 407:             2             80  jdk.internal.vm.SharedThreadContainer (java.base@25.0.5)
+ 408:             1             80  sun.util.cldr.CLDRLocaleProviderAdapter (java.base@25.0.5)
+ 409:             2             80  sun.util.locale.provider.LocaleResources (java.base@25.0.5)
+ 410:             2             80  to.etc.weaveengine.plan.Paths$SeedSet
+ 411:             4             72  [Lsun.reflect.generics.tree.FormalTypeParameter; (java.base@25.0.5)
+ 412:             3             72  com.google.gson.Strictness
+ 413:             3             72  java.lang.ProcessImpl$LaunchMechanism (java.base@25.0.5)
+ 414:             3             72  java.lang.String$$StringConcat/0x0000000011082400 (java.base@25.0.5)
+ 415:             3             72  java.lang.String$$StringConcat/0x0000000011082c00 (java.base@25.0.5)
+ 416:             3             72  java.lang.ThreadLocal$SuppliedThreadLocal (java.base@25.0.5)
+ 417:             3             72  java.lang.classfile.ClassFile$StackMapsOption (java.base@25.0.5)
+ 418:             3             72  java.security.Permissions (java.base@25.0.5)
+ 419:             3             72  java.util.Collections$SetFromMap (java.base@25.0.5)
+ 420:             3             72  java.util.concurrent.ConcurrentHashMap$KeySetView (java.base@25.0.5)
+ 421:             3             72  java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject (java.base@25.0.5)
+ 422:             3             72  java.util.regex.Pattern$Ques (java.base@25.0.5)
+ 423:             3             72  java.util.regex.Pattern$Slice (java.base@25.0.5)
+ 424:             3             72  java.util.regex.Pattern$Start (java.base@25.0.5)
+ 425:             3             72  jdk.internal.math.FloatingDecimal$ExceptionalBinaryToASCIIBuffer (java.base@25.0.5)
+ 426:             3             72  jdk.internal.misc.Signal (java.base@25.0.5)
+ 427:             3             72  jdk.internal.module.ModuleBootstrap$IllegalNativeAccess (java.base@25.0.5)
+ 428:             3             72  org.tinfour.common.VertexMergerGroup$ResolutionRule
+ 429:             3             72  sun.reflect.generics.factory.CoreReflectionFactory (java.base@25.0.5)
+ 430:             3             72  sun.reflect.generics.scope.ClassScope (java.base@25.0.5)
+ 431:             3             72  sun.security.provider.NativePRNG$Variant (java.base@25.0.5)
+ 432:             3             72  to.etc.weaveengine.plan.Context$$Lambda/0x00000000110c9c08
+ 433:             3             72  to.etc.weaveengine.plan.Paths$PadAt
+ 434:             3             72  to.etc.weaveengine.topo.Search$Found
+ 435:             3             64  [Ljava.lang.constant.ConstantDesc; (java.base@25.0.5)
+ 436:             2             64  [Ljava.nio.charset.CoderResult; (java.base@25.0.5)
+ 437:             1             64  [Ljdk.internal.classfile.impl.StackMapGenerator$Type; (java.base@25.0.5)
+ 438:             2             64  java.lang.System$Out (java.base@25.0.5)
+ 439:             2             64  java.lang.invoke.MethodHandles$Lookup$ClassOption (java.base@25.0.5)
+ 440:             2             64  java.lang.ref.ReferenceQueue$Null (java.base@25.0.5)
+ 441:             2             64  java.util.HexFormat (java.base@25.0.5)
+ 442:             1             64  java.util.jar.JarFile (java.base@25.0.5)
+ 443:             4             64  java.util.regex.Pattern$BranchConn (java.base@25.0.5)
+ 444:             1             64  java.util.zip.Inflater (java.base@25.0.5)
+ 445:             4             64  jdk.internal.classfile.impl.StackMapDecoder$ObjectVerificationTypeInfoImpl (java.base@25.0.5)
+ 446:             2             64  jdk.internal.reflect.DirectMethodHandleAccessor (java.base@25.0.5)
+ 447:             2             64  org.locationtech.jts.geom.MultiLineString
+ 448:             2             64  sun.security.provider.FileInputStreamPool$StreamRef (java.base@25.0.5)
+ 449:             4             64  to.etc.weaveengine.Parallel$$Lambda/0x0000000011098ad8
+ 450:             1             64  to.etc.weaveengine.Router$Args
+ 451:             2             64  to.etc.weaveengine.io.Kicad$$Lambda/0x0000000011084220
+ 452:             4             64  to.etc.weaveengine.io.Kicad$$Lambda/0x0000000011084680
+ 453:             1             64  to.etc.weaveengine.plan.Options
+ 454:             1             64  to.etc.weaveengine.topo.Search$Options
+ 455:             1             56  [Lcom.google.gson.stream.JsonToken;
+ 456:             1             56  [Ljava.lang.classfile.TypeKind; (java.base@25.0.5)
+ 457:             1             56  [Ljava.lang.invoke.MethodHandleImpl$Intrinsic; (java.base@25.0.5)
+ 458:             1             56  [Ljava.lang.reflect.AccessFlag$Location; (java.base@25.0.5)
+ 459:             1             56  [Ljava.nio.file.StandardOpenOption; (java.base@25.0.5)
+ 460:             1             56  java.lang.invoke.BoundMethodHandle$Specializer (java.base@25.0.5)
+ 461:             1             56  java.util.Properties (java.base@25.0.5)
+ 462:             1             56  jdk.internal.classfile.impl.ClassFileImpl (java.base@25.0.5)
+ 463:             1             56  jdk.internal.classfile.impl.SplitConstantPool (java.base@25.0.5)
+ 464:             1             56  to.etc.weaveengine.io.Design
+ 465:             1             48  [Ljava.lang.classfile.attribute.StackMapFrameInfo$SimpleVerificationTypeInfo; (java.base@25.0.5)
+ 466:             1             48  [Ljava.math.RoundingMode; (java.base@25.0.5)
+ 467:             2             48  [Ljava.security.ProtectionDomain; (java.base@25.0.5)
+ 468:             1             48  [Ljava.util.concurrent.TimeUnit; (java.base@25.0.5)
+ 469:             1             48  [Ljdk.internal.classfile.impl.BootstrapMethodEntryImpl; (java.base@25.0.5)
+ 470:             2             48  com.google.gson.internal.bind.TypeAdapters$32
+ 471:             2             48  java.io.File$PathStatus (java.base@25.0.5)
+ 472:             2             48  java.io.OutputStreamWriter (java.base@25.0.5)
+ 473:             1             48  java.lang.NullPointerException (java.base@25.0.5)
+ 474:             2             48  java.lang.String$$StringConcat/0x000000001109d400 (java.base@25.0.5)
+ 475:             2             48  java.lang.String$$StringConcat/0x00000000110c4800 (java.base@25.0.5)
+ 476:             1             48  java.lang.invoke.BoundMethodHandle$Specializer$Factory (java.base@25.0.5)
+ 477:             1             48  java.lang.invoke.MethodHandleImpl$IntrinsicMethodHandle (java.base@25.0.5)
+ 478:             3             48  java.nio.charset.CodingErrorAction (java.base@25.0.5)
+ 479:             3             48  java.security.SecureClassLoader$CodeSourceKey (java.base@25.0.5)
+ 480:             2             48  java.security.Security$SecPropLoader$LoadingMode (java.base@25.0.5)
+ 481:             3             48  java.text.AttributedCharacterIterator$Attribute (java.base@25.0.5)
+ 482:             2             48  java.util.ArrayDeque (java.base@25.0.5)
+ 483:             2             48  java.util.BitSet (java.base@25.0.5)
+ 484:             3             48  java.util.Optional (java.base@25.0.5)
+ 485:             3             48  java.util.ResourceBundle$NoFallbackControl (java.base@25.0.5)
+ 486:             1             48  java.util.concurrent.LinkedBlockingQueue (java.base@25.0.5)
+ 487:             3             48  java.util.concurrent.locks.ReentrantLock (java.base@25.0.5)
+ 488:             2             48  jdk.internal.classfile.impl.ClassHierarchyImpl$ClassHierarchyInfoImpl (java.base@25.0.5)
+ 489:             1             48  jdk.internal.jimage.ImageHeader (java.base@25.0.5)
+ 490:             2             48  jdk.internal.misc.Signal$NativeHandler (java.base@25.0.5)
+ 491:             3             48  jdk.internal.module.ServicesCatalog (java.base@25.0.5)
+ 492:             3             48  org.locationtech.jts.geom.PrecisionModel$Type
+ 493:             2             48  sun.reflect.generics.reflectiveObjects.ParameterizedTypeImpl (java.base@25.0.5)
+ 494:             2             48  sun.security.jca.ProviderList (java.base@25.0.5)
+ 495:             2             48  sun.security.jca.ProviderList$2 (java.base@25.0.5)
+ 496:             1             48  to.etc.weaveengine.board.Locals$Side
+ 497:             2             48  to.etc.weaveengine.plan.Dogbone$Result
+ 498:             1             48  to.etc.weaveengine.plan.Legal
+ 499:             1             40  [Ljava.lang.Thread$State; (java.base@25.0.5)
+ 500:             1             40  [Ljava.lang.classfile.AttributeMapper$AttributeStability; (java.base@25.0.5)
+ 501:             1             40  [Ljava.lang.invoke.VarHandle$AccessType; (java.base@25.0.5)
+ 502:             2             40  [Ljava.lang.reflect.TypeVariable; (java.base@25.0.5)
+ 503:             2             40  [Ljava.text.FieldPosition; (java.base@25.0.5)
+ 504:             1             40  [Ljava.util.stream.StreamOpFlag; (java.base@25.0.5)
+ 505:             1             40  [Lsun.util.locale.provider.LocaleProviderAdapter$Type; (java.base@25.0.5)
+ 506:             1             40  [[Ljava.lang.invoke.LambdaForm$Name; (java.base@25.0.5)
+ 507:             1             40  java.io.BufferedInputStream (java.base@25.0.5)
+ 508:             1             40  java.io.RandomAccessFile (java.base@25.0.5)
+ 509:             1             40  java.lang.ArithmeticException (java.base@25.0.5)
+ 510:             1             40  java.lang.ArrayIndexOutOfBoundsException (java.base@25.0.5)
+ 511:             1             40  java.lang.ArrayStoreException (java.base@25.0.5)
+ 512:             1             40  java.lang.ClassCastException (java.base@25.0.5)
+ 513:             1             40  java.lang.InternalError (java.base@25.0.5)
+ 514:             1             40  java.lang.Package$VersionInfo (java.base@25.0.5)
+ 515:             1             40  java.lang.StackOverflowError (java.base@25.0.5)
+ 516:             1             40  java.lang.System$In (java.base@25.0.5)
+ 517:             1             40  java.lang.invoke.VarHandleBooleans$FieldInstanceReadWrite (java.base@25.0.5)
+ 518:             1             40  java.text.DigitList (java.base@25.0.5)
+ 519:             1             40  java.util.IdentityHashMap (java.base@25.0.5)
+ 520:             1             40  java.util.ResourceBundle$2 (java.base@25.0.5)
+ 521:             1             40  jdk.internal.classfile.impl.EntryMap (java.base@25.0.5)
+ 522:             1             40  jdk.internal.event.SecurityProviderServiceEvent (java.base@25.0.5)
+ 523:             1             40  jdk.internal.loader.URLClassPath (java.base@25.0.5)
+ 524:             1             40  jdk.internal.module.ArchivedModuleGraph (java.base@25.0.5)
+ 525:             1             40  jdk.internal.ref.CleanerImpl$CleanerCleanable (java.base@25.0.5)
+ 526:             1             40  sun.text.resources.cldr.FormatData (java.base@25.0.5)
+ 527:             1             40  sun.text.resources.cldr.FormatData_en (java.base@25.0.5)
+ 528:             1             40  sun.util.locale.InternalLocaleBuilder (java.base@25.0.5)
+ 529:             1             40  sun.util.resources.Bundles$1 (java.base@25.0.5)
+ 530:             1             40  to.etc.weaveengine.cli.Cli$Prepared
+ 531:             1             32  [Lcom.google.gson.Strictness;
+ 532:             1             32  [Ljava.lang.ProcessImpl$LaunchMechanism; (java.base@25.0.5)
+ 533:             2             32  [Ljava.lang.StackTraceElement; (java.base@25.0.5)
+ 534:             1             32  [Ljava.lang.ThreadGroup; (java.base@25.0.5)
+ 535:             2             32  [Ljava.lang.annotation.Annotation; (java.base@25.0.5)
+ 536:             1             32  [Ljava.lang.classfile.ClassFile$StackMapsOption; (java.base@25.0.5)
+ 537:             1             32  [Ljava.lang.module.ModuleDescriptor$Requires$Modifier; (java.base@25.0.5)
+ 538:             1             32  [Ljava.lang.ref.WeakReference; (java.base@25.0.5)
+ 539:             1             32  [Ljava.util.regex.Pattern$Qtype; (java.base@25.0.5)
+ 540:             1             32  [Ljava.util.stream.MatchOps$MatchKind; (java.base@25.0.5)
+ 541:             1             32  [Ljava.util.stream.StreamShape; (java.base@25.0.5)
+ 542:             1             32  [Ljdk.internal.classfile.impl.AbstractPoolEntry$Utf8EntryImpl$State; (java.base@25.0.5)
+ 543:             1             32  [Ljdk.internal.module.ModuleBootstrap$IllegalNativeAccess; (java.base@25.0.5)
+ 544:             1             32  [Ljdk.internal.module.ServicesCatalog; (java.base@25.0.5)
+ 545:             1             32  [Ljdk.internal.vm.Continuation$Pinned; (java.base@25.0.5)
+ 546:             1             32  [Lorg.tinfour.common.VertexMergerGroup$ResolutionRule;
+ 547:             1             32  [Lsun.nio.fs.NativeBuffer; (java.base@25.0.5)
+ 548:             1             32  [Lsun.security.provider.NativePRNG$Variant; (java.base@25.0.5)
+ 549:             2             32  java.lang.Boolean (java.base@25.0.5)
+ 550:             1             32  java.lang.Module$ArchivedData (java.base@25.0.5)
+ 551:             2             32  java.lang.ThreadLocal (java.base@25.0.5)
+ 552:             1             32  java.lang.invoke.VarHandleByteArrayAsInts$ArrayHandle (java.base@25.0.5)
+ 553:             1             32  java.lang.invoke.VarHandleByteArrayAsLongs$ArrayHandle (java.base@25.0.5)
+ 554:             1             32  java.lang.module.ModuleDescriptor$Version (java.base@25.0.5)
+ 555:             2             32  java.nio.ByteOrder (java.base@25.0.5)
+ 556:             1             32  java.text.DontCareFieldPosition (java.base@25.0.5)
+ 557:             1             32  java.text.FieldPosition (java.base@25.0.5)
+ 558:             1             32  java.util.LinkedHashMap$LinkedKeyIterator (java.base@25.0.5)
+ 559:             2             32  java.util.ResourceBundle$SingleFormatControl (java.base@25.0.5)
+ 560:             2             32  java.util.WeakHashMap$KeySet (java.base@25.0.5)
+ 561:             2             32  java.util.concurrent.atomic.AtomicBoolean (java.base@25.0.5)
+ 562:             1             32  java.util.regex.Pattern$BnM (java.base@25.0.5)
+ 563:             1             32  java.util.zip.ZipFile$CleanableResource (java.base@25.0.5)
+ 564:             1             32  jdk.internal.loader.ArchivedClassLoaders (java.base@25.0.5)
+ 565:             2             32  jdk.internal.loader.ClassLoaderValue (java.base@25.0.5)
+ 566:             1             32  jdk.internal.loader.URLClassPath$FileLoader (java.base@25.0.5)
+ 567:             1             32  jdk.internal.loader.URLClassPath$JarLoader (java.base@25.0.5)
+ 568:             2             32  jdk.internal.math.DoubleToDecimal (java.base@25.0.5)
+ 569:             2             32  jdk.internal.reflect.ReflectionFactory$Config (java.base@25.0.5)
+ 570:             2             32  jdk.internal.util.ReferencedKeySet (java.base@25.0.5)
+ 571:             1             32  org.locationtech.jts.util.Debug
+ 572:             1             32  org.locationtech.jts.util.Stopwatch
+ 573:             1             32  sun.nio.fs.LinuxFileSystem (java.base@25.0.5)
+ 574:             1             32  sun.nio.fs.NativeBuffer (java.base@25.0.5)
+ 575:             1             32  sun.nio.fs.UnixFileKey (java.base@25.0.5)
+ 576:             1             32  sun.reflect.generics.reflectiveObjects.TypeVariableImpl (java.base@25.0.5)
+ 577:             2             32  sun.security.provider.FileInputStreamPool$UnclosableInputStream (java.base@25.0.5)
+ 578:             1             32  to.etc.weaveengine.plan.Paths$Best
+ 579:             1             32  to.etc.weaveengine.topo.Search$Seeds
+ 580:             1             24  [Ljava.io.File$PathStatus; (java.base@25.0.5)
+ 581:             1             24  [Ljava.lang.ClassValue$Entry; (java.base@25.0.5)
+ 582:             1             24  [Ljava.lang.invoke.MethodHandles$Lookup$ClassOption; (java.base@25.0.5)
+ 583:             1             24  [Ljava.net.URL; (java.base@25.0.5)
+ 584:             1             24  [Ljava.security.Security$SecPropLoader$LoadingMode; (java.base@25.0.5)
+ 585:             1             24  [Ljava.util.jar.Manifest; (java.base@25.0.5)
+ 586:             1             24  [Lsun.reflect.generics.tree.FieldTypeSignature; (java.base@25.0.5)
+ 587:             1             24  com.google.gson.internal.bind.TypeAdapters$31
+ 588:             1             24  java.io.UnixFileSystem (java.base@25.0.5)
+ 589:             1             24  java.lang.NamedPackage (java.base@25.0.5)
+ 590:             1             24  java.lang.ProcessEnvironment$StringEnvironment (java.base@25.0.5)
+ 591:             1             24  java.lang.String$$StringConcat/0x0000000011083400 (java.base@25.0.5)
+ 592:             1             24  java.lang.String$$StringConcat/0x0000000011090000 (java.base@25.0.5)
+ 593:             1             24  java.lang.String$$StringConcat/0x000000001109c800 (java.base@25.0.5)
+ 594:             1             24  java.lang.String$$StringConcat/0x00000000110a3000 (java.base@25.0.5)
+ 595:             1             24  java.lang.String$$StringConcat/0x00000000110c4000 (java.base@25.0.5)
+ 596:             1             24  java.lang.StringBuilder (java.base@25.0.5)
+ 597:             1             24  java.lang.invoke.MethodHandleImpl$Makers$3 (java.base@25.0.5)
+ 598:             1             24  java.math.MutableBigInteger (java.base@25.0.5)
+ 599:             1             24  java.security.AccessControlContext (java.base@25.0.5)
+ 600:             1             24  java.util.Collections$EmptyMap (java.base@25.0.5)
+ 601:             1             24  java.util.Collections$UnmodifiableRandomAccessList (java.base@25.0.5)
+ 602:             1             24  java.util.concurrent.FutureTask$WaitNode (java.base@25.0.5)
+ 603:             1             24  java.util.concurrent.LinkedBlockingQueue$Node (java.base@25.0.5)
+ 604:             1             24  java.util.jar.Manifest (java.base@25.0.5)
+ 605:             1             24  java.util.zip.Inflater$InflaterZStreamRef (java.base@25.0.5)
+ 606:             1             24  java.util.zip.ZipCoder$UTF8ZipCoder (java.base@25.0.5)
+ 607:             1             24  java.util.zip.ZipFile$Source$Key (java.base@25.0.5)
+ 608:             1             24  jdk.internal.classfile.impl.AbstractAttributeMapper$CodeMapper (java.base@25.0.5)
+ 609:             1             24  jdk.internal.classfile.impl.AbstractAttributeMapper$RuntimeVisibleAnnotationsMapper (java.base@25.0.5)
+ 610:             1             24  jdk.internal.classfile.impl.AbstractAttributeMapper$SourceFileMapper (java.base@25.0.5)
+ 611:             1             24  jdk.internal.classfile.impl.AbstractAttributeMapper$StackMapTableMapper (java.base@25.0.5)
+ 612:             1             24  jdk.internal.jimage.ImageReader (java.base@25.0.5)
+ 613:             1             24  jdk.internal.module.ModuleHashes (java.base@25.0.5)
+ 614:             1             24  jdk.internal.module.SystemModuleFinders$SystemModuleFinder (java.base@25.0.5)
+ 615:             1             24  jdk.internal.module.SystemModuleFinders$SystemModuleReader (java.base@25.0.5)
+ 616:             1             24  jdk.internal.ref.CleanerImpl (java.base@25.0.5)
+ 617:             1             24  jdk.internal.ref.CleanerImpl$CleanableList (java.base@25.0.5)
+ 618:             1             24  jdk.internal.ref.CleanerImpl$CleanableList$Node (java.base@25.0.5)
+ 619:             1             24  jdk.internal.vm.ThreadContainers$RootContainer$TrackingRootContainer (java.base@25.0.5)
+ 620:             1             24  sun.nio.ch.Util$BufferCache (java.base@25.0.5)
+ 621:             1             24  sun.nio.cs.ISO_8859_1 (java.base@25.0.5)
+ 622:             1             24  sun.nio.cs.StandardCharsets (java.base@25.0.5)
+ 623:             1             24  sun.nio.cs.US_ASCII (java.base@25.0.5)
+ 624:             1             24  sun.nio.cs.UTF_16 (java.base@25.0.5)
+ 625:             1             24  sun.nio.cs.UTF_16BE (java.base@25.0.5)
+ 626:             1             24  sun.nio.cs.UTF_16LE (java.base@25.0.5)
+ 627:             1             24  sun.nio.cs.UTF_32 (java.base@25.0.5)
+ 628:             1             24  sun.nio.cs.UTF_32BE (java.base@25.0.5)
+ 629:             1             24  sun.nio.cs.UTF_32LE (java.base@25.0.5)
+ 630:             1             24  sun.nio.cs.UTF_8 (java.base@25.0.5)
+ 631:             1             24  sun.nio.fs.NativeBuffer$Deallocator (java.base@25.0.5)
+ 632:             1             24  sun.reflect.generics.tree.FormalTypeParameter (java.base@25.0.5)
+ 633:             1             24  sun.security.util.CryptoAlgorithmConstraints (java.base@25.0.5)
+ 634:             1             24  sun.util.locale.provider.DecimalFormatSymbolsProviderImpl (java.base@25.0.5)
+ 635:             1             24  sun.util.locale.provider.NumberFormatProviderImpl (java.base@25.0.5)
+ 636:             1             24  to.etc.weaveengine.Parallel$StopFlag
+ 637:             1             24  to.etc.weaveengine.Router$$Lambda/0x00000000110ba5f8
+ 638:             1             24  to.etc.weaveengine.plan.Context$Decomposed
+ 639:             1             24  to.etc.weaveengine.plan.Ripup$Try
+ 640:             1             16  [Ljava.lang.Throwable; (java.base@25.0.5)
+ 641:             1             16  [Ljava.lang.classfile.Attribute; (java.base@25.0.5)
+ 642:             1             16  [Ljava.lang.classfile.attribute.StackMapFrameInfo; (java.base@25.0.5)
+ 643:             1             16  [Ljava.lang.classfile.constantpool.ClassEntry; (java.base@25.0.5)
+ 644:             1             16  [Ljava.lang.classfile.instruction.CharacterRange; (java.base@25.0.5)
+ 645:             1             16  [Ljava.lang.classfile.instruction.LocalVariable; (java.base@25.0.5)
+ 646:             1             16  [Ljava.lang.classfile.instruction.LocalVariableType; (java.base@25.0.5)
+ 647:             1             16  [Ljava.nio.file.attribute.FileAttribute; (java.base@25.0.5)
+ 648:             1             16  [Ljava.security.Provider; (java.base@25.0.5)
+ 649:             1             16  [Ljava.security.cert.Certificate; (java.base@25.0.5)
+ 650:             1             16  [Ljdk.internal.classfile.impl.DirectCodeBuilder$DeferredLabel; (java.base@25.0.5)
+ 651:             1             16  [Ljdk.internal.classfile.impl.StackMapGenerator$Frame; (java.base@25.0.5)
+ 652:             1             16  [Ljdk.internal.classfile.impl.Util$Writable; (java.base@25.0.5)
+ 653:             1             16  com.google.gson.internal.LinkedTreeMap$1
+ 654:             1             16  com.google.gson.internal.bind.EnumTypeAdapter$1
+ 655:             1             16  com.google.gson.internal.bind.JsonElementTypeAdapter
+ 656:             1             16  com.google.gson.internal.bind.TypeAdapters$1
+ 657:             1             16  com.google.gson.internal.bind.TypeAdapters$10
+ 658:             1             16  com.google.gson.internal.bind.TypeAdapters$11
+ 659:             1             16  com.google.gson.internal.bind.TypeAdapters$12
+ 660:             1             16  com.google.gson.internal.bind.TypeAdapters$13
+ 661:             1             16  com.google.gson.internal.bind.TypeAdapters$14
+ 662:             1             16  com.google.gson.internal.bind.TypeAdapters$15
+ 663:             1             16  com.google.gson.internal.bind.TypeAdapters$16
+ 664:             1             16  com.google.gson.internal.bind.TypeAdapters$17
+ 665:             1             16  com.google.gson.internal.bind.TypeAdapters$18
+ 666:             1             16  com.google.gson.internal.bind.TypeAdapters$19
+ 667:             1             16  com.google.gson.internal.bind.TypeAdapters$2
+ 668:             1             16  com.google.gson.internal.bind.TypeAdapters$20
+ 669:             1             16  com.google.gson.internal.bind.TypeAdapters$21
+ 670:             1             16  com.google.gson.internal.bind.TypeAdapters$22
+ 671:             1             16  com.google.gson.internal.bind.TypeAdapters$23
+ 672:             1             16  com.google.gson.internal.bind.TypeAdapters$24
+ 673:             1             16  com.google.gson.internal.bind.TypeAdapters$25
+ 674:             1             16  com.google.gson.internal.bind.TypeAdapters$26
+ 675:             1             16  com.google.gson.internal.bind.TypeAdapters$27
+ 676:             1             16  com.google.gson.internal.bind.TypeAdapters$3
+ 677:             1             16  com.google.gson.internal.bind.TypeAdapters$4
+ 678:             1             16  com.google.gson.internal.bind.TypeAdapters$5
+ 679:             1             16  com.google.gson.internal.bind.TypeAdapters$6
+ 680:             1             16  com.google.gson.internal.bind.TypeAdapters$7
+ 681:             1             16  com.google.gson.internal.bind.TypeAdapters$8
+ 682:             1             16  com.google.gson.internal.bind.TypeAdapters$9
+ 683:             1             16  com.google.gson.stream.JsonReader$1
+ 684:             1             16  java.io.FileDescriptor$1 (java.base@25.0.5)
+ 685:             1             16  java.io.RandomAccessFile$2 (java.base@25.0.5)
+ 686:             1             16  java.lang.CharacterData00 (java.base@25.0.5)
+ 687:             1             16  java.lang.CharacterDataLatin1 (java.base@25.0.5)
+ 688:             1             16  java.lang.ClassValue$Identity (java.base@25.0.5)
+ 689:             1             16  java.lang.ClassValue$Version (java.base@25.0.5)
+ 690:             1             16  java.lang.Float (java.base@25.0.5)
+ 691:             1             16  java.lang.Runtime (java.base@25.0.5)
+ 692:             1             16  java.lang.String$CaseInsensitiveComparator (java.base@25.0.5)
+ 693:             1             16  java.lang.System$1 (java.base@25.0.5)
+ 694:             1             16  java.lang.Terminator$1 (java.base@25.0.5)
+ 695:             1             16  java.lang.classfile.ClassHierarchyResolver$1Factory (java.base@25.0.5)
+ 696:             1             16  java.lang.invoke.ClassSpecializer$1 (java.base@25.0.5)
+ 697:             1             16  java.lang.invoke.MemberName$Factory (java.base@25.0.5)
+ 698:             1             16  java.lang.invoke.MethodHandleImpl$1 (java.base@25.0.5)
+ 699:             1             16  java.lang.invoke.MethodHandleImpl$Makers$1 (java.base@25.0.5)
+ 700:             1             16  java.lang.invoke.MethodHandleImpl$Makers$2 (java.base@25.0.5)
+ 701:             1             16  java.lang.invoke.StringConcatFactory$InlineHiddenClassStrategy$1 (java.base@25.0.5)
+ 702:             1             16  java.lang.module.ModuleDescriptor$1 (java.base@25.0.5)
+ 703:             1             16  java.lang.ref.Cleaner (java.base@25.0.5)
+ 704:             1             16  java.lang.ref.Cleaner$1 (java.base@25.0.5)
+ 705:             1             16  java.lang.ref.Reference$1 (java.base@25.0.5)
+ 706:             1             16  java.lang.reflect.ReflectAccess (java.base@25.0.5)
+ 707:             1             16  java.lang.runtime.ObjectMethods$$Lambda/0x800000015 (java.base@25.0.5)
+ 708:             1             16  java.net.URI$1 (java.base@25.0.5)
+ 709:             1             16  java.net.URL$1 (java.base@25.0.5)
+ 710:             1             16  java.net.URL$DefaultFactory (java.base@25.0.5)
+ 711:             1             16  java.nio.Bits$1 (java.base@25.0.5)
+ 712:             1             16  java.nio.Buffer$1 (java.base@25.0.5)
+ 713:             1             16  java.nio.Buffer$2 (java.base@25.0.5)
+ 714:             1             16  java.security.AllPermission (java.base@25.0.5)
+ 715:             1             16  java.security.Provider$$Lambda/0x0000000011029e68 (java.base@25.0.5)
+ 716:             1             16  java.security.Security$2 (java.base@25.0.5)
+ 717:             1             16  java.text.DontCareFieldPosition$1 (java.base@25.0.5)
+ 718:             1             16  java.util.Collections$EmptyIterator (java.base@25.0.5)
+ 719:             1             16  java.util.Collections$EmptyList (java.base@25.0.5)
+ 720:             1             16  java.util.Collections$EmptySet (java.base@25.0.5)
+ 721:             1             16  java.util.Collections$ReverseComparator (java.base@25.0.5)
+ 722:             1             16  java.util.Collections$UnmodifiableCollection (java.base@25.0.5)
+ 723:             1             16  java.util.DualPivotQuicksort$$Lambda/0x0000000011010b68 (java.base@25.0.5)
+ 724:             1             16  java.util.DualPivotQuicksort$$Lambda/0x00000000110169e8 (java.base@25.0.5)
+ 725:             1             16  java.util.DualPivotQuicksort$$Lambda/0x0000000011016e18 (java.base@25.0.5)
+ 726:             1             16  java.util.DualPivotQuicksort$$Lambda/0x0000000011017040 (java.base@25.0.5)
+ 727:             1             16  java.util.DualPivotQuicksort$$Lambda/0x000000001101d150 (java.base@25.0.5)
+ 728:             1             16  java.util.DualPivotQuicksort$$Lambda/0x000000001101d378 (java.base@25.0.5)
+ 729:             1             16  java.util.DualPivotQuicksort$$Lambda/0x0000000011025a78 (java.base@25.0.5)
+ 730:             1             16  java.util.EnumMap$1 (java.base@25.0.5)
+ 731:             1             16  java.util.IdentityHashMap$KeySet (java.base@25.0.5)
+ 732:             1             16  java.util.ImmutableCollections$Access$1 (java.base@25.0.5)
+ 733:             1             16  java.util.Locale$Builder (java.base@25.0.5)
+ 734:             1             16  java.util.Locale$LocaleCache (java.base@25.0.5)
+ 735:             1             16  java.util.ResourceBundle$1 (java.base@25.0.5)
+ 736:             1             16  java.util.ResourceBundle$Control (java.base@25.0.5)
+ 737:             1             16  java.util.ResourceBundle$Control$$Lambda/0x80000001d (java.base@25.0.5)
+ 738:             1             16  java.util.ResourceBundle$Control$$Lambda/0x80000001e (java.base@25.0.5)
+ 739:             1             16  java.util.concurrent.ConcurrentHashMap$EntrySetView (java.base@25.0.5)
+ 740:             1             16  java.util.concurrent.ConcurrentHashMap$ValuesView (java.base@25.0.5)
+ 741:             1             16  java.util.concurrent.ForkJoinPool$1 (java.base@25.0.5)
+ 742:             1             16  java.util.concurrent.ForkJoinPool$DefaultForkJoinWorkerThreadFactory (java.base@25.0.5)
+ 743:             1             16  java.util.concurrent.ThreadPoolExecutor$AbortPolicy (java.base@25.0.5)
+ 744:             1             16  java.util.jar.Attributes (java.base@25.0.5)
+ 745:             1             16  java.util.jar.JavaUtilJarAccessImpl (java.base@25.0.5)
+ 746:             1             16  java.util.regex.CharPredicates$$Lambda/0x800000024 (java.base@25.0.5)
+ 747:             1             16  java.util.regex.CharPredicates$$Lambda/0x800000025 (java.base@25.0.5)
+ 748:             1             16  java.util.regex.Pattern$LastNode (java.base@25.0.5)
+ 749:             1             16  java.util.regex.Pattern$Node (java.base@25.0.5)
+ 750:             1             16  java.util.stream.IntPipeline$$Lambda/0x0000000011011ee0 (java.base@25.0.5)
+ 751:             1             16  java.util.stream.Nodes$EmptyNode$OfDouble (java.base@25.0.5)
+ 752:             1             16  java.util.stream.Nodes$EmptyNode$OfInt (java.base@25.0.5)
+ 753:             1             16  java.util.stream.Nodes$EmptyNode$OfLong (java.base@25.0.5)
+ 754:             1             16  java.util.stream.Nodes$EmptyNode$OfRef (java.base@25.0.5)
+ 755:             1             16  java.util.zip.ZipFile$1 (java.base@25.0.5)
+ 756:             1             16  java.util.zip.ZipFile$Source$$Lambda/0x0000000011000ae8 (java.base@25.0.5)
+ 757:             1             16  jdk.internal.classfile.impl.ClassFileImpl$$Lambda/0x80000004b (java.base@25.0.5)
+ 758:             1             16  jdk.internal.classfile.impl.ClassHierarchyImpl$ClassLoadingClassHierarchyResolver (java.base@25.0.5)
+ 759:             1             16  jdk.internal.classfile.impl.ClassHierarchyImpl$ClassLoadingClassHierarchyResolver$1 (java.base@25.0.5)
+ 760:             1             16  jdk.internal.classfile.impl.RawBytecodeHelper$1 (java.base@25.0.5)
+ 761:             1             16  jdk.internal.classfile.impl.TemporaryConstantPool (java.base@25.0.5)
+ 762:             1             16  jdk.internal.jimage.ImageReaderFactory$1 (java.base@25.0.5)
+ 763:             1             16  jdk.internal.jimage.ImageStringsReader (java.base@25.0.5)
+ 764:             1             16  jdk.internal.jimage.decompressor.Decompressor (java.base@25.0.5)
+ 765:             1             16  jdk.internal.math.FloatingDecimal$1 (java.base@25.0.5)
+ 766:             1             16  jdk.internal.misc.ScopedMemoryAccess (java.base@25.0.5)
+ 767:             1             16  jdk.internal.misc.TerminatingThreadLocal$1 (java.base@25.0.5)
+ 768:             1             16  jdk.internal.misc.Unsafe (java.base@25.0.5)
+ 769:             1             16  jdk.internal.module.ArchivedBootLayer (java.base@25.0.5)
+ 770:             1             16  jdk.internal.module.ModuleLoaderMap$Mapper (java.base@25.0.5)
+ 771:             1             16  jdk.internal.module.ModulePatcher (java.base@25.0.5)
+ 772:             1             16  jdk.internal.module.ModuleTarget (java.base@25.0.5)
+ 773:             1             16  jdk.internal.perf.Perf (java.base@25.0.5)
+ 774:             1             16  jdk.internal.reflect.ReflectionFactory (java.base@25.0.5)
+ 775:             1             16  jdk.internal.util.Preconditions$1 (java.base@25.0.5)
+ 776:             1             16  jdk.internal.util.Preconditions$2 (java.base@25.0.5)
+ 777:             1             16  jdk.internal.util.Preconditions$3 (java.base@25.0.5)
+ 778:             1             16  org.locationtech.jts.algorithm.BoundaryNodeRule$EndPointBoundaryNodeRule
+ 779:             1             16  org.locationtech.jts.algorithm.BoundaryNodeRule$Mod2BoundaryNodeRule
+ 780:             1             16  org.locationtech.jts.algorithm.BoundaryNodeRule$MonoValentEndPointBoundaryNodeRule
+ 781:             1             16  org.locationtech.jts.algorithm.BoundaryNodeRule$MultiValentEndPointBoundaryNodeRule
+ 782:             1             16  org.locationtech.jts.geom.Geometry$1
+ 783:             1             16  org.locationtech.jts.geom.impl.CoordinateArraySequenceFactory
+ 784:             1             16  org.locationtech.jts.index.strtree.STRtree$1
+ 785:             1             16  org.locationtech.jts.index.strtree.STRtree$2
+ 786:             1             16  org.locationtech.jts.index.strtree.STRtree$3
+ 787:             1             16  org.locationtech.jts.io.OrdinateFormat
+ 788:             1             16  org.locationtech.jts.operation.distance.IndexedFacetDistance$FacetSequenceDistance
+ 789:             1             16  org.locationtech.jts.operation.overlayng.OverlayNGRobust$1
+ 790:             1             16  org.locationtech.jts.operation.union.CascadedPolygonUnion$1
+ 791:             1             16  sun.net.www.protocol.file.Handler (java.base@25.0.5)
+ 792:             1             16  sun.net.www.protocol.jar.Handler (java.base@25.0.5)
+ 793:             1             16  sun.net.www.protocol.jrt.Handler (java.base@25.0.5)
+ 794:             1             16  sun.nio.ch.FileDispatcherImpl (java.base@25.0.5)
+ 795:             1             16  sun.nio.ch.Util$1 (java.base@25.0.5)
+ 796:             1             16  sun.nio.fs.LinuxFileSystemProvider (java.base@25.0.5)
+ 797:             1             16  sun.nio.fs.NativeBuffers$1 (java.base@25.0.5)
+ 798:             1             16  sun.nio.fs.UnixFileAttributes$UnixAsBasicFileAttributes (java.base@25.0.5)
+ 799:             1             16  sun.util.cldr.CLDRBaseLocaleDataMetaInfo (java.base@25.0.5)
+ 800:             1             16  sun.util.cldr.CLDRLocaleProviderAdapter$$Lambda/0x80000005a (java.base@25.0.5)
+ 801:             1             16  sun.util.locale.InternalLocaleBuilder$CaseInsensitiveChar (java.base@25.0.5)
+ 802:             1             16  sun.util.resources.LocaleData (java.base@25.0.5)
+ 803:             1             16  sun.util.resources.LocaleData$LocaleDataStrategy (java.base@25.0.5)
+ 804:             1             16  sun.util.resources.cldr.provider.CLDRLocaleDataMetaInfo (jdk.localedata@25.0.5)
+ 805:             1             16  to.etc.weaveengine.Parallel$$Lambda/0x0000000011098450
+ 806:             1             16  to.etc.weaveengine.Parallel$$Lambda/0x0000000011098678
+ 807:             1             16  to.etc.weaveengine.Router$$Lambda/0x00000000110ba838
+ 808:             1             16  to.etc.weaveengine.Router$Args$$Lambda/0x0000000011086248
+ 809:             1             16  to.etc.weaveengine.board.Board$$Lambda/0x000000001108c428
+ 810:             1             16  to.etc.weaveengine.board.Locals$$Lambda/0x000000001108b440
+ 811:             1             16  to.etc.weaveengine.cli.Cli$$Lambda/0x0000000011084ae0
+ 812:             1             16  to.etc.weaveengine.geom.Inflate$$Lambda/0x00000000110a9d28
+ 813:             1             16  to.etc.weaveengine.geom.Spatial$Tree$$Lambda/0x000000001107c428
+ 814:             1             16  to.etc.weaveengine.geom.Spatial$Tree$$Lambda/0x00000000110873a8
+ 815:             1             16  to.etc.weaveengine.geom.Triangulate$$Lambda/0x00000000110aa3d0
+ 816:             1             16  to.etc.weaveengine.geom.Triangulate$$Lambda/0x00000000110b09c0
+ 817:             1             16  to.etc.weaveengine.geom.Triangulate$$Lambda/0x00000000110b0be8
+ 818:             1             16  to.etc.weaveengine.geom.Triangulate$$Lambda/0x00000000110b0e10
+ 819:             1             16  to.etc.weaveengine.io.Dsn$$Lambda/0x0000000011070ca0
+ 820:             1             16  to.etc.weaveengine.io.Kicad$$Lambda/0x0000000011075468
+ 821:             1             16  to.etc.weaveengine.io.Kicad$$Lambda/0x0000000011075b90
+ 822:             1             16  to.etc.weaveengine.plan.Candidates$$Lambda/0x00000000110a6800
+ 823:             1             16  to.etc.weaveengine.plan.Candidates$$Lambda/0x00000000110bb338
+ 824:             1             16  to.etc.weaveengine.plan.Candidates$$Lambda/0x00000000110bb570
+ 825:             1             16  to.etc.weaveengine.plan.Candidates$$Lambda/0x00000000110c6a40
+ 826:             1             16  to.etc.weaveengine.plan.Candidates$$Lambda/0x00000000110c6c78
+ 827:             1             16  to.etc.weaveengine.plan.Commit$$Lambda/0x000000001109e800
+ 828:             1             16  to.etc.weaveengine.plan.Commit$$Lambda/0x00000000110a0220
+ 829:             1             16  to.etc.weaveengine.plan.Commit$$Lambda/0x00000000110a2800
+ 830:             1             16  to.etc.weaveengine.plan.Commit$$Lambda/0x00000000110a2a48
+ 831:             1             16  to.etc.weaveengine.plan.Context$$Lambda/0x00000000110b3ba0
+ 832:             1             16  to.etc.weaveengine.plan.Context$$Lambda/0x00000000110b5218
+ 833:             1             16  to.etc.weaveengine.plan.Context$$Lambda/0x00000000110b5b20
+ 834:             1             16  to.etc.weaveengine.plan.Context$$Lambda/0x00000000110b64b8
+ 835:             1             16  to.etc.weaveengine.plan.Context$LegalHolder
+ 836:             1             16  to.etc.weaveengine.plan.Dogbone$$Lambda/0x000000001108cae8
+ 837:             1             16  to.etc.weaveengine.plan.Dogbone$$Lambda/0x000000001108e9f8
+ 838:             1             16  to.etc.weaveengine.plan.Fanout$$Lambda/0x0000000011094000
+ 839:             1             16  to.etc.weaveengine.plan.Fanout$$Lambda/0x00000000110946e0
+ 840:             1             16  to.etc.weaveengine.plan.Fanout$$Lambda/0x0000000011094d88
+ 841:             1             16  to.etc.weaveengine.plan.Fanout$$Lambda/0x0000000011095ee0
+ 842:             1             16  to.etc.weaveengine.plan.Paths$$Lambda/0x00000000110be430
+ 843:             1             16  to.etc.weaveengine.plan.Ripup$$Lambda/0x00000000110c8248
+ 844:             1             16  to.etc.weaveengine.plan.Select$$Lambda/0x00000000110a3800
+ 845:             1             16  to.etc.weaveengine.plan.Select$$Lambda/0x00000000110a4428
+ 846:             1             16  to.etc.weaveengine.plan.Select$$Lambda/0x00000000110a5428
+ 847:             1             16  to.etc.weaveengine.plan.Select$$Lambda/0x00000000110a6cb0
+ 848:             1             16  to.etc.weaveengine.topo.Barrier$$Lambda/0x000000001109e000
+ 849:             1             16  to.etc.weaveengine.topo.Barrier$$Lambda/0x000000001109fc00
+ 850:             1             16  to.etc.weaveengine.topo.Barrier$$Lambda/0x00000000110a5800
+ 851:             1             16  to.etc.weaveengine.topo.Barrier$$Lambda/0x00000000110a7000
+ 852:             1             16  to.etc.weaveengine.topo.Barrier$$Lambda/0x00000000110a7248
+ 853:             1             16  to.etc.weaveengine.topo.Kernel$$Lambda/0x00000000110b9718
+ 854:             1             16  to.etc.weaveengine.topo.PlanarMap$$Lambda/0x0000000011099348
+ 855:             1             16  to.etc.weaveengine.topo.PlanarMap$$Lambda/0x00000000110b23f8
+ 856:             1             16  to.etc.weaveengine.topo.PlanarMap$$Lambda/0x00000000110b2640
+ 857:             1             16  to.etc.weaveengine.topo.Search$$Lambda/0x00000000110b8e90
+ 858:             1             16  to.etc.weaveengine.topo.Sites$$Lambda/0x00000000110c1f28
+ 859:             1             16  to.etc.weaveengine.topo.Sites$$Lambda/0x00000000110c3440
+ 860:             1             16  to.etc.weaveengine.topo.Sites$$Lambda/0x00000000110c7218
+ 861:             1             16  to.etc.weaveengine.topo.Sites$$Lambda/0x00000000110c76d0
+ 862:             1             16  to.etc.weaveengine.topo.Sites$$Lambda/0x00000000110c7918
+ 863:             1             16  to.etc.weaveengine.topo.TopoState$$Lambda/0x000000001109da18
+ 864:             1             16  to.etc.weaveengine.topo.TopoState$$Lambda/0x00000000110beb60
+ 865:             1             16  to.etc.weaveengine.topo.TopoState$$Lambda/0x00000000110c2150
+ 866:             1             16  to.etc.weaveengine.topo.TopoState$$Lambda/0x00000000110c8000
+Total      24830582     1564041568

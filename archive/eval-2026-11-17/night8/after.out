@@ -1,0 +1,14 @@
+== start 2026-12-08 22:27:25 34 GB available
+jp0 (, seed 0): 115/118 routed; 9 routed as a pair; 307.59 s 5111200 KB
+  unrouted: /mpu/ETH_TRD3 (pair): J1601-8/J1601-9 -> J1603-3/J1603-5: no room in 3 gaps on its way (the first on F.Cu between pad J1603-1 and pad J1603-4/J1603-6); 1 trace in the way (a trace of /mpu/ETH_TRD1 (pair))
+j30 (-Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true -Dwe.pairs.again.passes=1, seed 0): 117/118 routed; 8 routed as a pair; 549.74 s 5315956 KB
+jp1 (, seed 1): 115/118 routed; 9 routed as a pair; 308.14 s 5157228 KB
+  unrouted: /mpu/ETH_TRD3 (pair): J1601-8/J1601-9 -> J1603-3/J1603-5: no room in 3 gaps on its way (the first on F.Cu between pad J1603-1 and pad J1603-4/J1603-6); 1 trace in the way (a trace of /mpu/ETH_TRD1 (pair))
+j31 (-Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true -Dwe.pairs.again.passes=1, seed 1): 117/118 routed; 8 routed as a pair; 548.21 s 5246692 KB
+jp2 (, seed 2): 115/118 routed; 9 routed as a pair; 314.13 s 5183628 KB
+  unrouted: /mpu/ETH_TRD3 (pair): J1601-8/J1601-9 -> J1603-3/J1603-5: no room in 3 gaps on its way (the first on F.Cu between pad J1603-1 and pad J1603-4/J1603-6); 1 trace in the way (a trace of /mpu/ETH_TRD1 (pair))
+j32 (-Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true -Dwe.pairs.again.passes=1, seed 2): 117/118 routed; 8 routed as a pair; 568.45 s 5189528 KB
+== j1604 done 2026-12-08 22:55:12
+tests rc 0
+tests 307 failures 0 errors 0
+== after done 2026-12-08 23:03:50

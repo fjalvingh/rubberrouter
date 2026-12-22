@@ -1,0 +1,975 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 6309421..157be5d 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -77,13 +77,16 @@ night of 2026-12-09 (`mb-n9-x0` to `-x4`, a scratch jar; `notes/11-pairs.md`).
+ user asks): T30 (latent), R4, I5, R2, I3 (the independent check measures vias against pads, keepouts and the edge,
+ counts copper off the board, gives the place of a broken gap, and takes a trace's areas from its copper as KiCad
+ does), N3, X5, I2, I4, G5, and T9's first step (an open connection whose trace broke a rule says where). Every
+-stored session measures OK with the stronger check. Committed as 2af6767. **Afternoon (uncommitted):** a variant
++stored session measures OK with the stronger check. Committed as 2af6767. **Afternoon (34a6330):** a variant
+ of the race that fails is left out with a `WARNING:` line (the user: "Drop and continue"); R3: the race takes 8
+ variants on every machine, the workers decide only how many run at once ("R3: yes, do it"); T10 started
+-(`notes/14-own-vias.md`): the proof is done, its gain counted small. **Tonight's runs are prepared, not started**
+-(`build/eval-2026-11-17/day9/night9.sh`: the baseline with `day9/rr-h.jar`, then the neck without `NECK_U1`;
+-`night9b.sh`, T10's ceiling by `--fanout-last`, not agreed): they wait for the user's word that the night has
+-begun. Open questions for the user are in `state.md`. No runs are going.
++(`notes/14-own-vias.md`): the proof is done, its gain counted small. **The night's runs started at 22:02** (the user: "The machine is yours till 9:00 tomorrow";
++`build/eval-2026-11-17/day9/night9.sh`, output `day9/night9.out`, end file `day9/night9.end`, about 05:00): the
++baseline with `day9/rr-h.jar`, then the neck without `NECK_U1`, two at a time, `--workers 8 --heat 8`.
++**Running since 14:44** (`day9/fanlast.sh`, one run at a time, 9.5 GB): T10's ceiling, the whole mainboard with
++`--fanout-last` as `mb-n9-l0` / `-l1`. It is far slower than a run with the vias first (the first heat took 5
++hours against 1:30): `-l0` ends about 00:40, `-l1` then runs to about 10:40, into the day, within the day's
++limit. Open questions for the user are in `state.md`.
+ 
+ **A waiter tests for a run by its pid or its end file, never by `pgrep -f` on a text.** **The documentation and the
+ comments do not refer to the Python** (2035d67; the user, 2026-12-06: only the root page's line of history stays,
+@@ -131,14 +134,15 @@ become public (the user, 2026-12-03), so nothing secret goes into it.
+        -o OUT/NAME.ses --workers 4 --portfolio 8 --quiet > OUT/NAME.log 2>&1
+   ```
+ 
+-- **Mainboard run** (`--heat 4` under `-Xmx8g` about 3:45; `--heat 8` under `-Xmx16g` about half that, the same
+-  result on a board no variant completes; on a board the first heat completes a larger heat can change the result,
++- **Mainboard run** (`--heat 4` under `-Xmx8g` about 3:45; `--workers 8 --heat 8` under `-Xmx16g` about half that
++  (since R3, 34a6330, the workers cap how many of a heat run at once: `--workers 4 --heat 8` is no faster than
++  heat 4), the same result on a board no variant completes; on a board the first heat completes a larger heat can change the result,
+   so bench comparisons keep the default):
+ 
+   ```
+   /usr/bin/time -v java -Dwe.check.local=true -Xmx8g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=OUT -Xlog:gc:file=OUT/gc.log -cp JAR to.etc.rr.bench.DumpRoute \
+        OUT/mainboard.json boards-large/omnibone-mainboard.dsn -o OUT/mainboard.ses \
+-       --workers 4 --portfolio 8 [--heat 8] > OUT/mainboard.log 2>&1
++       --portfolio 8 --workers 4 [or: --workers 8 --heat 8] > OUT/mainboard.log 2>&1
+   ```
+ 
+   The last lines of the log give routed/open with causes, the dog-bones, the plane pads not reached, the plane
+diff --git a/docs/switches/index.md b/docs/switches/index.md
+index e073768..7a9dee8 100644
+--- a/docs/switches/index.md
++++ b/docs/switches/index.md
+@@ -154,6 +154,13 @@ change of the routing is judged over perturbed runs and several seeds of the lar
+ | `we.planes.joinNear` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinnear) |
+ | `we.planes.joinRounds` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrounds) |
+ | `we.planes.joinRescue` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrescue) |
++| `we.planes.stubs` | off | candidate | [planes](planes/index.md#we-planes-stubs) |
++| `we.planes.stubs.debug` | off | tool | [planes](planes/index.md#we-planes-stubs-debug) |
++| `we.planes.stubs.first` | off | tool | [planes](planes/index.md#we-planes-stubs-first) |
++| `we.planes.stubs.near` | 1.0 | knob | [planes](planes/index.md#we-planes-stubs-near) |
++| `we.planes.stubs.reach` | 3.0 | knob | [planes](planes/index.md#we-planes-stubs-reach) |
++| `we.planes.stubs.rounds` | 4 | knob | [planes](planes/index.md#we-planes-stubs-rounds) |
++| `we.planes.stubs.tries` | 8 | knob | [planes](planes/index.md#we-planes-stubs-tries) |
+ | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
+ | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
+ | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
+diff --git a/docs/switches/new/index.md b/docs/switches/new/index.md
+index 5cfa195..0867591 100644
+--- a/docs/switches/new/index.md
++++ b/docs/switches/new/index.md
+@@ -14,6 +14,18 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
+ 
+ A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
+ 
++## 2026-12-10
++
++| Switch | Default | Status | What it does |
++|---|---|---|---|
++| [`we.planes.stubs`](../planes/index.md#we-planes-stubs) | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad. |
++| [`we.planes.stubs.debug`](../planes/index.md#we-planes-stubs-debug) | off | tool | With `planes.stubs`: each round's line as it happens, with the pads without a place counted by reason. |
++| [`we.planes.stubs.first`](../planes/index.md#we-planes-stubs-first) | off | tool | With `planes.stubs`: `=FILE` of pad names; those pads get their via before the routing. |
++| [`we.planes.stubs.near`](../planes/index.md#we-planes-stubs-near) | 1.0 | knob | With `planes.stubs`: mm by the round; every stub this near a violation that names no stub is given up. |
++| [`we.planes.stubs.reach`](../planes/index.md#we-planes-stubs-reach) | 3.0 | knob | With `planes.stubs`: mm from the pad within which a place for its via is looked for. |
++| [`we.planes.stubs.rounds`](../planes/index.md#we-planes-stubs-rounds) | 4 | knob | With `planes.stubs`: rounds in which a pad whose via broke a rule is tried at another place. |
++| [`we.planes.stubs.tries`](../planes/index.md#we-planes-stubs-tries) | 8 | knob | With `planes.stubs`: places tried for one pad in one round. |
++
+ ## 2026-12-08
+ 
+ | Switch | Default | Status | What it does |
+diff --git a/docs/switches/planes/index.md b/docs/switches/planes/index.md
+index 89bc42d..5ee0abb 100644
+--- a/docs/switches/planes/index.md
++++ b/docs/switches/planes/index.md
+@@ -22,6 +22,13 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
+ | <a id="we-planes-joinrescue"></a>`we.planes.joinRescue` | on | knob | With `planes.join`: a join for which no way had room is given one by `Ripup.rescue` (what of the router's own is in its way goes out, the join goes in, they are put back where they fit), kept only if the board then draws clean and nothing is open that was not. |
+ | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
+ | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
++| `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
++| <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
++| <a id="we-planes-stubs-tries"></a>`we.planes.stubs.tries` | 8 | knob | With `planes.stubs`: places tried for one pad in one round, the cheapest first. |
++| <a id="we-planes-stubs-rounds"></a>`we.planes.stubs.rounds` | 4 | knob | With `planes.stubs`: rounds in which a pad whose via broke a rule when drawn is tried at another place; after them it is given up and left to the vias placed after the drawing. |
++| <a id="we-planes-stubs-near"></a>`we.planes.stubs.near` | 1.0 | knob | With `planes.stubs`: mm by the round; a violation of the drawing that names no stub (traces a stub pushed aside) gives up every stub this near it, from the second round on. |
++| <a id="we-planes-stubs-first"></a>`we.planes.stubs.first` | off | tool | With `planes.stubs`: `=FILE`, a file of pad names (`REF-PIN`, one a line); those pads get their via before the routing, as every pad does without the trial. For the pads whose room the traces took in an earlier run. |
++| <a id="we-planes-stubs-debug"></a>`we.planes.stubs.debug` | off | tool | With `planes.stubs`: each round's line (laid, without a place, given up, violations) on the error output as it happens, with the count of pads without a place by reason. |
+ 
+ ## <a id="we-planes-join"></a>Joining the groups: `planes.join`
+ 
+@@ -54,3 +61,44 @@ It does what it says. On ulx3s at K = 2 there is a third less trace on In1.Cu (t
+ the end is no better: KiCad open 2, 3, 6 against 4, 1, 3 on three seeds, and up to twice as slow. The traces
+ kept off In1.Cu go to In2.Cu, which carries the GND pour, so the cutting moves to the other plane, and the
+ signals lose a layer's worth of room. With the joins in place the cuts were mended already. It stays off.
++
++## <a id="we-planes-stubs"></a>Plane vias laid when the signals are routed: `planes.stubs` (a trial, off)
++
++A pad of a plane net that its plane does not reach needs a via down to the plane. By default those vias are
++placed before anything is routed: each pad finds the place nearest to it on the empty board, and the vias then
++stand as pads of the board that every trace goes round and nothing can ask to move. With `--fanout-last` they
++are placed when the board is drawn, among copper that does not move either.
++
++!i The mainboard routed with `--fanout-last` (one seed, 2026-12-09) shows what the vias placed first cost the
++!i signals: the best of eight variants left 2 signal connections open against 17 with the vias first, the
++!i median variant 17 against 27. But 157 pads of plane nets then found no room for a via among the drawn traces.
++
++The trial is the middle. With `--fanout-last -Dwe.planes.stubs=true` no plane via stands while the signals
++route. When a variant has routed and drawn clean:
++
++1. Each pad without its plane gets a connection of its own: a search from the pad through gaps with room, as
++   far as `planes.stubs.reach` lets it; of the points it reached where a via may stand, those inside a plane of
++   the net are tried, the cheapest first (`planes.stubs.tries`). The via is put in the routing as a routed
++   via is, with one trace from the pad to it.
++2. The board is drawn with them. The traces beside a new via are drawn where the gaps leave them room, so they
++   move aside as they do for a routed via.
++3. A stub whose drawing breaks a rule is taken out and its place barred, and the pads are tried again, for
++   `planes.stubs.rounds` rounds; then the pad is given up. Where the traces a stub pushed aside break a rule
++   between themselves, the check does not say which stub it was: the nearest is tried at another place once,
++   and from the second round every stub within `planes.stubs.near` millimetres times the rounds done is given
++   up. If the drawing is still not clean eight rounds after `planes.stubs.rounds`, no stub is kept.
++
++A pad that has no place for a via on the empty board (no copper of its plane near it, mostly) will have none
++later: it gets a trace to copper of its net, routed with the signals, as it does by default. The pads that get
++no stub are left to the vias placed after the drawing. A stub is no connection of the board: the counts of
++routed and open leave them out, and the result says how many pads were joined this way.
++
++On a part of the mainboard (the nine pairs' nets, 1011 pads of plane nets without their plane) 720 to 730 pads
++get their stub, the vias placed after the drawing serve 145 more, 16 are joined by a trace, and 3 pads stay
++without their plane where the default leaves none: a trace runs where their via would stand, and the trial
++does not take a trace out for a via. A round of stubs draws with 4 to 14 violations and the second or third
++round is clean.
++
++!w Not yet judged on a whole board. It places more vias than the default (every pad its own, where the vias
++!w placed first let pads share one).
++
+diff --git a/docs/using/index.md b/docs/using/index.md
+index 23340f3..e61e99f 100644
+--- a/docs/using/index.md
++++ b/docs/using/index.md
+@@ -362,7 +362,7 @@ have no way out, with the reason. `--no-escape` turns it off.
+ | `--margin MM` | extra clearance routed with, so nothing sits on a limit (default 0.001) |
+ | `--workers N` | threads (default: all cores; 1 = no parallelism). The routing is the same with any number: fewer workers take longer |
+ | `--portfolio N` | routing variants raced per pass, the best kept (default 8, whatever the machine; 1 = off). The workers decide how many run at once, not how many are raced: with one worker the eight are routed one after the other |
+-| `--heat N` | variants raced at once (default 4). Each works on one thread and holds a routing of the whole board, so a larger heat is faster on a machine with cores to spare and takes that much more memory (a large board: about 2 GB of heap per variant). A board the first heat connects completely ends there, so on such a board a larger heat lets more variants compete and the result can differ |
++| `--heat N` | variants raced at once (default 4), never more than there are workers: `--workers 4 --heat 8` runs a heat's eight four at a time. Each works on one thread and holds a routing of the whole board, so a larger heat is faster on a machine with cores to spare and takes that much more memory (a large board: about 2 GB of heap per variant). A board the first heat connects completely ends there, so on such a board a larger heat lets more variants compete and the result can differ |
+ | `--fast` | quicker and less thorough: what costs most time for what it gains is left out (at most 2 variants raced unless `--portfolio` says otherwise; the repair rips a wire of an over-full gap without first trying it elsewhere, and does not negotiate again after a rule was broken), and more connections may stay open. Without it the router does all it can |
+ | `--quiet`, `--seed N` | no progress bar; the seed of the router's random draws (the restarts of its first choice of plans; each raced variant takes the seed plus its number). The same seed gives the same result |
+ 
+diff --git a/notes/12-review-fixes.md b/notes/12-review-fixes.md
+index 8cf733f..9980db7 100644
+--- a/notes/12-review-fixes.md
++++ b/notes/12-review-fixes.md
+@@ -580,3 +580,45 @@ Test `RouterTest.theRaceIsTheSameWithAnyNumberOfWorkers` (8, 1, 2 and 3 workers:
+ under `raceAll`, the same polylines with and without it; 2 variants with `fast` and one worker). The texts:
+ `Options.portfolio`, the command line's help, the window's setting ("8 variants (2 when fast)"), `docs/using/`
+ (the two rows), `docs/architecture/` (the rule of the workers).
++
++## 2026-12-09, 22:00: R3 and `--heat`: the workers cap a heat
++
++Seen when starting the night: since R3 a heat runs `min(heat, workers)` variants at once (before: the whole heat,
++whatever `--workers` said). The whole-board runs were always started with `--workers 4 --portfolio 8 --heat 8`;
++with the day's jar that would run a heat of 8 four at a time, about 3 hours a run and not 1:40. `night9.sh` now
++says `--workers 8 --heat 8` (the routing is the same with any number of workers; `mb-n9-d0` / `-d1` against
++`mb-n7-d0` / `-d1`, which had 4 workers, check that on the whole board too). Said in `docs/using/` (the row of
++`--heat`), the help text and `CLAUDE.md`'s mainboard command.
++
++## 2026-12-10, 03:50: the night's baseline with the day's jar (`mb-n9-d0` / `-d1`, `day9/night9.sh`)
++
++`day9/rr-h.jar` (2af6767 and the afternoon's: a failed variant left out, R3), the whole mainboard at the
++defaults, seeds 0 and 1, `--workers 8 --heat 8`, `-Xmx16g`, the state check on, two at a time from 22:02:
++
++| Run | Routed | KiCad | Time | Resident | Measure |
++|---|---|---|---|---|---|
++| `mb-n9-d0` | 1224 / 1243 | 18 open in 16 nets, skew 8 | 1:51:49 | 18.03 GB | OK |
++| `mb-n9-d1` | 1225 / 1243 | 16 open in 15 nets, skew 9 | 1:49:28 | 18.11 GB | OK |
++
++**Both SES files are those of `mb-n7-d0` / `-d1`, byte for byte.** So the day's correctness changes and R3 change
++no routing of the mainboard, and 8 workers at heat 8 give what 4 workers at heat 8 gave before R3. (The time:
++1:50 against 1:40 the night before, with a third run of 9.5 GB beside them.)
++
++**T3, the list asked for:** `commit` took one kind of argument error for a refused plan in every run of the
++night: "no room for a via site at this point of the triangle" (`Sites.createMap`), 9253 times in `-d0`, 9161 in
++`-d1`, 6846 to 7783 in the four neck runs. Nothing else is caught there, so the catch can be narrowed to that
++one refusal (to do: make it a `Refused`).
++
++**T9, the places:** an open connection whose trace broke a rule now says where, on a whole run. `-d0` has 2:
+++1V8 C1512-1 to C1514-1, spacing 0.5662 mm where 0.601 is asked on B.Cu at (172.806, -127.768) with a trace of
++LED10; /mpu/ETH_TRD0_P J1601-11 to J1603-12, spacing 0.2536 where 0.406 on F.Cu at (56.438, -73.190) with
++ETH_TRD3_P. `-d1` has 6: MD-DIR-L Q401-6 to U401-21, a crossing on B.Cu at (175.737, -207.502) with /level/G-F4-2;
++INHIBIT J1-AP2 to U201-19, spacing 0.3014 where 0.351 on B.Cu at (221.819, -213.822) with DATA0-L; /mpu/MPU_3V3
++C1602-2 to J1603-78, clearance 0.1697 where 0.296 on F.Cu at (111.122, -99.380) with pad J1603-82; FPGA-STROBE
++U202-3 to U1-N22, clearance 0.2027 where 0.251 on B.Cu at (221.016, -191.377) with pad U202-2; /mpu/ETH_TRD2_N
++J1601-2 to J1603-9, spacing 0.2618 where 0.406 on B.Cu at (52.028, -78.740) with ETH_TRD3_P; /mpu/ETH_TRD1_P
++J1601-4 to J1603-4, spacing 0.2966 where 0.406 on B.Cu at (56.482, -78.102) with ETH_TRD1_N. Three of the
++eight are the Ethernet pairs at the jack J1601 (routed as single nets here), asked 0.406 mm apart.
++
++**N3:** no pair's plan refused for turning back ended as a diagnosis in the four neck runs read so far; the
++note is still unseen.
+diff --git a/notes/14-own-vias.md b/notes/14-own-vias.md
+index 88f2a0a..1238dda 100644
+--- a/notes/14-own-vias.md
++++ b/notes/14-own-vias.md
+@@ -88,4 +88,154 @@ plane via on the board while the signals are routed; placed afterwards where the
+ then open are the best any giving way could reach; the plane pads then without a via are what it must not lose.
+ The last such pair of runs is of 2026-11-19 (53 signals open against 85 with the vias first, 138 plane pads
+ without a via against 14; `01-state-and-findings.md`), before the repair and everything since.
+-`day9/night9b.sh` runs it on seeds 0 and 1 (`mb-n9-l0` / `-l1`), after `night9.sh`: not agreed, to be asked.
++**Started 2026-12-09, 14:44** (the user: "Can we not start them now within the daytime memory limit?"):
++`day9/fanlast.sh`, seeds 0 and 1 as `mb-n9-l0` / `-l1`, `day9/rr-h.jar` (34a6330), `--heat 4` under `-Xmx8g`
++(as `mb-n6-a0`: 3:03, 9.4 GB resident), one after the other, about 6 hours; its output `day9/fanlast.out`, its
++end `day9/fanlast.end`. Against `mb-n7-d0` / `-d1` (heat 8: the same routing as long as no variant of the first
++heat connects everything; if one does, say so when reading).
++
++**2026-12-09, 22:00: the run is far slower than one with the vias first.** At 22:01 `mb-n9-l0` had run 7:17
++(140 994 s of processor time, 9.07 GB resident; heap 5.0 GB live of 8 after a collection, pauses of 8 ms: not
++short of heap). Its threads (`jcmd Thread.print`): the four workers were started 2:18 before, so the first heat
++of four variants took 5 hours (14:44 to 19:43), against 1:30 for a heat with the vias first; all four were in
++`routeOnce` → `joinPlanes` → `fillLast` → `realize` (the whole board is realized to see where the traces left
++room for the plane vias). A run of two heats is then about 10 hours: `-l0` to about 00:40, `-l1` (started by
++the script when `-l0` ends) to about 10:40 on 2026-12-10, one run of 9.5 GB, within the day's limit. Not
++stopped, not changed (a run is never stopped).
++
++## 2026-12-09, 23:30: the ceiling, seed 0 (`mb-n9-l0`): the signals route almost completely without the plane vias
++
++`mb-n9-l0` ended at 23:29 after 8:45:31 (31 512.7 s of routing; 9.51 GB resident; `--heat 4`, `-Xmx8g`,
++`--fanout-last`, `day9/rr-h.jar`). The measure of its session: OK. `mb-n9-l1` started at 23:31 (to about 08:20).
++
++**The count is not that of a run with the vias first.** With the vias last the plane nets' pads have no via
++when the routing ends, so the plane joins (`Router.joinPlanes`, T24's step two) find 831 groups cut off and make
++611 joins connections: 1815 connections against 1243, of which the run reports 1664 routed. By kind, from the
++log's `unrouted:` lines and KiCad's list by net (`kicad/conn.txt`):
++
++| | `mb-n7-d0` (vias first) | `mb-n7-d1` | `mb-n9-l0` (vias last) |
++|---|---|---|---|
++| signal connections open, the router's count | 17 | 16 | 18 |
++| open by KiCad in signal nets | 18 (16 nets) | 16 (15 nets) | 20 (15 nets) |
++| open by KiCad in plane nets | 0 | 0 | 96 |
++| open by KiCad in all | 18 | 16 | 116 (21 nets) |
++| plane vias placed | 704 | | 559 |
++| plane pads with no room for a via | 16, all 16 joined by a trace | | 157 |
++| vias, tracks | 1941, 61 383 | | 2000, 77 774 |
++| time (heat 8 / heat 4) | 1:41 (heat 8) | | 8:45 (heat 4) |
++
++**But the variant kept is not the one with the fewest signals open.** The race keeps the fewest open in all,
++the plane joins among them (variant 5: 149). The signals alone, each variant at `finished` (before the plane
++joins), from `stats.race` of the JSON:
++
++| variant | `mb-n7-d0` settled / finished | `mb-n7-d1` | `mb-n9-l0` settled / finished | `-l0` open at the end, joins among them |
++|---|---|---|---|---|
++| 0 | 30 / 36 | 16 / 20 | 4 / **2** | 153 |
++| 1 | 13 / 20 | 26 / 31 | 24 / 29 | 163 |
++| 2 | 20 / 26 | 25 / 30 | 14 / 14 | 179 |
++| 3 | 27 / 28 | 13 / 19 | 1 / 16 | 168 |
++| 4 | 12 / **17** | 15 / 34 | 15 / 22 | 158 |
++| 5 | 34 / 35 | 16 / **16** | 13 / 18 | **149** (kept) |
++| 6 | 13 / 20 | 17 / 24 | 10 / **3** | 156 |
++| 7 | 26 / 34 | 17 / 20 | 16 / 22 | 177 |
++| best, median | 17, 27 | 16, 22 | **2**, 17 | |
++
++Two connections stay open on every run (U10-5, U10-6: pads no trace reaches under the rules), so variant 0 of
++`-l0` routed every signal that can be routed, and variant 6 all but one. No variant of 16 with the vias first
++ends under 16. In the negotiation three variants of `-l0` (0, 3, 6) had a round with nothing open; with the vias
++first the least in any round is 5.
++
++**What the plane vias then cost:** in the kept variant 559 vias found a place among the drawn traces and 157
++pads did not ("N places would be free but for the router's own, a trace of ..."); the plane joins placed 457 of
++611 over four rounds and 131 found none (101 with no way, 30 drew badly). The rescue of a join moved what was
++in its way and was put back every time (175, 136, 143, 138 violations).
++
++**Reading.** The count of this afternoon (a plane via among the blockers of 28 % of the open connections, about
++3 real cases) looked only at what the open connections of a finished run named. It missed what this run shows:
++the 704 plane vias, standing as pads before anything is routed, shape the whole negotiation, and without them
++the signals of this board fit. The ceiling for the signals is about 15 of the 17 open (one seed, the best of 8
++variants; `-l1` will give the second seed). The price as the router stands is the plane pads: the vias are
++placed last among drawn copper, where nothing moves any more, and 157 pads find no room. What T10 has to build
++is therefore the middle: the plane vias put in while the traces can still move (in the maps, as sites with a
++stub, which the proof above showed is carried as a routed via is), not before everything and not after the
++drawing.
++
++
++## 2026-12-10, 03:00: the trial: the plane vias laid in the maps when a variant has routed (`we.planes.stubs`)
++
++**What it is** (`plan.PlaneStubs`, `Router.planeStubs`; off, `-Dwe.planes.stubs=true` with `--fanout-last`). No
++plane via stands on the board while the signals route. When a variant has routed and drawn clean, each pad of a
++plane net that its plane does not reach gets a connection of its own, as a way out of an array is one: one piece
++from the pad, through gaps with room, to a new via at a place inside a plane of its net (the pour's outline less
++half a via). The via is a site of the maps and the piece a trace like any other, so the board is drawn with them
++and the traces beside them lie where the gaps leave them room. A stub whose drawing breaks a rule is taken out,
++its place barred, and the pads tried again (`we.planes.stubs.rounds`, 4; then the pad is given up). Such a
++connection counts as none (`Connection.plane`); the race keeps the stubs of the kept variant (`Kept.stubs`); a
++routing gone on with loses them first (`PlaneStubs.clear`). After the race the vias placed among the drawn
++copper (`Fanout.fanout`) pass the pads that have their stub, and the dead-end removal keeps the stubs' vias.
++
++The search has no pad to go to: it starts at the pad with the pad itself as the goal and a bound of three times
++the reach (`we.planes.stubs.reach`, 3 mm from the pad's centre), so it looks round the pad. Of the points a via
++may stand at, those within the reach and inside a plane are tried in order of cost plus distance, at most
++`we.planes.stubs.tries` (8) of them.
++
++**Small board** (`RouterTest.aPlaneViaIsLaidInTheMapsWhenTheSignalsAreRouted`): the pad in the open gets its
++stub and via; the pad at the edge, whose only place is in a triangle a straight trace runs along, gets none (no
++room for a site there: a trace along an edge is not pushed off it). The five plane-via tests pass.
++
++**A part of the mainboard** (the nine pairs' nets, `scratch-2026-12-06/round/mb18.nets`, 39 connections, seed 0,
++`RouteSome` with the plane vias, 2 workers, `-Xmx4g`; `day9/stubs/`). 1011 pads of plane nets are not reached by
++their plane when no via stands.
++
++| Run | Jar | What | Routed | Plane vias | Plane pads left | Time, memory |
++|---|---|---|---|---|---|---|
++| `f0` | `rr-i` | defaults, the vias first | 38 / 39 | 697 first | 0 (16 joined by a trace) | 201 s, 4.3 GB |
++| `l0` | `rr-i` | `--fanout-last` | 600 / 620 | 689 after | 19 | 8823 s, 3.4 GB |
++| `s0b` | `rr-i` | the trial, first version | 179 / 184 | 593 to 618 stubs, 200 after | 18 | 304 s, 5.1 GB |
++| `s1` | `rr-m` | the trial with the two mends below | 112 / 116 | 720 to 730 stubs, 145 after | 3 | 461 s, 4.7 GB |
++
++(The routed counts have the plane joins and the traces of pads without a place in them: `--fanout-last` alone
++makes 581 joins of this part and takes 2 h 27 min for them; with the stubs the pads are in their plane and the
++joins are few.) Every run measures OK and the state check is silent. A round of stubs draws with 4 to 14
++violations naming 4 to 9 stubs; the second or third round is clean.
++
++**Why a pad got no stub, first version** (`w0`, one variant; 396 of 1011): no other pad of its net in its map
++186, no point for a via found 125, no point within reach 41, the plan refused 29, no point inside a plane 12, no
++place where the via fits 3. Two mends followed.
++
++1. *The search went to the nearest other pad of the net and stopped there*, so it saw little (a capacitor's
++   neighbour is half a millimetre away). With no pad to go to and a bound (`w1`): 728 stubs, 283 without (186 in
++   no map, 61 no point within reach, 16 none inside a plane, 9 refused, 8 no point found, 3 no fit).
++   The 186 "in no map" are pads that fixed copper of their net joins to a neighbour (+5V and BUS_5V mostly): the
++   map holds them as one obstacle under another pad's name. They are the business of the later steps, as before.
++2. *The pads that have no place for a via on the empty board* (no copper of the plane within reach, mostly) get
++   a trace to copper of their net with the vias first (`Router.branches`), and `--fanout-last` skipped that step
++   with the vias: 16 of the 18 pads left were exactly the 16 that `f0` joins by a trace. The trial now runs
++   the first placing on the empty board without keeping its vias: a pad with no place there gets its trace
++   as before, and a trace may end on a pad that had a place (it is to get its via). `w5`: 16 of 16 joined, 2 left.
++
++**What is left** on this part (`s1`, 8 variants, the kept one): U8-25 (a trace of +3V3 in its way), J1604-180 and
++J1604-186 ("36 places would be free but for the router's own": the pairs' traces). With the vias first those
++vias stood before the traces came. These are the cases the trial cannot serve as it is: the trace would have to
++be taken out and routed again round the via. 62 pads get no stub for want of a point within reach (35 of
++connector J1) and are served by the vias placed after the drawing.
++
++**More vias than with the vias first:** 729 stubs and 145 after against 697, since every pad gets its own stub
++where the first placing lets pads share a via.
++
++## 2026-12-10, 03:25: a denser part shows the rounds do not end (`j4s`), and the mend
++
++The 51 nets round connector J1604 (`night8/j1604.nets`, seed 0, one variant, `rr-m.jar`): 716 stubs laid, 284
++pads without a place (182 in no map, 62 no point within reach, 23 refused, 11 no point found, 4 none inside a
++plane, 2 no fit). The drawing with the stubs takes 2.5 minutes a round here (the exact mending of the drawing,
++`Exact.mend`; seconds on the nine pairs' part), and the rounds went: 13 violations naming 9 stubs, then "4
++violations naming 2" in every round from the second to at least the seventh, with 2 more pads given up in each
++round from the fifth. The 4 violations are between traces that a stub pushed aside; they name no stub, the
++round laid them to the nearest stub, that stub was moved and then given up, and the next round laid them to the
++next nearest. With 700 stubs that can go on for hours. (The run was left to go on, as every run is.)
++
++**Mend** (`rr-o.jar`): a violation that names no stub is laid to the nearest stub in the first round only (it is
++tried at another place); from the second round every stub within 1 mm times the rounds done
++(`we.planes.stubs.near`) is given up at once. And a cap: eight rounds after `we.planes.stubs.rounds` no stub is
++kept and the variant goes on without. The debug line now says each violation's kind, layer and place and
++whether it is a stub's own.
+diff --git a/notes/decisions.md b/notes/decisions.md
+index 38e2211..d0fda30 100644
+--- a/notes/decisions.md
++++ b/notes/decisions.md
+@@ -127,3 +127,8 @@ the day has the reasons and the measurements.
+ - **2026-12-09 (14:25):** after both were explained once more: "Neck: yes to the night of runs. R3: yes, do it."
+   The neck's test without `NECK_U1`: five whole mainboard seeds tonight. R3: the race takes 8 variants on every
+   machine, the workers deciding only how many run at once.
++- **2026-12-09 (14:43):** the night begins "around 22:00, but it depends. I will tell you when you can start, as
++  usual." T10's ceiling runs: "Can we not start them now within the daytime memory limit?" (started, one at a
++  time under 8 GB). The afternoon's work: "Yes, commit" (34a6330).
++- **2026-12-09 (22:00):** "The machine is yours till 9:00 tomorrow": the night's runs started at 22:02
++  (`day9/night9.sh`).
+diff --git a/notes/state.md b/notes/state.md
+index 090a38a..5f37ae9 100644
+--- a/notes/state.md
++++ b/notes/state.md
+@@ -93,17 +93,18 @@ signals and KiCad's count.
+ 
+ - **T10** (started 2026-12-09, `14-own-vias.md`): the proof is done (a via with a stub is carried as a routed via
+   is). Counted from the stored runs a plane via that moves opens by itself about 3 of 131 open connections on the
+-  mainboard. Two questions: two more mainboard runs tonight with `--fanout-last` (`day9/night9b.sh`, about 1:40
+-  each) to measure the most it could gain? And build it (plane vias as stub connections, a switch, every routing
+-  changes) before or after that measure?
+-- **Tonight** (the user, 2026-12-09: "Mainboard runs for the night", "Neck: yes to the night of runs"):
+-  `build/eval-2026-11-17/day9/night9.sh`, two runs at a time when 40 GB are free (about 6 hours; one at a time
+-  about 12): the baseline at the defaults, seeds 0 and 1 (`mb-n9-d0` / `-d1`, `day9/rr-h.jar`; the SES compared
++  mainboard. **Running since 2026-12-09, 14:44** (`day9/fanlast.sh`; 9.5 GB): the whole
++  mainboard with `--fanout-last`, seeds 0 and 1 (`mb-n9-l0` / `-l1`), the most any giving way could gain. A run
++  takes about 10 hours, not 3 (its first heat 5 hours: every variant realizes the whole board to place the plane
++  vias last): `-l0` ends about 00:40 on 2026-12-10, `-l1` about 10:40, within the day's limit. Whether
++  to build it (plane vias as stub connections, a switch, every routing changes) is to be asked with that result.
++- **The night of 2026-12-09, running since 22:02** (the user: "Mainboard runs for the night", "Neck: yes to the
++  night of runs", "The machine is yours till 9:00 tomorrow"): `build/eval-2026-11-17/day9/night9.sh` (output
++  `day9/night9.out`, end `day9/night9.end`), two runs at a time, `--workers 8 --heat 8`, to about 05:00: the baseline at the defaults, seeds 0 and 1 (`mb-n9-d0` / `-d1`, `day9/rr-h.jar`; the SES compared
+   with `mb-n7-d0` / `-d1`); the neck in every area but `NECK_U1`, seeds 0 to 4 (`mb-n9-x0` to `-x4`,
+   `day9/rr-neckx.jar`: `rr-h.jar` with the scratch property `-Dwe.x.neckNot`, `day9/neckx/`), against `mb-n8-p0`
+   to `-p4` (no neck) and `k0`, `f1`, `k2`, `f3`, `k4` (the neck everywhere); and `mb-n9-k0`, the neck everywhere
+-  on seed 0 with the day's jar, which should give `mb-n8-k0`'s SES. **Not started: it waits for the user's word
+-  that the night has begun.**
++  on seed 0 with the day's jar, which should give `mb-n8-k0`'s SES.
+ 
+ ## Owed, not urgent
+ 
+diff --git a/notes/todo.md b/notes/todo.md
+index d0ed0ee..4826412 100644
+--- a/notes/todo.md
++++ b/notes/todo.md
+@@ -46,12 +46,15 @@ T15 are in `notes/06-todo.md`, the plans behind T9 in `notes/02-plans.md`).
+   trace broke a rule says where (the log's note, the JSON's `why[].at`): next, minute-sized subsets round those
+   places on the baselines (20 of 58 causes over four runs).
+ - **T10. The router's own vias give way** (plane vias, dog-bones): started 2026-12-09 (`notes/14-own-vias.md`).
+-  Counted from the stored runs it opens by itself about 3 of 131 open connections on the mainboard and one net on
+-  Glasgow; a plane via is among the things in the way of 28 %. **The proof is done:** a via with a stub is carried
+-  as a routed via is (a way out is one already; `ContextTest.aViaWithAStubIsCarriedAsARoutedViaIs`: lifted, moved,
+-  taken up from a snapshot, ripped). To build: plane vias as stub connections from the start (every routing
+-  changes: a switch), a connection "to its plane" the stages know, the rescue moving one. Before building: the
+-  most it could gain, by `--fanout-last` on the whole mainboard (`day9/night9b.sh`, to be agreed).
++  **The ceiling is high** (`mb-n9-l0`, the whole mainboard with `--fanout-last`, seed 0): with no plane via on the
++  board the best variant leaves 2 signal connections open (the two no trace can reach) and another 3, against 17
++  and 16 at best with the vias first; but 157 plane pads then find no room for a via among the drawn traces
++  (KiCad: 96 open in the plane nets) and a run takes 8:45. The count from the stored runs (a plane via in the way
++  of 28 % of the open connections, about 3 real cases) missed that the vias shape the whole negotiation. **The
++  proof is done:** a via with a stub is carried as a routed via is (`ContextTest.aViaWithAStubIsCarriedAsARoutedViaIs`).
++  **A trial is in the tree, off** (`-Dwe.planes.stubs=true` with `--fanout-last`; `plan.PlaneStubs`,
++  `Router.planeStubs`): when a variant has routed, each plane pad gets a stub with a via laid in the maps, drawn,
++  and taken out where the drawing breaks a rule. Seed 1 of the ceiling (`mb-n9-l1`) ends about 08:20 on 2026-12-10.
+ - **T11. Bus nets** with 10 to 30 traces across their only way (SB*, DBG*); the mainboard's long ways round
+   (MEM-START-L, 597 mm for 183) are a matter of order: the question for the user on 2026-12-05 (`state.md`).
+ - **T12. Later: a trace takes the long way round a pad beside its line** (the search costs gate middles).
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index 777e09a..bc05cb0 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -255,6 +255,8 @@ public final class Router {
+     /** The joins of plane nets that are connections in it ({@code Context.joined}). */
+     public List<Integer> joined = List.of();
+ 
++    /** T10's trial: the stubs of plane pads that are connections in it ({@code plan.PlaneStubs}). */
++    public List<Connection> stubs = List.of();
+   }
+ 
+   public static RoutingResult routeBoard(Board board) {
+@@ -358,14 +360,35 @@ public final class Router {
+     // the vias down to the planes, while the board is empty (plan.Fanout.before)
+     Dogbone.Result planedFirst = new Dogbone.Result(board, List.of(), "");
+     List<Diagnosis.Open> whyFirst = new ArrayList<>(); // (the plane pads with no place on the empty board)
++    Set<Integer> toHave = new HashSet<>();
+     if (options.fanout && options.fanoutFirst && !board.pours.isEmpty()) {
+       planedFirst = Fanout.before(board, whyFirst);
+       board = planedFirst.board();
++    } else if (options.fanout && to.etc.rr.plan.PlaneStubs.on && !board.pours.isEmpty()) {
++      // T10's trial: no via is placed now, but a pad with no place for one on the empty board
++      // will have none later either, and gets its trace as it does with the vias first. A pad that
++      // has a place there stands for the via it is to get: a trace may end on it.
++      Set<String> first = to.etc.rr.plan.PlaneStubs.first();
++      if (!first.isEmpty()) { // (the pads named get their via now, as all do without the trial)
++        Set<Integer> skip = new HashSet<>();
++        for (Pad p : Fanout.lonely(board)) {
++          if (!first.contains(p.name)) {
++            skip.add(p.padId);
++          }
++        }
++        planedFirst = Fanout.before(board, null, skip);
++        board = planedFirst.board();
++      }
++      for (Dogbone.Bone bone : Fanout.before(board, whyFirst).bones()) {
++        if (bone.via() >= 0) {
++          toHave.add(bone.ball());
++        }
++      }
+     }
+     // the plane pads that got none: a trace each to a via of its net that stands in the plane
+     List<Context.NetPair> branches = List.of();
+     if (options.branches && !whyFirst.isEmpty()) {
+-      Branched b = branches(board, whyFirst);
++      Branched b = branches(board, whyFirst, toHave);
+       board = b.board();
+       branches = b.pairs();
+     }
+@@ -529,6 +552,7 @@ public final class Router {
+     for (Escape.Made m : escapes) {
+       viaPads.remove(m.via()); // (where routing by hand starts, not a dead end)
+     }
++    viaPads.removeAll(to.etc.rr.plan.PlaneStubs.vias(ctx)); // (T10's trial: a stub ends on its via, in the plane)
+     List<Dogbone.Bone> stubs = new ArrayList<>(broken.bones());
+     stubs.addAll(boned.bones());
+     stubs.addAll(backed.bones());
+@@ -811,7 +835,7 @@ public final class Router {
+       }
+       // (a pad with a branch is that connection's business: joined if it is routed, and listed
+       // with what is open if not; it had no place for a via on the empty board, and has none now)
+-      Set<Integer> joined = new HashSet<>();
++      Set<Integer> joined = new HashSet<>(to.etc.rr.plan.PlaneStubs.served(ctx)); // (T10's trial: they have their via)
+       List<String> names = new ArrayList<>();
+       for (Context.NetPair np : branches) {
+         joined.add(np.a());
+@@ -995,6 +1019,7 @@ public final class Router {
+       first += p.isVia && p.fanout && p.boneOf >= 0 ? 1 : 0;
+     }
+     stats.fanout = planed.size() + first;
++    stats.stubbed = to.etc.rr.plan.PlaneStubs.served(ctx).size();
+     stats.planeLeft = unplaned.stream().map(p -> p.padId).toList();
+     stats.unreachable = unreachable;
+     for (Layer l : ctx.layers) {
+@@ -1299,6 +1324,11 @@ public final class Router {
+    * nets as routed ({@code Board.branchNets}); the input is not changed.
+    */
+   public static Branched branches(Board board, List<Diagnosis.Open> left) {
++    return branches(board, left, Set.of());
++  }
++
++  /** As {@link #branches(Board, List)}; the pads {@code toHave} count as in their plane too (they are to get a via). */
++  static Branched branches(Board board, List<Diagnosis.Open> left, Set<Integer> toHave) {
+     Rules rules = board.rules;
+     Map<Integer, Pad> byId = new HashMap<>();
+     Map<Integer, List<Pad>> standing = new LinkedHashMap<>();
+@@ -1312,7 +1342,9 @@ public final class Router {
+         continue;
+       }
+       // in its plane: a via the fanout placed or a dog-bone's, or a pad its plane reaches
+-      if (p.isVia ? (p.fanout || p.boneOf >= 0) : (p.terminal() && !lonely.contains(p.padId))) {
++      if (p.isVia
++          ? (p.fanout || p.boneOf >= 0)
++          : (p.terminal() && (!lonely.contains(p.padId) || toHave.contains(p.padId)))) {
+         standing.computeIfAbsent(p.netId, k -> new ArrayList<>()).add(p);
+       }
+     }
+@@ -2214,6 +2246,13 @@ public final class Router {
+     k.wireNet = Collections.unmodifiableMap(new LinkedHashMap<>(wireNet));
+     k.maps = maps;
+     k.joined = List.copyOf(ctx.joined);
++    List<Connection> stubs = new ArrayList<>();
++    for (Connection c : ctx.conns.values()) {
++      if (c.plane && c.parent == null) {
++        stubs.add(c.copy());
++      }
++    }
++    k.stubs = List.copyOf(stubs);
+     return k;
+   }
+ 
+@@ -2225,6 +2264,10 @@ public final class Router {
+     for (int id : kept.joined) {
+       ctx.activate(id); // (its wires are in the states that come back)
+     }
++    ctx.conns.values().removeIf(c -> c.plane && c.parent == null); // (this context's own stubs go with its states)
++    for (Connection c : kept.stubs) {
++      ctx.conns.put(c.wireId, c.copy()); // (as a join's: its wires are in the states that come back)
++    }
+     ctx.restore(kept.snapshot, kept.logs);
+     for (int id : new ArrayList<>(ctx.joined)) {
+       if (!kept.joined.contains(id)) {
+@@ -2710,6 +2753,8 @@ public final class Router {
+       Commit.commitAll(ctx, cands, selection);
+       stage(ctx, "committed", null);
+     } else {
++      // (T10's trial: the stubs of the plane pads are laid again when this pass has routed)
++      to.etc.rr.plan.PlaneStubs.clear(ctx);
+       // what could not be done then may be possible now: try everything again
+       for (Connection conn : ctx.conns.values()) {
+         conn.fails = 0;
+@@ -2744,7 +2789,129 @@ public final class Router {
+       // negotiation and the settle in a fraction of the time; the SES may break rules)
+       return now;
+     }
+-    return joinPlanes(ctx, afterDrawn(ctx, now, drcRounds, dropViolators));
++    return joinPlanes(ctx, planeStubs(ctx, afterDrawn(ctx, now, drcRounds, dropViolators)));
++  }
++
++  /** Rounds in which a plane pad whose stub drew badly gets another place ({@code -Dwe.planes.stubs.rounds}). */
++  static final int STUB_ROUNDS = Integer.getInteger("we.planes.stubs.rounds", 4);
++
++  /** mm by the round: how near a violation that names no stub a stub is given up ({@link #planeStubs}). */
++  static final double STUB_NEAR = Double.parseDouble(System.getProperty("we.planes.stubs.near", "1.0"));
++
++  /** Rounds after {@link #STUB_ROUNDS} before the stubs are given up altogether. */
++  static final int STUB_MORE = 8;
++
++  /**
++   * T10, a trial ({@code -Dwe.planes.stubs=true} with {@code --fanout-last}, off): when a variant
++   * has routed, every pad of a plane net its plane does not reach gets a stub to a via of its own,
++   * laid in the maps ({@code plan.PlaneStubs}), and the board is drawn with them. A stub the check
++   * names is taken out and laid at another place, {@link #STUB_ROUNDS} times; after that, or with
++   * no place left, its pad goes without (the vias placed among the drawn traces at the end, {@code
++   * plan.Fanout}, may still serve it). A violation that names no stub (traces a stub pushed) is
++   * laid to the stub whose via is nearest in the first round, and from the second to every stub
++   * within {@link #STUB_NEAR} mm times the rounds done, which are given up at once. Every round
++   * lays all of them again from the routing as it was, so what is kept is one laying with a clean
++   * drawing; after {@link #STUB_MORE} rounds more than {@link #STUB_ROUNDS} none is kept.
++   */
++  static Realized planeStubs(Context ctx, Realized now) {
++    if (!to.etc.rr.plan.PlaneStubs.on
++        || ctx.options.fanoutFirst
++        || !ctx.options.fanout
++        || !ctx.options.vias
++        || ctx.board.pours.isEmpty()
++        || !now.violations().isEmpty()) {
++      return now;
++    }
++    Map<Integer, List<double[]>> barred = new HashMap<>();
++    Set<Integer> skip = new HashSet<>();
++    for (int round = 1; ; round++) {
++      Context.Snapshot before = ctx.snapshot();
++      to.etc.rr.plan.PlaneStubs.Result r = to.etc.rr.plan.PlaneStubs.make(ctx, skip, barred);
++      if (r.made().isEmpty()) {
++        ctx.stages.add("  plane stubs " + round + ": none laid, " + r.left().size() + " pads without a place, " + skip.size() + " given up");
++        return now;
++      }
++      ctx.report("plane vias");
++      Realized with = realize(ctx);
++      Map<Integer, to.etc.rr.plan.PlaneStubs.Made> byWire = new HashMap<>();
++      Map<Integer, to.etc.rr.plan.PlaneStubs.Made> byVia = new HashMap<>();
++      for (to.etc.rr.plan.PlaneStubs.Made m : r.made()) {
++        byWire.put(m.wire(), m);
++        byVia.put(m.via(), m);
++      }
++      Map<Integer, double[]> named = new LinkedHashMap<>(); // pad -> where its via stood
++      Set<Integer> pushed = new HashSet<>(); // (named for being near, not for its own copper)
++      StringBuilder told = new StringBuilder();
++      for (Drc.Violation v : with.violations()) {
++        boolean one = false;
++        for (int w : v.wires) {
++          Connection c = ctx.conns.get(w);
++          to.etc.rr.plan.PlaneStubs.Made m = c == null ? null : byWire.get(c.whole());
++          if (m != null) {
++            named.put(m.pad(), m.at());
++            one = true;
++          }
++        }
++        if (v.pad != null && byVia.containsKey(v.pad.padId)) { // (a trace too near a stub's via)
++          to.etc.rr.plan.PlaneStubs.Made m = byVia.get(v.pad.padId);
++          named.put(m.pad(), m.at());
++          one = true;
++        }
++        int nearBy = 0;
++        if (!one) {
++          // Traces that a stub has pushed, and the stub is not said: the nearest stub's doing in
++          // the first round (it is tried at another place), and from then on that of every stub
++          // within a distance that grows by the round. Those are given up at once: which of them
++          // it is would take a drawing each to find.
++          to.etc.rr.plan.PlaneStubs.Made near = null;
++          double least = Double.POSITIVE_INFINITY;
++          for (to.etc.rr.plan.PlaneStubs.Made m : r.made()) {
++            double d = v.at == null ? 0.0 : Geo.hypot(m.at()[0] - v.at[0], m.at()[1] - v.at[1]);
++            if (d < least) {
++              least = d;
++              near = m;
++            }
++            if (round > 1 && d <= STUB_NEAR * (round - 1)) {
++              named.put(m.pad(), m.at());
++              pushed.add(m.pad());
++              nearBy++;
++            }
++          }
++          named.put(near.pad(), near.at());
++          if (round > 1) {
++            pushed.add(near.pad());
++          }
++        }
++        if (told.length() < 2000) {
++          told.append("; ").append(v.kind).append(" on layer ").append(v.layer);
++          if (v.at != null) {
++            told.append(String.format(java.util.Locale.ROOT, " at %.3f %.3f", v.at[0], v.at[1]));
++          }
++          told.append(one ? ", a stub's own" : ", no stub's own (" + nearBy + " near)");
++        }
++      }
++      ctx.stages.add(
++          "  plane stubs " + round + ": " + r.made().size() + " laid, " + r.left().size() + " pads without a place, "
++              + skip.size() + " given up, " + with.violations().size() + " violations naming " + named.size());
++      if (Boolean.getBoolean("we.planes.stubs.debug")) {
++        System.err.println(ctx.stages.get(ctx.stages.size() - 1) + "; without a place: " + r.why() + told);
++      }
++      if (named.isEmpty()) {
++        stage(ctx, "stubbed", with);
++        return with;
++      }
++      to.etc.rr.plan.PlaneStubs.undo(ctx, before, r.made());
++      if (round >= STUB_ROUNDS + STUB_MORE) {
++        ctx.stages.add("  plane stubs: none kept, the drawing was not clean after " + round + " rounds");
++        return now;
++      }
++      for (var e : named.entrySet()) {
++        barred.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue());
++        if (round >= STUB_ROUNDS || pushed.contains(e.getKey())) {
++          skip.add(e.getKey());
++        }
++      }
++    }
+   }
+ 
+   /**
+diff --git a/src/main/java/to/etc/rr/RoutingResult.java b/src/main/java/to/etc/rr/RoutingResult.java
+index 8036208..abdd109 100644
+--- a/src/main/java/to/etc/rr/RoutingResult.java
++++ b/src/main/java/to/etc/rr/RoutingResult.java
+@@ -142,6 +142,9 @@ public final class RoutingResult implements Ses.Routed {
+     /** Vias placed to join pads to their net's plane ({@code plan.Fanout}). */
+     public int fanout;
+ 
++    /** T10's trial: plane pads joined by a stub with a via laid in the maps ({@code plan.PlaneStubs}). */
++    public int stubbed;
++
+     /** Pads of a plane net it does not reach, with no room for a via. */
+     public List<Integer> planeLeft = List.of();
+ 
+diff --git a/src/main/java/to/etc/rr/cli/Cli.java b/src/main/java/to/etc/rr/cli/Cli.java
+index 92889c5..06f6c0a 100644
+--- a/src/main/java/to/etc/rr/cli/Cli.java
++++ b/src/main/java/to/etc/rr/cli/Cli.java
+@@ -314,8 +314,9 @@ public final class Cli {
+           + "                        The routing is the same with any number\n"
+           + "  --portfolio N         routing variants raced per pass, best kept (default 8;\n"
+           + "                        1 = off). The workers decide how many run at once\n"
+-          + "  --heat N              variants raced at once (default 4); each holds a routing\n"
+-          + "                        of the whole board, so more at once take more memory\n"
++          + "  --heat N              variants raced at once (default 4, never more than the\n"
++          + "                        workers); each holds a routing of the whole board, so\n"
++          + "                        more at once take more memory\n"
+           + "  --fast                quicker and less thorough: what costs most time for what it\n"
+           + "                        gains is left out (at most 2 variants raced unless\n"
+           + "                        --portfolio says otherwise, a plainer repair), and more\n"
+@@ -1291,6 +1292,9 @@ public final class Cli {
+     for (String line : escapeNotes(result)) {
+       out.println("  " + line);
+     }
++    if (stats.stubbed != 0) {
++      out.println("  " + stats.stubbed + " pads joined to their net's plane by a via laid in the maps (-Dwe.planes.stubs)");
++    }
+     if (stats.fanout != 0) {
+       out.println("  " + stats.fanout + " vias placed to join pads to their net's plane");
+     }
+diff --git a/src/main/java/to/etc/rr/plan/Connection.java b/src/main/java/to/etc/rr/plan/Connection.java
+index ba638dd..fc87587 100644
+--- a/src/main/java/to/etc/rr/plan/Connection.java
++++ b/src/main/java/to/etc/rr/plan/Connection.java
+@@ -51,6 +51,12 @@ public final class Connection {
+    */
+   public Integer escapeOf;
+ 
++  /**
++   * A plane pad's stub ({@link PlaneStubs}): from the pad to a via of its own inside a plane of its
++   * net. It counts as none, as an escape does.
++   */
++  public boolean plane;
++
+   public Connection(int wireId, int netId, int src, int dst) {
+     this.wireId = wireId;
+     this.netId = netId;
+@@ -85,6 +91,7 @@ public final class Connection {
+     c.sites = sites;
+     c.parent = parent;
+     c.escapeOf = escapeOf;
++    c.plane = plane;
+     return c;
+   }
+ 
+diff --git a/src/main/java/to/etc/rr/plan/Context.java b/src/main/java/to/etc/rr/plan/Context.java
+index fc77aee..620eaa5 100644
+--- a/src/main/java/to/etc/rr/plan/Context.java
++++ b/src/main/java/to/etc/rr/plan/Context.java
+@@ -2277,7 +2277,7 @@ public final class Context {
+     }
+     int total = 0;
+     for (Connection c : conns.values()) {
+-      if (c.parent == null && c.escapeOf == null) {
++      if (c.parent == null && c.escapeOf == null && !c.plane) {
+         total++;
+       }
+     }
+diff --git a/src/main/java/to/etc/rr/plan/Escape.java b/src/main/java/to/etc/rr/plan/Escape.java
+index 434e524..24d3acc 100644
+--- a/src/main/java/to/etc/rr/plan/Escape.java
++++ b/src/main/java/to/etc/rr/plan/Escape.java
+@@ -180,7 +180,7 @@ public final class Escape {
+     Set<Integer> done = new HashSet<>();
+     for (int w : new TreeSet<>(ctx.unrouted)) {
+       Connection c = ctx.conns.get(w);
+-      if (c == null || c.parent != null || c.escapeOf != null) {
++      if (c == null || c.parent != null || c.escapeOf != null || c.plane) {
+         continue;
+       }
+       for (int side = 0; side < 2; side++) {
+@@ -479,12 +479,17 @@ public final class Escape {
+ 
+   /** Whether a via at the place has room on the other layers traces run on as well. */
+   private static boolean fits(Context ctx, int net, Place p) {
++    return fits(ctx, net, p.layer(), p.x(), p.y());
++  }
++
++  /** Whether a via at (x, y), reached on layer {@code on}, has room on the other layers traces run on. */
++  static boolean fits(Context ctx, int net, int on, double x, double y) {
+     for (Layer layer : ctx.layers) {
+-      if (layer.index == p.layer() || !ctx.board.traces(layer.index)) {
++      if (layer.index == on || !ctx.board.traces(layer.index)) {
+         continue;
+       }
+       PlanarMap pmap = layer.pmap;
+-      int t = Paths.locate(pmap, p.x(), p.y());
++      int t = Paths.locate(pmap, x, y);
+       if (t < 0
+           || !Kernel.rooms(
+               pmap.triV,
+@@ -495,8 +500,8 @@ public final class Escape {
+               Sites.keepOff(ctx.board.rules, net),
+               Sites.MIN_ROOM * Sites.SITE_RADIUS,
+               new int[] {t},
+-              new double[] {p.x()},
+-              new double[] {p.y()})[0]) {
++              new double[] {x},
++              new double[] {y})[0]) {
+         return false;
+       }
+     }
+diff --git a/src/main/java/to/etc/rr/plan/Fanout.java b/src/main/java/to/etc/rr/plan/Fanout.java
+index 7e3c1b2..6902cd4 100644
+--- a/src/main/java/to/etc/rr/plan/Fanout.java
++++ b/src/main/java/to/etc/rr/plan/Fanout.java
+@@ -509,6 +509,11 @@ public final class Fanout {
+    * board found none ({@link Diagnosis}): that is the board's doing, whatever is routed later.
+    */
+   public static Dogbone.Result before(Board board, List<Diagnosis.Open> why) {
++    return before(board, why, Set.of());
++  }
++
++  /** The same, but for the pads of {@code skip}: they are not looked at. */
++  public static Dogbone.Result before(Board board, List<Diagnosis.Open> why, Set<Integer> skip) {
+     if (board.pours.isEmpty()) {
+       return new Dogbone.Result(board, List.of(), "");
+     }
+@@ -516,7 +521,7 @@ public final class Fanout {
+     for (int i = 0; i < board.layers.size(); i++) {
+       anchors.add(Exits.anchors(board, i));
+     }
+-    Result f = fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors);
++    Result f = fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip);
+     if (why != null) {
+       why.addAll(f.why());
+     }
+diff --git a/src/test/java/to/etc/rr/RouterTest.java b/src/test/java/to/etc/rr/RouterTest.java
+index ebdaeca..ac7a26c 100644
+--- a/src/test/java/to/etc/rr/RouterTest.java
++++ b/src/test/java/to/etc/rr/RouterTest.java
+@@ -2689,6 +2689,118 @@ class RouterTest {
+     assertTrue(stub);
+   }
+ 
++  /**
++   * T10's trial ({@code plan.PlaneStubs}): the board of {@link
++   * #aPlaneViaIsPlacedBeforeATraceTakesItsRoom} with a second pad of the plane net, routed with the
++   * vias last and the trial on. The second pad's via is laid in the maps, as a stub with a via of
++   * its own inside the plane, and is not placed again among the drawn traces; the drawing is
++   * clean, and the same twice.
++   */
++  @Test
++  void aPlaneViaIsLaidInTheMapsWhenTheSignalsAreRouted() {
++    Supplier<Board> make =
++        () -> {
++          Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
++          Set<Integer> front = Set.of(0);
++          board.pads.add(Pad.rect(0, 1, 10, 1.0, 1.4, 0, 0, "", front));
++          board.pads.add(Pad.rect(1, 2.2, 2, 0.6, 0.6, 1, 0, "", front));
++          board.pads.add(Pad.rect(2, 2.2, 18, 0.6, 0.6, 1, 0, "", front));
++          board.pads.add(Pad.rect(3, 20, 10, 1.0, 1.4, 0, 0, "", front));
++          board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
++          board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(1.5, 1, 29, 19))));
++          return board;
++        };
++    Options last = new Options();
++    last.fanoutFirst = false;
++    RoutingResult after = route(make.get(), last);
++    assertEquals(List.of(0), after.stats.planeLeft); // (as it stands: the pad at the edge is left)
++
++    boolean was = to.etc.rr.plan.PlaneStubs.on;
++    to.etc.rr.plan.PlaneStubs.on = true;
++    try {
++      Board board = make.get();
++      RoutingResult result = route(board, last);
++      assertTrue(result.unrouted.isEmpty(), () -> String.valueOf(result.unrouted));
++      // (the pad at the edge is still left: its one place is in a triangle the trace runs along,
++      // which has no room for a site, and a trace along an edge is not pushed off it)
++      assertEquals(List.of(0), result.stats.planeLeft);
++      assertEquals(0, result.stats.fanout); // (none placed among the drawn traces: pad 3 has its stub)
++      assertClean(board, result);
++      // each pad has a trace from it to a via of its net inside the plane
++      Geometry plane = Geo.box(1.5, 1, 29, 19);
++      for (int pad : List.of(3)) {
++        double[] from = board.pads.get(pad).centre();
++        boolean stub = false;
++        for (var e : result.polylines.entrySet()) {
++          if (result.wireNet.get(e.getKey()) != 0) {
++            continue;
++          }
++          List<double[]> line = e.getValue();
++          for (Pad via : result.vias) {
++            if (via.netId == 0 && plane.contains(Geo.point(via.centre()[0], via.centre()[1]))) {
++              stub |=
++                  (dist(line.get(0), from) < 1e-6 && dist(line.get(line.size() - 1), via.centre()) < 1e-6)
++                      || (dist(line.get(line.size() - 1), from) < 1e-6 && dist(line.get(0), via.centre()) < 1e-6);
++            }
++          }
++        }
++        assertTrue(stub, "pad " + pad + " has no stub to a via in its plane");
++      }
++      // the same routing twice
++      RoutingResult again = route(make.get(), last);
++      assertEquals(result.polylines.keySet(), again.polylines.keySet());
++      for (int w : result.polylines.keySet()) {
++        assertEquals(result.polylines.get(w).size(), again.polylines.get(w).size());
++      }
++    } finally {
++      to.etc.rr.plan.PlaneStubs.on = was;
++    }
++  }
++
++  /**
++   * T10's trial, {@code -Dwe.planes.stubs.first=FILE}: the pad at the edge, which the trial alone
++   * leaves (the trace runs where its via would stand), is named in the file and gets its via before
++   * the routing; the other pad gets its stub as before. No pad is left and the drawing is clean.
++   */
++  @Test
++  void aPlanePadNamedGetsItsViaBeforeTheRouting(@TempDir Path tmp) throws Exception {
++    Supplier<Board> make =
++        () -> {
++          Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
++          Set<Integer> front = Set.of(0);
++          board.pads.add(Pad.rect(0, 1, 10, 1.0, 1.4, 0, 0, "E-1", front));
++          board.pads.add(Pad.rect(1, 2.2, 2, 0.6, 0.6, 1, 0, "", front));
++          board.pads.add(Pad.rect(2, 2.2, 18, 0.6, 0.6, 1, 0, "", front));
++          board.pads.add(Pad.rect(3, 20, 10, 1.0, 1.4, 0, 0, "M-1", front));
++          board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
++          board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(1.5, 1, 29, 19))));
++          return board;
++        };
++    Path names = tmp.resolve("first.txt");
++    java.nio.file.Files.writeString(names, "# the pad at the edge\nE-1\n");
++    Options last = new Options();
++    last.fanoutFirst = false;
++    boolean was = to.etc.rr.plan.PlaneStubs.on;
++    String before = System.getProperty("we.planes.stubs.first");
++    to.etc.rr.plan.PlaneStubs.on = true;
++    System.setProperty("we.planes.stubs.first", names.toString());
++    try {
++      Board board = make.get();
++      RoutingResult result = route(board, last);
++      assertTrue(result.unrouted.isEmpty(), () -> String.valueOf(result.unrouted));
++      assertEquals(List.of(), result.stats.planeLeft);
++      assertEquals(1, result.stats.stubbed); // (the pad in the open)
++      assertClean(board, result);
++    } finally {
++      to.etc.rr.plan.PlaneStubs.on = was;
++      if (before == null) {
++        System.clearProperty("we.planes.stubs.first");
++      } else {
++        System.setProperty("we.planes.stubs.first", before);
++      }
++    }
++  }
++
+   /**
+    * A pad of a wide plane net among the pins of a fine-pitch part: a stub of the net's width cannot
+    * leave it between its neighbours. Where the board's minimum width is known the stub is as wide

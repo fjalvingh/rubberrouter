@@ -1,0 +1,17 @@
+compiled kernels ready (Java 25)
+from pocketbeagle.kicad_pcb/.kicad_pro: local clearances on 3 pads, solder-mask openings wider than the clearance on 3 pads, the hole clearance, 0.25 mm, kept from vias, 2 holes, 2 planes without the area a zone of higher priority takes from them
+rules: trace 0.1524 mm, clearance 0.1524 mm, via 0.635/0.381 mm; 4 layers, 484 pads
+from pocketbeagle.kicad_pro: edge clearance 0.5 mm
+2 nets have a copper plane and are not routed as traces: GND, VDD_3V3B
+layer DigitalGND is a power plane: vias pass, no trace is routed there (--route-power-layers routes on them too)
+187/189 connections routed (Top: 334, VDD: 48, DigitalGND: 0, Bottom: 46; 216 vias), length ratio 1.247, 97.5s -> build/eval-2026-11-17/pbt/f-d13cut/s0/pb.ses
+  unrouted: net /(U1.B12)UART0.TX: U1-B12 -> P1-30: no room in 2 gaps on its way (2 too narrow for its trace with nothing in it, the first on Top between pad U1-B13 and a via of /(U1.B11)I2C1.SCL)
+  unrouted: net /N$22: U1-M16 -> R3-2: no room in 10 gaps on its way (the first on Top between pad SW1-4 and a via of /(U1.P13)USR0); 3 traces in the way
+  2 balls of open connections have no trace out of the array (no way out through gaps with room): U1-B12, U1-M16
+  24 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of /(U1.B11)I2C1.SCL
+    at island of GND: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of /(U1.P13)USR0, a via of /(U1.K16)USBC.D-; traces of /(U1.P13)USR0, /(U1.K14)USBC.ID, /(U1.K15)USBC.D+
+  pours on layers that carry traces: 12 kept as their nets' copper (nothing else in them): GND, SYS_5V, USB_DC (2), VBUS.RAW, VDD_1V8, VDD_3V3A, VDD_3V3AUX, VDD_3V3B, VDD_5V, VDD_RTC, VIN.BAT; 5 left to the fill (other nets' pads in them; routed as if not there): CGND (2), GND (2), VDD_3V3B; routed as traces, having no plane (an island a pad of its net): CGND, SYS_5V, USB_DC, VBUS.RAW, VDD_1V8, VDD_3V3A, VDD_3V3AUX, VDD_5V, VDD_RTC, VIN.BAT
+  dog-bone vias under U1 122 of 122; 122 kept
+measured from pb.ses: smallest gap trace-pad 0.1533, trace-trace 0.1530 (rule 0.1524), trace-edge 0.6133 (rule 0.5), trace-keepout 0.1534 (not inside) mm; 0 crossings; widths as ruled -> OK

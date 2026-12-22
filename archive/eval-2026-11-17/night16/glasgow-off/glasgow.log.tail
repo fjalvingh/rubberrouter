@@ -1,0 +1,40 @@
+  116 of 116 plane pads with no place for a via are joined to their plane by a trace: U7-31, U5-8, R83-1, R67-1, R28-1, R6-2, C32-1, C121-1, C2-1, C17-1, C9-1, C120-1, U8-F6, U8-F7, U8-H6, U8-H7, U8-L6, C31-1, C12-1, C58-1, R53-1, R7-2, R8-2, R1-1, R56-1, NT12-2, R49-1, R51-1, R29-1, R82-1, R52-1, U7-46, U7-57, C5-1, C3-1, C4-1, C6-1, C232-2, C8-1, C7-1, C27-2, U4-3, U4-4, J5-1, J2-1, J6-1, J6-2, U3-4, U3-5, U1-1, U1-8, C1-1, C67-1, C226-2, C117-1, C69-1, C166-1, C216-1, C191-1, C141-1, R57-1, R55-1, C116-1, C60-1, NT5-2, U2-3, U2-7, U2-11, U2-17, U2-27, U2-32, U2-43, U2-44, U2-55, R274-1, U46-2, U46-6, U70-6, NT8-2, R54-2, R9-2, U58-6, U34-6, U9-8, U76-5, U24-2, U24-3, U25-2, U25-3, U6-3, Y3-9, Y3-16, D37-1, J6-4, NT13-2, NT6-2, U12-D1, U12-E4, U11-D1, U11-E4, C77-1, C76-1, J12-1, J12-5, J6-3, R261-1, R262-2, C224-1, C74-1, C75-1, R264-2, C225-1, R260-1, Y3-8, Y3-11, Y3-14
+  ways out laid before routing at U8 88 of 88, U12 13 of 13, U11 13 of 13
+  dog-bone vias under U8 133 of 163, U12 3 of 5, U11 3 of 5; 139 kept
+  differential pairs, each net routed by itself:
+    /FPGA/RAM + LVDS/Z12: P 11.022 mm on F.Cu and In3.Cu, 2 vias; N 14.405 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 3.383 mm, OVER the limit of 0.13 (the default); coupled 2 %, together 54 %
+    /FPGA/RAM + LVDS/Z14: P 11.077 mm on F.Cu and In2.Cu, 2 vias; N 12.766 mm on F.Cu; lengths differ by 1.689 mm, OVER the limit of 0.13 (the default); coupled 17 %, together 67 %
+    /FPGA/RAM + LVDS/Z13: P 14.165 mm on F.Cu and In3.Cu, 2 vias; N 14.983 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.819 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 9 %
+    /FPGA/RAM + LVDS/Z15: P 16.569 mm on F.Cu and In2.Cu, 2 vias; N 22.716 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 6.147 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 14 %
+    /FPGA/RAM + LVDS/Z11: P 12.416 mm on F.Cu and In3.Cu, 2 vias; N 13.638 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 1.222 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 32 %
+    /FPGA/RAM + LVDS/Z9: P 14.650 mm on F.Cu and In2.Cu, 2 vias; N 15.013 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.363 mm, OVER the limit of 0.13 (the default); coupled 46 %, together 81 %
+    /FPGA/RAM + LVDS/Z7: P 16.777 mm on F.Cu and In3.Cu, 2 vias; N 16.490 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.287 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 29 %
+    /FPGA/RAM + LVDS/Z0: P 14.721 mm on F.Cu and In3.Cu, 2 vias; N 12.556 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 2.165 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 7 %
+    /FPGA/RAM + LVDS/Z10: P 9.427 mm on F.Cu; N 10.729 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 1.302 mm, OVER the limit of 0.13 (the default); coupled 34 %, together 93 %
+    /FPGA/RAM + LVDS/Z8: P 12.011 mm on F.Cu and In3.Cu, 2 vias; N 11.311 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.700 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 18 %
+    /FPGA/RAM + LVDS/Z6: P 8.038 mm on F.Cu and In2.Cu, 2 vias; N 8.590 mm on F.Cu; lengths differ by 0.552 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 28 %
+    /FPGA/RAM + LVDS/Z4: P 10.559 mm on F.Cu and In2.Cu, 2 vias; N 12.088 mm on F.Cu and B.Cu, 2 vias; lengths differ by 1.529 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 34 %
+    /FPGA/RAM + LVDS/Z5: P 16.242 mm on F.Cu and In3.Cu, 2 vias; N 15.477 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.765 mm, OVER the limit of 0.13 (the default); coupled 15 %, together 54 %
+    /FPGA/RAM + LVDS/Z3: P 20.438 mm on F.Cu; N 13.337 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 7.102 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 8 %
+    /FPGA/RAM + LVDS/Z1: P 16.413 mm on F.Cu and In2.Cu, 2 vias; N 18.988 mm on F.Cu; lengths differ by 2.575 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 20 %
+    /FPGA/RAM + LVDS/Z2: P 15.192 mm on F.Cu and In2.Cu, 2 vias; N 19.051 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 3.859 mm, OVER the limit of 0.13 (the default); coupled 3 %, together 17 %
+    /ADC/A1: P 66.389 mm on F.Cu and In3.Cu and B.Cu, 2 vias; N 61.683 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 4.706 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 1 %
+    /ADC/A2: P 86.258 mm on F.Cu and In2.Cu and B.Cu, 2 vias; N 82.993 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 3.266 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 40 %
+    /ADC/A3: P 15.886 mm on F.Cu and B.Cu, 1 via; N 33.157 mm on F.Cu and B.Cu, 1 via; lengths differ by 17.271 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 8 %
+    /ADC/A4: P 53.737 mm on F.Cu and In3.Cu and B.Cu, 2 vias; N 48.882 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 4.855 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 3 %
+    /ADC/A2raw: P 5.986 mm on F.Cu and B.Cu, 1 via; N 5.507 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.479 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /USB: P 28.469 mm on F.Cu and B.Cu, 1 via; N 26.564 mm on F.Cu and B.Cu, 1 via; lengths differ by 1.905 mm, OVER the limit of 0.13 (the default); coupled 6 %, together 58 %
+    /ADC/A3raw: P 5.410 mm on F.Cu and B.Cu, 1 via; N 3.734 mm on F.Cu and B.Cu, 1 via; lengths differ by 1.676 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /ADC/A1raw: P 7.649 mm on F.Cu and B.Cu, 1 via; N 5.758 mm on F.Cu and B.Cu, 1 via; lengths differ by 1.891 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /ADC/A4raw: P 5.781 mm on F.Cu and B.Cu, 1 via; N 5.643 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.138 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /IO Banks/Bank A/Vin: P 14.787 mm on B.Cu; N 15.731 mm on B.Cu; lengths differ by 0.944 mm, OVER the limit of 0.13 (the default); coupled 66 %, together 85 %
+    /IO Banks/Bank D/Vin: P 14.829 mm on B.Cu; N 15.791 mm on B.Cu; lengths differ by 0.962 mm, OVER the limit of 0.13 (the default); coupled 63 %, together 84 %
+    /IO Banks/Bank B/Vin: P 14.664 mm on B.Cu; N 15.600 mm on B.Cu; lengths differ by 0.936 mm, OVER the limit of 0.13 (the default); coupled 67 %, together 85 %
+    /IO Banks/Bank C/Vin: P 14.786 mm on B.Cu; N 15.730 mm on B.Cu; lengths differ by 0.944 mm, OVER the limit of 0.13 (the default); coupled 66 %, together 85 %
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    GND: 598 pads, joined; its fill in 1 on In1.Cu, 1 on In4.Cu, 811 on B.Cu pieces
+    +3V3: 99 pads, joined; its fill in 2 on In3.Cu pieces
+    +1V1: 14 pads, joined; its fill in 3 on In3.Cu pieces
+    +1V8: 25 pads, joined; its fill in 8 on In3.Cu pieces
+    -15V: 5 pads, joined; its fill in 8 on In2.Cu pieces
+measured from glasgow.ses: smallest gap trace-pad 0.1000, trace-trace 0.1000 (rule 0.1), trace-edge 0.5170 (rule 0.5), trace-keepout 0.1010 (not inside) mm; 0 crossings; widths as ruled -> OK

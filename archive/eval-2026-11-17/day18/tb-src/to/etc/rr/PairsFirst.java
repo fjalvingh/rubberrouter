@@ -1,0 +1,1065 @@
+package to.etc.rr;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Polygon;
+import to.etc.rr.board.Board;
+import to.etc.rr.board.Obstacle;
+import to.etc.rr.board.Pad;
+import to.etc.rr.board.Pair;
+import to.etc.rr.board.Rules;
+import to.etc.rr.geom.Geo;
+import to.etc.rr.io.Dsn;
+import to.etc.rr.plan.Diagnosis;
+import to.etc.rr.plan.Options;
+import to.etc.rr.plan.OtherLines;
+import to.etc.rr.plan.PairNets;
+import to.etc.rr.plan.Pairs;
+import to.etc.rr.plan.WaysLeft;
+import to.etc.rr.util.Num;
+
+/**
+ * T8: the differential pairs laid first, on a board with nothing else to route, and kept ({@code
+ * -Dwe.pairs.alone}, on with {@code -Dwe.pairs}; the user, 2026-12-10).
+ *
+ * <p>Stage 1 routes the pair nets alone: the pads of every other net, but the plane nets, are copper
+ * of no net, so the pairs go round them and take what room they need. A pair laid whole and clean
+ * ({@link PairNets.Outcome#LAID}) is kept: its traces and vias become locked copper of its nets, as
+ * a DSN's wiring of type fix is, and stage 2 routes the rest of the board round it. Nothing else of
+ * stage 1 is kept (its plane vias and dog-bones are laid again in stage 2).
+ *
+ * <p>A pair that was tried and could not be laid ({@link PairNets.Outcome#FAILED}) stops the run
+ * after stage 1 ({@code -Dwe.pairs.stop}, on): the result holds the pairs that were laid and nothing
+ * else, and says for each pair that was not which it is, where its ends are and why it was not laid,
+ * so that it can be laid by hand (or the placement changed) and the rest routed with it locked.
+ * With the stop off such a pair is routed in stage 2 as two loose nets, and the run has failed all
+ * the same. A pair the router does not lay as one ({@link PairNets.Outcome#NOT_A_PAIR}: too short,
+ * more than two ends, its ends not side by side) is routed in stage 2 as two loose nets, and the run
+ * fails, naming it (the user, 2026-12-10: "route them not as a pair, but still fail the routing"). A
+ * pair too short to need coupling ({@link PairNets.Outcome#SHORT}) is routed so too, with a warning,
+ * and the run does not fail for it (the user, 2026-12-16).
+ */
+public final class PairsFirst {
+  private PairsFirst() {}
+
+  /**
+   * A trial: the run ends after stage 1 whatever became of the pairs, its session the laid pairs
+   * alone ({@code -Dwe.pairs.only}, off): to compare ways of laying them in minutes, not a whole run.
+   */
+  public static final boolean ONLY = Boolean.getBoolean("we.pairs.only");
+
+
+  /** Whether {@code board} is routed so with these options. */
+  static boolean applies(Board board, Options options) {
+    return options.pairs && options.pairsAlone && !board.pairs.isEmpty();
+  }
+
+  /** Routes {@code board} in the two stages. */
+  static RoutingResult route(Board board, Router.Args a) {
+    long t0 = System.nanoTime();
+    boolean stop = (a.options != null ? a.options : new Options()).pairsStop;
+    Set<Integer> pairNets = new HashSet<>();
+    for (Pair p : board.pairs) {
+      pairNets.add(p.p());
+      pairNets.add(p.n());
+    }
+    // Stage 1: the pair nets alone (and the plane nets, whose vias the pairs must leave room for)
+    Board alone = board.shallowCopy();
+    alone.pads = new ArrayList<>();
+    for (Pad q : board.pads) {
+      if (q.netId >= 0 && !pairNets.contains(q.netId) && !board.planeNets.contains(q.netId)) {
+        Pad c = q.copy();
+        c.netId = -1;
+        alone.pads.add(c);
+      } else {
+        alone.pads.add(q);
+      }
+    }
+    List<OtherLines.Line> others = OtherLines.of(board, pairNets);
+    Router.Args firstArgs = a;
+    double price = (a.options != null ? a.options : new Options()).pairsOthers;
+    if (price > 0.0) {
+      firstArgs = copy(a);
+      firstArgs.others = others;
+      firstArgs.othersEach = price;
+    }
+    RoutingResult first = Router.routeOnce(alone, firstArgs);
+    String necked = "";
+    if ((a.options != null ? a.options : new Options()).pairsNeckNeeded && !PairNets.NECK) {
+      Necked n = neckWhereNeeded(board, alone, firstArgs, first);
+      first = n.result();
+      necked = n.said();
+    }
+    if ((a.options != null ? a.options : new Options()).pairsTurnNeeded && !PairNets.TURN) {
+      Necked t = turnWhereNeeded(board, alone, firstArgs, first);
+      first = t.result();
+      necked += t.said();
+    }
+    if (MOVE_VIAS) {
+      Necked t = viasMovedWhereNeeded(board, alone, firstArgs, first);
+      first = t.result();
+      necked += t.said();
+    }
+    if (LEAVE_WAYS) {
+      Necked t = waysLeftWhereNeeded(board, alone, firstArgs, first, pairNets);
+      first = t.result();
+      necked += t.said();
+    }
+    if (Boolean.getBoolean("tb")) {
+      Set<String> failedNow = new HashSet<>();
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l != null && l.outcome() == PairNets.Outcome.FAILED) failedNow.add(p.name());
+      }
+      List<TbGrant> keepG = new ArrayList<>();
+      List<TbGrant> back = new ArrayList<>();
+      for (TbGrant g : TB_GRANTS) {
+        if (g.forPair() != null && !failedNow.isEmpty() && !failedNow.contains(g.pair())) back.add(g); else keepG.add(g);
+      }
+      System.out.println("TB laid " + tbLaid(board, first) + " of " + board.pairs.size() + "; failed " + failedNow + "; grants " + TB_GRANTS.size() + ", to take back " + back.size());
+      for (TbGrant g : TB_GRANTS) System.out.println("TB grant " + g.pair() + " at " + g.end() + (g.forPair() == null ? " (its own)" : " for " + g.forPair()) + (back.contains(g) ? " TAKEN BACK" : ""));
+      if (!back.isEmpty()) {
+        Map<String, Geometry> necks = new TreeMap<>();
+        for (TbGrant g : keepG) necks.merge(g.pair(), g.shape(), Geometry::union);
+        Map<String, Geometry> had = alone.pairNecks;
+        alone.pairNecks = Map.copyOf(necks);
+        RoutingResult again = Router.routeOnce(alone, firstArgs);
+        System.out.println("TB again laid " + tbLaid(board, again) + " of " + board.pairs.size());
+        if (tbLaid(board, again) > tbLaid(board, first)) {
+          first = again;
+          necked += "; a neck given for another pair's sake taken back";
+        } else {
+          alone.pairNecks = had;
+        }
+      }
+    }
+    double firstSeconds = (System.nanoTime() - t0) / 1e9;
+
+    Map<Integer, List<String>> padNames = new TreeMap<>();
+    for (Pad q : board.pads) {
+      if (pairNets.contains(q.netId)) {
+        padNames.computeIfAbsent(q.netId, k -> new ArrayList<>()).add(q.name);
+      }
+    }
+    Set<Integer> keptNets = new HashSet<>();
+    List<Pair> laid = new ArrayList<>();
+    List<Pair> failed = new ArrayList<>();
+    List<Pair> notPairs = new ArrayList<>();
+    List<Pair> shortPairs = new ArrayList<>();
+    for (Pair p : board.pairs) {
+      PairNets.Laid l = first.pairLaid.get(p.name());
+      if (l == null) {
+        continue; // (not routed as a pair: on the board already, its traces kept)
+      }
+      switch (l.outcome()) {
+        case LAID -> {
+          laid.add(p);
+          keptNets.add(p.p());
+          keptNets.add(p.n());
+        }
+        case FAILED -> failed.add(p);
+        case NOT_A_PAIR -> notPairs.add(p);
+        case SHORT -> shortPairs.add(p);
+      }
+    }
+    Map<String, Pairs.Report> firstReport = new LinkedHashMap<>();
+    for (Pairs.Report r : first.pairs) {
+      firstReport.put(r.pair().name(), r);
+    }
+    List<String> said = new ArrayList<>();
+    for (Pair p : failed) {
+      said.add(failedNote(p, first, padNames, firstReport.get(p.name()), stop));
+    }
+    for (Pair p : notPairs) {
+      said.add(
+          p.name() + " (" + ends(p, padNames) + "): not a pair the router lays as one, routed as two loose nets: "
+              + reason(firstReport.get(p.name())));
+    }
+
+    List<String> warned = new ArrayList<>();
+    for (Pair p : shortPairs) {
+      warned.add(p.name() + " (" + ends(p, padNames) + "): routed as two loose nets: " + reason(firstReport.get(p.name())));
+    }
+
+    Copper copper = Copper.of(first, keptNets);
+    String crossed = crossed(board, others, copper, price);
+    if ((!failed.isEmpty() && stop) || ONLY) {
+      RoutingResult out = copper.alone(first);
+      out.pairsFailed = List.copyOf(said);
+      out.pairsShort = List.copyOf(warned);
+      out.stopped = !failed.isEmpty() && stop;
+      out.stats.paired =
+          first.stats.paired
+              + "; laid alone first: "
+              + laid.size()
+              + " of "
+              + (laid.size() + failed.size() + notPairs.size() + shortPairs.size())
+              + (out.stopped
+                  ? ", the run stopped there (-Dwe.pairs.stop=false routes the rest all the same)"
+                  : ", the run ends there (-Dwe.pairs.only)")
+              + necked
+                + "; "
+              + crossed;
+      out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
+      return out;
+    }
+
+    // Stage 2: the laid pairs locked, the rest routed round them as loose nets
+    Board rest = board.shallowCopy();
+    rest.obstacles = new ArrayList<>(board.obstacles);
+    rest.obstacles.addAll(copper.obstacles(board.rules));
+    Router.Args second = copy(a);
+    second.options = (a.options != null ? a.options : new Options()).copy();
+    second.options.pairs = false;
+    RoutingResult then = Router.routeOnce(rest, second);
+    RoutingResult out = copper.into(then, board);
+    List<Pairs.Report> reports = new ArrayList<>();
+    for (Pairs.Report r : then.pairs) {
+      Pairs.Report one = firstReport.get(r.pair().name());
+      PairNets.Laid l = first.pairLaid.get(r.pair().name());
+      if (one != null && l != null && l.outcome() == PairNets.Outcome.LAID) {
+        reports.add(one.withHow(one.how() + ", laid alone first and kept"));
+      } else if (one != null && l != null && l.outcome() == PairNets.Outcome.SHORT) {
+        reports.add(r.withHow("routed as two loose nets, a warning: " + reason(one)));
+      } else if (one != null && l != null) {
+        reports.add(r.withHow("routed as two loose nets, the run has failed: " + reason(one)));
+      } else {
+        reports.add(r);
+      }
+    }
+    out.pairs = List.copyOf(reports);
+    out.pairLaid = first.pairLaid;
+    out.pairsFailed = List.copyOf(said);
+    out.pairsShort = List.copyOf(warned);
+    int counted = 0;
+    for (Pair p : laid) {
+      counted += Math.max(0, padNames.getOrDefault(p.p(), List.of()).size() - 1);
+      counted += Math.max(0, padNames.getOrDefault(p.n(), List.of()).size() - 1);
+    }
+    out.stats.connections += counted;
+    out.stats.routed += counted;
+    out.stats.completion = out.stats.connections == 0 ? 1.0 : (double) out.stats.routed / out.stats.connections;
+    out.stats.paired =
+        first.stats.paired
+            + "; laid alone first ("
+            + Num.fixed(firstSeconds, 1)
+            + " s) and kept: "
+            + laid.size()
+            + " of "
+            + (laid.size() + failed.size() + notPairs.size() + shortPairs.size())
+            + (warned.isEmpty() ? "" : "; " + warned.size() + " too short to need coupling, routed as two loose nets")
+            + (said.isEmpty() ? "" : "; the run has failed: " + said.size() + " not as asked")
+            + necked
+            + "; "
+            + crossed;
+    out.stats.timeTotal = (System.nanoTime() - t0) / 1e9;
+    return out;
+  }
+
+  /** Stage 1 as it ended with the neck where needed, and what that said ("" if no pair needed it). */
+  record Necked(RoutingResult result, String said) {}
+
+  /** An end of a pair where it may neck down: the part's name and its pin field in the pair's rule areas. */
+  record NeckEnd(String name, Geometry shape) {}
+
+  /**
+   * The neck only where a pair needs it ({@link Options#pairsNeckNeeded}). Stage 1 was routed with
+   * every pair at its full width. Each pair that could not be laid gets a neck at one end more, the
+   * end nearest where its routing stayed open of those it has one at ({@link #neckEnds}), and stage
+   * 1 is routed again; a pair necked at an end and still not laid there for another pair's trace in
+   * its way has that pair necked at the same part as well (pairs crowding at a connector). So until
+   * every pair is laid or nothing is left to neck. A pair so
+   * narrows only inside the pin field of a part it ends at, not wherever it passes a rule area that
+   * would let it (the mainboard, 2026-12-12: with the neck in every area each of the nine pairs ran
+   * 3 to 26 mm narrow, where all nine are laid at full width).
+   */
+  record TbGrant(String pair, String end, Geometry shape, String forPair) {}
+  static final List<TbGrant> TB_GRANTS = new ArrayList<>();
+  static int tbLaid(Board board, RoutingResult r) {
+    int n = 0;
+    for (Pair p : board.pairs) {
+      PairNets.Laid l = r.pairLaid.get(p.name());
+      if (l != null && l.outcome() == PairNets.Outcome.LAID) n++;
+    }
+    return n;
+  }
+  static Necked neckWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first) {
+    Map<String, Geometry> granted = new TreeMap<>();
+    Map<String, List<String>> grantedAt = new LinkedHashMap<>();
+    Map<String, List<NeckEnd>> endsOf = new HashMap<>();
+    int again = 0;
+    long t0 = System.nanoTime();
+    while (true) {
+      boolean more = false;
+      Map<Integer, Pair> pairOf = new HashMap<>();
+      for (Pair q : board.pairs) {
+        pairOf.put(q.p(), q);
+        pairOf.put(q.n(), q);
+        PairNets.Laid ql = first.pairLaid.get(q.name());
+        if (ql != null && ql.net() >= 0) {
+          pairOf.put(ql.net(), q);
+        }
+      }
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l == null || l.outcome() != PairNets.Outcome.FAILED) {
+          continue;
+        }
+        List<NeckEnd> ends = endsOf.computeIfAbsent(p.name(), k -> neckEnds(board, p));
+        List<String> had = grantedAt.computeIfAbsent(p.name(), k -> new ArrayList<>());
+        List<String> before = List.copyOf(had);
+        List<Geometry> open = new ArrayList<>();
+        Set<Pair> inWay = new java.util.LinkedHashSet<>();
+        for (Diagnosis.Open o : first.why) {
+          if (!o.planePad() && (o.net() == p.p() || o.net() == p.n() || o.net() == l.net())) {
+            if (Double.isFinite(o.x()) && Double.isFinite(o.y())) {
+              open.add(Geo.point(o.x(), o.y()));
+            }
+            for (Diagnosis.Blocker b : o.blockers()) {
+              Pair q = pairOf.get(b.net());
+              if (q != null && q != p) {
+                inWay.add(q);
+              }
+            }
+          }
+        }
+        // (necked at an end and still not laid for another pair's trace in the way: the pairs crowd
+        // there, and each pair in its way narrows at that part too)
+        for (Pair q : inWay) {
+          List<String> qHad = grantedAt.computeIfAbsent(q.name(), k -> new ArrayList<>());
+          for (NeckEnd e : endsOf.computeIfAbsent(q.name(), k -> neckEnds(board, q))) {
+            if (before.contains(e.name()) && !qHad.contains(e.name())) {
+              qHad.add(e.name());
+              granted.merge(q.name(), e.shape(), Geometry::union);
+              TB_GRANTS.add(new TbGrant(q.name(), e.name(), e.shape(), p.name()));
+              more = true;
+            }
+          }
+        }
+        NeckEnd best = null;
+        double near = Double.POSITIVE_INFINITY;
+        for (NeckEnd e : ends) {
+          if (had.contains(e.name())) {
+            continue;
+          }
+          double d = Double.POSITIVE_INFINITY;
+          for (Geometry q : open) {
+            d = Math.min(d, e.shape().distance(q));
+          }
+          if (best == null || d < near - 1e-9) {
+            best = e;
+            near = d;
+          }
+        }
+        if (best != null) {
+          had.add(best.name());
+          granted.merge(p.name(), best.shape(), Geometry::union);
+          TB_GRANTS.add(new TbGrant(p.name(), best.name(), best.shape(), null));
+          more = true;
+        }
+      }
+      if (!more) {
+        break;
+      }
+      alone.pairNecks = Map.copyOf(granted);
+      first = Router.routeOnce(alone, args);
+      again++;
+    }
+    if (granted.isEmpty()) {
+      return new Necked(first, "");
+    }
+    List<String> each = new ArrayList<>();
+    for (var e : grantedAt.entrySet()) {
+      if (e.getValue().isEmpty()) {
+        continue;
+      }
+      PairNets.Laid l = first.pairLaid.get(e.getKey());
+      each.add(e.getKey() + " at " + String.join(" and ", e.getValue())
+          + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
+    }
+    return new Necked(first, "; necked down where needed: " + String.join(", ", each) + " (the pairs laid again "
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * T8 ({@code -Dwe.pairs.moveVias}, on since 2026-12-17): a pair not laid for a gap too narrow at a via to a
+   * plane of the router's own gets the next round's plane vias kept off that gap ({@link
+   * Board#planeViaKeep}: a disc of the pair's width and clearance round the gap's middle, as copper of
+   * the pair's net),
+   * and the pairs are laid again; at most {@link #MOVE_ROUNDS} rounds. CPArti's USB_D_P/_N: the gap
+   * between C4-1's plane via and C2-2 held 4.18 base traces where the pair needs 4.29 (2026-12-17).
+   */
+  static final boolean MOVE_VIAS = !"false".equals(System.getProperty("we.pairs.moveVias"));
+
+  /** The most rounds {@link #MOVE_VIAS} lays the pairs again. */
+  static final int MOVE_ROUNDS = 3;
+
+  static Necked viasMovedWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first) {
+    List<double[]> keep = new ArrayList<>(alone.planeViaKeep);
+    Set<String> moved = new java.util.TreeSet<>();
+    int again = 0;
+    long t0 = System.nanoTime();
+    while (again < MOVE_ROUNDS) {
+      int before = keep.size();
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l == null || l.outcome() != PairNets.Outcome.FAILED || l.net() < 0) {
+          continue;
+        }
+        double w = Math.max(board.rules.width(p.p()), Double.isNaN(p.width()) ? 0.0 : p.width());
+        double gap = Double.isNaN(p.gap()) ? board.rules.clearance : p.gap();
+        double r = 2.0 * w + gap + board.rules.clearance(p.p()); // (the pair's width and its clearance)
+        for (to.etc.rr.plan.Diagnosis.Open o : first.why) {
+          if (o.net() != l.net()) {
+            continue;
+          }
+          for (to.etc.rr.plan.Diagnosis.Tight t : o.tight()) {
+            boolean planeVia = (t.a() != null && t.a().kind() == to.etc.rr.plan.Diagnosis.Kind.PLANE_VIA)
+                || (t.b() != null && t.b().kind() == to.etc.rr.plan.Diagnosis.Kind.PLANE_VIA);
+            boolean known = false;
+            for (double[] k : keep) {
+              known |= k[0] == t.layer() && Math.hypot(k[1] - t.x(), k[2] - t.y()) < 1e-6;
+            }
+            if (planeVia && !known) {
+              keep.add(new double[] {t.layer(), t.x(), t.y(), r, l.net()});
+              moved.add(p.name());
+            }
+          }
+        }
+      }
+      if (keep.size() == before) {
+        break;
+      }
+      alone.planeViaKeep = List.copyOf(keep);
+      first = Router.routeOnce(alone, args);
+      again++;
+    }
+    if (moved.isEmpty()) {
+      return new Necked(first, "");
+    }
+    List<String> each = new ArrayList<>();
+    for (String name : moved) {
+      PairNets.Laid l = first.pairLaid.get(name);
+      each.add(name + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
+    }
+    return new Necked(first, "; plane vias moved off their way: " + String.join(", ", each) + " (the pairs laid again "
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * T8 ({@code -Dwe.pairs.leaveWays}, a trial, off): a ball of another net that the laid pairs shut in,
+   * so that it gets neither a way out nor a dog-bone any more where it had one on the board without
+   * them ({@link WaysLeft}), has that one place kept free, and the pairs are laid again round it; at
+   * most {@link #LEAVE_ROUNDS} rounds. Kept is the round with the fewest balls shut in that lays every
+   * pair the first did. Glasgow's U8 (2026-12-17): K1, K2, K3, P7, J3 and N7 shut in by the
+   * pairs' vias and traces in the gaps round them, and open at the end of every run.
+   */
+  static final boolean LEAVE_WAYS = Boolean.getBoolean("we.pairs.leaveWays");
+
+  /**
+   * A trial with {@link #LEAVE_WAYS} ({@code -Dwe.pairs.leavePads}, off): the same for the pads of
+   * other parts that the laid pairs leave no place for a via ({@link WaysLeft#shutPads}).
+   */
+  static final boolean LEAVE_PADS = Boolean.getBoolean("we.pairs.leavePads");
+
+  /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
+  static final int LEAVE_ROUNDS = 6;
+
+  /**
+   * The rounds of {@link #LEAVE_WAYS}. A pair that was laid and is not with the places kept free may
+   * first have a lead turned (as {@link #turnWhereNeeded} gives it), and if it had that already, the
+   * kept place nearest to where it is stuck is given back, for good.
+   */
+  static Necked waysLeftWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first, Set<Integer> pairNets) {
+    long t0 = System.nanoTime();
+    Options options = args.options != null ? args.options : new Options();
+    RoutingResult best = first;
+    List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets);
+    if (shut.isEmpty()) {
+      return new Necked(first, "");
+    }
+    Set<String> laid = laidPairs(first);
+    List<String> rounds = new ArrayList<>(List.of(laid.size() + " laid, " + names(shut) + " shut in"));
+    List<WaysLeft.Way> now = shut;
+    Map<String, WaysLeft.Way> kept = new LinkedHashMap<>();
+    Set<String> givenBack = new java.util.TreeSet<>();
+    List<Obstacle> given = alone.obstacles;
+    RoutingResult last = first;
+    for (int again = 0; again < LEAVE_ROUNDS; again++) {
+      boolean more = false;
+      for (WaysLeft.Way w : now) {
+        more |= !givenBack.contains(w.ball()) && kept.putIfAbsent(w.ball(), w) == null;
+      }
+      Set<String> turned = new java.util.TreeSet<>(alone.pairTurns);
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = last.pairLaid.get(p.name());
+        if (!laid.contains(p.name()) || l == null || l.outcome() == PairNets.Outcome.LAID) {
+          continue;
+        }
+        if (options.pairsTurnNeeded && turned.add(p.name())) {
+          more = true;
+        } else {
+          String ball = inWay(board, p, l, last, kept);
+          if (ball != null) {
+            kept.remove(ball);
+            givenBack.add(ball);
+            more = true;
+          }
+        }
+      }
+      if (!more) {
+        break; // (nothing more to ask for or to give)
+      }
+      alone.pairTurns = Set.copyOf(turned);
+      alone.obstacles = new ArrayList<>(given);
+      for (WaysLeft.Way w : kept.values()) {
+        alone.obstacles.addAll(w.kept());
+      }
+      last = Router.routeOnce(alone, args);
+      now = shutIn(board, last, options, pairNets);
+      Set<String> has = laidPairs(last);
+      Set<String> lost = new java.util.TreeSet<>(laid);
+      lost.removeAll(has);
+      rounds.add(has.size() + " laid" + (lost.isEmpty() ? "" : " (not " + String.join(", ", lost) + ")") + ", " + names(now) + " shut in");
+      if (has.containsAll(laid) && now.size() < shut.size()) {
+        best = last;
+        shut = now;
+      }
+      if (shut.isEmpty()) {
+        break;
+      }
+    }
+    alone.obstacles = given;
+    return new Necked(best, "; ways kept free for the balls the pairs shut in: " + String.join("; then ", rounds)
+        + " (" + (best == first ? "no round kept" : shut.size() + " left")
+        + (givenBack.isEmpty() ? "" : "; given back: " + String.join(", ", givenBack))
+        + ", " + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * The ball whose kept place stands nearest to where pair {@code p} is stuck: to the gaps without
+   * room on its way or the place its trace broke a rule, or where neither is known to its pads. Null
+   * if no place is kept.
+   */
+  private static String inWay(Board board, Pair p, PairNets.Laid l, RoutingResult r, Map<String, WaysLeft.Way> kept) {
+    List<Geometry> at = new ArrayList<>();
+    for (Diagnosis.Open o : r.why) {
+      if (o.planePad() || (o.net() != p.p() && o.net() != p.n() && o.net() != l.net())) {
+        continue;
+      }
+      if (Double.isFinite(o.x()) && Double.isFinite(o.y())) {
+        at.add(Geo.point(o.x(), o.y()));
+      }
+      for (Diagnosis.Tight t : o.tight()) {
+        at.add(Geo.point(t.x(), t.y()));
+      }
+    }
+    if (at.isEmpty()) {
+      for (Pad q : board.pads) {
+        if (q.netId == p.p() || q.netId == p.n()) {
+          at.add(q.shape);
+        }
+      }
+    }
+    String best = null;
+    double near = Double.POSITIVE_INFINITY;
+    for (WaysLeft.Way w : kept.values()) {
+      for (Obstacle o : w.kept()) {
+        for (Geometry g : at) {
+          double d = o.shape.distance(g);
+          if (d < near - 1e-9) {
+            near = d;
+            best = w.ball();
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  private static String names(List<WaysLeft.Way> ways) {
+    List<String> out = new ArrayList<>();
+    for (WaysLeft.Way w : ways) {
+      out.add(w.ball());
+    }
+    return ways.size() + (out.isEmpty() ? "" : " (" + String.join(", ", out) + ")");
+  }
+
+  private static Set<String> laidPairs(RoutingResult r) {
+    Set<String> out = new java.util.TreeSet<>();
+    for (var e : r.pairLaid.entrySet()) {
+      if (e.getValue().outcome() == PairNets.Outcome.LAID) {
+        out.add(e.getKey());
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Of the pairs' nets those whose balls need no way out kept: all but the nets of a pair left out of
+   * the first stage or too short for it. The second stage routes those two as any other nets, and
+   * the laid pairs can shut their balls in as well (ulx3s's FPDI_CLK at U1-A17, 2026-12-17).
+   */
+  static Set<Integer> laidAsPairs(List<Pair> pairs, Map<String, PairNets.Laid> laid, Set<Integer> pairNets) {
+    Set<Integer> out = new HashSet<>(pairNets);
+    for (Pair p : pairs) {
+      PairNets.Laid l = laid.get(p.name());
+      if (l != null && (l.outcome() == PairNets.Outcome.NOT_A_PAIR || l.outcome() == PairNets.Outcome.SHORT)) {
+        out.remove(p.p());
+        out.remove(p.n());
+      }
+    }
+    return out;
+  }
+
+  /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */
+  private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets) {
+    Set<Integer> nets = new HashSet<>();
+    for (Pair p : board.pairs) {
+      PairNets.Laid l = r.pairLaid.get(p.name());
+      if (l != null && l.outcome() == PairNets.Outcome.LAID) {
+        nets.add(p.p());
+        nets.add(p.n());
+      }
+    }
+    Board ready = board;
+    if (options.narrow) {
+      ready = Router.neck(ready).board();
+      if (options.ends) {
+        ready = Router.ends(ready).board();
+      }
+    }
+    Board with = ready.shallowCopy();
+    with.obstacles = new ArrayList<>(ready.obstacles);
+    with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
+    Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
+    List<WaysLeft.Way> out = new ArrayList<>(WaysLeft.shut(ready, with, options, not));
+    if (LEAVE_PADS) {
+      out.addAll(WaysLeft.shutPads(ready, with, not));
+    }
+    return out;
+  }
+
+  /**
+   * The turn only where a pair needs it ({@link Options#pairsTurnNeeded}). Stage 1 was routed with no
+   * lead turned. Each pair that could not be laid, and was not yet allowed it, may now have a lead
+   * turned round the other net's pad at a fanned-in end ({@link Board#pairTurns}), and stage 1 is
+   * routed again; so until no pair left open was routed without the turn. A pair twisted between its
+   * ends (Glasgow's Z6: N above P at the connector, P above N at the FPGA) is laid so; one whose way
+   * out the turned lead then takes (Z10, beside Z6) is turned in the next round. Given to every pair
+   * ({@code -Dwe.pairs.turn}) the turn changes the ends of pairs that need none, and on Glasgow two
+   * pairs were lost for it at a connector's ends (2026-12-12).
+   */
+  static Necked turnWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first) {
+    Set<String> granted = new java.util.TreeSet<>();
+    int again = 0;
+    long t0 = System.nanoTime();
+    while (true) {
+      boolean more = false;
+      for (Pair p : board.pairs) {
+        PairNets.Laid l = first.pairLaid.get(p.name());
+        if (l != null && l.outcome() == PairNets.Outcome.FAILED && granted.add(p.name())) {
+          more = true;
+        }
+      }
+      if (!more) {
+        break;
+      }
+      alone.pairTurns = Set.copyOf(granted);
+      first = Router.routeOnce(alone, args);
+      again++;
+    }
+    if (granted.isEmpty()) {
+      return new Necked(first, "");
+    }
+    List<String> each = new ArrayList<>();
+    for (String name : granted) {
+      PairNets.Laid l = first.pairLaid.get(name);
+      each.add(name + (l != null && l.outcome() == PairNets.Outcome.LAID ? " (laid)" : " (not laid)"));
+    }
+    return new Necked(first, "; turned where needed: " + String.join(", ", each) + " (the pairs laid again "
+        + again + (again == 1 ? " time, " : " times, ") + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /**
+   * The ends of a pair where it may neck down: for each part its pads are on (a pad of no part: the
+   * pads in the same rule area), that part's pads' hull grown by twice the pair's width, inside the rule
+   * areas where a rule gives the pair another gap ({@link Pair#areaGap}). An end in none of those
+   * areas is not one.
+   */
+  static List<NeckEnd> neckEnds(Board board, Pair p) {
+    to.etc.rr.board.Locals l = board.rules.locals;
+    if (l == null || p.areaGap().isEmpty()) {
+      return List.of();
+    }
+    List<Geometry> areas = new ArrayList<>();
+    for (to.etc.rr.board.Locals.Area a : l.areas) {
+      if (p.areaGap().containsKey(a.name)) {
+        areas.add(a.shape);
+      }
+    }
+    if (areas.isEmpty()) {
+      return List.of();
+    }
+    Geometry where = Geo.union(areas);
+    Map<Integer, Pad> byId = new HashMap<>();
+    for (Pad q : board.pads) {
+      byId.put(q.padId, q);
+    }
+    Map<Integer, to.etc.rr.board.Component> partOf = new HashMap<>();
+    for (to.etc.rr.board.Component c : board.components) {
+      for (int id : c.pads) {
+        partOf.putIfAbsent(id, c);
+      }
+    }
+    double w = board.rules.width(p.p());
+    double gap = Double.isNaN(p.gap()) ? board.rules.clearance : p.gap();
+    // (twice the pair's width: past the last pin the neck's core reaches beyond the band where the
+    // sides move apart again, so the pair is out of the field before it widens)
+    double grow = 2.0 * (2.0 * Math.max(w, Double.isNaN(p.width()) ? 0.0 : p.width()) + gap);
+    Map<String, List<Geometry>> fields = new LinkedHashMap<>();
+    for (Pad q : board.pads) {
+      if ((q.netId != p.p() && q.netId != p.n()) || q.isVia || q.boneOf >= 0) {
+        continue;
+      }
+      to.etc.rr.board.Component c = partOf.get(q.padId);
+      String name = c != null ? c.reference : q.name;
+      if (fields.containsKey(name)) {
+        continue;
+      }
+      List<Geometry> field = new ArrayList<>();
+      if (c != null) {
+        for (int id : c.pads) {
+          Pad r = byId.get(id);
+          if (r != null) {
+            field.add(r.shape);
+          }
+        }
+      } else {
+        for (Geometry a : areas) {
+          if (a.intersects(q.shape)) {
+            for (Pad r : board.pads) {
+              if (!r.isVia && a.intersects(r.shape)) {
+                field.add(r.shape);
+              }
+            }
+          }
+        }
+        field.add(q.shape);
+      }
+      fields.put(name, field);
+    }
+    List<NeckEnd> out = new ArrayList<>();
+    for (var e : fields.entrySet()) {
+      Geometry shape = Geo.buffer(Geo.union(e.getValue()).convexHull(), grow).intersection(where);
+      if (!shape.isEmpty() && shape.getArea() > 1e-9) {
+        out.add(new NeckEnd(e.getKey(), shape));
+      }
+    }
+    return out;
+  }
+
+  /** What the laid pairs leave the rest: the other nets' lines across them ({@link OtherLines}), by pair. */
+  private static String crossed(Board board, List<OtherLines.Line> others, Copper copper, double price) {
+    Map<Integer, String> pairOf = new TreeMap<>();
+    for (Pair p : board.pairs) {
+      pairOf.put(p.p(), p.name());
+      pairOf.put(p.n(), p.name());
+    }
+    OtherLines.Crossed c = OtherLines.count(others, board.layers.size(), copper.obstacles(board.rules), pairOf);
+    List<String> by = new ArrayList<>();
+    for (var e : c.perPair().entrySet()) {
+      by.add(e.getKey() + " " + e.getValue()[1]);
+    }
+    return c.said() + (price > 0.0 ? " (priced at " + Num.fixed(price, 2) + " pitches a line)" : "") + (by.isEmpty() ? "" : "; by pair: " + String.join(", ", by));
+  }
+
+  /** What became of the pair, as its report says (without the coupling, which says nothing here). */
+  private static String how(Pairs.Report r) {
+    return r == null || r.how().isEmpty() ? "not routed" : r.how();
+  }
+
+  /** Why a pair that is not laid is not, without what was done with it then. */
+  private static String reason(Pairs.Report r) {
+    return how(r).replaceFirst("^not routed: ", "").replaceFirst("^routed as two loose nets(, a warning)?: ", "");
+  }
+
+  /** "P U2-A3, J1603-5; N U2-A4, J1603-6". */
+  private static String ends(Pair p, Map<Integer, List<String>> padNames) {
+    return "P " + String.join(", ", padNames.getOrDefault(p.p(), List.of()))
+        + "; N " + String.join(", ", padNames.getOrDefault(p.n(), List.of()));
+  }
+
+  /** Which pair, where its ends are, why it was not laid, and where its routing stayed open. */
+  private static String failedNote(Pair p, RoutingResult first, Map<Integer, List<String>> padNames, Pairs.Report r, boolean stop) {
+    StringBuilder b = new StringBuilder();
+    b.append(p.name()).append(" (").append(ends(p, padNames)).append("): not laid as a pair: ").append(how(r));
+    PairNets.Laid l = first.pairLaid.get(p.name());
+    Set<Integer> nets = new HashSet<>(List.of(p.p(), p.n()));
+    if (l != null && l.net() >= 0) {
+      nets.add(l.net());
+    }
+    List<String> where = new ArrayList<>();
+    for (Diagnosis.Open o : first.why) {
+      if (!o.planePad() && nets.contains(o.net()) && where.size() < 3) {
+        String w = to.etc.rr.cli.Cli.whyNote(o, first.board);
+        if (o.layer() >= 0 && o.layer() < first.board.layers.size() && !w.contains(" at (")) {
+          w += " (" + first.board.layers.get(o.layer()) + " at (" + Num.fixed(o.x(), 3) + ", " + Num.fixed(o.y(), 3) + "))";
+        }
+        where.add(w);
+      }
+    }
+    if (!where.isEmpty()) {
+      b.append("; open where: ").append(String.join("; ", where));
+    }
+    if (!stop) {
+      b.append("; routed as two loose nets (-Dwe.pairs.stop=false)");
+    }
+    return b.toString();
+  }
+
+  private static Router.Args copy(Router.Args a) {
+    Router.Args c = new Router.Args();
+    c.params = a.params;
+    c.options = a.options;
+    c.seed = a.seed;
+    c.drcRounds = a.drcRounds;
+    c.dropViolators = a.dropViolators;
+    c.workers = a.workers;
+    c.progress = a.progress;
+    c.events = a.events;
+    c.resume = a.resume;
+    c.checkpoints = a.checkpoints;
+    c.stop = a.stop;
+    c.maps = a.maps;
+    c.overrides = a.overrides;
+    c.others = a.others;
+    c.othersEach = a.othersEach;
+    return c;
+  }
+
+  /** The copper of the laid pairs in stage 1's result: its traces (as they are written) and vias. */
+  record Copper(
+      RoutingResult from,
+      List<Integer> wires,
+      List<Pad> vias) {
+
+    static Copper of(RoutingResult r, Set<Integer> nets) {
+      List<Integer> wires = new ArrayList<>();
+      for (var e : new TreeMap<>(r.wireNet).entrySet()) {
+        if (nets.contains(e.getValue()) && r.polylines.containsKey(e.getKey())) {
+          wires.add(e.getKey());
+        }
+      }
+      List<Pad> vias = new ArrayList<>();
+      for (Pad v : r.vias) {
+        if (nets.contains(v.netId)) {
+          vias.add(v);
+        }
+      }
+      return new Copper(r, wires, vias);
+    }
+
+    /** Stage 1's result with only this copper in it: what a stopped run gives. */
+    RoutingResult alone(RoutingResult r) {
+      Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
+      Map<Integer, Integer> wireNet = new LinkedHashMap<>();
+      Map<Integer, Integer> wireLayer = new LinkedHashMap<>();
+      Map<Integer, List<List<double[]>>> drops = new LinkedHashMap<>();
+      Map<Integer, Double> caps = new LinkedHashMap<>();
+      Map<Integer, Double> widths = new LinkedHashMap<>();
+      Map<Integer, Integer> widthNet = new LinkedHashMap<>();
+      for (int w : wires) {
+        lines.put(w, r.polylines.get(w));
+        wireNet.put(w, r.wireNet.get(w));
+        wireLayer.put(w, r.wireLayer.get(w));
+        copyIf(r.teardrops, drops, w, w);
+        copyIf(r.wireCap, caps, w, w);
+        copyIf(r.wireWidth, widths, w, w);
+        copyIf(r.widthNet, widthNet, w, w);
+      }
+      RoutingResult out =
+          new RoutingResult(r.board, r.layers, r.connections, lines, wireNet, wireLayer, List.of(), List.copyOf(r.unrouted), List.copyOf(vias), drops, r.stats);
+      out.kept = r.kept;
+      out.wireCap = caps;
+      out.wireWidth = widths;
+      out.widthNet = widthNet;
+      out.why = r.why;
+      out.pairs = r.pairs;
+      out.pairLaid = r.pairLaid;
+      out.lostPairs = r.lostPairs;
+      out.stats.wires = wires.size();
+      out.stats.vias = vias.size();
+      return out;
+    }
+
+    /** Stage 2's result with this copper added to it, under wire and pad numbers of its own. */
+    RoutingResult into(RoutingResult r, Board given) {
+      Map<Integer, List<double[]>> lines = new LinkedHashMap<>(r.polylines);
+      Map<Integer, Integer> wireNet = new LinkedHashMap<>(r.wireNet);
+      Map<Integer, Integer> wireLayer = new LinkedHashMap<>(r.wireLayer);
+      Map<Integer, List<List<double[]>>> drops = new LinkedHashMap<>(r.teardrops);
+      Map<Integer, Double> caps = new LinkedHashMap<>(r.wireCap);
+      Map<Integer, Double> widths = new LinkedHashMap<>(r.wireWidth);
+      Map<Integer, Integer> widthNet = new LinkedHashMap<>(r.widthNet);
+      int next = 1;
+      for (int w : r.polylines.keySet()) {
+        next = Math.max(next, w + 1);
+      }
+      for (int w : r.connections.keySet()) {
+        next = Math.max(next, w + 1);
+      }
+      // (each run of one width a trace of its own at that width: a lead of a pair is drawn as its
+      // lead net, whose rules only stage 1's board has; stage 2's would draw it at the class width)
+      for (int w : wires) {
+        boolean first = true;
+        for (Run run : runs(from, from.board.rules, w)) {
+          int id = next++;
+          lines.put(id, new ArrayList<>(run.points()));
+          wireNet.put(id, from.wireNet.get(w));
+          wireLayer.put(id, from.wireLayer.get(w));
+          widths.put(id, run.width());
+          if (first) {
+            copyIf(from.teardrops, drops, w, id);
+            first = false;
+          }
+        }
+      }
+      int nextPad = 0;
+      for (Pad p : r.board.pads) {
+        nextPad = Math.max(nextPad, p.padId + 1);
+      }
+      for (Pad p : r.vias) {
+        nextPad = Math.max(nextPad, p.padId + 1);
+      }
+      List<Pad> allVias = new ArrayList<>(r.vias);
+      for (Pad v : vias) {
+        Pad c = v.copy();
+        c.padId = nextPad++;
+        allVias.add(c);
+      }
+      RoutingResult out =
+          new RoutingResult(r.board, r.layers, r.connections, lines, wireNet, wireLayer, r.violations, r.unrouted, allVias, drops, r.stats);
+      out.kept = r.kept;
+      out.wireCap = caps;
+      out.wireWidth = widths;
+      out.widthNet = widthNet;
+      out.wirePads = r.wirePads;
+      out.why = r.why;
+      out.viaBlame = r.viaBlame;
+      out.planes = r.planes;
+      out.escapes = r.escapes;
+      out.stuck = r.stuck;
+      out.lostPairs = r.lostPairs;
+      out.stats.wires += wires.size();
+      out.stats.vias += vias.size();
+      return out;
+    }
+
+    /**
+     * The copper as locked copper of its nets ({@link Obstacle#wired}): each trace at the widths it
+     * is written at ({@code io.Ses}), its teardrops, each via with what the hole clearance asks of
+     * it where its ring is narrow (T32).
+     */
+    List<Obstacle> obstacles(Rules rules) {
+      List<Obstacle> out = new ArrayList<>();
+      for (int w : wires) {
+        int net = from.wireNet.get(w);
+        int layer = from.wireLayer.getOrDefault(w, 0);
+        for (Run run : runs(from, from.board.rules, w)) { // (stage 1's rules: they know its lead nets)
+          out.addAll(trace(run, net, layer));
+        }
+        for (List<double[]> poly : from.teardrops.getOrDefault(w, List.of())) {
+          if (poly.size() >= 3) {
+            add(out, Geo.buffer(Geo.polygon(poly), 0), net, Set.of(layer));
+          }
+        }
+      }
+      for (Pad v : vias) {
+        double d = v.radius != null ? 2.0 * v.radius : rules.viaDiameter(v.netId);
+        double drill = rules.viaDrill(v);
+        for (Polygon p : Geo.polygons(v.shape)) {
+          Obstacle o = new Obstacle(p, v.netId, null);
+          o.wired = true;
+          o.viaDiameter = d;
+          o.viaDrill = drill;
+          o.clearance = rules.viaClearanceFor(d, drill);
+          out.add(o);
+        }
+      }
+      return out;
+    }
+
+    /**
+     * A kept trace as locked copper: one obstacle a segment, as KiCad has the tracks. A board's own
+     * rule that holds for copper in an area (a pair's neck-down at the pins: 0.1 mm) then holds for
+     * the segments in the area only, as KiCad checks it, and not for a whole run that ends there.
+     */
+    static List<Obstacle> trace(Run run, int net, int layer) {
+      List<Obstacle> out = new ArrayList<>();
+      List<double[]> pts = run.points();
+      for (int k = 0; k + 1 < pts.size(); k++) {
+        add(out, Dsn.pathCopper(pts.subList(k, k + 2), run.width() / 2.0, Pad.FLAT_ON_AXES), net, Set.of(layer));
+      }
+      return out;
+    }
+
+    private static void add(List<Obstacle> out, Geometry g, int net, Set<Integer> layers) {
+      for (Polygon p : Geo.polygons(g)) {
+        Obstacle o = new Obstacle(p, net, layers);
+        o.wired = true;
+        out.add(o);
+      }
+    }
+  }
+
+  private static <V> void copyIf(Map<Integer, V> from, Map<Integer, V> to, int w, int as) {
+    V v = from.get(w);
+    if (v != null) {
+      to.put(as, v);
+    }
+  }
+
+  /** A run of a trace at one width. */
+  record Run(List<double[]> points, double width) {}
+
+  /** The runs of {@code wire} at the widths {@code io.Ses} writes it at (as its writeSes). */
+  static List<Run> runs(RoutingResult result, Rules rules, int wire) {
+    int net = result.wireNet.get(wire);
+    int index = result.wireLayer.getOrDefault(wire, 0);
+    List<double[]> line = result.polylines.get(wire);
+    double cap = result.wireCap.getOrDefault(wire, Double.POSITIVE_INFINITY);
+    Double own = result.wireWidth.get(wire);
+    int as = result.widthNet.getOrDefault(wire, net);
+    List<Run> out = new ArrayList<>();
+    if (own != null) {
+      out.add(new Run(line, own));
+    } else if (!rules.local()) {
+      out.add(new Run(line, Double.isInfinite(cap) ? rules.drawn(as) : rules.cappedIn(as, index, 0L, cap)));
+    } else {
+      line = rules.locals.split(line, index);
+      int from = 0;
+      double was = Double.NaN;
+      for (int k = 0; k + 1 < line.size(); k++) {
+        double[] a = line.get(k);
+        double[] b = line.get(k + 1);
+        long mask = rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, index);
+        double w = rules.cappedIn(as, index, mask, cap);
+        if (!Double.isNaN(was) && Math.abs(w - was) > 1e-9) {
+          out.add(new Run(line.subList(from, k + 1), was));
+          from = k;
+        }
+        was = w;
+      }
+      out.add(new Run(line.subList(from, line.size()), Double.isNaN(was) ? rules.drawn(as) : was));
+    }
+    return out;
+  }
+}

@@ -1,0 +1,184 @@
+== start 2026-12-05 22:10:31 49 GB free
+== pcbworld + ulx3s v46 2026-12-05 22:10:31 49 GB free
+n5-def 108 clean, open 2 | n5-v46 108 clean, open 2 errors 0
+  0086 base open 2 errors 0 11/13 | run open 2 errors 0  11/13
+  time 245 s -> 259 s
+n5-def 108 clean, open 2 | n5-v30 108 clean, open 1 errors 0
+  0086 base open 2 errors 0 11/13 | run open 1 errors 0  12/13
+  time 245 s -> 184 s
+n5-def 108 clean, open 2 | n5-v70 108 clean, open 2 errors 0
+  0086 base open 2 errors 0 11/13 | run open 2 errors 0  11/13
+  time 245 s -> 209 s
+-- ulx3s v46: 488/488 connections routed (F.Cu: 677, In1.Cu: 74, In2.Cu: 65, B.Cu: 419; 520 vias), length ratio 1.090, 853.0s -> build | ratsnest 831 connections, 1 open in 1 nets | 	Elapsed (wall clock) time (h:mm:ss or m:ss): 14:21.13
+-- ulx3s control: 494/494 connections routed (F.Cu: 688, In1.Cu: 84, In2.Cu: 75, B.Cu: 413; 514 vias), length ratio 1.122, 2029.9s -> /tmp | ratsnest 831 connections, 2 open in 2 nets
+== mainboard 2026-12-05 22:34:14 50 GB free
+== mb-n5-c0 ( --seed 0)
+1222/1243 connections routed (F.Cu: 2161, GND: 0, PWR: 0, B.Cu: 1301; 1912 vias), length ratio 1.164, 16068.9s
+   per variant 236 [33, 21, 25, 35, 19, 35, 35, 33], vias 1912, length 31324 mm
+   MEM-START-L 257 mm, FPGA_MODE_SLAVE 136 mm, /mpu/MPU_SPI0_MOSI 0 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 20 open in 19 nets;
+   46 traces more than twice their straight line; changes of layer the straight line would need:
+   3462 traces; swinging over 270: 41, over 360: 6, over 540: 1; the most: 549 d
+   mb-n5-c0               F.Cu      17326 mm  across  32%  up/down  24%  diagonal  44%
+   mb-n5-c0               B.Cu      15116 mm  across  28%  up/down  21%  diagonal  51%
+== mb-n5-v0 (-Dwe.viaPitches=46 --seed 0)
+1224/1243 connections routed (F.Cu: 2181, GND: 0, PWR: 0, B.Cu: 1310; 1941 vias), length ratio 1.153, 12967.8s
+   per variant 216 [36, 20, 26, 28, 17, 35, 20, 34], vias 1941, length 31355 mm
+   MEM-START-L 218 mm, FPGA_MODE_SLAVE 233 mm, /mpu/MPU_SPI0_MOSI 311 mm
+   KiCad: error skew_out_of_range 8;ratsnest 2358 connections, 18 open in 16 nets;
+   42 traces more than twice their straight line; changes of layer the straight line would need:
+   3491 traces; swinging over 270: 27, over 360: 5, over 540: 0; the most: 437 d
+   mb-n5-v0               F.Cu      17190 mm  across  32%  up/down  25%  diagonal  43%
+   mb-n5-v0               B.Cu      15282 mm  across  28%  up/down  21%  diagonal  52%
+== mb-n5-c1 ( --seed 1)
+1214/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1295; 1896 vias), length ratio 1.168, 14892.4s
+   per variant 287 [51, 33, 35, 35, 35, 29, 27, 42], vias 1896, length 31434 mm
+   MEM-START-L 225 mm, FPGA_MODE_SLAVE 249 mm, /mpu/MPU_SPI0_MOSI 119 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 28 open in 22 nets;
+   45 traces more than twice their straight line; changes of layer the straight line would need:
+   3437 traces; swinging over 270: 45, over 360: 9, over 540: 0; the most: 456 d
+   mb-n5-c1               F.Cu      17066 mm  across  31%  up/down  27%  diagonal  42%
+   mb-n5-c1               B.Cu      15486 mm  across  31%  up/down  20%  diagonal  49%
+== mb-n5-v1 (-Dwe.viaPitches=46 --seed 1)
+1225/1243 connections routed (F.Cu: 2179, GND: 0, PWR: 0, B.Cu: 1356; 1993 vias), length ratio 1.140, 12931.7s
+   per variant 195 [20, 31, 30, 19, 34, 16, 24, 21], vias 1993, length 31633 mm
+   MEM-START-L 549 mm, FPGA_MODE_SLAVE 167 mm, /mpu/MPU_SPI0_MOSI 132 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 16 open in 15 nets;
+   32 traces more than twice their straight line; changes of layer the straight line would need:
+   3535 traces; swinging over 270: 21, over 360: 4, over 540: 0; the most: 390 d
+   mb-n5-v1               F.Cu      16636 mm  across  30%  up/down  28%  diagonal  42%
+   mb-n5-v1               B.Cu      16114 mm  across  33%  up/down  18%  diagonal  49%
+== perturbed Z5-def 2026-12-06 03:03:42 51 GB free
+Mem:              60           8          37           0          14          51
+all runs: 2284 s; written to build/perturb/Z5-def
+03:41:47
+== perturbed Z5-v46 2026-12-06 03:41:47 52 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 (12 to 13) | 12 | -1 (-1 to 0) | -2.10 (-2.11 to -1.31) | 4.0 (3.6 to 5.3) | 4.3 (3.4 to 5.3) 
+ ulx3s | 9 | 206 (205 to 207) / 590 | 205 (204 to 206) | 0 / 6 / 3 | 155 (151 to 156) | 158 (153 to 159) | 4 (0 to 4) | 0.95 (-2.96 to 1.91) | 141.6 (105.6 to 169.5) | 132.9 (121.6 to 173.0) 
+04:08:21
+ALU                  runs 9/9 open    0 ->    0  vias    57 ->    44  copper +0.01%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   572 ->   611  copper -2.35%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+blinkSP1             runs 9/9 open    0 ->    1  vias   355 ->   322  copper -9.03%
+km11g-big            runs 9/9 open   11 ->    0  vias  2888 ->  2986  copper -3.13%
+km11g-small          runs 9/9 open    0 ->    0  vias  2030 ->  2047  copper -4.11%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->   108  copper -2.00%
+ulx3s                runs 9/9 open 3455 -> 3457  vias  1392 ->  1414  copper -1.55%
+ALU
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 6.8 +- 0.4     copper 10564.9 +- 21.5
+Micromouse2026PCB
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1724.0 +- 10.1
+RAM_Selector_Tree
+  Z5-def     variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+  Z5-v46     variants  36 complete  35 open     1 viol    0 | complete: vias 85.2 +- 2.9    copper 23429.4 +- 105.4
+Word_of_RAM
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1915.6 +- 2.5
+blinkSP1
+  Z5-def     variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+  Z5-v46     variants  64 complete   8 open   121 viol    0 | complete: vias 36.6 +- 0.7    copper 1082.7 +- 10.9
+km11g-big
+  Z5-def     variants  64 complete   3 open   304 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.9
+  Z5-v46     variants  40 complete  14 open    53 viol    0 | complete: vias 332.9 +- 4.9   copper 11641.9 +- 122.2
+km11g-small
+  Z5-def     variants  36 complete  26 open    13 viol    0 | complete: vias 161.9 +- 2.4   copper 5551.3 +- 59.3
+  Z5-v46     variants  36 complete  29 open     9 viol    0 | complete: vias 166.5 +- 1.9   copper 5312.6 +- 29.7
+omnibone-bareboard
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 12.0 +- 0.0    copper 1026.6 +- 2.8
+ulx3s
+  Z5-def     variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+  Z5-v46     variants  72 complete   0 open  9815 viol    0 | complete: vias -              copper -
+== perturbed Z5-v30 2026-12-06 04:08:22 52 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 (12 to 13) | 12 | -1 (-1 to 0) | -2.10 (-2.11 to -1.31) | 4.0 (3.6 to 5.3) | 4.1 (3.5 to 5.1) 
+ ulx3s | 9 | 206 (205 to 207) / 590 | 205 (204 to 207) | 2 / 2 / 5 | 155 (151 to 156) | 156 (155 to 161) | 1 (0 to 1) | -5.56 (-6.91 to -4.20) | 141.6 (105.6 to 169.5) | 133.1 (118.4 to 185.2) 
+04:32:23
+ALU                  runs 9/9 open    0 ->    0  vias    57 ->    54  copper -1.62%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   572 ->   658  copper -3.57%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+blinkSP1             runs 9/9 open    0 ->    1  vias   355 ->   337  copper -2.62%
+km11g-big            runs 9/9 open   11 ->    1  vias  2888 ->  2912  copper -6.07%
+km11g-small          runs 9/9 open    0 ->    0  vias  2030 ->  2055  copper -6.15%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->   108  copper -2.00%
+ulx3s                runs 9/9 open 3455 -> 3461  vias  1392 ->  1413  copper -7.08%
+ALU
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 9.6 +- 0.5     copper 10391.4 +- 28.2
+Micromouse2026PCB
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 1.0 +- 0.1     copper 1689.7 +- 6.2
+RAM_Selector_Tree
+  Z5-def     variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 89.0 +- 2.6    copper 23044.9 +- 96.2
+Word_of_RAM
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1915.8 +- 2.5
+blinkSP1
+  Z5-def     variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+  Z5-v30     variants  56 complete  14 open    81 viol    0 | complete: vias 39.6 +- 1.2    copper 1170.6 +- 12.3
+km11g-big
+  Z5-def     variants  64 complete   3 open   304 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.9
+  Z5-v30     variants  48 complete  12 open    67 viol    0 | complete: vias 327.3 +- 3.4   copper 11305.1 +- 54.1
+km11g-small
+  Z5-def     variants  36 complete  26 open    13 viol    0 | complete: vias 161.9 +- 2.4   copper 5551.3 +- 59.3
+  Z5-v30     variants  36 complete  27 open    15 viol    0 | complete: vias 166.2 +- 2.0   copper 5210.5 +- 32.7
+omnibone-bareboard
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 12.0 +- 0.0    copper 1026.6 +- 2.8
+ulx3s
+  Z5-def     variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+  Z5-v30     variants  72 complete   0 open  9838 viol    0 | complete: vias -              copper -
+== perturbed Z5-v70 2026-12-06 04:32:25 52 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 (12 to 13) | 13 (12 to 13) | 0 | 0.00 | 4.0 (3.6 to 5.3) | 4.1 (3.9 to 5.1) 
+ ulx3s | 9 | 206 (205 to 207) / 590 | 206 (204 to 206) | 1 / 5 / 3 | 155 (151 to 156) | 154 (152 to 158) | -3 (-3 to 3) | 3.34 (-1.27 to 3.34) | 141.6 (105.6 to 169.5) | 152.7 (119.5 to 180.0) 
+04:56:38
+ALU                  runs 9/9 open    0 ->    0  vias    57 ->    54  copper -0.93%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   572 ->   662  copper -0.53%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+blinkSP1             runs 9/9 open    0 ->    1  vias   355 ->   349  copper -2.22%
+km11g-big            runs 9/9 open   11 ->    0  vias  2888 ->  2946  copper -2.87%
+km11g-small          runs 9/9 open    0 ->    0  vias  2030 ->  2054  copper -3.78%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->   116  copper +0.00%
+ulx3s                runs 9/9 open 3455 -> 3458  vias  1392 ->  1390  copper +1.03%
+ALU
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+  Z5-v70     variants  36 complete  36 open     0 viol    0 | complete: vias 8.4 +- 0.4     copper 10619.4 +- 26.0
+Micromouse2026PCB
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+  Z5-v70     variants  36 complete  36 open     0 viol    0 | complete: vias 0.3 +- 0.1     copper 1740.8 +- 11.0
+RAM_Selector_Tree
+  Z5-def     variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+  Z5-v70     variants  36 complete  34 open     2 viol    0 | complete: vias 90.9 +- 3.2    copper 23652.6 +- 106.1
+Word_of_RAM
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+  Z5-v70     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+blinkSP1
+  Z5-def     variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+  Z5-v70     variants  40 complete  13 open    60 viol    0 | complete: vias 39.9 +- 0.5    copper 1192.1 +- 16.8
+km11g-big
+  Z5-def     variants  64 complete   3 open   304 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.9
+  Z5-v70     variants  36 complete  15 open    51 viol    0 | complete: vias 329.2 +- 4.6   copper 11655.0 +- 123.4
+km11g-small
+  Z5-def     variants  36 complete  26 open    13 viol    0 | complete: vias 161.9 +- 2.4   copper 5551.3 +- 59.3
+  Z5-v70     variants  36 complete  22 open    20 viol    0 | complete: vias 165.4 +- 2.2   copper 5418.0 +- 66.4
+omnibone-bareboard
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+  Z5-v70     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+ulx3s
+  Z5-def     variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+  Z5-v70     variants  72 complete   0 open  9839 viol    0 | complete: vias -              copper -
+== glasgow cparti 2026-12-06 04:56:39 52 GB free
+07:39:35 glasgow build/eval-2026-11-17/glasgow-n5-c rc 0
+glasgow-n5-c: routed 1309 / 1336, per variant 269 [30, 34, 38, 42, 29, 35, 34, 27], wall 9775s | KiCad: hole_clearance 1, starved_thermal 85 | ratsnest 1959 connections, 25 open in 24 nets
+07:08:36 glasgow build/eval-2026-11-17/glasgow-n5-v rc 0
+glasgow-n5-v: routed 1313 / 1334, per variant 247 [29, 41, 23, 34, 41, 28, 30, 21], wall 7915s | KiCad: hole_clearance 1, starved_thermal 95 | ratsnest 1959 connections, 19 open in 18 nets
+06:02:25 cparti build/eval-2026-11-17/cparti-n5-c rc 0
+cparti-n5-c: routed 442 / 512, per variant 549 [67, 75, 67, 74, 72, 64, 68, 62], wall 3944s | KiCad: hole_clearance 4, skew_out_of_range 67, starved_thermal 50 | ratsnest 1097 connections, 61 open in 56 nets
+07:18:10 cparti build/eval-2026-11-17/cparti-n5-v rc 0
+cparti-n5-v: routed 443 / 513, per variant 556 [72, 73, 70, 68, 68, 74, 62, 69], wall 4510s | KiCad: hole_clearance 4, skew_out_of_range 68, starved_thermal 51 | ratsnest 1097 connections, 61 open in 56 nets
+== done 2026-12-06 07:40:46 52 GB free

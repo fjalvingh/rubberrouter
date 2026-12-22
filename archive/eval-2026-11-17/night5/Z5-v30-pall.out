@@ -1,0 +1,27 @@
+ALU
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 9.6 +- 0.5     copper 10391.4 +- 28.2
+Micromouse2026PCB
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 1.0 +- 0.1     copper 1689.7 +- 6.2
+RAM_Selector_Tree
+  Z5-def     variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 89.0 +- 2.6    copper 23044.9 +- 96.2
+Word_of_RAM
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1915.8 +- 2.5
+blinkSP1
+  Z5-def     variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+  Z5-v30     variants  56 complete  14 open    81 viol    0 | complete: vias 39.6 +- 1.2    copper 1170.6 +- 12.3
+km11g-big
+  Z5-def     variants  64 complete   3 open   304 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.9
+  Z5-v30     variants  48 complete  12 open    67 viol    0 | complete: vias 327.3 +- 3.4   copper 11305.1 +- 54.1
+km11g-small
+  Z5-def     variants  36 complete  26 open    13 viol    0 | complete: vias 161.9 +- 2.4   copper 5551.3 +- 59.3
+  Z5-v30     variants  36 complete  27 open    15 viol    0 | complete: vias 166.2 +- 2.0   copper 5210.5 +- 32.7
+omnibone-bareboard
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+  Z5-v30     variants  36 complete  36 open     0 viol    0 | complete: vias 12.0 +- 0.0    copper 1026.6 +- 2.8
+ulx3s
+  Z5-def     variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+  Z5-v30     variants  72 complete   0 open  9838 viol    0 | complete: vias -              copper -

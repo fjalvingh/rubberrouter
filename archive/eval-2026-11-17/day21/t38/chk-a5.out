@@ -1,0 +1,8 @@
+18:05:47 a5-glasgow-ow-s0: 130 starved, 75 traces at 75 pads, 34.6 s |  starved_thermal 109 -> 52; unconnected 19 -> 19; | 56 mended, given 1, named;48 still, no trace, named;4 still, no trace, not named;
+18:07:32 a5-glasgow-ow-s1: 120 starved, 64 traces at 64 pads, 40.7 s |  starved_thermal 99 -> 50; unconnected 17 -> 17; | 49 mended, given 1, named;45 still, no trace, named;5 still, no trace, not named;
+18:09:20 a5-glasgow-ow-s2: 122 starved, 55 traces at 55 pads, 38.8 s |  starved_thermal 99 -> 61; unconnected 12 -> 12; | 56 still, no trace, named;38 mended, given 1, named;5 still, no trace, not named;
+18:09:41 a5-ulc-s0: 43 starved, 37 traces at 33 pads, 5.8 s |  starved_thermal 34 -> 9; unconnected 6 -> 6; | 24 mended, given 1, named;6 still, no trace, not named;2 still, no trace, named;1 mended, no trace, not named;
+18:09:59 a5-ulc-s1: 49 starved, 39 traces at 33 pads, 5.0 s |  starved_thermal 43 -> 10; unconnected 5 -> 5; | 30 mended, given 1, named;5 still, no trace, named;4 still, no trace, not named;2 mended, no trace, not named;
+18:10:17 a5-ulc-s2: 57 starved, 50 traces at 44 pads, 5.4 s |  starved_thermal 43 -> 9; unconnected 5 -> 5; | 35 mended, given 1, named;5 still, no trace, named;3 still, no trace, not named;
+18:10:35 a5-ulc-s3: 54 starved, 42 traces at 37 pads, 5.0 s |  solder_mask_bridge 199 -> 192; starved_thermal 48 -> 15; unconnected 3 -> 3; | 32 mended, given 1, named;8 still, no trace, named;5 still, no trace, not named;2 mended, no trace, not named;
+18:10:51 a5-ulc-s4: 47 starved, 39 traces at 34 pads, 4.7 s |  starved_thermal 38 -> 8; unconnected 4 -> 4; | 29 mended, given 1, named;5 still, no trace, not named;2 still, no trace, named;1 mended, no trace, not named;

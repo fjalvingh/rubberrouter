@@ -1,0 +1,13 @@
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index 82dcfc9..32585a5 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -291,7 +291,7 @@ public final class Router {
+     // (PairNets.AGAIN): at most twice more, while a routing leaves fewer open than the best before.
+     Set<String> apart = new java.util.TreeSet<>();
+     RoutingResult last = best;
+-    for (int pass = 0; pass < 2 && !apart.containsAll(last.lostPairs); pass++) {
++    for (int pass = 0; pass < Integer.getInteger("we.pairs.again.passes", 2) && !apart.containsAll(last.lostPairs); pass++) {
+       apart.addAll(last.lostPairs);
+       if (Boolean.getBoolean("we.pairs.debug")) {
+         System.out.println("pairs routed again as loose nets: " + String.join(", ", apart));

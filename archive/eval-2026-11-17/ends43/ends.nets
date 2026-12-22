@@ -1,0 +1,9 @@
+/power/BUS_5V_F
+/mpu/SD_3V3
+/power/EXT_PRESENT
+/power/EXT_IN
++1V8
+MGTAVCC
+/mpu/MPU_3V3
+/power/MGT_1V8
+BUS_5V_PRESENT

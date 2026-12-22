@@ -1,0 +1,40 @@
+  2 vias added beside 3 where a trace wider than its via changes layer (1 of 3 as many as their width asks, the rest have no room): /power/BUS_5V_F 0 of 2, BUS_5V 2
+  traces necked down inside U1 to 0.155 mm; 22 nets end no wider than the pads they end on
+  16 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 218 kept
+  2 pads cannot be reached by any trace under these rules, and their connections are left open. 2 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5, U10-6.
+  differential pairs, each net routed by itself:
+    /mpu/MPU_PCIE_CLK: P 37.022 mm on F.Cu; N 40.137 mm on F.Cu; lengths differ by 3.115 mm, OVER the limit of 0.13
+    /mpu/MPU_PCIE_RX: P 50.210 mm on F.Cu and B.Cu, 2 vias; N 40.783 mm on F.Cu; lengths differ by 9.427 mm, OVER the limit of 0.13
+    PCIE_MPU_TX: P 55.391 mm on F.Cu; N 54.201 mm on F.Cu and B.Cu, 2 vias; lengths differ by 1.190 mm, OVER the limit of 0.13
+    PCIE_FPGA_TX: P 14.433 mm on F.Cu; N 12.904 mm on F.Cu; lengths differ by 1.529 mm, OVER the limit of 0.13
+    PCIE_REFCLK: P 37.100 mm on F.Cu and B.Cu, 2 vias; N 24.017 mm on F.Cu and B.Cu, 2 vias; lengths differ by 13.083 mm, OVER the limit of 0.13
+    /mpu/ETH_TRD2: P 71.079 mm on F.Cu and B.Cu, 1 via; N 75.077 mm on F.Cu and B.Cu, 1 via; lengths differ by 3.998 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD1: P 67.528 mm on F.Cu and B.Cu, 1 via; N 72.017 mm on F.Cu and B.Cu, 1 via; lengths differ by 4.490 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD3: P 75.004 mm on F.Cu and B.Cu, 1 via; N 70.430 mm on F.Cu and B.Cu, 1 via; lengths differ by 4.573 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD0: P 98.838 mm on F.Cu and B.Cu, 1 via; N 71.049 mm on F.Cu and B.Cu, 1 via; lengths differ by 27.789 mm, OVER the limit of 0.15
+measured from mainboard.ses: smallest gap trace-pad 0.1502, trace-trace 0.1502 (rule 0.15), trace-edge 0.3047 (rule 0.3), trace-keepout 0.1509 (not inside) mm; 0 crossings; widths as ruled -> OK
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.exact=true -Dwe.padArcs=true -Dwe.exitEdge=true -Dwe.severity=true -Dwe.check.local=true -Xmx16g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/mainboard-t18 -Xlog:gc:file=build/eval-2026-11-17/mainboard-t18/gc.log -cp build/eval-2026-11-17/mainboard-t18/we.jar to.etc.weaveengine.bench.DumpRoute build/eval-2026-11-17/mainboard-t18/mainboard.json boards-large/omnibone-mainboard.dsn -o build/eval-2026-11-17/mainboard-t18/mainboard.ses --workers 4 --portfolio 8 --heat 8 --margin 0.001"
+	User time (seconds): 80650.11
+	System time (seconds): 287.02
+	Percent of CPU this job got: 960%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:20:28
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 18112624
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 5287079
+	Voluntary context switches: 3056053
+	Involuntary context switches: 682983
+	Swaps: 0
+	File system inputs: 2408
+	File system outputs: 19832
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

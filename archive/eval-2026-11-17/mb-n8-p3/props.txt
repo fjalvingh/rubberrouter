@@ -1,0 +1,1 @@
+-Dwe.pairs=true -Dwe.pairs.debug=true --seed 3 (heat 8, 16g)

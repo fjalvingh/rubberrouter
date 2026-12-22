@@ -1,0 +1,25 @@
+sub-p2 exit=1 19 s
+sub-base exit=0 23 s
+sub-p3 exit=0 21 s
+sub-p3t exit=0 21 s
+sub-p3t exit=0 21 s
+sub-p4t exit=0 26 s
+subc-p5t exit=0 20 s
+subc-base exit=0 20 s
+subc-base exit=0 19 s
+sub19-base exit=0 19 s
+sub19-p5t exit=0 20 s
+sub19-p6t exit=0 21 s
+sub19-p7t exit=0 20 s
+f18-base exit=0 18 s
+f18-new exit=0 21 s
+f18-new-off exit=0 24 s
+f19-base exit=0 19 s
+f19-new exit=0 19 s
+f19-new-again exit=0 18 s
+f19-new-off exit=0 19 s
+final done
+big-base exit=0 190 s
+big-new exit=0 251 s
+big done
+big-new-jfr exit=0 258 s

@@ -1,0 +1,18 @@
+compiled kernels ready (Java 25)
+from pocketbeagle.kicad_pcb/.kicad_pro: local clearances on 3 pads, solder-mask openings wider than the clearance on 3 pads, the hole clearance, 0.25 mm, kept from vias, 2 holes, 2 planes without the area a zone of higher priority takes from them
+rules: trace 0.1524 mm, clearance 0.1524 mm, via 0.635/0.381 mm; 4 layers, 484 pads
+from pocketbeagle.kicad_pro: edge clearance 0.5 mm
+2 nets have a copper plane and are not routed as traces: GND, VDD_3V3B
+layer DigitalGND is a power plane: vias pass, no trace is routed there (--route-power-layers routes on them too)
+195/196 connections routed (Top: 341, VDD: 49, DigitalGND: 0, Bottom: 51; 215 vias), length ratio 1.347, 131.8s -> build/eval-2026-11-17/pbt/f-j/s2/pb.ses
+  unrouted: net VDD_3V3B: U1-F7 -> P1-14: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of /(U1.B12)UART0.TX, a trace of /(U1.B11)I2C1.SCL, pad U1-A11
+  1 ball of an open connection has no trace out of the array (no way out through gaps with room): U1-F7
+  24 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 1 connection open, 1 whose via does not fit. In the way: traces of /(U1.B12)UART0.TX, /(U1.B11)I2C1.SCL
+  pours on layers that carry traces: 12 kept as their nets' copper (nothing else in them): GND, SYS_5V, USB_DC (2), VBUS.RAW, VDD_1V8, VDD_3V3A, VDD_3V3AUX, VDD_3V3B, VDD_5V, VDD_RTC, VIN.BAT; 5 left to the fill (other nets' pads in them; routed as if not there): CGND (2), GND (2), VDD_3V3B; routed as traces, having no plane (an island a pad of its net): CGND, SYS_5V, USB_DC, VBUS.RAW, VDD_1V8, VDD_3V3A, VDD_3V3AUX, VDD_5V, VDD_RTC, VIN.BAT
+  dog-bone vias under U1 122 of 122; 122 kept
+  the plane nets as the routing leaves them, by an estimate of the fill: 1 connection open
+    GND: 74 pads, joined; its fill in 14 on Top, 1 on DigitalGND pieces
+    VDD_3V3B: 19 pads in 2 groups (1 open; the largest 18, 1 alone); its fill in 2 on Top, 81 on VDD pieces; cut off: P1-14
+measured from pb.ses: smallest gap trace-pad 0.1525, trace-trace 0.1525 (rule 0.1524), trace-edge 0.6050 (rule 0.5), trace-keepout 0.1534 (not inside) mm; 0 crossings; widths as ruled -> OK

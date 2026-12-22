@@ -1,0 +1,4 @@
+16:42:43 1 rc 0
+1221/1243 connections routed (F.Cu: 2177, GND: 0, PWR: 0, B.Cu: 1334; 1973 vias), length ratio 1.141, 10354.6s -> build/eval-2026-11-17/mb-n6-x1/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 21 open in 18 nets

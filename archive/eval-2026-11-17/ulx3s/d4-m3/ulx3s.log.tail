@@ -1,0 +1,40 @@
+  unrouted: net USER_PROGRAMN: U1-M4 -> D29-1: no room in 12 gaps on its way (the first on F.Cu between pad U1-N3 and pad U1-N4); 1 trace in the way
+  unrouted: net GN16: U1-M17 -> U8-2: no room in 12 gaps on its way (the first on F.Cu between pad U8-1 and a via of GN17); 3 traces in the way
+  unrouted: net SDRAM_D2: U1-M18 -> U2-5: no room in 8 gaps on its way (the first on F.Cu between pad U1-M20 and pad U1-L20); 1 trace in the way
+  unrouted: net WIFI_GPIO27: U1-N3 -> U9-12: no room in 12 gaps on its way (the first on F.Cu between pad U1-P3 and pad U1-N2); 2 traces in the way
+  unrouted: net GP16: U1-N16 -> U8-3: no room in 12 gaps on its way (the first on F.Cu between pad U8-2 and a via of GN17); 3 traces in the way
+  unrouted: net GP15: U1-N17 -> U8-1: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net SDRAM_D3: U1-N18 -> U2-7: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net OLED_CLK: U1-P4 -> C68-2: no room in 12 gaps on its way (the first on F.Cu between pad U1-N3 and pad U1-N4); 1 trace in the way
+  unrouted: net GN15: U1-P16 -> U8-28: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net ADC_SCLK: U1-P17 -> U8-19: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net SDRAM_D4: U1-P18 -> U2-8: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net SDRAM_BA0: U1-P19 -> U2-20: no room in 11 gaps on its way (the first on F.Cu between pad U1-N20 and pad U1-P20); 6 traces in the way
+  unrouted: net /flash/FLASH_nCS: U1-R2 -> U10-1: no room in 9 gaps on its way (the first on F.Cu between pad U1-T1 and pad U1-R1); 1 trace in the way
+  unrouted: net ADC_MOSI: U1-R16 -> U8-21: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net BTN_U: U1-R18 -> B3-2: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net SDRAM_D5: U1-T18 -> U2-10: no room in 12 gaps on its way (the first on F.Cu between pad U1-P19 and pad U1-N19); 1 trace in the way
+  unrouted: net ADC_MISO: U1-U16 -> U8-24: no room in 12 gaps on its way (the first on F.Cu between pad U1-V16 and pad U1-U17); 3 traces in the way
+  unrouted: net GN14: U1-U17 -> U8-26: no room in 12 gaps on its way (the first on F.Cu between pad U1-V18 and pad U1-U18); 2 traces in the way
+  unrouted: net /flash/FPGA_INITN: U1-V3 -> R33-2: no room in 12 gaps on its way (the first on F.Cu between pad U1-W3 and pad U1-V2); 3 traces in the way
+  86 balls of open connections have no trace out of the array (no way out through gaps with room): U1-B5, U1-B10, U1-B12, U1-B16, U1-C2, U1-C5, U1-C6, U1-C7, U1-C8, U1-C10, U1-C11, U1-C12, U1-C13, U1-C14, U1-C15, U1-C16, U1-C17, U1-D2, U1-D7, U1-D8, U1-D13, U1-E16, U1-D16, U1-D19, U1-E2, U1-E3, U1-E4, U1-E5, U1-E6, U1-E7, U1-E8, U1-E9, U1-E12, U1-E13, U1-F16, U1-E17, U1-E18, U1-E19, U1-F2, U1-F4, U1-F5, U1-F17, U1-F19, U1-G5, U1-G16, U1-G18, U1-H3, U1-H4, U1-H5, U1-H16, U1-H17, U1-H18, U1-J4, U1-J5, U1-J16, U1-J18, U1-K2, U1-K5, U1-K19, U1-L2, U1-L3, U1-L4, U1-L5, U1-L16, U1-L18, U1-L19, U1-M1, U1-M4, U1-M17, U1-M18, U1-N3, U1-N16, U1-N17, U1-N18, U1-P4, U1-P16, U1-P17, U1-P18, U1-P19, U1-R2, U1-R16, U1-R18, U1-T18, U1-U16, U1-U17, U1-V3
+  185 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 87 connections open, 87 with no room in a gap. In the way: the router's own: a via of GN17 (2), a via of FPDI_D0+, a via of GN25, a via of LED2, a via of AUDIO_R2, a via of SDRAM_A11, a via of GN21, the plane via of U8-6, a via of OLED_CS, a via of SDRAM_nCAS, a via of SDRAM_D7; traces of +2V5 (65), GP26 (16), GN17 (11), SDRAM_A1 (7), WIFI_TXD (6), AUDIO_R2 (4), SDRAM_D13 (4), WIFI_GPIO19 (4), AUDIO_L1 (3), SD_D0 (3), GN21 (3), SD_CLK (3) and 38 more
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  17 of 17 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, U1-P9, U1-P10, R32-1, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  differential pairs, each net routed by itself:
+    FPDI_D2: P 3.778 mm on F.Cu; N 3.652 mm on F.Cu; lengths differ by 0.126 mm
+    FPDI_D1: P 3.655 mm on F.Cu; N OPEN, no trace; not routed in full
+    FPDI_D0: P 3.977 mm on F.Cu and B.Cu, 2 vias; N OPEN, no trace; not routed in full
+    FPDI_CLK: P 5.758 mm on F.Cu; N 6.411 mm on F.Cu; lengths differ by 0.653 mm
+    USB_FPGA_PULL_D: P OPEN, 1.905 mm on B.Cu; N OPEN, 1.905 mm on B.Cu; not routed in full
+    USB_FPGA_D: P OPEN, 5.545 mm on F.Cu and B.Cu; N OPEN, 5.614 mm on F.Cu and B.Cu; not routed in full
+    /gpdi/GPDI_D2: P 5.003 mm on F.Cu; N 4.918 mm on F.Cu; lengths differ by 0.085 mm
+    /gpdi/GPDI_D1: P 4.693 mm on F.Cu; N 5.106 mm on F.Cu; lengths differ by 0.413 mm
+    /gpdi/GPDI_D0: P 4.779 mm on F.Cu; N 4.842 mm on F.Cu; lengths differ by 0.063 mm
+    /gpdi/GPDI_CLK: P 5.375 mm on F.Cu; N 5.774 mm on F.Cu; lengths differ by 0.399 mm
+    /usb/FTD: P 3.403 mm on F.Cu and B.Cu, 1 via; N 3.392 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.011 mm
+    /usb/FPD: P 2.573 mm on F.Cu and B.Cu, 1 via; N 2.640 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.067 mm
+    USB_FTDI_D: P 73.945 mm on In1.Cu and B.Cu, 2 vias; N 48.129 mm on In1.Cu and B.Cu, 2 vias; lengths differ by 25.816 mm
+measured from ulx3s.ses: smallest gap trace-pad 0.1299, trace-trace 0.1295 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-keepout 0.1338 (not inside) mm; 0 crossings; widths as ruled -> OK

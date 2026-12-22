@@ -2,6 +2,8 @@
 
 Rewritten when something changes; not a diary (the journal is). State of 2026-12-17, 08:15. Run directories are
 under `build/eval-2026-11-17/` unless they start with `build/perturb/`; they survive a reset, not `./gradlew clean`.
+**Since 2026-12-22**: a run's script, properties, `kicad_check.out` and the end of its log are tracked under
+`archive/eval-2026-11-17/` by the same path; the baselines' whole runs are in `baselines/` (see the table below).
 "Per variant" is the sum of open connections over the eight raced variants, the fairer comparison; "KiCad" is
 KiCad's count of open connections with the zones filled.
 
@@ -13,7 +15,8 @@ defaults before any fix), T44 (the safety net), T45 (the quick wins), then the l
 lily58-pro, rp2350-pico2-bb48 beside km11g-small, ulx3s, km11g-big; `boards/README.md`, `DEVELOPMENT.md`). **The bench's reference is
 `tools/bench-reference.sha256`, checked by `tools/bench.sh JAR OUTDIR`** (the run in `day22/bench/nine2`; the three boards that stayed are byte for
 byte as `day22/bench/arcsdef`). Both boards with a USB pair stop after the pairs at the defaults, so the bench gives them
-`-Dwe.pairs.stop=false`. The perturbed baseline of the nine is not made yet; the perturbed sets named below are of the old boards. What follows is the state before it.
+`-Dwe.pairs.stop=false`. **The perturbed baseline of the nine is `day22/perturb/nine`** (2026-12-22; 81 runs with `-Dwe.pairs.stop=false`, the jar beside it; the table
+in `notes/18-review-3.md` 16:20); the perturbed sets named below are of the old boards. What follows is the state before it.
 
 The common boards route fully first; the mainboard is the next phase and must not get worse (`decisions.md`).
 **T7, a wide connection narrowed along its way (the user, 2026-12-15), paused the same day**: the user looks at
@@ -100,6 +103,11 @@ on against 7.4 off). At price 0 (2026-12-13, `mb-n14-z*`, five seeds): 28.8, wor
 default since 2026-12-13** (no other price run whole).
 
 ## The baselines, at today's defaults
+
+**Since 2026-12-22 the baselines that are on this machine are also in `baselines/`** (outside `build/`, ignored by git; the
+directories named as below, without their checkpoints, KiCad board copies and `gc.log`; `perturb/P-rs` for `build/perturb/P-rs`). The
+checkpoints and KiCad copies under `build/eval-2026-11-17` were deleted that day: a run's `kicad/` there holds its `drc.json` and
+`conn.txt` only, and `tools/kicad_check.sh` makes the board again from the session.
 
 | Board | Run | Result |
 |---|---|---|

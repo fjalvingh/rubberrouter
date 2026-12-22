@@ -1,0 +1,2 @@
+2026-12-16 22:35:10 r2-s0 (-Dwe.pairs.rowEnd=2 ): 568.87 s 7311936 KB | laid alone first: 22 of 29 | 
+2026-12-16 22:35:30 r2-z0 (-Dwe.pairs.rowEnd=2): 588.84 s 5121560 KB | 

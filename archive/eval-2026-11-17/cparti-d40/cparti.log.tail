@@ -1,0 +1,40 @@
+    at U24: 1 connection and 4 plane pads (C125-2, C126-1, C127-1, U24-24) open, 1 walled in, 4 with no place for a via. In the way: the board's own: pad island of GNDA, pad C126-2, 2 pads of C122, pad C127-2, 14 pads of U24, 2 pads of R47, 2 pads of R48, pad C125-1, 2 pads of R159, pad C121-2, pad U25-1, pad C123-1 and 1 more
+    at C23: 4 connections open, 4 with no room in a gap. In the way: the router's own: the way out of U1-T7, the plane via of C23-2; traces of SRAM_A16 (4), SRAM_D8 (2)
+    at C51: 4 connections open, 4 with no room in a gap. In the way: the router's own: the way out of U1-R15 (4), the plane via of C51-2 (4), the way out of U1-T15 (4), a via of SRAM_WE; traces of SRAM_A3 (4), SRAM_CE (4)
+    at C16: 3 connections open, 3 with no room in a gap. In the way: traces of SRAM_D8 (3), SRAM_A16 (2)
+    at C14: 2 connections open, 2 with no room in a gap. In the way: traces of /FPGA banks 34-35/IO_1 (2)
+    at C28: 2 connections open, 2 with no room in a gap. In the way: the router's own: the plane via of U1-A11, the way out of U1-A10; traces of B_{n}ON (2), Stage1 (2), SYS_{lock} (2), BMUX_{lock} (2)
+    at C56: 2 connections open, 2 with no room in a gap. In the way: the router's own: the plane via of C56-1, the plane via of C56-2, the plane via of C60-1, a via of FPGA_CFG_D1, the way out of U1-D16; traces of SPIm_MOSI, SPIs_~{CS}, SPIm_~{CS}, SPIs_MOSI, SPIs_MISO, SPIs_SCK, FPGA_CFG_D2, 7SEG_{CLK}, DAC_D1, DAC_D2, DAC_D5, DAC_D6
+    at R5: 2 plane pads (FB4-2, R6-1) open, 2 with no place for a via. In the way: the board's own: pad island of GNDA, pad R6-2, 2 pads of R5, 2 pads of R68, pad U25-8, pad C120-2
+    at U25: 2 plane pads (C128-2, U25-7) open, 2 with no place for a via. In the way: the board's own: pad island of GNDA, pad C128-1, 3 pads of U25, pad R6-2, pad R68-2
+    at U4: 2 connections open, 2 with no room in a gap. In the way: traces of DAC_D9 (2)
+    at C26: 1 connection open, 1 with no room in a gap. In the way: traces of +1V8
+    at C31: 1 connection open, 1 with no room in a gap. In the way: the router's own: the way out of U1-N2, the plane via of C31-2, the way out of U1-P1; traces of /FPGA banks 34-35/IO_8, /FPGA banks 34-35/IO_9
+    at C32: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of U1-T1, a via of /FPGA banks 34-35/IO_2, a via of /FPGA banks 34-35/IO_7; traces of /FPGA banks 34-35/IO_10, /FPGA banks 34-35/IO_9
+    at C33: 1 connection open, 1 with traces across the way. In the way: the router's own: the plane via of C29-2, a via of /FPGA banks 34-35/IO_7, a via of /FPGA banks 34-35/IO_2; traces of /FPGA banks 34-35/IO_9, /FPGA banks 34-35/IO_7, /FPGA banks 34-35/IO_11, /FPGA banks 34-35/IO_1, /FPGA banks 34-35/IO_10
+    at C35: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of C38-1, the plane via of C35-2; traces of HF_Bn_ctrl_V2, HF_Bn_ctrl_V1, +3V3
+    at C48: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of SRAM_D1; traces of SRAM_D3, SRAM_D2
+    at C49: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of SRAM_D7, a via of SRAM_A5; traces of /FPGA banks 34-35/IO_10, SRAM_A3, SRAM_D0, SRAM_D2
+    at J1: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad J1-A7
+    at R128: 1 connection open, 1 with traces across the way. In the way: traces of +3V3
+    at R133: 1 connection open, 1 with traces across the way. In the way: traces of FPGA_CFG_D0, FPGA_CFG_D1, SRAM_D7, SRAM_D6, SRAM_D5, SRAM_D1, +1V8, SRAM_D2, SRAM_D3, SRAM_D0, +3V3, BTN_RST and 2 more
+    at R140: 1 connection open, 1 with traces across the way. In the way: traces of FPGA_CFG_D0, FPGA_CFG_D1, SRAM_D7, SRAM_D6, SRAM_D5, SRAM_D1, +1V8, SRAM_D2, SRAM_D3, SRAM_D0, BTN_RST, /config/MODE0 and 1 more
+    at R20: 1 connection open, 1 with no room in a gap. In the way: the router's own: the dog-bone of U1-C4, the plane via of U1-C5; traces of SW6
+    at U17: 1 connection open, 1 with traces across the way. In the way: traces of /config/MODE2, /Power/PG_1V8, /Power/PG_1V0, /FPGA banks 34-35/IO_4, /FPGA banks 34-35/IO_9, /LEDs/7SEG_{CLK}_5V, /FPGA banks 34-35/IO_8, /FPGA banks 34-35/IO_1, +3V3, FPGA_CFG_D2, /FPGA banks 34-35/IO_10
+    at U19: 1 connection open, 1 with traces across the way. In the way: traces of Net-(C105-Pad2), /LEDs/SEG_F, /LEDs/SEG_A, /LEDs/SEG_D, /FPGA banks 34-35/IO_15, +3V3, BTN0, BTN_RST, FPGA_CFG_D2, 7SEG_{CLK}
+    at island of GNDA: 1 plane pad (TP9-1) open, 1 with no place for a via. In the way: the board's own: pad island of GNDA, the board's edge
+  pours on layers that carry traces: 4 kept as their nets' copper (nothing else in them): +1V0, +1V8, +3V3, GNDA; 8 left to the fill (other nets' pads in them; routed as if not there): +5V (2), /Power/SW_5V, GND (2), GNDA, VDC, VDD; routed as traces, having no plane (an island a pad of its net): /Power/SW_5V, VDC
+  8 nets end no wider than the pads they end on
+  39 of 48 plane pads with no place for a via are joined to their plane by a trace: C123-1, R102-2, C53-2, C122-1, U1-A6, U1-C10, U1-H15, U1-J2, U1-L16, U1-T11, J16-19, J16-20, U4-1, C39-2, R11-1, C122-2, C26-1, C85-2, R67-2, C120-1, R151-2, R154-2, R152-2, R153-2, R29-1, R69-2, C84-2, R35-1, R33-1, R59-2, U8-7, U7-7, R155-1, C25-2, C65-2, C68-2, C67-2, U5-2, U5-2@1
+  ways out laid before routing at U1 68 of 69
+  dog-bone vias under U1 125 of 144; 125 kept
+  8 pads cannot be reached by any trace under these rules, and their connections are left open. 8 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): NT1-1, NT1-2, NT2-1, NT2-2, NT3-1, NT3-2, NT4-1, NT4-2.
+  differential pairs, each net routed by itself:
+    /USB/USB_D: P OPEN, 3.022 mm on F.Cu; N 5.553 mm on F.Cu; not routed in full
+    /USB/USB_D: P 15.124 mm on F.Cu; N 14.290 mm on F.Cu; lengths differ by 0.834 mm
+Exception in thread "main" java.lang.NumberFormatException: not a number: a list
+	at to.etc.weaveengine.util.Num.parse(Num.java:39)
+	at to.etc.weaveengine.io.Check.readSession(Check.java:153)
+	at to.etc.weaveengine.io.Check.measure(Check.java:205)
+	at to.etc.weaveengine.cli.Cli.route(Cli.java:1276)
+	at to.etc.weaveengine.bench.DumpRoute.main(DumpRoute.java:98)

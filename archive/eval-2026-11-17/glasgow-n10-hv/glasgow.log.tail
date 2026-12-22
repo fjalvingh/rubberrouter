@@ -1,0 +1,40 @@
+  differential pairs, each net routed by itself:
+    /FPGA/RAM + LVDS/Z12: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z14: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z13: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z15: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z11: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z9: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z7: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z0: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z10: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z8: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z6: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z4: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z5: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z3: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z1: on the board already, its traces kept as they are (not measured)
+    /FPGA/RAM + LVDS/Z2: on the board already, its traces kept as they are (not measured)
+    /ADC/A1: on the board already, its traces kept as they are (not measured)
+    /ADC/A2: on the board already, its traces kept as they are (not measured)
+    /ADC/A3: on the board already, its traces kept as they are (not measured)
+    /ADC/A4: on the board already, its traces kept as they are (not measured)
+    /ADC/A2raw: on the board already, its traces kept as they are (not measured)
+    /USB: on the board already, its traces kept as they are (not measured)
+    /ADC/A3raw: on the board already, its traces kept as they are (not measured)
+    /ADC/A1raw: on the board already, its traces kept as they are (not measured)
+    /ADC/A4raw: on the board already, its traces kept as they are (not measured)
+    /IO Banks/Bank A/Vin: on the board already, its traces kept as they are (not measured)
+    /IO Banks/Bank D/Vin: on the board already, its traces kept as they are (not measured)
+    /IO Banks/Bank B/Vin: on the board already, its traces kept as they are (not measured)
+    /IO Banks/Bank C/Vin: on the board already, its traces kept as they are (not measured)
+  the plane nets as the routing leaves them, by an estimate of the fill: 2 connections open
+    GND: 598 pads in 3 groups (2 open; the largest 596, 2 alone); its fill in 1 on In1.Cu, 1 on In4.Cu, 845 on B.Cu pieces; cut off: U8-N2 | U8-T1
+    +3V3: 99 pads, joined; its fill in 2 on In3.Cu pieces
+    +1V1: 14 pads, joined; its fill in 4 on In3.Cu pieces
+    +1V8: 25 pads, joined; its fill in 2 on In3.Cu pieces
+    -15V: 5 pads, joined; its fill in 11 on In2.Cu pieces
+measured from glasgow.ses: smallest gap trace-pad 0.1000, trace-trace 0.1000 (rule 0.1), trace-edge 0.6090 (rule 0.5), trace-keepout 0.1010 (not inside) mm; 0 crossings; widths as ruled; via holes 0.2224 apart (rule 0.25) -> VIOLATIONS
+local state check: commit took 2 kinds of argument error for a refused plan
+  51341 x no room for a via site at this point of the triangle
+  4 x # is not an edge of the site's triangle

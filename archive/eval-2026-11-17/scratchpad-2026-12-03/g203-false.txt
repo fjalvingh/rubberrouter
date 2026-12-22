@@ -1,0 +1,39 @@
+pad U1-13 net VDD at (147.808, -86.950) box Env[147.68099999999998 : 147.935, -87.375 : -86.525]; net width 0.5080 base 0.2794
+layer 0 pitch 0.47852 view true
+  e747 k0 (148.309, -87.184) o6 - (148.274, -86.337) o6 len 0.8482 cap 2.773 load 1.478 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | VDD VDD 
+  e748 k2 (149.121, -87.184) o6 - (148.309, -87.184) o6 len 0.8118 cap 2.697 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e749 k0 (148.309, -87.184) o6 - (148.770, -86.451) o35 len 0.8654 cap 0.296 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e752 k0 (148.274, -86.337) o6 - (148.844, -85.683) o29 len 0.8676 cap 2.367 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e755 k2 (148.274, -87.184) o6 - (148.274, -86.337) o6 len 0.8474 cap 2.771 load 1.478 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | VDD VDD 
+  e756 k2 (148.309, -87.184) o6 - (148.274, -87.184) o6 len 0.0356 cap 1.074 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e757 k0 (148.123, -86.186) o6 - (148.844, -85.683) o29 len 0.8791 cap 2.053 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e758 k2 (148.274, -86.337) o6 - (148.123, -86.186) o6 len 0.2129 cap 1.445 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e759 k0 (147.623, -86.186) o6 - (147.762, -85.683) o21 len 0.5222 cap 2.052 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e760 k2 (148.123, -86.186) o6 - (147.623, -86.186) o6 len 0.5000 cap 2.045 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e761 k0 (148.123, -86.186) o6 - (147.762, -85.683) o21 len 0.6194 cap 2.052 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e762 k0 (147.762, -85.683) o21 - (148.148, -85.683) o29 len 0.3855 cap 1.583 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e763 k0 (148.123, -86.186) o6 - (148.148, -85.683) o29 len 0.5040 cap 2.053 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e765 k0 (147.493, -86.186) o6 - (147.762, -85.683) o21 len 0.5710 cap 2.052 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e767 k0 (147.123, -86.186) o6 - (147.066, -85.683) o21 len 0.5066 cap 2.052 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e768 k2 (147.493, -86.186) o6 - (147.123, -86.186) o6 len 0.3695 cap 1.772 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e769 k0 (147.493, -86.186) o6 - (147.066, -85.683) o21 len 0.6599 cap 2.052 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e771 k0 (146.993, -86.186) o6 - (147.066, -85.683) o21 len 0.5087 cap 2.052 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e774 k2 (146.993, -86.186) o6 - (146.623, -86.186) o6 len 0.3695 cap 1.772 load 1.478 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | GND 
+  e1364 k2 (146.623, -87.714) o0 - (146.993, -87.714) o0 len 0.3695 cap 1.772 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1367 k0 (147.123, -87.714) o0 - (147.744, -88.465) o0 len 0.9748 cap 3.037 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1369 k0 (146.993, -87.714) o0 - (147.744, -88.465) o0 len 1.0627 cap 3.221 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1371 k0 (147.493, -87.714) o0 - (147.744, -88.335) o0 len 0.6699 cap 2.400 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1372 k2 (147.123, -87.714) o0 - (147.493, -87.714) o0 len 0.3695 cap 1.772 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1373 k0 (147.123, -87.714) o0 - (147.744, -88.335) o0 len 0.8781 cap 2.835 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1375 k0 (147.623, -87.714) o0 - (147.744, -87.965) o0 len 0.2790 cap 1.583 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1377 k0 (147.493, -87.714) o0 - (147.744, -87.965) o0 len 0.3556 cap 1.743 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1378 k2 (147.744, -87.965) o0 - (147.744, -88.335) o0 len 0.3695 cap 1.772 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1381 k0 (147.623, -87.714) o0 - (147.744, -87.724) o0 len 0.1214 cap 1.254 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1383 k0 (147.623, -87.714) o0 - (147.744, -87.835) o0 len 0.1710 cap 1.357 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1438 k0 (149.121, -87.184) o6 - (148.770, -86.451) o35 len 0.8127 cap 0.302 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1439 k0 (149.121, -87.184) o6 - (148.773, -86.449) o35 len 0.8134 cap 0.302 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1442 k0 (148.274, -86.337) o6 - (148.769, -86.448) o35 len 0.5079 cap 0.302 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1443 k0 (148.274, -86.337) o6 - (148.770, -86.451) o35 len 0.5090 cap 0.302 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | VDD VDD 
+  e1444 k2 (148.770, -86.451) o35 - (148.773, -86.449) o35 len 0.0035 cap 1.007 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1445 k2 (148.773, -86.449) o35 - (148.769, -86.448) o35 len 0.0035 cap 1.007 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | 
+  e1446 k2 (148.770, -86.451) o35 - (148.769, -86.448) o35 len 0.0035 cap 1.007 load 0.000 share 1.000 base 0.2794 net up 0.5080 down 0.2794 scale 1.000 | VDD VDD 

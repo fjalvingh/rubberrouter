@@ -1,0 +1,8 @@
+old           63 s  238/238 connections routed (F.Cu: 359, B.Cu: 115; 228 vias), length ratio 1.090, 60.9s -
+def           65 s  238/238 connections routed (F.Cu: 359, B.Cu: 115; 228 vias), length ratio 1.090, 62.8s -
+padArcs       60 s  238/238 connections routed (F.Cu: 368, B.Cu: 111; 233 vias), length ratio 1.141, 58.1s -
+exact         66 s  238/238 connections routed (F.Cu: 359, B.Cu: 115; 228 vias), length ratio 1.090, 63.8s -
+exitEdge      64 s  238/238 connections routed (F.Cu: 359, B.Cu: 115; 228 vias), length ratio 1.090, 62.4s -
+m1            61 s  238/238 connections routed (F.Cu: 360, B.Cu: 110; 224 vias), length ratio 1.172, 58.7s -
+round        176 s  238/238 connections routed (F.Cu: 363, B.Cu: 120; 237 vias), length ratio 1.118, 174.1s -
+all          159 s  238/238 connections routed (F.Cu: 365, B.Cu: 118; 237 vias), length ratio 1.146, 156.7s -

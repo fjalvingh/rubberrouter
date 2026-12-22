@@ -1,0 +1,3 @@
+f-d16rep s0: routed 188, per variant 46 [6, 1, 6, 6, 6, 6, 6, 9], wall 191s | KiCad:  | ratsnest 296 connections, 8 open in 3 nets
+f-d16rep s1: routed 186, per variant 35 [5, 5, 5, 4, 3, 5, 4, 4], wall 139s | KiCad:  | ratsnest 296 connections, 8 open in 5 nets
+f-d16rep s2: routed 186, per variant 42 [3, 7, 6, 8, 3, 6, 5, 4], wall 174s | KiCad:  | ratsnest 296 connections, 8 open in 5 nets

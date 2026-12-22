@@ -1,0 +1,6 @@
+2026-12-16 22:58:37 r8-s1 (-Dwe.pairs.rowEnd=8 --seed 1): 770.27 s 7265664 KB | laid alone first: 22 of 29 | LVDS/Z11 
+2026-12-16 22:59:42 r8-s0 (-Dwe.pairs.rowEnd=8 --seed 0): 839.93 s 7211940 KB | laid alone first: 22 of 29 | LVDS/Z7 
+2026-12-16 23:07:33 r8-s2 (-Dwe.pairs.rowEnd=8 --seed 2): 471.02 s 7279632 KB | laid alone first: 23 of 29 | 
+r8-s0.ses: round an end 1 ['Z15'], on another layer []; vias 47, in the channel 12; length 223 mm (a side)
+r8-s1.ses: round an end 2 ['Z9', 'Z15'], on another layer []; vias 47, in the channel 10; length 246 mm (a side)
+r8-s2.ses: round an end 1 ['Z11'], on another layer []; vias 53, in the channel 14; length 252 mm (a side)

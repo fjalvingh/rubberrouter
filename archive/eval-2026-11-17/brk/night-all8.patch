@@ -1,0 +1,1450 @@
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index b2e4303..cdc936b 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -1500,6 +1500,9 @@ public final class Router {
+       }
+     }
+     if (dropViolators && opts.refine) {
++      if (opts.giveBack && now.violations().isEmpty()) {
++        giveBack(ctx);
++      }
+       now = fillLast(ctx, now);
+     }
+     if (opts.vias && opts.slide) {
+@@ -1521,13 +1524,14 @@ public final class Router {
+ 
+   /**
+    * The ways out of the area arrays for what is open ({@link Escape}), drawn: an escape whose trace
+-   * the check names is taken out again and the rest made afresh, until the drawing is as clean as
+-   * it was. (If the check names only traces that were there, the escape made last goes.) Adds
++   * the check names is taken out again and all are made afresh, that one to another place (to none
++   * after {@code Escape.DRAWN} places), until the drawing is as clean as it was. (If the check
++   * names only traces that were there, the escape made last goes.) Adds
+    * what is in to {@code made} and the balls with no way out to {@code left}; returns the drawing
+    * with the escapes, or {@code now} if there are none.
+    */
+   static Realized escape(Context ctx, Realized now, List<Escape.Made> made, List<Escape.Left> left) {
+-    Set<Long> barred = new LinkedHashSet<>();
++    Map<Long, List<double[]>> barred = new HashMap<>();
+     while (true) {
+       Context.Snapshot before = ctx.snapshot();
+       Escape.Result r = Escape.make(ctx, barred);
+@@ -1541,13 +1545,13 @@ public final class Router {
+       for (Escape.Made m : r.made()) {
+         byWire.put(m.wire(), m);
+       }
+-      Set<Long> named = new LinkedHashSet<>();
++      Map<Long, double[]> named = new LinkedHashMap<>();
+       for (Drc.Violation v : with.violations()) {
+         for (int w : v.wires) {
+           Connection c = ctx.conns.get(w);
+           Escape.Made m = c == null ? null : byWire.get(c.whole());
+           if (m != null) {
+-            named.add(Escape.key(m.conn(), m.pad()));
++            named.put(Escape.key(m.conn(), m.pad()), m.at());
+           }
+         }
+       }
+@@ -1558,10 +1562,12 @@ public final class Router {
+       }
+       if (named.isEmpty()) {
+         Escape.Made last = r.made().get(r.made().size() - 1);
+-        named.add(Escape.key(last.conn(), last.pad()));
++        named.put(Escape.key(last.conn(), last.pad()), last.at());
+       }
+       Escape.undo(ctx, before, r.made());
+-      barred.addAll(named);
++      for (var e : named.entrySet()) {
++        barred.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(e.getValue());
++      }
+     }
+   }
+ 
+@@ -1783,7 +1789,7 @@ public final class Router {
+    * Capacity was only an estimate: lower it on the gate nearest each violation and add history, so
+    * Phase 3 moves a wire away. Returns false if there was nothing to adjust.
+    */
+-  static boolean penalise(Context ctx, List<Drc.Violation> violations) {
++  public static boolean penalise(Context ctx, List<Drc.Violation> violations) {
+     boolean changed = false;
+     for (Drc.Violation v : violations) {
+       Layer layer = ctx.layers.get(v.layer);
+@@ -1839,6 +1845,8 @@ public final class Router {
+           g = pool.get(k);
+         }
+       }
++      ctx.narrowed.add(
++          new Context.Narrowed(v.layer, g, pmap.edgeV[2 * g], pmap.edgeV[2 * g + 1], Sites.capacityOf(pmap, g)));
+       state.cap[g] = pyMin(state.cap[g], state.load[g] - 1.0);
+       state.hist[g] += ctx.params.histInc;
+       changed = true;
+@@ -1846,6 +1854,42 @@ public final class Router {
+     return changed;
+   }
+ 
++  /**
++   * The gates narrowed by {@link #penalise} get their room back, where they still are the gates
++   * they were (same ends, same room by their width). Returns how many did.
++   *
++   * <p>A gate is narrowed so that the negotiation moves a wire away from where a drawing broke a
++   * rule, and it stays narrowed for the rest of the pass: what the drawing could not do with those
++   * wires there says little of what it can do with others, or once they have gone, but nothing
++   * asked again, and at the end connections were open for want of room in gaps with room to
++   * spare. Before the last fill the room is given back: that fill places what fits by the count
++   * and keeps only what is drawn clean.
++   */
++  public static int giveBack(Context ctx) {
++    int given = 0;
++    for (Context.Narrowed n : ctx.narrowed) {
++      Layer layer = ctx.layers.get(n.layer());
++      PlanarMap pmap = layer.pmap;
++      int e = n.edge();
++      if (e >= pmap.numEdges
++          || pmap.edgeKind[e] != PlanarMap.GATE
++          || pmap.edgeV[2 * e] != n.u()
++          || pmap.edgeV[2 * e + 1] != n.v()) {
++        continue;
++      }
++      double room = Sites.capacityOf(pmap, e);
++      if (Math.abs(room - n.room()) < 1e-9 && layer.state.cap[e] < room) {
++        layer.state.cap[e] = room;
++        given++;
++      }
++    }
++    ctx.narrowed.clear();
++    if (given > 0) {
++      ctx.rebuildBarrier();
++    }
++    return given;
++  }
++
+   /** Python's {@code min} of two floats (the first wins a tie). */
+   private static double pyMin(double a, double b) {
+     return b < a ? b : a;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Breakout.java b/src/main/java/to/etc/weaveengine/plan/Breakout.java
+index 5802460..86b89ca 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Breakout.java
++++ b/src/main/java/to/etc/weaveengine/plan/Breakout.java
+@@ -91,7 +91,6 @@ public final class Breakout {
+             || ball.boned >= 0
+             || board.planeNets.contains(ball.netId)
+             || !nets.containsKey(ball.netId)
+-            || ring < 2
+             || ring >= depth) {
+           continue;
+         }
+@@ -251,7 +250,8 @@ public final class Breakout {
+       // the side's outward step (di, dj) and the lattice coordinate where the stub ends
+       int di = side == 0 ? -1 : side == 1 ? 1 : 0;
+       int dj = side == 2 ? -1 : side == 3 ? 1 : 0;
+-      for (int s = -1; s <= 1; s += 2) {
++      // (a ball of the outer row goes straight out; a deeper one into the channel either side)
++      for (int s = ring == 1 ? 0 : -1; s <= (ring == 1 ? 0 : 1); s += 2) {
+         double ci = di != 0 ? i + 0.5 * di : i + 0.5 * s; // the channel's first point
+         double cj = dj != 0 ? j + 0.5 * dj : j + 0.5 * s;
+         double ei = di < 0 ? f.imin() - BEYOND : di > 0 ? f.imax() + BEYOND : ci;
+@@ -262,10 +262,12 @@ public final class Breakout {
+         double vx = goal[0] - from[0];
+         double vy = goal[1] - from[1];
+         double len = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+-        int cost = 1000 * (ring - 2) + (len > 1e-12 ? (int) Math.round(100.0 * (1.0 - (ux * vx + uy * vy) / len)) : 100);
+-        // (the channel: its side, and twice its place along the side)
++        int cost =
++            1000 * Math.max(0, ring - 2)
++                + (len > 1e-12 ? (int) Math.round(100.0 * (1.0 - (ux * vx + uy * vy) / len)) : 100);
++        // (the channel: its side, and twice its place along the side; a ball's own line out is one too)
+         long channel = ((long) side << 32) ^ ((int) Math.round(2 * (di != 0 ? cj : ci)) & 0xffffffffL);
+-        out.add(new Way(channel, List.of(from, lat.point(ci, cj), end), cost));
++        out.add(new Way(channel, ring == 1 ? List.of(from, end) : List.of(from, lat.point(ci, cj), end), cost));
+       }
+     }
+     return out;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Commit.java b/src/main/java/to/etc/weaveengine/plan/Commit.java
+index 6c4490b..106eb84 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Commit.java
++++ b/src/main/java/to/etc/weaveengine/plan/Commit.java
+@@ -99,7 +99,8 @@ public final class Commit {
+     TopoState state = ctx.layers.get(c.layer).state;
+     int over = 0;
+     for (int g : c.path.gates) {
+-      if (state.load[g] + state.on(g, c.routeWeight, net) - state.cap[g] > 1e-9) {
++      if (state.load[g] + state.on(g, c.routeWeight, net) - state.cap[g] > 1e-9
++          && !(state.usage(g) == 0 && ctx.layers.get(c.layer).pmap.gapNet(g) == net)) {
+         over++;
+       }
+     }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 3c8ff71..75cc1ef 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -88,6 +88,16 @@ public final class Context {
+    */
+   public Map<Integer, to.etc.weaveengine.realize.Drc.Violation> broke = new LinkedHashMap<>();
+ 
++  /**
++   * A gate whose capacity was lowered after a rule was broken beside it ({@code Router.penalise}):
++   * its layer, its ends as they were, and what its room was by its width then ({@code
++   * Sites.capacityOf}).
++   */
++  public record Narrowed(int layer, int edge, int u, int v, double room) {}
++
++  /** The gates narrowed so far, for {@code Router.giveBack}. Not part of a snapshot. */
++  public List<Narrowed> narrowed = new ArrayList<>();
++
+   public int rounds;
+ 
+   /** Ids of the pieces of connections through vias; never reused. */
+@@ -227,6 +237,7 @@ public final class Context {
+     c.pairs = pairs;
+     c.unrouted = new LinkedHashSet<>(unrouted);
+     c.broke = new LinkedHashMap<>(broke);
++    c.narrowed = new ArrayList<>(narrowed);
+     c.rounds = rounds;
+     c.nextWire = nextWire;
+     c.nextPad = nextPad;
+@@ -245,6 +256,16 @@ public final class Context {
+    */
+   public static List<PadPair> spanningPairs(
+       List<Integer> pads, Map<Integer, double[]> centre, Collection<int[]> touching) {
++    return spanningPairs(pads, centre, touching, Set.of());
++  }
++
++  /**
++   * {@link #spanningPairs(List, Map, Collection)}, with the pads in {@code hidden} never the end of
++   * a connection where their group has another: no trace reaches them but through the copper of
++   * their net that they touch (a pad that lies under a larger one of its net).
++   */
++  public static List<PadPair> spanningPairs(
++      List<Integer> pads, Map<Integer, double[]> centre, Collection<int[]> touching, Set<Integer> hidden) {
+     int n = pads.size();
+     double[][] dist = new double[n][n];
+     for (int i = 0; i < n; i++) {
+@@ -313,6 +334,10 @@ public final class Context {
+           ib.add(i);
+         }
+       }
++      if (!hidden.isEmpty()) {
++        ia = shown(ia, pads, hidden);
++        ib = shown(ib, pads, hidden);
++      }
+       int bx = 0;
+       int by = 0;
+       double least = Double.NaN;
+@@ -444,6 +469,17 @@ public final class Context {
+     return out;
+   }
+ 
++  /** Those of a group (indices into {@code pads}) that are not hidden; all of it if all are. */
++  private static IntList shown(IntList group, List<Integer> pads, Set<Integer> hidden) {
++    IntList out = new IntList();
++    for (int i = 0; i < group.size(); i++) {
++      if (!hidden.contains(pads.get(group.get(i)))) {
++        out.add(group.get(i));
++      }
++    }
++    return out.isEmpty() ? group : out;
++  }
++
+   private static boolean sharesLayer(Pad a, Pad b) {
+     if (a.layers == null || b.layers == null) {
+       return true;
+@@ -475,6 +511,7 @@ public final class Context {
+     }
+     List<NetPair> pairs = new ArrayList<>();
+     List<Integer> buried = new ArrayList<>();
++    Set<Integer> direct = Set.copyOf(reachable); // (the pads a trace reaches by itself)
+     for (var e : new TreeMap<>(board.nets()).entrySet()) {
+       int netId = e.getKey();
+       // (a ball's dog-bone via stands for it, and the stub between them is neither)
+@@ -535,7 +572,13 @@ public final class Context {
+         for (int k : keep) {
+           kept.add(pads.get(k));
+         }
+-        for (PadPair pp : spanningPairs(kept, centre, near)) {
++        Set<Integer> hidden = new HashSet<>();
++        for (int p : kept) {
++          if (!direct.contains(p)) {
++            hidden.add(p);
++          }
++        }
++        for (PadPair pp : spanningPairs(kept, centre, near, hidden)) {
+           pairs.add(new NetPair(netId, pp.a(), pp.b()));
+         }
+       }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Escape.java b/src/main/java/to/etc/weaveengine/plan/Escape.java
+index 0e11dff..b778f0c 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Escape.java
++++ b/src/main/java/to/etc/weaveengine/plan/Escape.java
+@@ -22,6 +22,7 @@ import to.etc.weaveengine.topo.Search;
+ import to.etc.weaveengine.topo.Search.Reach;
+ import to.etc.weaveengine.topo.Search.Route;
+ import to.etc.weaveengine.topo.Sites;
++import to.etc.weaveengine.topo.TopoState;
+ 
+ /**
+  * The way out of an area array for a connection that stays open.
+@@ -50,6 +51,9 @@ public final class Escape {
+   /** Places tried for the via of one escape. */
+   static final int TRIES = 64;
+ 
++  /** How many places of a ball may be drawn and found to break a rule before it is given up. */
++  static final int DRAWN = 3;
++
+   /**
+    * An escape that is in: the open connection it is for, the end of that it starts at (a ball, or
+    * its dog-bone's via) and the ball, the net, the escape's own connection, its via and where
+@@ -118,13 +122,14 @@ public final class Escape {
+ 
+   /**
+    * Gives every ball of an area array that an open connection ends on, and that nothing leaves the
+-   * array from, its way out. {@code barred}: ends ({@link #key}) that are to get none (their trace
+-   * broke a rule when it was drawn). In order of the connections' ids, each one's first end
+-   * first.
++   * array from, its way out. {@code barred}: per end ({@link #key}) the places its way out is not
++   * to end at (its trace there broke a rule when it was drawn); an end with {@link #DRAWN} of
++   * them gets none. In order of the connections' ids, each one's first end first.
+    */
+-  public static Result make(Context ctx, Set<Long> barred) {
++  public static Result make(Context ctx, Map<Long, List<double[]>> barred) {
+     List<Made> made = new ArrayList<>();
+     List<Left> left = new ArrayList<>();
++    boolean gave = false;
+     if (ctx.unrouted.isEmpty() || !ctx.vias()) {
+       return new Result(made, left);
+     }
+@@ -193,13 +198,22 @@ public final class Escape {
+           continue; // a trace leaves the array from it already
+         }
+         int ball = ballOf.getOrDefault(end, end);
+-        if (barred.contains(key(w, end))) {
++        List<double[]> not = barred.getOrDefault(key(w, end), List.of());
++        if (not.size() >= DRAWN) {
+           left.add(new Left(w, end, ball, c.netId, "its trace out would break a rule"));
+           continue;
+         }
+         done.add(end);
+         String[] why = new String[1];
+-        Connection esc = one(ctx, c, end, other, arrays.get(a).region(), why);
++        Connection esc = one(ctx, c, end, other, arrays.get(a).region(), not, why);
++        if (esc == null && ctx.options.rescue) {
++          // no way out with room: what is in the way gives way, if it can
++          esc = giving(ctx, c, end, other, arrays.get(a).region(), not);
++          gave |= esc != null;
++        }
++        if (esc == null && !not.isEmpty()) {
++          why[0] = "its trace out would break a rule";
++        }
+         if (esc == null) {
+           left.add(new Left(w, end, ball, c.netId, why[0]));
+         } else {
+@@ -207,9 +221,90 @@ public final class Escape {
+         }
+       }
+     }
++    if (gave) {
++      ctx.rebuildBarrier();
++    }
+     return new Result(made, left);
+   }
+ 
++  /** How many places {@link #giving} tries for one ball. */
++  static final int GIVING = 3;
++
++  /**
++   * The escape of {@code c} from {@code end} where no way out has room: the wires on the gates of
++   * its cheapest way out that have no room for it are taken out, the escape goes in through gaps
++   * with room ({@link #one}), and they are put back wherever they now fit ({@code Ripup.rescue}'s
++   * move, with a way out of the array as its goal). Kept if every one of them is in again and no
++   * gate is over capacity; otherwise the board is as it was, and the next place is tried, {@link
++   * #GIVING} at most. Null if none does.
++   */
++  private static Connection giving(
++      Context ctx, Connection c, int end, int other, Geometry region, List<double[]> not) {
++    List<Place> places = places(ctx, c, end, other, region, not, false, new boolean[1]);
++    Set<Set<Integer>> tried = new HashSet<>();
++    for (Place p : places) {
++      if (tried.size() >= GIVING) {
++        break;
++      }
++      if (!fits(ctx, c.netId, p)) {
++        continue;
++      }
++      Route r = p.seen().routeTo(p.tri());
++      if (r == null) {
++        continue;
++      }
++      TopoState state = ctx.layers.get(p.layer()).state;
++      Set<Integer> move = new TreeSet<>();
++      boolean fixed = false;
++      for (int g : r.gates()) {
++        if (!state.fits(g, c.weight, c.netId)) {
++          for (int x : state.gateOrder.get(g).toArray()) {
++            Connection in = ctx.conns.get(x);
++            int whole = in.whole();
++            fixed |= ctx.conns.get(whole).escapeOf != null; // (another ball's way out stays)
++            move.add(whole);
++          }
++        }
++      }
++      if (move.isEmpty() || fixed || move.size() > Ripup.MOST_MOVED || !tried.add(move)) {
++        continue;
++      }
++      Set<Integer> openBefore = new HashSet<>(ctx.unrouted);
++      boolean overBefore = Ripup.overFull(ctx);
++      Context.Snapshot before = ctx.snapshot();
++      for (int x : move) {
++        if (ctx.conns.get(x).routed()) {
++          ctx.rip(x);
++        }
++      }
++      Connection esc = one(ctx, c, end, other, region, not, new String[1]);
++      boolean ok = esc != null;
++      if (ok) {
++        List<Integer> back = new ArrayList<>(move);
++        back.sort(
++            (a, b) -> {
++              int d = Double.compare(ctx.conns.get(a).airLen, ctx.conns.get(b).airLen);
++              return d != 0 ? d : Integer.compare(a, b);
++            });
++        for (int x : back) {
++          Connection cx = ctx.conns.get(x);
++          if (!Paths.place(ctx, cx, Paths.find(ctx, cx, Paths.how().hardCap(true)), Paths.how().hardCap(true))) {
++            ok = false;
++            break;
++          }
++        }
++      }
++      if (ok && openBefore.containsAll(ctx.unrouted) && (overBefore || !Ripup.overFull(ctx))) {
++        return esc;
++      }
++      if (esc != null) {
++        ctx.conns.remove(esc.wireId);
++      }
++      ctx.restore(before);
++    }
++    return null;
++  }
++
+   private static int root(Map<Integer, Integer> parent, int p) {
+     while (parent.computeIfAbsent(p, k -> k) != p) {
+       int up = parent.get(parent.get(p));
+@@ -227,16 +322,15 @@ public final class Escape {
+   private record Place(double score, int layer, double x, double y, int tri, Reach seen) {}
+ 
+   /**
+-   * The escape of connection {@code c} from its end {@code end}: the cheapest way, through gaps
+-   * with room only, to a place outside {@code region} where a via fits. Null, with the reason in
+-   * {@code why[0]}, if there is none.
++   * The places outside {@code region} where the escape of {@code c} from {@code end} could end, the
++   * best first: through gaps with room only ({@code hard}), or through any gap at its price. None of
++   * {@code not}. {@code reached[0]}: a way leads out of the array at all.
+    */
+-  private static Connection one(
+-      Context ctx, Connection c, int end, int other, Geometry region, String[] why) {
++  private static List<Place> places(
++      Context ctx, Connection c, int end, int other, Geometry region, List<double[]> not, boolean hard, boolean[] reached) {
+     double[] goal = ctx.padCentre(other);
+     double[][] taken = Paths.taken(ctx, List.of());
+     List<Place> places = new ArrayList<>();
+-    boolean reached = false; // a way with room leads out of the array
+     org.locationtech.jts.geom.Envelope box = region.getEnvelopeInternal();
+     for (Layer layer : ctx.layers) {
+       if (!ctx.board.traces(layer.index) || !layer.pmap.padEdges.containsKey(end)) {
+@@ -255,17 +349,17 @@ public final class Escape {
+                   .reach(true)
+                   .target(goal)
+                   .through(false)
+-                  .hardCap(true));
++                  .hardCap(hard));
+       Reach seen = f.reach();
+       if (seen == null) {
+         continue;
+       }
+       PlanarMap pmap = layer.pmap;
+-      for (int t = 0; t < pmap.numTriangles && !reached; t++) {
++      for (int t = 0; t < pmap.numTriangles && !reached[0]; t++) {
+         if (seen.best[t] < Double.POSITIVE_INFINITY) {
+           double x = (pmap.vx[pmap.triV[3 * t]] + pmap.vx[pmap.triV[3 * t + 1]] + pmap.vx[pmap.triV[3 * t + 2]]) / 3.0;
+           double y = (pmap.vy[pmap.triV[3 * t]] + pmap.vy[pmap.triV[3 * t + 1]] + pmap.vy[pmap.triV[3 * t + 2]]) / 3.0;
+-          reached = !box.contains(x, y);
++          reached[0] = !box.contains(x, y);
+         }
+       }
+       Paths.Points pts =
+@@ -279,6 +373,13 @@ public final class Escape {
+         if (region.contains(Geo.point(x, y))) {
+           continue;
+         }
++        boolean barred = false;
++        for (double[] q : not) {
++          barred |= Geo.hypot(x - q[0], y - q[1]) < 1e-6;
++        }
++        if (barred) {
++          continue;
++        }
+         places.add(
+             new Place(
+                 pts.cost()[k] + TOWARDS * Geo.hypot(x - goal[0], y - goal[1]),
+@@ -289,13 +390,6 @@ public final class Escape {
+                 seen));
+       }
+     }
+-    if (places.isEmpty()) {
+-      why[0] =
+-          reached
+-              ? "its trace gets out, but reaches no place where a via may stand"
+-              : "no way out through gaps with room";
+-      return null;
+-    }
+     places.sort(
+         (p, q) -> {
+           int s = Double.compare(p.score(), q.score());
+@@ -307,6 +401,26 @@ public final class Escape {
+           }
+           return s != 0 ? s : Double.compare(p.y(), q.y());
+         });
++    return places;
++  }
++
++  /**
++   * The escape of connection {@code c} from its end {@code end}: the cheapest way, through gaps
++   * with room only, to a place outside {@code region} where a via fits, and that is none of {@code
++   * not}. Null, with the reason in {@code why[0]}, if there is none.
++   */
++  private static Connection one(
++      Context ctx, Connection c, int end, int other, Geometry region, List<double[]> not, String[] why) {
++    boolean[] out = new boolean[1]; // a way with room leads out of the array
++    List<Place> places = places(ctx, c, end, other, region, not, true, out);
++    boolean reached = out[0];
++    if (places.isEmpty()) {
++      why[0] =
++          reached
++              ? "its trace gets out, but reaches no place where a via may stand"
++              : "no way out through gaps with room";
++      return null;
++    }
+     int id = ctx.nextWire;
+     Connection esc = new Connection(id, c.netId, end, other);
+     esc.weight = c.weight;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Options.java b/src/main/java/to/etc/weaveengine/plan/Options.java
+index d73f774..0a97bc7 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Options.java
++++ b/src/main/java/to/etc/weaveengine/plan/Options.java
+@@ -64,6 +64,12 @@ public final class Options {
+    */
+   public boolean escape = true;
+ 
++  /**
++   * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) has its room back
++   * before the last fill, which keeps only what is drawn clean.
++   */
++  public boolean giveBack = true;
++
+   /**
+    * A ball of an area array that is shut in on its own layer and gets no dog-bone has its way out
+    * between the balls outside it laid before routing ({@link Breakout}).
+@@ -123,6 +129,7 @@ public final class Options {
+     o.fanoutFirst = fanoutFirst;
+     o.dogbone = dogbone;
+     o.escape = escape;
++    o.giveBack = giveBack;
+     o.breakout = breakout;
+     o.dogboneDepth = dogboneDepth;
+     o.teardrops = teardrops;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Ripup.java b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+index d3da79d..c8ae02c 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Ripup.java
++++ b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+@@ -193,6 +193,11 @@ public final class Ripup {
+    * unrouted that fits without creating overflow.
+    */
+   public static void legalise(Context ctx) {
++    legalise(ctx, Set.of());
++  }
++
++  /** {@link #legalise(Context)}, with the open connections in {@code hold} left open. */
++  public static void legalise(Context ctx, Set<Integer> hold) {
+     while (true) {
+       Map<Integer, Integer> count = new LinkedHashMap<>();
+       for (Layer layer : ctx.layers) {
+@@ -216,7 +221,17 @@ public final class Ripup {
+       ctx.rip(worst);
+     }
+     ctx.rebuildBarrier();
+-    fill(ctx);
++    fill(ctx, hold);
++  }
++
++  /** Whether any gate is over capacity. */
++  static boolean overFull(Context ctx) {
++    for (Layer layer : ctx.layers) {
++      if (!layer.state.overflowedGates().isEmpty()) {
++        return true;
++      }
++    }
++    return false;
+   }
+ 
+   public static int fill(Context ctx) {
+@@ -307,6 +322,14 @@ public final class Ripup {
+         refine(ctx, 2, hold);
+         fill(ctx, hold);
+       }
++      // A via that went (a connection planned again without it) lets the map's triangles round
++      // its place fall back, and a side that then joins two things with wires between them may
++      // show a gap no side measured before, with more in it than fit. It is known now: what is
++      // over goes out and is placed again where there is room.
++      if (overFull(ctx)) {
++        legalise(ctx, hold);
++        refine(ctx, 2, hold);
++      }
+     }
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/realize/Relax.java b/src/main/java/to/etc/weaveengine/realize/Relax.java
+index 983fdcd..5535f08 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Relax.java
++++ b/src/main/java/to/etc/weaveengine/realize/Relax.java
+@@ -1,5 +1,6 @@
+ package to.etc.weaveengine.realize;
+ 
++import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Comparator;
+ import java.util.HashMap;
+@@ -267,6 +268,9 @@ public final class Relax {
+     final Map<Integer, Set<Integer>> ring = new LinkedHashMap<>();
+     final Map<Integer, Set<Integer>> own = new HashMap<>();
+     final Map<Integer, Sites.Keep> viaKeep;
++
++    /** The widest keep-off of a via that stands on the layer. */
++    final double widestKeep;
+     final Map<Integer, Site> hole = new HashMap<>();
+     final Map<Long, double[]> kept = new HashMap<>();
+ 
+@@ -324,6 +328,13 @@ public final class Relax {
+       // Vertices of active via sites (12.2): a wire of another net keeps the via's keep-off from
+       // them, whatever lies in between.
+       viaKeep = Sites.keepAt(pmap);
++      double widest = 0.0;
++      for (Site site : pmap.sites.values()) {
++        if (site.active()) {
++          widest = Math.max(widest, site.keep);
++        }
++      }
++      widestKeep = widest;
+       for (Site site : pmap.sites.values()) {
+         for (int v : site.verts) {
+           hole.put(v, site);
+@@ -395,7 +406,9 @@ public final class Relax {
+         double via = vk == null ? 0.0 : vk.keep();
+         int net = vk == null ? -1 : vk.net();
+         Locals.Place p = view == null ? null : place(vertex);
+-        double[] out = keep(row, vertex, via, net, p);
++        // (between two pads of its net a wire keeps nothing from either: PlanarMap.gapNet)
++        boolean free = n > 0 && pmap.gapNet(e) >= 0 && pmap.gapNet(e) == wireNet.get(row[0]);
++        double[] out = keep(row, vertex, via, net, p, free);
+         if (view != null) {
+           // A wire that keeps r from the vertex runs up to r away from it, and other rules may hold
+           // there than at the vertex (a via at the edge of a part's courtyard, the wires round its
+@@ -411,7 +424,7 @@ public final class Relax {
+               break;
+             }
+             p = q;
+-            out = keep(row, vertex, via, net, p);
++            out = keep(row, vertex, via, net, p, free);
+           }
+         }
+         if (!forward) {
+@@ -428,8 +441,8 @@ public final class Relax {
+     }
+ 
+     /** {@link #keep(int, int)} for the wires of a gate, listed from the vertex on, at a place. */
+-    private double[] keep(int[] row, int vertex, double via, int net, Locals.Place p) {
+-      double total = own.get(row[0]).contains(vertex) ? 0.0 : beside(row[0], p);
++    private double[] keep(int[] row, int vertex, double via, int net, Locals.Place p, boolean free) {
++      double total = free || own.get(row[0]).contains(vertex) ? 0.0 : beside(row[0], p);
+       double[] out = new double[row.length];
+       for (int i = 0; i < row.length; i++) {
+         int w = row[i];
+@@ -492,6 +505,118 @@ public final class Relax {
+       return hole.get(a) == site || hole.get(b) == site ? 0.0 : angle(site.centre, vxy(a), vxy(b));
+     }
+ 
++    /**
++     * What stands beyond the side a c of triangle t, the side wire w passes along without crossing
++     * it, and reaches over it: vias of other nets and corners of pads there that the wire must keep
++     * further from than they are from the side. A disc for each, in the order they lie along the side from a to c.
++     *
++     * <p>(A wire has a disc for every end of a gate it crosses, and in a map whose edges are all
++     * Delaunay nothing else is near enough to matter. An edge that could not be flipped when a via
++     * came to stand beside it leaves the via an end of no gate the wire crosses: the trace ran
++     * along the edge, through the via's keep-off or its copper.)
++     *
++     * <p>{@code path}: the edges the wire crosses. What lies behind one of them lies on the wire's
++     * other side or further along its way, and is not looked at from here.
++     */
++    List<Making> beyond(int w, int t, int a, int c, boolean left, Set<Integer> path) {
++      double reach = widestKeep + pyMax(beside(w, view == null ? null : place(a)), 0.0) + d;
++      double ax = pmap.vx[a];
++      double ay = pmap.vy[a];
++      double cx = pmap.vx[c];
++      double cy = pmap.vy[c];
++      int first = -1;
++      for (int k = 0; k < 3; k++) {
++        int e = pmap.triE[3 * t + k];
++        int u = pmap.edgeV[2 * e];
++        int v = pmap.edgeV[2 * e + 1];
++        if ((u == a && v == c) || (u == c && v == a)) {
++          first = e;
++        }
++      }
++      if (first < 0) {
++        return List.of();
++      }
++      List<Making> found = null;
++      List<double[]> along = null;
++      Set<Integer> seen = new HashSet<>();
++      seen.add(t);
++      ArrayDeque<int[]> todo = new ArrayDeque<>();
++      todo.add(new int[] {t, first});
++      Set<Object> had = new HashSet<>();
++      for (int looked = 0; !todo.isEmpty() && looked < 24; looked++) {
++        int[] from = todo.poll();
++        int e = from[1];
++        int t2 = pmap.edgeT[2 * e] == from[0] ? pmap.edgeT[2 * e + 1] : pmap.edgeT[2 * e];
++        if (t2 < 0 || !seen.add(t2)) {
++          continue;
++        }
++        int u = pmap.edgeV[2 * e];
++        int v = pmap.edgeV[2 * e + 1];
++        int x = -1;
++        for (int k = 0; k < 3; k++) {
++          int q = pmap.triV[3 * t2 + k];
++          if (q != u && q != v) {
++            x = q;
++          }
++        }
++        if (x < 0) {
++          continue;
++        }
++        Site site = hole.get(x);
++        Sites.Keep vk = viaKeep.get(x);
++        double via = vk == null || site == null || !site.active() || wireNet.get(w) == vk.net() ? 0.0 : vk.keep();
++        boolean passed = site != null && (site == hole.get(a) || site == hole.get(c));
++        if (x != a && x != c && !passed && !own.get(w).contains(x) && had.add(via > 0.0 ? site : (Object) x)) {
++          // What the wire itself keeps from it. (Wires that run between it and the side keep
++          // their own distance and are told of it by the repair, {@link #cutAll}.)
++          double r = via + beside(w, view == null ? null : place(x));
++          double[] at = via > 0.0 ? site.centre : vxy(x);
++          if (r > 0.0 && toSegment(at[0], at[1], ax, ay, cx, cy) < r) {
++            if (found == null) {
++              found = new ArrayList<>();
++              along = new ArrayList<>();
++            }
++            double s = (at[0] - ax) * (cx - ax) + (at[1] - ay) * (cy - ay);
++            int k = 0;
++            while (k < found.size() && along.get(k)[0] <= s) {
++              k++;
++            }
++            found.add(k, new Making(at, r, left, -1, first, 0, Math.PI, false));
++            along.add(k, new double[] {s});
++          }
++        }
++        for (int k = 0; k < 3; k++) {
++          int e2 = pmap.triE[3 * t2 + k];
++          if (e2 == e || path.contains(e2) || pmap.edgeKind[e2] != PlanarMap.GATE) {
++            continue;
++          }
++          int p = pmap.edgeV[2 * e2];
++          int q = pmap.edgeV[2 * e2 + 1];
++          double near =
++              pyMin(
++                  pyMin(
++                      toSegment(pmap.vx[p], pmap.vy[p], ax, ay, cx, cy),
++                      toSegment(pmap.vx[q], pmap.vy[q], ax, ay, cx, cy)),
++                  pyMin(
++                      toSegment(ax, ay, pmap.vx[p], pmap.vy[p], pmap.vx[q], pmap.vy[q]),
++                      toSegment(cx, cy, pmap.vx[p], pmap.vy[p], pmap.vx[q], pmap.vy[q])));
++          if (near < reach) {
++            todo.add(new int[] {t2, e2});
++          }
++        }
++      }
++      return found == null ? List.of() : found;
++    }
++
++    /** Distance from the point (px, py) to the segment from (ax, ay) to (bx, by). */
++    static double toSegment(double px, double py, double ax, double ay, double bx, double by) {
++      double dx = bx - ax;
++      double dy = by - ay;
++      double dd = dx * dx + dy * dy;
++      double s = dd == 0.0 ? 0.0 : pyMin(1.0, pyMax(0.0, ((px - ax) * dx + (py - ay) * dy) / dd));
++      return Geo.hypot(px - ax - s * dx, py - ay - s * dy);
++    }
++
+     /** A disc of {@link #sleeve} while it is being made. */
+     static final class Making {
+       double x;
+@@ -527,6 +652,7 @@ public final class Relax {
+       List<Making> out = new ArrayList<>();
+       int[] was = {-1, -1};
+       int[] at = {-1, -1};
++      Set<Integer> path = null;
+       for (int i = 0; i < steps.size(); i++) {
+         int e = steps.get(i).edge();
+         int t = steps.get(i).tri();
+@@ -588,6 +714,15 @@ public final class Relax {
+             out.get(at[side]).swept += corner(t, vertex, true); // the next corner of the same via's hole
+             continue;
+           }
++          if (was[side] >= 0 && i > 0) {
++            if (path == null) {
++              path = new HashSet<>();
++              for (Step step : steps) {
++                path.add(step.edge());
++              }
++            }
++            out.addAll(beyond(w, t, was[side], vertex, side == 0, path));
++          }
+           // A via is one round thing to go round, not the three corners of its hole.
+           out.add(
+               new Making(
+@@ -663,34 +798,72 @@ public final class Relax {
+     /**
+      * {@code discs} with one more for every point near them where a foreign wire leaves its pad, or
+      * null if there is no such point.
++     *
++     * <p>A point is guarded once for every time the wire goes by its pad on a side, at the corner of
++     * the pad nearest to it. (It was guarded at the first corner the wire came to: for a point at
++     * the far end of the pad the guard then stood before corners that lie inside it, and the pull
++     * dropped it.)
+      */
+     List<Disc> guarded(int w, List<Disc> discs, Map<Integer, List<Near>> near) {
+-      List<Disc> out = new ArrayList<>();
++      int n = discs.size();
++      // per disc: the points guarded at it
++      List<List<Near>> at = new ArrayList<>(n);
++      // per side: the points met since the wire came by their pad, and the disc each is guarded at
++      List<Map<Guard, Integer>> met = List.of(new LinkedHashMap<>(), new LinkedHashMap<>());
++      boolean any = false;
++      for (int i = 0; i < n; i++) {
++        at.add(null);
++        Disc disc = discs.get(i);
++        Map<Guard, Integer> mine = met.get(disc.left() ? 1 : 0);
++        List<Near> there = near.get(disc.vertex());
++        if (there == null) {
++          if (disc.vertex() >= 0) { // (a disc that is no corner of the map does not end the pad)
++            mine.clear();
++          }
++          continue;
++        }
++        for (Near p : there) {
++          int other = p.wire();
++          if (other == w || (wireNet.get(other) >= 0 && wireNet.get(other).equals(wireNet.get(w)))) {
++            continue;
++          }
++          Guard g = new Guard(other, p.px(), p.py());
++          Integer had = mine.get(g);
++          if (had != null) {
++            Disc was = discs.get(had);
++            if (Geo.hypot(p.px() - disc.x(), p.py() - disc.y()) >= Geo.hypot(p.px() - was.x(), p.py() - was.y())) {
++              continue;
++            }
++            at.get(had).remove(p);
++          }
++          mine.put(g, i);
++          if (at.get(i) == null) {
++            at.set(i, new ArrayList<>());
++          }
++          at.get(i).add(p);
++          any = true;
++        }
++      }
++      if (!any) {
++        return null;
++      }
++      // per disc: the guards that come before it in the row
++      List<List<Disc>> pre = new ArrayList<>(n + 1);
++      for (int i = 0; i <= n; i++) {
++        pre.add(new ArrayList<>());
++      }
+       boolean found = false;
+-      // per side: the points guarded since the wire came by them
+-      List<Set<Guard>> done = List.of(new HashSet<>(), new HashSet<>());
+-      for (Disc disc : discs) {
++      for (int i = 0; i < n; i++) {
++        Disc disc = discs.get(i);
+         double x = disc.x();
+         double y = disc.y();
+         double r = disc.r();
+         boolean left = disc.left();
+-        Set<Guard> mine = done.get(left ? 1 : 0);
+         List<Turned> before = new ArrayList<>();
+         List<Turned> after = new ArrayList<>();
+-        List<Near> there = near.get(disc.vertex());
+-        if (there == null) {
+-          mine.clear();
+-          there = List.of();
+-        }
++        List<Near> there = at.get(i) == null ? List.of() : at.get(i);
+         for (Near p : there) {
+           int other = p.wire();
+-          Guard g = new Guard(other, p.px(), p.py());
+-          if (other == w
+-              || (wireNet.get(other) >= 0 && wireNet.get(other).equals(wireNet.get(w)))
+-              || mine.contains(g)) {
+-            continue;
+-          }
+-          mine.add(g);
+           double room = beside(disc.e(), disc.vertex(), disc.k(), other);
+           if (Geo.hypot(p.px() - x, p.py() - y) + room <= r + 1e-9) {
+             continue; // the vertex keeps the wire further away already
+@@ -709,14 +882,22 @@ public final class Relax {
+         before.sort(TURNED_ORDER.reversed());
+         after.sort(TURNED_ORDER);
+         for (Turned t : before) {
+-          out.add(t.disc());
++          pre.get(i).add(t.disc());
+         }
+-        out.add(disc);
+         for (Turned t : after) {
+-          out.add(t.disc());
++          pre.get(i + 1).add(t.disc());
+         }
+       }
+-      return found ? out : null;
++      if (!found) {
++        return null;
++      }
++      List<Disc> out = new ArrayList<>();
++      for (int i = 0; i < n; i++) {
++        out.addAll(pre.get(i));
++        out.add(discs.get(i));
++      }
++      out.addAll(pre.get(n));
++      return out;
+     }
+ 
+     /**
+diff --git a/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java b/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java
+index 82a4174..3ca57e8 100644
+--- a/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java
++++ b/src/main/java/to/etc/weaveengine/realize/RelaxKernel.java
+@@ -212,6 +212,22 @@ public final class RelaxKernel {
+     return Num.floorMod(Math.atan2(turn, ahead), TWO_PI) > most[b] && cuts(x, y, r, a, c, b, h);
+   }
+ 
++  /**
++   * Whether the string that would reach c with the last disc of {@code mine} dropped runs through
++   * that disc: the string from the disc it would then really start from, which is the last one
++   * before it that c does not lift it off as well. ({@link #held} asks this of the disc just
++   * before; where that one is lifted off too, its place on it is no place the string will be, and
++   * a disc that reaches over that place held a string that passes far from it.)
++   */
++  static boolean cutsFrom(
++      double[] x, double[] y, double[] r, boolean[] left, double[] most, int[] mine, int n, int c, double[] h) {
++    int k = n - 2;
++    while (k > 0 && lifts(x, y, r, left, most, mine[k - 1], mine[k], c, h)) {
++      k--;
++    }
++    return k == n - 2 || cuts(x, y, r, mine[k], c, mine[n - 1], h);
++  }
++
+   /**
+    * Whether the string a -> b -> c lets go of disc b: it comes off it ({@link #lifts}) and is not
+    * held on it ({@link #held}).
+@@ -294,7 +310,8 @@ public final class RelaxKernel {
+       return pack(n, m); // within the disc the string is on already: never touched
+     }
+     while (n > 1 && lifts(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)) {
+-      if (held(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)) {
++      if (held(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)
++          && cutsFrom(x, y, r, left, most, mine, n, c, h)) {
+         // The string that dropping the disc would leave runs through it.
+         if (!last && behind(x, y, r, left, most, mine[n - 2], mine[n - 1], c, h)) {
+           return pack(n, m); // c shows only on its far side: never touched
+diff --git a/src/main/java/to/etc/weaveengine/topo/Kernel.java b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+index 2b4f9ed..f20083b 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Kernel.java
++++ b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+@@ -198,6 +198,11 @@ public final class Kernel {
+     public boolean hardCap;
+     public double weight = 1.0;
+ 
++    /** The wire's net, and per vertex the net of the copper it is a corner of ({@code PlanarMap.vertexNets}); null: not asked. */
++    public int net = -1;
++
++    public int[] vertexNet;
++
+     /**
+      * By the mix of a gate ({@code PlanarMap.edgeMix}), how much of {@code weight} the wire puts on
+      * it; null: all of it on every gate.
+@@ -335,6 +340,8 @@ public final class Kernel {
+     final boolean hardCap = q.hardCap;
+     final double weight = q.weight;
+     final double[] share = q.share;
++    final int net = q.net;
++    final int[] vertexNet = net >= 0 ? q.vertexNet : null;
+     final int[] mix = m.edgeMix;
+     final long[] ride = w.ride;
+     final int[] own = w.own;
+@@ -502,7 +509,14 @@ public final class Kernel {
+         } else {
+           c += tlen[2 * he + j];
+           double over = load[b] + (share == null ? weight : weight * share[mix[b]]) - cap[b];
+-          if (over > 1e-9 && (nb > 0 || nxt >= 0)) {
++          if (over > 1e-9
++              && (nb > 0 || nxt >= 0)
++              // (alone between two pads of its net it keeps no clearance, and needs no room)
++              && !(vertexNet != null
++                  && nb == 0
++                  && kind[b] == 0
++                  && vertexNet[edgeV[2 * b]] == net
++                  && vertexNet[edgeV[2 * b + 1]] == net)) {
+             if (hardCap) {
+               continue;
+             }
+diff --git a/src/main/java/to/etc/weaveengine/topo/PlanarMap.java b/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
+index 208f3a4..e0a2c84 100644
+--- a/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
++++ b/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
+@@ -846,6 +846,47 @@ public final class PlanarMap {
+     return k < 0 ? null : kindShare[k];
+   }
+ 
++  private record VertexNets(int changes, int[] net) {}
++
++  /**
++   * Per vertex, the net of the pad or via whose outline it is a corner of; -1: none, or copper of
++   * no net. Worked out again when the map has changed.
++   */
++  public int[] vertexNets() {
++    VertexNets kept = (VertexNets) attached.get("_vertex_nets");
++    if (kept == null || kept.changes() != changes || kept.net().length < numVertices) {
++      int[] net = new int[numVertices];
++      Arrays.fill(net, -1);
++      for (var e : padEdges.entrySet()) {
++        int n = padNet.getOrDefault(e.getKey(), -1);
++        if (n < 0) {
++          continue;
++        }
++        for (int edge : e.getValue()) {
++          net[edgeV[2 * edge]] = n;
++          net[edgeV[2 * edge + 1]] = n;
++        }
++      }
++      kept = new VertexNets(changes, net);
++      attached.put("_vertex_nets", kept);
++    }
++    return kept.net();
++  }
++
++  /**
++   * The net whose copper gate e lies between: both its ends are corners of pads or vias of that
++   * net. -1: it is no such gate. A trace of the net needs no room there: it keeps no clearance
++   * from either side ({@code TopoState.fits}, {@code TopoState.overflowedGates}, the search).
++   */
++  public int gapNet(int e) {
++    if (edgeKind[e] != GATE) {
++      return -1;
++    }
++    int[] net = vertexNets();
++    int a = net[edgeV[2 * e]];
++    return a >= 0 && a == net[edgeV[2 * e + 1]] ? a : -1;
++  }
++
+   /** What a wire of weight {@code w} and of {@code net} puts on gate e. */
+   public double on(int e, double w, int net) {
+     double[] s = shares(net);
+diff --git a/src/main/java/to/etc/weaveengine/topo/Search.java b/src/main/java/to/etc/weaveengine/topo/Search.java
+index 9749213..65b87b7 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Search.java
++++ b/src/main/java/to/etc/weaveengine/topo/Search.java
+@@ -511,6 +511,8 @@ public final class Search {
+     q.hardCap = o.hardCap;
+     q.weight = o.weight;
+     q.share = pmap.shares(o.net);
++    q.net = o.net;
++    q.vertexNet = o.net >= 0 ? pmap.vertexNets() : null;
+     q.ownPtr = ownPtr;
+     q.ownEdge = ownEdge;
+     q.ownCost = ownCost;
+diff --git a/src/main/java/to/etc/weaveengine/topo/Sites.java b/src/main/java/to/etc/weaveengine/topo/Sites.java
+index 874066d..e00570a 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Sites.java
++++ b/src/main/java/to/etc/weaveengine/topo/Sites.java
+@@ -2013,6 +2013,11 @@ public final class Sites {
+    * keep-off: it is not counted in the gate's load, {@link TopoState#tally}.)
+    */
+   public static void setCapacity(PlanarMap pmap, TopoState state, int e) {
++    state.cap[e] = capacityOf(pmap, e);
++  }
++
++  /** What {@link #setCapacity} sets: the room of gate e by its width and the sites at its ends. */
++  public static double capacityOf(PlanarMap pmap, int e) {
+     double keep = 0.0;
+     for (int j = 0; j < 2; j++) {
+       Site site = pmap.siteOfVertex.get(pmap.edgeV[2 * e + j]);
+@@ -2020,7 +2025,7 @@ public final class Sites {
+         keep += site.active() ? site.keep : asleepKeep(pmap);
+       }
+     }
+-    state.cap[e] = pmap.capacity(e, pmap.edgeWidth[e] - keep);
++    return pmap.capacity(e, pmap.edgeWidth[e] - keep);
+   }
+ 
+   /**
+diff --git a/src/main/java/to/etc/weaveengine/topo/TopoState.java b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+index 747be8a..e639377 100644
+--- a/src/main/java/to/etc/weaveengine/topo/TopoState.java
++++ b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+@@ -237,11 +237,38 @@ public final class TopoState {
+     return places;
+   }
+ 
++  /** Whether every wire on the gate is of {@code net} (so too if there is none). */
++  private boolean only(int edgeId, int net) {
++    IntList row = gateOrder.get(edgeId);
++    for (int i = 0; i < row.size(); i++) {
++      if (netOf(row.get(i)) != net) {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  /**
++   * Whether the gate lies between two pads of one net and holds wires of that net only ({@code
++   * PlanarMap.gapNet}): they keep no clearance from either side, so they have room however wide
++   * they are.
++   */
++  private boolean ownGap(int edgeId) {
++    if (load[edgeId] <= cap[edgeId] + 1e-9) {
++      return false; // (not asked: it is not over)
++    }
++    int net = map.gapNet(edgeId);
++    return net >= 0 && only(edgeId, net);
++  }
++
+   /** Whole base-width wires by which the gate is over capacity. */
+   public int overflow(int edgeId) {
+     if (gateOrder.get(edgeId).size() <= 1 && map.edgeKind[edgeId] == PlanarMap.TERMINAL) {
+       return 0; // a pad edge always lets one trace leave its own pad, however wide
+     }
++    if (ownGap(edgeId)) {
++      return 0;
++    }
+     return Math.max(0, (int) Math.ceil(load[edgeId] - cap[edgeId] - 1e-9));
+   }
+ 
+@@ -249,7 +276,8 @@ public final class TopoState {
+     List<Integer> out = new ArrayList<>();
+     for (int e = 0; e < load.length; e++) {
+       if (load[e] > cap[e] + 1e-9
+-          && !(gateOrder.get(e).size() <= 1 && map.edgeKind[e] == PlanarMap.TERMINAL)) {
++          && !(gateOrder.get(e).size() <= 1 && map.edgeKind[e] == PlanarMap.TERMINAL)
++          && !ownGap(e)) {
+         out.add(e);
+       }
+     }
+@@ -266,6 +294,9 @@ public final class TopoState {
+     if (gateOrder.get(edgeId).isEmpty() && map.edgeKind[edgeId] == PlanarMap.TERMINAL) {
+       return true;
+     }
++    if (net >= 0 && map.gapNet(edgeId) == net && only(edgeId, net)) {
++      return true; // between two pads of its net, with nothing there but wires of the net
++    }
+     return load[edgeId] + map.on(edgeId, w, net) <= cap[edgeId] + 1e-9;
+   }
+ 
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index b8d0db6..bcaa996 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -1387,6 +1387,46 @@ class RouterTest {
+     assertTrue(m.ok(), m.trackToPad + " " + m.trackToTrack);
+   }
+ 
++  /**
++   * A pad that lies under a larger pad of its net (a net tie's pad on a capacitor's) is reached by
++   * no trace of its own; the net's connection ends on the larger pad, not on the nearer hidden one,
++   * which left it open.
++   */
++  @Test
++  void aConnectionEndsOnThePadThatHidesAnotherOfItsNet() {
++    Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), null);
++    board.pads.add(Pad.rect(0, 10, 10, 2.0, 2.0, 0));
++    board.pads.add(Pad.rect(1, 10.6, 10, 0.4, 0.4, 0)); // under pad 0, towards pad 2
++    board.pads.add(Pad.rect(2, 20, 10, 1.0, 1.0, 0));
++    RoutingResult result = route(board, new Options());
++    assertEquals(List.of(), result.unrouted);
++    assertEquals(1, result.stats.connections);
++    Connection c = result.connections.values().iterator().next();
++    assertTrue((c.src == 0 && c.dst == 2) || (c.src == 2 && c.dst == 0), c.src + " -> " + c.dst);
++    assertClean(board, result);
++  }
++
++  /**
++   * A wide trace between two pads of its net that stand close together goes straight across: the
++   * gap between them has no room for it by the count (it would keep its clearance from both), but
++   * it keeps none from pads of its own net. It used to go the long way round, or stay open.
++   */
++  @Test
++  void aWideTraceGoesStraightAcrossTheGapBetweenTwoPadsOfItsNet() {
++    Board board = Board.rectangle(20, 14, new Rules(0.2, 0.2), null);
++    board.rules.netWidth.put(0, 1.0);
++    board.pads.add(Pad.rect(0, 9.0, 7, 0.8, 0.8, 0));
++    board.pads.add(Pad.rect(1, 10.5, 7, 0.8, 0.8, 0));
++    RoutingResult result = route(board, new Options());
++    assertEquals(List.of(), result.unrouted);
++    assertClean(board, result);
++    double length = 0.0;
++    for (List<double[]> line : result.polylines.values()) {
++      length += Relax.polylineLength(line);
++    }
++    assertTrue(length < 1.6, "the trace is " + length + " long");
++  }
++
+   static int sharpCorners(RoutingResult result) {
+     int count = 0;
+     for (List<double[]> line : result.polylines.values()) {
+@@ -1908,19 +1948,26 @@ class RouterTest {
+   }
+ 
+   /**
+-   * The balls of the second ring of an array are routed from the end of the way out laid for them
+-   * before routing: the stub is drawn as a trace of the ball's net from the ball to past the outer
+-   * row, the connection's trace starts where it ends, and the board is routed in full and clean.
+-   * Switched off, nothing of it is there.
++   * The balls of the outer two rings of an array are routed from the end of the way out laid for
++   * them before routing: the stub is drawn as a trace of the ball's net from the ball to past the
++   * outer row, the connection's trace starts where it ends (or, for a ball of the outer row, on
++   * the ball itself), and the board is routed in full and clean. Switched off, nothing of it is
++   * there.
+    */
+   @Test
+   void aBallOfTheSecondRingIsRoutedFromItsWayOut() {
+     Board board = to.etc.weaveengine.plan.DogboneTest.bga(6, Set.of());
+     RoutingResult result = route(board, new Options());
+-    assertEquals("ways out laid before routing at U1 12 of 12", result.stats.brokenOut);
++    assertEquals("ways out laid before routing at U1 32 of 32", result.stats.brokenOut);
+     assertEquals(List.of(), result.unrouted);
+     assertClean(board, result);
+     Map<Integer, Pad> pads = pads(result.board);
++    Set<Integer> outer = new HashSet<>(); // the balls of the outer row (ball i * 6 + j)
++    for (int k = 0; k < 36; k++) {
++      if (k / 6 == 0 || k / 6 == 5 || k % 6 == 0 || k % 6 == 5) {
++        outer.add(k);
++      }
++    }
+     int ends = 0;
+     for (Pad end : pads.values()) {
+       if (!end.stubEnd) {
+@@ -1934,7 +1981,9 @@ class RouterTest {
+       for (Connection c : result.connections.values()) {
+         if (c.layer != null) {
+           from |= c.src == end.padId || c.dst == end.padId;
+-          assertTrue(c.src != ball.padId && c.dst != ball.padId);
++          // (a trace may end on a ball of the outer row itself: it is joined to its way out)
++          from |= outer.contains(ball.padId) && (c.src == ball.padId || c.dst == ball.padId);
++          assertTrue(outer.contains(ball.padId) || (c.src != ball.padId && c.dst != ball.padId));
+         }
+       }
+       assertTrue(from, () -> "no trace from the way out of " + ball.name);
+@@ -1950,7 +1999,7 @@ class RouterTest {
+       assertTrue(drawn, () -> "the way out of " + ball.name + " is not drawn");
+       assertFalse(result.vias.contains(end));
+     }
+-    assertEquals(12, ends);
++    assertEquals(32, ends);
+     Options off = new Options();
+     off.breakout = false;
+     RoutingResult without = route(board, off);
+diff --git a/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java b/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java
+index ef2b6c0..690666a 100644
+--- a/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java
+@@ -31,9 +31,9 @@ public class BreakoutTest {
+   /**
+    * In a 6 x 6 array at depth 3 each ball of the second ring gets a stub half a step diagonally
+    * into a channel between two balls of the outer row and straight out along it to a pitch past
+-   * that row, one stub to a channel; the round at its end stands for the ball in its net's
+-   * connections. The outer row and the balls that get a dog-bone get none, and the input board is
+-   * not changed.
++   * that row, one stub to a channel, and each ball of the outer row a stub straight out to the
++   * same line; the round at its end stands for the ball in its net's connections. The balls that
++   * get a dog-bone get none, and the input board is not changed.
+    */
+   @Test
+   void theBallsOfTheSecondRingGetAWayOutBetweenTheOuterBalls() {
+@@ -44,9 +44,10 @@ public class BreakoutTest {
+     for (Pad p : board.pads) {
+       assertEquals(-1, p.boned);
+     }
+-    assertEquals("ways out laid before routing at U1 12 of 12", r.said());
++    assertEquals("ways out laid before routing at U1 32 of 32", r.said());
+     Map<Integer, Pad> pads = DogboneTest.byId(r.board());
+     Set<Integer> got = new HashSet<>();
++    Set<Integer> outer = new HashSet<>();
+     Set<String> ends = new HashSet<>();
+     for (Dogbone.Bone b : r.bones()) {
+       assertTrue(got.add(b.ball()));
+@@ -62,14 +63,21 @@ public class BreakoutTest {
+       assertFalse(stub.terminal());
+       assertEquals(ball.netId, end.netId);
+       assertEquals(ball.netId, stub.netId);
+-      // three points: the ball, the middle of the four balls it leaves between, the end
+-      assertEquals(3, b.line().size());
++      // the second ring, three points: the ball, the middle of the four balls it leaves between,
++      // the end; the outer row, two: the ball and the end
++      boolean second = ringTwo().contains(b.ball());
++      assertEquals(second ? 3 : 2, b.line().size());
+       double[] from = b.line().get(0);
+-      double[] mid = b.line().get(1);
+-      double[] to = b.line().get(2);
++      double[] mid = b.line().get(second ? 1 : 0);
++      double[] to = b.line().get(b.line().size() - 1);
+       assertEquals(0.0, Math.hypot(from[0] - ball.centre()[0], from[1] - ball.centre()[1]), 1e-9);
+-      assertEquals(0.5, Math.abs(mid[0] - from[0]), 1e-9);
+-      assertEquals(0.5, Math.abs(mid[1] - from[1]), 1e-9);
++      if (second) {
++        assertEquals(0.5, Math.abs(mid[0] - from[0]), 1e-9);
++        assertEquals(0.5, Math.abs(mid[1] - from[1]), 1e-9);
++      } else {
++        outer.add(b.ball());
++        assertEquals(1.0, Math.hypot(to[0] - from[0], to[1] - from[1]), 1e-9);
++      }
+       // the balls span 17.5 to 22.5: the end is a pitch past the outer row, straight on from mid
+       boolean alongX = Math.abs(to[1] - mid[1]) < 1e-9;
+       double out = alongX ? to[0] : to[1];
+@@ -86,9 +94,13 @@ public class BreakoutTest {
+         }
+       }
+     }
++    assertEquals(20, outer.size());
++    got.removeAll(outer);
+     assertEquals(ringTwo(), got);
+-    // at depth 2 the second ring gets dog-bones, and no way out here
+-    assertSame(board, Breakout.place(board, 2).board());
++    // at depth 2 the second ring gets dog-bones, and only the outer row a way out here
++    assertEquals("ways out laid before routing at U1 20 of 20", Breakout.place(board, 2).said());
++    // at depth 1 every ball gets a dog-bone
++    assertSame(board, Breakout.place(board, 1).board());
+   }
+ 
+   /**
+@@ -102,7 +114,7 @@ public class BreakoutTest {
+     board.pads.add(Pad.rect(900, 16.9, 19.0, 0.3, 0.3, -1, 0, "X1", Set.of(0)));
+     board.pads.add(Pad.rect(901, 16.9, 20.0, 0.3, 0.3, -1, 0, "X2", Set.of(0)));
+     Dogbone.Result r = Breakout.place(board, 3);
+-    assertEquals("ways out laid before routing at U1 11 of 12", r.said());
++    assertEquals("ways out laid before routing at U1 31 of 32", r.said());
+     Map<Integer, Pad> pads = DogboneTest.byId(r.board());
+     assertEquals(-1, pads.get(8).boned);
+     assertTrue(pads.get(8).terminal());
+diff --git a/src/test/java/to/etc/weaveengine/plan/ContextTest.java b/src/test/java/to/etc/weaveengine/plan/ContextTest.java
+index cceb14b..1962a51 100644
+--- a/src/test/java/to/etc/weaveengine/plan/ContextTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/ContextTest.java
+@@ -584,6 +584,61 @@ class ContextTest {
+     }
+   }
+ 
++  /**
++   * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) is narrowed for the
++   * rest of the pass; {@code Router.giveBack} gives it the room its width has, once, and a gate
++   * whose ends have changed since is left as it is.
++   */
++  @Test
++  void aNarrowedGateGetsItsRoomBack() {
++    Context ctx = routed(PlanBoards.crossingBoard(6));
++    int w = -1;
++    for (Connection c : ctx.conns.values()) {
++      if (c.routed() && c.parent == null && c.layer != null) {
++        w = c.wireId;
++        break;
++      }
++    }
++    Layer layer = ctx.layers.get(ctx.conns.get(w).layer);
++    int gate = -1;
++    for (int g : layer.paths.get(w).gates) {
++      if (layer.pmap.edgeKind[g] == to.etc.weaveengine.topo.PlanarMap.GATE) {
++        gate = g;
++        break;
++      }
++    }
++    assertTrue(gate >= 0);
++    double room = layer.state.cap[gate];
++    double[] at = {layer.pmap.edgeMid[2 * gate], layer.pmap.edgeMid[2 * gate + 1]};
++    assertTrue(
++        Router.penalise(
++            ctx,
++            List.of(
++                new to.etc.weaveengine.realize.Drc.Violation(
++                    "clearance", new int[] {w}, 0.15, 0.2, at, layer.index))));
++    assertEquals(1, ctx.narrowed.size());
++    int narrowed = ctx.narrowed.get(0).edge();
++    assertEquals(layer.state.load[narrowed] - 1.0, layer.state.cap[narrowed], 1e-12);
++    assertEquals(1, ctx.copy().narrowed.size());
++
++    assertEquals(1, Router.giveBack(ctx));
++    assertEquals(
++        to.etc.weaveengine.topo.Sites.capacityOf(layer.pmap, narrowed), layer.state.cap[narrowed], 1e-12);
++    if (narrowed == gate) {
++      assertEquals(room, layer.state.cap[gate], 1e-12);
++    }
++    assertTrue(ctx.narrowed.isEmpty());
++    assertEquals(0, Router.giveBack(ctx));
++
++    // a record of a gate that is another gate by now gives nothing back
++    Context.Narrowed was =
++        new Context.Narrowed(layer.index, narrowed, layer.pmap.edgeV[2 * narrowed + 1], layer.pmap.edgeV[2 * narrowed], 99.0);
++    layer.state.cap[narrowed] -= 1.0;
++    ctx.narrowed.add(was);
++    assertEquals(0, Router.giveBack(ctx));
++    layer.state.cap[narrowed] += 1.0;
++  }
++
+   /**
+    * The diagnosis of a connection that is open with room for it ({@link Diagnosis}): by itself it
+    * says only that it fits; if it was taken off for a rule its trace broke ({@link Context#broke},
+diff --git a/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java b/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java
+index 3c00eae..07e223f 100644
+--- a/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java
++++ b/src/test/java/to/etc/weaveengine/realize/RelaxKernelTest.java
+@@ -140,4 +140,33 @@ class RelaxKernelTest {
+       last[side] = out[j];
+     }
+   }
++
++  /**
++   * A short wire with discs far to its left that it never comes near, the last two of them guards
++   * that reach over the one before them. The string to the end lifts off all of them. A guard was
++   * taken to be held: the string from the disc before it runs through it, but only because that
++   * string starts inside it, on a disc the string is lifted off as well. The trace then went all
++   * the way round the guard, through the pad. (Captured on the mainboard, U1-AB21.)
++   */
++  @Test
++  void aDiscThatReachesOverOneTheStringLeavesDoesNotHoldIt() throws Exception {
++    JsonObject f;
++    try (var in = RelaxKernelTest.class.getResourceAsStream("/realize/guard.json")) {
++      f = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
++    }
++    double[] x = Fixtures.doubles(f.getAsJsonArray("x"));
++    double[] y = Fixtures.doubles(f.getAsJsonArray("y"));
++    double[] r = Fixtures.doubles(f.getAsJsonArray("r"));
++    boolean[] left = Fixtures.bools(f.getAsJsonArray("left"));
++    double[] most = Fixtures.doubles(f.getAsJsonArray("most"));
++    int[] ptr = {0, x.length};
++    int[] outPtr = new int[2];
++    int[] out = new int[x.length];
++    double[] come = new double[2 * x.length];
++    double[] go = new double[2 * x.length];
++    int n = RelaxKernel.pull(ptr, x, y, r, left, most, outPtr, out, come, go);
++    for (int j = 0; j < n; j++) {
++      assertEquals(0.0, Math.abs(r[out[j]]), "the string touches disc " + out[j] + ": " + Arrays.toString(Arrays.copyOf(out, n)));
++    }
++  }
+ }

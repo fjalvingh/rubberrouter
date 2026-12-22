@@ -1,0 +1,37 @@
+== mb-n6-l0 (-Dwe.viaPitches=46 -Dwe.viaPitches.late=8 --seed 0)
+1225/1243 connections routed (F.Cu: 2139, GND: 0, PWR: 0, B.Cu: 1308; 1898 vias), length ratio 1.107, 13961.2s
+   per variant 193 [19, 18, 26, 26, 19, 37, 32, 16], vias 1898, length 29856 mm
+   MEM-START-L 223 mm, FPGA_MODE_SLAVE 198 mm, /mpu/MPU_SPI0_MOSI 119 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 15 open in 15 nets;
+   29 traces more than twice their straight line; changes of layer the straight line would need:
+   3447 traces; swinging over 270: 25, over 360: 9, over 540: 0; the most: 426 d
+   mb-n6-l0               F.Cu      16341 mm  across  37%  up/down  23%  diagonal  40%
+   mb-n6-l0               B.Cu      14633 mm  across  25%  up/down  22%  diagonal  53%
+== mb-n7-d0 ( --seed 0 (heat 8, 16g))
+1224/1243 connections routed (F.Cu: 2181, GND: 0, PWR: 0, B.Cu: 1310; 1941 vias), length ratio 1.153, 6048.3s
+   per variant 216 [36, 20, 26, 28, 17, 35, 20, 34], vias 1941, length 31355 mm
+   MEM-START-L 218 mm, FPGA_MODE_SLAVE 233 mm, /mpu/MPU_SPI0_MOSI 311 mm
+   KiCad: error skew_out_of_range 8;ratsnest 2358 connections, 18 open in 16 nets;
+   42 traces more than twice their straight line; changes of layer the straight line would need:
+   3491 traces; swinging over 270: 27, over 360: 5, over 540: 0; the most: 437 d
+   mb-n7-d0               F.Cu      17190 mm  across  32%  up/down  25%  diagonal  43%
+   mb-n7-d0               B.Cu      15282 mm  across  28%  up/down  21%  diagonal  52%
+== mb-n6-l1 (-Dwe.viaPitches=46 -Dwe.viaPitches.late=8 --seed 1)
+1225/1243 connections routed (F.Cu: 2189, GND: 0, PWR: 0, B.Cu: 1327; 1966 vias), length ratio 1.128, 14233.6s
+   per variant 211 [31, 16, 26, 23, 27, 22, 39, 27], vias 1966, length 30886 mm
+   MEM-START-L 228 mm, FPGA_MODE_SLAVE 188 mm, /mpu/MPU_SPI0_MOSI 104 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 17 open in 14 nets;
+   26 traces more than twice their straight line; changes of layer the straight line would need:
+   3516 traces; swinging over 270: 25, over 360: 4, over 540: 0; the most: 383 d
+   mb-n6-l1               F.Cu      16074 mm  across  32%  up/down  25%  diagonal  43%
+   mb-n6-l1               B.Cu      15929 mm  across  28%  up/down  22%  diagonal  50%
+== mb-n7-d1 ( --seed 1 (heat 8, 16g))
+1225/1243 connections routed (F.Cu: 2179, GND: 0, PWR: 0, B.Cu: 1356; 1993 vias), length ratio 1.140, 5757.1s
+   per variant 195 [20, 31, 30, 19, 34, 16, 24, 21], vias 1993, length 31633 mm
+   MEM-START-L 549 mm, FPGA_MODE_SLAVE 167 mm, /mpu/MPU_SPI0_MOSI 132 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 16 open in 15 nets;
+   32 traces more than twice their straight line; changes of layer the straight line would need:
+   3535 traces; swinging over 270: 21, over 360: 4, over 540: 0; the most: 390 d
+   mb-n7-d1               F.Cu      16636 mm  across  30%  up/down  28%  diagonal  42%
+   mb-n7-d1               B.Cu      16114 mm  across  33%  up/down  18%  diagonal  49%
+== base done 2026-12-08 07:58:34

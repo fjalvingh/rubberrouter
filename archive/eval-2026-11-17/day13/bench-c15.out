@@ -1,0 +1,22 @@
+2026-12-14 05:59:31 Micromouse2026PCB: same
+2026-12-14 05:59:43 ALU: same
+2026-12-14 05:59:48 Word of RAM: same
+2026-12-14 06:03:03 RAM Selector Tree: DIFFERS
+2026-12-14 06:03:12 blinkSP1: same
+2026-12-14 06:06:00 km11g-big: same
+2026-12-14 06:06:04 omnibone-bareboard: same
+2026-12-14 06:06:47 km11g-small: same
+2026-12-14 06:08:06 ulx3s: same
+2026-12-14 06:08:06 done
+RAM Selector Tree = bench-c12
+2026-12-14 06:08:11 Micromouse2026PCB: same
+2026-12-14 06:08:24 ALU: same
+2026-12-14 06:08:28 Word of RAM: same
+2026-12-14 06:12:00 RAM Selector Tree: DIFFERS
+2026-12-14 06:12:10 blinkSP1: same
+2026-12-14 06:15:13 km11g-big: same
+2026-12-14 06:15:17 omnibone-bareboard: same
+2026-12-14 06:16:01 km11g-small: same
+2026-12-14 06:17:23 ulx3s: same
+2026-12-14 06:17:23 done
+every round: RAM Selector Tree = bench-c12

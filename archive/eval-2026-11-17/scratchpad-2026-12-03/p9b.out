@@ -1,0 +1,24 @@
+rules: trace 2 mm, clearance 0.2 mm, via 2/1 mm; 2 layers, 24 pads
+from 0071_hackyflasher_Flasher.kicad_pro: edge clearance 0.001 mm
+wire 6 net +9V layer 0 pads ?
+   drawn: (125.730, -71.120) (121.464, -86.052) (121.247, -86.811) (120.650, -88.900) 
+   step e568 (124.484, -72.985) obs 5 - (125.292, -73.320) obs 5 kind 2 slot 0 order 6 | corner -
+   step e567 (125.292, -73.320) obs 5 - (121.896, -72.985) obs 6 kind 0 slot 0 order 6 | corner (125.292, -73.320) obs 5
+   step e519 (125.292, -73.320) obs 5 - (121.088, -73.320) obs 6 kind 0 slot 0 order 6 | corner (125.292, -73.320) obs 5
+   step e515 (121.078, -86.749) obs 4 - (125.292, -73.320) obs 5 kind 0 slot 0 order 6 | corner (125.292, -73.320) obs 5
+   step e516 (121.868, -87.076) obs 4 - (121.078, -86.749) obs 4 kind 2 slot 0 order 6 | corner (121.078, -86.749) obs 4
+wire 4 net Net-(D1-Pad1) layer 0 pads ?
+   drawn: (120.650, -71.120) (118.724, -86.656) (118.499, -88.472) (118.494, -88.616) (118.489, -88.742) (118.484, -88.867) (118.449, -89.823) (118.449, -90.227) (120.650, -91.440) 
+   step e526 (120.212, -73.320) obs 6 - (121.088, -73.320) obs 6 kind 2 slot 0 order 4 | corner -
+   step e525 (120.222, -86.749) obs 4 - (120.212, -73.320) obs 6 kind 0 slot 0 order 4 | corner (120.212, -73.320) obs 6
+   step e523 (119.432, -87.076) obs 4 - (120.212, -73.320) obs 6 kind 0 slot 0 order 4 | corner (120.212, -73.320) obs 6
+   step e529 (119.432, -87.076) obs 4 - (119.404, -72.985) obs 6 kind 0 slot 0 order 4 | corner (119.432, -87.076) obs 4
+   step e527 (118.826, -87.682) obs 4 - (119.404, -72.985) obs 6 kind 0 slot 0 order 4 | corner (119.404, -72.985) obs 6
+   step e91 (118.826, -87.682) obs 4 - (118.785, -72.366) obs 6 kind 0 slot 0 order 4 | corner (118.826, -87.682) obs 4
+   step e87 (97.522, -77.981) obs 0 - (118.826, -87.682) obs 4 kind 0 slot 2 order 9 11 4 | corner (118.826, -87.682) obs 4
+   step e89 (97.522, -82.201) obs 0 - (118.826, -87.682) obs 4 kind 0 slot 2 order 9 11 4 | corner (118.826, -87.682) obs 4
+   step e85 (97.522, -82.201) obs 0 - (118.499, -88.472) obs 4 kind 0 slot 2 order 9 11 4 | corner (97.522, -82.201) obs 0
+   step e83 (97.522, -86.421) obs 0 - (118.499, -88.472) obs 4 kind 0 slot 2 order 9 11 4 | corner (118.499, -88.472) obs 4
+   step e80 (97.522, -90.641) obs 0 - (118.499, -88.472) obs 4 kind 0 slot 2 order 9 11 4 | corner (118.499, -88.472) obs 4
+   step e81 (97.522, -90.641) obs 0 - (118.449, -89.823) obs 4 kind 0 slot 2 order 9 11 4 | corner (97.522, -90.641) obs 0
+   step e82 (118.449, -89.823) obs 4 - (118.449, -93.057) obs 4 kind 2 slot 0 order 4 | corner (118.449, -89.823) obs 4

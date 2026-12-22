@@ -1,0 +1,223 @@
+== start 2026-12-08 18:11:19 33 GB available
+22:20:52 glasgow build/eval-2026-11-17/glasgow-n8-p4 rc 0
+glasgow-n8-p4: routed 1302 / 1338, per variant 358 [51, 40, 36, 46, 48, 43, 40, 54], wall 14971s | KiCad: hole_clearance 1, starved_thermal 93 | ratsnest 1959 connections, 30 open in 26 nets
+pair /FPGA/RAM + LVDS/Z12 pass 0 mode 0 sigma 1: U8-K4 and U8-K5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z12 pass 0 mode 0 sigma -1: U8-K4 and U8-K5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z14 pass 0 mode 0 sigma -1: too short to be laid as a pair: its ends, 9.28 mm apart, leave no room between their ways out
+pair /FPGA/RAM + LVDS/Z14 end U8-L1/U8-L2 fanned mid [157.67500000000007, -110.21000000000004] facing [-1.0, 1.2246467991473532E-16] anchor [157.44850000000008, -110.21000000000004] P U8-L1 at [158.27
+pair /FPGA/RAM + LVDS/Z14 end J6-38/J6-37 direct mid [150.59999900000003, -104.200001] facing [1.0, -0.0] anchor [151.851999, -104.200001] P J6-38 at [150.59999900000003, -104.450001] N J6-37 at [150.
+pair /FPGA/RAM + LVDS/Z13 pass 0 mode 0 sigma 1: U8-L3 and U8-M3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z13 pass 0 mode 0 sigma -1: U8-L3 and U8-M3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z15 pass 0 mode 0 sigma 1: U8-L4 and U8-L5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z15 pass 0 mode 0 sigma -1: U8-L4 and U8-L5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z11 pass 0 mode 0 sigma 1: U8-L1 lies in the way out of U8-M1 and U8-M2, and no place near them to meet
+pair /FPGA/RAM + LVDS/Z11 pass 0 mode 0 sigma -1: too short to be laid as a pair: its ends, 11.51 mm apart, leave no room between their ways out
+pair /FPGA/RAM + LVDS/Z9 pass 0 mode 0 sigma 1: U8-M4 and U8-N3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z9 pass 0 mode 0 sigma -1: U8-M4 and U8-N3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z7 pass 0 mode 0 sigma 1: U8-M5 and U8-N5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z7 pass 0 mode 0 sigma -1: U8-M5 and U8-N5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z0 pass 0 mode 0 sigma 1: U8-M6 and U8-N6 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z0 pass 0 mode 0 sigma -1: U8-M6 and U8-N6 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z10 pass 0 mode 0 sigma 1: U8-M2 lies in the way out of U8-N1 and U8-P2, and no place near them to meet
+pair /FPGA/RAM + LVDS/Z10 pass 0 mode 0 sigma -1: too short to be laid as a pair: its ends, 8.52 mm apart, leave no room between their ways out
+pair /FPGA/RAM + LVDS/Z8 pass 0 mode 0 sigma 1: U8-N4 and U8-P3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z8 pass 0 mode 0 sigma -1: U8-N4 and U8-P3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z6 pass 0 mode 0 sigma 1: too short to be laid as a pair: its ends, 8.93 mm apart, leave no room between their ways out
+pair /FPGA/RAM + LVDS/Z6 pass 0 mode 0 sigma -1: too short to be laid as a pair: its ends, 8.17 mm apart, leave no room between their ways out
+pair /FPGA/RAM + LVDS/Z4 pass 0 mode 0 sigma 1: U8-P4 and U8-R3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z4 pass 0 mode 0 sigma -1: U8-P4 and U8-R3 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z5 pass 0 mode 0 sigma 1: U8-P6 and U8-P5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z5 pass 0 mode 0 sigma -1: U8-P6 and U8-P5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z3 end U8-R2/U8-T2 fanned mid [159.07500000000002, -114.81000000000003] facing [-1.8369701987210297E-16, -1.0] anchor [159.07500000000002, -115.03650000000003] P U8-R2 at [159.07
+pair /FPGA/RAM + LVDS/Z3 end J6-25/J6-24 direct mid [146.999999, -112.700001] facing [1.0, -0.0] anchor [148.251999, -112.700001] P J6-25 at [146.999999, -112.950001] N J6-24 at [146.999999, -112.4500
+pair /FPGA/RAM + LVDS/Z1 pass 0 mode 0 sigma -1: U8-P3 lies in the way out of U8-R4 and U8-T3, and no place near them to meet
+pair /FPGA/RAM + LVDS/Z1 end U8-R4/U8-T3 fanned mid [160.65768343236508, -114.73387953251132] facing [0.38268343236509, -0.9238795325112866] anchor [160.74436122979577, -114.94313824662513] P U8-R4 at
+pair /FPGA/RAM + LVDS/Z1 end J6-28/J6-27 direct mid [146.999999, -114.200001] facing [1.0, -0.0] anchor [148.251999, -114.200001] P J6-28 at [146.999999, -114.450001] N J6-27 at [146.999999, -113.9500
+pair /FPGA/RAM + LVDS/Z2 pass 0 mode 0 sigma 1: U8-T5 lies in the way out of U8-R5 and U8-T4, and no place near them to meet
+pair /FPGA/RAM + LVDS/Z2 pass 0 mode 0 sigma -1: U8-P4 lies in the way out of U8-R5 and U8-T4, and no place near them to meet
+pair /ADC/A2 pass 0 mode 0 sigma -1: C48-1 and C53-1 have more pads of their nets beside them
+pair /ADC/A2 pass 0 mode 0 sigma 1: C48-1 and C53-1 have more pads of their nets beside them
+pair /ADC/A3 pass 0 mode 0 sigma 1: U7-65 lies in the way out of U7-6 and U7-7, and no place near them to meet
+pair /ADC/A3 pass 0 mode 0 sigma -1: R32-1 and C54-1 have more pads of their nets beside them
+pair /USB pass 0 mode 0 sigma -1: J1-B6 and J1-A7 have more pads of their nets beside them
+pair /USB pass 0 mode 0 sigma 1: J1-B6 and J1-A7 have more pads of their nets beside them
+pair /IO Banks/Bank A/Vin pass 0 mode 0 sigma 1: R89-2 and R91-2 have more pads of their nets beside them
+pair /IO Banks/Bank A/Vin pass 0 mode 0 sigma -1: R89-2 and R91-2 have more pads of their nets beside them
+pair /IO Banks/Bank D/Vin pass 0 mode 0 sigma 1: R215-2 and R217-2 have more pads of their nets beside them
+pair /IO Banks/Bank D/Vin pass 0 mode 0 sigma -1: R215-2 and R217-2 have more pads of their nets beside them
+pair /IO Banks/Bank B/Vin pass 0 mode 0 sigma 1: R131-2 and R133-2 have more pads of their nets beside them
+pair /IO Banks/Bank B/Vin pass 0 mode 0 sigma -1: R131-2 and R133-2 have more pads of their nets beside them
+pair /IO Banks/Bank C/Vin pass 0 mode 0 sigma 1: R173-2 and R175-2 have more pads of their nets beside them
+pair /IO Banks/Bank C/Vin pass 0 mode 0 sigma -1: R173-2 and R175-2 have more pads of their nets beside them
+pair /FPGA/RAM + LVDS/Z12 pass 1 mode 0 sigma -1: U8-K4 and U8-K5 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z12 end U8-K4'/U8-K5' port mid [158.075, -109.41000000000003] facing [-1.0, 1.2246467991473532E-16] anchor [157.74849999999998, -109.41000000000003] P U8-K4' at [158.277, -109.63
+pair /FPGA/RAM + LVDS/Z12 end J6-41/J6-40 direct mid [150.59999900000003, -105.70000099999999] facing [1.0, -0.0] anchor [151.851999, -105.70000099999999] P J6-41 at [150.59999900000003, -105.95000099
+pair /FPGA/RAM + LVDS/Z13 pass 1 mode 0 sigma -1: U8-L3 and U8-M3 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z13 end U8-L3'/U8-M3' port mid [157.875, -110.61000000000001] facing [-1.0, 1.2246467991473532E-16] anchor [157.5485, -110.61000000000001] P U8-L3' at [158.077, -110.8355] N U8-M
+pair /FPGA/RAM + LVDS/Z13 end J6-10/J6-9 direct mid [146.999999, -105.20000099999999] facing [1.0, -0.0] anchor [148.251999, -105.20000099999999] P J6-10 at [146.999999, -105.45000099999999] N J6-9 at
+pair /FPGA/RAM + LVDS/Z15 pass 1 mode 0 sigma -1: U8-L4 and U8-L5 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z15 end U8-L4'/U8-L5' port mid [158.07239151933834, -111.45372115518657] facing [-0.9238795325112868, -0.38268343236508967] anchor [157.7707448519734, -111.57866729585378] P U8-L
+pair /FPGA/RAM + LVDS/Z15 end J6-7/J6-6 direct mid [146.999999, -103.700001] facing [1.0, -0.0] anchor [148.251999, -103.700001] P J6-7 at [146.999999, -103.950001] N J6-6 at [146.999999, -103.450001]
+pair /FPGA/RAM + LVDS/Z11 pass 1 mode 0 sigma -1: too short to be laid as a pair: its ends, 11.51 mm apart, leave no room between their ways out
+pair /FPGA/RAM + LVDS/Z11 end U8-M1'/U8-M2' port mid [156.92500000000004, -111.00999999999999] facing [-1.0, 1.2246467991473532E-16] anchor [156.59850000000003, -111.00999999999999] P U8-M1' at [157.1
+pair /FPGA/RAM + LVDS/Z11 end J6-13/J6-12 direct mid [146.999999, -106.70000099999999] facing [1.0, -0.0] anchor [148.251999, -106.70000099999999] P J6-13 at [146.999999, -106.95000099999999] N J6-12 
+pair /FPGA/RAM + LVDS/Z9 pass 1 mode 0 sigma -1: U8-M4 and U8-N3 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z9 end U8-M4'/U8-N3' port mid [158.02500000000003, -111.41000000000003] facing [-1.0, 1.2246467991473532E-16] anchor [157.69850000000002, -111.41000000000003] P U8-M4' at [158.22
+pair /FPGA/RAM + LVDS/Z9 end J6-16/J6-15 direct mid [146.999999, -108.200001] facing [1.0, -0.0] anchor [148.251999, -108.200001] P J6-16 at [146.999999, -108.450001] N J6-15 at [146.999999, -107.9500
+pair /FPGA/RAM + LVDS/Z7 pass 1 mode 0 sigma -1: U8-M5 and U8-N5 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z7 end U8-M5'/U8-N5' port mid [158.01045175308272, -112.84506287136911] facing [-0.9238795325112868, -0.38268343236508967] anchor [157.70880508571778, -112.97000901203631] P U8-M
+pair /FPGA/RAM + LVDS/Z7 end J6-19/J6-18 direct mid [146.999999, -109.700001] facing [1.0, -0.0] anchor [148.251999, -109.700001] P J6-19 at [146.999999, -109.950001] N J6-18 at [146.999999, -109.4500
+pair /FPGA/RAM + LVDS/Z0 pass 1 mode 0 sigma -1: U8-M6 and U8-N6 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z0 end U8-M6'/U8-N6' port mid [161.0312788448135, -114.41260848066167] facing [-0.38268343236509034, -0.9238795325112865] anchor [160.9063327041463, -114.71425514802661] P U8-M6'
+pair /FPGA/RAM + LVDS/Z0 end J6-59/J6-58 direct mid [150.59999900000003, -114.700001] facing [1.0, -0.0] anchor [151.851999, -114.700001] P J6-59 at [150.59999900000003, -114.950001] N J6-58 at [150.5
+pair /FPGA/RAM + LVDS/Z10 end U8-N1'/U8-P2' port mid [157.425, -112.21] facing [-1.0, 1.2246467991473532E-16] anchor [157.0985, -112.21] P U8-N1' at [157.627, -112.43549999999999] N U8-P2' at [157.627
+pair /FPGA/RAM + LVDS/Z10 end J6-44/J6-43 fanned mid [151.75484841563915, -107.67835529045635] facing [0.9238795325112865, -0.3826834323650904] anchor [151.96410712975296, -107.76503308788705] P J6-44
+pair /FPGA/RAM + LVDS/Z8 end U8-N4'/U8-P3' port mid [157.9653011687218, -113.16670858091271] facing [-0.9238795325112868, -0.38268343236508967] anchor [157.66365450135686, -113.29165472157992] P U8-N4
+pair /FPGA/RAM + LVDS/Z8 end J6-47'/J6-46' port mid [152.19098925766977, -110.29099125766973] facing [0.7071067811865474, -0.7071067811865477] anchor [152.42185962172718, -110.52186162172714] P J6-47'
+pair /FPGA/RAM + LVDS/Z6 pass 1 mode 0 sigma -1: U8-N1/U8-P2 lies in the way out of U8-P1 and U8-R1, and no place near them to meet, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z6 end U8-P1'/U8-R1' port mid [156.42724093497748, -113.7753668647302] facing [-0.9238795325112868, -0.38268343236508967] anchor [156.12559426761254, -113.90031300539741] P U8-P1
+pair /FPGA/RAM + LVDS/Z6 end J6-50'/J6-49' port mid [152.19098925766977, -111.79099125766973] facing [0.7071067811865474, -0.7071067811865477] anchor [152.42185962172718, -112.02186162172714] P J6-50'
+pair /FPGA/RAM + LVDS/Z4 pass 1 mode 0 sigma -1: U8-P4 and U8-R3 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z4 end U8-P4'/U8-R3' port mid [158.86078643762693, -114.42421356237308] facing [-0.7071067811865477, -0.7071067811865475] anchor [158.62991607356952, -114.65508392643049] P U8-P4
+pair /FPGA/RAM + LVDS/Z4 end J6-53'/J6-52' port mid [152.19098925766977, -113.29099125766973] facing [0.7071067811865474, -0.7071067811865477] anchor [152.42185962172718, -113.52186162172714] P J6-53'
+pair /FPGA/RAM + LVDS/Z5 pass 1 mode 0 sigma -1: U8-P6 and U8-P5 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z5 end U8-P6'/U8-P5' port mid [160.10723304703362, -114.37776695296635] facing [-0.7071067811865477, -0.7071067811865475] anchor [159.8763626829762, -114.60863731702376] P U8-P6'
+pair /FPGA/RAM + LVDS/Z5 end J6-22/J6-21 direct mid [146.999999, -111.200001] facing [1.0, -0.0] anchor [148.251999, -111.200001] P J6-22 at [146.999999, -111.450001] N J6-21 at [146.999999, -110.9500
+pair /FPGA/RAM + LVDS/Z2 pass 1 mode 0 sigma -1: U8-P4 lies in the way out of U8-R5 and U8-T4, and no place near them to meet, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z2 end U8-R5'/U8-T4' port mid [160.30963313526982, -115.6577590650226] facing [-0.38268343236509034, -0.9238795325112865] anchor [160.18468699460263, -115.95940573238754] P U8-R5
+pair /FPGA/RAM + LVDS/Z2 end J6-56'/J6-55' port mid [152.54454264826302, -115.14454464826301] facing [0.7071067811865474, -0.7071067811865477] anchor [152.77541301232043, -115.37541501232042] P J6-56'
+pair /ADC/A2 pass 1 mode 0 sigma 1: C48-1 and C53-1 have more pads of their nets beside them, and no place near them for the pair to start
+pair /ADC/A2 end C48-1'/C53-1' port mid [134.55000099999998, -128.39999999999998] facing [1.0, 0.0] anchor [134.876501, -128.39999999999998] P C48-1' at [134.34800099999995, -128.6255] N C53-1' at [13
+pair /ADC/A2 end U7-4'/U7-5' port mid [200.1442672705396, -113.89551913004513] facing [-0.38268343236509034, -0.9238795325112865] anchor [200.0193211298724, -114.19716579741007] P U7-4' at [200.429904
+pair /ADC/A3 pass 1 mode 0 sigma -1: too short to be laid as a pair: its ends, 6.92 mm apart, leave no room between their ways out for a pair of vias
+pair /ADC/A3 end U7-6'/U7-7' port mid [202.91243786707642, -107.96256413292356] facing [0.7071067811865476, 0.7071067811865475] anchor [203.14330823113383, -107.73169376886615] P U7-6' at [202.6101497
+pair /ADC/A3 end R32-1'/C54-1' port mid [196.98091198008322, -97.35036804568422] facing [-0.38268343236509034, -0.9238795325112865] anchor [196.85596583941603, -97.65201471304916] P R32-1' at [196.849
+pair /USB pass 1 mode 0 sigma 1: J1-B6 and J1-A7 have more pads of their nets beside them, and no place near them for the pair to start
+pair /USB end J1-B6'/J1-A7' port mid [125.12140358755164, -104.77351298682701] facing [0.38268343236508984, 0.9238795325112867] anchor [125.24634972821885, -104.47186631946208] P J1-B6' at [125.252436
+pair /USB end U2-8/U2-9 fanned mid [138.81062786539746, -99.87174300910121] facing [-0.3826834323650897, 0.9238795325112867] anchor [138.72395006796677, -99.66248429498741] P U2-8 at [138.920863744374
+pair /IO Banks/Bank A/Vin pass 1 mode 0 sigma 1: R89-2 and R91-2 have more pads of their nets beside them, and no place near them for the pair to start
+pair /IO Banks/Bank A/Vin end R89-2'/R91-2' port mid [140.44164992944957, -85.38165042944955] facing [0.7071067811865474, -0.7071067811865477] anchor [140.67252029350698, -85.61252079350696] P R89-2' 
+pair /IO Banks/Bank A/Vin end U34-10/U34-9 direct mid [151.95000000000002, -82.800002] facing [-0.0, -1.0] anchor [151.95000000000002, -83.97973371366523] P U34-10 at [152.20000000000002, -82.800002] 
+pair /IO Banks/Bank D/Vin pass 1 mode 0 sigma 1: R215-2 and R217-2 have more pads of their nets beside them, and no place near them for the pair to start
+pair /IO Banks/Bank D/Vin end R215-2'/R217-2' port mid [190.1583495705504, -130.91834957055042] facing [-0.7071067811865475, 0.7071067811865476] anchor [189.927479206493, -130.687479206493] P R215-2' 
+pair /IO Banks/Bank D/Vin end U70-10/U70-9 direct mid [178.749999, -133.49999799999998] facing [-0.0, 1.0] anchor [178.749999, -132.32026628633474] P U70-10 at [178.49999899999997, -133.49999799999998
+pair /IO Banks/Bank B/Vin pass 1 mode 0 sigma 1: R131-2 and R133-2 have more pads of their nets beside them, and no place near them for the pair to start
+pair /IO Banks/Bank B/Vin end R131-2'/R133-2' port mid [153.1583500705504, -130.91834957055042] facing [-0.7071067811865475, 0.7071067811865476] anchor [152.927479706493, -130.687479206493] P R131-2' 
+pair /IO Banks/Bank B/Vin end U46-10/U46-9 direct mid [141.75, -133.49999900000006] facing [-0.0, 1.0] anchor [141.75, -132.3202672863348] P U46-10 at [141.5, -133.49999900000006] N U46-9 at [141.9999
+pair /IO Banks/Bank C/Vin pass 1 mode 0 sigma 1: R173-2 and R175-2 have more pads of their nets beside them, and no place near them for the pair to start
+pair /IO Banks/Bank C/Vin end R173-2'/R175-2' port mid [177.44164992944957, -85.38165042944955] facing [0.7071067811865474, -0.7071067811865477] anchor [177.67252029350698, -85.61252079350696] P R173-
+pair /IO Banks/Bank C/Vin end U58-10/U58-9 direct mid [188.949999, -82.800002] facing [-0.0, -1.0] anchor [188.949999, -83.97973371366524] P U58-10 at [189.19999900000002, -82.800002] N U58-9 at [188.
+pair lead wire 1151 of 110 net 602 [(158.277,-109.636)(158.805,-109.530)(159.549,-109.381)(159.549,-109.381)(159.685,-109.325)(160.275,-109.010)]
+pair lead wire 1152 of 110 net 603 [(158.277,-109.185)(158.758,-108.946)(159.265,-108.695)(159.401,-108.639)(159.401,-108.639)(159.401,-108.639)(159.401,-108.639)(160.349,-108.639)(160.349,-108.639)(1
+pair lead wire 17440 of 110 net 602 [(160.675,-109.410)(160.275,-109.010)]
+pair lead wire 17441 of 110 net 603 [(161.475,-109.410)(161.075,-109.810)]
+pair lead wire 1155 of 120 net 606 [(158.077,-110.385)(158.333,-109.822)(159.160,-108.000)(159.160,-108.000)(159.161,-108.000)(159.161,-108.000)(159.265,-107.896)(159.265,-107.896)(159.265,-107.895)(1
+pair lead wire 1154 of 120 net 605 [(158.077,-110.836)(158.286,-110.524)(158.286,-110.524)(158.515,-110.072)(159.160,-108.800)(159.161,-108.800)(159.161,-108.800)(159.161,-108.800)(159.265,-108.696)(1
+pair lead wire 17445 of 120 net 605 [(159.875,-110.210)(160.275,-109.810)]
+pair lead wire 17453 of 120 net 606 [(159.875,-111.010)(159.475,-110.610)]
+pair lead wire 1157 of 121 net 608 [(158.345,-111.585)(158.820,-111.332)(159.265,-111.095)(159.401,-111.039)(159.549,-110.981)(159.685,-110.925)(160.275,-110.610)]
+pair lead wire 1158 of 121 net 609 [(158.173,-111.168)(158.593,-110.832)(159.265,-110.296)(159.265,-110.295)(159.265,-110.295)(159.401,-110.239)(159.401,-110.239)(159.401,-110.239)(159.401,-110.239)(1
+pair lead wire 17446 of 121 net 608 [(160.675,-110.210)(160.275,-110.610)]
+pair lead wire 17447 of 121 net 609 [(161.475,-110.210)(161.075,-110.610)]
+pair lead wire 1160 of 127 net 611 [(157.127,-111.235)(157.274,-111.192)(157.287,-111.188)(157.310,-111.179)(157.333,-111.167)(157.354,-111.154)(157.374,-111.138)(157.392,-111.120)(157.409,-111.101)(1
+pair lead wire 14761 of 127 net 612 [(157.127,-110.784)(157.388,-110.765)(158.214,-110.704)(158.336,-110.704)(158.336,-110.704)(158.336,-110.704)(158.336,-110.704)(158.448,-110.750)(158.448,-110.751)(
+pair lead wire 17303 of 127 net 611 [(158.275,-111.010)(157.475,-111.010)]
+pair lead wire 17304 of 127 net 612 [(159.075,-111.010)(158.675,-111.410)(158.329,-111.410)]
+pair lead wire 1163 of 130 net 614 [(158.227,-111.636)(158.761,-111.702)(159.401,-111.781)(159.402,-111.781)(159.549,-111.781)(159.549,-111.781)(159.549,-111.781)(159.549,-111.781)(159.685,-111.725)(1
+pair lead wire 1164 of 130 net 615 [(158.227,-111.185)(158.757,-111.280)(159.475,-111.410)]
+pair lead wire 17454 of 130 net 614 [(160.675,-111.010)(160.275,-111.410)]
+pair lead wire 17465 of 130 net 615 [(159.875,-111.810)(159.475,-111.410)]
+pair lead wire 1166 of 131 net 617 [(158.283,-112.976)(158.813,-112.883)(160.201,-112.639)(160.201,-112.639)(161.149,-112.581)(161.149,-112.581)(161.149,-112.581)(161.149,-112.581)(161.285,-112.525)(1
+pair lead wire 1167 of 131 net 618 [(158.111,-112.559)(158.601,-112.581)(158.647,-112.581)(158.749,-112.581)(158.749,-112.581)(158.749,-112.581)(158.749,-112.581)(158.885,-112.525)(158.885,-112.525)(1
+pair lead wire 17455 of 131 net 617 [(161.475,-111.010)(161.875,-110.610)]
+pair lead wire 17467 of 131 net 618 [(161.475,-111.810)(161.075,-112.210)]
+pair lead wire 1170 of 132 net 621 [(160.900,-114.140)(161.153,-113.665)(161.390,-113.220)(161.446,-113.084)(161.504,-112.936)(161.560,-112.800)(161.875,-112.210)]
+pair lead wire 1169 of 132 net 620 [(161.317,-114.312)(161.653,-113.892)(162.189,-113.220)(162.190,-113.220)(162.190,-113.220)(162.246,-113.084)(162.246,-113.084)(162.246,-113.084)(162.246,-113.084)(1
+pair lead wire 17456 of 132 net 620 [(162.275,-111.010)(161.875,-111.410)]
+pair lead wire 17468 of 132 net 621 [(162.275,-111.810)(161.875,-112.210)]
+pair lead wire 1172 of 143 net 623 [(158.275,-111.810)(158.161,-111.920)(157.862,-112.209)(157.627,-112.435)]
+pair lead wire 13602 of 143 net 624 [(157.627,-111.985)(157.542,-111.782)(157.541,-111.779)(157.539,-111.774)(157.535,-111.769)(157.532,-111.764)(157.527,-111.760)(157.523,-111.756)(157.518,-111.753)(
+pair lead wire 13604 of 143 net 624 [(156.802,-116.585)(157.136,-114.363)(157.223,-113.780)(157.284,-113.372)(157.284,-113.372)(157.284,-113.372)(157.299,-113.336)(157.313,-113.302)(157.313,-113.302)(
+pair lead wire 13603 of 143 net 624 [(156.838,-112.832)(156.802,-116.585)]
+pair lead wire 17308 of 143 net 624 [(159.075,-112.610)(158.675,-113.010)(157.475,-113.010)]
+pair lead wire 1178 of 145 net 629 [(150.600,-108.450)(151.274,-108.600)(151.341,-108.615)(151.471,-108.657)(151.597,-108.711)(151.718,-108.776)(151.775,-108.815)(152.024,-108.982)(152.039,-108.994)(1
+pair lead wire 1177 of 145 net 628 [(150.600,-108.950)(151.774,-109.079)(151.774,-109.079)(151.774,-109.079)(151.910,-109.135)(151.910,-109.135)(151.910,-109.136)(151.910,-109.136)(152.014,-109.240)(1
+pair lead wire 1176 of 145 net 627 [(158.066,-112.881)(158.558,-112.667)(158.885,-112.525)(159.475,-112.210)]
+pair lead wire 1175 of 145 net 626 [(158.238,-113.298)(158.712,-113.044)(159.685,-112.525)(159.685,-112.524)(159.685,-112.524)(159.789,-112.420)(159.789,-112.420)(159.790,-112.420)(159.790,-112.420)(1
+pair lead wire 17466 of 145 net 626 [(160.675,-111.810)(161.075,-111.410)]
+pair lead wire 17476 of 145 net 627 [(159.875,-112.610)(159.475,-112.210)]
+pair lead wire 1180 of 156 net 631 [(158.275,-112.610)(158.119,-112.649)(157.818,-112.724)(157.437,-112.819)(157.437,-112.819)(157.367,-112.848)(157.367,-112.848)(157.367,-112.848)(157.367,-112.848)(1
+pair lead wire 15598 of 156 net 633 [(150.600,-110.450)(149.428,-110.367)]
+pair lead wire 15600 of 156 net 633 [(152.855,-110.676)(152.068,-111.280)(152.068,-111.280)(151.999,-111.349)(151.999,-111.349)(151.999,-111.349)(151.999,-111.350)(151.962,-111.440)(151.962,-111.440)(
+pair lead wire 13599 of 156 net 632 [(156.528,-113.490)(155.962,-112.911)(155.093,-112.024)(154.668,-111.511)]
+pair lead wire 13601 of 156 net 632 [(157.232,-117.201)(157.475,-113.410)]
+pair lead wire 13600 of 156 net 632 [(154.668,-111.511)(157.140,-116.431)(157.151,-116.457)(157.159,-116.483)(157.166,-116.510)(157.171,-116.537)(157.232,-117.201)]
+pair lead wire 15599 of 156 net 633 [(149.428,-110.367)(152.855,-110.676)]
+pair lead wire 17310 of 156 net 632 [(158.275,-113.410)(157.475,-113.410)]
+pair lead wire 16575 of 159 net 638 [(150.600,-111.950)(149.764,-111.742)(149.755,-111.740)(149.737,-111.733)(149.720,-111.725)(149.704,-111.716)(149.688,-111.704)(149.674,-111.692)(149.661,-111.678)(
+pair lead wire 16577 of 159 net 638 [(154.236,-112.883)(152.256,-112.743)(152.159,-112.743)(152.159,-112.743)(152.159,-112.743)(152.158,-112.743)(152.068,-112.780)(152.068,-112.780)(152.068,-112.780)(
+pair lead wire 1185 of 159 net 636 [(159.163,-114.441)(159.960,-112.800)(160.275,-112.210)]
+pair lead wire 16576 of 159 net 638 [(149.155,-109.837)(151.774,-109.821)(151.774,-109.821)(151.774,-109.821)(151.774,-109.821)(151.910,-109.765)(154.257,-108.572)(154.289,-108.559)(154.321,-108.550)(
+pair lead wire 1186 of 159 net 637 [(158.844,-114.122)(159.790,-112.420)(159.790,-112.420)(159.846,-112.284)(159.904,-112.136)(159.960,-112.000)(159.960,-112.000)(159.961,-112.000)(159.961,-112.000)(1
+pair lead wire 17477 of 159 net 636 [(160.675,-112.610)(160.275,-112.210)]
+pair lead wire 17487 of 159 net 637 [(159.875,-113.410)(160.275,-113.010)]
+pair lead wire 1191 of 161 net 642 [(160.091,-114.075)(161.075,-113.010)]
+pair lead wire 1190 of 161 net 641 [(160.410,-114.394)(161.875,-113.010)]
+pair lead wire 17478 of 161 net 642 [(161.475,-112.610)(161.075,-113.010)]
+pair lead wire 17479 of 161 net 641 [(162.275,-112.610)(161.875,-113.010)]
+pair lead wire 14574 of 175 net 646 [(150.600,-113.450)(149.705,-113.673)(149.702,-113.673)(149.697,-113.675)(149.692,-113.678)(149.687,-113.680)(149.683,-113.684)(149.679,-113.687)(149.675,-113.692)(
+pair lead wire 14576 of 175 net 646 [(150.520,-116.277)(151.461,-115.746)(151.461,-115.746)(152.242,-115.161)]
+pair lead wire 1193 of 175 net 644 [(160.595,-115.557)(160.768,-115.731)(161.130,-116.228)(161.161,-116.270)(161.161,-116.270)(161.265,-116.374)(161.265,-116.374)(161.265,-116.375)(161.265,-116.375)(1
+pair lead wire 13095 of 175 net 647 [(150.600,-112.950)(149.260,-113.259)]
+pair lead wire 13097 of 175 net 647 [(153.066,-114.432)(152.561,-114.842)]
+pair lead wire 14575 of 175 net 646 [(149.270,-115.381)(149.938,-115.504)(149.938,-115.504)(150.074,-115.560)(150.074,-115.560)(150.074,-115.561)(150.074,-115.561)(150.178,-115.665)(150.178,-115.665)(
+pair lead wire 13096 of 175 net 647 [(149.260,-113.259)(151.774,-113.579)(151.774,-113.579)(151.774,-113.579)(151.910,-113.635)(151.910,-113.635)(153.066,-114.432)]
+pair lead wire 17311 of 175 net 644 [(161.475,-113.410)(161.875,-113.810)(161.875,-115.010)]
+pair lead wire 16126 of 236 net 652 [(198.135,-115.741)(198.511,-115.482)(198.535,-115.462)(198.558,-115.440)(198.579,-115.415)(198.598,-115.389)(198.614,-115.362)(198.628,-115.333)(198.639,-115.304)(
+pair lead wire 16124 of 236 net 652 [(201.675,-109.950)(202.703,-109.440)]
+pair lead wire 1202 of 236 net 651 [(201.675,-110.450)(204.315,-109.564)(204.352,-109.548)(204.389,-109.530)(204.424,-109.508)(204.457,-109.485)(204.489,-109.459)(206.175,-107.853)(206.201,-107.833)(2
+pair lead wire 16125 of 236 net 652 [(202.703,-109.440)(199.543,-115.115)(199.524,-115.142)(199.504,-115.167)(199.481,-115.191)(199.456,-115.212)(199.430,-115.231)(199.402,-115.248)(199.373,-115.262)(
+pair lead wire 14777 of 236 net 649 [(130.100,-127.680)(131.059,-129.372)(131.123,-129.467)(131.123,-129.467)(131.123,-129.467)(131.123,-129.467)(131.218,-129.531)(131.218,-129.531)(131.218,-129.531)(
+pair lead wire 1200 of 236 net 650 [(131.500,-129.120)(131.857,-129.240)(131.959,-129.275)(133.200,-129.700)]
+pair lead wire 1198 of 236 net 649 [(130.100,-127.680)(130.559,-127.525)(131.800,-127.100)]
+pair lead wire 1201 of 236 net 650 [(133.200,-129.700)(134.348,-128.174)]
+pair lead wire 1206 of 238 net 655 [(201.675,-108.950)(202.757,-109.073)(202.783,-109.077)(204.040,-109.401)(204.074,-109.407)(204.107,-109.409)(204.141,-109.408)(204.175,-109.404)(204.208,-109.398)(2
+pair lead wire 1210 of 238 net 657 [(199.180,-88.600)(199.433,-90.959)(199.441,-91.003)(200.650,-96.313)(200.650,-96.313)(200.650,-96.461)(200.650,-96.461)(200.650,-96.461)(200.650,-96.461)(200.594,-9
+pair lead wire 1207 of 238 net 656 [(199.030,-97.900)(198.915,-97.149)(198.800,-96.400)]
+pair lead wire 1208 of 238 net 656 [(198.800,-96.400)(197.590,-96.820)(196.850,-97.077)]
+pair lead wire 1209 of 238 net 657 [(199.180,-88.600)(199.025,-88.141)(198.600,-86.900)]
+pair lead wire 1215 of 295 net 660 [(126.715,-108.700)(124.658,-108.540)(123.495,-108.450)]
+pair lead wire 14797 of 295 net 659 [(126.715,-107.700)(127.140,-108.412)(127.140,-108.412)(127.140,-108.412)(127.141,-108.413)(127.160,-108.513)(127.160,-108.513)(127.160,-108.887)(127.160,-108.887)(
+pair lead wire 1217 of 295 net 660 [(123.495,-107.450)(124.213,-107.238)(124.227,-107.234)(124.254,-107.223)(124.280,-107.210)(124.305,-107.194)(124.328,-107.176)(124.350,-107.156)(124.359,-107.145)(1
+pair lead wire 1213 of 295 net 659 [(126.715,-107.700)(126.123,-106.814)(126.057,-106.716)(126.057,-106.716)(125.493,-105.545)(125.252,-105.046)]
+pair lead wire 1212 of 295 net 659 [(126.715,-107.700)(124.658,-107.860)(123.495,-107.950)]
+pair lead wire 1216 of 295 net 660 [(123.495,-108.450)(122.743,-108.228)(122.737,-108.227)(122.725,-108.222)(122.713,-108.216)(122.702,-108.208)(122.692,-108.200)(122.683,-108.191)(122.674,-108.181)(1
+pair lead wire 1219 of 427 net 662 [(139.250,-82.740)(138.280,-82.730)]
+pair lead wire 1220 of 427 net 662 [(139.250,-82.740)(141.048,-85.322)(141.049,-85.322)(141.049,-85.322)(141.049,-85.322)(141.049,-85.322)(141.049,-85.322)(141.049,-85.442)(141.049,-85.442)(141.049,-8
+pair lead wire 1221 of 427 net 663 [(139.250,-83.700)(138.575,-83.349)(138.575,-83.349)(137.985,-83.131)(137.985,-83.131)(137.300,-82.730)]
+pair lead wire 1222 of 427 net 663 [(139.250,-83.700)(140.458,-85.079)]
+pair lead wire 14801 of 447 net 666 [(193.300,-133.570)(192.629,-133.963)(192.626,-133.965)(192.618,-133.968)(192.611,-133.971)(192.603,-133.974)(192.599,-133.974)(192.520,-133.990)(192.520,-133.990)(
+pair lead wire 1226 of 447 net 666 [(193.300,-133.570)(192.629,-133.963)(192.626,-133.965)(192.618,-133.968)(192.611,-133.971)(192.603,-133.974)(192.599,-133.974)(192.520,-133.990)(192.520,-133.990)(1
+pair lead wire 1225 of 447 net 665 [(191.350,-133.560)(191.154,-133.380)(191.125,-133.353)(191.073,-133.294)(191.026,-133.229)(190.987,-133.161)(190.954,-133.088)(190.929,-133.013)(190.921,-132.974)(1
+pair lead wire 1224 of 447 net 665 [(192.320,-133.570)(191.869,-132.795)(191.869,-132.795)(191.869,-132.795)(191.869,-132.795)(191.850,-132.700)(191.810,-132.445)(191.791,-132.348)(191.791,-132.348)(1
+pair lead wire 1232 of 455 net 669 [(154.350,-132.600)(154.050,-132.428)(154.004,-132.402)(153.916,-132.341)(153.835,-132.272)(153.798,-132.234)(153.676,-132.111)(153.667,-132.101)(153.262,-131.561)(1
+pair lead wire 1229 of 455 net 668 [(155.320,-133.570)(154.350,-133.560)]
+pair lead wire 1230 of 455 net 668 [(154.350,-133.560)(152.552,-130.978)(152.551,-130.978)(152.551,-130.978)(152.551,-130.978)(152.551,-130.978)(152.551,-130.978)(152.551,-130.858)(152.551,-130.858)(1
+pair lead wire 1231 of 455 net 669 [(156.300,-133.570)(155.615,-133.169)(155.615,-133.169)(155.025,-132.951)(155.025,-132.951)(154.350,-132.600)]
+pair lead wire 1234 of 492 net 671 [(176.250,-82.740)(175.280,-82.730)]
+pair lead wire 1237 of 492 net 672 [(176.250,-83.700)(176.489,-83.780)(176.524,-83.792)(176.592,-83.824)(176.657,-83.862)(176.717,-83.906)(176.772,-83.957)(176.822,-84.013)(176.844,-84.044)(177.340,-8
+pair lead wire 14814 of 492 net 672 [(177.458,-85.079)(176.691,-82.488)(176.691,-82.488)(176.691,-82.488)(176.627,-82.393)(176.627,-82.393)(176.627,-82.393)(176.627,-82.393)(176.532,-82.329)(176.532,-
+pair lead wire 14823 of 492 net 671 [(175.280,-82.730)(175.731,-83.505)(175.731,-83.505)(175.731,-83.505)(175.731,-83.505)(175.750,-83.600)(175.790,-83.855)(175.809,-83.952)(175.809,-83.952)(175.809,-
+pairs routed again as loose nets: /ADC/A2, /ADC/A3, /FPGA/RAM + LVDS/Z0, /FPGA/RAM + LVDS/Z1, /FPGA/RAM + LVDS/Z10, /FPGA/RAM + LVDS/Z11, /FPGA/RAM + LVDS/Z13, /FPGA/RAM + LVDS/Z14, /FPGA/RAM + LVDS/Z
+pair /FPGA/RAM + LVDS/Z12 pass 0 mode 0 sigma 1: U8-K4 and U8-K5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z12 pass 0 mode 0 sigma -1: U8-K4 and U8-K5 lie deep in a ball array
+pair /FPGA/RAM + LVDS/Z12 pass 1 mode 0 sigma -1: U8-K4 and U8-K5 lie deep in a ball array, and no place near them for the pair to start
+pair /FPGA/RAM + LVDS/Z12 end U8-K4'/U8-K5' port mid [158.075, -109.41000000000003] facing [-1.0, 1.2246467991473532E-16] anchor [157.74849999999998, -109.41000000000003] P U8-K4' at [158.277, -109.63
+pair /FPGA/RAM + LVDS/Z12 end J6-41/J6-40 direct mid [150.59999900000003, -105.70000099999999] facing [1.0, -0.0] anchor [151.851999, -105.70000099999999] P J6-41 at [150.59999900000003, -105.95000099
+pair lead wire 1209 of 110 net 600 [(158.277,-109.185)(158.807,-109.277)(159.401,-109.381)(159.401,-109.381)(160.349,-109.439)(160.349,-109.439)(160.349,-109.439)(160.349,-109.439)(160.485,-109.495)(1
+pair lead wire 1208 of 110 net 599 [(158.277,-109.636)(158.758,-109.874)(159.265,-110.125)(159.401,-110.181)(159.401,-110.181)(159.401,-110.181)(159.401,-110.181)(159.549,-110.181)(159.549,-110.181)(1
+pair lead wire 18696 of 110 net 599 [(160.675,-109.410)(160.275,-109.810)]
+pair lead wire 18697 of 110 net 600 [(161.475,-109.410)(161.075,-109.810)]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:09:32
+	Maximum resident set size (kbytes): 17134332
+== glasgow-n8-p4 done 2026-12-08 22:22:04

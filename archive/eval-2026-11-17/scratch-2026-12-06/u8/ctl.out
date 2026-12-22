@@ -1,0 +1,5 @@
+cg7 (-Dwe.pairs=true -Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true): 184/189 routed; unrouted 5, at U8 4; pairs laid 5; 1804.17 s 5106608 KB
+cg8 (-Dwe.pairs=true -Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true): 184/188 routed; unrouted 4, at U8 3; pairs laid 3; 2128.33 s 5191780 KB
+cg5 = cg7 byte for byte
+cg6 = cg8 byte for byte
+== ctl done 2026-12-08 18:11:15

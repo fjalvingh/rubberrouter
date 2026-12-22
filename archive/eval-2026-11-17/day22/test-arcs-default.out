@@ -1,0 +1,16 @@
+REPO/src/main/java/to/etc/rr/Router.java:3821: warning: [dangling-doc-comments] documentation comment is not attached to any declaration
+  /**
+  ^
+REPO/src/main/java/to/etc/rr/plan/PairNets.java:663: warning: [rawtypes] found raw type: List
+                          PORT_LEADS && clusterP.get(i).size() + clusterN.get(i).size() > 2 ? new List[] {clusterP.get(i), clusterN.get(i)} : null);
+                                                                                                  ^
+  missing type arguments for generic class List<E>
+  where E is a type-variable:
+    E extends Object declared in interface List
+REPO/src/main/java/to/etc/rr/plan/PairNets.java:662: warning: [unchecked] unchecked method invocation: method portIn in class PairNets is applied to given types
+                      : portIn(work, pair, p, n, sigma, i == 1, toward, there, other == null ? null : other.facing(), half, width, between, deep(rings, p, n) ? below : null, farNow,
+                              ^
+  required: Board,Pair,Pad,Pad,int,boolean,double[],double[],double[],double,double,double,int[],boolean,List<Pad>[]
+  found:    Board,Pair,Pad,Pad,int,boolean,double[],double[],double[],double,double,double,int[],boolean,List<Pad>[]
+3 warnings
+rc 0

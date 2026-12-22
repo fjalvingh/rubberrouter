@@ -1,0 +1,40 @@
+    at C1504: 1 connection open, 1 with traces across the way. In the way: the router's own: a via of JTAG_TDO, a via of RAILS_GOOD, a via of DRV_EN_F2, the plane via of C1504-1, a via of /fpga/VCCADC, the way out of U1-K21, the way out of U1-K22; traces of SB4 (2), LE_S2 (2), RAILS_GOOD (2), RD_OE_S1, DRV_EN_S1, FPGA_INIT_B, LE_S1, JTAG_TCK, SB5, DRV_EN_S3, JTAG_TMS, BUS_5V_PRESENT and 10 more
+    at C1512: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad J1601-1
+    at J1601: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of /mpu/FPGA_IRQ_M, the plane via of J1603-8, the plane via of J1603-7
+    at J1603: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of /mpu/FPGA_ALIVE_M, a via of /mpu/MPU_GPIO0_M, a via of /mpu/MPU_UART_RXD_M; traces of /mpu/FPGA_IRQ_M, /mpu/MPU_FPGA_INIT, /mpu/MPU_GPIO0_M, /mpu/MPU_UART_RXD_M
+    at J1604: 1 connection open, 1 whose trace broke a rule. In the way: traces of /mpu/MPU_PCIE_RX (pair)
+    at Q1: 1 connection open, 1 whose trace broke a rule. In the way: traces of FPGA-NOT-LAST-TRANSFER-L
+    at R50: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad R48-1
+    at RN1101: 1 connection open, 1 whose trace broke a rule. In the way: traces of FPGA-NOT-LAST-TRANSFER-L
+    at RN701: 1 connection open, 1 whose trace broke a rule. In the way: traces of SB5
+    at RN901: 1 connection open, 1 whose trace broke a rule. In the way: traces of SB5
+    at U1: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of U1-F12, the plane via of U1-E12, the plane via of U1-H16; traces of FPGA_DONE
+    at U1304: 1 connection open, 1 walled in. In the way: the router's own: the plane via of R2-1, the plane via of R7-1, the plane via of R3-1, the plane via of U1302-5
+    at U302: 1 connection open, 1 whose trace broke a rule. In the way: traces of FPGA-MS-IR-DISABLE-L
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): /power/EXT_IN; routed as traces, having no plane (an island a pad of its net): /power/EXT_IN
+  power balls each joined from outside their array, not ball to ball: +1V8 (5), MGTAVCC (5); drawn narrower than their class (inside the part to reach those balls, and at narrowed ends; give them copper there, a pour or a plane area, if they carry much): +1V8 29.6 mm at 0.165 where its class asks 0.6, MGTAVCC 40.6 mm at 0.165 where its class asks 0.6
+  8 vias added beside 5 where a trace wider than its via changes layer (4 of 5 as many as their width asks, the rest have no room): +5V 2, /power/BUS_5V_F 2 of 3, BUS_5V 4
+  6 differential pairs routed as pairs; 3 routed as two loose nets: PCIE_MPU_TX (as a pair it stayed open in a first routing), /mpu/ETH_TRD3 (as a pair it stayed open in a first routing), /mpu/ETH_TRD0 (as a pair it stayed open in a first routing)
+  traces necked down inside U1 to 0.165 mm; 17 nets end no wider than the pads they end on
+  16 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+  ways out laid before routing at U1 92 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 218 kept
+  2 pads cannot be reached by any trace under these rules, and their connections are left open. 2 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5, U10-6.
+  differential pairs:
+    /mpu/MPU_PCIE_CLK: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /mpu/MPU_PCIE_RX: routed as a pair, tuned; P 41.941 mm on F.Cu; N 41.941 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 98 %
+    PCIE_MPU_TX: routed as two loose nets, a warning: as a pair it stayed open in a first routing; P 2.207 mm on F.Cu; N 51.616 mm on F.Cu and B.Cu, 2 vias; lengths differ by 49.409 mm, OVER the limit of 0.13; coupled 4 %, together 8 %
+    PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 14.863 mm on F.Cu; N 14.863 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+    PCIE_REFCLK: routed as a pair, 1 via pairs, from a port at one end, tuned; P 30.212 mm on F.Cu and B.Cu, 2 vias; N 30.212 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 78 %, together 100 %
+    /mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 76.034 mm on F.Cu and B.Cu, 1 via; N 76.034 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+    /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; P 69.554 mm on F.Cu and B.Cu, 1 via; N 69.554 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 99 %
+    /mpu/ETH_TRD3: routed as two loose nets, a warning: as a pair it stayed open in a first routing; P 68.377 mm on F.Cu and B.Cu, 2 vias; N 67.227 mm on F.Cu and B.Cu, 1 via; lengths differ by 1.150 mm, OVER the limit of 0.15; coupled 1 %, together 23 %
+    /mpu/ETH_TRD0: routed as two loose nets, a warning: as a pair it stayed open in a first routing; P 66.021 mm on F.Cu and B.Cu, 1 via; N no trace; lengths differ by 66.021 mm, OVER the limit of 0.15; coupled 0 %, together 0 %
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    BUS_5V: 34 pads, joined; its fill in 1 on PWR piece
+    GND: 737 pads, joined; its fill in 1 on GND piece
+    +3V3: 256 pads, joined; its fill in 2 on PWR pieces
+    +5V: 52 pads, joined; its fill in 1 on PWR piece
+    +1V0: 30 pads, joined; its fill in 1 on PWR piece
+    MGTAVTT: 12 pads, joined; its fill in 1 on PWR piece
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.0762 (rule 0.15), trace-edge 0.3438 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> VIOLATIONS

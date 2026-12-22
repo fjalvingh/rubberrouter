@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.check.local=true -Xmx8g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/mb-t28-c -Xlog:gc:file=build/eval-2026-11-17/mb-t28-c/gc.log -cp build/eval-2026-11-17/mb-t28-c/rr.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/mb-t28-c/mainboard.json boards-large/omnibone-mainboard.dsn -o build/eval-2026-11-17/mb-t28-c/mainboard.ses --workers 4 --portfolio 8"
+	User time (seconds): 114452.68
+	System time (seconds): 717.36
+	Percent of CPU this job got: 729%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:23:02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9539332
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 2998000
+	Voluntary context switches: 14623711
+	Involuntary context switches: 1595924
+	Swaps: 0
+	File system inputs: 24
+	File system outputs: 33632
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,4 @@
+2026-12-12 10:48:48 start n0 (25 GB available)
+n0: 148.00 s 4149568 KB | laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only); 67 of 1220 lines of the other nets cross a laid pair, 54 on a layer of both their ends; by pair: /mpu/ETH_TRD0 12, /mpu/ETH_TRD1 0, /mpu/ETH_TRD2 2, /mpu/ETH_TRD3 32, /mpu/MPU_PCIE_CLK 17, /mpu/MPU_PCIE_RX 5, PCIE_FPGA_TX 4, PCIE_MPU_TX
+2026-12-12 10:51:16 start n10 (23 GB available)
+n10: 206.53 s 4920232 KB | laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only); 60 of 1220 lines of the other nets cross a laid pair, 26 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 1, /mpu/ETH_TRD1 2, /mpu/ETH_TRD2 2, /mpu/ETH_TRD3 1, /mpu/MPU_PCIE_CLK 16, /mpu/MPU_PCIE_RX

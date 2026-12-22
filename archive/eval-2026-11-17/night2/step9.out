@@ -1,0 +1,43 @@
+23:50:04 mainboard build/eval-2026-11-17/mainboard-d30 rc 0
+===== mainboard-d30 (seed 0)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:43:35
+1217/1243 connections routed (F.Cu: 2157, GND: 0, PWR: 0, B.Cu: 1308; 1930 vias), length ratio 1.198, 13404.2s -> build/eval-2026-11-17/mainboard-d30/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 25 open in 23 nets
+mainboard-d30 routed 1217 vias 1930 open per variant [36, 32, 24, 31, 27, 49, 26, 26] sum 251
+   causes {'CHANNEL': 8, 'VIA': 6, 'RULE': 7, 'CROSSING': 3} narrowed 0 too narrow empty 6
+   KiCad open: signals 24, planes 1
+mainboard-g0 routed 1215 vias 1870 open per variant [46, 34, 38, 26, 31, 31, 31, 43] sum 280
+   causes {'CHANNEL': 8, 'VIA': 4, 'RULE': 7, 'CROSSING': 6, 'FITS': 1} narrowed 0 too narrow empty 8
+   KiCad open: signals 27, planes 0
+per variant against the control: fewer in 6 more in 2 same in 0 sum 280 -> 251
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1500 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+03:17:27 mainboard build/eval-2026-11-17/mainboard-d31 rc 0
+===== mainboard-d31 (seed 1)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:25:56
+1217/1243 connections routed (F.Cu: 2145, GND: 0, PWR: 0, B.Cu: 1293; 1904 vias), length ratio 1.165, 12347.6s -> build/eval-2026-11-17/mainboard-d31/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 25 open in 24 nets
+mainboard-d31 routed 1217 vias 1904 open per variant [24, 34, 36, 41, 34, 29, 26, 24] sum 248
+   causes {'VIA': 1, 'RULE': 11, 'CHANNEL': 9, 'CROSSING': 3} narrowed 1 too narrow empty 2
+   KiCad open: signals 24, planes 1
+mainboard-g1 routed 1218 vias 1884 open per variant [36, 34, 31, 38, 26, 35, 23, 25] sum 248
+   causes {'RULE': 5, 'VIA': 2, 'CHANNEL': 13, 'CROSSING': 3} narrowed 0 too narrow empty 3
+   KiCad open: signals 23, planes 0
+per variant against the control: fewer in 3 more in 4 same in 1 sum 248 -> 248
+measured from mainboard.ses: smallest gap trace-pad 0.1503, trace-trace 0.1500 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+06:35:33 mainboard build/eval-2026-11-17/mainboard-d32 rc 0
+===== mainboard-d32 (seed 2)
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:16:42
+1214/1243 connections routed (F.Cu: 2143, GND: 0, PWR: 0, B.Cu: 1278; 1891 vias), length ratio 1.201, 11793.1s -> build/eval-2026-11-17/mainboard-d32/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 27 open in 25 nets
+mainboard-d32 routed 1214 vias 1891 open per variant [32, 32, 27, 33, 32, 31, 42, 29] sum 258
+   causes {'CHANNEL': 8, 'WALLED': 1, 'RULE': 12, 'CROSSING': 3, 'VIA': 3} narrowed 0 too narrow empty 3
+   KiCad open: signals 27, planes 0
+mainboard-g2 routed 1222 vias 1908 open per variant [38, 32, 43, 38, 38, 29, 23, 19] sum 260
+   causes {'CHANNEL': 5, 'VIA': 2, 'RULE': 8, 'CROSSING': 4} narrowed 0 too narrow empty 4
+   KiCad open: signals 20, planes 0
+per variant against the control: fewer in 4 more in 3 same in 1 sum 260 -> 258
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3438 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+06:36:50

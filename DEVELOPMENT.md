@@ -104,8 +104,8 @@ The boards (`boards/`), and what each is for:
 | pic-programmer | 2 | 124 | through-hole, traces of 0.5 and 0.8 mm, vias of 1.6 mm, needs no vias; 4 seconds; the board for a test that needs a real file |
 | pico-vga | 4 | 92 (229 with the pours') | four layers with planes inside, about 65 vias; 7 seconds |
 | rp2040-minimal | 2 | 79 (165) | a QFN at 0.4 mm, a USB pair, pours on both routed layers; half a minute. **At the defaults the router stops after the pairs** (the pair cannot be laid as asked at the connector): the bench gives it `-Dwe.pairs.stop=false`, and the pair is routed as two loose nets |
-| juno-chorus | 2 | 297 | through-hole, traces of 1.0 and 1.5 mm, nets of 51, 19 and 18 pins drawn as traces; 10 seconds |
-| lily58-pro | 2 | 319 (438) | a keyboard: 68 keepouts, two pours; 2 open; half a minute; the board to iterate on |
+| juno-chorus | 2 | 297 | through-hole, traces of 1.0 and 1.5 mm, nets of 51, 19 and 18 pins drawn as traces; 10 seconds; the quick board whose raced variants do not all complete, so the one to iterate on |
+| lily58-pro | 2 | 319 (438) | a keyboard: 68 keepouts, two pours; 317 of 319 in every run (two pads no trace can reach under its rules), so it moves in vias and copper only; half a minute |
 | km11g-small | 2 | 242 | a real dense two-layer board (the km11-2 project), about 200 vias; a minute |
 | rp2350-pico2-bb48 | 4 | 145 (269) | a QFN, a USB-C connector, two pairs, three net classes; 20 open and a rule broken; two minutes. Stops after the pairs at the defaults too: the bench gives it `-Dwe.pairs.stop=false` |
 | ulx3s | 4 | 607 (219 routed) | a part of the board without its pours: fanout, pads in keepouts, narrowing; four minutes |

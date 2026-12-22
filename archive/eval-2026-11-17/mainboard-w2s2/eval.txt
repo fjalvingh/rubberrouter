@@ -1,0 +1,23 @@
+	User time (seconds): 72067.43
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:58:47
+	Maximum resident set size (kbytes): 17949680
+1215/1251 connections routed (F.Cu: 2147, GND: 0, PWR: 0, B.Cu: 1307; 1941 vias), length ratio 1.216, 7116.8s -> build/eval-2026-11-17/mainboard-w2s2/mainboard.ses
+  3 balls of open connections have a trace out of the array to a via, to route on from by hand: U1-M10, U1-D17, U1-F20
+  2 balls of open connections have no trace out of the array (no way out through gaps with room): U1-N12, U1-F6
+  2 balls of open connections have no trace out of the array (its trace out would break a rule): U1-U13, U1-Y7
+  2 balls of open connections have no trace out of the array (its trace gets out, but reaches no place where a via may stand): U1-V3, U1-W5
+  traces necked down inside U1 to 0.14 mm; 8 nets end no wider than the pads they end on
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227; 216 kept
+error    skew_out_of_range            9
+warning  track_dangling               9
+warning  via_dangling                 18
+ratsnest 2358 connections, 37 open in 33 nets
+{'trace out': 96, 'via inside': 21}
+none []
+stub []
+mainboard-w2s2 routed 1215 vias 1941 open per variant [39, 36, 38, 40, 41, 51, 44, 35] sum 324
+   copper 33656 vias 1010 seconds 6079 max 6995
+   causes {'CHANNEL': 20, 'RULE': 6, 'CROSSING': 7, 'VIA': 1, 'WALLED': 1} narrowed 2 too narrow empty 7
+   escapes 3 stuck 6 plane pads left 0
+   KiCad open: signals 37, planes 0

@@ -1,0 +1,299 @@
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 99c1e8b..027863a 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -2077,6 +2077,12 @@ public final class Router {
+     stage(ctx, "drawn", now);
+     ctx.emitSnapshot(true, now.polylines());
+     boolean disturbed = false; // whether anything has moved since the routing was settled
++    // T1 experiment (-Dwe.t1.bestRepair): the repair round that would leave fewest open once what
++    // breaks a rule is dropped is the one gone on from.
++    boolean keepBest = T1_BEST_REPAIR && dropViolators;
++    int bestScore = keepBest ? dropScore(ctx, now) : 0;
++    Context.Snapshot bestRepair = keepBest ? ctx.snapshot() : null;
++    int bestFix = 0;
+     for (int fix = 0; fix < drcRounds; fix++) {
+       if (now.violations().isEmpty()) {
+         break;
+@@ -2092,6 +2098,19 @@ public final class Router {
+       Ripup.legalise(ctx);
+       now = realize(ctx);
+       stage(ctx, "repaired " + (fix + 1), now);
++      if (keepBest) {
++        int sc = dropScore(ctx, now);
++        if (sc < bestScore) {
++          bestScore = sc;
++          bestRepair = ctx.snapshot();
++          bestFix = fix + 1;
++        }
++      }
++    }
++    if (keepBest && bestRepair != null && dropScore(ctx, now) > bestScore) {
++      ctx.restore(bestRepair);
++      now = realize(ctx);
++      stage(ctx, "back to repair " + bestFix, now);
+     }
+     // Whatever still violates is not a routed connection: drop it.
+     if (dropViolators && !now.violations().isEmpty()) {
+@@ -2250,6 +2269,26 @@ public final class Router {
+     }
+   }
+ 
++  /** T1 experiment: keep the best repair round. */
++  static final boolean T1_BEST_REPAIR = Boolean.getBoolean("we.t1.bestRepair");
++
++  /** T1 experiment: open now, and as many again as {@link #drop}'s first pass would take out. */
++  private static int dropScore(Context ctx, Realized now) {
++    Set<Integer> dropped = new HashSet<>();
++    for (Drc.Violation v : now.violations()) {
++      boolean hit = false;
++      int most = Integer.MIN_VALUE;
++      for (int w : v.wires) {
++        hit |= dropped.contains(w);
++        most = Math.max(most, w);
++      }
++      if (!hit) {
++        dropped.add(most);
++      }
++    }
++    return ctx.unrouted.size() + dropped.size();
++  }
++
+   /**
+    * Whatever still violates is not a routed connection: of each violation the wire with the highest
+    * id is taken out (noted in {@code Context.broke}), until the check has nothing left. Returns
+diff --git a/src/main/java/to/etc/weaveengine/plan/Ripup.java b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+index 9997818..059c688 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Ripup.java
++++ b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+@@ -1,6 +1,7 @@
+ package to.etc.weaveengine.plan;
+ 
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.Collection;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -89,16 +90,47 @@ public final class Ripup {
+     Context.Snapshot bestSnap = null;
+     int stall = 0;
+     int firstViolations = Math.max(1, ctx.violations());
++    // T1 experiment: judge a round by what legalising and filling it leaves open.
++    boolean judge = maxRounds == null && JUDGE != 0;
++    int bestJudged = Integer.MAX_VALUE;
++    Key bestJudgedKey = null;
++    Context.Snapshot bestJudgedSnap = null;
++    int judgedStall = 0;
++    String judgedNote = "";
+ 
+     for (int iteration = 0; iteration < most0 + 1; iteration++) {
+       Key k = key(ctx);
+-      if (bestKey == null || k.compareTo(bestKey) < 0) {
++      boolean better = bestKey == null || k.compareTo(bestKey) < 0;
++      Context.Snapshot here = null;
++      if (better) {
+         bestKey = k;
+-        bestSnap = ctx.snapshot();
++        bestSnap = here = ctx.snapshot();
+         stall = 0;
+       } else {
+         stall++;
+       }
++      if (judge && (ctx.rounds % JUDGE == 0 || better)) {
++        if (here == null) {
++          here = ctx.snapshot();
++        }
++        legalise(ctx);
++        int open = ctx.unrouted.size();
++        ctx.restore(here);
++        judgedNote = " judged " + open;
++        if (open < bestJudged || (open == bestJudged && k.compareTo(bestJudgedKey) < 0)) {
++          bestJudged = open;
++          bestJudgedKey = k;
++          bestJudgedSnap = here;
++          judgedStall = 0;
++        } else {
++          judgedStall++;
++        }
++        if (JUDGE_STALL) {
++          stall = judgedStall;
++        }
++      } else {
++        judgedNote = "";
++      }
+       List<Over> over = overflowed(ctx);
+       List<Integer> openConns = new ArrayList<>();
+       for (int w : ctx.unrouted) {
+@@ -113,7 +145,7 @@ public final class Ripup {
+       boolean stop = done || stall >= limit || ctx.rounds >= most0;
+       ctx.stages.add(
+           "round " + ctx.rounds + " open " + openConns.size() + " over " + over.size() + " stall "
+-              + stall + " key " + k.violations() + " best " + bestKey.violations()
++              + stall + " key " + k.violations() + " best " + bestKey.violations() + judgedNote
+               + (!stop ? "" : done ? " (stop: all done)" : stall >= limit ? " (stop: stalled)" : " (stop: rounds)"));
+       if (stop) {
+         break;
+@@ -141,17 +173,57 @@ public final class Ripup {
+       // 2. Rip-up set: wires on over-capacity gates, plus the blocking set of the cheapest relaxed
+       //    path of each unrouted connection (8.5).
+       Set<Integer> rip = new HashSet<>();
+-      for (Over o : over) {
+-        for (int w : o.layer().state.gateOrder.get(o.e()).toArray()) {
+-          rip.add(w);
++      if (RIP_EXCESS) {
++        // T1 experiment: from each over-full gate only as many wires as it is over by, those on
++        // the most over-full gates first.
++        Map<Integer, Integer> hits = new HashMap<>();
++        for (Over o : over) {
++          for (int w : o.layer().state.gateOrder.get(o.e()).toArray()) {
++            hits.merge(ctx.conns.get(w).whole(), 1, Integer::sum);
++          }
++        }
++        for (Over o : over) {
++          int need = Math.max(1, o.layer().state.overflow(o.e()));
++          int[] on = o.layer().state.gateOrder.get(o.e()).toArray();
++          int have = 0;
++          for (int w : on) {
++            if (rip.contains(ctx.conns.get(w).whole())) {
++              have++;
++            }
++          }
++          Integer[] by = new Integer[on.length];
++          for (int i = 0; i < on.length; i++) {
++            by[i] = on[i];
++          }
++          Arrays.sort(
++              by,
++              (a, b) -> {
++                int c =
++                    Integer.compare(
++                        hits.get(ctx.conns.get(b).whole()), hits.get(ctx.conns.get(a).whole()));
++                return c != 0 ? c : Integer.compare(a, b);
++              });
++          for (int i = 0; i < by.length && have < need; i++) {
++            if (rip.add(ctx.conns.get(by[i]).whole())) {
++              have++;
++            }
++          }
++        }
++      } else {
++        for (Over o : over) {
++          for (int w : o.layer().state.gateOrder.get(o.e()).toArray()) {
++            rip.add(w);
++          }
+         }
+       }
++      boolean blockers =
++          BLOCKERS == 0 || (BLOCKERS == 1 && maxRounds == null) || (BLOCKERS == 2 && over.isEmpty());
+       for (int w : openConns) {
+         Connection conn = ctx.conns.get(w);
+         Plan r = Paths.find(ctx, conn, Paths.how().mode("relaxed"));
+         if (r == null) {
+           conn.dead = true;
+-        } else {
++        } else if (blockers) {
+           rip.addAll(r.blocking());
+         }
+       }
+@@ -198,11 +270,77 @@ public final class Ripup {
+             }
+           });
+     }
+-    if (bestSnap != null && key(ctx).compareTo(bestKey) > 0) {
++    if (judge && bestJudgedSnap != null) {
++      ctx.restore(bestJudgedSnap);
++      ctx.stages.add("judged best " + bestJudged + " key " + bestJudgedKey.violations());
++    } else if (bestSnap != null && key(ctx).compareTo(bestKey) > 0) {
+       ctx.restore(bestSnap);
+     }
++    if (maxRounds == null && Boolean.getBoolean("we.t1.dump")) { // T1 experiment only
++      for (Over o : overflowed(ctx)) {
++        var st = o.layer().state;
++        var pm = o.layer().pmap;
++        StringBuilder nets = new StringBuilder();
++        for (int w : st.gateOrder.get(o.e()).toArray()) {
++          nets.append(ctx.conns.get(w).netId).append(',');
++        }
++        int e0 = o.e();
++        int a = pm.edgeV[2 * e0];
++        int b = pm.edgeV[2 * e0 + 1];
++        ctx.stages.add(
++            String.format(
++                java.util.Locale.ROOT,
++                "gate %s %.2f %.2f load %.2f cap %.2f nets %s ends %.3f,%.3f %s %.3f,%.3f %s kind %d",
++                o.layer().name, pm.edgeMid[2 * e0], pm.edgeMid[2 * e0 + 1], st.load[e0], st.cap[e0],
++                nets, pm.vx[a], pm.vy[a], vertexWhat(ctx, pm, a), pm.vx[b], pm.vy[b],
++                vertexWhat(ctx, pm, b), pm.edgeKind[e0]));
++      }
++    }
++  }
++
++  /** T1 experiment: what a vertex of the map belongs to. */
++  private static String vertexWhat(Context ctx, to.etc.weaveengine.topo.PlanarMap pm, int v) {
++    int obs = pm.vObs[v];
++    if (obs < 0) {
++      return "free";
++    }
++    if (obs == 0) {
++      return "outline";
++    }
++    for (Site s : pm.sites.values()) {
++      if (s.obstacle == obs) {
++        return (s.active() ? "via" : "site") + ":" + s.net;
++      }
++    }
++    for (var e : pm.padObs.entrySet()) {
++      if (e.getValue() == obs) {
++        int p = e.getKey();
++        for (var pad : ctx.board.pads) {
++          if (pad.padId == p) {
++            return "pad:" + pad.name + ":" + pad.netId;
++          }
++        }
++        return "pad" + p + ":" + pm.padNet.getOrDefault(p, -1);
++      }
++    }
++    return "obs" + obs;
+   }
+ 
++  /** T1 experiment: rip from an over-full gate only as many wires as it is over by. */
++  static final boolean RIP_EXCESS = Boolean.getBoolean("we.t1.ripExcess");
++
++  /**
++   * T1 experiment: when what blocks an open connection is ripped (0: always, 1: not in the
++   * repair's negotiations, 2: only when no gate is over-full).
++   */
++  static final int BLOCKERS = Integer.getInteger("we.t1.blockers", 0);
++
++  /** T1 experiment: judge every this many rounds by legalising (0: off). */
++  static final int JUDGE = Integer.getInteger("we.t1.judge", 0);
++
++  /** T1 experiment: the stall counts rounds without a better judged one. */
++  static final boolean JUDGE_STALL = Boolean.getBoolean("we.t1.judgeStall");
++
+   /**
+    * Final guarantee: no gate over capacity. Rips the worst offenders, then places whatever is
+    * unrouted that fits without creating overflow.
+diff --git a/src/main/java/to/etc/weaveengine/topo/Kernel.java b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+index f20083b..14480e8 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Kernel.java
++++ b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+@@ -564,6 +564,9 @@ public final class Kernel {
+ 
+   // ---- locating points (plan/path.py uses these) ----
+ 
++  /** T1 experiment: a via keeps room for at least this many wires from each corner (0: none). */
++  static final int T1_VIA_ROOM = Integer.getInteger("we.t1.viaRoom", 0);
++
+   /**
+    * Whether the point x y really lies in the middle cell of triangle t: {@code least} clear of the
+    * triangle's edges, and far enough from each corner for the via's keep-off and the wires that cut
+@@ -575,7 +578,7 @@ public final class Kernel {
+     for (int k = 0; k < 3; k++) {
+       int a = triV[3 * t + k];
+       int b = triV[3 * t + (k + 1) % 3];
+-      if (Geo.hypot(vx[a] - x, vy[a] - y) - keep < (corner[3 * t + k] - 1) * pitch) {
++      if (Geo.hypot(vx[a] - x, vy[a] - y) - keep < (Math.max(corner[3 * t + k], T1_VIA_ROOM) - 1) * pitch) {
+         return false;
+       }
+       double ex = vx[b] - vx[a];

@@ -1,0 +1,358 @@
+diff -ruN A/src/main/java/to/etc/weaveengine/plan/Context.java B/src/main/java/to/etc/weaveengine/plan/Context.java
+--- A/src/main/java/to/etc/weaveengine/plan/Context.java	2026-11-22 04:54:11.928924006 +0100
++++ B/src/main/java/to/etc/weaveengine/plan/Context.java	2026-11-22 04:54:11.936324940 +0100
+@@ -238,6 +238,9 @@
+     c.unrouted = new LinkedHashSet<>(unrouted);
+     c.broke = new LinkedHashMap<>(broke);
+     c.narrowed = new ArrayList<>(narrowed);
++    c.ends = new LinkedHashMap<>(ends);
++    c.origin = new LinkedHashMap<>(origin);
++    c.standing = standing;
+     c.rounds = rounds;
+     c.nextWire = nextWire;
+     c.nextPad = nextPad;
+@@ -805,6 +808,93 @@
+   // ---- bookkeeping shared by Phase 2 and 3 ----
+ 
+   /**
++   * The open connections that have been given other ends than their net's tree had ({@link
++   * #retarget}): wire -> {src, dst}; and the ends each of them had at first.
++   */
++  public Map<Integer, int[]> ends = new LinkedHashMap<>();
++
++  public Map<Integer, int[]> origin = new LinkedHashMap<>();
++
++  /**
++   * Per net, pads that are joined to each other by copper no connection stands for: those a plane
++   * reaches, for a net of which single pads are joined to the plane by a trace ({@code
++   * Router.branches}). Any of them will do as the far end of such a connection.
++   */
++  public Map<Integer, List<Integer>> standing = Map.of();
++
++  /**
++   * Gives an open connection other ends. A net's connections are a tree over its pads, chosen
++   * before anything was routed; when one of them stays open the net is in two pieces, and any
++   * pad of the one joined to any pad of the other serves as well. The caller sees to it that
++   * {@code a} and {@code b} are in the two pieces the connection is to join. The new connection
++   * has the wire's number and no airwire (it is in no estimate of the first phases).
++   */
++  public Connection retarget(int wire, int a, int b) {
++    Connection old = conns.get(wire);
++    if (old == null || old.routed() || old.parent != null) {
++      throw new IllegalStateException("only an open connection can be given other ends: " + wire);
++    }
++    if (old.src == a && old.dst == b) {
++      return old;
++    }
++    boolean open = unrouted.contains(wire);
++    if (open) {
++      waiting(old, false);
++    }
++    Connection c = swapped(old, a, b);
++    conns.put(wire, c);
++    if (open) {
++      unrouted.add(wire);
++    }
++    return c;
++  }
++
++  /** A connection as {@code old} between other pads, and the note of it in {@link #ends}. */
++  private Connection swapped(Connection old, int a, int b) {
++    origin.putIfAbsent(old.wireId, new int[] {old.src, old.dst});
++    int[] first = origin.get(old.wireId);
++    if (first[0] == a && first[1] == b) {
++      ends.remove(old.wireId);
++    } else {
++      ends.put(old.wireId, new int[] {a, b});
++    }
++    Connection c = new Connection(old.wireId, old.netId, a, b);
++    double[] pa = padCentre(a);
++    double[] pb = padCentre(b);
++    c.airLen = Geo.hypot(pa[0] - pb[0], pa[1] - pb[1]);
++    c.weight = old.weight;
++    c.fails = old.fails;
++    IntList on = new IntList();
++    for (Layer l : layers) {
++      if (board.traces(l.index) && l.pmap.padEdges.containsKey(a) && l.pmap.padEdges.containsKey(b)) {
++        on.add(l.index);
++      }
++    }
++    c.layers = on.toArray();
++    return c;
++  }
++
++  /**
++   * The ends of another context's connections taken over ({@code Router.adopt}, before its
++   * routing is restored here): every connection that has other ends there, or has them here and
++   * not there, is made anew.
++   */
++  public void take(Map<Integer, int[]> theirs) {
++    Set<Integer> all = new TreeSet<>(ends.keySet());
++    all.addAll(theirs.keySet());
++    for (int wire : all) {
++      Connection old = conns.get(wire);
++      if (old == null) {
++        continue;
++      }
++      int[] to = theirs.containsKey(wire) ? theirs.get(wire) : origin.get(wire);
++      if (to != null && (old.src != to[0] || old.dst != to[1])) {
++        conns.put(wire, swapped(old, to[0], to[1]));
++      }
++    }
++  }
++
++  /**
+    * Enters the connection among those still to be routed, or takes it out: the unrouted set, the
+    * demand map (9.2) and the airwire index (9.4).
+    */
+diff -ruN A/src/main/java/to/etc/weaveengine/plan/Options.java B/src/main/java/to/etc/weaveengine/plan/Options.java
+--- A/src/main/java/to/etc/weaveengine/plan/Options.java	2026-11-22 04:54:11.929394167 +0100
++++ B/src/main/java/to/etc/weaveengine/plan/Options.java	2026-11-22 04:54:11.936813052 +0100
+@@ -90,6 +90,12 @@
+   public boolean giveBack = true;
+ 
+   /**
++   * A connection that is open at the end of a pass is tried between other pads of the two pieces
++   * its net is in ({@code Ripup.retarget}).
++   */
++  public boolean retarget = true;
++
++  /**
+    * A ball of an area array that is shut in on its own layer and gets no dog-bone has its way out
+    * between the balls outside it laid before routing ({@link Breakout}).
+    */
+@@ -152,6 +158,7 @@
+     o.escape = escape;
+     o.breakoutBack = breakoutBack;
+     o.giveBack = giveBack;
++    o.retarget = retarget;
+     o.breakout = breakout;
+     o.dogboneDepth = dogboneDepth;
+     o.teardrops = teardrops;
+diff -ruN A/src/main/java/to/etc/weaveengine/plan/Ripup.java B/src/main/java/to/etc/weaveengine/plan/Ripup.java
+--- A/src/main/java/to/etc/weaveengine/plan/Ripup.java	2026-11-22 04:54:11.929589832 +0100
++++ B/src/main/java/to/etc/weaveengine/plan/Ripup.java	2026-11-22 04:54:11.937004187 +0100
+@@ -274,6 +274,115 @@
+     }
+   }
+ 
++  /** How many other pairs of pads an open connection is tried between ({@link #retarget}). */
++  public static final int OTHER_ENDS = 6;
++
++  /**
++   * Other ends for the connections that are open: a net's connections are a tree over its pads
++   * chosen on the empty board, and one that stays open leaves the net in two pieces. Any pad of the
++   * one and any pad of the other join them as well, and the way between another two may be free
++   * where this one's is not. Each open connection, shortest first, is tried between the {@link
++   * #OTHER_ENDS} nearest other pairs (a pad of what its one end is joined to by the routed
++   * connections of the net, a pad of what its other end is), and takes the first that has a way
++   * with room on every gate. Nothing is placed here: the caller's fill does that, and checks the
++   * drawing. A connection taken off for a rule ({@link Context#broke}) is tried again with its
++   * new ends. Returns the number of connections given other ends.
++   */
++  public static int retarget(Context ctx) {
++    List<Integer> open = new ArrayList<>();
++    for (int w : ctx.unrouted) {
++      Connection c = ctx.conns.get(w);
++      if (c != null && c.parent == null && c.escapeOf == null && !c.routed()) {
++        open.add(w);
++      }
++    }
++    open.sort(
++        (a, b) -> {
++          int c = Double.compare(ctx.conns.get(a).airLen, ctx.conns.get(b).airLen);
++          return c != 0 ? c : Integer.compare(a, b);
++        });
++    int changed = 0;
++    for (int w : open) {
++      Connection conn = ctx.conns.get(w);
++      // the pieces of its net: its pads, joined by what is routed (and by a plane, where it has one)
++      Map<Integer, Integer> root = new HashMap<>();
++      for (Connection c : ctx.conns.values()) {
++        if (c.netId == conn.netId && c.parent == null && c.escapeOf == null) {
++          root.putIfAbsent(c.src, c.src);
++          root.putIfAbsent(c.dst, c.dst);
++        }
++      }
++      List<Integer> plane = ctx.standing.getOrDefault(conn.netId, List.of());
++      for (int p : plane) {
++        root.putIfAbsent(p, p);
++        join(root, plane.get(0), p);
++      }
++      for (Connection c : ctx.conns.values()) {
++        if (c.netId == conn.netId && c.parent == null && c.escapeOf == null && c.routed()) {
++          join(root, c.src, c.dst);
++        }
++      }
++      int one = find(root, conn.src);
++      int other = find(root, conn.dst);
++      if (one == other) {
++        continue;
++      }
++      List<int[]> pairs = new ArrayList<>();
++      for (int a : new TreeSet<>(root.keySet())) {
++        if (find(root, a) != one) {
++          continue;
++        }
++        for (int b : new TreeSet<>(root.keySet())) {
++          if (find(root, b) == other && !(a == conn.src && b == conn.dst)) {
++            pairs.add(new int[] {a, b});
++          }
++        }
++      }
++      Map<Integer, double[]> at = new HashMap<>();
++      for (int p : root.keySet()) {
++        at.put(p, ctx.padCentre(p));
++      }
++      pairs.sort(
++          (x, y) -> {
++            double dx = Geo.hypot(at.get(x[0])[0] - at.get(x[1])[0], at.get(x[0])[1] - at.get(x[1])[1]);
++            double dy = Geo.hypot(at.get(y[0])[0] - at.get(y[1])[0], at.get(y[0])[1] - at.get(y[1])[1]);
++            int c = Double.compare(dx, dy);
++            c = c != 0 ? c : Integer.compare(x[0], y[0]);
++            return c != 0 ? c : Integer.compare(x[1], y[1]);
++          });
++      int src = conn.src;
++      int dst = conn.dst;
++      boolean found = false;
++      for (int i = 0; i < pairs.size() && i < OTHER_ENDS && !found; i++) {
++        Connection alt = ctx.retarget(w, pairs.get(i)[0], pairs.get(i)[1]);
++        found = Paths.find(ctx, alt, Paths.how().hardCap(true)) != null;
++      }
++      if (found) {
++        ctx.broke.remove(w);
++        changed++;
++      } else {
++        ctx.retarget(w, src, dst);
++      }
++    }
++    return changed;
++  }
++
++  private static int find(Map<Integer, Integer> root, int p) {
++    int r = p;
++    while (root.get(r) != r) {
++      r = root.get(r);
++    }
++    return r;
++  }
++
++  private static void join(Map<Integer, Integer> root, int a, int b) {
++    int ra = find(root, a);
++    int rb = find(root, b);
++    if (ra != rb) {
++      root.put(Math.max(ra, rb), Math.min(ra, rb));
++    }
++  }
++
+   public static void settle(Context ctx) {
+     settle(ctx, Set.of(), false);
+   }
+diff -ruN A/src/main/java/to/etc/weaveengine/Router.java B/src/main/java/to/etc/weaveengine/Router.java
+--- A/src/main/java/to/etc/weaveengine/Router.java	2026-11-22 04:54:11.927871160 +0100
++++ B/src/main/java/to/etc/weaveengine/Router.java	2026-11-22 04:54:11.935303694 +0100
+@@ -240,6 +240,9 @@
+     /** The connections taken off for a rule their trace broke ({@code Context.broke}). */
+     public Map<Integer, Drc.Violation> broke = Map.of();
+ 
++    /** The connections given other ends ({@code Context.ends}). */
++    public Map<Integer, int[]> ends = Map.of();
++
+     /** The maps it was made on, as built ({@link #print}); null for a raced variant's. */
+     public List<String> maps;
+   }
+@@ -312,10 +315,12 @@
+     }
+     // the plane pads that got none: a trace each to a via of its net that stands in the plane
+     List<Context.NetPair> branches = List.of();
++    Map<Integer, List<Integer>> standing = Map.of();
+     if (options.branches && !whyFirst.isEmpty()) {
+       Branched b = branches(board, whyFirst);
+       board = b.board();
+       branches = b.pairs();
++      standing = b.standing();
+     }
+     List<Layer> layers = layers(board, workers, a.maps);
+     Context.Decomposed d = Context.decompose(board, layers);
+@@ -350,6 +355,7 @@
+     Context ctx =
+         new Context(board, layers, pairs, runParams, options, a.seed, workers, progress, a.events);
+     ctx.stop = a.stop;
++    ctx.standing = standing;
+     List<String> maps = new ArrayList<>(); // (as built: before any via is put into them)
+     for (Layer layer : layers) {
+       maps.add(print(layer.pmap));
+@@ -600,7 +606,9 @@
+       for (Context.NetPair np : branches) {
+         joined.add(np.a());
+         for (Connection c : ctx.conns.values()) {
+-          if (c.parent == null && c.netId == np.net() && c.src == np.a() && c.dst == np.b() && c.routed()) {
++          // (by the ends it had at first: it may have been given another via of the plane)
++          int[] first = ctx.origin.getOrDefault(c.wireId, new int[] {c.src, c.dst});
++          if (c.parent == null && c.netId == np.net() && first[0] == np.a() && first[1] == np.b() && c.routed()) {
+             for (Pad p : work.pads) {
+               if (p.padId == np.a()) {
+                 names.add(p.name);
+@@ -881,7 +889,7 @@
+   }
+ 
+   /** What {@link #branches} gives: the board, and a connection for each pad. */
+-  public record Branched(Board board, List<Context.NetPair> pairs) {}
++  public record Branched(Board board, List<Context.NetPair> pairs, Map<Integer, List<Integer>> standing) {}
+ 
+   /**
+    * Connections for the pads of plane nets that have no place for a via to their plane on the
+@@ -946,7 +954,7 @@
+       }
+     }
+     if (pairs.isEmpty()) {
+-      return new Branched(board, List.of());
++      return new Branched(board, List.of(), Map.of());
+     }
+     Board out = board.shallowCopy();
+     out.branchNets = new java.util.LinkedHashSet<>(zones.keySet());
+@@ -973,7 +981,15 @@
+         out.rules.locals = l;
+       }
+     }
+-    return new Branched(out, pairs);
++    Map<Integer, List<Integer>> stand = new LinkedHashMap<>();
++    for (int n : zones.keySet()) {
++      List<Integer> ids = new ArrayList<>();
++      for (Pad p : standing.getOrDefault(n, List.of())) {
++        ids.add(p.padId);
++      }
++      stand.put(n, ids);
++    }
++    return new Branched(out, pairs, stand);
+   }
+ 
+   /** How much wider than the pads it ends on a trace must be for {@link #ends} to narrow it there. */
+@@ -1455,6 +1471,7 @@
+     }
+     k.rounds = ctx.rounds;
+     k.broke = Collections.unmodifiableMap(new LinkedHashMap<>(ctx.broke));
++    k.ends = Collections.unmodifiableMap(new LinkedHashMap<>(ctx.ends));
+     k.lines = Collections.unmodifiableMap(new LinkedHashMap<>(lines));
+     k.violations = List.copyOf(violations);
+     k.wireNet = Collections.unmodifiableMap(new LinkedHashMap<>(wireNet));
+@@ -1467,6 +1484,7 @@
+    * maps.
+    */
+   static void adopt(Context ctx, Kept kept) {
++    ctx.take(kept.ends);
+     ctx.restore(kept.snapshot, kept.logs);
+     for (int i = 0; i < ctx.layers.size(); i++) {
+       TopoState state = ctx.layers.get(i).state;
+@@ -1800,6 +1818,11 @@
+         now = fillLast(ctx, now);
+       }
+     }
++    if (dropViolators && opts.refine && opts.retarget && now.violations().isEmpty() && Ripup.retarget(ctx) > 0) {
++      // What is still open is tried between other pads of the two pieces of its net.
++      ctx.report("other ends");
++      now = fillLast(ctx, now);
++    }
+     ctx.emitSnapshot(true, now.polylines());
+     ctx.report(
+         "finished",

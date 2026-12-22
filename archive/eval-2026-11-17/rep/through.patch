@@ -1,0 +1,165 @@
+diff --git a/src/main/java/to/etc/weaveengine/realize/Relax.java b/src/main/java/to/etc/weaveengine/realize/Relax.java
+index 983fdcd..1ddf4c3 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Relax.java
++++ b/src/main/java/to/etc/weaveengine/realize/Relax.java
+@@ -723,6 +723,90 @@ public final class Relax {
+      * Pulls the wires of {@code todo} taut against their discs: fills {@code lines}, and {@code
+      * where} unless the ends are held where they are.
+      */
++    String stage = "?";
++
++    /** TEMPORARY TRACE: the discs a wire was given that its drawn line runs through. */
++    void through(Map<Integer, List<Disc>> todo, boolean held, int[] ptr, int[] outPtr, int[] touched, double[] x, double[] y, double[] r) {
++      String[] kinds = {"corner", "guard", "cut", "window"};
++      String[] hows = {"alone", "same", "opposite", "ownend"};
++      // [kind][touched/dropped] discs; [kind][touched/dropped][how] run through by over 0.01
++      int[][] n = new int[4][2];
++      int[][][] deep = new int[4][2][4];
++      StringBuilder cases = new StringBuilder();
++      int wi = 0;
++      for (var entry : todo.entrySet()) {
++        int w = entry.getKey();
++        List<Disc> discs = entry.getValue();
++        int size = discs.size();
++        if (held) {
++          discs = discs.subList(2, discs.size() - 2);
++        }
++        boolean[] on = new boolean[ptr[wi + 1] - ptr[wi]];
++        for (int j = outPtr[wi]; j < outPtr[wi + 1]; j++) {
++          on[touched[j] - ptr[wi]] = true;
++        }
++        List<double[]> line = lines.get(w);
++        double[] p0 = line.get(0);
++        double[] p1 = line.get(line.size() - 1);
++        for (int q = 0; q < discs.size(); q++) {
++          Disc dc = discs.get(q);
++          if (dc.r() <= 0.0) {
++            continue;
++          }
++          int k = !held && (q < 2 || q >= size - 2) ? 3 : dc.vertex() >= 0 ? 0 : dc.e() >= 0 ? 1 : 2;
++          int t = on[q + 1] ? 0 : 1;
++          double best = Double.MAX_VALUE;
++          for (int a = 0; a + 1 < line.size(); a++) {
++            double[] pa = line.get(a);
++            double[] pb = line.get(a + 1);
++            double dx = pb[0] - pa[0];
++            double dy = pb[1] - pa[1];
++            double len2 = dx * dx + dy * dy;
++            double u = len2 < 1e-18 ? 0.0 : Math.max(0.0, Math.min(1.0, ((dc.x() - pa[0]) * dx + (dc.y() - pa[1]) * dy) / len2));
++            best = Math.min(best, Geo.hypot(pa[0] + u * dx - dc.x(), pa[1] + u * dy - dc.y()));
++          }
++          double depth = dc.r() - best;
++          n[k][t]++;
++          if (depth <= 0.01) {
++            continue;
++          }
++          int how = 0;
++          // an end of the wire inside the disc: the trace has to come through it
++          if (Geo.hypot(p0[0] - dc.x(), p0[1] - dc.y()) < dc.r() || Geo.hypot(p1[0] - dc.x(), p1[1] - dc.y()) < dc.r()) {
++            how = 3;
++          } else {
++            for (int o = 0; o < discs.size(); o++) {
++              Disc od = discs.get(o);
++              if (o == q || od.r() <= 0.0 || (Math.abs(od.x() - dc.x()) < 1e-9 && Math.abs(od.y() - dc.y()) < 1e-9)) {
++                continue;
++              }
++              if (Geo.hypot(od.x() - dc.x(), od.y() - dc.y()) < od.r() + dc.r() - 1e-6) {
++                if (od.left() != dc.left()) {
++                  how = 2;
++                  break;
++                }
++                how = 1;
++              }
++            }
++          }
++          deep[k][t][how]++;
++          if (k != 3 && how != 3 && cases.length() < 600) {
++            cases.append(String.format(java.util.Locale.ROOT, " [w%d %s %s %s r %.3f at %.3f,%.3f depth %.3f]", w, kinds[k], t == 0 ? "touched" : "dropped", hows[how], dc.r(), dc.x(), dc.y(), depth));
++          }
++        }
++        wi++;
++      }
++      StringBuilder sb = new StringBuilder();
++      sb.append("THROUGH layer ").append(pmap.layer).append(" call ").append(TRACE_CALL).append(" round ").append(TRACE_ROUND).append(" stage ").append(stage).append(" wires ").append(todo.size());
++      for (int k = 0; k < 4; k++) {
++        for (int t = 0; t < 2; t++) {
++          sb.append(" | ").append(kinds[k]).append(t == 0 ? " touched " : " dropped ").append(n[k][t]).append(" through ").append(deep[k][t][0]).append(' ').append(deep[k][t][1]).append(' ').append(deep[k][t][2]).append(' ').append(deep[k][t][3]);
++        }
++      }
++      sb.append(" | cases").append(cases);
++      System.err.println(sb);
++    }
++
+     void pull(Map<Integer, List<Disc>> todo, boolean held) {
+       int total = 0;
+       for (List<Disc> discs : todo.values()) {
+@@ -847,6 +931,9 @@ public final class Relax {
+         }
+         where.put(w, wh);
+       }
++      if (TRACE_THROUGH) {
++        through(todo, held, ptr, outPtr, touched, x, y, r);
++      }
+     }
+ 
+     /**
+@@ -943,6 +1030,7 @@ public final class Relax {
+           touch.put(w, pulled.touch());
+         }
+       }
++      stage = "first";
+       pull(first, false);
+       for (int w : first.keySet()) {
+         List<Cut> mine = sortedCuts(cuts == null ? null : cuts.get(w));
+@@ -965,6 +1053,7 @@ public final class Relax {
+         }
+       }
+       if (!again.isEmpty()) {
++        stage = "again";
+         pull(again, false);
+         near = leaving();
+         Map<Integer, List<Disc>> last = new LinkedHashMap<>();
+@@ -972,6 +1061,7 @@ public final class Relax {
+           List<Disc> g = guarded(w, sleeves.get(w), near);
+           last.put(w, g != null ? g : sleeves.get(w));
+         }
++        stage = "last";
+         pull(last, true);
+       }
+ 
+@@ -1434,8 +1524,13 @@ public final class Relax {
+    *
+    * <p>Returns (polylines, violations, wire_net).
+    */
++  static final boolean TRACE_THROUGH = Boolean.getBoolean("we.trace.through");
++  static volatile int TRACE_ROUND = -1;
++  static volatile int TRACE_CALL;
++
+   public static Realized realize(TopoState state, Board board, int repairRounds) {
+     PlanarMap pmap = state.map;
++    TRACE_CALL++;
+     Map<Integer, Integer> wireNet = new LinkedHashMap<>();
+     for (var e : state.wirePath.entrySet()) {
+       wireNet.put(e.getKey(), pmap.padNet.getOrDefault(pmap.edgeOwner[e.getValue().get(0).edge()], -1));
+@@ -1452,9 +1547,13 @@ public final class Relax {
+     int bestCount = 0;
+     double bestSum = 0.0;
+     for (int round = 0; round < repairRounds + 1; round++) {
++      TRACE_ROUND = round;
+       Report report = new Report();
+       Map<Integer, List<double[]>> lines = board.rules.split(relax(state, board, cuts, report), pmap.layer);
+       List<Drc.Violation> violations = Drc.check(board, lines, wireNet, pmap.layer);
++      if (TRACE_THROUGH) {
++        System.err.println("ROUND layer " + pmap.layer + " call " + TRACE_CALL + " round " + round + " violations " + violations.size());
++      }
+       double compensated = 0.0; // (Python's sum(): compensated)
+       for (Drc.Violation v : violations) {
+         compensated += v.required - v.distance;
+@@ -1505,6 +1604,7 @@ public final class Relax {
+         break;
+       }
+     }
++    TRACE_ROUND = -1;
+     return new Realized(bestLines, bestViolations, wireNet);
+   }
+ 

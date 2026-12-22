@@ -1,0 +1,13 @@
+2026-12-16 21:27:32 start, tests: rc=0
+same ALU__base.ses
+same blinkSP1__base.ses
+same km11g-big__base.ses
+same km11g-small__base.ses
+same Micromouse2026PCB__base.ses
+same omnibone-bareboard__base.ses
+same RAM_Selector_Tree__base.ses
+same ulx3s__base.ses
+same Word_of_RAM__base.ses
+2026-12-16 21:34:27 switch off done
+| ulx3s | 9 | 219 (218 to 219) / 607 | 219 (218 to 219) / 607 | 388 (388 to 389) | 388 (388 to 389) | 0 / 9 / 0 | 0 | 0 | 156 (154 to 159) | 156 (154 to 159) | 0 | 0.00 | 219.8 (202.6 to 268.6) | 175.6 (154.1 to 210.8) |
+2026-12-16 21:48:56 all done

@@ -1,0 +1,12 @@
+8179 tracks, 206 vias 206 of 0.635/0.381
+19 zones filled
+warning  isolated_copper              25
+warning  lib_footprint_issues         50
+warning  silk_edge_clearance          9
+warning  silk_over_copper             45
+warning  silk_overlap                 14
+warning  text_height                  57
+warning  text_thickness               5
+warning  via_dangling                 33
+unconnected_items (capped): 10
+ratsnest 296 connections, 10 open in 5 nets

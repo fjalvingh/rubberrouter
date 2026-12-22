@@ -1,0 +1,4 @@
+41 traces added at 41 pads
+  starved_thermal                 54 -> 27
+  track_dangling                  28 -> 29
+  unconnected                     60 -> 60

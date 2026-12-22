@@ -1,0 +1,504 @@
+ratsnest 1959 connections, 1595 open in 503 nets
+  +15V                           5  U7.1 | U7.15 | C25.1 | C30.1 | C28.1 | NT16.2
+  +1V1                          13  U8.G6 | U8.G7 | U8.G9 | U8.L8 | U8.L9 | U8.L10 | J6.4 | C64.1 | C62.1 | C59.1 | NT13.2 | C66.1 | C68.1 | C61.1
+  +1V8                          24  U8.K11 | U8.L11 | U12.D1 | U12.E4 | U11.D1 | U11.E4 | J12.1 | J12.5 | J6.3 | C72.1 | C77.1 | C224.1 | R264.2 | C76.1 | C225.1 | C74.1 | NT6.2 | R261.1 | R260.1 | Y3.8 | Y3.11 | Y3.14 | C75.1 | R262.2 | C73.1
+  +2V5                           4  U8.G11 | U8.L7 | NT11.2 | C56.1 | C57.1
+  +3V3                          98  R28.1 | U8.F6 | U8.F7 | U8.F10 | U8.F11 | U8.H6 | U8.H7 | U8.H11 | U8.J11 | U8.L6 | U7.46 | U7.57 | C31.1 | R53.1 | C5.1 | NT12.2 | U4.3 | U4.4 | R49.1 | C32.1 | R83.1 | R7.2 | C121.1 | C2.1 | C12.1 | C17.1 | J5.1 | J2.1 | C9.1 | J6.1 | J6.2 | R51.1 | U3.4 | U3.5 | U1.1 | U1.8 | C3.1 | C58.1 | R6.2 | R29.1 | C8.1 | R82.1 | C1.1 | R8.2 | R52.1 | C117.1 | C226.2 | NT5.2 | U2.3 | U2.7 | U2.11 | U2.17 | U2.27 | U2.32 | U2.43 | U2.44 | U2.55 | R274.1 | U46.2 | U46.6 | C7.1 | U70.6 | C119.1 | C116.1 | U58.6 | U9.8 | U76.5 | U24.2 | U24.3 | R67.1 | C4.1 | C6.1 | U25.2 | U25.3 | C120.1 | R57.1 | C27.2 | C65.1 | C63.1 | NT8.2 | C191.1 | C118.1 | R55.1 | U34.6 | C232.2 | C60.1 | C67.1 | R1.1 | U6.3 | C69.1 | Y3.9 | Y3.16 | C166.1 | C141.1 | R54.2 | C216.1 | R56.1 | D37.1 | R9.2
+  +5V                           20  C16.2 | C21.1 | U4.12 | U4.13 | U5.6 | C22.1 | J6.31 | J6.32 | J6.33 | J6.34 | R24.1 | U16.4 | C84.2 | R59.1 | NT7.2 | NT3.2 | NT15.2 | NT2.2 | NT4.2 | NT14.2 | NT10.2
+  +5V5                          33  C215.1 | C190.1 | C147.1 | U64.6 | C199.1 | R219.1 | R135.1 | C124.1 | U40.6 | R177.1 | U28.6 | C123.1 | U61.5 | U24.24 | U25.21 | U25.24 | R93.1 | U69.C1 | C165.1 | C197.1 | U49.5 | NT9.2 | U57.C1 | C174.1 | C149.1 | C222.1 | U52.6 | C140.1 | C122.1 | U45.C1 | U33.C1 | U73.5 | U37.5 | C172.1
+  -15V                           4  U7.17 | U7.65 | C33.1 | C34.1 | NT17.1
+  /A0                            1  U8.D9 | U2.37
+  /A1                            1  U8.D8 | U2.38
+  /ADC/ADC_~{RST}                4  C43.1 | U7.36 | R29.2 | R20.2 | U6.19
+  /ADC/CAPN_ADC                  1  U7.29 | C42.1
+  /ADC/CAPP_ADC                  1  U7.28 | C42.2
+  /ADC/CIPO                      2  U7.44 | U6.12 | R14.2
+  /ADC/COPI                      2  U7.43 | R15.2 | U6.13
+  /ADC/DRDY                      2  U7.45 | R13.2 | U6.9
+  /ADC/INTB                      2  U7.39 | U6.23 | R19.2
+  /ADC/MCU_LED                   1  D14.1 | U6.7
+  /ADC/REFH                      1  U7.13 | C41.1
+  /ADC/REFL                      1  U7.12 | C40.1
+  /ADC/REFP_ADC                  1  C46.2 | U7.30
+  /ADC/REF_BYP                   1  U7.23 | C35.2
+  /ADC/REF_INT                   1  U7.25 | C39.2
+  /ADC/REF_NR                    1  C37.2 | U7.24
+  /ADC/REMOTE_COM                2  J3.1 | D23.2 | R34.2
+  /ADC/SCLK                      2  U7.42 | U6.11 | R16.2
+  /ADC/STM32_NRST                4  J2.10 | D11.1 | U76.4 | U6.5 | C23.1
+  /ADC/SWCLK                     3  J2.4 | D12.1 | R27.2 | U6.21
+  /ADC/SWDIO                     2  D13.1 | J2.2 | U6.20
+  /ADC/SYNC                      2  U7.40 | R18.2 | U6.18
+  /ADC/~{CS}                     2  U7.41 | U6.16 | R17.2
+  /BOOT0                         2  U8.E5 | NT1.2 | R27.1
+  /CIPO                          1  U8.B3 | R14.1
+  /CLKIF                         2  U8.E8 | U2.13 | TP12.1
+  /CLKREF                        3  U8.C8 | U2.54 | R48.1 | TP13.1
+  /COPI                          1  U8.A3 | R15.1
+  /D0                            2  U8.T8 | U2.18 | U9.5
+  /D1                            2  U8.T7 | U2.19 | U9.2
+  /D2                            1  U8.M7 | U2.20
+  /D3                            1  U8.N7 | U2.21
+  /D4                            1  U8.P7 | U2.22
+  /D5                            1  U8.R7 | U2.23
+  /D6                            1  U8.R6 | U2.24
+  /D7                            1  U8.T6 | U2.25
+  /DRDY                          1  U8.A2 | R13.1
+  /ENVA                          3  R10.1 | R84.1 | U2.45 | R85.1
+  /ENVB                          3  R126.1 | R11.1 | U2.51 | R127.1
+  /ENVC                          3  R12.1 | R168.1 | U2.46 | R169.1
+  /ENVD                          3  R21.1 | R210.1 | U2.52 | R211.1
+  /FLAGA                         2  U8.B10 | U2.29 | R40.2
+  /FLAGB                         3  U8.E10 | U8.N9 | U2.30 | U9.6
+  /FLAGC                         1  U8.A9 | U2.31
+  /FLAGD                         1  U8.E4 | U2.40
+  /FPGA/CLK_3                    1  U8.E7 | Y3.12
+  /FPGA/CSSPIN                   3  U8.N8 | TP3.1 | R40.1 | U9.1
+  /FPGA/OEB                      1  U8.B6 | Y3.6
+  /FPGA/RAM + LVDS/CK0           2  U8.P16 | U11.B2 | TP8.1
+  /FPGA/RAM + LVDS/CK1           1  U8.M11 | U12.B2
+  /FPGA/RAM + LVDS/CLK0          1  U8.L16 | Y3.10
+  /FPGA/RAM + LVDS/CLK1          1  U8.M15 | Y3.7
+  /FPGA/RAM + LVDS/CLK2          2  J11.1 | D120.1 | Y3.13
+  /FPGA/RAM + LVDS/CS#0          2  U8.R16 | U11.A3 | TP7.1
+  /FPGA/RAM + LVDS/CS#1          1  U8.P11 | U12.A3
+  /FPGA/RAM + LVDS/DETECT        1  U8.A5 | J6.35
+  /FPGA/RAM + LVDS/DQ0           2  U8.L15 | U11.D3 | TP10.1
+  /FPGA/RAM + LVDS/DQ1           2  U8.K13 | U11.D2 | TP11.1
+  /FPGA/RAM + LVDS/DQ10          1  U8.T15 | U12.C4
+  /FPGA/RAM + LVDS/DQ11          1  U8.R15 | U12.D4
+  /FPGA/RAM + LVDS/DQ12          1  U8.T14 | U12.D5
+  /FPGA/RAM + LVDS/DQ13          1  U8.R13 | U12.E3
+  /FPGA/RAM + LVDS/DQ14          1  U8.P13 | U12.E2
+  /FPGA/RAM + LVDS/DQ15          1  U8.N13 | U12.E1
+  /FPGA/RAM + LVDS/DQ2           1  U8.M14 | U11.C4
+  /FPGA/RAM + LVDS/DQ3           1  U8.M13 | U11.D4
+  /FPGA/RAM + LVDS/DQ4           1  U8.M16 | U11.D5
+  /FPGA/RAM + LVDS/DQ5           1  U8.L13 | U11.E3
+  /FPGA/RAM + LVDS/DQ6           1  U8.L12 | U11.E2
+  /FPGA/RAM + LVDS/DQ7           1  U8.K12 | U11.E1
+  /FPGA/RAM + LVDS/DQ8           1  U8.R14 | U12.D3
+  /FPGA/RAM + LVDS/DQ9           1  U8.P14 | U12.D2
+  /FPGA/RAM + LVDS/DQS0          2  U8.N16 | U11.C3 | TP9.1
+  /FPGA/RAM + LVDS/DQS1          1  U8.R12 | U12.C3
+  /FPGA/RAM + LVDS/N11           1  U8.N11 | J12.2
+  /FPGA/RAM + LVDS/N12           1  U8.N12 | J12.7
+  /FPGA/RAM + LVDS/P12           1  U8.P12 | J12.3
+  /FPGA/RAM + LVDS/T13           1  U8.T13 | J12.6
+  /FPGA/RAM + LVDS/VIO_{AUX}     5  U8.J6 | U8.J7 | J6.30 | D36.1 | C79.1 | C78.1
+  /FPGA/SYNCBALL                 1  U8.B13 | R46.2
+  /FPGA/SYNSYN                   1  R58.2 | U74.4
+  /FPGA/TCK                      3  U8.T10 | R49.2 | J5.4 | D30.1
+  /FPGA/TDI                      3  U8.R11 | R53.2 | J5.8 | D34.1
+  /FPGA/TDO                      3  U8.M10 | D33.1 | J5.6 | R52.2
+  /FPGA/TMS                      3  U8.T11 | D31.1 | J5.2 | R51.2
+  /FPGA/U1                       1  U8.D13 | R41.1
+  /FPGA/U2                       1  U8.E13 | R42.1
+  /FPGA/U3                       1  U8.A13 | R43.1
+  /FPGA/U4                       1  U8.A14 | R44.1
+  /FPGA/U5                       1  U8.B14 | R45.1
+  /FPGA/~{SYNC}                  2  D32.1 | R50.1 | J4.1
+  /FPGA_DONE                     3  U8.P9 | U2.36 | TP26.1 | R3.1
+  /FPGA_INITn                    3  U8.T9 | TP27.1 | U6.6 | R54.1
+  /FPGA_~{RESET}                 5  U8.R9 | J5.10 | U20.3 | D29.1 | U2.34 | TP25.1
+  /F_MCU_~{RST}                  2  U8.D5 | R274.2 | U76.1
+  /INTB                          1  U8.C4 | R19.1
+  /IO Banks/A.DIR0               1  U8.B1 | U26.5
+  /IO Banks/A.DIR1               1  U8.C3 | U29.5
+  /IO Banks/A.DIR2               1  U8.C1 | U31.5
+  /IO Banks/A.DIR3               1  U8.E3 | U35.5
+  /IO Banks/A.DIR4               1  U8.D1 | U27.5
+  /IO Banks/A.DIR5               1  U8.F4 | U30.5
+  /IO Banks/A.DIR6               1  U8.G5 | U32.5
+  /IO Banks/A.DIR7               1  U8.F2 | U36.5
+  /IO Banks/A.P0                 1  R118.2 | U24.11
+  /IO Banks/A.P1                 1  R119.2 | U24.10
+  /IO Banks/A.P2                 1  U24.9 | R120.2
+  /IO Banks/A.P3                 1  R121.2 | U24.8
+  /IO Banks/A.P4                 1  R122.2 | U24.7
+  /IO Banks/A.P5                 1  R123.2 | U24.6
+  /IO Banks/A.P6                 1  U24.5 | R124.2
+  /IO Banks/A.P7                 1  U24.4 | R125.2
+  /IO Banks/A.Q0                 1  U8.B2 | R94.2
+  /IO Banks/A.Q1                 1  U8.D3 | R95.2
+  /IO Banks/A.Q2                 1  U8.C2 | R96.2
+  /IO Banks/A.Q3                 1  U8.F3 | R97.2
+  /IO Banks/A.Q4                 1  U8.E2 | R98.2
+  /IO Banks/A.Q5                 1  U8.F5 | R99.2
+  /IO Banks/A.Q6                 1  U8.G4 | R100.2
+  /IO Banks/A.Q7                 1  U8.E1 | R101.2
+  /IO Banks/B.DIR0               1  U8.F1 | U38.5
+  /IO Banks/B.DIR1               1  U8.G3 | U41.5
+  /IO Banks/B.DIR2               1  U8.H5 | U43.5
+  /IO Banks/B.DIR3               1  U8.J4 | U47.5
+  /IO Banks/B.DIR4               1  U8.G1 | U39.5
+  /IO Banks/B.DIR5               1  U8.J3 | U42.5
+  /IO Banks/B.DIR6               1  U8.J1 | U44.5
+  /IO Banks/B.DIR7               1  U8.K1 | U48.5
+  /IO Banks/B.P0                 1  R160.2 | U25.20
+  /IO Banks/B.P1                 1  R161.2 | U25.19
+  /IO Banks/B.P2                 1  U25.18 | R162.2
+  /IO Banks/B.P3                 1  R163.2 | U25.17
+  /IO Banks/B.P4                 1  U25.16 | R164.2
+  /IO Banks/B.P5                 1  R165.2 | U25.15
+  /IO Banks/B.P6                 1  U25.14 | R166.2
+  /IO Banks/B.P7                 1  R167.2 | U25.13
+  /IO Banks/B.Q0                 1  U8.G2 | R136.2
+  /IO Banks/B.Q1                 1  U8.H3 | R137.2
+  /IO Banks/B.Q2                 1  U8.H4 | R138.2
+  /IO Banks/B.Q3                 1  U8.J5 | R139.2
+  /IO Banks/B.Q4                 1  U8.H2 | R140.2
+  /IO Banks/B.Q5                 1  U8.K3 | R141.2
+  /IO Banks/B.Q6                 1  U8.J2 | R142.2
+  /IO Banks/B.Q7                 1  U8.K2 | R143.2
+  /IO Banks/Bank A/PG            2  D40.2 | R84.2 | U28.2
+  /IO Banks/Bank A/VIO_EN        3  TP17.1 | U28.7 | R85.2 | D41.1
+  /IO Banks/Bank A/V_{CLAMP}    10  D42.1 | D46.1 | D44.1 | D45.1 | C148.1 | D47.1 | D43.1 | U37.4 | D48.1 | D49.1 | D50.1
+  /IO Banks/Bank A/V_{IO_OUT}    4  J7.2 | R92.2 | D59.1 | R259.1 | U33.B2
+  /IO Banks/Bank A/V_{IO}       21  U27.6 | C132.1 | C127.1 | U26.6 | C146.1 | R92.1 | U35.6 | C138.1 | C128.1 | U36.6 | U31.6 | C145.1 | U32.6 | R90.4 | R90.4 | C133.1 | U29.6 | C139.1 | U33.A1 | U33.B1 | U37.1 | U30.6
+  /IO Banks/Bank A/V_{SENSE}     1  J7.1 | U34.8
+  /IO Banks/Bank A/X0            1  R94.1 | U26.3
+  /IO Banks/Bank A/X1            1  R95.1 | U29.3
+  /IO Banks/Bank A/X2            1  U31.3 | R96.1
+  /IO Banks/Bank A/X3            1  U35.3 | R97.1
+  /IO Banks/Bank A/X4            1  U27.3 | R98.1
+  /IO Banks/Bank A/X5            1  R99.1 | U30.3
+  /IO Banks/Bank A/X6            1  R100.1 | U32.3
+  /IO Banks/Bank A/X7            1  U36.3 | R101.1
+  /IO Banks/Bank A/Y0            1  U26.4 | R102.1
+  /IO Banks/Bank A/Y1            1  R103.1 | U29.4
+  /IO Banks/Bank A/Y2            1  U31.4 | R104.1
+  /IO Banks/Bank A/Y3            1  U35.4 | R105.1
+  /IO Banks/Bank A/Y4            1  U27.4 | R106.1
+  /IO Banks/Bank A/Y5            1  R107.1 | U30.4
+  /IO Banks/Bank A/Y6            1  U32.4 | R108.1
+  /IO Banks/Bank A/Y7            1  U36.4 | R109.1
+  /IO Banks/Bank A/Z0            3  J7.3 | R102.2 | D58.1 | R110.1
+  /IO Banks/Bank A/Z1            3  J7.5 | R103.2 | D51.1 | R111.1
+  /IO Banks/Bank A/Z2            3  J7.7 | R112.1 | R104.2 | D57.1
+  /IO Banks/Bank A/Z3            3  J7.9 | D52.1 | R113.1 | R105.2
+  /IO Banks/Bank A/Z4            3  J7.11 | D53.1 | R114.1 | R106.2
+  /IO Banks/Bank A/Z5            3  J7.13 | R115.1 | D56.1 | R107.2
+  /IO Banks/Bank A/Z6            3  J7.15 | R116.1 | D54.1 | R108.2
+  /IO Banks/Bank A/Z7            3  J7.17 | D55.1 | R109.2 | R117.1
+  /IO Banks/Bank B/PG            2  D60.2 | R126.2 | U40.2
+  /IO Banks/Bank B/VIO_EN        3  TP18.1 | U40.7 | D61.1 | R127.2
+  /IO Banks/Bank B/V_{CLAMP}    10  D68.1 | D62.1 | D63.1 | D70.1 | C173.1 | D65.1 | D69.1 | U49.4 | D64.1 | D66.1 | D67.1
+  /IO Banks/Bank B/V_{IO_OUT}    4  J8.2 | R269.1 | R134.2 | D79.1 | U45.B2
+  /IO Banks/Bank B/V_{IO}       21  U41.6 | U48.6 | U42.6 | C157.1 | U47.6 | C152.1 | U39.6 | U38.6 | C163.1 | C164.1 | C158.1 | R134.1 | C153.1 | R132.4 | R132.4 | U43.6 | C170.1 | U49.1 | C171.1 | U45.A1 | U45.B1 | U44.6
+  /IO Banks/Bank B/V_{SENSE}     1  J8.1 | U46.8
+  /IO Banks/Bank B/X0            1  U38.3 | R136.1
+  /IO Banks/Bank B/X1            1  U41.3 | R137.1
+  /IO Banks/Bank B/X2            1  R138.1 | U43.3
+  /IO Banks/Bank B/X3            1  U47.3 | R139.1
+  /IO Banks/Bank B/X4            1  U39.3 | R140.1
+  /IO Banks/Bank B/X5            1  U42.3 | R141.1
+  /IO Banks/Bank B/X6            1  R142.1 | U44.3
+  /IO Banks/Bank B/X7            1  U48.3 | R143.1
+  /IO Banks/Bank B/Y0            1  U38.4 | R144.1
+  /IO Banks/Bank B/Y1            1  U41.4 | R145.1
+  /IO Banks/Bank B/Y2            1  U43.4 | R146.1
+  /IO Banks/Bank B/Y3            1  U47.4 | R147.1
+  /IO Banks/Bank B/Y4            1  U39.4 | R148.1
+  /IO Banks/Bank B/Y5            1  U42.4 | R149.1
+  /IO Banks/Bank B/Y6            1  R150.1 | U44.4
+  /IO Banks/Bank B/Y7            1  U48.4 | R151.1
+  /IO Banks/Bank B/Z0            3  J8.3 | D78.1 | R152.1 | R144.2
+  /IO Banks/Bank B/Z1            3  J8.5 | R145.2 | D71.1 | R153.1
+  /IO Banks/Bank B/Z2            3  J8.7 | R146.2 | R154.1 | D77.1
+  /IO Banks/Bank B/Z3            3  J8.9 | R147.2 | R155.1 | D72.1
+  /IO Banks/Bank B/Z4            3  J8.11 | D73.1 | R148.2 | R156.1
+  /IO Banks/Bank B/Z5            3  J8.13 | R157.1 | R149.2 | D76.1
+  /IO Banks/Bank B/Z6            3  J8.15 | R150.2 | D74.1 | R158.1
+  /IO Banks/Bank B/Z7            3  J8.17 | D75.1 | R159.1 | R151.2
+  /IO Banks/Bank C/PG            2  D80.2 | R168.2 | U52.2
+  /IO Banks/Bank C/VIO_EN        3  D81.1 | TP19.1 | R169.2 | U52.7
+  /IO Banks/Bank C/V_{CLAMP}    10  C198.1 | U61.4 | D88.1 | D87.1 | D90.1 | D84.1 | D86.1 | D89.1 | D85.1 | D83.1 | D82.1
+  /IO Banks/Bank C/V_{IO_OUT}    4  J9.2 | D99.1 | R270.1 | U57.B2 | R176.2
+  /IO Banks/Bank C/V_{IO}       21  U53.6 | U60.6 | C182.1 | C196.1 | U61.1 | U56.6 | U50.6 | C195.1 | U51.6 | C188.1 | U55.6 | C183.1 | U57.A1 | U57.B1 | R176.1 | U59.6 | U54.6 | R174.4 | R174.4 | C178.1 | C177.1 | C189.1
+  /IO Banks/Bank C/V_{SENSE}     1  J9.1 | U58.8
+  /IO Banks/Bank C/X0            1  U50.3 | R178.1
+  /IO Banks/Bank C/X1            1  U53.3 | R179.1
+  /IO Banks/Bank C/X2            1  U55.3 | R180.1
+  /IO Banks/Bank C/X3            1  U59.3 | R181.1
+  /IO Banks/Bank C/X4            1  U51.3 | R182.1
+  /IO Banks/Bank C/X5            1  U54.3 | R183.1
+  /IO Banks/Bank C/X6            1  U56.3 | R184.1
+  /IO Banks/Bank C/X7            1  U60.3 | R185.1
+  /IO Banks/Bank C/Y0            1  U50.4 | R186.1
+  /IO Banks/Bank C/Y1            1  U53.4 | R187.1
+  /IO Banks/Bank C/Y2            1  R188.1 | U55.4
+  /IO Banks/Bank C/Y3            1  R189.1 | U59.4
+  /IO Banks/Bank C/Y4            1  U51.4 | R190.1
+  /IO Banks/Bank C/Y5            1  U54.4 | R191.1
+  /IO Banks/Bank C/Y6            1  U56.4 | R192.1
+  /IO Banks/Bank C/Y7            1  R193.1 | U60.4
+  /IO Banks/Bank C/Z0            3  J9.3 | R194.1 | R186.2 | D98.1
+  /IO Banks/Bank C/Z1            3  J9.5 | D91.1 | R195.1 | R187.2
+  /IO Banks/Bank C/Z2            3  J9.7 | R188.2 | D97.1 | R196.1
+  /IO Banks/Bank C/Z3            3  J9.9 | D92.1 | R189.2 | R197.1
+  /IO Banks/Bank C/Z4            3  J9.11 | R198.1 | D93.1 | R190.2
+  /IO Banks/Bank C/Z5            3  J9.13 | D96.1 | R199.1 | R191.2
+  /IO Banks/Bank C/Z6            3  J9.15 | R200.1 | D94.1 | R192.2
+  /IO Banks/Bank C/Z7            3  J9.17 | R193.2 | D95.1 | R201.1
+  /IO Banks/Bank D/PG            2  R210.2 | D100.2 | U64.2
+  /IO Banks/Bank D/VIO_EN        3  D101.1 | U64.7 | R211.2 | TP20.1
+  /IO Banks/Bank D/V_{CLAMP}    10  D109.1 | D103.1 | D105.1 | D104.1 | D107.1 | D110.1 | D108.1 | D102.1 | U73.4 | C223.1 | D106.1
+  /IO Banks/Bank D/V_{IO_OUT}    4  J10.2 | D119.1 | U69.B2 | R218.2 | R271.1
+  /IO Banks/Bank D/V_{IO}       21  U65.6 | U71.6 | U68.6 | U72.6 | C207.1 | C213.1 | C202.1 | C220.1 | C214.1 | C203.1 | C208.1 | U69.A1 | U69.B1 | U62.6 | U63.6 | U67.6 | U66.6 | R216.4 | R216.4 | C221.1 | R218.1 | U73.1
+  /IO Banks/Bank D/V_{SENSE}     1  J10.1 | U70.8
+  /IO Banks/Bank D/X0            1  U62.3 | R220.1
+  /IO Banks/Bank D/X1            1  U65.3 | R221.1
+  /IO Banks/Bank D/X2            1  R222.1 | U67.3
+  /IO Banks/Bank D/X3            1  U71.3 | R223.1
+  /IO Banks/Bank D/X4            1  R224.1 | U63.3
+  /IO Banks/Bank D/X5            1  R225.1 | U66.3
+  /IO Banks/Bank D/X6            1  U68.3 | R226.1
+  /IO Banks/Bank D/X7            1  U72.3 | R227.1
+  /IO Banks/Bank D/Y0            1  U62.4 | R228.1
+  /IO Banks/Bank D/Y1            1  U65.4 | R229.1
+  /IO Banks/Bank D/Y2            1  U67.4 | R230.1
+  /IO Banks/Bank D/Y3            1  U71.4 | R231.1
+  /IO Banks/Bank D/Y4            1  R232.1 | U63.4
+  /IO Banks/Bank D/Y5            1  R233.1 | U66.4
+  /IO Banks/Bank D/Y6            1  U68.4 | R234.1
+  /IO Banks/Bank D/Y7            1  U72.4 | R235.1
+  /IO Banks/Bank D/Z0            3  J10.3 | D118.1 | R228.2 | R236.1
+  /IO Banks/Bank D/Z1            3  J10.5 | R229.2 | D111.1 | R237.1
+  /IO Banks/Bank D/Z2            3  J10.7 | R238.1 | D117.1 | R230.2
+  /IO Banks/Bank D/Z3            3  J10.9 | R231.2 | D112.1 | R239.1
+  /IO Banks/Bank D/Z4            3  J10.11 | R232.2 | R240.1 | D113.1
+  /IO Banks/Bank D/Z5            3  J10.13 | D116.1 | R233.2 | R241.1
+  /IO Banks/Bank D/Z6            3  J10.15 | R242.1 | D114.1 | R234.2
+  /IO Banks/Bank D/Z7            3  J10.17 | R235.2 | R243.1 | D115.1
+  /IO Banks/C.DIR0               1  U8.B15 | U50.5
+  /IO Banks/C.DIR1               1  U8.D14 | U53.5
+  /IO Banks/C.DIR2               1  U8.C15 | U55.5
+  /IO Banks/C.DIR3               1  U8.F14 | U59.5
+  /IO Banks/C.DIR4               1  U8.E15 | U51.5
+  /IO Banks/C.DIR5               1  U8.F12 | U54.5
+  /IO Banks/C.DIR6               1  U8.G13 | U56.5
+  /IO Banks/C.DIR7               1  U8.E16 | U60.5
+  /IO Banks/C.P0                 1  U24.20 | R202.2
+  /IO Banks/C.P1                 1  U24.19 | R203.2
+  /IO Banks/C.P2                 1  U24.18 | R204.2
+  /IO Banks/C.P3                 1  R205.2 | U24.17
+  /IO Banks/C.P4                 1  U24.16 | R206.2
+  /IO Banks/C.P5                 1  U24.15 | R207.2
+  /IO Banks/C.P6                 1  U24.14 | R208.2
+  /IO Banks/C.P7                 1  U24.13 | R209.2
+  /IO Banks/C.Q0                 1  U8.B16 | R178.2
+  /IO Banks/C.Q1                 1  U8.C14 | R179.2
+  /IO Banks/C.Q2                 1  U8.C16 | R180.2
+  /IO Banks/C.Q3                 1  U8.E14 | R181.2
+  /IO Banks/C.Q4                 1  U8.D16 | R182.2
+  /IO Banks/C.Q5                 1  U8.F13 | R183.2
+  /IO Banks/C.Q6                 1  U8.G12 | R184.2
+  /IO Banks/C.Q7                 1  U8.F15 | R185.2
+  /IO Banks/D.DIR0               1  U8.G15 | U62.5
+  /IO Banks/D.DIR1               1  U8.H14 | U65.5
+  /IO Banks/D.DIR2               1  U8.H13 | U67.5
+  /IO Banks/D.DIR3               1  U8.J12 | U71.5
+  /IO Banks/D.DIR4               1  U8.H15 | U63.5
+  /IO Banks/D.DIR5               1  U8.K14 | U66.5
+  /IO Banks/D.DIR6               1  U8.J15 | U68.5
+  /IO Banks/D.DIR7               1  U8.K15 | U72.5
+  /IO Banks/D.P0                 1  U25.11 | R244.2
+  /IO Banks/D.P1                 1  U25.10 | R245.2
+  /IO Banks/D.P2                 1  U25.9 | R246.2
+  /IO Banks/D.P3                 1  R247.2 | U25.8
+  /IO Banks/D.P4                 1  U25.7 | R248.2
+  /IO Banks/D.P5                 1  R249.2 | U25.6
+  /IO Banks/D.P6                 1  R250.2 | U25.5
+  /IO Banks/D.P7                 1  U25.4 | R251.2
+  /IO Banks/D.Q0                 1  U8.F16 | R220.2
+  /IO Banks/D.Q1                 1  U8.G14 | R221.2
+  /IO Banks/D.Q2                 1  U8.H12 | R222.2
+  /IO Banks/D.Q3                 1  U8.J13 | R223.2
+  /IO Banks/D.Q4                 1  U8.G16 | R224.2
+  /IO Banks/D.Q5                 1  U8.J14 | R225.2
+  /IO Banks/D.Q6                 1  U8.J16 | R226.2
+  /IO Banks/D.Q7                 1  U8.K16 | R227.2
+  /IO Banks/V_{SET_A}            3  U21.11 | U28.1 | R88.1 | R87.2
+  /IO Banks/V_{SET_B}            3  U21.10 | U40.1 | R130.1 | R129.2
+  /IO Banks/V_{SET_C}            3  U21.3 | R172.1 | R171.2 | U52.1
+  /IO Banks/V_{SET_D}            3  U21.2 | U64.1 | R213.2 | R214.1
+  /LED_ACT                       1  U2.49 | R4.1
+  /LED_CY                        2  NT1.1 | R2.1 | U2.47
+  /LED_ERR                       1  R5.1 | U2.50
+  /MCU_~{RST}                    2  U76.2 | R255.1 | R254.1
+  /NAFE_CLK_{OUT}                1  R48.2 | R26.2
+  /NAFE_{~{CS}}                  1  U8.C9 | R17.1
+  /NAFE_{~{RST}}                 1  U8.A15 | R20.1
+  /OE                            1  U8.B5 | U2.35
+  /PG_{VBUS}                     5  SW1.2 | R252.2 | R60.1 | C83.1 | U16.3 | R59.2
+  /PKTEND                        1  U8.E11 | U2.39
+  /Power/1V1OUT                  3  R70.1 | C97.1 | L4.2 | NT13.1
+  /Power/1V8OUT                  3  NT6.1 | R63.1 | L3.2 | C86.1
+  /Power/2V5OUT                  2  U17.5 | NT11.1 | C94.1
+  /Power/3V3LSIN                 2  NT12.1 | C95.1 | U20.1
+  /Power/3V3OUT                  3  NT5.1 | L2.2 | R61.1 | C85.1
+  /Power/5V5OUT                  6  U15.5 | C88.1 | NT9.1 | C91.1 | C93.1 | C87.1 | R65.1
+  /Power/BO5V5IN                 3  U15.6 | L1.1 | C80.1 | NT2.1
+  /Power/BOIN                    4  L5.1 | C106.1 | C105.1 | NT15.1 | U23.6
+  /Power/BOOST_OUT15V            3  D38.1 C111.1 C113.1 C115.1 C109.1 | R80.1 | TP5.1 | NT16.1
+  /Power/BU1V1IN                 2  C89.1 | NT7.1 | U18.3
+  /Power/BU1V8IN                 2  U14.3 | NT4.1 | C82.1
+  /Power/BU3V3IN                 2  NT3.1 | C81.1 | U13.3
+  /Power/EN                      2  Q2.3 | R76.2 | U22.4
+  /Power/IBBIN                   6  Q1.2 | R76.1 | C98.1 | C101.1 | C102.1 | NT14.1 | U22.5
+  /Power/INVBUBO_LOCALGND       13  Q2.2 | R79.2 | R77.1 | C98.2 | D39.2 | C101.2 | C112.2 | C108.2 | C110.2 | NT17.2 | C102.2 | C114.2 | TP6.1 | U22.2
+  /Power/LDOVDDAIN               1  FB2.1 | NT10.1
+  /Power/U1FB                    2  R80.2 | R81.1 | U23.3
+  /Power/U1SW                    2  D38.2 | L5.2 | U23.1
+  /Power/U2FB                    2  R79.1 | R78.2 | U22.3
+  /Power/U2SW                    2  L6.1 | C107.2 | U22.6
+  /Power/VAUXLDOIN               2  U17.1 | C90.1 | NT8.1
+  /RD                            1  U8.E9 | U2.1
+  /SCL                          21  U8.A12 | TP2.1 | U4.6 | J2.6 | U3.1 | U1.6 | R8.1 | U21.6 | U2.15 | U46.1 | U46.5 | U70.1 | U70.2 | U70.5 | U58.1 | U58.5 | U24.22 | U25.22 | U34.1 | U34.5 | U6.26 | Y3.4
+  /SCLK                          1  U8.A8 | R16.1
+  /SDA                          17  U8.D11 | U4.7 | TP1.1 | R7.1 | J2.8 | U3.6 | U1.5 | U21.8 | U2.16 | U46.4 | U70.4 | U58.2 | U58.4 | U24.23 | U25.23 | U34.4 | U6.27 | Y3.5
+  /SYNC                          1  U8.D4 | R18.1
+  /USB/CC1                       5  D8.1 | C14.1 | U4.10 | U4.11 | J1.A5 | TP15.1
+  /USB/CC2                       4  U4.1 | U4.14 | J1.B5 | C15.1 | D9.1
+  /USB/VBUS                      7  FB1.2 | C18.2 | C13.2 | U4.2 | U5.5 | R22.2 | D10.1 | TP14.1
+  /USB/xVBUS                     2  J1.A4 J1.B9 | J1.A9 J1.B4 | FB1.1
+  /WR                            1  U8.D10 | U2.2
+  /XTALIN                        2  C11.2 | Y1.1 | U2.5
+  /XTALOUT                       2  C10.2 | Y1.3 | U2.4
+  /~{ALERT}                     11  U8.B4 | R258.1 | D101.2 | U2.33 | D81.2 | D61.2 | R257.2 | U6.25 | D41.2 | R268.2 | TP16.1 | R9.1
+  /~{CY_RESET}                   6  C92.1 | U2.42 | R68.2 | U14.6 | U18.6 | U13.6 | D37.3
+  CFG0                           2  U8.N10 | R55.2 | U6.14
+  CFG2                           2  U8.R10 | R57.2 | U6.15
+  FLASH_~{HOLD}                  2  U9.7 | R39.2 | U6.24
+  GND                          329  SW1.1 H1.1 J3.2 H4.1 H3.1 H2.1 … | C144.1 C146.2 C137.1 D56.2 D15.1 U24.12 … | C117.2 C119.2 C64.2 C65.2 C56.2 C63.2 … | C224.2 D120.2 C225.2 TP32.1 U9.4 U9.9 … | C111.2 U19.2 U76.3 C113.2 R255.2 C99.2 … | C89.2 U17.2 C90.2 TP31.1 D10.2 C94.2 … | U41.2 C150.1 U38.2 U43.2 C154.1 C161.1 | U6.1 U6.2 U6.4 U6.10 U6.28 TP30.1 | H5.1 H5.1 H5.1 H5.1 | C193.1 C195.2 D92.2 U59.2 | U71.2 C220.2 C218.1 D112.2 | U64.5 C199.2 U70.7 C216.2 | R265.2 C74.2 Y3.15 Y3.17 | C201.1 C203.2 U63.2 D113.2 | C116.2 C62.2 C67.2 C78.2 | C106.2 C105.2 U23.2 U23.5 | U51.2 C176.1 D93.2 C178.2 | C124.2 U28.5 C141.2 | D99.2 U24.21 C122.2 | J1.A1 J1.B12 | J1.A12 J1.B1 | C72.2 C73.2 | U53.2 C179.1 | U65.2 C204.1 | U2.26 C7.2 | C127.2 D58.2 | D78.2 C152.2 | U47.2 C168.1 | D91.2 C182.2 | C213.2 D117.2 | C202.2 D118.2 | C186.1 U55.2 | R71.2 C97.2 | C211.1 U67.2 | R62.2 C85.2 | D96.2 C183.2 | U50.2 C175.1 | C138.2 D57.2 | C163.2 D77.2 | U62.2 C200.1 | C188.2 D97.2 | C170.2 D72.2 | C221.2 D115.2 | D98.2 C177.2 | D80.1 | R23.2 | TP28.1 | C46.1 | C16.1 | U8.A1 | U8.A4 | U8.A6 | U8.A10 | U8.A16 | U8.B7 | U8.B8 | U8.B9 | U8.B11 | U8.B12 | U8.C5 | U8.C6 | U8.C7 | U8.C10 | U8.C11 | U8.C12 | U8.D2 | U8.D6 | U8.D7 | U8.D12 | U8.D15 | U8.E6 | U8.E12 | U8.F8 | U8.F9 | U8.G8 | U8.G10 | U8.H1 | U8.H8 | U8.H9 | U8.H10 | U8.H16 | U8.J8 | U8.J9 | U8.J10 | U8.K6 | U8.K7 | U8.K8 | U8.K9 | U8.K10 | U8.L14 | U8.N2 | U8.N15 | U8.P8 | U8.R8 | U8.T1 | U8.T5 | U8.T12 | U8.T16 | C18.1 | C43.2 | C37.1 | U12.C1 | U12.E5 | C13.1 | U11.C1 | U11.E5 | C21.2 | C29.2 | D28.1 | D1.1 | R25.2 | D60.1 | D5.1 | D8.2 | D31.2 | R74.2 | D23.1 | U7.9 | U7.14 | U7.16 | U7.18 | U7.19 | U7.20 | U7.22 | U7.27 | U7.31 | U7.33 | U7.34 | U7.37 | U7.38 | U7.47 | U7.51 | U7.53 | U7.54 | U7.55 | U7.56 | U7.58 | U7.59 | U7.60 | U7.61 | U7.64 | J11.2 | J11.2 | J11.2 | D27.1 | C14.2 | R12.2 | C100.1 | C31.2 | D24.1 | R47.2 | D13.2 | C25.2 | C5.2 | C45.2 | C33.2 | R69.1 | D33.2 | C26.2 | C24.2 | C10.1 | R10.2 | U10.2 | U4.8 | U4.9 | U4.15 | R11.2 | C41.2 | C36.2 | C32.2 | J8.4 | J8.6 | J8.8 | J8.10 | J8.12 | J8.14 | J8.16 | J8.18 | D2.1 | D6.2 | C121.2 | C11.1 | C70.1 | J9.4 | J9.6 | J9.8 | J9.10 | J9.12 | J9.14 | J9.16 | J9.18 | C2.2 | R21.2 | C30.2 | J12.4 | J12.8 | J12.MP | J12.MP | J12.MP | J12.MP | U5.8 | C35.1 | C12.2 | C17.2 | D7.2 | D32.2 | J5.3 | J5.5 | J5.9 | J2.3 | J2.5 | J2.9 | D30.2 | C95.2 | C51.2 | D11.2 | C22.2 | C9.2 | U20.2 | J6.5 | J6.8 | J6.11 | J6.14 | J6.17 | J6.20 | J6.23 | J6.26 | J6.29 | J6.36 | J6.39 | J6.42 | J6.45 | J6.48 | J6.51 | J6.54 | J6.57 | J6.60 | J6.MP | J6.MP | J7.4 | J7.6 | J7.8 | J7.10 | J7.12 | J7.14 | J7.16 | J7.18 | C15.2 | C103.2 | D9.2 | D40.1 | C20.1 | U3.2 | U3.3 | Y1.2 | Y1.4 | U1.4 | C3.2 | D4.1 | D29.2 | C104.2 | C58.2 | C19.1 | D26.1 | D3.1 | J4.2 | J4.MP | J4.MP | C34.2 | C44.2 | D25.1 | C28.2 | D34.2 | J10.4 | J10.6 | J10.8 | J10.10 | J10.12 | J10.14 | J10.16 | J10.18 | Y2.2 | Y2.4 | D12.2 | C8.2 | D100.1 | C39.1 | C38.2 | C1.2 | C40.2 | U21.7 | U21.14 | U21.17 | C226.1 | R273.2 | U2.6 | U2.28 | C47.2 | U46.7 | C231.2 | U40.5 | C52.2 | C49.2 | C76.2 | C4.2 | U14.2 | R270.2 | R170.2 | C27.1 | D19.1 | R39.1 | U34.2 | U34.7 | R130.2 | C54.2 | R212.2 | C232.1 | R86.2 | C60.2 | R64.2 | U18.2 | R214.2 | R88.2 | U6.8 | C81.2 | C149.2 | C166.2 | U13.2 | R128.2 | C23.2
+  LS_3V3                        71  U10.1 | U10.6 | C70.2 | R72.2 | U20.6 | U41.1 | U53.1 | C180.2 | C151.2 | C150.2 | U48.1 | U42.1 | U65.1 | C193.2 | U27.1 | U71.1 | C144.2 | C201.2 | U68.1 | U26.1 | C136.2 | U47.1 | U72.1 | C231.1 | C137.2 | U60.1 | C186.2 | C211.2 | U39.1 | C219.2 | U38.1 | U56.1 | U50.1 | U35.1 | U36.1 | C175.2 | C179.2 | U31.1 | C204.2 | U62.1 | C129.2 | U63.1 | U51.1 | U67.1 | U66.1 | C143.2 | U55.1 | U43.1 | C168.2 | C200.2 | C125.2 | C176.2 | C187.2 | U32.1 | C218.2 | C162.2 | C126.2 | U59.1 | U74.1 | U74.6 | C154.2 | U54.1 | C169.2 | C212.2 | U29.1 | C155.2 | C161.2 | C130.2 | C194.2 | C205.2 | U30.1 | U44.1
+  Net-(C51-Pad1)                 2  R34.1 | C51.1 | R267.2
+  Net-(D1-A)                     1  D1.2 | R1.2
+  Net-(D102-A)                   3  R219.2 | D102.2 | U73.3 | C223.2
+  Net-(D103-A)                   2  D103.2 | R244.1 | R236.2
+  Net-(D104-A)                   2  D104.2 | R245.1 | R237.2
+  Net-(D105-A)                   2  D105.2 | R238.2 | R246.1
+  Net-(D106-A)                   2  R247.1 | R239.2 | D106.2
+  Net-(D107-A)                   2  R240.2 | D107.2 | R248.1
+  Net-(D108-A)                   2  R249.1 | R241.2 | D108.2
+  Net-(D109-A)                   2  D109.2 | R242.2 | R250.1
+  Net-(D110-A)                   2  R251.1 | D110.2 | R243.2
+  Net-(D14-A)                    1  R28.2 | D14.2
+  Net-(D2-A)                     1  D2.2 | R2.2
+  Net-(D24-A)                    1  D24.2 | R41.2
+  Net-(D25-A)                    1  D25.2 | R42.2
+  Net-(D26-A)                    1  D26.2 | R43.2
+  Net-(D27-A)                    1  D27.2 | R44.2
+  Net-(D28-A)                    1  D28.2 | R45.2
+  Net-(D3-A)                     1  D3.2 | R3.2
+  Net-(D35-K)                    2  J4.3 | R58.1 | D35.1
+  Net-(D4-A)                     1  D4.2 | R4.2
+  Net-(D42-A)                    3  D42.2 | R93.2 | C148.2 | U37.3
+  Net-(D43-A)                    2  R118.1 | R110.2 | D43.2
+  Net-(D44-A)                    2  R119.1 | D44.2 | R111.2
+  Net-(D45-A)                    2  R112.2 | D45.2 | R120.1
+  Net-(D46-A)                    2  D46.2 | R121.1 | R113.2
+  Net-(D47-A)                    2  R122.1 | R114.2 | D47.2
+  Net-(D48-A)                    2  R123.1 | R115.2 | D48.2
+  Net-(D49-A)                    2  R124.1 | R116.2 | D49.2
+  Net-(D5-A)                     1  D5.2 | R5.2
+  Net-(D50-A)                    2  R117.2 | R125.1 | D50.2
+  Net-(D62-A)                    3  R135.2 | D62.2 | C173.2 | U49.3
+  Net-(D63-A)                    2  R160.1 | D63.2 | R152.2
+  Net-(D64-A)                    2  R161.1 | D64.2 | R153.2
+  Net-(D65-A)                    2  D65.2 | R162.1 | R154.2
+  Net-(D66-A)                    2  R163.1 | R155.2 | D66.2
+  Net-(D67-A)                    2  R164.1 | D67.2 | R156.2
+  Net-(D68-A)                    2  R165.1 | D68.2 | R157.2
+  Net-(D69-A)                    2  R166.1 | D69.2 | R158.2
+  Net-(D70-A)                    2  D70.2 | R167.1 | R159.2
+  Net-(D82-A)                    3  C198.2 | R177.2 | U61.3 | D82.2
+  Net-(D83-A)                    2  R194.2 | R202.1 | D83.2
+  Net-(D84-A)                    2  R195.2 | D84.2 | R203.1
+  Net-(D85-A)                    2  R204.1 | D85.2 | R196.2
+  Net-(D86-A)                    2  R205.1 | D86.2 | R197.2
+  Net-(D87-A)                    2  D87.2 | R206.1 | R198.2
+  Net-(D88-A)                    2  D88.2 | R207.1 | R199.2
+  Net-(D89-A)                    2  R200.2 | D89.2 | R208.1
+  Net-(D90-A)                    2  D90.2 | R209.1 | R201.2
+  Net-(Q1-D)                     1  Q1.3 | R75.1
+  Net-(Q1-G)                    11  Q1.1 | R69.2 | R60.2 | U15.3 | U17.3 | U19.3 | U14.5 | U16.2 | U18.5 | U13.5 | D37.2 | U23.4
+  Net-(Q2-G)                     2  Q2.1 | R77.2 | R75.2
+  Net-(R131-Pad1)                1  R131.1 | R132.2
+  Net-(R132-Pad3)                1  R133.1 | R132.3
+  Net-(R173-Pad1)                1  R173.1 | R174.2
+  Net-(R174-Pad3)                1  R175.1 | R174.3
+  Net-(R215-Pad1)                1  R215.1 | R216.2
+  Net-(R216-Pad3)                1  R217.1 | R216.3
+  Net-(R260-Pad2)                1  U11.A4 | R260.2
+  Net-(R261-Pad2)                1  U12.A4 | R261.2
+  Net-(R262-Pad1)                1  U12.B4 | R262.1
+  Net-(R263-Pad1)                1  U12.B3 | R263.1
+  Net-(R264-Pad1)                1  U11.B4 | R264.1
+  Net-(R265-Pad1)                1  U11.B3 | R265.1
+  Net-(R67-Pad2)                 1  R68.1 | R67.2
+  Net-(R89-Pad1)                 1  R90.2 | R89.1
+  Net-(R90-Pad3)                 1  R90.3 | R91.1
+  Net-(U1-A1)                    1  U1.2 | R6.1
+  Net-(U10-A)                    1  R46.1 | U10.3
+  Net-(U10-B)                    1  U10.4 | R50.2
+  Net-(U10-DIR)                  2  U8.C13 | R47.1 | U10.5
+  Net-(U13-FB)                   2  R62.1 | R61.2 | U13.1
+  Net-(U13-SW)                   1  L2.1 | U13.4
+  Net-(U14-FB)                   2  U14.1 | R64.1 | R63.2
+  Net-(U14-SW)                   1  U14.4 | L3.1
+  Net-(U15-SW)                   1  U15.1 | L1.2
+  Net-(U15-V_{FB})               3  U15.4 | R66.1 | C87.2 | R65.2
+  Net-(U18-FB)                   2  R71.1 | R70.2 | U18.1
+  Net-(U18-SW)                   1  L4.1 | U18.4
+  Net-(U19-VIN)                  2  U19.1 | FB2.2 | C96.1
+  Net-(U2-PD3{slash}FD11)        1  U2.48 | R254.2
+  Net-(U20-QOD)                  1  R72.1 | U20.5
+  Net-(U21-CAP)                  1  C104.1 | U21.13
+  Net-(U21-GPIO{slash}SDO)       1  R74.1 | U21.5
+  Net-(U21-VREF)                 2  C100.2 | R73.2 | U21.16
+  Net-(U22-BS)                   1  C107.1 | U22.1
+  Net-(U24-~{INT})               2  R258.2 | R82.2 | U24.1
+  Net-(U25-~{INT})               2  R83.2 | U25.1 | R268.1
+  Net-(U28-S-CONF)               1  U28.8 | R86.1
+  Net-(U28-SW)                   1  U28.4 | L7.1
+  Net-(U28-VOS)                  6  U28.3 | L7.2 | C131.1 | R90.1 | R90.1 | C134.1 | R87.1
+  Net-(U33-Gate)                 1  C142.1 | U33.A2
+  Net-(U34-~{Alert})             2  U34.3 | TP21.1 | D41.3
+  Net-(U4-INT_N)                 1  U4.5 | R257.1
+  Net-(U40-S-CONF)               1  U40.8 | R128.1
+  Net-(U40-SW)                   1  L8.1 | U40.4
+  Net-(U40-VOS)                  6  L8.2 | U40.3 | C156.1 | C159.1 | R132.1 | R132.1 | R129.1
+  Net-(U45-Gate)                 1  C167.1 | U45.A2
+  Net-(U46-~{Alert})             2  U46.3 | D61.3 | TP22.1
+  Net-(U5-DVDT)                  1  U5.7 U5.7 | C19.2
+  Net-(U5-EN)                    1  U5.1 U5.1 | R22.1
+  Net-(U5-ILM)                   1  R23.1 | U5.9
+  Net-(U5-ITIMER)                1  U5.10 U5.10 | C20.2
+  Net-(U5-PG)                    1  U5.3 | R252.1
+  Net-(U5-~{FLT})                2  U5.4 U5.4 | R25.1 | R24.2
+  Net-(U52-S-CONF)               1  R170.1 | U52.8
+  Net-(U52-SW)                   1  L9.1 | U52.4
+  Net-(U52-VOS)                  6  C184.1 | L9.2 | R171.1 | C181.1 | U52.3 | R174.1 | R174.1
+  Net-(U57-Gate)                 1  C192.1 | U57.A2
+  Net-(U58-~{Alert})             2  TP23.1 | D81.3 | U58.3
+  Net-(U64-S-CONF)               1  U64.8 | R212.1
+  Net-(U64-SW)                   1  U64.4 | L10.1
+  Net-(U64-VOS)                  6  U64.3 | L10.2 | R213.1 | C209.1 | R216.1 | R216.1 | C206.1
+  Net-(U69-Gate)                 1  U69.A2 | C217.1
+  Net-(U7-AICOM)                 2  U7.8 | R256.1 | R267.1
+  Net-(U7-EXTCLK{slash}XI)       2  U7.50 | Y2.3 | C38.1
+  Net-(U7-GPIO9)                 1  U7.52 | R26.1
+  Net-(U7-LDO_DIG)               1  U7.48 | C45.1
+  Net-(U7-REF_EXT)               1  U7.32 | C44.1
+  Net-(U7-XO)                    2  U7.49 | C36.1 | Y2.1
+  Net-(U70-~{Alert})             2  D101.3 | U70.3 | TP24.1
+  Net-(U74-A)                    1  U74.3 | R272.1
+  Net-(U74-DIR)                  2  U8.M9 | R273.1 | U74.5
+  Net-(U8H-PB15B)                1  U8.M8 | R272.2
+  Net-(U8I-CFG_1)                1  U8.P10 | R56.2
+  Net-(Y3-A0)                    1  R266.2 | Y3.3
+  Net-(Y3-XA)                    2  Y4.3 | Y3.1 | C227.2
+  Net-(Y3-XB)                    2  C228.2 | Y4.1 | Y3.2
+  VDDA                          10  C29.1 | U7.21 | U7.26 | U7.35 | C26.1 | C24.1 | C103.1 | R73.1 | U21.15 | U19.5 | C99.1

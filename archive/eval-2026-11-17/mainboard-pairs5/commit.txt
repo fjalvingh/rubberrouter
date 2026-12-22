@@ -1,0 +1,1 @@
+4f62b3e T8: plane vias keep out of pair ends; a side starts at its via's centre; meanders off own pads; whole ways out

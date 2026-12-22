@@ -1,0 +1,283 @@
+diff --git a/src/main/java/to/etc/weaveengine/plan/Candidates.java b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+index 1ca9597..350d255 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Candidates.java
++++ b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+@@ -75,7 +75,11 @@ public final class Candidates {
+   }
+ 
+   private static Search.Options plain(Context ctx, Connection conn) {
+-    return Search.options().params(ctx.params).weight(conn.weight).net(conn.netId);
++    return Search.options()
++        .window(Paths.windowOf(conn))
++        .params(ctx.params)
++        .weight(conn.weight)
++        .net(conn.netId);
+   }
+ 
+   static List<Route> layerRoutes(
+@@ -256,6 +260,27 @@ public final class Candidates {
+    * section 9), or through vias if that is cheaper.
+    */
+   public static Plan bestRoute(Context ctx, Connection conn) {
++    if (conn.window != null) {
++      return bestIn(ctx, conn);
++    }
++    double[] window = Paths.window(ctx, conn);
++    if (window != null) {
++      conn.window = window;
++      try {
++        Plan within = bestIn(ctx, conn);
++        if (within != null) {
++          return within;
++        }
++        conn.window = Connection.WHOLE; // nothing in the window: the whole board
++        return bestIn(ctx, conn);
++      } finally {
++        conn.window = null;
++      }
++    }
++    return bestIn(ctx, conn);
++  }
++
++  private static Plan bestIn(Context ctx, Connection conn) {
+     // the plain search on each layer: both ways start with it
+     Map<Integer, Search.Found> first = ctx.vias() ? new LinkedHashMap<>() : null;
+     Route direct;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Connection.java b/src/main/java/to/etc/weaveengine/plan/Connection.java
+index de511ee..70adaf1 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Connection.java
++++ b/src/main/java/to/etc/weaveengine/plan/Connection.java
+@@ -33,6 +33,14 @@ public final class Connection {
+   /** No path exists even with crossings allowed. */
+   public boolean dead;
+ 
++  /**
++   * While it is being searched for: the box the searches are held to ({@code Paths.window}), or
++   * {@link #WHOLE} when the box had no way and the whole board is searched; null between searches.
++   */
++  public double[] window;
++
++  public static final double[] WHOLE = new double[0];
++
+   /**
+    * A connection routed through vias (12.3) is made of pieces, one per layer it runs on: each an
+    * ordinary connection of its own, from pad or via to via or pad, with this one as its {@code
+diff --git a/src/main/java/to/etc/weaveengine/plan/Paths.java b/src/main/java/to/etc/weaveengine/plan/Paths.java
+index 49df732..45a0e51 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Paths.java
++++ b/src/main/java/to/etc/weaveengine/plan/Paths.java
+@@ -608,11 +608,23 @@ public final class Paths {
+       if (path.vias().isEmpty()) {
+         how.through = false;
+       }
+-      // Nothing has changed (a refused plan leaves no trace), so the searches from the pad stand.
+       How again = how.copy();
+       again.struck = new ArrayList<>(struck);
+-      again.first = path.first;
+-      path = find(ctx, conn, again);
++      if (ctx.params.window > 0.0) {
++        // The plan may have come from the connection's window, and a via that does not fit there
++        // may fit further off: what is refused is planned again on the whole board.
++        double[] had = conn.window;
++        conn.window = Connection.WHOLE;
++        try {
++          path = find(ctx, conn, again);
++        } finally {
++          conn.window = had;
++        }
++      } else {
++        // Nothing has changed (a refused plan leaves no trace), so the searches from the pad stand.
++        again.first = path.first;
++        path = find(ctx, conn, again);
++      }
+     }
+     return false;
+   }
+@@ -630,8 +642,39 @@ public final class Paths {
+   /** What a pad of the net was reached at, and on which layer. */
+   private record PadAt(double cost, int layer) {}
+ 
++  /**
++   * The box a connection is searched for in first: that of its two pads, wider on every side by
++   * {@code params.window} times its larger side and by {@code params.windowMin} pitches at
++   * least. Null: no window ({@code params.window} is 0).
++   *
++   * <p>(A search works out what every place on a layer costs from the pad, to price each point
++   * where a via could go; on a large board that is most of a run, and most connections are a few
++   * millimetres long. And two connections whose windows do not meet cannot change each other's
++   * search.)
++   */
++  public static double[] window(Context ctx, Connection conn) {
++    if (!(ctx.params.window > 0.0)) {
++      return null;
++    }
++    double[] a = ctx.padCentre(conn.src);
++    double[] b = ctx.padCentre(conn.dst);
++    double x0 = Math.min(a[0], b[0]);
++    double x1 = Math.max(a[0], b[0]);
++    double y0 = Math.min(a[1], b[1]);
++    double y1 = Math.max(a[1], b[1]);
++    double more =
++        Math.max(ctx.params.windowMin * ctx.board.rules.pitch(), ctx.params.window * Math.max(x1 - x0, y1 - y0));
++    return new double[] {x0 - more, y0 - more, x1 + more, y1 + more};
++  }
++
++  /** The window the searches for {@code conn} are held to at this moment (null: none). */
++  static double[] windowOf(Connection conn) {
++    return conn.window != null && conn.window.length == 4 ? conn.window : null;
++  }
++
+   private static Search.Options search(Context ctx, Connection conn, double[] goal, How how) {
+     return Search.options()
++        .window(windowOf(conn))
+         .params(ctx.params)
+         .weight(conn.weight)
+         .net(conn.netId)
+@@ -654,6 +697,27 @@ public final class Paths {
+    * than this is of interest (the searches stop short of anything else).
+    */
+   public static Plan find(Context ctx, Connection conn, How how) {
++    if (conn.window != null) {
++      return findIn(ctx, conn, how); // (the caller has set where to search)
++    }
++    double[] window = window(ctx, conn);
++    if (window != null) {
++      conn.window = window;
++      try {
++        Plan within = findIn(ctx, conn, how);
++        if (within != null) {
++          return within;
++        }
++        conn.window = Connection.WHOLE; // nothing in the window: the whole board
++        return findIn(ctx, conn, how);
++      } finally {
++        conn.window = null;
++      }
++    }
++    return findIn(ctx, conn, how);
++  }
++
++  private static Plan findIn(Context ctx, Connection conn, How how) {
+     var params = ctx.params;
+     double viaCost = how.viaCost == null ? params.viaCost : how.viaCost;
+     int maxVias = how.maxVias == null ? (ctx.vias() ? params.maxVias : 0) : how.maxVias;
+diff --git a/src/main/java/to/etc/weaveengine/topo/CostParams.java b/src/main/java/to/etc/weaveengine/topo/CostParams.java
+index a768d58..9d1dce4 100644
+--- a/src/main/java/to/etc/weaveengine/topo/CostParams.java
++++ b/src/main/java/to/etc/weaveengine/topo/CostParams.java
+@@ -54,6 +54,16 @@ public final class CostParams {
+   /** Connections rerouted against one snapshot of the state, in parallel (section 22). */
+   public int batch = 1;
+ 
++  /**
++   * How far beyond the box of its two pads a connection is searched for, as a part of the box's
++   * larger side; 0: the whole board at once. A connection with no way inside its window is
++   * searched for on the whole board.
++   */
++  public double window = 0.0;
++
++  /** The least a window reaches beyond the box of the pads, in pitches. */
++  public double windowMin = 30.0;
++
+   /** Per via (12.7): more than an over-full gate ever costs, see {@link #presCap}. */
+   public double viaCost = 170.0;
+ 
+@@ -92,6 +102,8 @@ public final class CostParams {
+     c.restarts = restarts;
+     c.hWeight = hWeight;
+     c.batch = batch;
++    c.window = window;
++    c.windowMin = windowMin;
+     c.viaCost = viaCost;
+     c.maxVias = maxVias;
+     c.unviaSweeps = unviaSweeps;
+diff --git a/src/main/java/to/etc/weaveengine/topo/Kernel.java b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+index 2b4f9ed..69058d5 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Kernel.java
++++ b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+@@ -191,6 +191,9 @@ public final class Kernel {
+     /** Per edge, or null: no corridor. */
+     public boolean[] corridor;
+ 
++    /** x0, y0, x1, y1, or null: only gates whose middle lies in this box are passed. */
++    public double[] window;
++
+     public boolean relaxed;
+     public double pres;
+     public boolean useHist;
+@@ -328,6 +331,11 @@ public final class Kernel {
+     final boolean usePenalty = penalty != null;
+     final boolean[] corridor = q.corridor;
+     final boolean useCorridor = corridor != null;
++    final boolean useWindow = q.window != null;
++    final double wx0 = useWindow ? q.window[0] : 0.0;
++    final double wy0 = useWindow ? q.window[1] : 0.0;
++    final double wx1 = useWindow ? q.window[2] : 0.0;
++    final double wy1 = useWindow ? q.window[3] : 0.0;
+     final boolean relaxed = q.relaxed;
+     final double pres = q.pres;
+     final boolean useHist = q.useHist;
+@@ -408,6 +416,9 @@ public final class Kernel {
+       if (n >= SLOTS - 1 || (useCorridor && !corridor[e])) {
+         continue;
+       }
++      if (useWindow && (mid[2 * e] < wx0 || mid[2 * e] > wx1 || mid[2 * e + 1] < wy0 || mid[2 * e + 1] > wy1)) {
++        continue;
++      }
+       if (usePenalty) {
+         c += penalty[e];
+       }
+@@ -450,6 +461,9 @@ public final class Kernel {
+           if (nb >= SLOTS - 1 || (useCorridor && !corridor[b])) {
+             continue;
+           }
++          if (useWindow && (mid[2 * b] < wx0 || mid[2 * b] > wx1 || mid[2 * b + 1] < wy0 || mid[2 * b + 1] > wy1)) {
++            continue;
++          }
+           double c = gn + RIDE * Geo.hypot(mid[2 * b] - mid[2 * e], mid[2 * b + 1] - mid[2 * e + 1]);
+           if (usePenalty) {
+             c += penalty[b];
+@@ -481,6 +495,9 @@ public final class Kernel {
+         if (useCorridor && !corridor[b]) {
+           continue;
+         }
++        if (useWindow && (mid[2 * b] < wx0 || mid[2 * b] > wx1 || mid[2 * b + 1] < wy0 || mid[2 * b + 1] > wy1)) {
++          continue;
++        }
+         int nb = count[b];
+         if (nb >= SLOTS - 1) {
+           continue;
+diff --git a/src/main/java/to/etc/weaveengine/topo/Search.java b/src/main/java/to/etc/weaveengine/topo/Search.java
+index 9749213..5e8bcee 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Search.java
++++ b/src/main/java/to/etc/weaveengine/topo/Search.java
+@@ -179,6 +179,9 @@ public final class Search {
+ 
+     public Set<Integer> corridor;
+ 
++    /** x0, y0, x1, y1: the search passes only gates whose middle lies in this box (null: all). */
++    public double[] window;
++
+     /** Adds a per-gate cost (candidate diversification). */
+     public Map<Integer, Double> penalty;
+ 
+@@ -225,6 +228,11 @@ public final class Search {
+       return this;
+     }
+ 
++    public Options window(double[] w) {
++      window = w;
++      return this;
++    }
++
+     public Options penalty(Map<Integer, Double> p) {
+       penalty = p;
+       return this;
+@@ -464,6 +472,7 @@ public final class Search {
+         q.penalty[e.getKey()] = e.getValue();
+       }
+     }
++    q.window = o.window;
+     if (o.mode.equals("corridor")) {
+       q.corridor = new boolean[pmap.numEdges];
+       for (int e : o.corridor) {

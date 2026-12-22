@@ -1,0 +1,2 @@
+07:18:10 cparti build/eval-2026-11-17/cparti-n5-v rc 0
+cparti-n5-v: routed 443 / 513, per variant 556 [72, 73, 70, 68, 68, 74, 62, 69], wall 4510s | KiCad: hole_clearance 4, skew_out_of_range 68, starved_thermal 51 | ratsnest 1097 connections, 61 open in 56 nets

@@ -1,0 +1,13 @@
+2026-12-17 18:13:55 start
+2026-12-17 18:23:09 end, exit 0: 553.37 s 9444384 KB
+laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only)
+no 'ways kept free' line: no ball shut in
+    /mpu/MPU_PCIE_CLK: routed as a pair, 2 via pairs, tuned; P 40.731 mm on F.Cu and B.Cu, 2 vias; N 40.731 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 96 %, together 99 %
+    /mpu/MPU_PCIE_RX: routed as a pair, tuned; P 64.401 mm on F.Cu; N 64.401 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 99 %
+    PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 55.415 mm on F.Cu and B.Cu, 2 vias; N 55.415 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 101 %
+    PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 14.477 mm on F.Cu; N 14.477 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+    PCIE_REFCLK: routed as a pair, 1 via pairs, from a port at one end, tuned; P 28.497 mm on F.Cu and B.Cu, 2 vias; N 28.497 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 80 %, together 95 %
+    /mpu/ETH_TRD2: routed as a pair, tuned; P 92.070 mm on F.Cu; N 92.070 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+    /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; P 70.050 mm on F.Cu and B.Cu, 1 via; N 70.050 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 99 %
+    /mpu/ETH_TRD3: routed as a pair, 1 via pairs, tuned; P 72.080 mm on F.Cu and B.Cu, 1 via; N 72.080 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 98 %, together 99 %
+    /mpu/ETH_TRD0: routed as a pair, 1 via pairs, from a port at both ends, tuned; P 75.319 mm on F.Cu and B.Cu, 2 vias; N 75.319 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.15); coupled 85 %, together 97 %

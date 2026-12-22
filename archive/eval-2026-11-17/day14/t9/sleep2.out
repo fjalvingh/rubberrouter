@@ -1,0 +1,4 @@
+seed 0: 394.40 s 4928908 KB | redraw at repair round 1: 50 violations (55 in the checkpoint's drawing), the drawing NOT the same as the checkpoint's: 2 of 2452 wires, by up to another shape, 32.0 s
+split: split {asleep-0=73, asleep-1=1, asleep-2=1, asleep-3=101, closed=6, closed-clearance=5, closed-crossing=1, noroom=19, noroom-clearance=9, noroom-spacing=10, pair=19, pair-asleep=3, pair-gate=15, room=25, room-clearance=6, room-crossing=4, room-spacing=15}
+seed 1: 526.12 s 5418640 KB | redraw at repair round 1: 116 violations (124 in the checkpoint's drawing), the drawing NOT the same as the checkpoint's: 4 of 2379 wires, by up to another shape, 41.0 s
+split: split {asleep-0=77, asleep-1=0, asleep-2=0, asleep-3=118, closed=2, closed-clearance=2, edge-or-fixed=1, exit=6, exit-clearance=2, exit-spacing=4, noroom=53, noroom-clearance=10, noroom-spacing=43, pair=53, pair-asleep=2, pair-gate=30, room=54, room-clearance=8, room-crossing=3, room-spacing=43}

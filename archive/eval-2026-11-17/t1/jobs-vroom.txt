@@ -1,0 +1,6 @@
+vroom|-Dwe.t1.viaRoom=1 -Dwe.t1.dump=true|rep/level.nets|0
+vroom|-Dwe.t1.viaRoom=1 -Dwe.t1.dump=true|rep/level.nets|1
+vroom|-Dwe.t1.viaRoom=1 -Dwe.t1.dump=true|rep/level.nets|2
+vroom|-Dwe.t1.viaRoom=1|step4/ring12-plus2.nets|0
+vroom|-Dwe.t1.viaRoom=1|step4/ring12-plus2.nets|1
+vroom|-Dwe.t1.viaRoom=1|step4/ring12-plus2.nets|2

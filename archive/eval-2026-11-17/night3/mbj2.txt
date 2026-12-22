@@ -1,0 +1,2 @@
+===== mainboard-j2 (seed 2) [-Dwe.atRule=true -Dwe.planes.join=true -Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 19:11.79

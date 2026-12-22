@@ -1,0 +1,38 @@
+compiled kernels ready (Java 25)
+from ulx3s.kicad_pcb/.kicad_pro: local clearances on 2 pads, the hole clearance, 0.2 mm, kept from vias, 2 holes, 6 texts and drawings on copper, 2 openings in the solder mask, what 13 differential pairs ask (gap, width, skew limit) from their net classes
+rules: trace 0.127 mm, clearance 0.127 mm, via 0.419/0.2 mm; 4 layers, 1171 pads
+13 differential pairs (gap 0.25 mm; width 0.2 mm): not routed as pairs yet, each net by itself; reported on after the routing
+from ulx3s.kicad_pro: edge clearance 0.5 mm
+4 nets have a copper plane and are not routed as traces: +1V1, +3V3, 2V5_3V3, GND
+layer In1.Cu is a power plane: vias pass, no trace is routed there (--route-power-layers routes on them too)
+458/462 connections routed (F.Cu: 689, In1.Cu: 0, In2.Cu: 123, B.Cu: 432; 590 vias), length ratio 1.154, 6999.8s -> build/eval-2026-11-17/ulx3s/d42-pl-n05s1/ulx3s.ses
+  unrouted: net SW3: SW1-6 -> U1-D7: it has room by the count of the gaps, but its trace broke a rule there: clearance (0.1889 mm where 0.19 is asked)
+  unrouted: net FTDI_TXD: U6-17 -> U1-M1: its way has room, but the via it needs does not fit (no room beside the via; no room for a via site at this point of the triangle): beside it a via of OLED_CS, the plane via of R33-1, a trace of WIFI_GPIO19, a trace of FTDI_nDTR
+  unrouted: net /flash/FLASH_nHOLD: U10-7 -> U1-W1: its way has room, but the via it needs does not fit (no via may stand there): beside it the way out of U1-W1, the dog-bone of U1-V3, a via of /flash/FLASH_nWP, a via of /flash/FPGA_DONE
+  unrouted: net /flash/FLASH_MOSI: R27-2 -> U1-W2: no room in 12 gaps on its way (7 too narrow for its trace with nothing in it, the first on F.Cu between the way out of U1-W1 and a via of /flash/FLASH_MISO); 2 traces in the way
+  1 ball of an open connection has a trace out of the array to a via, to route on from by hand: U1-D7
+  139 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at SW1: 1 connection open, 1 whose trace broke a rule
+    at U1: 1 connection open, 1 with no room in a gap. In the way: the router's own: the way out of U1-W1, a via of /flash/FLASH_MISO, a via of /flash/FLASH_nWP; traces of BTN_D, /flash/FLASH_MISO
+    at U10: 1 connection open, 1 whose via does not fit. In the way: the router's own: the way out of U1-W1, the dog-bone of U1-V3, a via of /flash/FLASH_nWP, a via of /flash/FPGA_DONE
+    at U6: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of OLED_CS, the plane via of R33-1; traces of WIFI_GPIO19, FTDI_nDTR, OLED_RES, OLED_DC
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  17 of 17 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, U1-P9, U1-P10, R32-1, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  ways out laid before routing at U1 105 of 105
+  dog-bone vias under U1 221 of 249; 221 kept
+  differential pairs, each net routed by itself:
+    FPDI_D2: P 3.799 mm on F.Cu; N 3.655 mm on F.Cu; lengths differ by 0.144 mm
+    FPDI_D1: P 3.659 mm on F.Cu; N 5.665 mm on F.Cu and B.Cu, 2 vias; lengths differ by 2.005 mm
+    FPDI_D0: P 4.031 mm on F.Cu; N 5.742 mm on F.Cu; lengths differ by 1.710 mm
+    FPDI_CLK: P 6.615 mm on F.Cu and B.Cu, 2 vias; N 8.065 mm on F.Cu; lengths differ by 1.451 mm
+    USB_FPGA_PULL_D: P 40.988 mm on F.Cu and B.Cu, 1 via; N 47.721 mm on F.Cu and B.Cu, 1 via; lengths differ by 6.733 mm
+    USB_FPGA_D: P 70.592 mm on F.Cu and In2.Cu and B.Cu, 3 vias; N 69.722 mm on F.Cu and In2.Cu and B.Cu, 4 vias; lengths differ by 0.869 mm
+    /gpdi/GPDI_D2: P 5.212 mm on F.Cu; N 4.912 mm on F.Cu; lengths differ by 0.300 mm
+    /gpdi/GPDI_D1: P 4.693 mm on F.Cu; N 4.672 mm on F.Cu; lengths differ by 0.021 mm
+    /gpdi/GPDI_D0: P 4.815 mm on F.Cu; N 4.850 mm on F.Cu; lengths differ by 0.035 mm
+    /gpdi/GPDI_CLK: P 5.633 mm on F.Cu; N 5.684 mm on F.Cu; lengths differ by 0.051 mm
+    /usb/FTD: P 3.278 mm on F.Cu and B.Cu, 1 via; N 3.789 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.511 mm
+    /usb/FPD: P 2.538 mm on F.Cu and B.Cu, 1 via; N 2.791 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.253 mm
+    USB_FTDI_D: P 62.538 mm on In2.Cu and B.Cu, 2 vias; N 60.957 mm on In2.Cu and B.Cu, 2 vias; lengths differ by 1.581 mm
+measured from ulx3s.ses: smallest gap trace-pad 0.1261, trace-trace 0.1261 (rule 0.127), trace-edge 0.5207 (rule 0.5), trace-keepout 0.1296 (not inside) mm; 0 crossings; widths as ruled -> OK

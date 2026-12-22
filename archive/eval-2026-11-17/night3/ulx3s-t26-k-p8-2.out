@@ -1,0 +1,1 @@
+t26-k-p8s2: 490/490 41:56.63 |  trace-pad 0.1270, trace-trace 0.1272 (rule 0.127), trace-edge 0.5253 (rule 0.5), trace-ke | KiCad: clearance 27, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 43,  ratsnest 831 connections, 0 open in 0 nets

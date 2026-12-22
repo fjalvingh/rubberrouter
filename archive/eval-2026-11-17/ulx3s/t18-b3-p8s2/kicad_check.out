@@ -1,0 +1,19 @@
+21667 tracks, 520 vias 520 of 0.419/0.2
+40 zones filled
+error    clearance                    23
+error    copper_edge_clearance        46
+error    courtyards_overlap           63
+error    shorting_items               6
+error    solder_mask_bridge           199
+error    starved_thermal              43
+warning  copper_sliver                1
+warning  lib_footprint_issues         57
+warning  lib_footprint_mismatch       178
+warning  silk_edge_clearance          187
+warning  silk_over_copper             119
+warning  silk_overlap                 52
+warning  text_height                  3
+warning  text_thickness               2
+warning  via_dangling                 2
+unconnected_items (capped): 26
+ratsnest 831 connections, 26 open in 3 nets

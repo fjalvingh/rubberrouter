@@ -1,0 +1,10 @@
+04:16:11 ALU identical
+04:16:24 blinkSP1 identical
+04:30:16 km11g-big DIFFERS
+04:31:24 km11g-small DIFFERS
+04:31:30 Micromouse2026PCB identical
+04:31:34 omnibone-bareboard identical
+04:37:38 RAM Selector Tree identical
+04:40:43 ulx3s identical
+04:40:48 Word of RAM identical
+bench done

@@ -1,0 +1,10 @@
+Micromouse2026PCB rc=0 6 s
+blinkSP1 rc=0 15 s
+ALU rc=0 42 s
+km11g-small rc=0 97 s
+Word of RAM rc=0 6 s
+omnibone-bareboard rc=0 4 s
+ulx3s rc=0 149 s
+RAM Selector Tree rc=0 393 s
+km11g-big rc=0 803 s
+== done 18:44:27

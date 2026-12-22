@@ -1,0 +1,2 @@
+16:19:33 seed 0: spoke traces: 43 pads short of spokes on a layer (43 spokes lacking); 38 traces laid at 34 pads, 62.2 mm; 4.7 s | session: 38 lines added, 0 gone | KiCad starved 34 -> 9, other lines differing: 0 | ratsnest 831 connections, 6 open in 6 nets | 20:53.78, 6211624 KB
+16:22:20 seed 2: spoke traces: 58 pads short of spokes on a layer (58 spokes lacking); 52 traces laid at 46 pads, 83.8 mm; 5.3 s | session: 52 lines added, 0 gone | KiCad starved 43 -> 14, other lines differing: 0 | ratsnest 831 connections, 5 open in 4 nets | 23:41.17, 6653924 KB

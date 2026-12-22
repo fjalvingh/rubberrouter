@@ -1,0 +1,36 @@
+ALU
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 6.8 +- 0.4     copper 10564.9 +- 21.5
+  Z5-v46l8   variants  36 complete  36 open     0 viol    0 | complete: vias 8.2 +- 0.4     copper 10725.9 +- 30.6
+Micromouse2026PCB
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1724.0 +- 10.1
+  Z5-v46l8   variants  36 complete  36 open     0 viol    0 | complete: vias 0.3 +- 0.1     copper 1740.2 +- 11.0
+RAM_Selector_Tree
+  Z5-def     variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+  Z5-v46     variants  36 complete  35 open     1 viol    0 | complete: vias 85.2 +- 2.9    copper 23429.4 +- 105.4
+  Z5-v46l8   variants  36 complete  36 open     0 viol    0 | complete: vias 95.1 +- 3.4    copper 23499.6 +- 116.3
+Word_of_RAM
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1915.6 +- 2.5
+  Z5-v46l8   variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+blinkSP1
+  Z5-def     variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+  Z5-v46     variants  64 complete   8 open   121 viol    0 | complete: vias 36.6 +- 0.7    copper 1082.7 +- 10.9
+  Z5-v46l8   variants  36 complete  12 open    42 viol    0 | complete: vias 39.0 +- 0.8    copper 1136.6 +- 14.6
+km11g-big
+  Z5-def     variants  64 complete   3 open   304 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.9
+  Z5-v46     variants  40 complete  14 open    53 viol    0 | complete: vias 332.9 +- 4.9   copper 11641.9 +- 122.2
+  Z5-v46l8   variants  36 complete  13 open    40 viol    0 | complete: vias 335.3 +- 4.0   copper 11469.7 +- 106.3
+km11g-small
+  Z5-def     variants  36 complete  26 open    13 viol    0 | complete: vias 161.9 +- 2.4   copper 5551.3 +- 59.3
+  Z5-v46     variants  36 complete  29 open     9 viol    0 | complete: vias 166.5 +- 1.9   copper 5312.6 +- 29.7
+  Z5-v46l8   variants  36 complete  24 open    22 viol    0 | complete: vias 172.3 +- 1.9   copper 5457.2 +- 46.6
+omnibone-bareboard
+  Z5-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+  Z5-v46     variants  36 complete  36 open     0 viol    0 | complete: vias 12.0 +- 0.0    copper 1026.6 +- 2.8
+  Z5-v46l8   variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+ulx3s
+  Z5-def     variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+  Z5-v46     variants  72 complete   0 open  9815 viol    0 | complete: vias -              copper -
+  Z5-v46l8   variants  72 complete   0 open  9779 viol    0 | complete: vias -              copper -

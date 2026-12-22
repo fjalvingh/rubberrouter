@@ -1,0 +1,22 @@
+	User time (seconds): 72937.97
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:52:07
+	Maximum resident set size (kbytes): 17933604
+1219/1252 connections routed (F.Cu: 2137, GND: 0, PWR: 0, B.Cu: 1286; 1894 vias), length ratio 1.254, 6716.4s -> build/eval-2026-11-17/mainboard-n45s3/mainboard.ses
+  3 balls of open connections have no trace out of the array (no way out through gaps with room): U1-N12, U1-N3, U1-N4
+  1 ball of an open connection has no trace out of the array (its trace out would break a rule): U1-V3
+  traces necked down inside U1 to 0.14 mm; 9 nets end no wider than the pads they end on
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 218 kept
+error    skew_out_of_range            9
+warning  copper_sliver                2
+warning  track_dangling               4
+warning  via_dangling                 17
+ratsnest 2358 connections, 31 open in 27 nets
+{'trace out': 95, 'via inside': 22}
+none []
+stub []
+mainboard-n45s3 routed 1219 vias 1894 open per variant [45, 62, 31, 44, 56, 43, 51, 53] sum 385
+   copper 33449 vias 992 seconds 6293 max 6637
+   causes {'CROSSING': 7, 'RULE': 10, 'CHANNEL': 12, 'VIA': 2} narrowed 1 too narrow empty 5
+   escapes 0 stuck 4 plane pads left 0
+   KiCad open: signals 26, planes 5

@@ -1,0 +1,20 @@
+Mem:              60           7          50           0           3          52
+13:34:25 mainboard build/eval-2026-11-17/mainboard-cw2 rc 0
+warning  via_dangling                 8
+unconnected_items (capped): 28
+ratsnest 2358 connections, 28 open in 25 nets
+===== mainboard-cw2 (seed 2) [-Dwe.cornerCut=true -Dwe.wideNarrow=1 ]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:54:07
+1214/1243 connections routed (F.Cu: 2151, GND: 0, PWR: 0, B.Cu: 1329; 1943 vias), length ratio 1.273, 6837.4s -> build/eval-2026-11-17/mainboard-cw2/mainboard.ses
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+error    skew_out_of_range            9
+ratsnest 2358 connections, 28 open in 25 nets
+mainboard-cw2 routed 1214 vias 1943 open per variant [28, 37, 38, 27, 32, 33, 37, 30] sum 262
+   causes {'CHANNEL': 6, 'RULE': 11, 'CROSSING': 7, 'VIA': 3} narrowed 0 too narrow empty 2
+   KiCad open: signals 28, planes 0
+mainboard-p12 routed 1224 vias 1868 open per variant [26, 35, 30, 26, 30, 47, 40, 41] sum 275
+   causes {'VIA': 5, 'CHANNEL': 6, 'RULE': 10, 'CROSSING': 4, 'FITS': 1} narrowed 1 too narrow empty 1
+   KiCad open: signals 26, planes 1
+per variant against the control: fewer in 3 more in 5 same in 0 sum 275 -> 262
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3233 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+13:35:52

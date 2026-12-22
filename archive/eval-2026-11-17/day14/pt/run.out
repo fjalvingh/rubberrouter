@@ -1,0 +1,20 @@
+== P-ctl with rr-ctl.jar, 2 jobs, 2026-12-14 22:28:33, 49 GB available
+== P-ctl done 2026-12-14 23:03:32 exit 0
+all runs: 2098 s; written to build/perturb/P-ctl
+== P-fix with rr-fix.jar, 6 jobs, 2026-12-14 23:15:34, 48 GB available
+== P-fix done 2026-12-14 23:38:51 exit 0
+all runs: 1397 s; written to build/perturb/P-fix
+-- P-ctl -> P-fix
+Routed, open, vias, copper: median (min to max). More / same / fewer: by the connections left open (B fewer open = more). B-A: per perturbation, over those where both left as many open with as many violations.
+| board | runs | routed A | routed B | open A | open B | B routed more / same / fewer | violations A | violations B | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ALU | 9 | 409 / 409 | 409 / 409 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 5 (4 to 6) | 5 (4 to 6) | 0 | 0.00 (0.00 to 0.96) | 11.0 (9.9 to 14.7) | 24.4 (20.0 to 25.4) |
+| Micromouse2026PCB | 9 | 69 / 69 | 69 / 69 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 2.2 (2.0 to 2.5) | 4.9 (4.0 to 5.5) |
+| RAM Selector Tree | 9 | 400 / 400 | 400 / 400 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 70 (49 to 83) | 72 (49 to 83) | 0 (-9 to 6) | 0.00 (-0.05 to 4.28) | 150.9 (140.5 to 189.2) | 271.6 (208.3 to 362.6) |
+| Word of RAM | 9 | 85 / 85 | 85 / 85 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 0 | 0 | 0 | 0.00 | 2.4 (2.2 to 2.6) | 4.0 (3.6 to 4.4) |
+| blinkSP1 | 9 | 58 (57 to 58) / 58 | 58 (57 to 58) / 58 | 0 (0 to 1) | 0 (0 to 1) | 0 / 9 / 0 | 0 | 0 | 36 (28 to 42) | 36 (28 to 42) | 0 (-1 to 0) | 0.00 (-0.14 to 0.00) | 5.5 (5.1 to 10.2) | 12.3 (9.7 to 22.0) |
+| km11g-big | 9 | 396 / 396 | 396 / 396 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 329 (301 to 374) | 326 (314 to 370) | -3 (-36 to 22) | 0.06 (-8.49 to 5.70) | 155.7 (137.5 to 309.6) | 297.5 (211.7 to 613.2) |
+| km11g-small | 9 | 244 (243 to 247) / 247 | 245 (242 to 249) / 249 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 228 (215 to 235) | 228 (215 to 239) | 0 (-1 to 4) | 0.00 (-5.52 to 1.06) | 40.1 (32.6 to 47.6) | 86.5 (65.7 to 99.8) |
+| omnibone-bareboard | 9 | 33 / 33 | 33 / 33 | 0 | 0 | 0 / 9 / 0 | 0 | 0 | 12 | 12 | 0 | 0.00 | 1.8 (1.7 to 1.9) | 3.8 (3.3 to 4.8) |
+| ulx3s | 9 | 205 (204 to 206) / 590 | 205 (204 to 206) / 590 | 384 (384 to 385) | 384 (384 to 385) | 0 / 9 / 0 | 0 | 0 | 158 (153 to 159) | 158 (153 to 159) | 0 | 0.00 | 60.5 (57.4 to 79.4) | 111.1 (102.7 to 155.3) |
+== all done 2026-12-14 23:38:51

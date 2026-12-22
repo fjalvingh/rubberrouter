@@ -1,0 +1,155 @@
+diff --git a/src/main/java/to/etc/weaveengine/board/Obstacle.java b/src/main/java/to/etc/weaveengine/board/Obstacle.java
+index ba874c5..254e898 100644
+--- a/src/main/java/to/etc/weaveengine/board/Obstacle.java
++++ b/src/main/java/to/etc/weaveengine/board/Obstacle.java
+@@ -15,6 +15,12 @@ public final class Obstacle {
+   /** Copper of no net (text, a logo): kept at the clearance, not only out of. */
+   public boolean copper;
+ 
++  /**
++   * Copper of a net tie: the nets of the pads it joins. KiCad lets their copper touch it; the
++   * router keeps clear of it all the same, the check does not hold them to it.
++   */
++  public Set<Integer> tied = Set.of();
++
+   public Obstacle(Polygon shape) {
+     this.shape = shape;
+   }
+@@ -29,6 +35,7 @@ public final class Obstacle {
+     Obstacle o = new Obstacle(shape, netId, layers);
+     o.clearance = clearance;
+     o.copper = copper;
++    o.tied = tied;
+     return o;
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/io/Check.java b/src/main/java/to/etc/weaveengine/io/Check.java
+index 4c436ec..66fac2c 100644
+--- a/src/main/java/to/etc/weaveengine/io/Check.java
++++ b/src/main/java/to/etc/weaveengine/io/Check.java
+@@ -178,7 +178,8 @@ public final class Check {
+     return measure(design, sesPath, null, null);
+   }
+ 
+-  private record Layered(Geometry shape, Set<Integer> layers, boolean everywhere) {
++  /** {@code tied}: the nets of a net tie whose copper this is, which may touch it. */
++  private record Layered(Geometry shape, Set<Integer> layers, boolean everywhere, Set<String> tied) {
+     boolean on(int layer) {
+       return everywhere || layers == null || layers.contains(layer);
+     }
+@@ -221,14 +222,18 @@ public final class Check {
+           p.radius != null && p.radius != 0.0
+               ? Geo.buffer(Geo.point(p.centre()[0], p.centre()[1]), p.radius, 32)
+               : p.shape;
+-      pads.add(new Layered(g, p.layers, false));
++      pads.add(new Layered(g, p.layers, false, Set.of()));
+       padNet.add(p.netId >= 0 ? netNames.getOrDefault(p.netId, "") : null);
+       beyond.add(Math.max(0.0, Math.max(p.clearance, classWant.applyAsDouble(p.netId)) - cl));
+     }
+     List<Obstacle> keepouts = new ArrayList<>();
+     for (Obstacle o : board.obstacles) {
+       if (o.netId >= 0 || o.copper) {
+-        pads.add(new Layered(o.shape, o.layers, false));
++        Set<String> tied = new LinkedHashSet<>();
++        for (int n : o.tied) {
++          tied.add(netNames.getOrDefault(n, ""));
++        }
++        pads.add(new Layered(o.shape, o.layers, false, tied));
+         padNet.add(o.netId >= 0 ? netNames.getOrDefault(o.netId, "") : null);
+         beyond.add(Math.max(0.0, Math.max(o.clearance, classWant.applyAsDouble(o.netId)) - cl));
+       } else {
+@@ -237,7 +242,7 @@ public final class Check {
+     }
+     for (Via v : session.vias()) {
+       Geometry circle = Geo.buffer(Geo.point(v.x(), v.y()), v.diameterOr(rules) / 2.0, 32);
+-      pads.add(new Layered(circle, null, true));
++      pads.add(new Layered(circle, null, true, Set.of()));
+       padNet.add(v.net());
+       beyond.add(
+           Math.max(
+@@ -295,7 +300,7 @@ public final class Check {
+         }
+       }
+       for (int i : tree.dwithin(line, rules.widestClearance() + width / 2.0 + 1.0)) {
+-        if (!Objects.equals(padNet.get(i), net) && pads.get(i).on(layer)) {
++        if (!Objects.equals(padNet.get(i), net) && pads.get(i).on(layer) && !pads.get(i).tied().contains(net)) {
+           out.trackToPad =
+               Math.min(
+                   out.trackToPad,
+@@ -407,7 +412,7 @@ public final class Check {
+           }
+         }
+         for (int i : tree.dwithin(seg, rules.widestAny() + width / 2.0 + 1.0)) {
+-          if (!Objects.equals(padNet.get(i), name) && pads.get(i).on(layer)) {
++          if (!Objects.equals(padNet.get(i), name) && pads.get(i).on(layer) && !pads.get(i).tied().contains(name)) {
+             double pair = rules.pair(side, sideOf.apply(i, layer)) - rules.margin;
+             double asks = own.get(i) > 0 ? Math.max(pair, own.get(i)) : pair;
+             out.trackToPad =
+diff --git a/src/main/java/to/etc/weaveengine/io/Kicad.java b/src/main/java/to/etc/weaveengine/io/Kicad.java
+index 9f0a830..7f59c3f 100644
+--- a/src/main/java/to/etc/weaveengine/io/Kicad.java
++++ b/src/main/java/to/etc/weaveengine/io/Kicad.java
+@@ -26,6 +26,7 @@ import org.locationtech.jts.geom.LineString;
+ import org.locationtech.jts.geom.Polygon;
+ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Locals;
++import to.etc.weaveengine.board.Obstacle;
+ import to.etc.weaveengine.board.Pad;
+ import to.etc.weaveengine.board.Pair;
+ import to.etc.weaveengine.board.Pour;
+@@ -1490,7 +1491,8 @@ public final class Kicad {
+       said.add(holes + " holes kept clear");
+     }
+     // Copper that is not a pad: its net is that of the pads it touches. One that joins two nets is
+-    // a net tie, of no net to KiCad: every trace keeps clear of the part of it outside those pads.
++    // a net tie, of no net to KiCad: every trace keeps clear of the part of it outside those pads
++    // (the check lets the tied nets touch it, as KiCad does).
+     List<Pad> pads = new ArrayList<>(board.pads);
+     List<Polygon> padShapes = new ArrayList<>();
+     for (Pad p : pads) {
+@@ -1527,7 +1529,13 @@ public final class Kicad {
+         }
+       }
+       int net = nets.size() == 1 ? nets.iterator().next() : -1;
++      int at = board.obstacles.size();
+       Dsn.addObstacle(board, shape, net, Set.of(i), 0.0, true);
++      if (nets.size() > 1) {
++        for (Obstacle o : board.obstacles.subList(at, board.obstacles.size())) {
++          o.tied = Set.copyOf(nets);
++        }
++      }
+       drawn++;
+     }
+     if (drawn > 0) {
+diff --git a/src/test/java/to/etc/weaveengine/io/IoTest.java b/src/test/java/to/etc/weaveengine/io/IoTest.java
+index e5cd37a..79ff901 100644
+--- a/src/test/java/to/etc/weaveengine/io/IoTest.java
++++ b/src/test/java/to/etc/weaveengine/io/IoTest.java
+@@ -921,6 +921,27 @@ class IoTest {
+     assertEquals("from tie.kicad_pcb/.kicad_pro: 1 texts and drawings on copper", design.kicad);
+     assertEquals(
+         List.of("-1 [0] 0.0 false 4.0 5", "-1 [0] 0.0 true 0.16 5"), obstacles(design.board));
++    // it ties the nets of its two pads; their copper may touch it (as KiCad lets it: Glasgow's
++    // NT1, a teardrop inside its pad 0.07 mm from where the tie leaves it), the check holds no
++    // trace of them to it
++    Set<Integer> nets = new TreeSet<>();
++    for (Pad p : design.board.pads) {
++      if (p.name.startsWith("R1-")) {
++        nets.add(p.netId);
++      }
++    }
++    assertEquals(2, nets.size());
++    assertEquals(nets, new TreeSet<>(ties.get(0).tied));
++    String ses = tmp.resolve("tie.ses").toString();
++    Files.writeString(
++        Path.of(ses),
++        """
++        (session tie.ses (routes (resolution um 10) (parser) (network_out
++          (net GND (wire (path F.Cu 2500 41000 -50000 45500 -52000))))))
++        """,
++        StandardCharsets.UTF_8);
++    Check.Measured m = Check.measure(design, ses);
++    assertTrue(m.ok(), m::toString);
+   }
+ 
+   /**

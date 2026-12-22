@@ -1,0 +1,1 @@
+e8027ad T8: custom rules see the nets a pair adds; a pair's copper is checked last

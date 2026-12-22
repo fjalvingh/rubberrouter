@@ -1,0 +1,32 @@
+compiled kernels ready (Java 25)
+from ulx3s.kicad_pcb/.kicad_pro: local clearances on 2 pads, the hole clearance, 0.2 mm, kept from vias, 2 holes, 6 texts and drawings on copper, 2 openings in the solder mask, what 13 differential pairs ask (gap, width, skew limit) from their net classes
+rules: trace 0.127 mm, clearance 0.127 mm, via 0.419/0.2 mm; 4 layers, 1171 pads
+13 differential pairs (gap 0.25 mm; width 0.2 mm): not routed as pairs yet, each net by itself; reported on after the routing
+from ulx3s.kicad_pro: edge clearance 0.5 mm
+4 nets have a copper plane and are not routed as traces: +1V1, +3V3, 2V5_3V3, GND
+463/463 connections routed (F.Cu: 673, In1.Cu: 64, In2.Cu: 50, B.Cu: 391; 515 vias), length ratio 1.113, 597.1s -> build/eval-2026-11-17/ulx3s/t18-e-p8s1/ulx3s.ses
+  138 vias placed to join pads to their net's plane
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  18 of 18 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, U1-P9, U1-P10, R32-1, U1-K8, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  ways out laid before routing at U1 105 of 105
+  dog-bone vias under U1 221 of 249; 221 kept
+  differential pairs, each net routed by itself:
+    FPDI_D2: P 3.799 mm on F.Cu; N 3.655 mm on F.Cu; lengths differ by 0.144 mm
+    FPDI_D1: P 3.659 mm on F.Cu; N 5.613 mm on F.Cu and B.Cu, 2 vias; lengths differ by 1.953 mm
+    FPDI_D0: P 4.019 mm on F.Cu; N 5.556 mm on F.Cu; lengths differ by 1.538 mm
+    FPDI_CLK: P 5.677 mm on F.Cu; N 6.771 mm on F.Cu; lengths differ by 1.093 mm
+    USB_FPGA_PULL_D: P 39.168 mm on F.Cu and B.Cu, 1 via; N 47.226 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 8.058 mm
+    USB_FPGA_D: P 39.488 mm on F.Cu and In1.Cu and B.Cu, 3 vias; N 41.083 mm on F.Cu and In1.Cu and In2.Cu and B.Cu, 3 vias; lengths differ by 1.594 mm
+    /gpdi/GPDI_D2: P 5.002 mm on F.Cu; N 4.913 mm on F.Cu; lengths differ by 0.089 mm
+    /gpdi/GPDI_D1: P 4.693 mm on F.Cu; N 4.672 mm on F.Cu; lengths differ by 0.021 mm
+    /gpdi/GPDI_D0: P 4.748 mm on F.Cu; N 4.843 mm on F.Cu; lengths differ by 0.095 mm
+    /gpdi/GPDI_CLK: P 5.374 mm on F.Cu; N 5.761 mm on F.Cu; lengths differ by 0.387 mm
+    /usb/FTD: P 4.302 mm on F.Cu and B.Cu, 1 via; N 13.267 mm on F.Cu and B.Cu, 1 via; lengths differ by 8.965 mm
+    /usb/FPD: P 2.717 mm on F.Cu and B.Cu, 1 via; N 3.169 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.453 mm
+    USB_FTDI_D: P 51.539 mm on In2.Cu and B.Cu, 2 vias; N 52.176 mm on In2.Cu and B.Cu, 2 vias; lengths differ by 0.637 mm
+  the plane nets as the routing leaves them, by an estimate of the fill: 24 connections open
+    GND: 246 pads in 4 groups (3 open; the largest 239, 0 alone); its fill in 241 on F.Cu, 50 on In2.Cu, 236 on B.Cu pieces; cut off: U1-G17 U1-H19 | U1-J2 U1-M2 | U1-V19 U1-V20 U1-W19
+    2V5_3V3: 20 pads in 5 groups (4 open; the largest 10, 0 alone); its fill in 30 on In1.Cu pieces; cut off: U1-H6 U1-J6 | J1-39 J1-40 | J1-1 J1-2 C48-1 | J1-19 J1-20 C49-1
+    +3V3: 71 pads in 17 groups (16 open; the largest 16, 6 alone); its fill in 82 on In1.Cu pieces; cut off: J4-2 | C21-1 | R34-1 | R7-1 | R38-2 | RP3-2 | RV3-2 U11-8 | R27-1 U10-8 | U1-F11 U1-F12 C20-1 | U1-T2 U1-T3 U1-T4 U1-U2 | R62-2 R33-1 R32-1 U9-2 | Y1-4 R12-1 R29-1 R56-1 ... (4 more)
+    +1V1: 36 pads in 2 groups (1 open; the largest 31, 0 alone); its fill in 12 on In1.Cu pieces; cut off: U1-T13 U1-T14 U1-T15 U1-U15 +1
+measured from ulx3s.ses: smallest gap trace-pad 0.1270, trace-trace 0.1271 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-keepout 0.1317 (not inside) mm; 0 crossings; widths as ruled -> OK

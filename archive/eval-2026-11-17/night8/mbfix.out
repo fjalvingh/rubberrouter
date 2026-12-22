@@ -1,0 +1,29 @@
+07:56:27 start mb-n8-f1 (36 GB available)
+09:17:48 mb-n8-f1 rc 0
+mb-n8-f1: 1219/1243 | ratsnest 2358 connections, 24 open in 21 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, 4 via pairs, tuned; P 44.438 mm on F.Cu and B.Cu, 4 vias; N 44.438 mm on 
+/mpu/MPU_PCIE_RX: routed as a pair, 2 via pairs, tuned; P 43.478 mm on F.Cu and B.Cu, 2 vias; N 43.478 mm on F
+PCIE_MPU_TX: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 19.014 mm on F.Cu; N 19.014 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, from a port at one end, tuned; P 38.164 mm on F.Cu and B.Cu, 2 vias; N 38.164 m
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; P 75.356 mm on F.Cu and B.Cu, 1 via; N 75.356 mm on F.Cu 
+/mpu/ETH_TRD1: routed as a pair, tuned; P 75.860 mm on F.Cu; N 75.860 mm on F.Cu; lengths differ by 0.000 mm (
+/mpu/ETH_TRD3: routed as a pair, tuned; P 71.270 mm on F.Cu; N 71.270 mm on F.Cu; lengths differ by 0.000 mm (
+/mpu/ETH_TRD0: routed as a pair, 1 via pairs, tuned; P 81.594 mm on F.Cu and B.Cu, 1 via; N 81.594 mm on F.Cu 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:21:21
+	Maximum resident set size (kbytes): 18119952
+09:19:13 start mb-n8-f3 (48 GB available)
+10:41:17 mb-n8-f3 rc 0
+mb-n8-f3: 1221/1243 | error    skew_out_of_range            1 ratsnest 2358 connections, 21 open in 19 nets 
+/mpu/MPU_PCIE_CLK: routed as a pair, 4 via pairs, tuned; P 66.554 mm on F.Cu and B.Cu, 4 vias; N 66.554 mm on 
+/mpu/MPU_PCIE_RX: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+PCIE_MPU_TX: routed as a pair, 2 via pairs, from a port at one end, tuned; P 67.268 mm on F.Cu and B.Cu, 2 via
+PCIE_FPGA_TX: routed as a pair, from a port at one end, tuned; P 14.637 mm on F.Cu; N 14.637 mm on F.Cu; lengt
+PCIE_REFCLK: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+/mpu/ETH_TRD2: routed as a pair, 1 via pairs, not tuned: no room beside the shorter trace for its meander; P 7
+/mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; P 70.188 mm on F.Cu and B.Cu, 1 via; N 70.188 mm on F.Cu 
+/mpu/ETH_TRD3: routed as a pair, tuned; P 71.191 mm on F.Cu; N 71.191 mm on F.Cu; lengths differ by 0.000 mm (
+/mpu/ETH_TRD0: routed as a pair, 1 via pairs, tuned; P 82.754 mm on F.Cu and B.Cu, 1 via; N 82.754 mm on F.Cu 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:22:03
+	Maximum resident set size (kbytes): 18184152
+== mbfix done 2026-12-09 10:42:40

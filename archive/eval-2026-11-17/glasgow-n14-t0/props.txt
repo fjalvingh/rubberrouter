@@ -1,0 +1,1 @@
+0 build/eval-2026-11-17/day13/rr-t2.jar -Dwe.pairs.others=10 -Dwe.pairs.loose=true -Dwe.pairs.stop=false

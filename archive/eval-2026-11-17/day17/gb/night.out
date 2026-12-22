@@ -1,0 +1,314 @@
+2026-12-17 20:31:22 cut seed 0 start
+2026-12-17 21:05:22 end 0: 1230/1243 connections routed (F.Cu: 2117, GND: 0, PWR: 0, B.Cu: 1292; 1899 vias) 33:59.78 13560512 
+variant 0 was 21 now 19
+    was ['repaired 8 open 19 over 1 violations 9', 'dropped open 25 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 23 over 1 violations 0', 'finished open 20 over 1 violations 0']
+       repaired 8 open 19 over 1 violations 9
+       dropped open 25 over 1 violations 0
+       refined open 20 over 0 violations 0
+       finished open 19 over 0 violations 0
+variant 1 was 23 now 22
+    was ['repaired 8 open 23 over 4 violations 9', 'dropped open 29 over 4 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 23 over 4 violations 0', 'finished open 23 over 4 violations 0']
+       repaired 8 open 23 over 4 violations 9
+       dropped open 29 over 4 violations 0
+       refined open 22 over 0 violations 0
+       finished open 22 over 0 violations 0
+variant 2 was 16 now 16
+    was ['repaired 8 open 16 over 1 violations 1', 'dropped open 17 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 16 over 1 violations 0', 'finished open 16 over 1 violations 0']
+       repaired 8 open 16 over 1 violations 1
+       dropped open 17 over 1 violations 0
+       refined open 16 over 0 violations 0
+       finished open 16 over 0 violations 0
+variant 3 was 28 now 28
+    was ['repaired 8 open 25 over 6 violations 1', 'dropped open 28 over 6 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 28 over 6 violations 0', 'finished open 28 over 6 violations 0']
+       repaired 8 open 25 over 6 violations 1
+       dropped open 28 over 6 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules
+       refined open 28 over 6 violations 0
+       finished open 28 over 6 violations 0
+variant 4 was 11 now 11
+    was ['repaired 8 open 12 over 2 violations 8', 'dropped open 16 over 2 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 12 over 2 violations 0', 'finished open 11 over 2 violations 0']
+       repaired 8 open 12 over 2 violations 8
+       dropped open 16 over 2 violations 0
+       refined open 12 over 0 violations 0
+       finished open 11 over 0 violations 0
+variant 5 was 28 now 25
+    was ['repaired 8 open 25 over 1 violations 13', 'dropped open 34 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 31 over 1 violations 0', 'finished open 28 over 1 violations 0']
+       repaired 8 open 25 over 1 violations 13
+       dropped open 34 over 1 violations 0
+       refined open 28 over 0 violations 0
+       finished open 25 over 0 violations 0
+variant 6 was 39 now 37
+    was ['repaired 8 open 35 over 5 violations 3', 'dropped open 38 over 5 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 37 over 5 violations 0', 'finished open 37 over 5 violations 0']
+       repaired 8 open 35 over 5 violations 3
+       dropped open 38 over 5 violations 0
+       refined open 36 over 0 violations 0
+       finished open 36 over 0 violations 0
+variant 7 was 17 now 13
+    was ['repaired 8 open 16 over 1 violations 5', 'dropped open 19 over 3 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 17 over 1 violations 0', 'finished open 17 over 2 violations 0']
+       repaired 8 open 16 over 1 violations 5
+       dropped open 19 over 3 violations 0
+       refined open 13 over 0 violations 0
+       finished open 13 over 1 violations 0
+sum was 183 now 171
+2026-12-17 21:06:01 cut-s0 KiCad: ratsnest 2358 connections, 11 open in 11 nets 
+2026-12-17 21:06:44 rest seed 1 start
+2026-12-17 21:33:35 end 0: 1227/1243 connections routed (F.Cu: 2106, GND: 0, PWR: 0, B.Cu: 1287; 1884 vias) 26:50.78 13736664 
+variant 0 was 15 now 14
+    was ['  the narrowed gates keep their narrowing: with their room back the drawing breaks 22 rules', 'refined open 15 over 1 violations 0', 'finished open 15 over 1 violations 0']
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 22 rules (the first: Violation(clearance, [24276], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 24 given back, 5 to be kept)
+         20 narrowed gates have their room back, 5 keep their narrowing: at the traces of a broken rule
+       refined open 14 over 1 violations 0
+       finished open 14 over 1 violations 0
+variant 1 was 22 now 20
+    was ['repaired 8 open 21 over 1 violations 6', 'dropped open 25 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 22 over 1 violations 0', 'finished open 22 over 1 violations 0']
+       repaired 8 open 21 over 1 violations 6
+       dropped open 25 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules (the first: Violation(clearance, [30262], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 39 given back, 3 to be kept)
+         37 narrowed gates have their room back, 3 keep their narrowing: at the traces of a broken rule
+       refined open 20 over 0 violations 0
+       finished open 20 over 0 violations 0
+variant 2 was 22 now 22
+    was ['repaired 8 open 20 over 2 violations 2', 'dropped open 22 over 2 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 22 over 2 violations 0', 'finished open 22 over 2 violations 0']
+       repaired 8 open 20 over 2 violations 2
+       dropped open 22 over 2 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [22508], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 20 given back, 1 to be kept)
+         19 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 22 over 0 violations 0
+       finished open 22 over 0 violations 0
+variant 3 was 18 now 17
+    was ['repaired 8 open 17 over 0 violations 3', 'dropped open 19 over 0 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 3 rules', 'refined open 17 over 0 violations 0', 'finished open 17 over 0 violations 0']
+       repaired 8 open 17 over 0 violations 3
+       dropped open 19 over 0 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 3 rules (the first: Violation(clearance, [19266], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 17 given back, 2 to be kept)
+         15 narrowed gates have their room back, 2 keep their narrowing: at the traces of a broken rule
+       refined open 17 over 0 violations 0
+       finished open 16 over 0 violations 0
+variant 4 was 21 now 19
+    was ['repaired 8 open 19 over 2 violations 10', 'dropped open 25 over 2 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 22 over 2 violations 0', 'finished open 21 over 2 violations 0']
+       repaired 8 open 19 over 2 violations 10
+       dropped open 25 over 2 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [16833], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 33 given back, 1 to be kept)
+         32 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 20 over 0 violations 0
+       finished open 19 over 0 violations 0
+variant 5 was 31 now 26
+    was ['repaired 8 open 21 over 2 violations 25', 'dropped open 37 over 2 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 31 over 2 violations 0', 'finished open 31 over 2 violations 0']
+       repaired 8 open 21 over 2 violations 25
+       dropped open 37 over 2 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [23070], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 28 given back, 1 to be kept)
+         27 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 27 over 0 violations 0
+       finished open 26 over 0 violations 0
+variant 6 was 29 now 28
+    was ['repaired 8 open 26 over 1 violations 4', 'dropped open 29 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 28 over 1 violations 0', 'finished open 28 over 1 violations 0']
+       repaired 8 open 26 over 1 violations 4
+       dropped open 29 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules (the first: Violation(clearance, [17872], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 28 given back, 2 to be kept)
+         26 narrowed gates have their room back, 2 keep their narrowing: at the traces of a broken rule
+       refined open 27 over 0 violations 0
+       finished open 27 over 0 violations 0
+variant 7 was 20 now 18
+    was ['repaired 8 open 20 over 4 violations 2', 'dropped open 21 over 4 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 21 over 4 violations 0', 'finished open 20 over 4 violations 0']
+       repaired 8 open 20 over 4 violations 2
+       dropped open 21 over 4 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [25062], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 31 given back, 1 to be kept)
+         30 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 19 over 0 violations 0
+       finished open 18 over 0 violations 0
+sum was 178 now 164
+2026-12-17 21:34:11 rest-s1 KiCad: ratsnest 2358 connections, 15 open in 15 nets 
+2026-12-17 21:34:51 rest seed 2 start
+2026-12-17 22:01:11 end 0: 1227/1243 connections routed (F.Cu: 2130, GND: 0, PWR: 0, B.Cu: 1310; 1929 vias) 26:20.23 13681516 
+variant 0 was 20 now 19
+    was ['repaired 8 open 20 over 1 violations 3', 'dropped open 22 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 22 over 1 violations 0', 'finished open 20 over 1 violations 0']
+       repaired 8 open 20 over 1 violations 3
+       dropped open 22 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [17990], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 42 given back, 1 to be kept)
+         41 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 22 over 0 violations 0
+       finished open 19 over 0 violations 0
+variant 1 was 25 now 23
+    was ['repaired 8 open 22 over 1 violations 5', 'dropped open 25 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 24 over 1 violations 0', 'finished open 24 over 1 violations 0']
+       repaired 8 open 22 over 1 violations 5
+       dropped open 25 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [18807], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 17 given back, 1 to be kept)
+         16 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 22 over 0 violations 0
+       finished open 22 over 0 violations 0
+variant 2 was 24 now 22
+    was ['repaired 8 open 21 over 2 violations 4', 'dropped open 24 over 2 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 11 rules', 'refined open 23 over 2 violations 0', 'finished open 23 over 2 violations 0']
+       repaired 8 open 21 over 2 violations 4
+       dropped open 24 over 2 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 11 rules (the first: Violation(clearance, [21565], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 42 given back, 5 to be kept)
+         37 narrowed gates have their room back, 5 keep their narrowing: at the traces of a broken rule
+       refined open 21 over 0 violations 0
+       finished open 21 over 0 violations 0
+variant 3 was 26 now 24
+    was ['dropped open 26 over 3 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 3 rules', 'refined open 26 over 3 violations 0', 'finished open 26 over 3 violations 0']
+       dropped open 26 over 3 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 3 rules (the first: Violation(clearance, [17595], 0.28694481723274745, 0.501, [201.5289161152959, -137.125950192537], 0); 39 given back, 1 to be kept)
+         38 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 24 over 0 violations 0
+       finished open 24 over 0 violations 0
+variant 4 was 15 now 14
+    was ['repaired 8 open 14 over 1 violations 9', 'dropped open 18 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 15 over 1 violations 0', 'finished open 15 over 2 violations 0']
+       repaired 8 open 14 over 1 violations 9
+       dropped open 18 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [16302], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 22 given back, 1 to be kept)
+         21 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 14 over 0 violations 0
+       finished open 14 over 1 violations 0
+variant 5 was 28 now 27
+    was ['repaired 8 open 25 over 1 violations 13', 'dropped open 34 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 31 over 1 violations 0', 'finished open 28 over 1 violations 0']
+       repaired 8 open 25 over 1 violations 13
+       dropped open 34 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules (the first: Violation(clearance, [17485], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 30 given back, 2 to be kept)
+         28 narrowed gates have their room back, 2 keep their narrowing: at the traces of a broken rule
+       refined open 30 over 0 violations 0
+       finished open 27 over 0 violations 0
+variant 6 was 19 now 16
+    was ['  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 21 over 2 violations 0', 'finished open 19 over 2 violations 0']
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [24898], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 33 given back, 1 to be kept)
+         32 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 19 over 0 violations 0
+       finished open 16 over 0 violations 0
+variant 7 was 21 now 15
+    was ['  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 21 over 1 violations 0', 'finished open 21 over 1 violations 0']
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [27587], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 20 given back, 1 to be kept)
+         19 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 15 over 0 violations 0
+       finished open 15 over 0 violations 0
+sum was 178 now 160
+2026-12-17 22:01:52 rest-s2 KiCad: ratsnest 2358 connections, 14 open in 14 nets 
+2026-12-17 22:02:37 rest seed 3 start
+2026-12-17 22:31:24 end 0: 1230/1243 connections routed (F.Cu: 2119, GND: 0, PWR: 0, B.Cu: 1280; 1882 vias) 28:47.71 13657060 
+variant 0 was 14 now 13
+    was ['repaired 8 open 12 over 1 violations 3', 'dropped open 15 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 13 over 1 violations 0', 'finished open 13 over 1 violations 0']
+       repaired 8 open 12 over 1 violations 3
+       dropped open 15 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [25393], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 30 given back, 1 to be kept)
+         29 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 12 over 0 violations 0
+       finished open 12 over 0 violations 0
+variant 1 was 16 now 14
+    was ['repaired 8 open 13 over 2 violations 13', 'dropped open 19 over 2 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 16 over 2 violations 0', 'finished open 16 over 2 violations 0']
+       repaired 8 open 13 over 2 violations 13
+       dropped open 19 over 2 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [28100], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 26 given back, 1 to be kept)
+         25 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 14 over 0 violations 0
+       finished open 14 over 0 violations 0
+variant 2 was 30 now 29
+    was ['repaired 8 open 22 over 1 violations 16', 'dropped open 36 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 31 over 1 violations 0', 'finished open 30 over 1 violations 0']
+       repaired 8 open 22 over 1 violations 16
+       dropped open 36 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [23435], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 50 given back, 1 to be kept)
+         49 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 31 over 0 violations 0
+       finished open 29 over 0 violations 0
+variant 3 was 16 now 14
+    was ['  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 17 over 3 violations 0', 'finished open 15 over 3 violations 0']
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [20801], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 52 given back, 1 to be kept)
+         51 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 15 over 0 violations 0
+       finished open 13 over 0 violations 0
+variant 4 was 19 now 19
+    was ['repaired 8 open 21 over 6 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 21 over 6 violations 0', 'finished open 19 over 6 violations 0']
+       repaired 8 open 21 over 6 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [18689], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 29 given back, 1 to be kept)
+         28 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 21 over 0 violations 0
+       finished open 19 over 0 violations 0
+variant 5 was 13 now 13
+    was ['repaired 8 open 13 over 0 violations 10', 'dropped open 19 over 0 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 13 over 0 violations 0', 'finished open 13 over 0 violations 0']
+       repaired 8 open 13 over 0 violations 10
+       dropped open 19 over 0 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules (the first: Violation(clearance, [1209], 0.49047108151979724, 0.501, [216.67325199942124, -137.04977247101905], 0); 37 given back, 2 to be kept)
+         35 narrowed gates have their room back, 2 keep their narrowing: at the traces of a broken rule
+       refined open 13 over 0 violations 0
+       finished open 13 over 0 violations 0
+variant 6 was 12 now 12
+    was ['repaired 8 open 10 over 1 violations 7', 'dropped open 15 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 3 rules', 'refined open 12 over 1 violations 0', 'finished open 12 over 1 violations 0']
+       repaired 8 open 10 over 1 violations 7
+       dropped open 15 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 3 rules (the first: Violation(clearance, [28453], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 17 given back, 3 to be kept)
+         15 narrowed gates have their room back, 3 keep their narrowing: at the traces of a broken rule
+       refined open 12 over 0 violations 0
+       finished open 12 over 0 violations 0
+variant 7 was 13 now 11
+    was ['repaired 8 open 11 over 1 violations 6', 'dropped open 14 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 13 over 1 violations 0', 'finished open 13 over 2 violations 0']
+       repaired 8 open 11 over 1 violations 6
+       dropped open 14 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [20847], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 25 given back, 1 to be kept)
+         24 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 11 over 0 violations 0
+       finished open 11 over 1 violations 0
+sum was 133 now 125
+2026-12-17 22:32:02 rest-s3 KiCad: ratsnest 2358 connections, 12 open in 12 nets 
+2026-12-17 22:32:43 rest seed 4 start
+2026-12-17 22:58:18 end 0: 1228/1243 connections routed (F.Cu: 2144, GND: 0, PWR: 0, B.Cu: 1306; 1935 vias) 25:34.78 13759224 
+variant 0 was 18 now 16
+    was ['  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 18 over 2 violations 0', 'finished open 18 over 2 violations 0']
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [26450], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 26 given back, 1 to be kept)
+         25 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 16 over 0 violations 0
+       finished open 16 over 0 violations 0
+variant 1 was 17 now 17
+    was ['repaired 8 open 15 over 0 violations 27', 'dropped open 26 over 0 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 17 over 0 violations 0', 'finished open 17 over 0 violations 0']
+       repaired 8 open 15 over 0 violations 27
+       dropped open 26 over 0 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [21104], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 26 given back, 1 to be kept)
+         25 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 17 over 0 violations 0
+       finished open 17 over 0 violations 0
+variant 2 was 26 now 25
+    was ['repaired 8 open 25 over 1 violations 2', 'dropped open 26 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 26 over 1 violations 0', 'finished open 26 over 1 violations 0']
+       repaired 8 open 25 over 1 violations 2
+       dropped open 26 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [25093], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 26 given back, 1 to be kept)
+         25 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 25 over 0 violations 0
+       finished open 25 over 0 violations 0
+variant 3 was 27 now 26
+    was ['repaired 8 open 24 over 1 violations 4', 'dropped open 27 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 27 over 1 violations 0', 'finished open 27 over 1 violations 0']
+       repaired 8 open 24 over 1 violations 4
+       dropped open 27 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [23928], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 36 given back, 1 to be kept)
+         35 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 26 over 0 violations 0
+       finished open 26 over 0 violations 0
+variant 4 was 24 now 21
+    was ['repaired 8 open 23 over 4 violations 14', 'dropped open 32 over 4 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules', 'refined open 24 over 4 violations 0', 'finished open 24 over 4 violations 0']
+       repaired 8 open 23 over 4 violations 14
+       dropped open 32 over 4 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 1 rules (the first: Violation(clearance, [20053], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 35 given back, 1 to be kept)
+         34 narrowed gates have their room back, 1 keep their narrowing: at the traces of a broken rule
+       refined open 21 over 0 violations 0
+       finished open 21 over 0 violations 0
+variant 5 was 15 now 13
+    was ['repaired 8 open 12 over 1 violations 6', 'dropped open 15 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 6 rules', 'refined open 15 over 1 violations 0', 'finished open 15 over 1 violations 0']
+       repaired 8 open 12 over 1 violations 6
+       dropped open 15 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 6 rules (the first: Violation(clearance, [20509], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 28 given back, 4 to be kept)
+         24 narrowed gates have their room back, 4 keep their narrowing: at the traces of a broken rule
+       refined open 14 over 0 violations 0
+       finished open 13 over 0 violations 0
+variant 6 was 31 now 30
+    was ['repaired 8 open 26 over 1 violations 8', 'dropped open 32 over 1 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 30 over 1 violations 0', 'finished open 30 over 1 violations 0']
+       repaired 8 open 26 over 1 violations 8
+       dropped open 32 over 1 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules (the first: Violation(clearance, [1209], 0.49047108151979596, 0.501, [216.67325199942124, -137.04977247101905], 0); 26 given back, 3 to be kept)
+         23 narrowed gates have their room back, 3 keep their narrowing: at the traces of a broken rule
+       refined open 29 over 0 violations 0
+       finished open 29 over 0 violations 0
+variant 7 was 32 now 31
+    was ['repaired 8 open 30 over 4 violations 3', 'dropped open 32 over 4 violations 0', '  the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules', 'refined open 32 over 4 violations 0', 'finished open 32 over 10 violations 0']
+       repaired 8 open 30 over 4 violations 3
+       dropped open 32 over 4 violations 0
+         the narrowed gates keep their narrowing: with their room back the drawing breaks 2 rules (the first: Violation(clearance, [12677], 0.4904710815198125, 0.501, [201.67325199942127, -137.04977247101903], 0); 46 given back, 2 to be kept)
+         44 narrowed gates have their room back, 2 keep their narrowing: at the traces of a broken rule
+       refined open 31 over 0 violations 0
+       finished open 31 over 6 violations 0
+sum was 190 now 179
+2026-12-17 22:58:58 rest-s4 KiCad: ratsnest 2358 connections, 14 open in 13 nets 
+2026-12-17 22:58:58 all done

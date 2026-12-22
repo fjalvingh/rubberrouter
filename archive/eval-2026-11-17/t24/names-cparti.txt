@@ -1,0 +1,417 @@
+layer 0 F.Cu
+layer 1 In1(GND).Cu
+layer 2 In2(VCC).Cu
+layer 3 B.Cu
+0 +3V3
+1 GND
+2 Net-(U2-XCSI)
+3 Net-(U2-XCSO)
+4 Net-(U2-VCCA)
+5 Net-(U2-VCCCORE)
+6 +1V8
+7 +1V0
+8 +5V
+9 Net-(U6-FB)
+10 Net-(U7-FB)
+11 Net-(U8-FB)
+12 Net-(U2-VPHY)
+13 Net-(U2-VPLL)
+14 Net-(U5-SS{slash}TR)
+15 Net-(C70-Pad2)
+16 Net-(U5-COMP)
+17 Net-(U5-BOOT)
+18 Net-(U11-TADJ)
+19 /Power/PG_5V0
+20 Net-(C105-Pad2)
+21 Net-(C106-Pad2)
+22 Net-(C107-Pad2)
+23 Net-(C108-Pad2)
+24 Net-(C109-Pad2)
+25 Net-(C110-Pad2)
+26 Net-(D1-A)
+27 Net-(D1-K)
+28 Net-(D2-A)
+29 Net-(D2-K)
+30 Net-(D3-K)
+31 Net-(D3-A)
+32 Net-(D4-A)
+33 Net-(D4-K)
+34 Net-(D5-K)
+35 Net-(D5-A)
+36 Net-(D6-K)
+37 Net-(D6-A)
+38 Net-(D19-A)
+39 Net-(D20-A)
+40 Net-(D10-A)
+41 Net-(D11-A)
+42 Net-(D12-A)
+43 Net-(D13-A)
+44 Net-(D14-A)
+45 Net-(D15-A)
+46 Net-(D16-A)
+47 Net-(D17-A)
+48 VBUS
+49 JTAG_TDI
+50 JTAG_TCK
+51 JTAG_TDO
+52 Net-(J1-CC1)
+53 Net-(J1-CC2)
+54 JTAG_TMS
+55 unconnected-(J1-SBU2-PadB8)
+56 /USB/USB_D-
+57 /USB/USB_D+
+58 unconnected-(J1-SBU1-PadA8)
+59 SPIm_SCK
+60 SPIm_MOSI
+61 SPIm_~{CS}
+62 SPIm_MISO
+63 SPIs_MOSI
+64 SPIs_MISO
+65 SPIs_~{CS}
+66 SPIs_SCK
+67 /Programmable delay/DelayIN_50Ohm
+68 /Programmable delay/DelayOUT_50Ohm
+69 /FPGA banks 34-35/IO_6
+70 /FPGA banks 34-35/IO_14
+71 /config/MODE2
+72 Net-(JP2-B)
+73 Net-(U6-SW)
+74 Net-(U7-SW)
+75 Net-(U8-SW)
+76 /config/INIT
+77 /config/DONE
+78 /Power/PG_1V8
+79 /Power/PG_3V3
+80 /Power/PG_1V0
+81 /config/MODE1
+82 /config/MODE0
+83 /config/PROGRAM
+84 /USB/EECS
+85 Net-(U10-DO)
+86 /USB/EECLK
+87 /USB/EEDATA
+88 Net-(U2-~{RESET})
+89 Net-(U2-REF)
+90 Net-(U5-RT{slash}CLK)
+91 Net-(U5-FB)
+92 /Power/VCC_1V0_en
+93 /Power/VCC_1V8_en
+94 /Power/VCC_3V3_en
+95 B_{n}ON
+96 B_{p}ON
+97 Stage1
+98 Stage2
+99 Stage3
+100 Stage4
+101 M~{S}
+102 SYS_{lock}
+103 PSFD_{lock}
+104 BMUX_{lock}
+105 /FPGA banks 34-35/IO_0
+106 /FPGA banks 34-35/IO_2
+107 /FPGA banks 34-35/IO_3
+108 /FPGA banks 34-35/IO_4
+109 /FPGA banks 34-35/IO_7
+110 /FPGA banks 34-35/IO_9
+111 /FPGA banks 34-35/IO_10
+112 Net-(U1A-IO_L3P_T0_DQS_PUDC_B_14)
+113 Net-(U9-~{CS})
+114 FPGA_CFG_CS
+115 FPGA_CFG_D0
+116 Net-(U9-SI{slash}SIO0)
+117 FPGA_CFG_D1
+118 Net-(U9-SO{slash}SIO1)
+119 FPGA_CFG_D2
+120 Net-(U9-~{WP}{slash}SIO2)
+121 FPGA_CFG_D3
+122 Net-(U9-~{HOLD}{slash}SIO3)
+123 /Programmable delay/P0
+124 /Programmable delay/P1
+125 /Programmable delay/P2
+126 /Programmable delay/P3
+127 /Programmable delay/P4
+128 /Programmable delay/P5
+129 /Programmable delay/P6
+130 /Programmable delay/P7
+131 Net-(U5-EN)
+132 SRAM_A5
+133 SRAM_A10
+134 SRAM_A11
+135 GCLK_24MHz
+136 SRAM_WE
+137 SRAM_D13
+138 BTN_RST
+139 SRAM_A16
+140 BTN3
+141 SRAM_D11
+142 FPGA_CFG_SCK
+143 SRAM_A15
+144 SRAM_A8
+145 SRAM_A17
+146 SRAM_A9
+147 SRAM_A13
+148 SRAM_D5
+149 SRAM_A2
+150 SRAM_A14
+151 SRAM_D15
+152 SRAM_A3
+153 SRAM_D3
+154 SRAM_D8
+155 SRAM_D0
+156 SRAM_A6
+157 BTN4
+158 SRAM_UB
+159 SRAM_LB
+160 SRAM_A12
+161 BTN1
+162 SRAM_CE
+163 SRAM_D6
+164 SRAM_D7
+165 SRAM_D10
+166 SRAM_A1
+167 SRAM_A0
+168 SRAM_D14
+169 SRAM_D12
+170 BTN0
+171 SRAM_A7
+172 SRAM_A4
+173 SRAM_D2
+174 SRAM_D4
+175 SRAM_OE
+176 SRAM_D9
+177 SRAM_D1
+178 BTN2
+179 unconnected-(U2-ADBUS6-Pad19)
+180 unconnected-(U2-ACBUS1-Pad25)
+181 /USB/USB_D_P
+182 unconnected-(U2-ACBUS7-Pad31)
+183 unconnected-(U2-ACBUS3-Pad27)
+184 unconnected-(U2-ACBUS9-Pad33)
+185 /USB/USB_D_N
+186 unconnected-(U2-ACBUS4-Pad28)
+187 unconnected-(U2-ACBUS6-Pad30)
+188 unconnected-(U2-ADBUS7-Pad20)
+189 unconnected-(U2-ACBUS0-Pad21)
+190 unconnected-(U2-ACBUS2-Pad26)
+191 unconnected-(U2-ADBUS4-Pad17)
+192 unconnected-(U2-ADBUS5-Pad18)
+193 unconnected-(U2-ACBUS8-Pad32)
+194 unconnected-(U2-ACBUS5-Pad29)
+195 unconnected-(U6-NC-Pad4)
+196 unconnected-(U7-NC-Pad4)
+197 unconnected-(U8-NC-Pad4)
+198 Net-(U14-ISET)
+199 unconnected-(U3-NC-Pad28)
+200 SW6
+201 SW0
+202 SW7
+203 SW3
+204 /FPGA banks 34-35/IO_12
+205 SW4
+206 unconnected-(U1B-IO_L8N_T1_AD14N_35-PadA2)
+207 SW5
+208 SW2
+209 SW1
+210 /High frequency/Bn_{A}_C_SMA
+211 /High frequency/Bn_{A}_SMA
+212 /High frequency/Bn_{B}_C_SMA
+213 /High frequency/Bn_{B}_SMA
+214 unconnected-(U1B-IO_L9P_T1_DQS_AD7P_35-PadC1)
+215 unconnected-(U1B-IO_L4P_T0_35-PadB4)
+216 unconnected-(U1B-IO_L3N_T0_DQS_AD5N_35-PadA4)
+217 unconnected-(U1B-IO_L7N_T1_AD6N_35-PadC2)
+218 unconnected-(U1B-IO_L4N_T0_35-PadA3)
+219 unconnected-(U1B-IO_L17P_T2_35-PadG2)
+220 unconnected-(U1B-IO_L7P_T1_AD6P_35-PadC3)
+221 unconnected-(U1B-IO_L17N_T2_35-PadG1)
+222 unconnected-(U1B-IO_L8P_T1_AD14P_35-PadB2)
+223 VDC
+224 /Power/SW_5V
+225 /Programmable delay/DelayOUT_R_50Ohm
+226 /Programmable delay/DelayIN_{5V}_50Ohm
+227 /Programmable delay/DelayOUT_{5V}_50Ohm
+228 /USB/JTAG_R_TDI
+229 /USB/JTAG_R_TDO
+230 /USB/JTAG_R_TMS
+231 /USB/JTAG_R_TCK
+232 Net-(BTN0-Pad2)
+233 Net-(BTN1-Pad2)
+234 Net-(BTN2-Pad2)
+235 Net-(BTN3-Pad2)
+236 Net-(BTN4-Pad2)
+237 Net-(BTN6-Pad2)
+238 unconnected-(U1B-IO_L15P_T2_DQS_35-PadF2)
+239 unconnected-(U1B-IO_L10P_T1_AD15P_35-PadE2)
+240 unconnected-(J3-Pin_12-Pad12)
+241 unconnected-(J3-Pin_14-Pad14)
+242 GNDA
+243 Net-(U24-REFIO)
+244 unconnected-(U14-DOUT-Pad24)
+245 7SEG_{LOAD}
+246 7SEG_{CLK}
+247 7SEG_{DIN}
+248 unconnected-(U20-REF{slash}PWM-Pad9)
+249 unconnected-(U1B-IO_L9N_T1_DQS_AD7N_35-PadB1)
+250 unconnected-(U1B-IO_L10N_T1_AD15N_35-PadD1)
+251 unconnected-(U1B-IO_L15N_T2_DQS_35-PadE1)
+252 unconnected-(U1B-IO_L20N_T3_35-PadH1)
+253 /FPGA banks 34-35/IO_11
+254 unconnected-(U1B-IO_L20P_T3_35-PadH2)
+255 /FPGA banks 34-35/IO_15
+256 +3.3VA
+257 /FPGA banks 34-35/IO_1
+258 /FPGA banks 34-35/IO_5
+259 /FPGA banks 34-35/IO_13
+260 Net-(U24-FS_ADJ)
+261 unconnected-(U1A-IO_L6N_T0_VREF_15-PadD9)
+262 unconnected-(U1B-IO_L18P_T2_35-PadH5)
+263 DAC_D0
+264 DAC_D1
+265 DAC_D2
+266 DAC_D3
+267 Net-(D18-A)
+268 Net-(D21-A)
+269 Net-(D22-A)
+270 Net-(D23-A)
+271 LED1
+272 LED2
+273 LED3
+274 LED4
+275 /config/CFGBVS
+276 /FPGA banks 14-15/EMCCLK
+277 unconnected-(U1A-IO_L14N_T2_SRCC_15-PadD11)
+278 unconnected-(U1A-IO_L11P_T1_SRCC_15-PadC11)
+279 unconnected-(U1B-IO_0_34-PadL5)
+280 unconnected-(U1B-IO_L1P_T0_34-PadL4)
+281 unconnected-(U1B-IO_L6P_T0_34-PadM5)
+282 unconnected-(U1B-IO_L1N_T0_34-PadM4)
+283 /FPGA banks 34-35/IO_8
+284 /FPGA banks 34-35/IO_7_R
+285 /FPGA banks 34-35/IO_10_R
+286 /FPGA banks 34-35/IO_15_R
+287 /FPGA banks 34-35/IO_14_R
+288 /FPGA banks 34-35/IO_1_R
+289 /FPGA banks 34-35/IO_5_R
+290 /FPGA banks 34-35/IO_11_R
+291 /FPGA banks 34-35/IO_0_R
+292 /FPGA banks 34-35/IO_3_R
+293 /FPGA banks 34-35/IO_6_R
+294 /FPGA banks 34-35/IO_8_R
+295 /FPGA banks 34-35/IO_2_R
+296 /FPGA banks 34-35/IO_13_R
+297 /FPGA banks 34-35/IO_12_R
+298 /FPGA banks 34-35/IO_9_R
+299 /FPGA banks 34-35/IO_4_R
+300 unconnected-(U1A-IO_0_14-PadK12)
+301 unconnected-(U1A-IO_L5P_T0_D06_14-PadK13)
+302 unconnected-(U1B-IO_L21N_T3_DQS_35-PadH3)
+303 unconnected-(U1B-IO_L16N_T2_35-PadG4)
+304 unconnected-(U1B-IO_25_35-PadK5)
+305 unconnected-(U1B-IO_L19N_T3_VREF_35-PadJ4)
+306 unconnected-(U1B-IO_L18N_T2_35-PadH4)
+307 unconnected-(U1B-IO_L19P_T3_35-PadJ5)
+308 DAC_D4
+309 DAC_D5
+310 DAC_D6
+311 DAC_D7
+312 DAC_D8
+313 DAC_D9
+314 DAC_D10
+315 DAC_D11
+316 unconnected-(U1A-IO_L4N_T0_15-PadB11)
+317 unconnected-(U1A-IO_L4P_T0_15-PadB10)
+318 unconnected-(U1A-IO_0_15-PadD10)
+319 unconnected-(U1B-IO_L6N_T0_VREF_35-PadD5)
+320 unconnected-(U1A-IO_L6P_T0_15-PadD8)
+321 unconnected-(U1A-IO_L5P_T0_AD9P_15-PadB12)
+322 unconnected-(U1A-IO_L19P_T3_A22_15-PadH11)
+323 unconnected-(U1A-IO_L5N_T0_D07_14-PadL13)
+324 unconnected-(U1B-IO_L13N_T2_MRCC_35-PadE5)
+325 unconnected-(U1A-IO_L11N_T1_SRCC_15-PadC12)
+326 /High frequency/HF_Bn_C_SMA
+327 /High frequency/HF_Bn_R_SMA
+328 /High frequency/HF_Si_A_R_SMA
+329 /High frequency/HF_So_A_R_SMA
+330 /High frequency/HF_Bp_R_SMA
+331 /High frequency/HF_So_B_R_SMA
+332 /High frequency/HF_Ref_R_SMA
+333 /High frequency/HF_Si_B_R_SMA
+334 HF_Bn_50Ohm
+335 HF_Bp_50Ohm
+336 HF_Si_A_50Ohm
+337 HF_Si_B_50Ohm
+338 HF_So_A_50Ohm
+339 HF_So_B_50Ohm
+340 HF_Ref_50Ohm
+341 HF_Bn_ctrl_V2
+342 HF_Bn_ctrl_V1
+343 /FPGA banks 14-15/SPIm_MISO_R
+344 /FPGA banks 14-15/SPIm_SCK_R
+345 /FPGA banks 14-15/SPIm_~{CS}_R
+346 /FPGA banks 14-15/SPIm_MOSI_R
+347 /FPGA banks 14-15/SPIs_~{CS}_R
+348 /FPGA banks 14-15/SPIs_SCK_R
+349 /FPGA banks 14-15/SPIs_MISO_R
+350 /FPGA banks 14-15/SPIs_MOSI_R
+351 /LEDs/7SEG_{LOAD}_5V
+352 /LEDs/DIG_1
+353 /LEDs/DIG_4
+354 /LEDs/DIG_5
+355 /LEDs/7SEG_{CLK}_5V
+356 /LEDs/SEG_F
+357 /LEDs/SEG_B
+358 /LEDs/SEG_G
+359 /LEDs/SEG_A
+360 /LEDs/DIG_3
+361 /LEDs/DIG_6
+362 /LEDs/SEG_C
+363 /LEDs/7SEG_{DIN}_5V
+364 /LEDs/DIG_7
+365 /LEDs/DIG_2
+366 /LEDs/SEG_D
+367 /LEDs/SEG_DP
+368 /LEDs/DIG_0
+369 /LEDs/SEG_E
+370 DAC_D12
+371 DAC_D13
+372 DAC_CLK
+373 /DAC/SLEEP
+374 unconnected-(U25-NC-Pad5)
+375 unconnected-(U25-NC-Pad8)
+376 unconnected-(U25-NC-Pad1)
+377 /DAC/DAC_OPAMP_O_R
+378 /DAC/DAC_OPAMP_O
+379 /DAC/IOUTA
+380 /DAC/IOUTB
+381 /DAC/IOUTB_R
+382 /DAC/IOUTA_R
+383 Net-(R58-Pad1)
+384 Net-(R61-Pad2)
+385 DAC_MODE
+386 /DAC/R_DAC_MODE
+387 /DAC/R_DAC_D0
+388 /DAC/R_DAC_D1
+389 /DAC/R_DAC_D2
+390 /DAC/R_DAC_D3
+391 /DAC/R_DAC_D4
+392 /DAC/R_DAC_D5
+393 /DAC/R_DAC_D6
+394 /DAC/R_DAC_D7
+395 /DAC/R_DAC_D8
+396 /DAC/R_DAC_D9
+397 /DAC/R_DAC_D10
+398 /DAC/R_DAC_D11
+399 /DAC/R_DAC_D12
+400 /DAC/R_DAC_D13
+401 /DAC/R_DAC_CLK
+402 VDD
+plane 0
+plane 8
+plane 1
+plane 224
+plane 223
+plane 402
+plane 6
+plane 7
+plane 242
+plane 256

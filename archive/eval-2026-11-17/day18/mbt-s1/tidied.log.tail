@@ -1,0 +1,13 @@
+3487 traces (252 with a width of their own, 154 of them capped), 1897 vias
+  3487 traces are 3732 runs
+  0 ends that lead nowhere left out (0.0 mm), 1 vias used on one layer left out
+  3 runs laid on the layer their ends are on, 3 vias fewer
+  68 vias on a pad of their net, 46 moved off
+  958 straight pieces, 201.4 mm shorter, 95 times over 0.5 mm at once
+  509 corners rounded, 120 left sharp
+  38.6 s
+  3334 teardrops
+planes before: open none (3.5 s)
+planes after : open none (4.5 s)
+before: trace-pad 0.1501, trace-trace 0.1501 (rule 0.15), trace-edge 0.3438, via-via 0.1863, 0 crossings, 17040 traces, 1897 vias, widths as ruled -> OK
+after:  trace-pad 0.1501, trace-trace 0.1501 (rule 0.15), trace-edge 0.3016, via-via 0.1568, 0 crossings, 14537 traces, 1893 vias, widths as ruled -> OK

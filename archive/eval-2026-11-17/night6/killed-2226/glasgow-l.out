@@ -1,0 +1,4 @@
+22:26:35 glasgow build/eval-2026-11-17/glasgow-n6-l rc 0
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'build/eval-2026-11-17/glasgow-n6-l/glasgow.json'

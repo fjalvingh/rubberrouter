@@ -1,0 +1,9 @@
+compiled kernels ready (Java 25)
+from omnibone-mainboard.kicad_pcb/.kicad_pro: the shapes of 8 custom pads (a DSN has only their outline's hull), local clearances on 8 pads, solder-mask openings wider than the clearance on 8 pads, the hole clearance, 0.2 mm, kept from vias, 17 holes, 1 texts and drawings on copper, 6 custom rules for clearances and track widths (U1 ball field clearance, U1304 pin clearance, Power-5V minimum width, U1 escape area clearance, Diff-pair neck-down at the pins, Diff pairs at full width away from the pins), what 9 differential pairs ask (gap, width, skew limit) from their net classes and 3 custom rules (Diff-pair neck-down at the pins, PCIe intra-pair skew, Ethernet intra-pair skew), 1 planes without the area a zone of higher priority takes from them
+rules: trace 0.2 mm, clearance 0.15 (0.2 for 31 nets) mm, via 0.45/0.25 (0.6/0.3 for 8 nets, 0.8/0.4 for 5 nets) mm; 4 layers, 3380 pads
+9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit 0.13 to 0.15 mm): not routed as pairs yet, each net by itself; reported on after the routing
+from omnibone-mainboard.kicad_pro: edge clearance 0.3 mm
+6 nets have a copper plane and are not routed as traces: +1V0, +3V3, +5V, BUS_5V, GND, MGTAVTT
+layers GND, PWR are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)
+1 area forbids vias and lets traces through
+local state check on: 1 wires checked at after commit of 301

@@ -1,0 +1,9 @@
+ALU                  runs 9/9 open    0 ->    0  vias    36 ->   275  copper -9.11%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->    16  copper -2.91%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   660 ->  1003  copper -8.99%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     1  copper +0.48%
+blinkSP1             runs 9/9 open    1 ->    2  vias   321 ->   355  copper -0.98%
+km11g-big            runs 9/9 open    6 ->   11  vias  2952 ->  2938  copper -1.68%
+km11g-small          runs 9/9 open    0 ->    0  vias  2033 ->  1983  copper -1.92%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->    45  copper +18.33%
+ulx3s                runs 9/9 open 3453 -> 3453  vias  1360 ->  1396  copper -5.93%

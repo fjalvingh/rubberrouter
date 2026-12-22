@@ -1,0 +1,24 @@
+diff --git a/src/main/java/to/etc/weaveengine/topo/Sites.java b/src/main/java/to/etc/weaveengine/topo/Sites.java
+index fdbae8c..36acef3 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Sites.java
++++ b/src/main/java/to/etc/weaveengine/topo/Sites.java
+@@ -139,12 +139,15 @@ public final class Sites {
+    * the polygon it is checked as), clearance, half a trace, and the hole's own radius, since the
+    * vertices are not at the centre. (The clearance is the via's net's, or its own where it asks
+    * more: {@link Rules#viaClearance}. A trace of a class that asks more carries that itself.)
++   *
++   * <p>The trace that ends on the via is copper there as well: it ends in a round cap about the
++   * via's centre, and where it is wider than the via (a 2 mm supply trace on a 0.45 mm via) that
++   * cap is what stands out furthest. The larger of the two is kept from.
+    */
+   public static double keepOff(Rules rules, int net) {
+-    return rules.viaDiameter / 2.0 / Math.cos(Math.PI / 16.0)
+-        + rules.apart(net, rules.viaClearance)
+-        + rules.baseWidth() / 2.0
+-        + SITE_RADIUS;
++    double via = rules.viaDiameter / 2.0 / Math.cos(Math.PI / 16.0) + rules.apart(net, rules.viaClearance);
++    double end = net < 0 ? 0.0 : rules.width(net) / 2.0 + rules.clearance(net);
++    return Math.max(via, end) + rules.baseWidth() / 2.0 + SITE_RADIUS;
+   }
+ 
+   /** Distance from {@code point} to the nearest edge of triangle {@code t} (negative outside it). */

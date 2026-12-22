@@ -1,0 +1,15 @@
+A = build/perturb/K-padedge, B = build/perturb/Q-penload
+
+Routed, vias, copper: median (min to max). B-A: per perturbation, over those where both routed as many with as many violations.
+
+| board | runs | routed A | routed B | B routed more / same / fewer | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ALU | 9 | 409 / 409 | 409 | 0 / 9 / 0 | 3 (2 to 6) | 3 (2 to 6) | 0 | 0.00 | 22.7 (19.5 to 24.1) | 27.6 (22.2 to 52.7) |
+| Micromouse2026PCB | 9 | 69 / 69 | 69 | 0 / 9 / 0 | 0 (0 to 1) | 0 (0 to 1) | 0 | 0.00 | 4.6 (3.8 to 5.1) | 6.1 (3.7 to 8.0) |
+| RAM Selector Tree | 9 | 400 / 400 | 400 | 0 / 9 / 0 | 80 (54 to 94) | 80 (54 to 95) | 0 (-6 to 9) | -0.06 (-5.92 to 0.23) | 326.4 (273.6 to 466.2) | 476.8 (294.6 to 736.3) |
+| Word of RAM | 9 | 85 / 85 | 85 | 0 / 9 / 0 | 0 | 0 | 0 | 0.00 (0.00 to 0.58) | 4.2 (3.9 to 5.0) | 6.3 (4.1 to 8.1) |
+| blinkSP1 | 9 | 58 / 59 | 58 | 0 / 9 / 0 | 36 (29 to 42) | 35 (29 to 42) | 0 (-2 to 0) | 0.00 (-9.86 to 0.00) | 9.9 (8.6 to 15.3) | 15.9 (9.3 to 21.1) |
+| km11g-big | 9 | 398 (397 to 399) / 399 | 398 (397 to 399) | 3 / 3 / 3 | 308 (297 to 336) | 313 (300 to 336) | 3 (-11 to 3) | 1.17 (-0.92 to 4.81) | 548.1 (276.9 to 593.0) | 729.0 (470.2 to 1125.9) |
+| km11g-small | 9 | 238 / 238 | 238 | 0 / 9 / 0 | 230 (227 to 248) | 230 (222 to 237) | 0 (-15 to 7) | -0.08 (-2.87 to 7.87) | 50.9 (44.5 to 63.8) | 87.5 (43.8 to 128.8) |
+| omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 | 13 | 0 | 0.00 | 3.2 (2.9 to 3.3) | 4.4 (3.2 to 5.6) |
+| ulx3s | 9 | 235 (235 to 236) / 620 | 235 (235 to 236) | 0 / 9 / 0 | 157 (154 to 162) | 157 (154 to 162) | 0 (-6 to 0) | 0.00 (-0.53 to 8.38) | 131.1 (117.1 to 163.7) | 234.6 (116.0 to 339.3) |

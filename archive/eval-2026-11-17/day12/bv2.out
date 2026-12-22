@@ -1,0 +1,6 @@
+2026-12-12 12:05:45 start bv3 (43 GB available)
+bv3: 130.08 s 5041268 KB | laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only); 47 of 1220 lines of the other nets cross a laid pair, 20 on a layer of both their ends (priced at 3.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH_TRD1 2, /mpu/ETH_TRD2 1, /mpu/ETH_TRD3 0, /mpu/MPU_PCIE_CLK 14, /mpu/MPU_PCIE_RX 12, PCIE_FPGA_TX 4, PCIE_MPU_T | over: 0
+2026-12-12 12:07:55 start bv5 (42 GB available)
+bv5: 131.43 s 4454260 KB | laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only); 54 of 1220 lines of the other nets cross a laid pair, 22 on a layer of both their ends (priced at 5.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH_TRD1 0, /mpu/ETH_TRD2 2, /mpu/ETH_TRD3 0, /mpu/MPU_PCIE_CLK 7, /mpu/MPU_PCIE_RX 17, PCIE_FPGA_TX 4, PCIE_MPU_TX | over: 0
+2026-12-12 12:10:06 start bv20 (41 GB available)
+bv20: 137.54 s 4881604 KB | laid alone first: 9 of 9, the run ends there (-Dwe.pairs.only); 51 of 1220 lines of the other nets cross a laid pair, 24 on a layer of both their ends (priced at 20.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH_TRD1 2, /mpu/ETH_TRD2 2, /mpu/ETH_TRD3 2, /mpu/MPU_PCIE_CLK 14, /mpu/MPU_PCIE_RX 1, PCIE_FPGA_TX 4, PCIE_MPU_T | over: 0

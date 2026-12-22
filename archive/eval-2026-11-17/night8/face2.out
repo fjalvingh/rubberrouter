@@ -1,0 +1,8 @@
+== start 2026-12-08 23:36:57 46 GB available
+jf1 (-Dwe.pairs.faceApart=8, seed 1): 115/118 routed; 9 routed as a pair; 284.76 s 5111624 KB
+  unrouted: /mpu/ETH_TRD3 (pair): J1601-8/J1601-9 -> J1603-3/J1603-5: no room in 3 gaps on its way (the first on F.Cu between pad J1603-1 and pad J1603-4/J1603-6); 1 trace in the way (a trace of /mpu/ETH_TRD1 (pair))
+jf0 (-Dwe.pairs.faceApart=8, seed 0): 115/118 routed; 9 routed as a pair; 285.06 s 5144752 KB
+  unrouted: /mpu/ETH_TRD3 (pair): J1601-8/J1601-9 -> J1603-3/J1603-5: no room in 3 gaps on its way (the first on F.Cu between pad J1603-1 and pad J1603-4/J1603-6); 1 trace in the way (a trace of /mpu/ETH_TRD1 (pair))
+jf2 (-Dwe.pairs.faceApart=8, seed 2): 115/118 routed; 9 routed as a pair; 274.23 s 5151604 KB
+  unrouted: /mpu/ETH_TRD3 (pair): J1601-8/J1601-9 -> J1603-3/J1603-5: no room in 3 gaps on its way (the first on F.Cu between pad J1603-1 and pad J1603-4/J1603-6); 1 trace in the way (a trace of /mpu/ETH_TRD1 (pair))
+== face2 done 2026-12-08 23:46:16

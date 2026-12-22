@@ -1,0 +1,12 @@
+17:56:29 pocketbeagle build/eval-2026-11-17/pb-st0 rc 0
+ratsnest 2358 connections, 2312 open in 712 nets
+18:02:03 pocketbeagle build/eval-2026-11-17/pb-st1 rc 0
+ratsnest 2358 connections, 2312 open in 712 nets
+18:07:29 pocketbeagle build/eval-2026-11-17/pb-st2 rc 0
+ratsnest 2358 connections, 2312 open in 712 nets
+19:08:32 glasgow build/eval-2026-11-17/glasgow-st0 rc 0
+19:58:31 mainboard build/eval-2026-11-17/mainboard-st3 rc 0
+warning  via_dangling                 15
+unconnected_items (capped): 26
+ratsnest 2358 connections, 26 open in 24 nets
+19:59:58 chain19 done

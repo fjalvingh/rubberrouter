@@ -1,0 +1,15 @@
+2026-12-16 15:09:54 p0 (-Dwe.pairs.others=0 --seed 0): 449.51 s 7275332 KB | laid alone first: 21 of 29 | 
+2026-12-16 15:12:15 c2 ( --seed 2): 588.94 s 7256260 KB | laid alone first: 23 of 29 | 
+2026-12-16 15:24:09 c1 ( --seed 1): 854.97 s 7297088 KB | laid alone first: 22 of 29 | LVDS/Z9 
+2026-12-16 15:26:20 w0 (-Dwe.rescue.walled=true --seed 0): 809.64 s 7295892 KB | laid alone first: 22 of 29 | LVDS/Z11 
+2026-12-16 15:40:52 d0 (-Dwe.rescue.debug=Z11 --seed 0): 828.35 s 7295844 KB | laid alone first: 22 of 29 | LVDS/Z11 
+2026-12-16 15:41:27 d1 (-Dwe.rescue.debug=Z9 --seed 1): 862.10 s 7317212 KB | laid alone first: 22 of 29 | LVDS/Z9 
+2026-12-16 15:55:58 e0 (-Dwe.rescue.debug=Z11 --seed 0): 835.56 s 7250680 KB | laid alone first: 22 of 29 | LVDS/Z11 
+2026-12-16 15:56:24 e1 (-Dwe.rescue.debug=Z9 --seed 1): 860.27 s 7269148 KB | laid alone first: 22 of 29 | LVDS/Z9 
+2026-12-16 19:05:09 g1 (-Dwe.rescue.regroup=8 -Dwe.rescue.debug=Z9 --seed 1): 942.79 s 7302032 KB | laid alone first: 22 of 29 | LVDS/Z9 
+2026-12-16 19:05:50 g0 (-Dwe.rescue.regroup=8 -Dwe.rescue.debug=Z11 --seed 0): 984.85 s 7306620 KB | laid alone first: 22 of 29 | LVDS/Z15 
+2026-12-16 19:19:56 h0 (-Dwe.rescue.regroup=8 -Dwe.rescue.debug=Z11 --seed 0): 806.36 s 7355260 KB | laid alone first: 22 of 29 | LVDS/Z15 
+2026-12-16 19:36:55 k1 (-Dwe.rescue.regroup=12 -Dwe.rescue.debug=Z9 --seed 1): 966.51 s 7351796 KB | laid alone first: 22 of 29 | LVDS/Z9 
+2026-12-16 19:38:00 k0 (-Dwe.rescue.regroup=12 -Dwe.rescue.debug=Z11 --seed 0): 1032.74 s 7335384 KB | laid alone first: 22 of 29 | LVDS/Z15 
+2026-12-16 19:45:19 q1 (-Dwe.pairs.others=0 -Dwe.rescue.debug=Z9 --seed 1): 406.17 s 7045364 KB | laid alone first: 21 of 29 | 
+2026-12-16 19:45:55 q0 (-Dwe.pairs.others=0 -Dwe.rescue.debug=Z11 --seed 0): 442.71 s 7340652 KB | laid alone first: 21 of 29 | 

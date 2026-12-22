@@ -1,0 +1,623 @@
+diff --git a/src/main/java/to/etc/weaveengine/Parallel.java b/src/main/java/to/etc/weaveengine/Parallel.java
+index 7e6c89c..4065762 100644
+--- a/src/main/java/to/etc/weaveengine/Parallel.java
++++ b/src/main/java/to/etc/weaveengine/Parallel.java
+@@ -158,6 +158,95 @@ public final class Parallel {
+     }
+   }
+ 
++  /** The threads that help with {@link #share}; made as they are needed, gone when idle. */
++  private static final ExecutorService HELPERS =
++      new java.util.concurrent.ThreadPoolExecutor(
++          0,
++          Math.max(1, Runtime.getRuntime().availableProcessors()),
++          30L,
++          java.util.concurrent.TimeUnit.SECONDS,
++          new java.util.concurrent.SynchronousQueue<>(),
++          r -> {
++            Thread t =
++                new Thread(
++                    () -> {
++                      INSIDE.set(true);
++                      r.run();
++                    },
++                    "weave-helper");
++            t.setDaemon(true);
++            return t;
++          },
++          (r, pool) -> {}); // (no thread free: the caller does that share of the work itself)
++
++  /**
++   * {@code [fn(shared, item) for item in items]} for work that only reads {@code shared}, on up
++   * to {@code threads} threads, the caller's among them. Unlike {@link #run} it may be called
++   * inside a worker: the caller takes items like any helper, so it never waits for a thread to
++   * come free. Order is kept, and the result does not depend on the number of threads.
++   */
++  public static <S, I, R> List<R> share(BiFunction<S, I, R> fn, S shared, List<I> items, int threads) {
++    List<I> all = List.copyOf(items);
++    int n = all.size();
++    List<R> out = new ArrayList<>(n);
++    if (Math.min(threads, n) <= 1) {
++      for (I item : all) {
++        out.add(fn.apply(shared, item));
++      }
++      return out;
++    }
++    Object[] got = new Object[n];
++    AtomicInteger next = new AtomicInteger();
++    java.util.concurrent.atomic.AtomicReference<Throwable> failed = new java.util.concurrent.atomic.AtomicReference<>();
++    java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(n);
++    Runnable work =
++        () -> {
++          for (int i = next.getAndIncrement(); i < n; i = next.getAndIncrement()) {
++            try {
++              if (failed.get() == null) {
++                got[i] = fn.apply(shared, all.get(i));
++              }
++            } catch (Throwable t) {
++              failed.compareAndSet(null, t);
++            } finally {
++              done.countDown();
++            }
++          }
++        };
++    for (int k = 1; k < Math.min(threads, n); k++) {
++      HELPERS.execute(work);
++    }
++    work.run();
++    boolean interrupted = false;
++    while (true) {
++      try {
++        done.await();
++        break;
++      } catch (InterruptedException e) {
++        interrupted = true;
++      }
++    }
++    if (interrupted) {
++      Thread.currentThread().interrupt();
++    }
++    Throwable t = failed.get();
++    if (t instanceof RuntimeException r) {
++      throw r;
++    }
++    if (t instanceof Error e) {
++      throw e;
++    }
++    if (t != null) {
++      throw new IllegalStateException(t);
++    }
++    for (Object o : got) {
++      @SuppressWarnings("unchecked")
++      R r = (R) o;
++      out.add(r);
++    }
++    return out;
++  }
++
+   /**
+    * Like {@link #run}, but stops at the first item, in order, whose result {@code accept} approves,
+    * and returns the results up to and including it (all of them if none is accepted). Later items
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 7cb6d8e..5eb51e0 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -1244,10 +1244,16 @@ public final class Router {
+               heat.get(heat.size() - 1) + 1,
+               count));
+       Parallel.StopFlag stop = Parallel.stopFlag(cancel);
++      // (each variant is one thread; the workers beyond that are shared out among them for the
++      // searches of a batch)
++      int share = Math.max(1, (ctx.workers == null ? Parallel.cpuCount() : ctx.workers) / heat.size());
+       List<Outcome> found =
+           new ArrayList<>(
+               Parallel.firstAccepted(
+-                  (g, index) -> variantTask(g, drcRounds, dropViolators, stop, resumed, index),
++                  (g, index) -> {
++                    g.share = share;
++                    return variantTask(g, drcRounds, dropViolators, stop, resumed, index);
++                  },
+                   given,
+                   heat,
+                   outcome -> false,
+diff --git a/src/main/java/to/etc/weaveengine/plan/Candidates.java b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+index 1ca9597..f372aad 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Candidates.java
++++ b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+@@ -276,19 +276,14 @@ public final class Candidates {
+ 
+   /**
+    * Phase 1 candidates for every connection. Read-only on the state, so the connections are spread
+-   * over workers (section 3 rule 7), each on its own copy of the context (the searches keep caches
+-   * in the maps).
++   * over workers (section 3 rule 7), all on the one context ({@link Context#ready}).
+    */
+   public static Map<Integer, List<Candidate>> generateAll(Context ctx) {
+     List<Integer> ids = new ArrayList<>(ctx.conns.keySet());
++    ctx.ready();
+     List<List<Candidate>> found =
+-        Parallel.run(
+-            (Context c, Integer w) -> generate(c, c.conns.get(w)),
+-            ctx,
+-            ids,
+-            ctx.workers,
+-            2,
+-            Context::copy);
++        Parallel.share(
++            (Context c, Integer w) -> generate(c, c.conns.get(w)), ctx, ids, ctx.batchThreads());
+     Map<Integer, List<Candidate>> out = new LinkedHashMap<>();
+     for (int i = 0; i < ids.size(); i++) {
+       out.put(ids.get(i), found.get(i));
+@@ -339,7 +334,8 @@ public final class Candidates {
+    * Python yields them).
+    *
+    * <p>Routes are computed for {@code params.batch} connections at a time against one snapshot of
+-   * the state, in parallel; the sink commits each route before the next one is handed it. A route
++   * the state, in parallel (the searches only read it, {@link Context#ready}, so they share it,
++   * also inside a raced variant); the sink commits each route before the next one is handed it. A route
+    * that an earlier commit of the same batch has invalidated is recomputed on the spot. The outcome
+    * depends on the batch size but not on the number of workers.
+    */
+@@ -351,7 +347,8 @@ public final class Candidates {
+     int size = Math.max(1, ctx.params.batch);
+     for (int at = 0; at < wireIds.size(); at += size) {
+       List<Integer> chunk = wireIds.subList(at, Math.min(at + size, wireIds.size()));
+-      List<Plan> routes = Parallel.run(compute, ctx, chunk, ctx.workers, 2, Context::copy);
++      ctx.ready();
++      List<Plan> routes = Parallel.share(compute, ctx, chunk, ctx.batchThreads());
+       for (int i = 0; i < chunk.size(); i++) {
+         int w = chunk.get(i);
+         Plan r = routes.get(i);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 83dc35a..9bd5dab 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -54,6 +54,9 @@ public final class Context {
+   /** null = all cores; 1 = this thread only. */
+   public Integer workers;
+ 
++  /** Inside a raced variant: the threads this variant may use for a batch of searches. */
++  public int share = 1;
++
+   public Progress progress;
+ 
+   /** Live events for a front end (see {@link Events}). */
+@@ -206,6 +209,7 @@ public final class Context {
+   public Context copy() {
+     Context c = new Context(this);
+     c.workers = workers;
++    c.share = share;
+     c.progress = progress;
+     c.events = events;
+     c.variant = variant;
+@@ -554,6 +558,32 @@ public final class Context {
+     return legal.get(this);
+   }
+ 
++  /**
++   * The threads the searches of a batch may use here. A variant raced with others has its share
++   * of the workers ({@link #share}, set where the race starts); else all of them.
++   */
++  public int batchThreads() {
++    if (Parallel.inside()) {
++      return Math.max(1, share);
++    }
++    return workers == null ? Parallel.cpuCount() : workers;
++  }
++
++  /**
++   * Brings up to date what searches fill in as they go (the transitions of changed edges, the
++   * grid for locating points, the legal places for vias). After it, and until something is
++   * committed or ripped, a search only reads the context, and several may run on it at once
++   * ({@link Parallel#share}); what they keep for themselves is per thread ({@code Kernel.get},
++   * {@code Search.own}).
++   */
++  public void ready() {
++    for (Layer layer : layers) {
++      layer.pmap.catchUp();
++      Paths.ready(layer.pmap);
++    }
++    legal();
++  }
++
+   public double[] padCentre(int pad) {
+     for (Layer layer : layers) {
+       double[] c = layer.pmap.padCentre.get(pad);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Paths.java b/src/main/java/to/etc/weaveengine/plan/Paths.java
+index f2e4d48..7222544 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Paths.java
++++ b/src/main/java/to/etc/weaveengine/plan/Paths.java
+@@ -139,20 +139,232 @@ public final class Paths {
+ 
+   // ---- locating points ----
+ 
+-  /** What {@link #locate} keeps on the map: the triangles sorted into cells. */
++  /**
++   * With {@code -Dwe.check.locate=true}: after every update the cells are compared with what a
++   * fresh sorting of all triangles gives (slow; for tests and for hunting a stale cell).
++   */
++  public static boolean checkLocate = Boolean.getBoolean("we.check.locate");
++
++  /**
++   * What {@link #locate} keeps on the map: the triangles sorted into cells, each cell a chain of
++   * nodes. Kept up to date triangle by triangle: a via site made, moved or taken out changes a
++   * handful of triangles, and sorting all of them again for that took a sixth of a run.
++   */
+   private static final class LocateGrid {
+     double x0;
+     double y0;
+     double cell;
+     int nx;
+     int ny;
+-    int[] start;
+-    int[] items = new int[0];
++    /** Per cell its first node (-1: none). */
++    int[] head;
++
++    /** Per node the next of its cell, and its triangle; {@code free}: the chain of unused nodes. */
++    int[] next = new int[0];
++
++    int[] tri = new int[0];
++    int free = -1;
++    int used = 0;
++
++    /** Per triangle the cells it is in: i0, i1, j0, j1 (i0 > i1 or j0 > j1: none). */
++    int[] reg = new int[0];
++
++    /** Per edge the triangles it had when last seen. */
++    int[] edgeT = new int[0];
++
++    /** {@code pmap.changes} when the cells were last brought up to date (-1: never). */
++    long seen = -1;
++
++    int[] dirty = new int[64];
++
++    void range(PlanarMap pmap, int t, int[] out) {
++      int a = pmap.triV[3 * t];
++      int b = pmap.triV[3 * t + 1];
++      int c = pmap.triV[3 * t + 2];
++      double[] vx = pmap.vx;
++      double[] vy = pmap.vy;
++      out[0] = Math.max((int) Math.floor((Math.min(vx[a], Math.min(vx[b], vx[c])) - x0) / cell), 0);
++      out[1] = Math.min((int) Math.floor((Math.max(vx[a], Math.max(vx[b], vx[c])) - x0) / cell), nx - 1);
++      out[2] = Math.max((int) Math.floor((Math.min(vy[a], Math.min(vy[b], vy[c])) - y0) / cell), 0);
++      out[3] = Math.min((int) Math.floor((Math.max(vy[a], Math.max(vy[b], vy[c])) - y0) / cell), ny - 1);
++    }
++
++    void take(int t) {
++      if (4 * t + 3 >= reg.length) {
++        return;
++      }
++      for (int i = reg[4 * t]; i <= reg[4 * t + 1]; i++) {
++        for (int j = reg[4 * t + 2]; j <= reg[4 * t + 3]; j++) {
++          int c = i * ny + j;
++          int before = -1;
++          int node = head[c];
++          while (tri[node] != t) {
++            before = node;
++            node = next[node];
++          }
++          if (before < 0) {
++            head[c] = next[node];
++          } else {
++            next[before] = next[node];
++          }
++          next[node] = free;
++          free = node;
++        }
++      }
++      reg[4 * t] = 0;
++      reg[4 * t + 1] = -1;
++    }
++
++    void put(PlanarMap pmap, int t, int[] r) {
++      if (4 * t + 3 >= reg.length) {
++        int had = reg.length;
++        reg = Arrays.copyOf(reg, Math.max(4 * (t + 1), 2 * had));
++        for (int k = had; k < reg.length; k += 4) {
++          reg[k] = 0;
++          reg[k + 1] = -1;
++          reg[k + 2] = 0;
++          reg[k + 3] = -1;
++        }
++      }
++      range(pmap, t, r);
++      System.arraycopy(r, 0, reg, 4 * t, 4);
++      for (int i = r[0]; i <= r[1]; i++) {
++        for (int j = r[2]; j <= r[3]; j++) {
++          int node = free;
++          if (node >= 0) {
++            free = next[node];
++          } else {
++            if (used >= next.length) {
++              int n = Math.max(1024, 2 * next.length);
++              next = Arrays.copyOf(next, n);
++              tri = Arrays.copyOf(tri, n);
++            }
++            node = used++;
++          }
++          int c = i * ny + j;
++          tri[node] = t;
++          next[node] = head[c];
++          head[c] = node;
++        }
++      }
++    }
++
++    private final int[] r = new int[4];
++
++    /** The cells as the map is now. */
++    void update(PlanarMap pmap) {
++      int edges = pmap.edgeV.length / 2;
++      if (seen < 0) {
++        for (int t = 0; t < pmap.numTriangles; t++) {
++          put(pmap, t, r);
++        }
++        edgeT = Arrays.copyOf(pmap.edgeT, 2 * edges);
++      } else {
++        // The triangles whose shape has changed are those of the edges changed since: the ones an
++        // edge had, and the ones it has now.
++        if (edgeT.length < 2 * edges) {
++          int had = edgeT.length;
++          edgeT = Arrays.copyOf(edgeT, 2 * edges);
++          Arrays.fill(edgeT, had, edgeT.length, -1);
++        }
++        long[] changed = pmap.edgeChanged;
++        int n = 0;
++        boolean listed = !pmap.movedMany;
++        int count = listed ? pmap.movedEdges.size() : edges;
++        for (int q = 0; q < count; q++) {
++          int e = listed ? pmap.movedEdges.get(q) : q;
++          if (changed[e] > seen) {
++            if (n + 4 > dirty.length) {
++              dirty = Arrays.copyOf(dirty, 2 * dirty.length);
++            }
++            dirty[n++] = edgeT[2 * e];
++            dirty[n++] = edgeT[2 * e + 1];
++            dirty[n++] = edgeT[2 * e] = pmap.edgeT[2 * e];
++            dirty[n++] = edgeT[2 * e + 1] = pmap.edgeT[2 * e + 1];
++          }
++        }
++        for (int k = 0; k < n; k++) {
++          if (dirty[k] >= 0) {
++            take(dirty[k]);
++          }
++        }
++        for (int k = 0; k < n; k++) {
++          int t = dirty[k];
++          if (t >= 0 && t < pmap.numTriangles && (4 * t + 3 >= reg.length || reg[4 * t] > reg[4 * t + 1])) {
++            put(pmap, t, r);
++          }
++        }
++      }
++      seen = pmap.changes;
++      pmap.movedEdges.clear();
++      pmap.movedMany = false;
++      if (checkLocate) {
++        for (int t = 0; t < pmap.numTriangles; t++) {
++          range(pmap, t, r);
++          boolean none = r[0] > r[1] || r[2] > r[3];
++          boolean had = 4 * t + 3 < reg.length && reg[4 * t] <= reg[4 * t + 1] && reg[4 * t + 2] <= reg[4 * t + 3];
++          if (none != !had
++              || (had && (r[0] != reg[4 * t] || r[1] != reg[4 * t + 1] || r[2] != reg[4 * t + 2] || r[3] != reg[4 * t + 3]))) {
++            throw new IllegalStateException(
++                "the cells of triangle " + t + " are out of date: " + Arrays.toString(r)
++                    + ", kept " + (had ? Arrays.toString(Arrays.copyOfRange(reg, 4 * t, 4 * t + 4)) : "none"));
++          }
++        }
++      }
++    }
+   }
+ 
+-  /** Triangle of the map containing each point (-1 = none). */
++  /** Triangle of the map containing each point (-1 = none): of several, the one with the lowest number. */
+   public static int[] locate(PlanarMap pmap, double[] px, double[] py) {
+     int[] out = new int[px.length];
++    LocateGrid grid = grid(pmap);
++    int[] triV = pmap.triV;
++    double[] vx = pmap.vx;
++    double[] vy = pmap.vy;
++    for (int n = 0; n < px.length; n++) {
++      double x = px[n];
++      double y = py[n];
++      out[n] = -1;
++      double fi = Math.floor((x - grid.x0) / grid.cell);
++      double fj = Math.floor((y - grid.y0) / grid.cell);
++      if (fi < 0 || fj < 0 || fi >= grid.nx || fj >= grid.ny) {
++        continue;
++      }
++      int best = Integer.MAX_VALUE;
++      for (int node = grid.head[(int) fi * grid.ny + (int) fj]; node >= 0; node = grid.next[node]) {
++        int t = grid.tri[node];
++        if (t >= best) {
++          continue;
++        }
++        boolean inside = true;
++        for (int k = 0; k < 3; k++) {
++          int a = triV[3 * t + (k + 1) % 3];
++          int c = triV[3 * t + (k + 2) % 3];
++          if ((vx[c] - vx[a]) * (y - vy[a]) - (vy[c] - vy[a]) * (x - vx[a]) < -1e-12) {
++            inside = false;
++            break;
++          }
++        }
++        if (inside) {
++          best = t;
++        }
++      }
++      if (best != Integer.MAX_VALUE) {
++        out[n] = best;
++      }
++    }
++    return out;
++  }
++
++  /**
++   * Brings the grid of {@link #locate} up to date with the map. After it, and until the map
++   * changes, locating only reads: several threads may then locate on one map at once.
++   */
++  public static void ready(PlanarMap pmap) {
++    grid(pmap);
++  }
++
++  private static LocateGrid grid(PlanarMap pmap) {
+     LocateGrid grid = (LocateGrid) pmap.attached.get("_locate_grid");
+     if (grid == null) {
+       // The triangles sorted into cells, about two cells to a triangle. The board's extent, not
+@@ -166,56 +378,16 @@ public final class Paths {
+               / Math.max(16.0, Math.sqrt(2.0 * pmap.numTriangles));
+       grid.nx = (int) ((b[2] - b[0]) / grid.cell) + 1;
+       grid.ny = (int) ((b[3] - b[1]) / grid.cell) + 1;
+-      grid.start = new int[grid.nx * grid.ny + 1];
++      grid.head = new int[grid.nx * grid.ny];
++      Arrays.fill(grid.head, -1);
+       pmap.attached.put("_locate_grid", grid);
+       pmap.moved = true;
+     }
+-    if (pmap.moved) {
+-      int need =
+-          Kernel.cells(
+-              pmap.triV,
+-              pmap.numTriangles,
+-              pmap.vx,
+-              pmap.vy,
+-              grid.x0,
+-              grid.y0,
+-              grid.cell,
+-              grid.nx,
+-              grid.ny,
+-              grid.start,
+-              grid.items);
+-      if (need > grid.items.length) {
+-        grid.items = new int[2 * need];
+-        Kernel.cells(
+-            pmap.triV,
+-            pmap.numTriangles,
+-            pmap.vx,
+-            pmap.vy,
+-            grid.x0,
+-            grid.y0,
+-            grid.cell,
+-            grid.nx,
+-            grid.ny,
+-            grid.start,
+-            grid.items);
+-      }
++    if (pmap.moved || grid.seen != pmap.changes) {
++      grid.update(pmap);
+       pmap.moved = false;
+     }
+-    Kernel.locate(
+-        pmap.triV,
+-        pmap.vx,
+-        pmap.vy,
+-        px,
+-        py,
+-        out,
+-        grid.x0,
+-        grid.y0,
+-        grid.cell,
+-        grid.nx,
+-        grid.ny,
+-        grid.start,
+-        grid.items);
+-    return out;
++    return grid;
+   }
+ 
+   /** The triangle of the map containing one point (-1 = none). */
+diff --git a/src/main/java/to/etc/weaveengine/topo/PlanarMap.java b/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
+index 3dc063f..671705c 100644
+--- a/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
++++ b/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
+@@ -15,6 +15,7 @@ import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Locals;
+ import to.etc.weaveengine.board.Pad;
+ import to.etc.weaveengine.geom.Geo;
++import to.etc.weaveengine.util.IntList;
+ import to.etc.weaveengine.geom.Capacity;
+ import to.etc.weaveengine.geom.Exits;
+ import to.etc.weaveengine.geom.FreeSpace;
+@@ -183,11 +184,23 @@ public final class PlanarMap {
+   /** Per edge: {@code changes} when it, or a triangle at it, last changed. */
+   public long[] edgeChanged;
+ 
++  /**
++   * The edges changed since the grid for locating points last took them ({@code Paths.locate}),
++   * while they are few; {@link #movedMany} once there are more than it is worth listing (the grid
++   * then looks at every edge's {@link #edgeChanged}).
++   */
++  public final IntList movedEdges = new IntList();
++
++  public boolean movedMany;
++
++  /** How many changed edges are listed before {@link #movedMany} is set. */
++  public static final int MOVED_LISTED = 4096;
++
+   /**
+    * Caches other modules attach to the map (the Python's {@code pmap.__dict__["_name"]}), by that
+    * name.
+    */
+-  public final Map<String, Object> attached = new LinkedHashMap<>();
++  public final Map<String, Object> attached = new java.util.concurrent.ConcurrentHashMap<>();
+ 
+   /**
+    * Everything {@code topo.Sites} did to the map since it was built ({@code Sites.log}; the
+@@ -268,6 +281,7 @@ public final class PlanarMap {
+     m.moved = moved;
+     m.changes = changes;
+     m.edgeChanged = edgeChanged.clone();
++    m.movedMany = true; // (its grid is made afresh)
+     // The sites, each once, wherever they are referred to.
+     Map<Site, Site> twin = new IdentityHashMap<>();
+     Function<Site, Site> of = s -> twin.computeIfAbsent(s, Site::copy);
+diff --git a/src/main/java/to/etc/weaveengine/topo/Search.java b/src/main/java/to/etc/weaveengine/topo/Search.java
+index 9749213..58cb01b 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Search.java
++++ b/src/main/java/to/etc/weaveengine/topo/Search.java
+@@ -352,11 +352,16 @@ public final class Search {
+    * (gates, and the places on each), the net's pads on this layer (if the wire may go {@code
+    * through} them) and how far its wires are from everywhere. Kept while neither the wires nor the
+    * map change: a connection is searched several times over before anything moves. (As in the
+-   * Python, the key does not name the state: two states on one map at one epoch share it.)
++   * Python, the key does not name the state: two states on one map at one epoch share it.) One
++   * is kept per thread: the searches of a batch read one map at once, each for another net.
+    */
++  @SuppressWarnings("unchecked")
+   private static Own own(PlanarMap pmap, TopoState state, int net, boolean through) {
+     OwnKey key = new OwnKey(net, through, state.epoch, pmap.changes);
+-    Own kept = (Own) pmap.attached.get("_own");
++    Map<Thread, Own> mine =
++        (Map<Thread, Own>)
++            pmap.attached.computeIfAbsent("_own", k -> new java.util.concurrent.ConcurrentHashMap<Thread, Own>());
++    Own kept = mine.get(Thread.currentThread());
+     if (kept == null || !kept.key().equals(key)) {
+       Map<Integer, Long> riding = state.beside(net);
+       NetPads byNet = (NetPads) pmap.attached.get("_net_pads");
+@@ -379,7 +384,7 @@ public final class Search {
+         i++;
+       }
+       kept = new Own(key, at, places, pads, riding.isEmpty() ? NOWHERE : far(pmap, at));
+-      pmap.attached.put("_own", kept);
++      mine.put(Thread.currentThread(), kept);
+     }
+     return kept;
+   }
+diff --git a/src/main/java/to/etc/weaveengine/topo/Sites.java b/src/main/java/to/etc/weaveengine/topo/Sites.java
+index fdbae8c..874066d 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Sites.java
++++ b/src/main/java/to/etc/weaveengine/topo/Sites.java
+@@ -427,7 +427,13 @@ public final class Sites {
+   private static void refresh(PlanarMap pmap, int... edges) {
+     pmap.moved = true;
+     pmap.changes++;
++    if (pmap.movedEdges.size() + edges.length > PlanarMap.MOVED_LISTED) {
++      pmap.movedMany = true;
++    }
+     for (int e : edges) {
++      if (!pmap.movedMany) {
++        pmap.movedEdges.add(e);
++      }
+       pmap.stale.add(e);
+       pmap.edgeChanged[e] = pmap.changes;
+       if (PlanarMap.TRACK) {

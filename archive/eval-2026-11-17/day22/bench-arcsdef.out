@@ -1,0 +1,10 @@
+10:10:11 RAM Selector Tree: 200.58 s same | 400/400 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 4.9 s
+10:11:09 km11g-small: 57.37 s same | 242/242 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 4.5 s
+10:11:11 Word of RAM: 2.42 s same | 85/85 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 0.3 s
+10:11:15 km11g-big: 263.69 s same | 396/396 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 2.6 s
+10:11:20 blinkSP1: 5.39 s same | 58/58 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 0.4 s
+10:11:32 ALU: 11.64 s same | 409/409 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 1.9 s
+10:11:34 Micromouse2026PCB: 2.56 s same | 69/69 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 0.4 s
+10:11:36 omnibone-bareboard: 2.03 s same | 33/33 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 0.2 s
+10:14:07 ulx3s: 176.19 s same | 219/607 connections routed | mm; 0 crossings; widths as ruled -> OK | the pass took 2.5 s
+10:14:07 arcsdef done

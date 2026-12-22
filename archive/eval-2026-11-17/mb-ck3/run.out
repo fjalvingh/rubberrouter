@@ -1,0 +1,6 @@
+19:37:14 start
+19:59:45 kill 2897645 after 'routing 2, variant 0, round 20:' + 120 s
+20:23:57 kill 2908442 after 'routing 2, variant 0, repair round 2:' + 120 s
+21:02:54 end 0
+build/eval-2026-11-17/mb-ck3/mainboard.ses build/eval-2026-11-17/mb-ck1/mainboard.ses differ: byte 1391, line 37
+SES DIFFER

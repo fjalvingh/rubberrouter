@@ -1,0 +1,23 @@
+== stubs9 start 2026-12-10 05:34:55, 41 GB available
+11:00:29 mb-n9-s0 rc 0
+mb-n9-s0: 1359/1433 | error    skew_out_of_range            9 ratsnest 2358 connections, 62 open in 11 nets 
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:25:34
+	Maximum resident set size (kbytes): 18211000
+WARNING: variant 2 of 8 failed and is left out: java.lang.IllegalStateException: getX called on empty Point (org.locationtech.jts.geom.Point.getX(Point.java:100))
+  561 pads joined to their net's plane by a via laid in the maps (-Dwe.planes.stubs)
+    at U1: 4 connections and 18 plane pads (C1508-1, C1524-1, C1527-2, C1530-1, C1531-1, C1536-1, C1537-1, C1545-1, C1551-2, C1555-1, C44-1, C44-2 and 6 more) open, 3 with no room in a gap, 1 with traces across the way, 18 with no place for
+    at J1603: 3 connections and 3 plane pads (J1603-22, J1603-43, J1603-8) open, 1 with room now, 1 whose trace broke a rule, 1 with no room in a gap, 3 with no place for a via. In the way: the router's own: a via of GND; traces of /mpu/MPU
+    at J1604: 1 connection and 5 plane pads (J1604-120, J1604-132, J1604-167, J1604-168, J1604-186) open, 1 with room now, 5 with no place for a via. In the way: the router's own: the plane via of J1604-126, the plane via of J1604-125, the 
+    at Q701: 2 connections and 2 plane pads (Q701-1, Q702-1) open, 2 with room now, 2 with no place for a via. In the way: the router's own: the plane via of Q701-4; traces of MD1-L (8), MD0-L (7), /level/G-S3-2 (6), /level/G-S3-1 (6), MD2-
+    at Q803: 2 connections and 2 plane pads (Q803-4, Q804-1) open, 2 with no room in a gap, 2 with no place for a via. In the way: the router's own: a via of /level/G-S4-8; traces of OVERFLOW-L (8), INT-IN-PROG-H (8), LINK-L (8), /level/G-S
+    at U1302: 1 connection and 2 plane pads (C1305-1, C1305-2) open, 1 with no room in a gap, 2 with no place for a via. In the way: traces of /level/F1OFF_DLY (8), SB10 (4), NO_CPU_SENSE (4), +3V3 (4), GND (3), /level/FCPU_CLR_N (2), SB9 (
+    at U801: 1 connection and 2 plane pads (U801-23, U801-24) open, 1 with no room in a gap, 2 with no place for a via. In the way: the router's own: a via of MD11-L, a via of LINK-L, a via of SB15, a via of /level/Q-S4-8, a via of /level/Q
+    at C1606: 2 plane pads (C1606-1, C1610-1) open, 2 with no place for a via. In the way: traces of GND (8), /mpu/SD_DAT0 (4), /mpu/SD_DAT2 (4), /mpu/SD_DAT3 (4), /mpu/SD_PWR_ON (4), /mpu/SD_DAT1 (3), /mpu/SD_DAT0_J (2), /mpu/SD_CLK (2), M
+    at C64: 2 plane pads (C64-1, C64-2) open, 2 with no place for a via. In the way: traces of TS3-L (4), MA8-L (3), LINK-LOAD-L (3), MA10-L (3), TS4-L (3), TP3-H (2), TP4-H (2), TS1-L (2), MA9-L, LD-ADD-ENABLE-L, CPMA-DISABLE-L, C0-L and 3
+    at RN1002: 2 plane pads (RN1002-9, bridge) open, 2 with no place for a via. In the way: the router's own: the plane via of RN1002-10, the plane via of bridge; traces of /level/Q-S6-5 (8), /level/Q-S6-7 (8), /level/Q-S6-8 (7), /level/Q-S
+    at U4: 2 plane pads (C32-1, U4-7) open, 2 with no place for a via. In the way: the router's own: the plane via of U4-3 (2); traces of GND (11), /power/FB2N (7), /power/EN2 (6), /power/EN3 (4), /power/SW2 (4), +1V8 (4)
+  16 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3036 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  6789 x no room for a via site at this point of the triangle
+== stubs9 done 2026-12-10 11:02:11

@@ -1,0 +1,1 @@
+gp (-Dwe.pairs.loose=true -Dwe.pairs.boneFirst=true -Dwe.pairs.viaAhead=-0.5 -Dwe.padArcs=false): rc 0 193/205 routed; 0 of 29 routed as a pair; 358.99 s 4190788 KB

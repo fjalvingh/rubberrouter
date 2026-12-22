@@ -1,0 +1,2 @@
+07:41:11 glasgow build/eval-2026-11-17/glasgow-p0 rc 0
+glasgow-p0: routed 1216 / 1333, per variant 619 [78, 80, 70, 86, 81, 70, 79, 75], wall 12451s | KiCad: hole_clearance 1, starved_thermal 93 | ratsnest 1959 connections, 118 open in 82 nets

@@ -1,0 +1,16 @@
+== start 2026-12-09 11:59:10 33 GB available
+nk0 (-Dwe.pairs.neck=true, seed 0): 38/39 routed; 9 routed as a pair; 123.15 s 5087292 KB
+nkoff0 (, seed 0): 38/39 routed; 9 routed as a pair; 125.02 s 4692588 KB
+nk1 (-Dwe.pairs.neck=true, seed 1): 38/39 routed; 9 routed as a pair; 131.52 s 5083464 KB
+nk2 (-Dwe.pairs.neck=true, seed 2): 38/39 routed; 9 routed as a pair; 132.76 s 5071784 KB
+jn0 (-Dwe.pairs.neck=true, seed 0): 117/118 routed; 9 routed as a pair; 365.33 s 5045096 KB
+jn1 (-Dwe.pairs.neck=true, seed 1): 117/118 routed; 9 routed as a pair; 366.36 s 5005484 KB
+jn2 (-Dwe.pairs.neck=true, seed 2): 117/118 routed; 9 routed as a pair; 338.90 s 5202396 KB
+nkoff0: SES DIFFERS from before
+nk0: SES DIFFERS from before
+nk1: SES DIFFERS from before
+nk2: SES DIFFERS from before
+jn0: SES DIFFERS from before
+jn1: SES DIFFERS from before
+jn2: SES DIFFERS from before
+== neck3 done 2026-12-09 12:15:13

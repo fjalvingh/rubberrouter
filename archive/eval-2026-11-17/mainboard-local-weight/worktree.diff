@@ -1,0 +1,667 @@
+diff --git a/build.gradle b/build.gradle
+index f84a003..e70d241 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -74,6 +74,13 @@ test {
+     }
+ }
+ 
++// Should a test run out of memory, what filled the heap is in build/heapdumps (java_pid<n>.hprof).
++tasks.withType(Test).configureEach {
++    def dumps = layout.buildDirectory.dir('heapdumps').get().asFile
++    jvmArgs '-XX:+HeapDumpOnOutOfMemoryError', "-XX:HeapDumpPath=${dumps}"
++    doFirst { dumps.mkdirs() }
++}
++
+ tasks.register('testSlow', Test) {
+     description = 'Runs the tests tagged slow (the end-to-end and parity routings).'
+     group = 'verification'
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 32a7cbe..29bd9da 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -50,7 +50,7 @@ of the same name; the module's functions are its static methods in camelCase.
+ |---|---|
+ | `Board` | outline (JTS polygon with holes for cutouts), layer names, `Rules`, pads, obstacles, pours, nets, components; `Board.rectangle` for synthetic boards |
+ | `Rules` | trace width, clearance, via diameter, drill and clearance, edge clearance, the routing margin, per-net widths and clearances of the nets in other classes (`netWidth`, `netClearance`; two items keep the larger of their classes' clearances, `between`, `against`, `apart`; the map is built for the smallest, `baseClearance`, and a stricter class's traces carry the difference, `clearanceExtra`), the board's minimum track width from the KiCad project (`minWidth`), the width a narrowed net is drawn at (`netDrawn`), the rules that hold only in places or for some items (`locals`; `pair`, `widthIn`, `maskAt`, `split`, `view` answer with them, and as the classes without); the built-in defaults live here |
+-| `Locals` | custom design rules and neck-downs: the areas they name (rule areas, courtyards) as bits, the rules in file order (the last that holds wins, tested both ways round), a condition being true, false or unknown for an item (`Side`: what it surely and maybe is in); `pair` and `width` exactly for laid copper, `View` for plans: what an item asks at a `Place`, the base width and clearance there, the scale of a gate's capacity; `split` cuts a trace where it crosses an area's edge |
++| `Locals` | custom design rules and neck-downs: the areas they name (rule areas, courtyards) as bits, the rules in file order (the last that holds wins, tested both ways round), a condition being true, false or unknown for an item (`Side`: what it surely and maybe is in); `pair` and `width` exactly for laid copper, `View` for plans: what an item asks at a `Place`, the base width and clearance there, the scale of a gate's capacity and how much of its weight each kind of net puts on a gate there (`shares`); `split` cuts a trace where it crosses an area's edge |
+ | `Pad` | a pad or via: shape per layer, net, hole, local and hole clearance, component |
+ | `Obstacle` | copper that is not a pad: keepout, fixed trace, text, drawing; with its net (or none) and layers |
+ | `Pour` | a zone: its outline, net and layer; a net with a pour is not routed as traces |
+@@ -86,7 +86,7 @@ This is the core (design 6 to 9, 12.2).
+ 
+ | Class | Role |
+ |---|---|
+-| `PlanarMap` | a layer's triangulation as flat arrays: vertices, edges, triangles, neighbours, per-half-edge transitions (`tr`), edge kinds (gate, wall, pad terminal), owners, capacities, pad centres and anchors. Mutable: via sites add and flip edges; every change is logged (`siteLog`) and stamped per edge (`edgeChanged`) |
++| `PlanarMap` | a layer's triangulation as flat arrays: vertices, edges, triangles, neighbours, per-half-edge transitions (`tr`), edge kinds (gate, wall, pad terminal), owners, capacities, where local rules hold the gate's mix (`edgeMix`: what a wire of each kind of net puts on it, `on`), pad centres and anchors. Mutable: via sites add and flip edges; every change is logged (`siteLog`) and stamped per edge (`edgeChanged`) |
+ | `TopoState` | the wires: per gate the ordered wires crossing it (`gateOrder`), per triangle corner the count of wires cutting it, each wire's steps; `insert`, `remove`, `tally` (load, with same-net runs counted once), history prices, stamps, `checkInvariants`, `copy`, `journal` |
+ | `Step` | one step of a wire: gate, triangle, corner, slot |
+ | `Kernel` | the A* over `(half-edge, slot)` nodes (`astar`, design 8), its admissible estimate that knows the net's own copper (`estimate`, 8.4), reading a path back (`walkBack`), locating points in triangles (`cells`, `locate`), and the via points a search may change layer at (`viaPoints`, `roomy`). Hot loops on flat arrays and a per-thread `Workspace` |
+@@ -234,6 +234,14 @@ runs again. The result is kept only if it is better by `Key`.
+   that a snapshot restores the map and a variant's sites travel to the parent.
+ - **Prices**: per gate, the capacity (lowered by DRC feedback), the history
+   (`TopoState.hist`), and the present-congestion factor in `CostParams`.
++- **Weight and load**: a connection's weight (`Connection.weight`) is the room
++  of its class in traces of the board's narrowest net, and a gate's capacity is
++  counted in the same unit. What a wire adds to a gate's load is its weight,
++  except where local rules make nets narrower than their class (the neck
++  inside a ball field): there it adds what its trace takes at that gate
++  (`PlanarMap.on`, from `Locals.View.shares`). The search, the loads of
++  `TopoState` and every test of room use that; the Phase 1 estimates (the
++  demand map, `Select`) keep the whole weight.
+ - **Copper** (`Context.wireCopper`): a wire's length through the middles of
+   its gates, a stretch beside its own net's wire counted at `Kernel.RIDE`
+   (5 %). Refinement, untangle, unvia, replan and the routing's key compare this.
+diff --git a/src/main/java/to/etc/weaveengine/bench/Perturb.java b/src/main/java/to/etc/weaveengine/bench/Perturb.java
+index 1d6c136..9519eb9 100644
+--- a/src/main/java/to/etc/weaveengine/bench/Perturb.java
++++ b/src/main/java/to/etc/weaveengine/bench/Perturb.java
+@@ -327,6 +327,9 @@ public final class Perturb {
+         List.of(
+             java,
+             "-Xmx" + heap,
++            // (should a run not fit its heap: what filled it, beside the run's other files)
++            "-XX:+HeapDumpOnOutOfMemoryError",
++            "-XX:HeapDumpPath=" + dir,
+             "-Djava.awt.headless=true",
+             "-cp",
+             cp,
+diff --git a/src/main/java/to/etc/weaveengine/board/Locals.java b/src/main/java/to/etc/weaveengine/board/Locals.java
+index 11a0bd7..0bca968 100644
+--- a/src/main/java/to/etc/weaveengine/board/Locals.java
++++ b/src/main/java/to/etc/weaveengine/board/Locals.java
+@@ -635,6 +635,15 @@ public final class Locals {
+     /** (Shared by the threads that route copies of a board: only answers are added, all equal.) */
+     final Map<Object, Double> memo = new java.util.concurrent.ConcurrentHashMap<>();
+ 
++    /** Signature and width -> the index in {@link #groups} of the net that stands for them. */
++    final Map<String, Integer> kindOf = new HashMap<>();
++
++    /** Net -> its kind (-1: none), as asked ({@link #kind}). */
++    final Map<Integer, Integer> kinds = new java.util.concurrent.ConcurrentHashMap<>();
++
++    /** Place -> {@link #shares} there. */
++    final Map<Place, double[]> shared = new java.util.concurrent.ConcurrentHashMap<>();
++
+     public View(Rules r, Iterable<Integer> nets) {
+       this.r = r;
+       this.l = r.locals;
+@@ -655,6 +664,7 @@ public final class Locals {
+         }
+         rep.put(n, id);
+         if (n >= 0 && seen.add(s + "|" + r.width(n))) {
++          kindOf.put(s + "|" + r.width(n), groups.size());
+           groups.add(n);
+         }
+       }
+@@ -857,7 +867,9 @@ public final class Locals {
+ 
+     /**
+      * How much room a wire takes at {@code p}, of what its weight says (the room of its class, {@code
+-     * Context}): the most of any routed net. 1 where the rules change nothing.
++     * Context}): the most of any routed net. 1 where the rules change nothing. The capacity of a gate
++     * there is counted in wires that take that much ({@link #capacity}); a net that takes less of
++     * its weight there puts less on the gate ({@link #shares}).
+      */
+     public double scale(Place p) {
+       BaseKey key = new BaseKey(4, p);
+@@ -865,12 +877,9 @@ public final class Locals {
+       if (got != null) {
+         return got;
+       }
+-      double bc = baseClearance(p);
+       double v = 0.0;
+       for (int n : groups) {
+-        double there = width(n, p, true) + 2 * ask(n, TRACK, p) - bc;
+-        double class_ = r.width(n) + 2 * r.clearance(n) - r.baseClearance();
+-        v = Math.max(v, there / class_);
++        v = Math.max(v, taken(n, p));
+       }
+       if (groups.isEmpty()) {
+         v = 1.0;
+@@ -878,5 +887,59 @@ public final class Locals {
+       memo.put(key, v);
+       return v;
+     }
++
++    /** The room a trace of net {@code n} takes at {@code p}, of the room of its class. */
++    private double taken(int n, Place p) {
++      double there = width(n, p, true) + 2 * ask(n, TRACK, p) - baseClearance(p);
++      double class_ = r.width(n) + 2 * r.clearance(n) - r.baseClearance();
++      return there / class_;
++    }
++
++    /** The number of kinds of routed net: one for each signature and width. */
++    public int kinds() {
++      return groups.size();
++    }
++
++    /** The kind of a net: which entry of {@link #shares} is its own (-1: none, it is not routed). */
++    public int kind(int net) {
++      Integer k = kinds.get(net);
++      if (k == null) {
++        k = net < 0 ? Integer.valueOf(-1) : kindOf.getOrDefault(l.signature(r, net) + "|" + r.width(net), -1);
++        kinds.put(net, k);
++      }
++      return k;
++    }
++
++    /**
++     * Per kind of net, how much of its weight a wire puts on a gate at {@code p}: the room its trace
++     * takes there of the room the gate's capacity is counted in ({@link #scale}), at most 1.
++     *
++     * <p>A weight is one number for a net, the room of its class against the narrowest trace of the
++     * board. Where the rules make every net as narrow as the next (the neck inside a ball field), a
++     * net of a wide class takes far less than its weight says, and a gate with room for one such
++     * trace must not refuse it because some other net, narrow everywhere, shrinks by nothing there.
++     * (All entries 1: the one array {@link #WHOLE} whatever the number of kinds.)
++     */
++    public double[] shares(Place p) {
++      double[] got = shared.get(p);
++      if (got != null) {
++        return got;
++      }
++      double k = scale(p);
++      double[] out = new double[groups.size()];
++      boolean whole = true;
++      for (int i = 0; i < out.length; i++) {
++        out[i] = Math.min(1.0, taken(groups.get(i), p) / k);
++        whole &= out[i] == 1.0;
++      }
++      if (whole) {
++        out = WHOLE;
++      }
++      shared.put(p, out);
++      return out;
++    }
++
++    /** {@link #shares} where every net puts its whole weight on a gate. */
++    public static final double[] WHOLE = new double[0];
+   }
+ }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Candidates.java b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+index 64185a9..1ca9597 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Candidates.java
++++ b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+@@ -170,7 +170,8 @@ public final class Candidates {
+     double share = conn.weight / Math.max(1, conn.layers.length);
+     double total = 0.0;
+     for (int g : path.gates) {
+-      double over = load[g] + demand[g] - (own.contains(g) ? share : 0.0) + conn.weight - cap[g];
++      double mine = layer.state.on(g, conn.weight, conn.netId); // (what it takes at this gate)
++      double over = load[g] + demand[g] - (own.contains(g) ? share : 0.0) + mine - cap[g];
+       if (over > 1e-9) {
+         total += over;
+       }
+@@ -202,7 +203,7 @@ public final class Candidates {
+     List<Barrier.Weld> welds = new ArrayList<>();
+     welds.add(new Barrier.Weld(pmap.padObs.get(conn.src), pmap.padObs.get(conn.dst), path));
+     for (int g : path.gates) {
+-      if (pmap.edgeKind[g] == PlanarMap.GATE && !state.full(g) && state.full(g, conn.weight)) {
++      if (pmap.edgeKind[g] == PlanarMap.GATE && !state.full(g) && state.full(g, state.on(g, conn.weight, conn.netId))) {
+         welds.add(
+             new Barrier.Weld(pmap.vObs[pmap.edgeV[2 * g]], pmap.vObs[pmap.edgeV[2 * g + 1]], g));
+       }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Commit.java b/src/main/java/to/etc/weaveengine/plan/Commit.java
+index 438c51e..6c4490b 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Commit.java
++++ b/src/main/java/to/etc/weaveengine/plan/Commit.java
+@@ -95,11 +95,11 @@ public final class Commit {
+     return failed;
+   }
+ 
+-  private static double currentCost(Context ctx, Candidate c) {
++  private static double currentCost(Context ctx, Candidate c, int net) {
+     TopoState state = ctx.layers.get(c.layer).state;
+     int over = 0;
+     for (int g : c.path.gates) {
+-      if (state.load[g] + c.routeWeight - state.cap[g] > 1e-9) {
++      if (state.load[g] + state.on(g, c.routeWeight, net) - state.cap[g] > 1e-9) {
+         over++;
+       }
+     }
+@@ -112,7 +112,7 @@ public final class Commit {
+     }
+     List<Double> costs = new ArrayList<>();
+     for (Candidate c : cands.getOrDefault(w, List.of())) {
+-      costs.add(currentCost(ctx, c));
++      costs.add(currentCost(ctx, c, ctx.conns.get(w).netId));
+     }
+     costs.sort(Double::compare);
+     if (costs.isEmpty()) {
+diff --git a/src/main/java/to/etc/weaveengine/plan/Ripup.java b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+index f8efb99..d72035f 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Ripup.java
++++ b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+@@ -397,7 +397,7 @@ public final class Ripup {
+             shortWay.routes) { // and what fills the gates of the short way that have no room for it
+           TopoState state = ctx.layers.get(r.layer).state;
+           for (int g : r.gates()) {
+-            if (!state.fits(g, conn.weight)) {
++            if (!state.fits(g, conn.weight, conn.netId)) {
+               for (int x : state.gateOrder.get(g).toArray()) {
+                 move.add(ctx.conns.get(x).whole());
+               }
+@@ -605,7 +605,7 @@ public final class Ripup {
+     for (Route r : way.routes) { // and what fills the gates of that way that have no room for it
+       TopoState state = ctx.layers.get(r.layer).state;
+       for (int g : r.gates()) {
+-        if (!state.fits(g, conn.weight)) {
++        if (!state.fits(g, conn.weight, conn.netId)) {
+           for (int x : state.gateOrder.get(g).toArray()) {
+             move.add(ctx.conns.get(x).whole());
+           }
+diff --git a/src/main/java/to/etc/weaveengine/realize/Terminals.java b/src/main/java/to/etc/weaveengine/realize/Terminals.java
+index 1173f06..5dc5afb 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Terminals.java
++++ b/src/main/java/to/etc/weaveengine/realize/Terminals.java
+@@ -65,6 +65,7 @@ public final class Terminals {
+     }
+     int pad = pmap.edgeOwner[steps.get(0).edge()];
+     double weight = state.weight.get(wire);
++    int net = state.net.getOrDefault(wire, -1);
+ 
+     // Leading gates round the corner: i of them, then the wire turns away in T.
+     int i = 0;
+@@ -117,7 +118,7 @@ public final class Terminals {
+         return false;
+       }
+       if (kind[x] == PlanarMap.TERMINAL) {
+-        if (pmap.edgeOwner[x] != pad || !state.fits(x, weight)) {
++        if (pmap.edgeOwner[x] != pad || !state.fits(x, weight, net)) {
+           return false;
+         }
+         newEdge = x;
+@@ -136,7 +137,7 @@ public final class Terminals {
+       if (kind[x] != 0 || beyond < 0 || fan.size() > 32 || onRoute) {
+         return false;
+       }
+-      if (order.get(x).size() >= 15 || !state.fits(x, weight)) {
++      if (order.get(x).size() >= 15 || !state.fits(x, weight, net)) {
+         return false; // no room on this gate
+       }
+       fan.add(new int[] {x, beyond});
+diff --git a/src/main/java/to/etc/weaveengine/topo/Kernel.java b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+index 08549c9..140c274 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Kernel.java
++++ b/src/main/java/to/etc/weaveengine/topo/Kernel.java
+@@ -197,6 +197,13 @@ public final class Kernel {
+     public double crossPen;
+     public boolean hardCap;
+     public double weight = 1.0;
++
++    /**
++     * By the mix of a gate ({@code PlanarMap.edgeMix}), how much of {@code weight} the wire puts on
++     * it; null: all of it on every gate.
++     */
++    public double[] share;
++
+     public int[] ownPtr = {0};
+     public int[] ownEdge = new int[0];
+ 
+@@ -327,6 +334,8 @@ public final class Kernel {
+     final double crossPen = q.crossPen;
+     final boolean hardCap = q.hardCap;
+     final double weight = q.weight;
++    final double[] share = q.share;
++    final int[] mix = m.edgeMix;
+     final long[] ride = w.ride;
+     final int[] own = w.own;
+     final int[] ownPtr = q.ownPtr;
+@@ -374,7 +383,7 @@ public final class Kernel {
+         root = -1;
+         c = q.startCost[si];
+         node0 = (2 * e) * SLOTS;
+-        over = n > 0 ? load[e] + weight - cap[e] : 0.0; // one wire always fits its own pad edge
++        over = n > 0 ? load[e] + (share == null ? weight : weight * share[mix[e]]) - cap[e] : 0.0; // one wire always fits its own pad edge
+       } else {
+         int sj = (si - nStarts) / 3;
+         int t = q.seedTri[sj];
+@@ -394,7 +403,7 @@ public final class Kernel {
+         root = -2 - sj;
+         c = q.seedCost[sj] + Geo.hypot(mid[2 * e] - q.seedX[sj], mid[2 * e + 1] - q.seedY[sj]);
+         node0 = (2 * e + side) * SLOTS;
+-        over = load[e] + weight - cap[e];
++        over = load[e] + (share == null ? weight : weight * share[mix[e]]) - cap[e];
+       }
+       if (n >= SLOTS - 1 || (useCorridor && !corridor[e])) {
+         continue;
+@@ -446,7 +455,7 @@ public final class Kernel {
+             c += penalty[b];
+           }
+           double h = estimate(mid[2 * b], mid[2 * b + 1], tx, ty, rad, hw, far, fnx, fny, fx0, fy0, fcell);
+-          enter(w, (2 * b) * SLOTS, 0, nb, c, nb > 0 ? load[b] + weight - cap[b] : 0.0, b, node, THROUGH,
++          enter(w, (2 * b) * SLOTS, 0, nb, c, nb > 0 ? load[b] + (share == null ? weight : weight * share[mix[b]]) - cap[b] : 0.0, b, node, THROUGH,
+               pres, hardCap, useHist, hist, ride, h);
+         }
+         continue;
+@@ -492,7 +501,7 @@ public final class Kernel {
+           c += tlen[2 * he + j] * (here ? RIDE : 1.0);
+         } else {
+           c += tlen[2 * he + j];
+-          double over = load[b] + weight - cap[b];
++          double over = load[b] + (share == null ? weight : weight * share[mix[b]]) - cap[b];
+           if (over > 1e-9 && (nb > 0 || nxt >= 0)) {
+             if (hardCap) {
+               continue;
+diff --git a/src/main/java/to/etc/weaveengine/topo/PlanarMap.java b/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
+index 6a06598..3dc063f 100644
+--- a/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
++++ b/src/main/java/to/etc/weaveengine/topo/PlanarMap.java
+@@ -88,6 +88,19 @@ public final class PlanarMap {
+    */
+   public Locals.View view;
+ 
++  /**
++   * [E] where local rules hold, else null: the gate's mix, the row of {@link #mixes} that says how
++   * much of its weight a wire of each kind of net puts on the gate ({@link Locals.View#shares}). 0:
++   * the whole weight, whatever the net. Set whenever a gate's ends are ({@link #place}).
++   */
++  public int[] edgeMix;
++
++  /** The distinct mixes of the map's gates, each by kind of net; row 0 is null (every share 1). */
++  private List<double[]> mixes = new ArrayList<>();
++
++  /** [kind][mix]: {@link #mixes} by kind, for the search (a row is replaced when a mix is added). */
++  private double[][] kindShare;
++
+   public Map<Integer, double[]> padCentre = new LinkedHashMap<>();
+ 
+   /**
+@@ -221,6 +234,14 @@ public final class PlanarMap {
+     m.edgeOwner = edgeOwner.clone();
+     m.edgeWidth = edgeWidth.clone();
+     m.view = view;
++    m.edgeMix = edgeMix == null ? null : edgeMix.clone();
++    m.mixes = new ArrayList<>(mixes); // (a mix is never changed once made)
++    if (kindShare != null) {
++      m.kindShare = new double[kindShare.length][];
++      for (int k = 0; k < kindShare.length; k++) {
++        m.kindShare[k] = kindShare[k].clone();
++      }
++    }
+     m.padCentre = copyArrays(padCentre);
+     m.padAnchor = copyArrays(padAnchor);
+     m.padNet = new LinkedHashMap<>(padNet);
+@@ -369,8 +390,15 @@ public final class PlanarMap {
+             centres, nets, layer, tri.vNbr(), fs);
+     pmap.view = board.rules.view(board.nets().keySet());
+     if (pmap.view != null) {
++      pmap.edgeMix = new int[pmap.edgeLen.length];
++      pmap.mixes.add(null);
++      pmap.kindShare = new double[pmap.view.kinds()][];
++      for (int k = 0; k < pmap.kindShare.length; k++) {
++        pmap.kindShare[k] = new double[] {1.0};
++      }
+       for (int e = 0; e < pmap.numEdges; e++) {
+         pmap.edgeCap[e] = pmap.edgeKind[e] == WALL_EDGE ? 0 : pmap.capInt(e, pmap.edgeWidth[e]);
++        pmap.place(e);
+       }
+     }
+     pmap.padAnchor = Exits.anchors(board, layer);
+@@ -694,6 +722,9 @@ public final class PlanarMap {
+       edgeKind = Arrays.copyOf(edgeKind, cap);
+       edgeOwner = Arrays.copyOf(edgeOwner, cap);
+       edgeWidth = Arrays.copyOf(edgeWidth, cap);
++      if (edgeMix != null) {
++        edgeMix = Arrays.copyOf(edgeMix, cap);
++      }
+       edgeChanged = Arrays.copyOf(edgeChanged, cap);
+       trN = Arrays.copyOf(trN, 2 * cap);
+       tr = Arrays.copyOf(tr, 2 * cap * 2 * TR);
+@@ -723,6 +754,9 @@ public final class PlanarMap {
+       edgeKind[e] = WALL_EDGE;
+       edgeOwner[e] = -1;
+       edgeWidth[e] = 0.0;
++      if (edgeMix != null) {
++        edgeMix[e] = 0;
++      }
+       edgeChanged[e] = 0;
+       trN[2 * e] = 0;
+       trN[2 * e + 1] = 0;
+@@ -756,6 +790,54 @@ public final class PlanarMap {
+     return view.capacity(width, view.gate(u, v, layer), pitch);
+   }
+ 
++  /**
++   * Notes where gate e is, for what a wire puts on it ({@link #edgeMix}): to be called whenever its
++   * ends are set. Nothing without local rules.
++   */
++  public void place(int e) {
++    if (edgeMix == null) {
++      return;
++    }
++    double[] u = {vx[edgeV[2 * e]], vy[edgeV[2 * e]]};
++    double[] v = {vx[edgeV[2 * e + 1]], vy[edgeV[2 * e + 1]]};
++    double[] shares = view.shares(view.gate(u, v, layer));
++    if (shares == Locals.View.WHOLE) {
++      edgeMix[e] = 0;
++      return;
++    }
++    for (int i = 1; i < mixes.size(); i++) {
++      if (Arrays.equals(mixes.get(i), shares)) {
++        edgeMix[e] = i;
++        return;
++      }
++    }
++    mixes.add(shares);
++    for (int k = 0; k < kindShare.length; k++) {
++      double[] row = Arrays.copyOf(kindShare[k], mixes.size());
++      row[mixes.size() - 1] = shares[k];
++      kindShare[k] = row;
++    }
++    edgeMix[e] = mixes.size() - 1;
++  }
++
++  /**
++   * By mix ({@link #edgeMix}), how much of its weight a wire of {@code net} puts on a gate; null:
++   * all of it everywhere (no local rules, or a net they do not know).
++   */
++  public double[] shares(int net) {
++    if (edgeMix == null || mixes.size() == 1) {
++      return null;
++    }
++    int k = view.kind(net);
++    return k < 0 ? null : kindShare[k];
++  }
++
++  /** What a wire of weight {@code w} and of {@code net} puts on gate e. */
++  public double on(int e, double w, int net) {
++    double[] s = shares(net);
++    return s == null ? w : w * s[edgeMix[e]];
++  }
++
+   /** {@link #capacity} whole: {@code floor(width / pitch) + 1} without local rules. */
+   public int capInt(int e, double width) {
+     if (view == null) {
+diff --git a/src/main/java/to/etc/weaveengine/topo/Search.java b/src/main/java/to/etc/weaveengine/topo/Search.java
+index ce7cfdf..9749213 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Search.java
++++ b/src/main/java/to/etc/weaveengine/topo/Search.java
+@@ -510,6 +510,7 @@ public final class Search {
+     q.crossPen = params.crossPenalty;
+     q.hardCap = o.hardCap;
+     q.weight = o.weight;
++    q.share = pmap.shares(o.net);
+     q.ownPtr = ownPtr;
+     q.ownEdge = ownEdge;
+     q.ownCost = ownCost;
+diff --git a/src/main/java/to/etc/weaveengine/topo/Sites.java b/src/main/java/to/etc/weaveengine/topo/Sites.java
+index 445c868..fdbae8c 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Sites.java
++++ b/src/main/java/to/etc/weaveengine/topo/Sites.java
+@@ -367,6 +367,7 @@ public final class Sites {
+     pmap.edgeOwner[e] = owner;
+     pmap.edgeCap[e] = cap;
+     pmap.edgeWidth[e] = width;
++    pmap.place(e);
+   }
+ 
+   private static void writeEdge(PlanarMap pmap, int e, EdgeRow r) {
+diff --git a/src/main/java/to/etc/weaveengine/topo/TopoState.java b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+index 17d4237..747be8a 100644
+--- a/src/main/java/to/etc/weaveengine/topo/TopoState.java
++++ b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+@@ -37,6 +37,9 @@ public final class TopoState {
+    * a wider one 1 + extra width / pitch, so "load + weight &lt;= cap" is the floor(w / (t + s)) + 1
+    * rule of 6.3 for uniform wires and stays correct for mixed widths. It is an estimate; DRC
+    * feedback may lower it, so the working copy lives here.
++   *
++   * <p>Where local rules make a net narrower than its class (a neck), a wire puts on a gate what
++   * its trace takes there, not its whole weight: {@link #on}.
+    */
+   public double[] cap;
+ 
+@@ -183,7 +186,7 @@ public final class TopoState {
+       if (n < 0 || n != last) {
+         runs.add(0.0);
+       }
+-      runs.set(runs.size() - 1, Math.max(runs.get(runs.size() - 1), weight.get(w)));
++      runs.set(runs.size() - 1, Math.max(runs.get(runs.size() - 1), map.on(edgeId, weight.get(w), n)));
+       last = n;
+     }
+     Map<Integer, Site> vias = map.siteOfVertex;
+@@ -253,12 +256,17 @@ public final class TopoState {
+     return out;
+   }
+ 
+-  /** Whether one more wire of this weight fits on the edge. */
+-  public boolean fits(int edgeId, double w) {
++  /** What a wire of weight {@code w} and of {@code net} puts on the edge ({@link PlanarMap#on}). */
++  public double on(int edgeId, double w, int net) {
++    return map.on(edgeId, w, net);
++  }
++
++  /** Whether one more wire of this weight and net fits on the edge. */
++  public boolean fits(int edgeId, double w, int net) {
+     if (gateOrder.get(edgeId).isEmpty() && map.edgeKind[edgeId] == PlanarMap.TERMINAL) {
+       return true;
+     }
+-    return load[edgeId] + w <= cap[edgeId] + 1e-9;
++    return load[edgeId] + map.on(edgeId, w, net) <= cap[edgeId] + 1e-9;
+   }
+ 
+   /** No further base-width wire fits (after adding {@code extra} load). */
+@@ -317,7 +325,7 @@ public final class TopoState {
+               && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))) {
+         load[edgeId] = tally(edgeId);
+       } else {
+-        load[edgeId] += w;
++        load[edgeId] += map.on(edgeId, w, mine);
+       }
+       count[edgeId]++;
+       if (s.tri() >= 0) {
+@@ -435,7 +443,7 @@ public final class TopoState {
+               && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))) {
+         load[edgeId] = tally(edgeId);
+       } else {
+-        load[edgeId] -= w;
++        load[edgeId] -= map.on(edgeId, w, mine);
+       }
+       count[edgeId]--;
+       if (s.tri() >= 0) {
+diff --git a/src/test/java/to/etc/weaveengine/LocalRulesTest.java b/src/test/java/to/etc/weaveengine/LocalRulesTest.java
+index 8bd6cd1..3cbc9f3 100644
+--- a/src/test/java/to/etc/weaveengine/LocalRulesTest.java
++++ b/src/test/java/to/etc/weaveengine/LocalRulesTest.java
+@@ -3,6 +3,7 @@ package to.etc.weaveengine;
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertFalse;
+ import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertSame;
+ import static org.junit.jupiter.api.Assertions.assertThrows;
+ import static org.junit.jupiter.api.Assertions.assertTrue;
+ 
+@@ -14,6 +15,7 @@ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.api.io.TempDir;
++import to.etc.weaveengine.board.Board;
+ import to.etc.weaveengine.board.Locals;
+ import to.etc.weaveengine.board.Pad;
+ import to.etc.weaveengine.board.Rules;
+@@ -184,6 +186,39 @@ class LocalRulesTest {
+     assertEquals(1, Router.routeBoard(plain.board).unrouted.size());
+   }
+ 
++  /**
++   * One net of the board is narrower than the rest (a class of its own here; a net narrowed to
++   * reach a fine-pitch pad is the same to the maps). Every other net then weighs more than the
++   * narrowest trace, by its class; but inside the ball field it is necked down like any other, and
++   * the gap between two balls that has room for one necked trace must take it. (It took none: the
++   * whole class weight was put on the gate, and on a board with one such net no trace passed
++   * between two balls of any fine-pitch part.)
++   */
++  @Test
++  void aNarrowerNetElsewhereDoesNotCloseTheGapsBetweenTheBalls() throws Exception {
++    Design design = ballBoard(true, true);
++    Rules rules = design.board.rules;
++    int mid = design.netIds.get("MID");
++    assertEquals(0.127, rules.baseWidth(), 1e-9);
++    assertEquals(0.2, rules.width(mid), 1e-9);
++    RoutingResult result = Router.routeBoard(design.board);
++    assertEquals(0, result.unrouted.size(), "the middle ball's trace passes between the balls");
++    assertTrue(result.violations.isEmpty(), result.violations::toString);
++    Path ses = tmp.resolve("balls-thin.ses");
++    Ses.writeSes(design, result, ses.toString(), false);
++    Check.Measured measured = Check.measure(design, ses.toString());
++    assertTrue(measured.ok(), measured::toString);
++
++    // What a wire puts on a gate: inside the part less than its weight, outside all of it.
++    Board necked = Router.neck(design.board).board();
++    Locals.View view = necked.rules.view(necked.nets().keySet());
++    double[] inside = view.shares(necked.rules.locals.placeAt(10.5, -5.5, 0));
++    double[] outside = view.shares(necked.rules.locals.placeAt(2.0, -5.0, 0));
++    assertSame(Locals.View.WHOLE, outside);
++    assertTrue(inside[view.kind(mid)] < 0.9, java.util.Arrays.toString(inside));
++    assertEquals(1.0, inside[view.kind(design.netIds.get("THIN"))], 1e-12);
++  }
++
+   // -- boards ------------------------------------------------------------------------------
+ 
+   /**
+@@ -252,7 +287,15 @@ class LocalRulesTest {
+    * board, U1's courtyard (6 x 6 mm) and the board's minimum width (0.127).
+    */
+   private Design ballBoard(boolean withKicad) throws Exception {
+-    Path dir = Files.createDirectories(tmp.resolve(withKicad ? "balls-kicad" : "balls"));
++    return ballBoard(withKicad, false);
++  }
++
++  /**
++   * The same, and with {@code thin} a net THIN of a 0.127 mm class between two pads at the left
++   * edge, well away from the part.
++   */
++  private Design ballBoard(boolean withKicad, boolean thin) throws Exception {
++    Path dir = Files.createDirectories(tmp.resolve((withKicad ? "balls-kicad" : "balls") + (thin ? "-thin" : "")));
+     StringBuilder pins = new StringBuilder();
+     StringBuilder nets = new StringBuilder();
+     int k = 0;
+@@ -278,7 +321,7 @@ class LocalRulesTest {
+           )
+           (placement
+             (component BGA (place U1 10000 -5000 front 0))
+-            (component PADS (place P1 18000 -5000 front 0))
++            (component PADS (place P1 18000 -5000 front 0)%s)
+           )
+           (library
+             (image BGA %s)
+@@ -290,11 +333,16 @@ class LocalRulesTest {
+             (net MID (pins U1-13 P1-1))
+             %s
+             (class kicad_default MID (rule (width 200) (clearance 160)))
++            %s
+           )
+           (wiring)
+         )
+         """
+-            .formatted(pins, nets);
++            .formatted(
++                thin ? " (place P2 2000 -2000 front 0) (place P3 2000 -8000 front 0)" : "",
++                pins,
++                nets,
++                thin ? "(net THIN (pins P2-1 P3-1)) (class thin THIN (rule (width 127) (clearance 160)))" : "");
+     Files.writeString(dir.resolve("balls.dsn"), dsn, StandardCharsets.UTF_8);
+     if (withKicad) {
+       Files.writeString(

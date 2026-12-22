@@ -1,0 +1,5 @@
+Mem:              60          21          35           0           4          38
+07:04:03 mainboard build/eval-2026-11-17/mainboard-cw0 rc 0
+===== mainboard-cw0 (seed 0) [-Dwe.cornerCut=true -Dwe.wideNarrow=1 ]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 50:46.24
+07:04:03

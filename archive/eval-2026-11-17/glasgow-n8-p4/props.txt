@@ -1,0 +1,1 @@
+-Dwe.pairs=true -Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true -Dwe.pairs.again.passes=1 -Dwe.pairs.loose=true -Dwe.pairs.debug=true (heat 8, 15g, seed 0)

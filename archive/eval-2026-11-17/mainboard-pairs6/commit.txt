@@ -1,0 +1,2 @@
+ff67399 T8: journal, the whole mainboard on 4f62b3e (pairs5): 7 of 9 pairs laid
++ uncommitted: pairs first (Ripup.prizedFirst in Commit, negotiate, fill)

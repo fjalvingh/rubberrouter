@@ -1,0 +1,9 @@
+03:29:09 tl level s1 rc 0 2337.80s
+03:30:58 tl level s2 rc 0 2446.19s
+03:32:15 tl level s0 rc 0 2523.52s
+04:43:15 tl union s0 rc 0 3903.26s
+05:45:10 mainboard build/eval-2026-11-17/mainboard-tl0 rc 0
+warning  via_dangling                 15
+unconnected_items (capped): 28
+ratsnest 2358 connections, 28 open in 25 nets
+05:46:27 chain15 done

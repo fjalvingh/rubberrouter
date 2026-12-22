@@ -1,0 +1,2 @@
+lines 1130, crossing a pair 0, crossing it on a layer both ends are on 0; pairs with kept copper 0
+nets crossing: 

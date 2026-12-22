@@ -1,0 +1,15 @@
+08:29:32 km11g-big: 253.12 s 6874044 KB same | 396/396 connections routed | mm; 0 crossings; widths as ruled -> OK | 124 straight pieces, 17.5 mm shorter, 9 times over 0.5 mm at once;75 corners rounded, 29 left sharp;the pass took 2.4 s;
+08:29:37 blinkSP1: 5.66 s 1340272 KB same | 58/58 connections routed | mm; 0 crossings; widths as ruled -> OK | 28 straight pieces, 6.8 mm shorter, 3 times over 0.5 mm at once;11 corners rounded, 9 left sharp;the pass took 0.5 s;
+08:29:50 ALU: 12.42 s 2470648 KB same | 409/409 connections routed | mm; 0 crossings; widths as ruled -> OK | 150 straight pieces, 59.0 mm shorter, 32 times over 0.5 mm at once;48 corners rounded, 14 left sharp;the pass took 2.0 s;
+08:32:41 RAM Selector Tree: 171.31 s 4995648 KB same | 400/400 connections routed | mm; 0 crossings; widths as ruled -> OK | 378 straight pieces, 124.3 mm shorter, 70 times over 0.5 mm at once;79 corners rounded, 28 left sharp;the pass took 4.7 s;
+08:33:34 km11g-small: 52.60 s 3393404 KB same | 242/242 connections routed | mm; 0 crossings; widths as ruled -> OK | 46 straight pieces, 7.6 mm shorter, 5 times over 0.5 mm at once;27 corners rounded, 12 left sharp;the pass took 4.2 s;
+08:33:36 Word of RAM: 2.38 s 1034016 KB same | 85/85 connections routed | mm; 0 crossings; widths as ruled -> OK | 0 straight pieces, 0.0 mm shorter, 0 times over 0.5 mm at once;0 corners rounded, 0 left sharp;the pass took 0.3 s;
+08:36:29 ulx3s: 173.13 s 3635852 KB same | 219/607 connections routed | mm; 0 crossings; widths as ruled -> OK | 57 straight pieces, 9.1 mm shorter, 2 times over 0.5 mm at once;19 corners rounded, 3 left sharp;the pass took 2.6 s;
+08:36:32 Micromouse2026PCB: 2.58 s 1030756 KB same | 69/69 connections routed | mm; 0 crossings; widths as ruled -> OK | 4 straight pieces, 0.2 mm shorter, 0 times over 0.5 mm at once;1 corners rounded, 0 left sharp;the pass took 0.4 s;
+08:36:34 omnibone-bareboard: 2.06 s 1065088 KB same | 33/33 connections routed | mm; 0 crossings; widths as ruled -> OK | 32 straight pieces, 2.4 mm shorter, 0 times over 0.5 mm at once;36 corners rounded, 1 left sharp;the pass took 0.1 s;
+08:36:34 d1 done
+off blinkSP1 same
+off ALU same
+off Word of RAM same
+off Micromouse2026PCB same
+off omnibone-bareboard same

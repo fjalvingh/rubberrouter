@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Xmx6g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp/claude-1000/s/894041281672/scratchpad/pic/ulx3s -cp /tmp/claude-1000/s/894041281672/scratchpad/pic/rr-at.jar to.etc.rr.bench.DumpRoute /tmp/claude-1000/s/894041281672/scratchpad/pic/ulx3s/ulx3s.json boards-large/ulx3s.dsn -o /tmp/claude-1000/s/894041281672/scratchpad/pic/ulx3s/ulx3s.ses --workers 4 --portfolio 8"
+	User time (seconds): 6183.08
+	System time (seconds): 24.26
+	Percent of CPU this job got: 304%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 33:57.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6393272
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3020070
+	Voluntary context switches: 850401
+	Involuntary context switches: 74099
+	Swaps: 0
+	File system inputs: 408
+	File system outputs: 4904
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

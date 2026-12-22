@@ -1,0 +1,14 @@
+81 runs (9 boards x 9 perturbations) into build/eval-2026-11-17/rep/pN16: up to 2 at once as memory allows, 4 threads each, heap 6g (48 cores, 25.5 GB free)
+[1/81] Micromouse2026PCB base: 69/69, 1 vias, 1612.3 mm, 0 violations, 4.6 s
+[2/81] ALU base: 409/409, 5 vias, 10787.9 mm, 0 violations, 28.4 s
+[3/81] Word of RAM base: 85/85, 0 vias, 1928.3 mm, 0 violations, 4.2 s
+[4/81] blinkSP1 base: 58/59, 35 vias, 1048.6 mm, 0 violations, 17.9 s
+[5/81] RAM Selector Tree base: 400/400, 87 vias, 23465.0 mm, 0 violations, 390.9 s
+[6/81] km11g-small base: 238/238, 154 vias, 5234.1 mm, 0 violations, 61.7 s
+[7/81] omnibone-bareboard base: 33/33, 12 vias, 1014.0 mm, 0 violations, 3.9 s
+[8/81] ulx3s base: 226/499, 80 vias, 1841.4 mm, 0 violations, 122.9 s
+[9/81] ALU m0.0098: 409/409, 3 vias, 10693.9 mm, 0 violations, 29.8 s
+[10/81] Micromouse2026PCB m0.0098: 69/69, 0 vias, 1628.8 mm, 0 violations, 5.7 s
+[11/81] km11g-big base: 399/399, 321 vias, 11189.2 mm, 0 violations, 640.1 s
+[12/81] Word of RAM m0.0098: 85/85, 0 vias, 1921.9 mm, 0 violations, 3.9 s
+[13/81] blinkSP1 m0.0098: 58/59, 47 vias, 1115.3 mm, 0 violations, 10.7 s

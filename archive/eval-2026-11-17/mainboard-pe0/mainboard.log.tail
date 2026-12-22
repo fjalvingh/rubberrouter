@@ -1,0 +1,40 @@
+    at U2: 2 connections open, 1 whose via does not fit, 1 with no room in a gap. In the way: the router's own: a via of /fpga/CFG_D3, the way out of U1-P22, the way out of U1-N22, the plane via of C1524-2, the plane via of U1-N21; traces of /fpga/CFG_D2, FPGA-SOURCE, FPGA-STROBE, CFG_DIN, /fpga/CFG_FCS_B
+    at U202: 2 connections open, 1 with no room in a gap, 1 with traces across the way. In the way: the router's own: a via of /fpga/CFG_D3, a via of CFG_DIN, a via of BUS_5V_PRESENT, a via of SB0; traces of SB1 (4), FPGA-WRITE-L (2), FPGA-RETURN (2), /fpga/CFG_FCS_B (2), FPGA-INHIBIT (2), FPGA-RUN-L (2), SB0 (2), FPGA_MODE_SLAVE (2), FPGA-SOURCE, DRV_EN_F2
+    at U802: 2 connections open, 1 with no room in a gap, 1 with traces across the way. In the way: the router's own: a via of SB9, a via of LE_F, a via of SB11, a via of SB12, a via of SB8, a via of SB10, a via of /level/Q-S4-5, a via of SB15, a via of SB13; traces of SB11 (3), SB8 (2), SB9 (2), SB13 (2), SB12 (2), FPGA-C1-L, LE_F, /level/NO_CPU, Net-(JP8-A), LE_S2, FPGA-TS3-L, DRV_EN_F3 and 2 more
+    at C1524: 1 connection open, 1 with no room in a gap. In the way: the router's own: the way out of U1-U21, the plane via of C1524-1, the way out of U1-V22, a via of DRV_EN_S3; traces of SB2 (2), FPGA-RUN-L, JTAG_TDO, DRV_EN_S5
+    at J1601: 1 connection open, 1 whose trace broke a rule. In the way: traces of /mpu/ETH_TRD1_P
+    at J1603: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of JTAG_TMS, a via of DBG17, a via of /mpu/MPU_SPI0_MOSI; traces of MEM-START-L, SB4, JTAG_TMS, BUS_5V_PRESENT, /mpu/MPU_JTAG_TCK, /mpu/MPU_JTAG_TDO, /mpu/MPU_SPI0_MOSI
+    at Q1004: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of STOP-L
+    at Q903: 1 connection open, 1 with traces across the way. In the way: traces of /level/G-S5-4
+    at R14: 1 connection open, 1 with traces across the way. In the way: traces of MGTAVCC, /fpga/SYSCLK, LED10, DBG18, DBG19, /mpu/MPU_SPI0_MOSI, DBG13, /mpu/MPU_JTAG_TCK, MEM-START-L, FPGA_MODE_SLAVE, DBG15, BUS_5V_PRESENT and 1 more
+    at R1607: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad U1601-2
+    at R1609: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of /mpu/SD_DAT1; traces of /mpu/SD_DAT0
+    at R1618: 1 connection open, 1 whose via does not fit. In the way: the router's own: the plane via of U1-C1; traces of FPGA_ALIVE
+    at RN102: 1 connection open, 1 whose via does not fit. In the way: traces of /level/Q-F1-2 (2)
+    at RN103: 1 connection open, 1 with traces across the way. In the way: traces of /level/G-F1-7, /level/G-F1-8, TS3-L
+    at RN1101: 1 connection open, 1 whose trace broke a rule. In the way: traces of SB0
+    at RN1202: 1 connection open, 1 whose via does not fit. In the way: traces of /level/Q-S8-5
+    at RN1203: 1 connection open, 1 whose trace broke a rule. In the way: traces of /level/G-S8-3
+    at RN202: 1 connection open, 1 whose trace broke a rule. In the way: traces of /level/Q-F2-5
+    at RN502: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of RN502-9
+    at U402: 1 connection open, 1 whose via does not fit
+    at U601: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad U601-21
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): /power/EXT_IN; routed as traces, having no plane (an island a pad of its net): /power/EXT_IN
+  power balls each joined from outside their array, not ball to ball: +1V8 (5), MGTAVCC (5); drawn narrower than their class (inside the part to reach those balls, and at narrowed ends; give them copper there, a pour or a plane area, if they carry much): +1V8 49.0 mm at 0.14 where its class asks 0.6, MGTAVCC 22.5 mm at 0.14 where its class asks 0.6
+  6 vias added beside 3 where a trace wider than its via changes layer (all as many as their width asks): /power/EXT_IN 2, BUS_5V 4
+  traces necked down inside U1 to 0.14 mm; 9 nets end no wider than the pads they end on
+  16 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 218 kept
+  2 pads cannot be reached by any trace under these rules, and their connections are left open. 2 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5, U10-6.
+  differential pairs, each net routed by itself:
+    /mpu/MPU_PCIE_CLK: P 39.688 mm on F.Cu; N 39.595 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.094 mm (limit 0.13)
+    /mpu/MPU_PCIE_RX: P 45.207 mm on F.Cu and B.Cu, 2 vias; N 41.111 mm on F.Cu; lengths differ by 4.097 mm, OVER the limit of 0.13
+    PCIE_MPU_TX: P 59.101 mm on F.Cu; N 56.247 mm on F.Cu; lengths differ by 2.854 mm, OVER the limit of 0.13
+    PCIE_FPGA_TX: P 13.828 mm on F.Cu; N 12.669 mm on F.Cu; lengths differ by 1.159 mm, OVER the limit of 0.13
+    PCIE_REFCLK: P 23.638 mm on F.Cu and B.Cu, 2 vias; N OPEN, 13.230 mm on F.Cu and B.Cu, 2 vias; not routed in full
+    /mpu/ETH_TRD2: P 74.665 mm on F.Cu and B.Cu, 1 via; N 103.042 mm on F.Cu; lengths differ by 28.377 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD1: P 67.388 mm on F.Cu; N OPEN, no trace; not routed in full
+    /mpu/ETH_TRD3: P 73.728 mm on F.Cu and B.Cu, 1 via; N 73.025 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.703 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD0: P 65.484 mm on F.Cu; N 79.073 mm on F.Cu and B.Cu, 1 via; lengths differ by 13.589 mm, OVER the limit of 0.15
+measured from mainboard.ses: smallest gap trace-pad 0.1585, trace-trace 0.1543 (rule 0.15), trace-edge 0.3100 (rule 0.3), trace-keepout 0.1600 (not inside) mm; 0 crossings; widths as ruled -> OK

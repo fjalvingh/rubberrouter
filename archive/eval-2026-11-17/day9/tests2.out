@@ -1,0 +1,4 @@
+REPO/src/main/java/to/etc/rr/plan/PairNets.java:856: warning: [dangling-doc-comments] documentation comment is not attached to any declaration
+  /**
+  ^
+1 warning

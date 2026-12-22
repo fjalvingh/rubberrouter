@@ -1,0 +1,22 @@
+23:44:08 start, 53 GB available
+01:12:30 seed 0 end 0: 1221/1243 connections routed (F.Cu: 2136, GND: 0, PWR: 0, B., 1:28:21 18037156 
+01:13:11 seed 0 KiCad: unconnected_items (capped): 21 ratsnest 2358 connections, 21 open in 21 nets pairs: 9 pairs, 533 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.76; vias 18 
+01:15:14 seed 1 end 0: 1223/1243 connections routed (F.Cu: 2126, GND: 0, PWR: 0, B., 1:30:05 18102212 
+01:15:51 seed 1 KiCad: unconnected_items (capped): 19 ratsnest 2358 connections, 19 open in 18 nets pairs: 9 pairs, 533 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.76; vias 18 
+03:00:06 seed 3 end 0: 1223/1244 connections routed (F.Cu: 2139, GND: 0, PWR: 0, B., 1:43:14 18058940 
+03:00:46 seed 3 KiCad: unconnected_items (capped): 19 ratsnest 2358 connections, 19 open in 16 nets pairs: 9 pairs, 533 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.76; vias 18 
+03:01:00 seed 2 end 0: 1228/1243 connections routed (F.Cu: 2114, GND: 0, PWR: 0, B., 1:45:08 17939156 
+03:01:37 seed 2 KiCad: unconnected_items (capped): 14 ratsnest 2358 connections, 14 open in 14 nets pairs: 9 pairs, 533 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.76; vias 18 
+04:13:54 seed 4 end 0: 1224/1244 connections routed (F.Cu: 2124, GND: 0, PWR: 0, B., 1:12:17 18081336 
+04:14:31 seed 4 KiCad: unconnected_items (capped): 18 ratsnest 2358 connections, 18 open in 17 nets pairs: 9 pairs, 533 mm a net: coupled 94 % of the length, together 98 % (coupled by pair: median 95 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.76; vias 18 
+04:14:31 mainboard done
+ALU: 9.36 s wall, 59.95 s user, 2307716 KB; load 4.19; 04:14:40
+Micromouse2026PCB: 2.08 s wall, 16.80 s user, 1008008 KB; load 4.19; 04:14:43
+RAM Selector Tree: 141.70 s wall, 557.55 s user, 5772588 KB; load 2.93; 04:17:04
+Word of RAM: 2.04 s wall, 15.96 s user, 1018200 KB; load 2.93; 04:17:06
+blinkSP1: 4.43 s wall, 40.67 s user, 1343716 KB; load 3.17; 04:17:11
+km11g-big: 114.83 s wall, 522.38 s user, 6864836 KB; load 4.01; 04:19:06
+km11g-small: 31.01 s wall, 149.52 s user, 3552860 KB; load 4.31; 04:19:37
+omnibone-bareboard: 1.75 s wall, 14.51 s user, 1048080 KB; load 4.31; 04:19:38
+ulx3s: 50.65 s wall, 200.55 s user, 2413608 KB; load 4.60; 04:20:29
+04:20:29 all done

@@ -1,0 +1,40 @@
+  pair /mpu/ETH_TRD2: routed as a pair, 1 via pairs, tuned; coupled 97 %, skew 0.000
+  pair /mpu/ETH_TRD1: routed as a pair, not tuned: no room beside the shorter trace for its meander; coupled 98 %, skew 1.312
+  pair /mpu/ETH_TRD3: routed as a pair, not tuned: no room beside the shorter trace for its meander; coupled 98 %, skew 0.415
+  pair /mpu/ETH_TRD0: routed as a pair, not tuned: no room beside the shorter trace for its meander; coupled 98 %, skew 1.082
+  what is open, by the part in its way:
+    at C71: 2 connections open, 2 with room now
+    at U1303: 2 connections open, 1 with no room in a gap, 1 walled in. In the way: traces of GND (4)
+    at C1306: 1 connection open, 1 with room now
+    at C1402: 1 connection open, 1 with room now
+    at C1607: 1 connection open, 1 with room now
+    at C1704: 1 connection open, 1 with traces across the way. In the way: traces of +3V3
+    at C1727: 1 connection open, 1 with room now
+    at C1728: 1 connection open, 1 with room now
+    at C1730: 1 connection open, 1 with room now
+    at C24: 1 connection open, 1 walled in. In the way: traces of GND
+    at C63: 1 connection open, 1 with room now
+    at C66: 1 connection open, 1 with room now
+    at C70: 1 connection open, 1 with room now
+    at J1: 1 connection open, 1 with room now
+    at Q2: 1 connection open, 1 with no room in a gap. In the way: the board's own: pad R20-2, pad Q2-5
+    at R1001: 1 connection open, 1 with room now
+    at R1002: 1 connection open, 1 with room now
+    at R101: 1 connection open, 1 with room now
+    at R1101: 1 connection open, 1 with room now
+    at R1201: 1 connection open, 1 with room now
+    at R1312: 1 connection open, 1 with room now
+    at R1409: 1 connection open, 1 with room now
+    at R201: 1 connection open, 1 with room now
+    at R301: 1 connection open, 1 with room now
+    at R401: 1 connection open, 1 with room now
+    at R501: 1 connection open, 1 with room now
+    at R601: 1 connection open, 1 with room now
+    at R701: 1 connection open, 1 with room now
+    at R801: 1 connection open, 1 with room now
+    at R901: 1 connection open, 1 with room now
+    at U7: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of PCIE_REFCLK_N (to b), a via of PCIE_REFCLK_P (to b), the plane via of U1-A9
+measured ok: true
+vias in a no-via area: 0, via holes apart at least 0.47765816150167184 (rule 0.25)
+local state check: commit took 1 kinds of argument error for a refused plan
+  36 x no room for a via site at this point of the triangle

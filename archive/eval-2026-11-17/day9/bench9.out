@@ -1,0 +1,29 @@
+== bench9 start 2026-12-10 05:35:08
+05:35:26 s ALU rc 0 17.86 s 2490900 KB  | 409/409
+05:35:32 s Micromouse2026PCB rc 0 6.20 s 1043540 KB  | 69/69
+05:40:22 s RAM Selector Tree rc 0 289.57 s 3450460 KB  | 400/400
+05:40:28 s Word of RAM rc 0 5.65 s 1058228 KB  | 85/85
+05:40:39 s blinkSP1 rc 0 10.69 s 1370896 KB  | 58/58
+05:44:48 s km11g-big rc 0 249.63 s 6180764 KB  | 396/396
+05:46:09 s km11g-small rc 0 80.47 s 3316920 KB  | 252/252
+05:46:12 s omnibone-bareboard rc 0 3.80 s 1055152 KB  | 33/33
+05:47:57 s ulx3s rc 0 104.17 s 3171956 KB  | 210/595
+05:48:17 d ALU rc 0 19.79 s 2566968 KB  | 409/409
+05:48:22 d Micromouse2026PCB rc 0 5.48 s 1061604 KB  | 69/69
+05:52:56 d RAM Selector Tree rc 0 274.21 s 3833100 KB  | 400/400
+05:53:02 d Word of RAM rc 0 5.71 s 1046704 KB  | 85/85
+05:53:13 d blinkSP1 rc 0 10.90 s 1169600 KB  | 58/58
+05:57:41 d km11g-big rc 0 268.25 s 6630152 KB  | 396/396
+05:58:49 d km11g-small rc 0 67.82 s 3516608 KB  | 244/244
+05:58:53 d omnibone-bareboard rc 0 4.06 s 1106268 KB  | 33/33
+06:00:41 d ulx3s rc 0 107.64 s 3258300 KB  | 206/590
+06:01:01 l ALU rc 0 20.56 s 2355440 KB  | 409/409
+06:01:06 l Micromouse2026PCB rc 0 4.56 s 1059416 KB  | 69/69
+06:05:54 l RAM Selector Tree rc 0 287.64 s 3645648 KB  | 400/400
+06:05:59 l Word of RAM rc 0 5.14 s 1069016 KB  | 85/85
+06:06:09 l blinkSP1 rc 0 10.25 s 1367700 KB  | 58/58
+06:10:25 l km11g-big rc 0 256.16 s 5566688 KB  | 396/396
+06:13:31 l km11g-small rc 0 185.65 s 4606464 KB  | 281/282
+06:13:35 l omnibone-bareboard rc 0 4.33 s 1041060 KB  | 33/33
+06:15:11 l ulx3s rc 0 95.35 s 2148828 KB  | 237/488
+== bench9 done 2026-12-10 06:15:11

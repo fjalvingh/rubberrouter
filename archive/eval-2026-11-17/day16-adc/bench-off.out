@@ -1,0 +1,47 @@
+9 runs (9 boards x 1 perturbations) into build/perturb/R-ll0: up to 2 at once as memory allows, 4 threads each, heap 6g (24 cores, 45.5 GB free)
+[1/9] Micromouse2026PCB base: 69/69, 0 vias, 1608.9 mm, 0 violations, 2.3 s
+[2/9] ALU base: 409/409, 5 vias, 10708.4 mm, 0 violations, 10.5 s
+[3/9] Word of RAM base: 85/85, 0 vias, 1897.9 mm, 0 violations, 2.1 s
+[4/9] blinkSP1 base: 58/58, 35 vias, 1110.5 mm, 0 violations, 5.2 s
+[5/9] RAM Selector Tree base: 400/400, 65 vias, 23110.5 mm, 0 violations, 192.3 s
+[6/9] km11g-small base: 242/242, 207 vias, 4892.2 mm, 0 violations, 53.9 s
+[7/9] omnibone-bareboard base: 33/33, 12 vias, 905.4 mm, 0 violations, 1.8 s
+[8/9] km11g-big base: 396/396, 283 vias, 10646.9 mm, 0 violations, 263.4 s
+[9/9] ulx3s base: 218/607, 154 vias, 1594.0 mm, 0 violations, 163.5 s
+
+Median (min to max) over 1 perturbations. Vias include those to planes (fanout).
+
+| board | runs | routed | vias | fanout | copper (mm) | violations | check ok | wall (s) |
+|---|---|---|---|---|---|---|---|---|
+| ALU | 1 | 409 / 409 | 5 | 0 | 10708.4 | 0 | 1 of 1 | 10.5 |
+| Micromouse2026PCB | 1 | 69 / 69 | 0 | 0 | 1608.9 | 0 | 1 of 1 | 2.3 |
+| RAM Selector Tree | 1 | 400 / 400 | 65 | 0 | 23110.5 | 0 | 1 of 1 | 192.3 |
+| Word of RAM | 1 | 85 / 85 | 0 | 0 | 1897.9 | 0 | 1 of 1 | 2.1 |
+| blinkSP1 | 1 | 58 / 58 | 35 | 0 | 1110.5 | 0 | 1 of 1 | 5.2 |
+| km11g-big | 1 | 396 / 396 | 283 | 0 | 10646.9 | 0 | 1 of 1 | 263.4 |
+| km11g-small | 1 | 242 / 242 | 207 | 70 | 4892.2 | 0 | 1 of 1 | 53.9 |
+| omnibone-bareboard | 1 | 33 / 33 | 12 | 0 | 905.4 | 0 | 1 of 1 | 1.8 |
+| ulx3s | 1 | 218 / 607 | 154 | 115 | 1594.0 | 0 | 1 of 1 | 163.5 |
+
+Raced variants per run: variant: open/violations, vias, copper (mm).
+
+- **ALU**
+  - base: v0: 0/0, 6, 10536.2; v1: 0/0, 6, 10585.2; v2: 0/0, 8, 10410.8; v3: 0/0, 5, 10719.3
+- **Micromouse2026PCB**
+  - base: v0: 0/0, 0, 1806.8; v1: 0/0, 1, 1724.2; v2: 0/0, 0, 1639.5; v3: 0/0, 0, 1735.4
+- **RAM Selector Tree**
+  - base: v0: 0/0, 80, 23268.3; v1: 0/0, 65, 23236.8; v2: 0/0, 76, 22376.7; v3: 0/0, 97, 23506.4
+- **Word of RAM**
+  - base: v0: 0/0, 0, 1919.5; v1: 0/0, 0, 1916.4; v2: 0/0, 0, 1913.5; v3: 0/0, 0, 1897.9
+- **blinkSP1**
+  - base: v0: 1/0, 36, 1094.1; v1: 3/0, 28, 1046.9; v2: 0/0, 36, 1188.9; v3: 0/0, 35, 1154.8
+- **km11g-big**
+  - base: v0: 4/0, 276, 10601.2; v1: 0/0, 283, 10860.1; v2: 1/0, 273, 10983.8; v3: 0/0, 290, 11052.2
+- **km11g-small**
+  - base: v0: 0/0, 137, 5020.7; v1: 0/0, 156, 5337.2; v2: 0/0, 146, 5260.9; v3: 0/0, 148, 5034.5
+- **omnibone-bareboard**
+  - base: v0: 0/0, 12, 1013.2; v1: 0/0, 12, 1042.4; v2: 0/0, 12, 1014.0; v3: 0/0, 12, 1035.9
+- **ulx3s**
+  - base: v0: 141/0, 43, 1569.1; v1: 140/0, 40, 1603.8; v2: 140/0, 40, 1680.1; v3: 141/0, 41, 1643.1; v4: 140/0, 43, 1584.4; v5: 140/0, 45, 1674.8; v6: 140/0, 39, 1623.8; v7: 140/0, 41, 1634.2
+
+all runs: 415 s; written to build/perturb/R-ll0

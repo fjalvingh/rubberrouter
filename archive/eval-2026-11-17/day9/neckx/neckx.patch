@@ -1,0 +1,8 @@
+191a192,194
+>   /** Scratch (2026-12-09, day9/neckx): the areas a pair does not narrow in (-Dwe.x.neckNot=NECK_U1[,NAME]). */
+>   static final Set<String> NECK_NOT = Set.of(System.getProperty("we.x.neckNot", "").split(","));
+> 
+203c206
+<         if (!a.name.equals(e.getKey())) {
+---
+>         if (!a.name.equals(e.getKey()) || NECK_NOT.contains(a.name)) {

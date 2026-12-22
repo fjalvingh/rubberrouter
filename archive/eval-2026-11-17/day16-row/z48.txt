@@ -1,0 +1,6 @@
+2026-12-16 22:44:23 r8-z0 (-Dwe.pairs.rowEnd=8): 395.05 s 5058572 KB | 
+2026-12-16 22:45:21 r4-z0 (-Dwe.pairs.rowEnd=4): 452.52 s 5062664 KB | 
+r4-z0.ses: round an end 2 ['Z11', 'Z15'], on another layer ['Z1', 'Z7']; vias 44, in the channel 8; length 262 mm (a side)
+4
+r8-z0.ses: round an end 0 [], on another layer []; vias 54, in the channel 16; length 240 mm (a side)
+1

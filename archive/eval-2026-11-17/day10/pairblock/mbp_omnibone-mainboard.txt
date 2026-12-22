@@ -1,0 +1,52 @@
+lines 1220, crossing a pair 50, crossing it on a layer both ends are on 38; pairs with kept copper 9
+  /mpu/ETH_TRD0                length   179.4 mm (both nets)  crossed by  12 lines,  12 on a layer of both ends
+  /mpu/ETH_TRD1                length   180.2 mm (both nets)  crossed by  13 lines,  13 on a layer of both ends
+  /mpu/ETH_TRD2                length   197.9 mm (both nets)  crossed by  17 lines,  17 on a layer of both ends
+  /mpu/ETH_TRD3                length   161.9 mm (both nets)  crossed by  12 lines,  12 on a layer of both ends
+  /mpu/MPU_PCIE_CLK            length   121.2 mm (both nets)  crossed by  19 lines,  18 on a layer of both ends
+  /mpu/MPU_PCIE_RX             length   136.3 mm (both nets)  crossed by  20 lines,  17 on a layer of both ends
+  PCIE_FPGA_TX                 length    30.5 mm (both nets)  crossed by   9 lines,   4 on a layer of both ends
+  PCIE_MPU_TX                  length   117.7 mm (both nets)  crossed by  24 lines,  20 on a layer of both ends
+  PCIE_REFCLK                  length    42.8 mm (both nets)  crossed by   9 lines,   4 on a layer of both ends
+nets crossing: +1V8 /debugging/PROBE0 /debugging/PROBE1 /debugging/PROBE2 /debugging/PROBE3 /debugging/PROBE4 /debugging/PROBE5 /debugging/PROBE6 /debugging/PROBE7 /mpu/ETH_nLED2 /mpu/ETH_nLED3 /mpu/LED_nPWR /mpu/MPU_3V3 /mpu/MPU_FPGA_DONE /mpu/MPU_FPGA_INIT /mpu/MPU_JTAG_TDI /mpu/MPU_JTAG_TDO /mpu/MPU_JTAG_TMS /mpu/MPU_PCIE_WAKE /mpu/MPU_SPI0_MOSI /mpu/MPU_SPI0_SCLK /mpu/SD_CLK_J /mpu/SD_CMD_J /mpu/SD_DAT0_J /mpu/SD_DAT1_J /mpu/SD_DAT2_J /mpu/SD_DAT3_J /mpu/SD_PWR_ON /power/EN_MGTAVTT /power/MGT_1V8 DBG1 DBG3 LED3 MGTAVCC Net-(J1601-LED1+) Net-(J1601-LED2+) Net-(J1601-MXCT1) Net-(J1601-MXCT2) Net-(J1601-MXCT3) Net-(J1601-MXCT4) PCIE_PERST_N
+  crosses: +1V8 -> PCIE_MPU_TX(other layer)
+  crosses: /debugging/PROBE0 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE1 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE2 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE3 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE4 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE5 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE6 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /debugging/PROBE7 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/ETH_nLED2 -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/ETH_nLED3 -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/LED_nPWR -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/MPU_3V3 -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3, /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/MPU_FPGA_DONE -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/MPU_FPGA_INIT -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/MPU_JTAG_TDI -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/MPU_JTAG_TDO -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/MPU_JTAG_TMS -> PCIE_FPGA_TX, PCIE_MPU_TX, PCIE_REFCLK
+  crosses: /mpu/MPU_PCIE_WAKE -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX
+  crosses: /mpu/MPU_SPI0_MOSI -> /mpu/MPU_PCIE_RX(other layer), PCIE_FPGA_TX(other layer), PCIE_MPU_TX(other layer), PCIE_REFCLK(other layer)
+  crosses: /mpu/MPU_SPI0_SCLK -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_MPU_TX
+  crosses: /mpu/SD_CLK_J -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/SD_CMD_J -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/SD_DAT0_J -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/SD_DAT1_J -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/SD_DAT2_J -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/SD_DAT3_J -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /mpu/SD_PWR_ON -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: /power/EN_MGTAVTT -> PCIE_MPU_TX(other layer)
+  crosses: /power/MGT_1V8 -> PCIE_FPGA_TX(other layer), PCIE_REFCLK(other layer)
+  crosses: DBG1 -> /mpu/MPU_PCIE_CLK, /mpu/MPU_PCIE_RX, PCIE_FPGA_TX, PCIE_MPU_TX, PCIE_REFCLK
+  crosses: DBG3 -> /mpu/MPU_PCIE_CLK, PCIE_FPGA_TX, PCIE_MPU_TX, PCIE_REFCLK
+  crosses: LED3 -> PCIE_FPGA_TX, PCIE_MPU_TX, PCIE_REFCLK
+  crosses: MGTAVCC -> PCIE_FPGA_TX(other layer), PCIE_REFCLK(other layer)
+  crosses: Net-(J1601-LED1+) -> /mpu/ETH_TRD0, /mpu/ETH_TRD1, /mpu/ETH_TRD2, /mpu/ETH_TRD3
+  crosses: Net-(J1601-LED2+) -> /mpu/ETH_TRD2
+  crosses: Net-(J1601-MXCT1) -> /mpu/ETH_TRD1, /mpu/ETH_TRD2
+  crosses: Net-(J1601-MXCT2) -> /mpu/ETH_TRD2
+  crosses: Net-(J1601-MXCT3) -> /mpu/ETH_TRD2
+  crosses: Net-(J1601-MXCT4) -> /mpu/ETH_TRD2
+  crosses: PCIE_PERST_N -> /mpu/MPU_PCIE_CLK(other layer), /mpu/MPU_PCIE_RX(other layer), PCIE_MPU_TX(other layer)

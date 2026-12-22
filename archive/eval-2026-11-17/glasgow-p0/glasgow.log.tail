@@ -1,0 +1,40 @@
+  ways out laid before routing at U8 75 of 82, U12 13 of 13, U11 13 of 13
+  dog-bone vias under U8 116 of 157, U12 3 of 5, U11 3 of 5; 122 kept
+  1 pads cannot be reached by any trace under these rules, and their connections are left open. 1 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): J6-59/J6-58.
+  differential pairs:
+    /FPGA/RAM + LVDS/Z12: routed as a pair, tuned; P 13.361 mm on F.Cu; N 13.361 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 73 %, together 100 %
+    /FPGA/RAM + LVDS/Z14: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z13: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z15: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z11: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z9: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z7: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z0: not routed: no trace can leave an end of it; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z10: routed as a pair, from a port at one end; 1 of its pads not reached; P OPEN, 10.136 mm on F.Cu; N OPEN, 11.883 mm on F.Cu; not routed in full; coupled 95 %, together 100 %
+    /FPGA/RAM + LVDS/Z8: routed as a pair, from a port at both ends; 2 of its pads not reached; P OPEN, 9.503 mm on F.Cu; N OPEN, 9.022 mm on F.Cu; not routed in full; coupled 100 %, together 100 %
+    /FPGA/RAM + LVDS/Z6: routed as a pair, from a port at one end, not tuned: no room beside the shorter trace for its meander; P 15.692 mm on F.Cu and In3.Cu, 2 vias; N 12.563 mm on F.Cu; lengths differ by 3.129 mm, OVER the limit of 0.13 (the default); coupled 56 %, together 74 %
+    /FPGA/RAM + LVDS/Z4: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z5: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z3: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z1: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /FPGA/RAM + LVDS/Z2: routed as a pair, from a port at both ends; 1 of its pads not reached; P OPEN, 13.266 mm on F.Cu and In3.Cu, 2 vias; N OPEN, 23.095 mm on F.Cu; not routed in full; coupled 53 %, together 65 %
+    /ADC/A1: not routed: R30-1 and R35-1 are 9.88 mm apart; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A2: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A3: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A4: not routed: C50-1 and R38-1 are 9.84 mm apart; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A2raw: not routed: P has 3 pads and N 3, but no two ends; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /USB: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A3raw: not routed: P has 3 pads and N 3, but no two ends; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A1raw: not routed: P has 3 pads and N 3, but no two ends; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /ADC/A4raw: not routed: P has 3 pads and N 3, but no two ends; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /IO Banks/Bank A/Vin: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /IO Banks/Bank D/Vin: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /IO Banks/Bank B/Vin: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+    /IO Banks/Bank C/Vin: routed as a pair, open; P OPEN, no trace; N OPEN, no trace; not routed in full
+  the plane nets as the routing leaves them, by an estimate of the fill: 10 connections open
+    GND: 598 pads in 4 groups (3 open; the largest 595, 3 alone); its fill in 1 on In1.Cu, 1 on In4.Cu, 895 on B.Cu pieces; cut off: U8-T5 | U7-9 | U7-31
+    +3V3: 99 pads in 6 groups (5 open; the largest 94, 5 alone); its fill in 5 on In3.Cu pieces; cut off: C67-1 | C226-2 | C69-1 | C60-1 | Y3-16
+    +1V1: 14 pads in 2 groups (1 open; the largest 8, 0 alone); its fill in 3 on In3.Cu pieces; cut off: U8-L8 U8-L9 U8-L10 C64-1 +2
+    +1V8: 25 pads, joined; its fill in 8 on In3.Cu pieces
+    -15V: 5 pads in 2 groups (1 open; the largest 3, 0 alone); its fill in 10 on In2.Cu pieces; cut off: C34-1 NT17-1
+measured from glasgow.ses: smallest gap trace-pad 0.1005, trace-trace 0.1005 (rule 0.1), trace-edge 0.5046 (rule 0.5), trace-keepout 0.1010 (not inside) mm; 0 crossings; widths as ruled -> OK

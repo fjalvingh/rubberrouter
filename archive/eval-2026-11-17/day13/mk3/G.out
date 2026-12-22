@@ -1,0 +1,7 @@
+00:18:12 G1 end 0 ()
+00:46:12 G2 end 0 (1215/1244 connection)
+G2 differs from G1
+build/eval-2026-11-17/day13/mk3/G1/digest-1
+build/eval-2026-11-17/day13/mk3/G1/digest-2
+build/eval-2026-11-17/day13/mk3/G2/digest-1
+build/eval-2026-11-17/day13/mk3/G2/digest-2

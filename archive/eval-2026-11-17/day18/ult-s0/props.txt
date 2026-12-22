@@ -1,0 +1,1 @@
+-Dwe.tidy=true | seed 0 | build/eval-2026-11-17/day18/rr-p12.jar

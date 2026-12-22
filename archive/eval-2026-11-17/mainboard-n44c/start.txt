@@ -1,0 +1,2 @@
+00:15
+C: as A (220eda2 reverted), every via the default 0.45/0.25 (Dsn: netVia not filled)

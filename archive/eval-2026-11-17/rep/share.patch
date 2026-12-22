@@ -1,0 +1,257 @@
+diff --git a/src/main/java/to/etc/weaveengine/Parallel.java b/src/main/java/to/etc/weaveengine/Parallel.java
+index 7e6c89c..4065762 100644
+--- a/src/main/java/to/etc/weaveengine/Parallel.java
++++ b/src/main/java/to/etc/weaveengine/Parallel.java
+@@ -158,6 +158,95 @@ public final class Parallel {
+     }
+   }
+ 
++  /** The threads that help with {@link #share}; made as they are needed, gone when idle. */
++  private static final ExecutorService HELPERS =
++      new java.util.concurrent.ThreadPoolExecutor(
++          0,
++          Math.max(1, Runtime.getRuntime().availableProcessors()),
++          30L,
++          java.util.concurrent.TimeUnit.SECONDS,
++          new java.util.concurrent.SynchronousQueue<>(),
++          r -> {
++            Thread t =
++                new Thread(
++                    () -> {
++                      INSIDE.set(true);
++                      r.run();
++                    },
++                    "weave-helper");
++            t.setDaemon(true);
++            return t;
++          },
++          (r, pool) -> {}); // (no thread free: the caller does that share of the work itself)
++
++  /**
++   * {@code [fn(shared, item) for item in items]} for work that only reads {@code shared}, on up
++   * to {@code threads} threads, the caller's among them. Unlike {@link #run} it may be called
++   * inside a worker: the caller takes items like any helper, so it never waits for a thread to
++   * come free. Order is kept, and the result does not depend on the number of threads.
++   */
++  public static <S, I, R> List<R> share(BiFunction<S, I, R> fn, S shared, List<I> items, int threads) {
++    List<I> all = List.copyOf(items);
++    int n = all.size();
++    List<R> out = new ArrayList<>(n);
++    if (Math.min(threads, n) <= 1) {
++      for (I item : all) {
++        out.add(fn.apply(shared, item));
++      }
++      return out;
++    }
++    Object[] got = new Object[n];
++    AtomicInteger next = new AtomicInteger();
++    java.util.concurrent.atomic.AtomicReference<Throwable> failed = new java.util.concurrent.atomic.AtomicReference<>();
++    java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(n);
++    Runnable work =
++        () -> {
++          for (int i = next.getAndIncrement(); i < n; i = next.getAndIncrement()) {
++            try {
++              if (failed.get() == null) {
++                got[i] = fn.apply(shared, all.get(i));
++              }
++            } catch (Throwable t) {
++              failed.compareAndSet(null, t);
++            } finally {
++              done.countDown();
++            }
++          }
++        };
++    for (int k = 1; k < Math.min(threads, n); k++) {
++      HELPERS.execute(work);
++    }
++    work.run();
++    boolean interrupted = false;
++    while (true) {
++      try {
++        done.await();
++        break;
++      } catch (InterruptedException e) {
++        interrupted = true;
++      }
++    }
++    if (interrupted) {
++      Thread.currentThread().interrupt();
++    }
++    Throwable t = failed.get();
++    if (t instanceof RuntimeException r) {
++      throw r;
++    }
++    if (t instanceof Error e) {
++      throw e;
++    }
++    if (t != null) {
++      throw new IllegalStateException(t);
++    }
++    for (Object o : got) {
++      @SuppressWarnings("unchecked")
++      R r = (R) o;
++      out.add(r);
++    }
++    return out;
++  }
++
+   /**
+    * Like {@link #run}, but stops at the first item, in order, whose result {@code accept} approves,
+    * and returns the results up to and including it (all of them if none is accepted). Later items
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 7cb6d8e..5eb51e0 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -1244,10 +1244,16 @@ public final class Router {
+               heat.get(heat.size() - 1) + 1,
+               count));
+       Parallel.StopFlag stop = Parallel.stopFlag(cancel);
++      // (each variant is one thread; the workers beyond that are shared out among them for the
++      // searches of a batch)
++      int share = Math.max(1, (ctx.workers == null ? Parallel.cpuCount() : ctx.workers) / heat.size());
+       List<Outcome> found =
+           new ArrayList<>(
+               Parallel.firstAccepted(
+-                  (g, index) -> variantTask(g, drcRounds, dropViolators, stop, resumed, index),
++                  (g, index) -> {
++                    g.share = share;
++                    return variantTask(g, drcRounds, dropViolators, stop, resumed, index);
++                  },
+                   given,
+                   heat,
+                   outcome -> false,
+diff --git a/src/main/java/to/etc/weaveengine/plan/Candidates.java b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+index 1ca9597..f372aad 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Candidates.java
++++ b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+@@ -276,19 +276,14 @@ public final class Candidates {
+ 
+   /**
+    * Phase 1 candidates for every connection. Read-only on the state, so the connections are spread
+-   * over workers (section 3 rule 7), each on its own copy of the context (the searches keep caches
+-   * in the maps).
++   * over workers (section 3 rule 7), all on the one context ({@link Context#ready}).
+    */
+   public static Map<Integer, List<Candidate>> generateAll(Context ctx) {
+     List<Integer> ids = new ArrayList<>(ctx.conns.keySet());
++    ctx.ready();
+     List<List<Candidate>> found =
+-        Parallel.run(
+-            (Context c, Integer w) -> generate(c, c.conns.get(w)),
+-            ctx,
+-            ids,
+-            ctx.workers,
+-            2,
+-            Context::copy);
++        Parallel.share(
++            (Context c, Integer w) -> generate(c, c.conns.get(w)), ctx, ids, ctx.batchThreads());
+     Map<Integer, List<Candidate>> out = new LinkedHashMap<>();
+     for (int i = 0; i < ids.size(); i++) {
+       out.put(ids.get(i), found.get(i));
+@@ -339,7 +334,8 @@ public final class Candidates {
+    * Python yields them).
+    *
+    * <p>Routes are computed for {@code params.batch} connections at a time against one snapshot of
+-   * the state, in parallel; the sink commits each route before the next one is handed it. A route
++   * the state, in parallel (the searches only read it, {@link Context#ready}, so they share it,
++   * also inside a raced variant); the sink commits each route before the next one is handed it. A route
+    * that an earlier commit of the same batch has invalidated is recomputed on the spot. The outcome
+    * depends on the batch size but not on the number of workers.
+    */
+@@ -351,7 +347,8 @@ public final class Candidates {
+     int size = Math.max(1, ctx.params.batch);
+     for (int at = 0; at < wireIds.size(); at += size) {
+       List<Integer> chunk = wireIds.subList(at, Math.min(at + size, wireIds.size()));
+-      List<Plan> routes = Parallel.run(compute, ctx, chunk, ctx.workers, 2, Context::copy);
++      ctx.ready();
++      List<Plan> routes = Parallel.share(compute, ctx, chunk, ctx.batchThreads());
+       for (int i = 0; i < chunk.size(); i++) {
+         int w = chunk.get(i);
+         Plan r = routes.get(i);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 83dc35a..9bd5dab 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -54,6 +54,9 @@ public final class Context {
+   /** null = all cores; 1 = this thread only. */
+   public Integer workers;
+ 
++  /** Inside a raced variant: the threads this variant may use for a batch of searches. */
++  public int share = 1;
++
+   public Progress progress;
+ 
+   /** Live events for a front end (see {@link Events}). */
+@@ -206,6 +209,7 @@ public final class Context {
+   public Context copy() {
+     Context c = new Context(this);
+     c.workers = workers;
++    c.share = share;
+     c.progress = progress;
+     c.events = events;
+     c.variant = variant;
+@@ -554,6 +558,32 @@ public final class Context {
+     return legal.get(this);
+   }
+ 
++  /**
++   * The threads the searches of a batch may use here. A variant raced with others has its share
++   * of the workers ({@link #share}, set where the race starts); else all of them.
++   */
++  public int batchThreads() {
++    if (Parallel.inside()) {
++      return Math.max(1, share);
++    }
++    return workers == null ? Parallel.cpuCount() : workers;
++  }
++
++  /**
++   * Brings up to date what searches fill in as they go (the transitions of changed edges, the
++   * grid for locating points, the legal places for vias). After it, and until something is
++   * committed or ripped, a search only reads the context, and several may run on it at once
++   * ({@link Parallel#share}); what they keep for themselves is per thread ({@code Kernel.get},
++   * {@code Search.own}).
++   */
++  public void ready() {
++    for (Layer layer : layers) {
++      layer.pmap.catchUp();
++      Paths.ready(layer.pmap);
++    }
++    legal();
++  }
++
+   public double[] padCentre(int pad) {
+     for (Layer layer : layers) {
+       double[] c = layer.pmap.padCentre.get(pad);
+diff --git a/src/main/java/to/etc/weaveengine/topo/Search.java b/src/main/java/to/etc/weaveengine/topo/Search.java
+index 9749213..58cb01b 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Search.java
++++ b/src/main/java/to/etc/weaveengine/topo/Search.java
+@@ -352,11 +352,16 @@ public final class Search {
+    * (gates, and the places on each), the net's pads on this layer (if the wire may go {@code
+    * through} them) and how far its wires are from everywhere. Kept while neither the wires nor the
+    * map change: a connection is searched several times over before anything moves. (As in the
+-   * Python, the key does not name the state: two states on one map at one epoch share it.)
++   * Python, the key does not name the state: two states on one map at one epoch share it.) One
++   * is kept per thread: the searches of a batch read one map at once, each for another net.
+    */
++  @SuppressWarnings("unchecked")
+   private static Own own(PlanarMap pmap, TopoState state, int net, boolean through) {
+     OwnKey key = new OwnKey(net, through, state.epoch, pmap.changes);
+-    Own kept = (Own) pmap.attached.get("_own");
++    Map<Thread, Own> mine =
++        (Map<Thread, Own>)
++            pmap.attached.computeIfAbsent("_own", k -> new java.util.concurrent.ConcurrentHashMap<Thread, Own>());
++    Own kept = mine.get(Thread.currentThread());
+     if (kept == null || !kept.key().equals(key)) {
+       Map<Integer, Long> riding = state.beside(net);
+       NetPads byNet = (NetPads) pmap.attached.get("_net_pads");
+@@ -379,7 +384,7 @@ public final class Search {
+         i++;
+       }
+       kept = new Own(key, at, places, pads, riding.isEmpty() ? NOWHERE : far(pmap, at));
+-      pmap.attached.put("_own", kept);
++      mine.put(Thread.currentThread(), kept);
+     }
+     return kept;
+   }

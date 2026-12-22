@@ -1,0 +1,25 @@
+03:21:35 slot ended
+Mem:              60          46           9           0           6          14
+03:28:14 km11g-big: 399.14 s 6896876 KB same | 396/396 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:28:23 blinkSP1: 8.71 s 1339092 KB same | 58/58 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:28:37 ALU: 14.34 s 2509308 KB same | 409/409 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:33:12 RAM Selector Tree: 275.33 s 5259724 KB same | 400/400 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:34:28 km11g-small: 75.13 s 3626456 KB same | 242/242 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:34:30 Word of RAM: 2.65 s 991840 KB same | 85/85 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:38:48 ulx3s: 257.56 s 2731892 KB same | 219/607 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:38:51 Micromouse2026PCB: 3.48 s 1014380 KB same | 69/69 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:38:54 omnibone-bareboard: 2.81 s 1070004 KB same | 33/33 connections routed | mm; 0 crossings; widths as ruled -> OK | 
+03:38:54 off13 done
+03:45:53 km11g-big: 419.21 s 6830932 KB  | 396/396 connections routed | mm; 0 crossings; widths as ruled -> OK | 124 straight pieces, 17.5 mm shorter, 9 times over 0.5 mm at once;75 corners rounded, 29 left sharp;the pass took 3.2 s;
+03:46:03 blinkSP1: 9.21 s 1566068 KB  | 58/58 connections routed | mm; 0 crossings; widths as ruled -> OK | 28 straight pieces, 6.8 mm shorter, 3 times over 0.5 mm at once;11 corners rounded, 9 left sharp;the pass took 0.6 s;
+03:46:21 ALU: 18.76 s 2941412 KB  | 409/409 connections routed | mm; 0 crossings; widths as ruled -> OK | 150 straight pieces, 59.0 mm shorter, 32 times over 0.5 mm at once;48 corners rounded, 14 left sharp;the pass took 2.5 s;
+03:50:59 RAM Selector Tree: 277.83 s 4938840 KB  | 400/400 connections routed | mm; 0 crossings; widths as ruled -> OK | 378 straight pieces, 124.3 mm shorter, 70 times over 0.5 mm at once;79 corners rounded, 28 left sharp;the pass took 5.6 s;
+03:52:19 km11g-small: 79.94 s 3674996 KB  | 242/242 connections routed | mm; 0 crossings; widths as ruled -> OK | 46 straight pieces, 7.6 mm shorter, 5 times over 0.5 mm at once;27 corners rounded, 12 left sharp;the pass took 5.0 s;
+03:52:22 Word of RAM: 3.20 s 1001568 KB  | 85/85 connections routed | mm; 0 crossings; widths as ruled -> OK | 0 straight pieces, 0.0 mm shorter, 0 times over 0.5 mm at once;0 corners rounded, 0 left sharp;the pass took 0.4 s;
+03:57:14 ulx3s: 291.23 s 3747840 KB  | 219/607 connections routed | mm; 0 crossings; widths as ruled -> OK | 57 straight pieces, 9.1 mm shorter, 2 times over 0.5 mm at once;19 corners rounded, 3 left sharp;the pass took 3.1 s;
+03:57:17 Micromouse2026PCB: 3.36 s 1033788 KB  | 69/69 connections routed | mm; 0 crossings; widths as ruled -> OK | 4 straight pieces, 0.2 mm shorter, 0 times over 0.5 mm at once;1 corners rounded, 0 left sharp;the pass took 0.5 s;
+03:57:20 omnibone-bareboard: 2.84 s 1061372 KB  | 33/33 connections routed | mm; 0 crossings; widths as ruled -> OK | 32 straight pieces, 2.4 mm shorter, 0 times over 0.5 mm at once;36 corners rounded, 1 left sharp;the pass took 0.2 s;
+03:57:20 on13 done
+03:57:20 tests
+tests 396 failures 0 errors 0
+04:07:08 after done

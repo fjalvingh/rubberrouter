@@ -1,0 +1,234 @@
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 61ec05b..3ebf98a 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -756,6 +756,49 @@ public final class Router {
+     stats.narrowed = narrowed;
+     stats.necked = necked;
+     stats.poured = poured;
++    // (and how much of each such net is drawn narrower than its class: inside the part, where no
++    // trace of its width fits; copper there, a pour or a plane area, is the board's to give)
++    if (!fed.isEmpty()) {
++      List<String> thin = new ArrayList<>();
++      for (int n : fed.keySet()) {
++        double w = board.rules.width(n);
++        double least = Double.POSITIVE_INFINITY;
++        double len = 0.0;
++        for (var e : lines.entrySet()) {
++          Integer net = wireNet.get(e.getKey());
++          Integer layer = wireLayer.get(e.getKey());
++          if (net == null || net != n || layer == null) {
++            continue;
++          }
++          List<double[]> pts = e.getValue();
++          for (int k = 0; k + 1 < pts.size(); k++) {
++            double[] p = pts.get(k);
++            double[] q = pts.get(k + 1);
++            double here = board.rules.widthAt(n, layer, (p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0);
++            if (here < w - 1e-9) {
++              len += Geo.hypot(q[0] - p[0], q[1] - p[1]);
++              least = Math.min(least, here);
++            }
++          }
++        }
++        if (len > 0.0) {
++          thin.add(
++              board.netNames.getOrDefault(n, "net " + n)
++                  + " "
++                  + String.format(Locale.ROOT, "%.1f", len)
++                  + " mm at "
++                  + Num.g(least)
++                  + " where its class asks "
++                  + Num.g(w));
++        }
++      }
++      if (!thin.isEmpty()) {
++        powered +=
++            "; drawn narrower than their class (inside the part to reach those balls, and at narrowed"
++                + " ends; give them copper there, a pour or a plane area, if they carry much): "
++                + String.join(", ", thin);
++      }
++    }
+     stats.powered = powered;
+     stats.branched = branched;
+     Set<Integer> dogboned = new HashSet<>(); // (the balls with a dog-bone: not a way out, not a plane via)
+@@ -986,7 +1029,6 @@ public final class Router {
+     List<Context.NetPair> pairs = new ArrayList<>();
+     Map<Integer, List<Geometry>> zones = new LinkedHashMap<>();
+     Map<Integer, Double> least = new LinkedHashMap<>();
+-    Set<Integer> named = new java.util.LinkedHashSet<>(); // (the nets routed as branches)
+     for (Diagnosis.Open o : left) {
+       Pad pad = byId.get(o.src());
+       if (pad == null || !o.planePad() || !pad.terminal()) {
+@@ -1007,36 +1049,21 @@ public final class Router {
+         continue;
+       }
+       pairs.add(new Context.NetPair(pad.netId, pad.padId, best.padId));
+-      named.add(pad.netId);
+       double width = rules.width(pad.netId);
+-      // each end no wider than what it ends on only where a trace of the net's width would stand
+-      // out of it near another net's copper (overhangs), or the pad's neighbours pinch it
+       org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
+-      double side = Math.min(box.getWidth(), box.getHeight());
+-      if (needsEnd(board, pad, width, side)) {
+-        zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(endZone(board, pad, width));
+-        least.merge(pad.netId, endWidth(board, pad, side), Math::min);
+-      }
+-      if (best.isVia) {
+-        double d = best.radius != null ? 2.0 * best.radius : rules.viaDiameter(pad.netId);
+-        if (d < width - 1e-9 && overhangs(board, best, width, d)) {
+-          zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(Geo.buffer(best.shape, width));
+-          least.merge(pad.netId, endWidth(board, best, d), Math::min);
+-        }
+-      } else {
++      zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(endZone(board, pad, width));
++      zones.get(pad.netId).add(best.isVia ? Geo.buffer(best.shape, width) : endZone(board, best, width));
++      least.merge(pad.netId, endWidth(board, pad, Math.min(Math.min(box.getWidth(), box.getHeight()), rules.viaDiameter(pad.netId))), Math::min);
++      if (!best.isVia) {
+         org.locationtech.jts.geom.Envelope other = best.shape.getEnvelopeInternal();
+-        double s2 = Math.min(other.getWidth(), other.getHeight());
+-        if (needsEnd(board, best, width, s2)) {
+-          zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(endZone(board, best, width));
+-          least.merge(pad.netId, endWidth(board, best, s2), Math::min);
+-        }
++        least.merge(pad.netId, endWidth(board, best, Math.min(other.getWidth(), other.getHeight())), Math::min);
+       }
+     }
+     if (pairs.isEmpty()) {
+       return new Branched(board, List.of());
+     }
+     Board out = board.shallowCopy();
+-    out.branchNets = named;
++    out.branchNets = new java.util.LinkedHashSet<>(zones.keySet());
+     if (rules.minWidth != 0.0 && rules.locals != null) {
+       Locals l = rules.locals.copy();
+       boolean any = false;
+@@ -1063,62 +1090,6 @@ public final class Router {
+     return new Branched(out, pairs);
+   }
+ 
+-  /**
+-   * Whether a trace {@code width} wide that ends on {@code pad} ({@code side} across) is narrowed
+-   * near it: where it would stand out of the pad near another net's copper ({@link #overhangs}), or
+-   * where the pad's neighbours leave it less than its own width ({@link #pinched}). A trace wider
+-   * than its pad with nothing foreign beside it keeps its width: the 2 mm trace lies over a row of
+-   * pins of its own net (the user, 2026-11-22: "a large power line, it should not need a narrowing
+-   * at all").
+-   */
+-  static boolean needsEnd(Board board, Pad pad, double width, double side) {
+-    if (pinched(board, pad) > 1e-9) {
+-      return true; // (its neighbours leave less than its own width)
+-    }
+-    return side < width - 1e-9 && overhangs(board, pad, width, side);
+-  }
+-
+-  /**
+-   * Whether a trace {@code width} wide that ends on {@code pad} ({@code side} across), where it
+-   * stands out of the pad (by half of what it is wider), comes nearer another net's copper on the
+-   * pad's layers than the two keep apart.
+-   */
+-  static boolean overhangs(Board board, Pad pad, double width, double side) {
+-    double out = (width - side) / 2.0;
+-    if (out <= 1e-9) {
+-      return false;
+-    }
+-    Rules rules = board.rules;
+-    double[] at = pad.centre();
+-    double far = out + rules.widestAny() + rules.margin;
+-    org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
+-    for (int layer = 0; layer < board.layers.size(); layer++) {
+-      if (!pad.on(layer) || !board.traces(layer)) {
+-        continue;
+-      }
+-      Locals.Side trace = Rules.track(pad.netId, layer, rules.maskAt(at[0], at[1], layer));
+-      for (Pad q : board.padsOn(layer)) {
+-        if (q == pad || (q.netId >= 0 && q.netId == pad.netId) || box.distance(q.shape.getEnvelopeInternal()) > far) {
+-          continue;
+-        }
+-        Locals.Side other = Rules.side(q.netId, q.isVia ? Locals.VIA : Locals.PAD, layer, rules.maskOf(q.shape, layer));
+-        if (pad.shape.distance(q.shape) < out + Drc.need(rules, trace, other, q.clearance) - 1e-9) {
+-          return true;
+-        }
+-      }
+-      for (to.etc.weaveengine.board.Obstacle o : board.obstaclesOn(layer)) {
+-        if ((o.netId >= 0 && o.netId == pad.netId) || box.distance(o.shape.getEnvelopeInternal()) > far) {
+-          continue;
+-        }
+-        Locals.Side other = Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer));
+-        if (pad.shape.distance(o.shape) < out + Drc.need(rules, trace, other, o.clearance) - 1e-9) {
+-          return true;
+-        }
+-      }
+-    }
+-    return false;
+-  }
+-
+   /** How much wider than the pads it ends on a trace must be for {@link #ends} to narrow it there. */
+   static final double ENDS = 1.25;
+ 
+@@ -1303,7 +1274,8 @@ public final class Router {
+         }
+         // a pad narrower than the trace, or one its neighbours leave less than the trace's width of
+         double end = endWidth(board, p, side);
+-        if (!needsEnd(board, p, width, side)) {
++        boolean narrower = side < width - 1e-9;
++        if (!narrower && end >= width - 1e-9) {
+           continue;
+         }
+         Set<Integer> on = p.layers == null ? Set.of() : Set.copyOf(p.layers);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index e69344f..0f01058 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -582,7 +582,7 @@ public final class Context {
+    * default.
+    */
+   public static boolean power(Board board, int net) {
+-    return board.rules.width(net) > board.rules.traceWidth + 1e-9;
++    return false; // (run B: the power-ball rule of 93a753b off)
+   }
+ 
+   /**
+diff --git a/src/test/java/to/etc/weaveengine/LocalRulesTest.java b/src/test/java/to/etc/weaveengine/LocalRulesTest.java
+index 9367c30..c678955 100644
+--- a/src/test/java/to/etc/weaveengine/LocalRulesTest.java
++++ b/src/test/java/to/etc/weaveengine/LocalRulesTest.java
+@@ -307,38 +307,6 @@ class LocalRulesTest {
+     assertFalse(narrowed.contains("(path F.Cu 10000 "), "the whole net is narrowed");
+   }
+ 
+-  /**
+-   * The far pad of W has nothing of another net beside it: the 1.0 mm trace may stand out of it, so
+-   * its end is not narrowed; the near one, between B's pads, is (the user, 2026-11-22, of BUS_5V_F
+-   * on Q2's pins 5 to 8: "a large power line, it should not need a narrowing at all").
+-   */
+-  @Test
+-  void aWideTraceKeepsItsWidthAtAPadWithNothingForeignBesideIt() throws Exception {
+-    Design design = endsBoard();
+-    Router.Necked n = Router.ends(design.board);
+-    to.etc.weaveengine.board.Locals l = n.board().rules.locals;
+-    org.locationtech.jts.geom.Geometry area = null;
+-    for (var e : l.ends.entrySet()) {
+-      if (l.areas.get(e.getKey()).name.equals("ends of W")) {
+-        area = l.areas.get(e.getKey()).shape;
+-      }
+-    }
+-    assertTrue(area != null, "an end area for W");
+-    to.etc.weaveengine.board.Pad near = null;
+-    to.etc.weaveengine.board.Pad far = null;
+-    for (to.etc.weaveengine.board.Pad p : design.board.pads) {
+-      if (p.name.equals("P1-1")) {
+-        near = p;
+-      } else if (p.name.equals("P2-1")) {
+-        far = p;
+-      }
+-    }
+-    assertTrue(area.intersects(near.shape), "the end between B's pads is narrowed");
+-    assertFalse(area.intersects(far.shape), "the end with nothing beside it keeps the width");
+-    assertTrue(Router.overhangs(design.board, near, 1.0, 0.4));
+-    assertFalse(Router.overhangs(design.board, far, 1.0, 0.4));
+-  }
+-
+   /**
+    * A pad that stands nearer to the pads beside it than a trace of its net may come to them leaves
+    * a trace as wide as itself no room: the end on it is narrower than the pad by twice what is

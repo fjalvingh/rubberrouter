@@ -1,0 +1,3 @@
+18:45:59 off:  |  |  | 55:24.31, 20461076 KB
+20:34:47 on: spoke traces: 101 pads short of spokes on a layer (101 spokes lacking); 54 traces laid at 54 pads, 61.5 mm; 20.4 s | starved_thermal              43 | ratsnest 1959 connections, 9 open in 9 nets | 2:43:44, 20541816 KB
+20:34:48 on against off: session 23268 lines added, 0 gone; KiCad other lines differing: 13

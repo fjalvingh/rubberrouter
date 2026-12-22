@@ -1,0 +1,1 @@
+-Dwe.stageTimes=true -Dwe.stopAt=drawn -Dwe.t1.cap=1000 -Dwe.neg.stall=40

@@ -1,0 +1,7 @@
+10:24:10 start
+10:33:43 suite on (arcs default): exit 0
+10:51:52 ulx3s seed 0: spoke traces: 43 pads short of spokes on a layer (43 spokes lacking); 37 traces laid at 33 pads, 62.1 mm; 4.9 s | KiCad starved 34 -> 9, other lines differing: 0 | 37 of 37 script traces in the session; missing [] | 27:30.92, 5295512 KB
+10:51:59 ulx3s seed 1: spoke traces: 49 pads short of spokes on a layer (49 spokes lacking); 39 traces laid at 33 pads, 62.4 mm; 5.0 s | KiCad starved 43 -> 10, other lines differing: 0 | 39 of 39 script traces in the session; missing [] | 27:39.34, 7211576 KB
+10:54:57 ulx3s seed 2: spoke traces: 57 pads short of spokes on a layer (57 spokes lacking); 50 traces laid at 44 pads, 78.5 mm; 5.2 s | KiCad starved 43 -> 9, other lines differing: 0 | 50 of 50 script traces in the session; missing [] | 30:38.13, 5409440 KB
+10:57:08 ulx3s seed 4: spoke traces: 47 pads short of spokes on a layer (47 spokes lacking); 39 traces laid at 34 pads, 69.4 mm; 4.7 s | KiCad starved 38 -> 8, other lines differing: 0 | 39 of 39 script traces in the session; missing [] | 23:16.02, 5250432 KB
+11:03:08 ulx3s seed 3: spoke traces: 54 pads short of spokes on a layer (54 spokes lacking); 42 traces laid at 37 pads, 71.8 mm; 4.6 s | KiCad starved 48 -> 15, other lines differing: 0 | 42 of 42 script traces in the session; missing [] | 29:16.48, 5329296 KB

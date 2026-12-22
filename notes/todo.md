@@ -278,7 +278,40 @@ is mended.
 
 - **T42. The basics, into git** (step 1; takes T14 in). The instruments and the evidence behind the notes live
   in `build/eval-2026-11-17` (124 GB), which git ignores and `./gradlew clean` deletes; other baselines exist
-  only on chatelet (P2). To do: (1) the scratch tools that measure and run into `tools/`: `kicad_check.sh`,
+  only on chatelet (P2). **Prepared 2026-12-22 (the inventory in `notes/18-review-3.md`, 15:50; nothing moved
+  yet)**: (3) is done (`tools/bench-reference.sha256`, `tools/bench.sh`), and the bench boards' part of (5)
+  (`boards/README.md`). What is there: 680 scripts and patches (9.5 MB; 118 patches 6.3 MB, 323 shell, 114
+  Python, 125 Java), 661 distinct, about 475 named in the notes by path or name; 462 run directories with a
+  `kicad_check.out` (all the `kicad_check.out`, `props.txt`, `time.txt`, `summary.md` together 1 MB); the bulk
+  is sessions' KiCad copies (57 000 files, 12 GB), checkpoints and 1042 jars (3.3 GB), 58 GB of it in `night15`.
+  **The plan**: (a) the instruments in use, about thirty files (`notes/boards.md`, "Running" and "Measuring"),
+  into `tools/`, finding the repository from their own place and taking the board's directory as an argument
+  (`kicad_check.sh` knows only `boards-large` and calls a pad census outside the repository, `conn.py` of a
+  personal skill: one written here takes its place); `RouteSome` into the jar's `bench` package, so that it is
+  compiled with the router and not against an old jar (**done 2026-12-22**, the user: "put it in the tree";
+  `bench.RouteSome`, tried on six nets of pico-vga); (b) **built 2026-12-22 (the user: "The scripts and patches move into the public repo."): `archive/eval-2026-11-17/`**,
+  3853 files, 20 MB, made by `archive/mkarchive.py`, the repository's path, the home directory and the login
+  name replaced by `REPO`, `/home/USER`, `USER`; no mail address, address or key in it; not committed yet:
+  everything else small, as it is and with its
+  directories kept, into one tracked archive, so that a path in `tried.md` holds with a prefix: the patches,
+  the one-off scripts, the 50 nets files, each run's `kicad_check.out`, properties, time and the last lines of
+  its log; (c) the bulk: **the user asks what of it is needed at all** (2026-12-22: "a large amount of largely historic
+  data no one really needs anymore"). Counted that day (`notes/18-review-3.md` 16:35): 111.5 GB of the 124 are
+  320 checkpoint files of runs of 2026-12-14 to 17, which name the program that wrote them and belong to runs
+  nobody goes on with; 12.6 GB are KiCad copies of routed boards, made again from a session in a minute; 3.3 GB
+  are 1042 jars (539 distinct), built again from a commit and a patch. Needed: the baselines new runs are read
+  against (`notes/state.md`: about 15 run directories and the two sets of 2026-12-22, under 200 MB without
+  their KiCad copies) and the sessions the documentation's pictures are drawn from. **Done 2026-12-22 (the user: "Yes, delete what is not needed.")**: the baselines copied to `baselines/` (ignored
+  by git, 396 MB, the directories as under `build/eval-2026-11-17`; `notes/18-review-3.md` 16:50), then deleted
+  from `build/eval-2026-11-17`: the 320 checkpoints, the board files of every `kicad/` and `kicad0/` directory
+  (their `drc.json` and `conn.txt` stay), the PCBWorld runs' board copies, the scripted copies of `day21/t38`,
+  the profiler recordings: 124 GB to 9.1 GB. **Still to delete: the 9 GB of older runs' sessions, dumps, logs and
+  jars, and `build/perturb` (2.9 GB, the old boards' sets), once the archive of (b) is in git**; (d) the GPL's text and the libraries' licences (JTS, Tinfour, Gson and the errorprone annotations Gson
+  brings; none of their jars carries a licence file, so each is read at its source; the jar holds no licence
+  text today) into the jar and the plugin's zip. **For the user**: whether the archive goes into the
+  public repository (299 of its files hold the home path with the login name, 76 name the machines; no
+  password, key or mail address was found), as it is, with the path replaced, or kept outside; where the bulk
+  goes. To do: (1) the scratch tools that measure and run into `tools/`: `kicad_check.sh`,
   `mbeval.sh`, `pw.sh`, the bench check's script, `RouteSome`, the mainboard's and Glasgow's run scripts,
   `pairs.py`, `starved.py`, `stages.py`, `pall.py`, `psum.py` and their kin (51 files in that `tools/` alone),
   the paths they assume made arguments; (2) the patches `tried.md` points to (over a hundred patch files there) into a
@@ -356,8 +389,12 @@ is mended.
   earning its place** (the user; `decisions.md`): the wide set of point (1) below is four to six boards at most,
   run when a default is decided. **Licences** (read at the sources): pic-programmer CC BY-SA 4.0, lily58-pro and
   rp2350-pico2-bb48 MIT, juno-chorus GPL 3, km11g GPL 3 (the user), the two Raspberry Pi boards under its
-  general grant for design files (that it covers these two files is not confirmed). **Still to do: the perturbed
-  set of the nine as the baseline** (81 runs, about an hour at two at once; asked 2026-12-22). The tables of
+  general grant for design files (that it covers these two files is not confirmed). **The perturbed baseline of
+  the nine: `day22/perturb/nine`** (81 runs, 35 minutes five at once, every run with `-Dwe.pairs.stop=false`;
+  `notes/18-review-3.md` 16:20): six boards complete in every run; lily58-pro 317 of 319 in every run and every
+  variant (two pads no trace can reach under its rules: it moves in vias and copper only); rp2350-pico2-bb48 16
+  to 20 open and the session's check failing in 4 of 9 runs; juno-chorus the cheap board whose variants move (8
+  of 36 leave one or two open). The tables of
   `docs/switches/` keep the old boards' names: they are records of what was measured then. **Found by the first
   runs, for T45 and after**: a trace narrowed to the board's least width is written below it by the session's
   rounding (coldfire, 199 errors); the stop after the pairs at a USB connector, with exit 0 (rp2040-minimal,

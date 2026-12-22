@@ -1,0 +1,2 @@
+18:33
+B: as A, and the power-ball rule (93a753b) off (Context.power false)

@@ -1,0 +1,40 @@
+    at C1512: 1 connection open, 1 whose trace broke a rule. In the way: traces of DBG19
+    at D1416: 1 connection open, 1 whose trace broke a rule. In the way: traces of +1V0
+    at FB1502: 1 connection open, 1 whose trace broke a rule. In the way: traces of +1V0
+    at J1601: 1 connection open, 1 whose trace broke a rule. In the way: traces of /mpu/ETH_TRD2_N
+    at J2: 1 connection open, 1 whose trace broke a rule. In the way: traces of +1V0
+    at Q103: 1 connection open, 1 whose trace broke a rule. In the way: traces of /level/G-F1-6
+    at Q104: 1 connection open, 1 whose trace broke a rule. In the way: traces of TS2-L
+    at Q203: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of Q203-1, a via of /level/G-F2-3; traces of RETURN
+    at R11: 1 connection open, 1 whose trace broke a rule. In the way: traces of JTAG_TMS
+    at R13: 1 connection open, 1 whose trace broke a rule. In the way: traces of +1V0
+    at R14: 1 connection open, 1 whose trace broke a rule. In the way: traces of +1V0
+    at R16: 1 connection open, 1 whose trace broke a rule. In the way: traces of CFG_CCLK
+    at R17: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of DBG15, a via of DBG18, a via of /mpu/MPU_JTAG_TDI, a via of USB_UART_TXD, a via of LED8, a via of LED5; traces of LED9, /mpu/MPU_JTAG_TDO, LED8, DBG18, DBG16, DBG17, DBG19
+    at R44: 1 connection open, 1 whose via does not fit. In the way: the router's own: the plane via of R25-2, the plane via of R44-2
+    at RN1001: 1 connection open, 1 with traces across the way. In the way: the router's own: a via of SB12, a via of SB15; traces of SB14 (2), SB10, SB15
+    at RN1407: 1 connection open, 1 whose trace broke a rule. In the way: traces of LED7
+    at RN502: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of U502-20
+    at RN701: 1 connection open, 1 with traces across the way. In the way: the router's own: a via of SB5; traces of SB7, FPGA-SOURCE, FPGA-STROBE, /level/DRVEN_F2_G, Net-(JP9-A), SB1, SB0, SB5, SB4, SB6
+    at RN901: 1 connection open, 1 whose trace broke a rule. In the way: traces of FPGA-WRITE-L
+    at U2: 1 connection open, 1 with no room in a gap. In the way: the router's own: the way out of U1-R22, a via of SB3; traces of /fpga/CFG_D2
+    at U402: 1 connection open, 1 whose trace broke a rule. In the way: traces of +1V0
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): /power/EXT_IN; routed as traces, having no plane (an island a pad of its net): /power/EXT_IN
+  power balls each joined from outside their array, not ball to ball: +1V8 (5), MGTAVCC (5); drawn narrower than their class (inside the part to reach those balls, and at narrowed ends; give them copper there, a pour or a plane area, if they carry much): +1V8 43.2 mm at 0.155 where its class asks 0.6, MGTAVCC 22.9 mm at 0.155 where its class asks 0.6
+  8 vias added beside 6 where a trace wider than its via changes layer (4 of 6 as many as their width asks, the rest have no room): +5V 2, /power/BUS_5V_F 0 of 2, BUS_5V 6
+  traces necked down inside U1 to 0.155 mm; 22 nets end no wider than the pads they end on
+  16 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-77, J1603-87, R29-1, C55-1, C1507-1, C1510-1, R46-1
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 218 kept
+  2 pads cannot be reached by any trace under these rules, and their connections are left open. 2 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5, U10-6.
+  differential pairs, each net routed by itself:
+    /mpu/MPU_PCIE_CLK: P 37.546 mm on F.Cu; N 41.506 mm on F.Cu; lengths differ by 3.959 mm, OVER the limit of 0.13
+    /mpu/MPU_PCIE_RX: P 40.144 mm on F.Cu and B.Cu, 2 vias; N 42.523 mm on F.Cu and B.Cu, 2 vias; lengths differ by 2.379 mm, OVER the limit of 0.13
+    PCIE_MPU_TX: P 54.805 mm on F.Cu; N 52.290 mm on F.Cu and B.Cu, 2 vias; lengths differ by 2.515 mm, OVER the limit of 0.13
+    PCIE_FPGA_TX: P 15.428 mm on F.Cu and B.Cu, 2 vias; N 12.889 mm on F.Cu; lengths differ by 2.539 mm, OVER the limit of 0.13
+    PCIE_REFCLK: P 24.915 mm on F.Cu and B.Cu, 2 vias; N 23.990 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.925 mm, OVER the limit of 0.13
+    /mpu/ETH_TRD2: P OPEN, no trace; N 74.063 mm on F.Cu and B.Cu, 1 via; not routed in full
+    /mpu/ETH_TRD1: P 67.422 mm on F.Cu and B.Cu, 1 via; N 71.725 mm on F.Cu and B.Cu, 1 via; lengths differ by 4.303 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD3: P 69.917 mm on F.Cu and B.Cu, 1 via; N 76.185 mm on F.Cu and B.Cu, 1 via; lengths differ by 6.268 mm, OVER the limit of 0.15
+    /mpu/ETH_TRD0: P 70.449 mm on F.Cu and B.Cu, 1 via; N 70.552 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.104 mm (limit 0.15)
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1501 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK

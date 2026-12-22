@@ -1,0 +1,1289 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 2b9395b..0b4f5b0 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -82,6 +82,22 @@ When something is learnt, put the conclusion here (a line) and the evidence in t
+ - **KiCad files:** never hand-edit them, and work on copies with the `.kicad_pro` beside them.
+   Never touch the omnibone source repository.
+   `boards-large/` holds the mainboard's DSN together with its `.kicad_pcb`, `.kicad_pro` and `.kicad_dru`.
++  It holds Glasgow revD1 as well (added 2026-11-22: `glasgow.dsn`, `.kicad_pcb`, `.kicad_pro`; 0BSD), made by
++  `tools/export_dsn.py` from `~/git/routing/examples/glasgow/hardware/boards/glasgow/revD1` (7211 tracks and 1532
++  vias taken off the copy): 6 layers (In1, In4 planes), 2557 pads, a BGA-256 at 0.8 mm and two BGA-24, 29 pairs,
++  one net class, set on the copy to 0.09 / 0.1 mm (the class said 0.2; the original routing is mostly 0.09:
++  4501 segments, 841 at 0.2). The second BGA board of the Todo. Not in `boards/`: `DsnParityTest` wants a Python
++  dump of every DSN there, and the perturbed sets would change.
++  And CPArti (`cparti.dsn`, `.kicad_pcb`, `.kicad_pro`, `.kicad_dru`; the files renamed from "CPArti FPGA dev board";
++  its repository states no licence): from `~/git/routing/examples/CPArti-FPGA-Development-Board` (6487 tracks, 1785
++  arcs, 1149 vias taken off): 4 layers (In1, In2 planes) like the mainboard, 1535 pads, an Artix-7 FTG256 at 1.0 mm,
++  six net classes (Default 0.15 / 0.127), 10 plane nets, skew rules only in the `.kicad_dru`.
++  And PocketBeagle (`pocketbeagle.dsn`, `.kicad_pcb`, `.kicad_pro`; CC-BY-4.0): `KiCAD/PocketBeagle.kicad_pcb` of
++  github.com/beagleboard/pocketbeagle (KiCad 4 format, 2017), loaded and saved by pcbnew 10, then `export_dsn.py`
++  (1297 tracks, 171 vias off). Its class had clearance 0 (from the EAGLE conversion); on the copy the class is set to
++  what the original routing used: 0.1524 mm trace and clearance, vias 0.635 / 0.381; layer DigitalGND made a power
++  plane (2 tracks on it; Top, Bottom and VDD carried the traces). 4 layers, 484 pads, the OSD335x SiP (256 balls at
++  1.27 mm), 12 plane nets (most are pours on Top).
+ 
+ ## Build and check
+ 
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 7ec33d4..f21fa4b 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -273,6 +273,12 @@ public final class Router {
+       board = board.shallowCopy();
+       board.powerLayers = new java.util.LinkedHashSet<>();
+     }
++    String poured = "";
++    if (options.sortPours && !board.pours.isEmpty()) {
++      to.etc.weaveengine.plan.Pours.Sorted sorted = to.etc.weaveengine.plan.Pours.sort(board);
++      board = sorted.board();
++      poured = sorted.said();
++    }
+     String necked = "";
+     String branched = "";
+     if (options.narrow) {
+@@ -705,6 +711,7 @@ public final class Router {
+     stats.buriedPads = List.copyOf(buried);
+     stats.narrowed = narrowed;
+     stats.necked = necked;
++    stats.poured = poured;
+     stats.branched = branched;
+     Set<Integer> dogboned = new HashSet<>(); // (the balls with a dog-bone: not a way out, not a plane via)
+     for (Dogbone.Bone b : boned.bones()) {
+@@ -958,7 +965,7 @@ public final class Router {
+       org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
+       zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(endZone(board, pad, width));
+       zones.get(pad.netId).add(best.isVia ? Geo.buffer(best.shape, width) : endZone(board, best, width));
+-      least.merge(pad.netId, endWidth(board, pad, Math.min(Math.min(box.getWidth(), box.getHeight()), rules.viaDiameter)), Math::min);
++      least.merge(pad.netId, endWidth(board, pad, Math.min(Math.min(box.getWidth(), box.getHeight()), rules.viaDiameter(pad.netId))), Math::min);
+       if (!best.isVia) {
+         org.locationtech.jts.geom.Envelope other = best.shape.getEnvelopeInternal();
+         least.merge(pad.netId, endWidth(board, best, Math.min(other.getWidth(), other.getHeight())), Math::min);
+diff --git a/src/main/java/to/etc/weaveengine/RoutingResult.java b/src/main/java/to/etc/weaveengine/RoutingResult.java
+index 15f54eb..8eefde2 100644
+--- a/src/main/java/to/etc/weaveengine/RoutingResult.java
++++ b/src/main/java/to/etc/weaveengine/RoutingResult.java
+@@ -95,6 +95,9 @@ public final class RoutingResult implements Ses.Routed {
+     /** The plane pads joined to their plane by a trace, and those meant to be ({@link Router#branches}; "": none). */
+     public String branched = "";
+ 
++    /** What the pours on layers that carry traces were taken for ({@code plan.Pours}; "": none). */
++    public String poured = "";
++
+     /** Dog-bone vias put under area arrays before routing and kept ({@code plan.Dogbone}). */
+     public int dogbones;
+ 
+diff --git a/src/main/java/to/etc/weaveengine/Session.java b/src/main/java/to/etc/weaveengine/Session.java
+index e4fc111..7d9453d 100644
+--- a/src/main/java/to/etc/weaveengine/Session.java
++++ b/src/main/java/to/etc/weaveengine/Session.java
+@@ -81,9 +81,7 @@ public final class Session {
+               + " mm, clearance "
+               + Num.g(applied.clearance())
+               + " mm, via "
+-              + Num.g(rules.viaDiameter)
+-              + "/"
+-              + Num.g(rules.viaDrill)
++              + rules.viasNote()
+               + " mm; "
+               + design.board.layers.size()
+               + " layers, "
+diff --git a/src/main/java/to/etc/weaveengine/board/Pad.java b/src/main/java/to/etc/weaveengine/board/Pad.java
+index 92f3b83..f6673d0 100644
+--- a/src/main/java/to/etc/weaveengine/board/Pad.java
++++ b/src/main/java/to/etc/weaveengine/board/Pad.java
+@@ -22,6 +22,12 @@ public final class Pad {
+ 
+   public boolean isVia;
+ 
++  /**
++   * A via of another size than its net's class's ({@code Rules.viaDiameter(net)}): its drill; 0 for
++   * one of its net's size. (A dog-bone's under an area array, where the class's via does not fit.)
++   */
++  public double drill = 0.0;
++
+   /** What it asks of foreign copper beyond the rule ({@link Rules#apart}). */
+   public double clearance = 0.0;
+ 
+@@ -66,6 +72,7 @@ public final class Pad {
+     Pad p = new Pad(padId, netId, shape, name, layers);
+     p.radius = radius;
+     p.isVia = isVia;
++    p.drill = drill;
+     p.clearance = clearance;
+     p.fanout = fanout;
+     p.anchor = anchor == null ? null : anchor.clone();
+diff --git a/src/main/java/to/etc/weaveengine/board/Rules.java b/src/main/java/to/etc/weaveengine/board/Rules.java
+index 3a5013f..1fcee65 100644
+--- a/src/main/java/to/etc/weaveengine/board/Rules.java
++++ b/src/main/java/to/etc/weaveengine/board/Rules.java
+@@ -41,6 +41,18 @@ public final class Rules {
+   /** What a via asks of foreign copper beyond {@code clearance} (0: nothing; see {@link #apart}). */
+   public double viaClearance = 0.0;
+ 
++  /**
++   * Net -> {diameter, drill} of its class's via, for the nets whose class asks another via than the
++   * default ({@code viaDiameter}, {@code viaDrill}); see {@link #viaDiameter(int)}.
++   */
++  public Map<Integer, double[]> netVia = new LinkedHashMap<>();
++
++  /**
++   * What copper keeps from the wall of a drilled hole (0: not known). A via's own {@link
++   * #viaClearance(int)} is what that asks beyond its ring.
++   */
++  public double holeClearance = 0.0;
++
+   /**
+    * mm between the walls of two drilled holes, of one net or of two (KiCad's default minimum; the
+    * board's own from its project).
+@@ -81,6 +93,8 @@ public final class Rules {
+     r.viaDiameter = viaDiameter;
+     r.viaDrill = viaDrill;
+     r.viaClearance = viaClearance;
++    r.netVia = new LinkedHashMap<>(netVia);
++    r.holeClearance = holeClearance;
+     r.holeToHole = holeToHole;
+     r.margin = margin;
+     r.minWidth = minWidth;
+@@ -214,6 +228,88 @@ public final class Rules {
+   /** {key, view} of {@link #view}. */
+   private volatile Object[] viewCache;
+ 
++  /** The diameter of a via of {@code netId}: its class's ({@link #netVia}), else the default. */
++  public double viaDiameter(int netId) {
++    double[] v = netVia.get(netId);
++    return v == null ? viaDiameter : v[0];
++  }
++
++  /** The drill of a via of {@code netId}: its class's ({@link #netVia}), else the default. */
++  public double viaDrill(int netId) {
++    double[] v = netVia.get(netId);
++    return v == null ? viaDrill : v[1];
++  }
++
++  /**
++   * What a via of {@code netId} asks of foreign copper beyond the clearance ({@link #apart}): for the
++   * default via {@code viaClearance}; for a class's own, what the {@link #holeClearance} asks beyond
++   * its ring.
++   */
++  public double viaClearance(int netId) {
++    double[] v = netVia.get(netId);
++    if (v == null) {
++      return viaClearance;
++    }
++    return holeClearance > 0.0 ? Math.max(0.0, holeClearance - (v[0] - v[1]) / 2.0) : viaClearance;
++  }
++
++  /** The drill of the via {@code via}: its own if it is not of its net's size, else its net's. */
++  public double viaDrill(Pad via) {
++    return via.drill > 0.0 ? via.drill : viaDrill(via.netId);
++  }
++
++  /** What the via {@code via} asks beyond the clearance, as {@link #viaClearance(int)} for its size. */
++  public double viaClearance(Pad via) {
++    if (!(via.drill > 0.0) || via.radius == null) {
++      return viaClearance(via.netId);
++    }
++    return viaClearanceFor(2.0 * via.radius, via.drill);
++  }
++
++  /** What a via {@code diameter} across with a {@code drill} hole asks beyond the clearance. */
++  public double viaClearanceFor(double diameter, double drill) {
++    if (Math.abs(diameter - viaDiameter) < 1e-9 && Math.abs(drill - viaDrill) < 1e-9) {
++      return viaClearance;
++    }
++    return holeClearance > 0.0 ? Math.max(0.0, holeClearance - (diameter - drill) / 2.0) : viaClearance;
++  }
++
++  /** The most any via asks beyond the clearance ({@link #viaClearance(int)}). */
++  public double mostViaClearance() {
++    double m = viaClearance;
++    for (int n : netVia.keySet()) {
++      m = Math.max(m, viaClearance(n));
++    }
++    return m;
++  }
++
++  /**
++   * The vias, for the rules line: the default's diameter/drill, and each class's own with how many
++   * nets have it ("0.45/0.25 (0.6/0.3 for 7 nets, 0.8/0.4 for 4 nets)").
++   */
++  public String viasNote() {
++    Map<String, Integer> sizes = new java.util.TreeMap<>();
++    for (double[] v : netVia.values()) {
++      sizes.merge(to.etc.weaveengine.util.Num.g(v[0]) + "/" + to.etc.weaveengine.util.Num.g(v[1]), 1, Integer::sum);
++    }
++    StringBuilder b = new StringBuilder(to.etc.weaveengine.util.Num.g(viaDiameter) + "/" + to.etc.weaveengine.util.Num.g(viaDrill));
++    if (!sizes.isEmpty()) {
++      List<String> parts = new java.util.ArrayList<>();
++      sizes.forEach((k, n) -> parts.add(k + " for " + n + (n == 1 ? " net" : " nets")));
++      b.append(" (").append(String.join(", ", parts)).append(")");
++    }
++    return b.toString();
++  }
++
++  /** The largest via diameter of any net. */
++  public double largestVia() {
++    double m = viaDiameter;
++    for (double[] v : netVia.values()) {
++      m = Math.max(m, v[0]);
++    }
++    return m;
++  }
++
+   public double width(int netId) {
+     Double w = netWidth.get(netId);
+     return w == null ? traceWidth : w;
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index db15c0e..6432375 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -196,6 +196,7 @@ public final class Cli {
+     public boolean noEscape;
+     public boolean noBreakout;
+     public boolean breakoutBack;
++    public boolean poursAsPlanes;
+     public boolean noEnds;
+     public boolean noBranches;
+     public boolean routePowerLayers;
+@@ -233,7 +234,7 @@ public final class Cli {
+       "usage: weaveengine [-h] [--version] [-o OUTPUT] [--layers LAYER [LAYER ...]] [--svg SVG]\n"
+           + "                   [--no-vias] [--no-teardrops] [--no-fanout] [--fanout-last]\n"
+           + "                   [--no-dogbone] [--no-escape] [--no-breakout]\n"
+-          + "                   [--breakout-back] [--no-ends] [--no-branches]\n"
++          + "                   [--breakout-back] [--no-ends] [--no-branches] [--pours-as-planes]\n"
+           + "                   [--dogbone-depth N] [--route-power-layers] [--no-narrowing]\n"
+           + "                   [--no-ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
+           + "                   [--trace-width MM] [--clearance MM] [--via DIAMETER DRILL]\n"
+@@ -266,6 +267,9 @@ public final class Cli {
+           + "                        in on its own layer (default: a stub between the balls\n"
+           + "                        outside it, to past the outer row; routing starts there)\n"
+           + "  --breakout-back       also a way out on the far layer from the via of a dog-bone\n"
++          + "  --pours-as-planes     take every zone for a plane that joins what it reaches (default:\n"
++          + "                        on a layer that carries traces only an island of its net's\n"
++          + "                        own pads is; a flood round other nets' pads joins nothing)\n"
+           + "                        (off by default: it routed worse on the board it was tried on)\n"
+           + "  --no-ends             a trace wider than a pad it ends on keeps its width up to the\n"
+           + "                        pad (default: near the pad it is no wider than the pad)\n"
+@@ -321,6 +325,7 @@ public final class Cli {
+           "--no-escape",
+           "--no-breakout",
+           "--breakout-back",
++          "--pours-as-planes",
+           "--no-ends",
+           "--no-branches",
+           "--route-power-layers",
+@@ -467,6 +472,7 @@ public final class Cli {
+         case "--no-escape" -> a.noEscape = true;
+         case "--no-breakout" -> a.noBreakout = true;
+         case "--breakout-back" -> a.breakoutBack = true;
++        case "--pours-as-planes" -> a.poursAsPlanes = true;
+         case "--no-ends" -> a.noEnds = true;
+         case "--no-branches" -> a.noBranches = true;
+         case "--route-power-layers" -> a.routePowerLayers = true;
+@@ -624,9 +630,7 @@ public final class Cli {
+             + " mm, clearance "
+             + clearances(design)
+             + " mm, via "
+-            + Num.g(rules.viaDiameter)
+-            + "/"
+-            + Num.g(rules.viaDrill)
++            + rules.viasNote()
+             + " mm; "
+             + design.board.layers.size()
+             + " layers, "
+@@ -666,15 +670,18 @@ public final class Cli {
+               + Num.g(rules.widestClearance())
+               + " mm (the DSN does not carry one; set it with --edge-clearance or --kicad-pro)");
+     }
+-    if (!design.board.planeNets.isEmpty()) {
++    // (as the router will take them: the pours on layers that carry traces sorted, plan.Pours)
++    java.util.Set<Integer> planeNets =
++        args.poursAsPlanes ? design.board.planeNets : to.etc.weaveengine.plan.Pours.sort(design.board).board().planeNets;
++    if (!planeNets.isEmpty()) {
+       Map<Integer, String> names = design.netNames();
+       List<String> planes = new ArrayList<>();
+-      for (int n : design.board.planeNets) {
++      for (int n : planeNets) {
+         planes.add(names.get(n));
+       }
+       planes.sort(null);
+       out.println(
+-          design.board.planeNets.size()
++          planeNets.size()
+               + " nets have a copper plane and are not routed as traces: "
+               + String.join(", ", planes));
+     }
+@@ -716,6 +723,7 @@ public final class Cli {
+     options.escape = !args.noEscape;
+     options.breakout = !args.noBreakout;
+     options.breakoutBack = args.breakoutBack;
++    options.sortPours = !args.poursAsPlanes;
+     options.ends = !args.noEnds;
+     options.branches = !args.noBranches;
+     options.planes = !args.routePowerLayers;
+@@ -1211,6 +1219,9 @@ public final class Cli {
+         out.println("    " + line);
+       }
+     }
++    if (!stats.poured.isEmpty()) {
++      out.println("  " + stats.poured);
++    }
+     if (!stats.necked.isEmpty()) {
+       out.println("  " + stats.necked);
+     }
+diff --git a/src/main/java/to/etc/weaveengine/geom/Geo.java b/src/main/java/to/etc/weaveengine/geom/Geo.java
+index 577dfea..c00f16c 100644
+--- a/src/main/java/to/etc/weaveengine/geom/Geo.java
++++ b/src/main/java/to/etc/weaveengine/geom/Geo.java
+@@ -104,6 +104,64 @@ public final class Geo {
+     return BufferOp.bufferOp(g, d, p);
+   }
+ 
++  /**
++   * A trace's copper, {@code half} its width either side of {@code line}, as a polygon that holds
++   * all of it and is no wider than it across: each segment exactly (a rectangle), and at each vertex
++   * a 16-gon drawn round the circle there ({@code half / cos(pi/16)} to its corners, as {@code
++   * Pad.circlePolygon}), turned so that its sides touch the circle across the segment: none of its
++   * corners stands out sideways. (A buffer's corners lie on the circle and its sides cut inside it,
++   * by up to 2 % of the radius: 19 um at the end of a 2 mm trace.)
++   */
++  public static Geometry stroke(List<double[]> line, double half) {
++    List<Geometry> parts = new ArrayList<>();
++    double reach = half / Math.cos(Math.PI / 16.0);
++    double along = 0.0; // (the direction at a vertex: of the segment before it, the first's at the start)
++    boolean known = false;
++    for (int i = 0; i + 1 < line.size(); i++) {
++      double[] a = line.get(i);
++      double[] b = line.get(i + 1);
++      double dx = b[0] - a[0];
++      double dy = b[1] - a[1];
++      double len = Math.hypot(dx, dy);
++      if (len == 0.0) {
++        continue;
++      }
++      if (!known) {
++        along = Math.atan2(dy, dx);
++        known = true;
++      }
++      double nx = -dy / len * half;
++      double ny = dx / len * half;
++      parts.add(polygon(List.of(
++          new double[] {a[0] + nx, a[1] + ny},
++          new double[] {b[0] + nx, b[1] + ny},
++          new double[] {b[0] - nx, b[1] - ny},
++          new double[] {a[0] - nx, a[1] - ny})));
++    }
++    double[] dir = new double[line.size()];
++    double now = along;
++    for (int i = 0; i < line.size(); i++) {
++      if (i > 0) {
++        double[] a = line.get(i - 1);
++        double[] b = line.get(i);
++        if (b[0] != a[0] || b[1] != a[1]) {
++          now = Math.atan2(b[1] - a[1], b[0] - a[0]);
++        }
++      }
++      dir[i] = now;
++    }
++    for (int i = 0; i < line.size(); i++) {
++      double[] c = line.get(i);
++      List<double[]> ring = new ArrayList<>();
++      for (int k = 0; k < 16; k++) {
++        double t = dir[i] + Math.PI / 2.0 + Math.PI / 16.0 + k * Math.PI / 8.0;
++        ring.add(new double[] {c[0] + reach * Math.cos(t), c[1] + reach * Math.sin(t)});
++      }
++      parts.add(polygon(ring));
++    }
++    return union(parts);
++  }
++
+   /** shapely ``geom.buffer(d, join_style="mitre", mitre_limit=limit)``. */
+   public static Geometry bufferMitre(Geometry g, double d, double limit) {
+     BufferParameters p = new BufferParameters();
+diff --git a/src/main/java/to/etc/weaveengine/io/Check.java b/src/main/java/to/etc/weaveengine/io/Check.java
+index 1875bd4..4c436ec 100644
+--- a/src/main/java/to/etc/weaveengine/io/Check.java
++++ b/src/main/java/to/etc/weaveengine/io/Check.java
+@@ -97,12 +97,30 @@ public final class Check {
+   /** A wire of a session, in mm. */
+   public record Wire(String net, String layer, double width, List<double[]> points) {}
+ 
+-  /** A via of a session, in mm. */
+-  public record Via(String net, double x, double y) {}
++  /** A via of a session, in mm: its size from its padstack in the session (0: not given, the default's). */
++  public record Via(String net, double x, double y, double diameter, double drill) {
++    public Via(String net, double x, double y) {
++      this(net, x, y, 0.0, 0.0);
++    }
++
++    /** Its diameter, or the board's default via's where the session gave none. */
++    public double diameterOr(Rules rules) {
++      return diameter > 0.0 ? diameter : rules.viaDiameter;
++    }
++
++    /** Its drill, or the board's default via's where the session gave none. */
++    public double drillOr(Rules rules) {
++      return drill > 0.0 ? drill : rules.viaDrill;
++    }
++  }
+ 
+   /** The wires and vias of a session. */
+   public record Session(List<Wire> wires, List<Via> vias) {}
+ 
++  /** The drill in a via padstack's name ({@code Via[0-3]_600:300_um}), in um. */
++  private static final java.util.regex.Pattern DRILL =
++      java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
++
+   /** (wires, vias) of a SES file in mm: wires are (net, layer, width, points), vias (net, x, y). */
+   public static Session readSession(String path) throws IOException {
+     List<Object> root =
+@@ -116,6 +134,22 @@ public final class Check {
+     double scale = Dsn.unitMm(unit) / Num.parse(res.get(2));
+     List<Wire> wires = new ArrayList<>();
+     List<Via> vias = new ArrayList<>();
++    // the via padstacks of the session: name -> {diameter (its largest circle), drill (from its name)}
++    Map<String, double[]> stacks = new LinkedHashMap<>();
++    List<Object> lib = Dsn.child(routes, "library_out");
++    if (lib != null) {
++      for (List<Object> ps : Dsn.children(lib, "padstack")) {
++        double d = 0.0;
++        for (List<Object> sh : Dsn.children(ps, "shape")) {
++          List<Object> c = Dsn.child(sh, "circle");
++          if (c != null && c.size() > 2) {
++            d = Math.max(d, Num.parse(c.get(2)) * scale);
++          }
++        }
++        java.util.regex.Matcher m = DRILL.matcher(Dsn.str(ps.get(1)));
++        stacks.put(Dsn.str(ps.get(1)), new double[] {d, m.find() ? Num.parse(m.group(2)) / 1000.0 : 0.0});
++      }
++    }
+     for (List<Object> net : Dsn.children(Dsn.child(routes, "network_out"), "net")) {
+       String name = Dsn.str(net.get(1));
+       for (List<Object> wire : Dsn.children(net, "wire")) {
+@@ -131,8 +165,9 @@ public final class Check {
+         wires.add(new Wire(name, Dsn.str(p.get(1)), Num.parse(p.get(2)) * scale, pts));
+       }
+       for (List<Object> via : Dsn.children(net, "via")) {
++        double[] st = stacks.getOrDefault(Dsn.str(via.get(1)), new double[] {0.0, 0.0});
+         vias.add(
+-            new Via(name, Num.parse(via.get(2)) * scale, Num.parse(via.get(3)) * scale));
++            new Via(name, Num.parse(via.get(2)) * scale, Num.parse(via.get(3)) * scale, st[0], st[1]));
+       }
+     }
+     return new Session(wires, vias);
+@@ -201,13 +236,13 @@ public final class Check {
+       }
+     }
+     for (Via v : session.vias()) {
+-      Geometry circle = Geo.buffer(Geo.point(v.x(), v.y()), rules.viaDiameter / 2.0, 32);
++      Geometry circle = Geo.buffer(Geo.point(v.x(), v.y()), v.diameterOr(rules) / 2.0, 32);
+       pads.add(new Layered(circle, null, true));
+       padNet.add(v.net());
+       beyond.add(
+           Math.max(
+               0.0,
+-              Math.max(rules.viaClearance, classWant.applyAsDouble(design.netIds.getOrDefault(v.net(), -1)))
++              Math.max(rules.viaClearanceFor(v.diameterOr(rules), v.drillOr(rules)), classWant.applyAsDouble(design.netIds.getOrDefault(v.net(), -1)))
+                   - cl));
+     }
+     List<Geometry> geoms = new ArrayList<>();
+@@ -222,13 +257,13 @@ public final class Check {
+     for (int i = 0; i < drilled.size(); i++) {
+       Via v = drilled.get(i);
+       if (noVias != null
+-          && noVias.distance(Geo.point(v.x(), v.y())) < rules.viaDiameter / 2.0 - 1.1e-3) {
++          && noVias.distance(Geo.point(v.x(), v.y())) < v.diameterOr(rules) / 2.0 - 1.1e-3) {
+         out.viasInKeepout++;
+       }
+       for (int j = i + 1; j < drilled.size(); j++) {
+         Via u = drilled.get(j);
+         out.holeToHole =
+-            Math.min(out.holeToHole, Geo.hypot(v.x() - u.x(), v.y() - u.y()) - rules.viaDrill);
++            Math.min(out.holeToHole, Geo.hypot(v.x() - u.x(), v.y() - u.y()) - (v.drillOr(rules) + u.drillOr(rules)) / 2.0);
+       }
+     }
+     if (rules.local()) {
+@@ -330,7 +365,7 @@ public final class Check {
+     for (Via v : session.vias()) {
+       net.add(design.netIds.getOrDefault(v.net(), -1));
+       kind.add(Locals.VIA);
+-      own.add(rules.viaClearance);
++      own.add(rules.viaClearanceFor(v.diameterOr(rules), v.drillOr(rules)));
+     }
+     Map<Long, Locals.Side> sides = new HashMap<>();
+     java.util.function.BiFunction<Integer, Integer, Locals.Side> sideOf =
+diff --git a/src/main/java/to/etc/weaveengine/io/Design.java b/src/main/java/to/etc/weaveengine/io/Design.java
+index df911b2..f8a6a1f 100644
+--- a/src/main/java/to/etc/weaveengine/io/Design.java
++++ b/src/main/java/to/etc/weaveengine/io/Design.java
+@@ -26,6 +26,15 @@ public final class Design {
+   /** Raw shape descriptors of the via padstack (s-expressions, see {@link Dsn}). */
+   public List<List<Object>> viaShapes = new ArrayList<>();
+ 
++  /** Every via padstack the DSN's structure offers, by name: its raw shape descriptors. */
++  public Map<String, List<List<Object>>> viaPadstacks = new LinkedHashMap<>();
++
++  /**
++   * Net -> the padstack of its class's via, for the nets whose class names one other than {@link
++   * #viaPadstack} ({@code Rules.netVia} holds its size).
++   */
++  public Map<Integer, String> netViaPadstack = new LinkedHashMap<>();
++
+   /** Rule the DSN did not give -> what is used instead. */
+   public Map<String, String> defaulted = new LinkedHashMap<>();
+ 
+diff --git a/src/main/java/to/etc/weaveengine/io/Dsn.java b/src/main/java/to/etc/weaveengine/io/Dsn.java
+index 6cdec60..dd258b9 100644
+--- a/src/main/java/to/etc/weaveengine/io/Dsn.java
++++ b/src/main/java/to/etc/weaveengine/io/Dsn.java
+@@ -479,7 +479,7 @@ public final class Dsn {
+   private record RuleOf(Double width, Double clearance) {}
+ 
+   /** A net class: the list, and its rule. */
+-  private record NetClass(List<Object> cls, Double width, Double clearance) {}
++  private record NetClass(List<Object> cls, Double width, Double clearance, String via) {}
+ 
+   private static boolean truthy(Double v) {
+     return v != null && v != 0.0;
+@@ -620,7 +620,15 @@ public final class Dsn {
+     List<NetClass> classes = new ArrayList<>();
+     for (List<Object> cls : children(network, "class")) {
+       RuleOf r = ruleOf(cls, scale);
+-      classes.add(new NetClass(cls, r.width(), r.clearance()));
++      String useVia = null; // (circuit (use_via NAME)): the class's own via
++      for (List<Object> circuit : children(cls, "circuit")) {
++        for (List<Object> u : children(circuit, "use_via")) {
++          if (u.size() > 1) {
++            useVia = str(u.get(1));
++          }
++        }
++      }
++      classes.add(new NetClass(cls, r.width(), r.clearance(), useVia));
+     }
+     // The class named kicad_default (or the first one) overrides the structure rule as the default.
+     for (NetClass c : classes) {
+@@ -769,6 +777,18 @@ public final class Dsn {
+                 : board.rules.viaDiameter / 2.0;
+       }
+     }
++    // every via padstack the structure offers: a class may name one of them (use_via)
++    if (via != null) {
++      for (Object o : via.subList(1, via.size())) {
++        if (o instanceof String name && padstacks.containsKey(name)) {
++          List<List<Object>> shapes = new ArrayList<>();
++          for (Object d : padstacks.get(name)) {
++            shapes.add(asList(d));
++          }
++          design.viaPadstacks.put(name, shapes);
++        }
++      }
++    }
+     if (circles.isEmpty()) {
+       design.viaPadstack = ""; // the writer makes a round one of the default size
+       design.viaShapes = new ArrayList<>();
+@@ -804,6 +824,33 @@ public final class Dsn {
+         }
+       }
+     }
++    // A class's own via (use_via), where it is not the default: its nets' vias are of that size.
++    for (NetClass c : classes) {
++      if (c.via() == null || c.via().equals(design.viaPadstack) || !design.viaPadstacks.containsKey(c.via())) {
++        continue;
++      }
++      double diameter = 0.0;
++      for (List<Object> d : design.viaPadstacks.get(c.via())) {
++        if ("circle".equals(d.get(0)) && d.size() > 2) {
++          diameter = Math.max(diameter, Num.parse(d.get(2)) * scale);
++        }
++      }
++      Matcher m = VIA_NAME.matcher(c.via());
++      if (!(diameter > 0) || !m.find()) {
++        continue; // (not a round via whose drill the name gives)
++      }
++      double drill = Num.parse(m.group(2)) / 1000.0;
++      if (Math.abs(diameter - board.rules.viaDiameter) < 1e-9 && Math.abs(drill - board.rules.viaDrill) < 1e-9) {
++        continue;
++      }
++      for (Object name : c.cls().subList(Math.min(2, c.cls().size()), c.cls().size())) {
++        if (name instanceof String s && design.netIds.containsKey(s)) {
++          int n = design.netIds.get(s);
++          board.rules.netVia.put(n, new double[] {diameter, drill});
++          design.netViaPadstack.put(n, c.via());
++        }
++      }
++    }
+     // The class of each net by name, for the KiCad rules that name classes (io/Kicad, board/Locals).
+     for (NetClass c : classes) {
+       String cls = c.cls().size() > 1 ? str(c.cls().get(1)) : "";
+diff --git a/src/main/java/to/etc/weaveengine/io/Kicad.java b/src/main/java/to/etc/weaveengine/io/Kicad.java
+index 3ef9a2c..9f0a830 100644
+--- a/src/main/java/to/etc/weaveengine/io/Kicad.java
++++ b/src/main/java/to/etc/weaveengine/io/Kicad.java
+@@ -1325,10 +1325,21 @@ public final class Kicad {
+               + Num.g(drill)
+               + " mm, the board's minimum ring and drill");
+     }
++    // the classes' own vias, raised to the same minimum ring and drill
++    for (var e : rules.netVia.entrySet()) {
++      double[] v = e.getValue();
++      double d = Math.max(v[1], r.getOrDefault("min_drill", 0.0));
++      double dia =
++          Math.max(
++              v[0] + d - v[1],
++              Math.max(d + 2.0 * r.getOrDefault("via_annulus", 0.0), r.getOrDefault("via_diameter", 0.0)));
++      e.setValue(new double[] {dia, d});
++    }
+     if (r.getOrDefault("hole_to_hole", 0.0) > 0.0) {
+       rules.holeToHole = r.get("hole_to_hole");
+     }
+     double hole = r.getOrDefault("hole_clearance", 0.0);
++    rules.holeClearance = hole;
+     if (hole > (rules.viaDiameter - rules.viaDrill) / 2.0 + 1e-9) {
+       rules.viaClearance = hole - (rules.viaDiameter - rules.viaDrill) / 2.0;
+     }
+diff --git a/src/main/java/to/etc/weaveengine/io/Ses.java b/src/main/java/to/etc/weaveengine/io/Ses.java
+index ecef0df..7435ea6 100644
+--- a/src/main/java/to/etc/weaveengine/io/Ses.java
++++ b/src/main/java/to/etc/weaveengine/io/Ses.java
+@@ -206,6 +206,10 @@ public final class Ses {
+     return Geo.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy);
+   }
+ 
++  /** (diameter, drill) in um in a via padstack's name, as KiCad writes it: {@code Via[0-3]_600:300_um}. */
++  private static final java.util.regex.Pattern CLASS_VIA =
++      java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
++
+   /** {@link #writeSes(Design, Routed, String, boolean)} with teardrops. */
+   public static void writeSes(Design design, Routed result, String path) throws IOException {
+     writeSes(design, result, path, true);
+@@ -254,6 +258,38 @@ public final class Ses {
+       out.add("        (attach off)");
+       out.add("      )");
+     }
++    // the classes' own vias that are used, each a padstack of its size (Rules.netVia)
++    Map<Pad, String> viaOf = new java.util.IdentityHashMap<>();
++    Map<String, Double> classVias = new java.util.TreeMap<>();
++    for (Pad via : result.vias()) {
++      String own = design.netViaPadstack.get(via.netId);
++      double d = board.rules.viaDiameter(via.netId);
++      if (own == null || via.drill > 0.0 || (via.radius != null && Math.abs(2.0 * via.radius - d) > 1e-9)) {
++        continue; // (the default via)
++      }
++      double drill = board.rules.viaDrill(via.netId);
++      java.util.regex.Matcher m = CLASS_VIA.matcher(own);
++      String name =
++          m.find()
++                  && Math.abs(Num.parse(m.group(1)) / 1000.0 - d) < 1e-9
++                  && Math.abs(Num.parse(m.group(2)) / 1000.0 - drill) < 1e-9
++              ? own
++              : "Via[0-" + (board.layers.size() - 1) + "]_" + Num.roundToLong(d * 1000) + ":" + Num.roundToLong(drill * 1000) + "_um";
++      if (name.equals(viaName)) {
++        continue;
++      }
++      viaOf.put(via, name);
++      classVias.put(name, d);
++    }
++    for (var e : classVias.entrySet()) {
++      out.add("      (padstack " + q(e.getKey()));
++      for (String layer : board.layers) {
++        long size = Num.roundToLong(e.getValue() / unitMm * design.resolution);
++        out.add("        (shape (circle " + layer + " " + size + " 0 0))");
++      }
++      out.add("        (attach off)");
++      out.add("      )");
++    }
+     out.add("    )");
+ 
+     out.add("    (network_out");
+@@ -354,7 +390,7 @@ public final class Ses {
+       for (Pad via : viasByNet.getOrDefault(net, List.of())) {
+         double[] c = via.centre();
+         out.add(
+-            "        (via " + q(viaName) + " " + n(c[0], factor) + " " + n(c[1], factor) + ")");
++            "        (via " + q(viaOf.getOrDefault(via, viaName)) + " " + n(c[0], factor) + " " + n(c[1], factor) + ")");
+       }
+       out.add("      )");
+     }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 503466f..9011b48 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -127,12 +127,25 @@ public final class Context {
+   private static final class LegalHolder {
+     private Legal legal;
+ 
++    /** (diameter, what it asks beyond the clearance) of a class's own via -> its region. */
++    private final Map<List<Double>, Legal> sized = new HashMap<>();
++
+     synchronized Legal get(Context ctx) {
+       if (legal == null) {
+         legal = new Legal(ctx);
+       }
+       return legal;
+     }
++
++    synchronized Legal get(Context ctx, int net) {
++      Rules rules = ctx.board.rules;
++      if (!rules.netVia.containsKey(net)) {
++        return get(ctx);
++      }
++      return sized.computeIfAbsent(
++          List.of(rules.viaDiameter(net), rules.viaClearance(net)),
++          k -> new Legal(ctx, k.get(0), k.get(1)));
++    }
+   }
+ 
+   public Context(Board board, List<Layer> layers, List<NetPair> pairs) {
+@@ -648,6 +661,11 @@ public final class Context {
+     return legal.get(this);
+   }
+ 
++  /** Where a via of {@code net} may be: by the size of its class's via ({@link Rules#viaDiameter(int)}). */
++  public Legal legal(int net) {
++    return legal.get(this, net);
++  }
++
+   public double[] padCentre(int pad) {
+     for (Layer layer : layers) {
+       double[] c = layer.pmap.padCentre.get(pad);
+@@ -695,23 +713,30 @@ public final class Context {
+   private boolean moveViaTo(int pad, double[] point, boolean sure) {
+     Rules rules = board.rules;
+     if (!sure) {
+-      if (!legal().exactly(point[0], point[1])) {
++      Site moved = layers.get(0).pmap.sites.get(pad);
++      int net = moved == null ? -1 : moved.net;
++      if (!legal(net).exactly(point[0], point[1])) {
+         return false;
+       }
+-      double spacing = rules.viaDiameter + rules.widestAny() + 0.02;
++      // (centre to centre: the two radii, the widest clearance and a little)
++      double mine = rules.viaDiameter(net) / 2.0;
+       List<double[]> others = new ArrayList<>();
++      List<Double> radii = new ArrayList<>();
+       for (Site s : layers.get(0).pmap.sites.values()) {
+         if (s.active() && s.pad != pad) {
+           others.add(s.centre);
++          radii.add(rules.viaDiameter(s.net) / 2.0);
+         }
+       }
+       for (Pad p : board.pads) {
+         if (p.isVia) {
+           others.add(p.centre());
++          radii.add(p.radius != null ? p.radius : rules.viaDiameter(p.netId) / 2.0);
+         }
+       }
+-      for (double[] c : others) {
+-        if (Geo.hypot(point[0] - c[0], point[1] - c[1]) < spacing) {
++      for (int k = 0; k < others.size(); k++) {
++        double[] c = others.get(k);
++        if (Geo.hypot(point[0] - c[0], point[1] - c[1]) < mine + radii.get(k) + rules.widestAny() + 0.02) {
+           return false;
+         }
+       }
+@@ -966,7 +991,7 @@ public final class Context {
+             where[i] = Paths.locate(layers.get(i).pmap, point[0], point[1]);
+             least = Math.min(least, where[i]);
+           }
+-          if (least < 0 || !legal().exactly(point[0], point[1])) {
++          if (least < 0 || !legal(conn.netId).exactly(point[0], point[1])) {
+             throw new Refused("no via there", new Refusal("no via may stand there", point, -1, -1, new int[0]));
+           }
+           before.put(n, mark());
+diff --git a/src/main/java/to/etc/weaveengine/plan/Dogbone.java b/src/main/java/to/etc/weaveengine/plan/Dogbone.java
+index 6c58b8d..3f562b3 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Dogbone.java
++++ b/src/main/java/to/etc/weaveengine/plan/Dogbone.java
+@@ -227,10 +227,14 @@ public final class Dogbone {
+       nextId = Math.max(nextId, p.padId + 1);
+     }
+     Set<Integer> routed = board.nets().keySet();
++    // A ball's via is its net's class's; where that does not fit, the board's smallest (the default),
++    // as a trace may narrow inside the part where it ends there.
+     double r = rules.viaDiameter / 2.0;
+     boolean local = rules.local();
+     double edge = rules.edgeClearanceOrDefault();
+-    Geometry insideVia = Room.viaCentres(board, r, edge);
++    Map<Double, Geometry> insideVias = new HashMap<>();
++    java.util.function.DoubleFunction<Geometry> insideOf =
++        rad -> insideVias.computeIfAbsent(rad, k -> Room.viaCentres(board, k, edge));
+     Geometry inEdge = Geo.buffer(board.outline, -edge);
+     Geometry margin = null;
+     if (!board.margin.isEmpty()) {
+@@ -244,7 +248,7 @@ public final class Dogbone {
+     Map<Integer, List<Pour>> inner = new TreeMap<>();
+     for (Pour pour : board.pours) {
+       inner.computeIfAbsent(pour.net(), k -> new ArrayList<>())
+-          .add(new Pour(pour.net(), pour.layer(), Geo.buffer(pour.outline(), -r)));
++          .add(new Pour(pour.net(), pour.layer(), Geo.buffer(pour.outline(), -rules.viaDiameter(pour.net()) / 2.0)));
+     }
+     Room room = new Room(board);
+     room.measure();
+@@ -299,16 +303,19 @@ public final class Dogbone {
+       }
+ 
+       interface Fits {
+-        /** The dog-bone of {@code w} into the gap at {@code at}, if it may stand there: stub, via. */
+-        Geometry[] test(Want w, double[] at);
++        /**
++         * The dog-bone of {@code w} into the gap at {@code at} with a via of radius {@code rad}, if it
++         * may stand there: stub, via.
++         */
++        Geometry[] test(Want w, double[] at, double rad);
+       }
+       final Geometry marginF = margin;
+       Fits fits =
+-          (w, at) -> {
++          (w, at, rad) -> {
+             Pad ball = w.ball();
+             int net = ball.netId;
+             Point pt = Geo.point(at[0], at[1]);
+-            if (!insideVia.contains(pt)) {
++            if (!insideOf.apply(rad).contains(pt)) {
+               return null;
+             }
+             if (w.plane()) {
+@@ -323,12 +330,14 @@ public final class Dogbone {
+                 return null;
+               }
+             }
+-            Geometry disc = Pad.circlePolygon(at[0], at[1], r);
++            Geometry disc = Pad.circlePolygon(at[0], at[1], rad);
+             if (marginF != null && disc.intersects(marginF)) {
+               return null;
+             }
++            // (what the via asks beyond the clearance: its class's, or the default's if it is that one)
++            double keep = rad == r ? rules.apart(net, rules.viaClearance) : room.keepOf(net);
+             for (int i = 0; i < nlayers; i++) {
+-              if (!room.clear(disc, net, i, room.keepOf(net), true)) {
++              if (!room.clear(disc, net, i, keep, true)) {
+                 return null;
+               }
+             }
+@@ -352,7 +361,9 @@ public final class Dogbone {
+       for (Want w : wants) {
+         List<int[]> mine = new ArrayList<>();
+         for (int[] g : w.gaps()) {
+-          if (fits.test(w, lat.point(g[0] / 2.0, g[1] / 2.0)) != null) {
++          double[] p = lat.point(g[0] / 2.0, g[1] / 2.0);
++          double own = rules.viaDiameter(w.ball().netId) / 2.0;
++          if (fits.test(w, p, own) != null || (own != r && fits.test(w, p, r) != null)) {
+             Integer gi = gapIndex.get(key(g[0], g[1]));
+             if (gi == null) {
+               gi = gapIds.size();
+@@ -367,6 +378,7 @@ public final class Dogbone {
+       int[] match = assign(edges, gapIds.size());
+ 
+       int made = 0;
++      int small = 0; // (of them with the board's smallest via, their class's not fitting)
+       boolean[] used = new boolean[gapIds.size()];
+       for (int w = 0; w < wants.size(); w++) {
+         Want want = wants.get(w);
+@@ -385,7 +397,12 @@ public final class Dogbone {
+             continue;
+           }
+           double[] at = lat.point(gapIds.get(gi)[0] / 2.0, gapIds.get(gi)[1] / 2.0);
+-          Geometry[] got = fits.test(want, at);
++          double rad = rules.viaDiameter(want.ball().netId) / 2.0;
++          Geometry[] got = fits.test(want, at, rad);
++          if (got == null && rad != r) {
++            rad = r; // (the class's via does not fit: the board's smallest)
++            got = fits.test(want, at, rad);
++          }
+           if (got == null) {
+             continue;
+           }
+@@ -397,8 +414,12 @@ public final class Dogbone {
+           Pad ball = want.ball().copy();
+           Pad stub = new Pad(nextId++, ball.netId, parts.get(0), ball.name + "~", Set.of(want.layer()));
+           stub.boneOf = ball.padId;
+-          Pad via = Pad.circle(nextId++, at[0], at[1], r, ball.netId, "via" + (nextId - 1), null, true);
++          Pad via = Pad.circle(nextId++, at[0], at[1], rad, ball.netId, "via" + (nextId - 1), null, true);
+           via.boneOf = ball.padId;
++          if (rad != rules.viaDiameter(ball.netId) / 2.0) {
++            via.drill = rules.viaDrill; // (smaller than its class's)
++            small++;
++          }
+           ball.boned = via.padId;
+           pads.set(index.get(ball.padId), ball);
+           pads.add(stub);
+@@ -411,7 +432,8 @@ public final class Dogbone {
+         }
+       }
+       if (made > 0) {
+-        said.add(comp.reference + " " + made + " of " + wants.size());
++        said.add(comp.reference + " " + made + " of " + wants.size()
++            + (small > 0 ? " (" + small + " with the board's smallest via, their class's does not fit)" : ""));
+       }
+     }
+     if (bones.isEmpty()) {
+diff --git a/src/main/java/to/etc/weaveengine/plan/Fanout.java b/src/main/java/to/etc/weaveengine/plan/Fanout.java
+index f4811bb..6bb3391 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Fanout.java
++++ b/src/main/java/to/etc/weaveengine/plan/Fanout.java
+@@ -145,12 +145,14 @@ public final class Fanout {
+     if (lonely.isEmpty()) {
+       return new Result(List.of(), List.of(), List.of(), List.of());
+     }
+-    double r = rules.viaDiameter / 2.0;
+     Room room = new Room(board);
+     java.util.function.IntToDoubleFunction keepOf = room::keepOf;
+     boolean local = rules.local();
+     double edge = rules.edgeClearanceOrDefault();
+-    Geometry insideVia = Room.viaCentres(board, r, edge);
++    // (a via is its net's class's: the places for its centre by its radius, made once a size)
++    Map<Double, Geometry> insideVias = new HashMap<>();
++    java.util.function.DoubleFunction<Geometry> insideOf =
++        rad -> insideVias.computeIfAbsent(rad, k -> Room.viaCentres(board, k, edge));
+     Geometry inEdge = Geo.buffer(board.outline, -edge);
+     Geometry margin = null; // (KiCad holds copper off these too)
+     if (!board.margin.isEmpty()) {
+@@ -198,7 +200,7 @@ public final class Fanout {
+           fill = fill.difference(UnaryUnionOp.union(held));
+         }
+         fill = Geo.buffer(Geo.buffer(fill, -FILL / 2.0), FILL / 2.0);
+-        pours.computeIfAbsent(pour.net(), k -> new ArrayList<>()).add(new PourFill(pour.layer(), fill, Geo.buffer(pour.outline(), -r)));
++        pours.computeIfAbsent(pour.net(), k -> new ArrayList<>()).add(new PourFill(pour.layer(), fill, Geo.buffer(pour.outline(), -rules.viaDiameter(pour.net()) / 2.0)));
+       }
+     }
+ 
+@@ -222,7 +224,7 @@ public final class Fanout {
+     List<Trace> traces = new ArrayList<>();
+     List<Pad> left = new ArrayList<>();
+     List<Diagnosis.Open> why = new ArrayList<>();
+-    Geometry inEdgeVia = Geo.buffer(board.outline, -(edge + r));
++    Map<Double, Geometry> inEdgeVias = new HashMap<>();
+     int nextId = -1;
+     for (Pad p : board.pads) {
+       nextId = Math.max(nextId, p.padId);
+@@ -239,6 +241,8 @@ public final class Fanout {
+         }
+       }
+       final int layer = layer0;
++      final double r = rules.viaDiameter(pad.netId) / 2.0;
++      final Geometry insideVia = insideOf.apply(r);
+       double keep = keepOf.applyAsDouble(pad.netId);
+       double clearance = rules.clearance(pad.netId);
+       // (not from a centre in a keepout)
+@@ -322,7 +326,7 @@ public final class Fanout {
+             for (Pad v : vias) {
+               double[] vc = v.centre();
+               double apart = room.viaApart(pad.netId, disc, v.netId, v.shape);
+-              if (Geo.hypot(x - vc[0], y - vc[1]) < 2 * r + apart - 1e-9) {
++              if (Geo.hypot(x - vc[0], y - vc[1]) < r + v.radius + apart - 1e-9) {
+                 return false;
+               }
+             }
+@@ -411,6 +415,7 @@ public final class Fanout {
+           Set<Diagnosis.Blocker> by = new LinkedHashSet<>();
+           Geometry disc = Pad.circlePolygon(x, y, r);
+           if (!insideVia.contains(pt)) {
++            Geometry inEdgeVia = inEdgeVias.computeIfAbsent(r, k -> Geo.buffer(board.outline, -(edge + k)));
+             by.add(inEdgeVia.contains(pt) ? new Diagnosis.Blocker(Diagnosis.Kind.COPPER, -1, -1, "") : theEdge);
+           } else if (marginF != null && disc.intersects(marginF)) {
+             by.add(theEdge);
+@@ -418,7 +423,7 @@ public final class Fanout {
+           for (Pad v : vias) {
+             double[] vc = v.centre();
+             double apart = room.viaApart(pad.netId, disc, v.netId, v.shape);
+-            if (Geo.hypot(x - vc[0], y - vc[1]) < 2 * r + apart - 1e-9) {
++            if (Geo.hypot(x - vc[0], y - vc[1]) < r + v.radius + apart - 1e-9) {
+               by.add(own(served.get(v.padId)));
+             }
+           }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Legal.java b/src/main/java/to/etc/weaveengine/plan/Legal.java
+index 1a8be24..35b25e3 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Legal.java
++++ b/src/main/java/to/etc/weaveengine/plan/Legal.java
+@@ -35,13 +35,21 @@ public final class Legal {
+   public final int ny;
+ 
+   public Legal(Context ctx) {
++    this(ctx, ctx.board.rules.viaDiameter, ctx.board.rules.viaClearance);
++  }
++
++  /**
++   * For a via {@code diameter} across that asks {@code own} beyond the clearance ({@code
++   * Rules.viaClearance(net)}): a class's own via has a region of its own.
++   */
++  public Legal(Context ctx, double diameter, double own) {
+     Rules rules = ctx.board.rules;
+     // (A via that asks more than the base clearance of fixed copper keeps that much more off it.
+-    // The region is one for every net, so it is drawn for the via that asks the most: a via of the
+-    // strictest class, beside copper that asks no more than the base.)
+-    double strictest = rules.viaClearance > 0 ? rules.viaClearance + rules.margin : 0.0;
++    // The region is one for every net of a via size, so it is drawn for the via that asks the
++    // most: a via of the strictest class, beside copper that asks no more than the base.)
++    double strictest = own > 0 ? own + rules.margin : 0.0;
+     double margin =
+-        rules.viaDiameter / 2.0 / Math.cos(Math.PI / 16.0)
++        diameter / 2.0 / Math.cos(Math.PI / 16.0)
+             - rules.baseWidth() / 2.0
+             + 0.01
+             + Math.max(rules.widestClearance(), strictest)
+@@ -52,7 +60,7 @@ public final class Legal {
+       locators.add(new IndexedPointInAreaLocator(region));
+     }
+     // (and out of the areas that forbid vias)
+-    Geometry none = ctx.board.noVias(rules.viaDiameter / 2.0 / Math.cos(Math.PI / 16.0));
++    Geometry none = ctx.board.noVias(diameter / 2.0 / Math.cos(Math.PI / 16.0));
+     if (none != null) {
+       Geometry region = Geo.difference(ctx.board.outline, none);
+       regions.add(region);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Options.java b/src/main/java/to/etc/weaveengine/plan/Options.java
+index 210a440..ba25898 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Options.java
++++ b/src/main/java/to/etc/weaveengine/plan/Options.java
+@@ -97,6 +97,13 @@ public final class Options {
+    */
+   public boolean breakoutBack = false;
+ 
++  /**
++   * The pours on layers that carry traces sorted into islands and floods ({@code plan.Pours}): an
++   * island is its net's copper that other nets keep out of, a flood joins nothing for certain. Off
++   * ({@code --pours-as-planes}): every zone is a plane that joins what it reaches, as before.
++   */
++  public boolean sortPours = true;
++
+   /**
+    * A gate narrowed after a rule was broken beside it ({@code Router.penalise}) has its room back
+    * before the last fill, which keeps only what is drawn clean.
+@@ -166,6 +173,7 @@ public final class Options {
+     o.dogbone = dogbone;
+     o.escape = escape;
+     o.breakoutBack = breakoutBack;
++    o.sortPours = sortPours;
+     o.giveBack = giveBack;
+     o.breakout = breakout;
+     o.dogboneDepth = dogboneDepth;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Paths.java b/src/main/java/to/etc/weaveengine/plan/Paths.java
+index 036b019..1661982 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Paths.java
++++ b/src/main/java/to/etc/weaveengine/plan/Paths.java
+@@ -443,7 +443,7 @@ public final class Paths {
+       double viaCost,
+       double onward) {
+     Rules rules = ctx.board.rules;
+-    Legal legal = ctx.legal();
++    Legal legal = ctx.legal(net);
+     PlanarMap pmap = ctx.layers.get(la).pmap;
+     Kernel.ViaPoints v =
+         Kernel.viaPoints(
+@@ -469,7 +469,8 @@ public final class Paths {
+             GRID,
+             taken[0],
+             taken[1],
+-            rules.viaDiameter + rules.widestAny() + 0.02);
++            // (from the vias there, of any size: this one's radius and the largest's)
++            (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02);
+     if (v.x().length == 0) {
+       return null;
+     }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Room.java b/src/main/java/to/etc/weaveengine/plan/Room.java
+index 2c19c35..4aa210f 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Room.java
++++ b/src/main/java/to/etc/weaveengine/plan/Room.java
+@@ -59,7 +59,7 @@ final class Room {
+   private final Set<Geometry> through = new HashSet<>();
+ 
+   /** The vias, the board's and the added ones: a new via's hole keeps {@code rules.holeToHole} from theirs. */
+-  private final Set<Geometry> vias = Collections.newSetFromMap(new IdentityHashMap<>());
++  private final Map<Geometry, Double> vias = new IdentityHashMap<>(); // (-> its drill)
+ 
+   /** mm: the most anything asks (what a test looks round a shape for). */
+   double widest;
+@@ -83,9 +83,9 @@ final class Room {
+       Diagnosis.Blocker from = Diagnosis.of(board, p, byId);
+       for (int i = 0; i < nlayers; i++) {
+         if (p.on(i)) {
+-          double own = p.isVia ? rules.viaClearance : p.clearance;
++          double own = p.isVia ? rules.viaClearance(p) : p.clearance;
+           things.get(i).add(
+-              new Thing(p.shape, p.netId, p.isVia ? keepOf(p.netId) : rules.apart(p.netId, p.clearance), own,
++              new Thing(p.shape, p.netId, p.isVia ? rules.apart(p.netId, rules.viaClearance(p)) : rules.apart(p.netId, p.clearance), own,
+                   local ? Rules.side(p.netId, p.isVia ? Locals.VIA : Locals.PAD, i, rules.maskOf(p.shape, i)) : null,
+                   from));
+         }
+@@ -105,7 +105,7 @@ final class Room {
+     }
+     for (Pad p : board.pads) {
+       if (p.isVia) {
+-        vias.add(p.shape);
++        vias.put(p.shape, rules.viaDrill(p));
+       } else if (p.layers == null || (p.layers.size() == nlayers && nlayers > 1)) {
+         through.add(p.shape);
+       }
+@@ -124,7 +124,7 @@ final class Room {
+ 
+   /** What a via of {@code net} keeps from foreign copper. */
+   double keepOf(int net) {
+-    return rules.apart(net, rules.viaClearance);
++    return rules.apart(net, rules.viaClearance(net));
+   }
+ 
+   /** The traces {@code lines} (wire -> points), at the width they are drawn at where they are. */
+@@ -170,9 +170,9 @@ final class Room {
+ 
+   /** The same, {@code from} saying what it is to a diagnosis. */
+   void addVia(Pad via, Diagnosis.Blocker from) {
+-    vias.add(via.shape);
++    vias.put(via.shape, rules.viaDrill(via));
+     for (int i = 0; i < nlayers; i++) {
+-      add(i, new Thing(via.shape, via.netId, keepOf(via.netId), rules.viaClearance,
++      add(i, new Thing(via.shape, via.netId, rules.apart(via.netId, rules.viaClearance(via)), rules.viaClearance(via),
+           local ? Rules.side(via.netId, Locals.VIA, i, rules.maskOf(via.shape, i)) : null, from));
+     }
+   }
+@@ -182,10 +182,19 @@ final class Room {
+     stale[layer] = true;
+   }
+ 
++  /** The largest drill of any via of the rules: how far a new hole looks for others. */
++  private double biggestDrill() {
++    double d = rules.viaDrill;
++    for (double[] v : rules.netVia.values()) {
++      d = Math.max(d, v[1]);
++    }
++    return d;
++  }
++
+   /** {@link #widest} as the board's own things and the rules make it. */
+   void measure() {
+     double keepMost =
+-        Math.max(rules.widestAny(), rules.viaClearance > 0 ? rules.viaClearance + rules.margin : 0.0);
++        Math.max(rules.widestAny(), rules.mostViaClearance() > 0 ? rules.mostViaClearance() + rules.margin : 0.0);
+     double w = keepMost;
+     for (List<Thing> ts : things) {
+       for (Thing t : ts) {
+@@ -246,15 +255,16 @@ final class Room {
+       return null;
+     }
+     Coordinate at = drilled ? shape.getEnvelopeInternal().centre() : null;
+-    double look = Math.max(widest + need, drilled ? rules.viaDrill + rules.holeToHole : 0.0);
++    double drill = drilled ? rules.viaDrill(net) : 0.0;
++    double look = Math.max(widest + need, drilled ? (drill + biggestDrill()) / 2.0 + rules.holeToHole : 0.0);
+     for (int i : t.dwithin(shape, look)) {
+       Thing th = things.get(layer).get(i);
+       if (drilled
+-          && vias.contains(th.shape())
++          && vias.containsKey(th.shape())
+           && at.distance(th.shape().getEnvelopeInternal().centre())
+-              < rules.viaDrill + rules.holeToHole - 1e-9) {
++              < (drill + vias.get(th.shape())) / 2.0 + rules.holeToHole - 1e-9) {
+         if (all == null) {
+-          return th; // (hole to hole: every via has the board's one drill)
++          return th; // (hole to hole)
+         }
+         all.add(th);
+         continue;
+@@ -277,7 +287,7 @@ final class Room {
+           }
+           all.add(th);
+         }
+-      } else if (shape.distance(th.shape()) < (local ? fromHere(mine, th, drilled) : Math.max(need, th.asks())) - 1e-9) {
++      } else if (shape.distance(th.shape()) < (local ? fromHere(mine, th, drilled, net) : Math.max(need, th.asks())) - 1e-9) {
+         if (all == null) {
+           return th;
+         }
+@@ -291,9 +301,10 @@ final class Room {
+    * What new copper ({@code mine}: a via if {@code drilled}, else a trace) keeps from a thing where
+    * local rules hold: the rules' clearance for the two, or what either asks of its own if more.
+    */
+-  private double fromHere(Locals.Side mine, Thing th, boolean drilled) {
++  private double fromHere(Locals.Side mine, Thing th, boolean drilled, int net) {
+     double c = Drc.need(rules, mine, th.side(), th.own());
+-    return drilled && rules.viaClearance > 0 ? Math.max(c, rules.viaClearance + rules.margin) : c;
++    double own = drilled ? rules.viaClearance(net) : 0.0;
++    return drilled && own > 0 ? Math.max(c, own + rules.margin) : c;
+   }
+ 
+   /**
+@@ -309,15 +320,22 @@ final class Room {
+       for (int i = 0; i < nlayers; i++) {
+         Locals.Side a = Rules.side(net, Locals.VIA, i, rules.maskOf(mine, i));
+         Locals.Side b = Rules.side(other, Locals.VIA, i, rules.maskOf(theirs, i));
+-        apart = Math.max(apart, Drc.need(rules, a, b, rules.viaClearance));
++        apart = Math.max(apart, Drc.need(rules, a, b, Math.max(rules.viaClearance(net), rules.viaClearance(other))));
+       }
+       return apart;
+     }
+     return Math.max(keepOf(net), keepOf(other));
+   }
+ 
++  /**
++   * A trace's copper, {@code half} its width either side, as a polygon that holds all of it: the
++   * corners of a buffer's round ends lie on the circle and its sides cut inside it, by up to 2 % of
++   * the radius (19 um at the end of a 2 mm trace), so the buffer is drawn out by 1/cos(pi/16) as
++   * {@code Pad.circlePolygon} is. (Fixed copper is kept clear of as this polygon; the file has the
++   * round end.)
++   */
+   static Geometry stroke(List<double[]> line, double half) {
+-    return Geo.buffer(Geo.line(line), half, 4);
++    return Geo.stroke(line, half);
+   }
+ 
+   /**
+diff --git a/src/main/java/to/etc/weaveengine/realize/Teardrop.java b/src/main/java/to/etc/weaveengine/realize/Teardrop.java
+index cef19bf..6d9146c 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Teardrop.java
++++ b/src/main/java/to/etc/weaveengine/realize/Teardrop.java
+@@ -222,7 +222,7 @@ public final class Teardrop {
+     }
+     for (List<double[]> poly : polys) {
+       for (Ses.Track t : Ses.teardropTracks(poly, width)) {
+-        parts.add(Geo.buffer(Geo.line(t.start(), t.end()), t.width() / 2.0, 4));
++        parts.add(Geo.stroke(List.of(t.start(), t.end()), t.width() / 2.0)); // (all of its round ends)
+       }
+     }
+     return Geo.union(parts);
+diff --git a/src/main/java/to/etc/weaveengine/topo/Sites.java b/src/main/java/to/etc/weaveengine/topo/Sites.java
+index e00570a..bfba6e7 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Sites.java
++++ b/src/main/java/to/etc/weaveengine/topo/Sites.java
+@@ -141,8 +141,8 @@ public final class Sites {
+    * more: {@link Rules#viaClearance}. A trace of a class that asks more carries that itself.)
+    */
+   public static double keepOff(Rules rules, int net) {
+-    return rules.viaDiameter / 2.0 / Math.cos(Math.PI / 16.0)
+-        + rules.apart(net, rules.viaClearance)
++    return rules.viaDiameter(net) / 2.0 / Math.cos(Math.PI / 16.0)
++        + rules.apart(net, rules.viaClearance(net))
+         + rules.baseWidth() / 2.0
+         + SITE_RADIUS;
+   }
+@@ -2083,8 +2083,8 @@ public final class Sites {
+     List<Pad> pads = new ArrayList<>();
+     for (Site site : pmap.sites.values()) {
+       if (site.active()) {
+-        Pad p = Pad.circle(site.pad, site.centre[0], site.centre[1], rules.viaDiameter / 2.0, site.net, "via" + site.pad, null, true);
+-        p.clearance = rules.viaClearance;
++        Pad p = Pad.circle(site.pad, site.centre[0], site.centre[1], rules.viaDiameter(site.net) / 2.0, site.net, "via" + site.pad, null, true);
++        p.clearance = rules.viaClearance(site.net);
+         pads.add(p);
+       }
+     }
+diff --git a/src/test/java/to/etc/weaveengine/plan/FanoutTest.java b/src/test/java/to/etc/weaveengine/plan/FanoutTest.java
+index 36bb9af..c493242 100644
+--- a/src/test/java/to/etc/weaveengine/plan/FanoutTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/FanoutTest.java
+@@ -191,4 +191,19 @@ class FanoutTest {
+ 
+     assertTrue(fan(lonelyPad(29)).why().isEmpty());
+   }
++
++  /**
++   * A stub's copper as the router keeps clear of it holds all of the copper the file has: the round
++   * end of a 2 mm stub too (mainboard, 2026-11-22: a trace 0.1908 mm from such an end where 0.2 is
++   * asked, the polygon's sides cutting 19 um inside the circle).
++   */
++  @Test
++  void aStubsPolygonHoldsItsRoundEnds() {
++    List<double[]> line = List.of(new double[] {93.6075, 109.11}, new double[] {94.0216, 107.5645});
++    Geometry kept = Room.stroke(line, 1.0);
++    Geometry exact = Geo.buffer(Geo.line(line), 1.0, 256);
++    assertTrue(exact.difference(kept).getArea() < 1e-9, "copper outside the polygon");
++    // and no more than 2 % beyond it
++    assertTrue(Geo.buffer(Geo.line(line), 1.0 * 1.02, 256).covers(kept));
++  }
+ }

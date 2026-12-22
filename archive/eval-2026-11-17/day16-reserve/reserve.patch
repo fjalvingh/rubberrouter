@@ -1,0 +1,89 @@
+diff --git a/src/main/java/to/etc/rr/PairsFirst.java b/src/main/java/to/etc/rr/PairsFirst.java
+index cad36e7..7a12ebc 100644
+--- a/src/main/java/to/etc/rr/PairsFirst.java
++++ b/src/main/java/to/etc/rr/PairsFirst.java
+@@ -54,6 +54,15 @@ public final class PairsFirst {
+    */
+   public static final boolean ONLY = Boolean.getBoolean("we.pairs.only");
+ 
++  /**
++   * A trial ({@code -Dwe.pairs.reserve}, off; 2026-12-16): stage 1 holds the ways out and the
++   * dog-bones that the other balls of the area arrays will get in stage 2, as copper of no net, so
++   * that the pairs keep out of them. Without it the pairs, laid on a board whose other balls have
++   * neither, may run through the gaps under an array that its deep balls need for their vias (ulx3s:
++   * USB_FPGA_D on B.Cu along two rows of gaps under U1, U1-E17 and E18 walled in).
++   */
++  public static final boolean RESERVE = Boolean.getBoolean("we.pairs.reserve");
++
+ 
+   /** Whether {@code board} is routed so with these options. */
+   static boolean applies(Board board, Options options) {
+@@ -81,6 +90,8 @@ public final class PairsFirst {
+         alone.pads.add(q);
+       }
+     }
++    List<Pad> held = RESERVE ? reserved(board, a.options != null ? a.options : new Options(), pairNets) : List.of();
++    alone.pads.addAll(held);
+     List<OtherLines.Line> others = OtherLines.of(board, pairNets);
+     Router.Args firstArgs = a;
+     double price = (a.options != null ? a.options : new Options()).pairsOthers;
+@@ -211,7 +222,9 @@ public final class PairsFirst {
+         first.stats.paired
+             + "; laid alone first ("
+             + Num.fixed(firstSeconds, 1)
+-            + " s) and kept: "
++            + " s"
++            + (held.isEmpty() ? "" : ", " + held.size() + " pads of other balls' ways out and dog-bones held")
++            + ") and kept: "
+             + laid.size()
+             + " of "
+             + (laid.size() + failed.size() + notPairs.size() + shortPairs.size())
+@@ -224,6 +237,48 @@ public final class PairsFirst {
+     return out;
+   }
+ 
++  /**
++   * The ways out and dog-bones ({@link to.etc.rr.plan.Breakout#place}, {@link
++   * to.etc.rr.plan.Dogbone#place}, as the routing lays them) of the balls of nets that are neither a
++   * pair's nor a plane's, as pads of no net ({@link #RESERVE}).
++   */
++  static List<Pad> reserved(Board board, Options o, Set<Integer> pairNets) {
++    List<to.etc.rr.plan.Dogbone.Bone> bones = new ArrayList<>();
++    Board b = board;
++    if (o.breakout) {
++      to.etc.rr.plan.Dogbone.Result r =
++          to.etc.rr.plan.Breakout.place(b, o.dogbone && o.vias ? o.dogboneDepth : Integer.MAX_VALUE);
++      b = r.board();
++      bones.addAll(r.bones());
++    }
++    if (o.dogbone && o.vias) {
++      to.etc.rr.plan.Dogbone.Result r = to.etc.rr.plan.Dogbone.place(b, o.dogboneDepth);
++      b = r.board();
++      bones.addAll(r.bones());
++    }
++    Map<Integer, Pad> byId = new HashMap<>();
++    for (Pad q : b.pads) {
++      byId.put(q.padId, q);
++    }
++    List<Pad> out = new ArrayList<>();
++    for (to.etc.rr.plan.Dogbone.Bone bone : bones) {
++      if (pairNets.contains(bone.net()) || board.planeNets.contains(bone.net())) {
++        continue;
++      }
++      for (int id : new int[] {bone.stub(), bone.via()}) {
++        Pad q = byId.get(id);
++        if (q != null) {
++          Pad c = q.copy();
++          c.netId = -1;
++          c.boneOf = -1;
++          c.stubEnd = false;
++          out.add(c);
++        }
++      }
++    }
++    return out;
++  }
++
+   /** Stage 1 as it ended with the neck where needed, and what that said ("" if no pair needed it). */
+   record Necked(RoutingResult result, String said) {}
+ 

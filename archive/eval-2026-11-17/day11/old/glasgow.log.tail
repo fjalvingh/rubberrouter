@@ -1,0 +1,40 @@
+  variant 5: open 5, violations 0, vias 45
+  variant 6: open 3, violations 0, vias 63
+  variant 7: open 3, violations 0, vias 64
+  unrouted: GND: U8-N2 -> U8-T1: no way at all, even across other traces: 4 gaps round what it reaches too narrow for its trace, the nearest on F.Cu between pad U3-6 and a via of +3V3
+  unrouted: +3V3: U8-H6 -> U8-H7: no room in 12 gaps on its way (the first on F.Cu between pad U8-H8 and pad U8-G8); 3 traces in the way (a trace of +1V1, a trace of +3V3, ...)
+  unrouted: +3V3: U8-L6 -> U8-H6: no room in 5 gaps on its way (the first on F.Cu between pad U8-K5 and pad U8-K6); 1 trace in the way (a trace of /IO Banks/B.DIR0)
+  pair /FPGA/RAM + LVDS/Z12: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z14: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z13: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z15: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z11: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z9: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z7: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z0: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z10: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z8: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z6: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z4: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z5: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z3: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z1: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z2: ; coupled 0 %, skew 0.000
+  pair /ADC/A1: ; coupled 0 %, skew 0.000
+  pair /ADC/A2: ; coupled 0 %, skew 0.000
+  pair /ADC/A3: ; coupled 0 %, skew 0.000
+  pair /ADC/A4: ; coupled 0 %, skew 0.000
+  pair /ADC/A2raw: ; coupled 0 %, skew 0.000
+  pair /USB: ; coupled 0 %, skew 0.000
+  pair /ADC/A3raw: ; coupled 0 %, skew 0.000
+  pair /ADC/A1raw: ; coupled 0 %, skew 0.000
+  pair /ADC/A4raw: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank A/Vin: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank D/Vin: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank B/Vin: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank C/Vin: ; coupled 0 %, skew 0.000
+  what is open, by the part in its way:
+    at U8: 2 connections open, 2 with no room in a gap. In the way: the router's own: a via of +3V3; traces of +3V3 (2), +1V1, /IO Banks/B.DIR0
+    at U3: 1 connection open, 1 walled in. In the way: the router's own: a via of +3V3; traces of +3V3 (4)
+measured ok: true
+vias in a no-via area: 0, via holes apart at least 0.3943974764414842 (rule 0.25)

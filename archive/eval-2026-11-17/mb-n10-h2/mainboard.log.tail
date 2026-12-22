@@ -1,0 +1,40 @@
+    at C1602: 2 connections open, 1 with no room in a gap, 1 walled in. In the way: traces of /mpu/SD_QOD, /mpu/SD_SLEW
+    at R44: 2 connections open, 2 with no room in a gap. In the way: traces of /power/EXT_IN (4), /power/OVLO_EXT (2)
+    at U202: 2 connections open, 2 whose trace broke a rule. In the way: traces of FPGA-WRITE-L (2)
+    at C1511: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of LED5; traces of JTAG_TMS (2), LED6
+    at C1530: 1 connection open, 1 with no room in a gap. In the way: the router's own: the plane via of U1-K20, a via of /power/+1V8_SENSE, a via of DBG19; traces of JTAG_TDI (2), FPGA_MODE_SLAVE (2), /power/+1V8_SENSE
+    at J1: 1 connection open, 1 whose trace broke a rule. In the way: traces of MA3-L
+    at R1403: 1 connection open, 1 with no room in a gap. In the way: traces of /debugging/USB_VBUS (2), USB_UART_TXD
+    at RN1001: 1 connection open, 1 whose trace broke a rule. In the way: traces of SB9
+    at RN1002: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of /level/Q-S6-2; traces of /level/Q-S6-2
+    at RN1406: 1 connection open, 1 with traces across the way. In the way: traces of /debugging/LA4, /mpu/MPU_JTAG_TMS, DBG17, LED1, /mpu/MPU_SPI0_SCLK, DBG18
+    at U1002: 1 connection open, 1 whose trace broke a rule. In the way: traces of FPGA-TP3-H
+    at U802: 1 connection open, 1 whose trace broke a rule. In the way: traces of FPGA-INT-RQST-L
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): /power/EXT_IN; routed as traces, having no plane (an island a pad of its net): /power/EXT_IN
+  power balls each joined from outside their array, not ball to ball: +1V8 (5), MGTAVCC (5); drawn narrower than their class (inside the part to reach those balls, and at narrowed ends; give them copper there, a pour or a plane area, if they carry much): +1V8 67.4 mm at 0.165 where its class asks 0.6, MGTAVCC 21.5 mm at 0.165 where its class asks 0.6
+  10 vias added beside 5 where a trace wider than its via changes layer (all as many as their width asks): +5V 2, /power/BUS_5V_F 4, BUS_5V 4
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+  14 of 16 plane pads with no place for a via are joined to their plane by a trace: F1-1, R35-1, C57-1, R38-1, C38-1, C37-1, L3-2, U1304-8, R1401-2, J1603-87, R29-1, C55-1, C1507-1, R46-1
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 217 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 215 kept
+  2 pads cannot be reached by any trace under these rules, and their connections are left open. 2 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U10-5, U10-6.
+  differential pairs, each net routed by itself:
+    /mpu/MPU_PCIE_CLK: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.13)
+    /mpu/MPU_PCIE_RX: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.13)
+    PCIE_MPU_TX: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.13)
+    PCIE_FPGA_TX: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.13)
+    PCIE_REFCLK: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.13)
+    /mpu/ETH_TRD2: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.15)
+    /mpu/ETH_TRD1: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.15)
+    /mpu/ETH_TRD3: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.15)
+    /mpu/ETH_TRD0: P no trace; N no trace; lengths differ by 0.000 mm (limit 0.15)
+  the plane nets as the routing leaves them, by an estimate of the fill: 1 connection open
+    BUS_5V: 34 pads, joined; its fill in 1 on PWR piece
+    GND: 737 pads, joined; its fill in 2 on GND pieces
+    +3V3: 256 pads, joined; its fill in 2 on PWR pieces
+    +5V: 52 pads, joined; its fill in 1 on PWR piece
+    +1V0: 30 pads in 2 groups (1 open; the largest 29, 1 alone); its fill in 1 on PWR piece; cut off: C1510-1
+    MGTAVTT: 12 pads, joined; its fill in 1 on PWR piece
+measured from mainboard.ses: smallest gap trace-pad 0.1499, trace-trace 0.1499 (rule 0.15), trace-edge 0.3169 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+local state check: commit took 1 kinds of argument error for a refused plan
+  8252 x no room for a via site at this point of the triangle

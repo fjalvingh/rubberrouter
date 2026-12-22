@@ -1,8 +1,8 @@
 # Tried and not kept
 
 What was measured and taken out, so that it is not tried again without a new reason. One line or two an idea:
-what it was, what it gave, where the patch and the evidence are. The patches are in `build/eval-2026-11-17/`
-(ignored by git); "in the tree" means the code is there behind an experiment switch that is off. Journal files
+what it was, what it gave, where the patch and the evidence are. The patches are in `archive/eval-2026-11-17/`
+(tracked since 2026-12-22; the paths given here are under it; before that day in `build/eval-2026-11-17/`); "in the tree" means the code is there behind an experiment switch that is off. Journal files
 are in `notes/`; "plan 2.x" is `improvement-plan-1.md`, removed on 2026-12-03 (git has it, e.g. at 445c0ca).
 
 ## Vias and the plan (2026-11-08)

@@ -1,0 +1,2 @@
+glasgow-p-off rc 0: routed 1312 / 1330, per variant 171 [21, 20, 18, 19, 22, 29, 22, 20], wall 5749s | KiCad: hole_clearance 1, starved_thermal 99 | ratsnest 1959 connections, 17 open in 17 nets | 1:35:50 22386264
+glasgow-p-on rc 0: routed 1316 / 1330, per variant 142 [17, 20, 14, 16, 19, 26, 16, 14], wall 6064s | KiCad: hole_clearance 1, starved_thermal 98 | ratsnest 1959 connections, 13 open in 13 nets | 1:41:05 22533956

@@ -1,0 +1,3 @@
+f-g s0: routed 187, per variant 40 [2, 7, 6, 4, 5, 6, 6, 4], wall 94s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-g s1: routed 187, per variant 35 [2, 4, 6, 3, 5, 5, 6, 4], wall 127s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-g s2: routed 187, per variant 40 [5, 7, 5, 2, 9, 2, 6, 4], wall 80s | KiCad:  | ratsnest 296 connections, 6 open in 4 nets

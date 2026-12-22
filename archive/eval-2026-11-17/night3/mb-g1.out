@@ -1,0 +1,4 @@
+01:35:33 mainboard build/eval-2026-11-17/mainboard-g1 rc 0
+unconnected_items (capped): 22
+ratsnest 2358 connections, 22 open in 19 nets
+pairs: 9 pairs, 497 mm a net: coupled 16 % of the length, together 26 % (coupled by pair: median 2 %, 0 of 9 at 80 % or more, 5 under 20 %); same layers and via count in 4; skew median 4.58 mm, most 18.33; vias 29

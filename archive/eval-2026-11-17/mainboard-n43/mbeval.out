@@ -1,0 +1,32 @@
+	User time (seconds): 71148.15
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:55:32
+	Maximum resident set size (kbytes): 17945044
+1205/1252 connections routed (F.Cu: 2143, GND: 0, PWR: 0, B.Cu: 1320; 1935 vias), length ratio 1.269, 6922.3s -> build/eval-2026-11-17/mainboard-n43/mainboard.ses
+  3 balls of open connections have a trace out of the array to a via, to route on from by hand: U1-T13, U1-D16, U1-R19
+  1 ball of an open connection has no trace out of the array (its trace gets out, but its via fits at none of the 2 places tried: no room beside the via): U1-R3
+  1 ball of an open connection has no trace out of the array (its trace gets out, but none of the 2 places it reaches has room for a via on every layer): U1-M20
+  1 ball of an open connection has no trace out of the array (its trace gets out, but its via fits at none of the 1 places tried: no room beside the via): U1-U12
+  1 ball of an open connection has no trace out of the array (its trace out would break a rule): U1-W9
+  1 ball of an open connection has no trace out of the array (no way out through gaps with room): U1-Y3
+  traces necked down inside U1 to 0.14 mm; 6 nets end no wider than the pads they end on
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 with the board's smallest via, their class's does not fit); 218 kept
+error    skew_out_of_range            9
+warning  copper_sliver                2
+warning  track_dangling               13
+warning  via_dangling                 16
+ratsnest 2358 connections, 46 open in 41 nets
+{'trace out': 94, 'via inside': 23}
+none []
+stub []
+mainboard-n43 routed 1205 vias 1935 open per variant [57, 54, 59, 46, 59, 55, 43, 48] sum 421
+   copper 33631 vias 995 seconds 5841 max 6852
+   causes {'CHANNEL': 20, 'RULE': 11, 'CROSSING': 8, 'VIA': 4} narrowed 0 too narrow empty 11
+   escapes 3 stuck 5 plane pads left 0
+   KiCad open: signals 44, planes 2
+mainboard-w2 routed 1225 vias 1990 open per variant [59, 50, 54, 32, 41, 40, 25, 39] sum 340
+   copper 33118 vias 1006 seconds 4874 max 5638
+   causes {'CHANNEL': 12, 'CROSSING': 4, 'RULE': 4, 'VIA': 4, 'WALLED': 1} narrowed 0 too narrow empty 4
+   escapes 1 stuck 7 plane pads left 0
+   KiCad open: signals 26, planes 1
+per variant against the control: fewer in 1 more in 7 same in 0 sum 340 -> 421

@@ -1,0 +1,2 @@
+16:38:34 cparti build/eval-2026-11-17/cparti-j0 rc 0
+cparti-j0: routed 440 / 512, per variant 553 [68, 71, 67, 69, 68, 75, 71, 64], wall 4092s | KiCad: hole_clearance 4, skew_out_of_range 66, starved_thermal 56 | ratsnest 1097 connections, 63 open in 58 nets

@@ -1,0 +1,52 @@
+2026-12-12 22:34:52 start mb-n13-d2 (32 GB available)
+2026-12-13 00:25:57 mb-n13-d2 rc 0
+mb-n13-d2: 1227/1243 connections routed (F.Cu: 2132, GND: 0, PWR: 0, B.Cu: 1322;  | laid alone first (117.5 s) and kept: 9 of 9; 57 of 1220 lines of the other nets cross a laid pair, 22 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH
+laid alone first and kept; P 59.618 mm on F.Cu; N 59.618 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 99 %
+laid alone first and kept; P 44.315 mm on F.Cu and B.Cu, 2 vias; N 44.398 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.084 mm (limit 0.13); coupled 96 %, together 99 %
+laid alone first and kept; P 55.409 mm on F.Cu and B.Cu, 2 vias; N 55.409 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 101 %
+laid alone first and kept; P 14.477 mm on F.Cu; N 14.477 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+laid alone first and kept; P 28.497 mm on F.Cu and B.Cu, 2 vias; N 28.497 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 80 %, together 95 %
+laid alone first and kept; P 92.742 mm on F.Cu; N 92.742 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 80.106 mm on F.Cu and B.Cu, 1 via; N 80.106 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 76.705 mm on F.Cu and B.Cu, 1 via; N 76.705 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 99 %
+laid alone first and kept; P 79.423 mm on F.Cu and B.Cu, 1 via; N 79.423 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 % | ratsnest 2358 connections, 15 open in 15 nets  | 1:51:04
+2026-12-13 00:27:31 start mb-n13-d0 (33 GB available)
+2026-12-13 02:00:23 mb-n13-d0 rc 0
+mb-n13-d0: 1221/1243 connections routed (F.Cu: 2136, GND: 0, PWR: 0, B.Cu: 1303;  | laid alone first (123.3 s) and kept: 9 of 9; 57 of 1220 lines of the other nets cross a laid pair, 22 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH
+laid alone first and kept; P 59.618 mm on F.Cu; N 59.618 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 99 %
+laid alone first and kept; P 44.315 mm on F.Cu and B.Cu, 2 vias; N 44.398 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.084 mm (limit 0.13); coupled 96 %, together 99 %
+laid alone first and kept; P 55.409 mm on F.Cu and B.Cu, 2 vias; N 55.409 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 101 %
+laid alone first and kept; P 14.477 mm on F.Cu; N 14.477 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+laid alone first and kept; P 28.497 mm on F.Cu and B.Cu, 2 vias; N 28.497 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 80 %, together 95 %
+laid alone first and kept; P 92.742 mm on F.Cu; N 92.742 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 80.106 mm on F.Cu and B.Cu, 1 via; N 80.106 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 76.705 mm on F.Cu and B.Cu, 1 via; N 76.705 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 99 %
+laid alone first and kept; P 79.423 mm on F.Cu and B.Cu, 1 via; N 79.423 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 % | ratsnest 2358 connections, 21 open in 21 nets  | 1:32:52
+2026-12-13 02:01:53 start mb-n13-d3 (34 GB available)
+2026-12-13 03:59:19 mb-n13-d3 rc 0
+mb-n13-d3: 1223/1244 connections routed (F.Cu: 2139, GND: 0, PWR: 0, B.Cu: 1327;  | laid alone first (119.2 s) and kept: 9 of 9; 57 of 1220 lines of the other nets cross a laid pair, 22 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH
+laid alone first and kept; P 59.618 mm on F.Cu; N 59.618 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 95 %, together 99 %
+laid alone first and kept; P 44.315 mm on F.Cu and B.Cu, 2 vias; N 44.398 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.084 mm (limit 0.13); coupled 96 %, together 99 %
+laid alone first and kept; P 55.409 mm on F.Cu and B.Cu, 2 vias; N 55.409 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 101 %
+laid alone first and kept; P 14.477 mm on F.Cu; N 14.477 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+laid alone first and kept; P 28.497 mm on F.Cu and B.Cu, 2 vias; N 28.497 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 80 %, together 95 %
+laid alone first and kept; P 92.742 mm on F.Cu; N 92.742 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 80.106 mm on F.Cu and B.Cu, 1 via; N 80.106 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 76.705 mm on F.Cu and B.Cu, 1 via; N 76.705 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 99 %
+laid alone first and kept; P 79.423 mm on F.Cu and B.Cu, 1 via; N 79.423 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 % | error    starved_thermal              1 ratsnest 2358 connections, 19 open in 16 nets  | 1:57:25
+2026-12-13 04:00:50 start mb-n13-d4 (33 GB available)
+2026-12-13 04:58:51 mb-n13-d4 rc 0
+mb-n13-d4:  |  |  | 58:00.81
+2026-12-13 04:58:52 start mb-n13-n4 (46 GB available)
+2026-12-13 06:43:13 mb-n13-n4 rc 0
+mb-n13-n4: 1219/1243 connections routed (F.Cu: 2121, GND: 0, PWR: 0, B.Cu: 1302;  | laid alone first (104.0 s) and kept: 9 of 9; 51 of 1220 lines of the other nets cross a laid pair, 20 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mpu/ETH_TRD0 0, /mpu/ETH
+laid alone first and kept; P 49.722 mm on F.Cu; N 49.722 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 96 %, together 98 %
+laid alone first and kept; P 58.471 mm on F.Cu; N 58.471 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 97 %, together 99 %
+laid alone first and kept; P 58.636 mm on F.Cu and B.Cu, 2 vias; N 58.636 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 101 %
+laid alone first and kept; P 14.637 mm on F.Cu; N 14.637 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 92 %
+laid alone first and kept; P 29.216 mm on F.Cu and B.Cu, 2 vias; N 29.216 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 81 %, together 95 %
+laid alone first and kept; P 75.210 mm on F.Cu and B.Cu, 1 via; N 75.210 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 100 %
+laid alone first and kept; P 89.314 mm on F.Cu; N 89.314 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 94.932 mm on F.Cu; N 94.932 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 98 %, together 99 %
+laid alone first and kept; P 80.368 mm on F.Cu and B.Cu, 1 via; N 80.368 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 % | ratsnest 2358 connections, 22 open in 20 nets  | 1:44:21
+2026-12-13 06:44:37 worker c done

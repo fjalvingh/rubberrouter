@@ -1,0 +1,9 @@
+07:50:14 mainboard build/eval-2026-11-17/mainboard-tl2 rc 0
+warning  via_dangling                 19
+unconnected_items (capped): 31
+ratsnest 2358 connections, 31 open in 30 nets
+07:57:28 mainboard build/eval-2026-11-17/mainboard-tl1 rc 0
+warning  via_dangling                 17
+unconnected_items (capped): 27
+ratsnest 2358 connections, 27 open in 26 nets
+07:58:51 chain16 done

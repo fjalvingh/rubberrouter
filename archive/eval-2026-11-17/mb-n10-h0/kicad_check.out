@@ -1,0 +1,11 @@
+55489 tracks, 1889 vias from the session; locked tracks before the import 455, after it 455, put back 0
+23 zones filled
+warning  copper_sliver                1
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  track_dangling               6
+warning  via_dangling                 11
+unconnected_items (capped): 16
+ratsnest 2358 connections, 16 open in 14 nets
+pairs (from the board): 9 pairs, 560 mm a net: coupled 91 % of the length, together 99 % (coupled by pair: median 91 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.11; vias 0

@@ -1,0 +1,1 @@
+34a6330 A raced variant that fails is left out; the race takes 8 variants on every machine (R3); T10's proof

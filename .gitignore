@@ -16,3 +16,6 @@ __pycache__/
 
 # the router jar put into the KiCad plugin for a linked install (kicad-plugin/package.py packs its own)
 /kicad-plugin/rubberrouter/jar/
+
+# the runs new runs are read against, copied out of build/ (notes/state.md); too large for git
+/baselines/

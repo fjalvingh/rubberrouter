@@ -1,0 +1,15 @@
+0 tracks, 199 vias 199 of 0.635/0.381
+23 zones filled
+error    clearance                    7
+error    hole_clearance               44
+error    items_not_allowed            3
+error    shorting_items               10
+error    solder_mask_bridge           24
+warning  hole_to_hole                 6
+warning  isolated_copper              4
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  via_dangling                 188
+unconnected_items (capped): 499
+ratsnest 2358 connections, 2312 open in 712 nets

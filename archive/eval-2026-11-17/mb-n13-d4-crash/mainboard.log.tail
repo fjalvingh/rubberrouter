@@ -1,0 +1,27 @@
+compiled kernels ready (Java 25)
+from omnibone-mainboard.kicad_pcb/.kicad_pro: the shapes of 8 custom pads (a DSN has only their outline's hull), local clearances on 8 pads, solder-mask openings wider than the clearance on 8 pads, the hole clearance, 0.2 mm, kept from vias, 17 holes, 1 texts and drawings on copper, 6 custom rules for clearances and track widths (U1 ball field clearance, U1304 pin clearance, Power-5V minimum width, U1 escape area clearance, Diff-pair neck-down at the pins, Diff pairs at full width away from the pins), what 9 differential pairs ask (gap, width, skew limit) from their net classes and 3 custom rules (Diff-pair neck-down at the pins, PCIe intra-pair skew, Ethernet intra-pair skew), 1 planes without the area a zone of higher priority takes from them
+rules: trace 0.2 mm, clearance 0.15 (0.2 for 31 nets) mm, via 0.45/0.25 (0.6/0.3 for 8 nets, 0.8/0.4 for 5 nets) mm; 4 layers, 3380 pads
+9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit 0.13 to 0.15 mm): routed as pairs (-Dwe.pairs); reported on after the routing
+from omnibone-mainboard.kicad_pro: edge clearance 0.3 mm
+6 nets have a copper plane and are not routed as traces: +1V0, +3V3, +5V, BUS_5V, GND, MGTAVTT
+layers GND, PWR are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)
+1 area forbids vias and lets traces through
+local state check on: 1 wires checked at after commit of 5
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x000077a8c0b474dc, pid=2627927, tid=2627961
+#
+# JRE version: OpenJDK Runtime Environment Temurin-25.0.5+8 (25.0.5+8) (build 25.0.5+8-LTS)
+# Java VM: OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (25.0.5+8-LTS, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, linux-amd64)
+# Problematic frame:
+# V  [libjvm.so+0x9474dc]  G1ParScanThreadState::trim_queue_to_threshold(unsigned int)+0x222c
+#
+# Core dump will be written. Default location: Determined by the following: "/usr/lib/systemd/systemd-coredump %P %u %g %s %t %c %h %d %F" (alternatively, falling back to REPO/core.2627927)
+#
+# An error report file with more information is saved as:
+# REPO/hs_err_pid2627927.log
+#
+# If you would like to submit a bug report, please visit:
+#   https://github.com/adoptium/adoptium-support/issues
+#

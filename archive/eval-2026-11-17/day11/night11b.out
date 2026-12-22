@@ -1,0 +1,26 @@
+== night11b start 2026-12-12 00:14:06
+2026-12-12 00:14:06 start mb-n11-b2 (51 GB available)
+2026-12-12 01:38:11 mb-n11-b2 rc 0
+mb-n11-b2: 1213/1245 connections routed (F.Cu: 2109, GND: 0, PWR: 0, B.Cu: 1293;  | laid alone first (108.7 s) and kept: 9 of 9
+laid alone first and kept; P 48.256 mm on F.Cu; N 48.256 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 64.431 mm on F.Cu; N 64.431 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 57.754 mm on F.Cu; N 57.754 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 18.020 mm on F.Cu; N 18.020 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 30.415 mm on F.Cu and B.Cu, 2 vias; N 30.415 mm on F.Cu and B
+laid alone first and kept; P 71.839 mm on F.Cu; N 71.839 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 69.569 mm on F.Cu; N 69.569 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 71.152 mm on F.Cu and B.Cu, 1 via; N 71.152 mm on F.Cu and B.
+laid alone first and kept; P 95.463 mm on F.Cu; N 95.463 mm on F.Cu; lengths differ by 0.0 | ratsnest 2358 connections, 30 open in 26 nets  | 1:24:04
+2026-12-12 01:39:34 start mb-n11-b1 (50 GB available)
+2026-12-12 03:03:35 mb-n11-b1 rc 0
+mb-n11-b1: 1208/1245 connections routed (F.Cu: 2120, GND: 0, PWR: 0, B.Cu: 1286;  | laid alone first (104.1 s) and kept: 9 of 9
+laid alone first and kept; P 48.256 mm on F.Cu; N 48.256 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 64.431 mm on F.Cu; N 64.431 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 57.754 mm on F.Cu; N 57.754 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 18.508 mm on F.Cu; N 18.508 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 29.335 mm on F.Cu and B.Cu, 2 vias; N 29.335 mm on F.Cu and B
+laid alone first and kept; P 72.137 mm on F.Cu and B.Cu, 1 via; N 72.137 mm on F.Cu and B.
+laid alone first and kept; P 69.570 mm on F.Cu; N 69.570 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 72.016 mm on F.Cu; N 72.016 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 95.463 mm on F.Cu; N 95.463 mm on F.Cu; lengths differ by 0.0 | ratsnest 2358 connections, 35 open in 32 nets  | 1:24:00
+== night11b done 2026-12-12 03:04:58

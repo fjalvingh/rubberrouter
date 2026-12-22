@@ -1,0 +1,29 @@
+== bench10 start 2026-12-10 11:12:07
+11:12:24 h ALU rc 0 16.81 s 2725232 KB  | 409/409
+11:12:24 s ALU rc 0 17.21 s 2765156 KB  | 409/409
+11:12:28 h Micromouse2026PCB rc 0 4.49 s 1046804 KB  | 69/69
+11:12:29 s Micromouse2026PCB rc 0 4.70 s 1014604 KB  | 69/69
+11:16:09 s RAM Selector Tree rc 0 220.10 s 5445220 KB  | 400/400
+11:16:11 h RAM Selector Tree rc 0 222.51 s 3529984 KB  | 400/400
+11:16:13 s Word of RAM rc 0 4.41 s 1079788 KB  | 85/85
+11:16:15 h Word of RAM rc 0 4.66 s 1068792 KB  | 85/85
+11:16:21 s blinkSP1 rc 0 8.05 s 1333684 KB  | 58/58
+11:16:23 h blinkSP1 rc 0 8.16 s 1395484 KB  | 58/58
+11:19:38 s km11g-big rc 0 196.98 s 6360760 KB  | 396/396
+11:19:40 h km11g-big rc 0 196.15 s 6901988 KB  | 396/396
+11:20:28 s km11g-small rc 0 49.85 s 3104636 KB  | 244/244
+11:20:29 h km11g-small rc 0 49.76 s 3625020 KB  | 244/244
+11:20:32 s omnibone-bareboard rc 0 3.44 s 1071376 KB  | 33/33
+11:20:33 h omnibone-bareboard rc 0 3.62 s 1038212 KB  | 33/33
+11:21:54 s ulx3s rc 0 82.05 s 3323652 KB  | 206/590
+11:21:56 h ulx3s rc 0 83.26 s 2431460 KB  | 206/590
+ALU.ses: same
+blinkSP1.ses: same
+km11g-big.ses: same
+km11g-small.ses: same
+Micromouse2026PCB.ses: same
+omnibone-bareboard.ses: same
+RAM Selector Tree.ses: same
+ulx3s.ses: same
+Word of RAM.ses: same
+== bench10 done 2026-12-10 11:21:56

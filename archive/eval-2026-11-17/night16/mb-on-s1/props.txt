@@ -1,0 +1,1 @@
+-Dwe.check.local=true -Dwe.pairs=true -Dwe.t9.repSettle=true | --portfolio 8 --workers 8 --heat 8 --seed 1 | -Xmx16g

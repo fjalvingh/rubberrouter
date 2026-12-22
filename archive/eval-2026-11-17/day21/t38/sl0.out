@@ -1,0 +1,11 @@
+82 traces: 2 more
+41 traces: 0 more
+20 traces: 0 more
+10 traces: 0 more
+5 traces: 1 more
+2 traces: 0 more
+1 traces: 1 more
+3 traces: 1 more
+1 traces: 1 more
+SLIVER {'ref': 'U24-12', 'pad': 'U24-12/5', 'layer': 'B.Cu', 'net': 'GND', 'x': 162.4375, 'y': 85.525, 'angle': -135.0, 'reach': 0.96, 'width': 0.09}
+SLIVER {'ref': 'U25-12', 'pad': 'U25-12/5', 'layer': 'B.Cu', 'net': 'GND', 'x': 168.1625, 'y': 130.775, 'angle': 45.0, 'reach': 0.96, 'width': 0.09}

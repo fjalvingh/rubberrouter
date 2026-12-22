@@ -1,0 +1,2 @@
+2026-12-17 00:17:15 u-ctl (ulx3s  ): 27.18 s 2476576 KB | laid alone first: 8 of 13 | not laid: 
+2026-12-17 00:18:16 u-pa16 (ulx3s -Dwe.pairs.portApart=16 ): 60.76 s 5686732 KB | laid alone first: 8 of 13 | not laid:   FPDI_D2,

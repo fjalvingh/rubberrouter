@@ -1,0 +1,3 @@
+2026-12-12 20:16:41 start (38 GB available)
+2026-12-12 20:20:23 g0 (): 222.38 s 7192088 KB | laid alone first: 21 of 29, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same); 183 of 1130 lines of the other nets cross a laid pair, 19 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /ADC/A2 0, /ADC/A3 1, /FPGA/RAM + LVDS/Z0 0, /FPGA/RAM + LVDS/Z1 
+2026-12-12 20:26:06 gt (-Dwe.pairs.turn=true): 564.86 s 6967540 KB | laid alone first: 21 of 29, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same); 197 of 1130 lines of the other nets cross a laid pair, 19 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /ADC/A2 2, /ADC/A3 1, /FPGA/RAM + LVDS/Z0 0, /FPGA/RAM + LVDS/Z10

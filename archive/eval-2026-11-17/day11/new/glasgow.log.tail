@@ -1,0 +1,40 @@
+  variant 2: open 8, violations 0, vias 59
+  variant 3: open 7, violations 0, vias 55
+  variant 4: open 1, violations 0, vias 56
+  variant 5: open 11, violations 0, vias 56
+  variant 6: open 10, violations 0, vias 52
+  variant 7: open 3, violations 0, vias 57
+  unrouted: GND: U8-N2 -> U8-T1: no way at all, even across other traces: 6 gaps round what it reaches too narrow for its trace, the nearest on F.Cu between pad U8-F4 and a via of +1V1
+  pair /FPGA/RAM + LVDS/Z12: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z14: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z13: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z15: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z11: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z9: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z7: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z0: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z10: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z8: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z6: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z4: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z5: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z3: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z1: ; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z2: ; coupled 0 %, skew 0.000
+  pair /ADC/A1: ; coupled 0 %, skew 0.000
+  pair /ADC/A2: ; coupled 0 %, skew 0.000
+  pair /ADC/A3: ; coupled 0 %, skew 0.000
+  pair /ADC/A4: ; coupled 0 %, skew 0.000
+  pair /ADC/A2raw: ; coupled 0 %, skew 0.000
+  pair /USB: ; coupled 0 %, skew 0.000
+  pair /ADC/A3raw: ; coupled 0 %, skew 0.000
+  pair /ADC/A1raw: ; coupled 0 %, skew 0.000
+  pair /ADC/A4raw: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank A/Vin: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank D/Vin: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank B/Vin: ; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank C/Vin: ; coupled 0 %, skew 0.000
+  what is open, by the part in its way:
+    at U3: 1 connection open, 1 walled in. In the way: the router's own: a via of +1V1, a via of +3V3; traces of +3V3 (4), +1V1 (3)
+measured ok: true
+vias in a no-via area: 0, via holes apart at least 0.3796076258987548 (rule 0.25)

@@ -1,0 +1,38 @@
+compiled kernels ready (Java 25)
+from ulx3s.kicad_pcb/.kicad_pro: local clearances on 2 pads, the hole clearance, 0.2 mm, kept from vias, 2 holes, 6 texts and drawings on copper, 2 openings in the solder mask, what 13 differential pairs ask (gap, width, skew limit) from their net classes
+rules: trace 0.127 mm, clearance 0.127 mm, via 0.419/0.2 mm; 4 layers, 1171 pads
+13 differential pairs (gap 0.25 mm; width 0.2 mm): not routed as pairs yet, each net by itself; reported on after the routing
+from ulx3s.kicad_pro: edge clearance 0.5 mm
+4 nets have a copper plane and are not routed as traces: +1V1, +3V3, 2V5_3V3, GND
+layer In1.Cu is a power plane: vias pass, no trace is routed there (--route-power-layers routes on them too)
+458/462 connections routed (F.Cu: 673, In1.Cu: 0, In2.Cu: 101, B.Cu: 423; 541 vias), length ratio 1.146, 6298.0s -> build/eval-2026-11-17/ulx3s/d42-pl-n05s2/ulx3s.ses
+  unrouted: net GN10: J1-29 -> U1-B4: it has room by the count of the gaps, but its trace broke a rule there: clearance (0.1871 mm where 0.19 is asked)
+  unrouted: net USB_FPGA_D+: D20-1 -> U1-E16: it has room by the count of the gaps, but its trace broke a rule there: clearance (0.1888 mm where 0.19 is asked)
+  unrouted: net LED5: R46-1 -> U1-E2: no way but across other traces; 7 traces in the way
+  unrouted: net SDRAM_D1: U2-4 -> U1-L18: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of ADC_MOSI, a trace of ADC_SCLK, a trace of SDRAM_DQM0, a trace of SDRAM_D7
+  2 balls of open connections have a trace out of the array to a via, to route on from by hand: U1-E16, U1-L18
+  139 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at D20: 1 connection open, 1 whose trace broke a rule
+    at J1: 1 connection open, 1 whose trace broke a rule
+    at R46: 1 connection open, 1 with traces across the way. In the way: traces of LED0, LED2, LED1, LED4, LED3, LED6, AUDIO_V1
+    at U2: 1 connection open, 1 whose via does not fit. In the way: traces of ADC_MOSI, ADC_SCLK, SDRAM_DQM0, SDRAM_D7, SDRAM_nCAS, SDRAM_D5, SDRAM_D2
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  17 of 17 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, U1-P9, U1-P10, R32-1, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  ways out laid before routing at U1 105 of 105
+  dog-bone vias under U1 221 of 249; 221 kept
+  differential pairs, each net routed by itself:
+    FPDI_D2: P 3.799 mm on F.Cu; N 3.655 mm on F.Cu; lengths differ by 0.144 mm
+    FPDI_D1: P 3.659 mm on F.Cu; N 5.871 mm on F.Cu and B.Cu, 2 vias; lengths differ by 2.212 mm
+    FPDI_D0: P 4.019 mm on F.Cu; N 5.556 mm on F.Cu; lengths differ by 1.538 mm
+    FPDI_CLK: P 5.626 mm on F.Cu; N 7.130 mm on F.Cu; lengths differ by 1.504 mm
+    USB_FPGA_PULL_D: P 40.963 mm on F.Cu and B.Cu, 1 via; N 43.497 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 2.534 mm
+    USB_FPGA_D: P OPEN, 12.460 mm on F.Cu and In2.Cu and B.Cu, 3 vias; N 44.416 mm on F.Cu and In2.Cu and B.Cu, 3 vias; not routed in full
+    /gpdi/GPDI_D2: P 5.001 mm on F.Cu; N 4.912 mm on F.Cu; lengths differ by 0.088 mm
+    /gpdi/GPDI_D1: P 4.693 mm on F.Cu; N 4.672 mm on F.Cu; lengths differ by 0.021 mm
+    /gpdi/GPDI_D0: P 4.748 mm on F.Cu; N 4.909 mm on F.Cu; lengths differ by 0.161 mm
+    /gpdi/GPDI_CLK: P 5.531 mm on F.Cu; N 5.711 mm on F.Cu; lengths differ by 0.180 mm
+    /usb/FTD: P 3.702 mm on F.Cu and B.Cu, 1 via; N 3.624 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.078 mm
+    /usb/FPD: P 5.475 mm on F.Cu and B.Cu, 1 via; N 2.631 mm on F.Cu and B.Cu, 1 via; lengths differ by 2.844 mm
+    USB_FTDI_D: P 75.133 mm on F.Cu and B.Cu, 2 vias; N 65.389 mm on F.Cu and B.Cu, 2 vias; lengths differ by 9.744 mm
+measured from ulx3s.ses: smallest gap trace-pad 0.1257, trace-trace 0.1255 (rule 0.127), trace-edge 0.5215 (rule 0.5), trace-keepout 0.1302 (not inside) mm; 0 crossings; widths as ruled -> VIOLATIONS

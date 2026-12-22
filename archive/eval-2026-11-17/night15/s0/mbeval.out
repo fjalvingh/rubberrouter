@@ -1,0 +1,18 @@
+	User time (seconds): 48468.29
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:28:21
+	Maximum resident set size (kbytes): 18037156
+1221/1243 connections routed (F.Cu: 2136, GND: 0, PWR: 0, B.Cu: 1303; 1932 vias), length ratio 1.149, 5296.6s -> build/eval-2026-11-17/night15/s0/mainboard.ses
+  2 balls of open connections have a trace out of the array to a via, to route on from by hand: U1-C20, U1-N12
+  1 ball of an open connection has no trace out of the array (its trace gets out, but its via fits at none of the 1 places tried: no via may stand there): U1-M3
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+  ways out laid before routing at U1 92 of 93
+  dog-bone vias under U1 218 of 227 (67 of nets whose class has a larger via: a ball's via is the board's smallest); 216 kept
+grep: build/eval-2026-11-17/night15/s0/kicad_check.out: No such file or directory
+{'trace out': 97, 'via inside': 20}
+none []
+stub []
+s0 routed 1221 vias 1932 open per variant [27, 31, 24, 25, 20, 31, 28, 30] sum 216
+   copper 29701 vias 988 seconds 4737 max 5148
+   causes {'CHANNEL': 10, 'RULE': 2, 'CROSSING': 5, 'WALLED': 1, 'VIA': 2} narrowed 2 too narrow empty 6
+   escapes 2 stuck 1 plane pads left 0
+   KiCad open: signals 21, planes 0

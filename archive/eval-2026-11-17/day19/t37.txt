@@ -1,0 +1,2 @@
+12:17:10 all: laid alone first: 9 of 9, the run ends there  | necks given for another pair's sake taken back, /mpu/ETH_TRD2 not laid: /mpu/ETH_TRD3 at J1601 (given for /mpu/ETH_TRD1): 9 pairs laid without, 8 with, kept (the pairs laid again 1 time, 111.9 s) | 1c59cfe4
+12:18:09 misc: laid alone first: 9 of 9, the run ends there  | necks given for another pair's sake taken back, /mpu/ETH_TRD2 not laid: /mpu/ETH_TRD3 at J1601 (given for /mpu/ETH_TRD1): 9 pairs laid without, 8 with, kept (the pairs laid again 1 time, 165.3 s) | 22830a3a

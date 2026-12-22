@@ -1,0 +1,9 @@
+ulx3s-off rc 0: routed 492 / 493, per variant 26 [1, 3, 2, 6, 3, 4, 2, 5], wall 787s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 36 | ratsnest 831 connections, 1 open in 1 nets | 13:07.12 7015452
+ulx3s-on rc 0: routed 498 / 499, per variant 25 [1, 1, 2, 7, 3, 3, 3, 5], wall 812s | KiCad: clearance 8, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 43 | ratsnest 831 connections, 2 open in 2 nets | 13:31.97 7138364
+glasgow-off rc 0: routed 1320 / 1326, per variant 87 [9, 14, 12, 15, 6, 14, 9, 8], wall 4292s | KiCad: hole_clearance 1, starved_thermal 98 | ratsnest 1959 connections, 5 open in 5 nets | 1:11:32 22064520
+glasgow-on rc 0: routed 1322 / 1325, per variant 47 [6, 6, 3, 5, 6, 7, 10, 4], wall 5391s | KiCad: hole_clearance 1, starved_thermal 100 | ratsnest 1959 connections, 3 open in 3 nets | 1:29:51 22052500
+cparti-off rc 0: routed 442 / 512, per variant 556 [72, 73, 70, 68, 68, 74, 62, 69], wall 2822s | KiCad: hole_clearance 4, skew_out_of_range 68, starved_thermal 52 | ratsnest 1097 connections, 61 open in 56 nets | 47:02.70 13540768
+cparti-on rc 0: routed 443 / 513, per variant 540 [67, 73, 69, 66, 67, 73, 62, 63], wall 3493s | KiCad: hole_clearance 4, skew_out_of_range 68, starved_thermal 51 | ratsnest 1097 connections, 61 open in 56 nets | 58:12.86 13085992
+mb-on-s4 rc 0: routed 1226 / 1243, per variant 190 [18, 17, 26, 27, 24, 15, 31, 32], wall 5439s | KiCad: no error | ratsnest 2358 connections, 16 open in 15 nets | 1:30:40 18132636
+mb-on-s1 rc 0: routed 1226 / 1243, per variant 178 [15, 22, 22, 18, 21, 31, 29, 20], wall 8140s | KiCad: no error | ratsnest 2358 connections, 16 open in 16 nets | 2:15:40 18121000
+mb-on-s0 rc 0: routed 1230 / 1243, per variant 183 [21, 23, 16, 28, 11, 28, 39, 17], wall 8407s | KiCad: no error | ratsnest 2358 connections, 11 open in 11 nets | 2:20:07 18111496

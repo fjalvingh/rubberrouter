@@ -1,0 +1,31 @@
+== start 2026-12-08 23:04:12 46 GB available
+nkoff0 (, seed 0): 38/39 routed; 9 routed as a pair; 118.68 s 4894544 KB
+nk0 (-Dwe.pairs.neck=true, seed 0): 38/39 routed; 9 routed as a pair; 119.51 s 5066280 KB
+nkoff0: the same SES as fc0
+nk2 (-Dwe.pairs.neck=true, seed 2): 38/39 routed; 9 routed as a pair; 119.54 s 4331924 KB
+nk1 (-Dwe.pairs.neck=true, seed 1): 38/39 routed; 9 routed as a pair; 119.79 s 4967660 KB
+jn1 (-Dwe.pairs.neck=true, seed 1): 117/118 routed; 9 routed as a pair; 324.08 s 5151468 KB
+jn0 (-Dwe.pairs.neck=true, seed 0): 117/118 routed; 9 routed as a pair; 325.09 s 5079072 KB
+jn2 (-Dwe.pairs.neck=true, seed 2): 117/118 routed; 9 routed as a pair; 278.13 s 5027556 KB
+== KiCad nk0
+3465 tracks, 860 vias 621 of 0.45/0.25, 161 of 0.6/0.3, 78 of 0.8/0.4
+23 zones filled
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  track_dangling               1
+unconnected_items (capped): 499
+ratsnest 2358 connections, 1217 open in 687 nets
+pairs (with the teardrops' tracks, lengths too long): 9 pairs, 527 mm a net: coupled 92 % of the length, together 97 % (coupled by pair: median 96 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.00 mm, most 0.00; vias 6
+== KiCad jn0
+7736 tracks, 936 vias 691 of 0.45/0.25, 161 of 0.6/0.3, 84 of 0.8/0.4
+23 zones filled
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  track_dangling               1
+warning  via_dangling                 1
+unconnected_items (capped): 499
+ratsnest 2358 connections, 1136 open in 655 nets
+pairs (with the teardrops' tracks, lengths too long): 9 pairs, 511 mm a net: coupled 90 % of the length, together 96 % (coupled by pair: median 94 %, 7 of 9 at 80 % or more, 0 under 20 %); same layers and via count in 9; skew median 0.43 mm, most 0.91; vias 22
+== neck done 2026-12-08 23:19:05

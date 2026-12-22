@@ -1,0 +1,17 @@
+== night11 start 2026-12-11 21:57:28
+2026-12-11 21:57:28 start mb-n11-a2 (42 GB available)
+2026-12-11 21:57:28 start mb-n11-a1 (42 GB available)
+2026-12-11 22:24:15 mb-n11-a1 rc 0
+mb-n11-a1:  |  |  | 26:46.99
+2026-12-11 23:48:24 mb-n11-a2 rc 0
+mb-n11-a2: 1216/1243 connections routed (F.Cu: 2122, GND: 0, PWR: 0, B.Cu: 1311;  | laid alone first (114.2 s) and kept: 9 of 9
+laid alone first and kept; P 48.256 mm on F.Cu; N 48.256 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 64.431 mm on F.Cu; N 64.431 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 57.754 mm on F.Cu; N 57.754 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 18.020 mm on F.Cu; N 18.020 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 30.415 mm on F.Cu and B.Cu, 2 vias; N 30.415 mm on F.Cu and B
+laid alone first and kept; P 71.839 mm on F.Cu; N 71.839 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 69.569 mm on F.Cu; N 69.569 mm on F.Cu; lengths differ by 0.0
+laid alone first and kept; P 71.152 mm on F.Cu and B.Cu, 1 via; N 71.152 mm on F.Cu and B.
+laid alone first and kept; P 95.463 mm on F.Cu; N 95.463 mm on F.Cu; lengths differ by 0.0 | error    clearance                    299 error    solder_mask_bridge           5 ratsnest 2358 connections, 26 open in 22 nets  | 1:50:56
+== night11 done 2026-12-11 23:49:50

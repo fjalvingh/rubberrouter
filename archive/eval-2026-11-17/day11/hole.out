@@ -1,0 +1,4 @@
+old route rc 0
+old: 398/401 routed | error hole_clearance 143;warning silk_edge_clearance 77; | 519.79 s 4526624 KB
+new route rc 0
+new: 410/411 routed | error hole_clearance 1;warning silk_edge_clearance 77; | 585.89 s 3688684 KB

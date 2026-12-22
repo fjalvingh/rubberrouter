@@ -1,0 +1,7 @@
+A = REPO/build/eval-2026-11-17/pairs2/pert-base, B = REPO/build/eval-2026-11-17/pairs2/pert-new
+
+Routed, vias, copper: median (min to max). B-A: per perturbation, over those where both routed as many with as many violations.
+
+| board | runs | routed A | routed B | B routed more / same / fewer | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ulx3s | 9 | 212 (211 to 212) / 462 | 212 (211 to 213) | 2 / 6 / 1 | 70 (67 to 74) | 71 (68 to 75) | 1 (-2 to 4) | -0.27 (-2.93 to 6.80) | 63.1 (55.9 to 68.2) | 63.3 (56.3 to 78.4) |

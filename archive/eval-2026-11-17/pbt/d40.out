@@ -1,0 +1,6 @@
+f-d40 s0: routed 187, per variant 40 [2, 7, 6, 4, 5, 6, 6, 4], wall 104s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-d40 s1: routed 187, per variant 35 [2, 4, 6, 3, 5, 5, 6, 4], wall 150s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-d40 s2: routed 187, per variant 40 [5, 7, 5, 2, 9, 2, 6, 4], wall 67s | KiCad:  | ratsnest 296 connections, 6 open in 4 nets
+f-d40wn s0: routed 187, per variant 40 [2, 7, 6, 4, 5, 6, 6, 4], wall 98s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-d40wn s1: routed 187, per variant 35 [2, 4, 6, 3, 5, 5, 6, 4], wall 140s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-d40wn s2: routed 187, per variant 40 [5, 7, 5, 2, 9, 2, 6, 4], wall 65s | KiCad:  | ratsnest 296 connections, 6 open in 4 nets

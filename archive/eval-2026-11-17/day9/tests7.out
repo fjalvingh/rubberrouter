@@ -1,0 +1,4 @@
+rc 0
+tests 324 skipped 0 failures 0 errors 0
+Thu Dec 10 11:11:53 CET 2026
+-rw-rw-r-- 1 USER USER 3228911 Dec 10 11:03 build/libs/rr-1.0.0-all.jar

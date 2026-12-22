@@ -1,0 +1,1 @@
+-Dwe.viaPitches=46 -Dwe.viaPitches.late=8 -Dwe.pairs=true -Dwe.pairs.viaAhead=-0.5 -Dwe.pairs.boneFirst=true -Dwe.pairs.again=true -Dwe.pairs.again.passes=1 -Dwe.pairs.debug=true 

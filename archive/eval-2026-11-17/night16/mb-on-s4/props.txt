@@ -1,0 +1,1 @@
+-Dwe.check.local=true -Dwe.pairs=true -Dwe.t9.repSettle=true | --portfolio 8 --workers 8 --heat 8 --seed 4 --checkpoints build/eval-2026-11-17/night16/mb-on-s4/ck --checkpoint-every 10 | -Xmx16g

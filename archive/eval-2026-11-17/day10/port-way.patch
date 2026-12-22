@@ -1,0 +1,95 @@
+diff --git a/src/main/java/to/etc/rr/plan/PairNets.java b/src/main/java/to/etc/rr/plan/PairNets.java
+index 293a656..a42e984 100644
+--- a/src/main/java/to/etc/rr/plan/PairNets.java
++++ b/src/main/java/to/etc/rr/plan/PairNets.java
+@@ -1198,6 +1198,17 @@ public final class PairNets {
+           continue;
+         }
+         double cost = d + 2.0 * (1.0 - cosTo);
++        if (PORT_WAY && onLayer < 0 && cost < bestCost - 1e-9) {
++          // (after every place whose lead-ins have a way, and of those with none first the uncrossed)
++          if (Geo.line(p.centre(), pc).intersects(Geo.line(n.centre(), nc))) {
++            cost += 2.0 * PORT_REACH + 4.0;
++          }
++          if (cost < bestCost - 1e-9
++              && !(wayIn(board, pads, obstacles, p, pp, List.of(rect, np.shape), width, clearance, on, inside)
++                  && wayIn(board, pads, obstacles, n, np, List.of(rect, pp.shape), width, clearance, on, inside))) {
++            cost += 4.0 * PORT_REACH + 8.0;
++          }
++        }
+         if (cost < bestCost - 1e-9) {
+           bestCost = cost;
+           List<double[]> pl = new ArrayList<>(List.of(pc, new double[] {spot[0] + l[0] * s * half, spot[1] + l[1] * s * half}));
+@@ -1214,6 +1225,72 @@ public final class PairNets {
+     return best;
+   }
+ 
++  /**
++   * A trial ({@code -Dwe.pairs.portWay=true}, off): of the places for a port on its pads' own layer,
++   * those to which both pads have a way in come first ({@link #wayIn}), and before the others those
++   * whose two lead-ins, drawn straight from each pad to its port, do not cross. A port is placed by the
++   * room its own copper has; the two traces that join the pads to it are routed afterwards, and a place
++   * one of them cannot reach leaves a pad of the pair open (Glasgow's Z6: a pair twisted between its
++   * ends, its port between the rows of its two balls with its places in the other order than the
++   * balls, the lead-in of N left open across P's).
++   */
++  static final boolean PORT_WAY = Boolean.getBoolean("we.pairs.portWay");
++
++  /** How far round a pad and its port a lead-in's way is looked for ({@link #wayIn}), mm. */
++  static final double WAY_IN_REACH = 3.0;
++
++  /**
++   * Whether a trace {@code width} wide has a way on the layers {@code on} from the pad {@code from}
++   * to its port {@code port}: whether the room the copper of all other nets and {@code others} (the
++   * port's rectangle and the other port, kept from by {@code clearance}) leaves the middle of such a
++   * trace, within {@link #WAY_IN_REACH} of the two, has one part that touches both. Ways through
++   * another layer are not seen.
++   */
++  static boolean wayIn(Board board, List<Pad> pads, List<Obstacle> obstacles, Pad from, Pad port, List<Geometry> others, double width, double clearance, Set<Integer> on, Geometry inside) {
++    double lat = width / 2.0;
++    boolean there = false;
++    for (int l : on) {
++      there |= from.on(l);
++    }
++    if (!there) {
++      return true; // (it comes by a via: not this test's)
++    }
++    Geometry area = Geo.buffer(from.shape.union(port.shape).convexHull(), WAY_IN_REACH);
++    List<Geometry> shut = new ArrayList<>();
++    for (Pad q : pads) {
++      boolean onIt = false;
++      for (int l : on) {
++        onIt |= q.on(l);
++      }
++      if (q != from && q.netId != from.netId && onIt && q.shape.intersects(area)) {
++        shut.add(q.shape.buffer(lat + Math.max(board.rules.apart(q.netId, q.clearance), clearance), 16));
++      }
++    }
++    for (Obstacle o : obstacles) {
++      boolean onIt = false;
++      for (int l : on) {
++        onIt |= o.on(l);
++      }
++      if (onIt && o.shape.intersects(area)) {
++        shut.add(o.shape.buffer(lat, 16));
++      }
++    }
++    for (Geometry g : others) {
++      shut.add(g.buffer(lat + clearance, 16));
++    }
++    Geometry room = inside == null ? area : area.intersection(inside.buffer(-lat));
++    room = room.difference(Geo.union(shut));
++    double[] c = port.centre();
++    Geometry at = Geo.point(c[0], c[1]);
++    for (int i = 0; i < room.getNumGeometries(); i++) {
++      Geometry part = room.getGeometryN(i);
++      if (part instanceof Polygon && part.distance(from.shape) < 1e-6 && part.distance(at) <= lat + 1e-6) {
++        return true;
++      }
++    }
++    return false;
++  }
++
+   /**
+    * Whether a port of net {@code net} has room: its copper and a trace's width round it free of the
+    * copper of every other net (its own net's pads may touch it: then they are joined).

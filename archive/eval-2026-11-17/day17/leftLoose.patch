@@ -1,0 +1,107 @@
+diff --git b/CLAUDE.md a/CLAUDE.md
+index 7dc2bd6..55569b0 100644
+--- b/CLAUDE.md
++++ a/CLAUDE.md
+@@ -68,8 +68,9 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
+ - **Pair candidates of 2026-12-17** (all off; `notes/state.md`, `11-pairs.md`): `pairs.channel` (only with
+   `moveVias`: alone it costs the mainboard 2 pairs), `outward`, `portLeads`, `moveVias`. Together: Glasgow's stage 1
+   lays all 23 it can, Bank C's Vin the designers' way; CPArti's USB pair laid; ulx3s 4, 3, 8 against 6, 7, 6; the
+-  mainboard 9 of 9, its whole five seeds KiCad 14.2 to 12.2 open, none worse (`day17/mb4-s*`). `leftLoose`: no gain.
+-  Asked of the user: the four the default together, `leftLoose` out.
++  mainboard 9 of 9, its whole five seeds `day17/mb4.sh` (chatelet, running at the 08:15 restart, done about
++  12:30; how to read it: `notes/state.md`, "Waiting for the user"). `leftLoose`: no gain. Asked: the four the
++  default together if the mainboard holds.
+ - **"What pairs broke"** (2026-12-17, 08:25 on): the pairs shut in the same balls of Glasgow's U8 every
+   run; trials `pairs.leaveWays` (12 shut in to 4, every pair laid) and `keptNoBone`, off; the walled-in message mended.
+   Glasgow whole, six runs queued on chatelet after the mainboard (`day17/glw.sh`, done about 20:00). /ADC/A1 at U7
+diff --git b/notes/11-pairs.md a/notes/11-pairs.md
+index 7d27438..eedddfc 100644
+--- b/notes/11-pairs.md
++++ a/notes/11-pairs.md
+@@ -3436,19 +3436,3 @@ says nothing yet (one seed, the quick mode). J6 routed in both. The switch off:
+ it was, to the last digit (`bones-lp.txt`, `bones-om.txt`); the tests 374, all passing.
+ 11:07: the bench with the day's switches off (`rr-om.jar`, the current code, `day17/bench-om.sh`, pere): all nine boards
+ byte for byte `bench/old`. This covers `leaveWays`' later rounds and `leavePads` too.
+-
+-11:51: **The mainboard with the four switches (`channel`, `outward`, `portLeads`, `moveVias`), five seeds: KiCad 14.2 to
+-12.2 open, no seed worse** (`mb4-s0` to `-s4`, chatelet, `rr-f2.jar`, heat 8, 16 GB; against `night16/mb-on-s*`):
+-
+-| Seed | KiCad open, before | with the four | Open over the 8 variants, before | with the four | Wall, before | with the four |
+-|---|---|---|---|---|---|---|
+-| 0 | 11 | 11 | 183 | 152 | 2:20 | 3:24 (three at a time) |
+-| 1 | 16 | 11 | 178 | 140 | 2:16 | 3:20 (three at a time) |
+-| 2 | 15 | 12 | 178 | 145 | 2:23 | 3:26 (three at a time) |
+-| 3 | 13 | 13 | 133 | 159 | 2:26 | 2:27 |
+-| 4 | 16 | 14 | 190 | 192 | 1:31 (pere, alone) | 2:33 |
+-| Mean | **14.2** | **12.2** | 172.4 | 157.6 | | |
+-
+-All 9 pairs laid in each, the same on every seed: 513 mm a side against 530, 20 vias against 18, the largest skew 0.00 mm
+-against 0.08. KiCad: one starved thermal on seed 4 (the baseline had one on seed 3), no other error. The time about the
+-same (seed 3, two at a time in both). The `glw.sh` runs started 11:51.
+diff --git b/notes/state.md a/notes/state.md
+index 1da6b1a..a6d09b3 100644
+--- b/notes/state.md
++++ a/notes/state.md
+@@ -159,15 +159,18 @@ signals and KiCad's count.
+   Glasgow's stage 1 lays all 23 pairs it can on 3 seeds, whole 19, 17, 12 against 15, 22, 13 (within the spread);
+   CPArti 63, 60, 59 against 61, 60, 63, its USB pair laid; ulx3s 4, 3, 8 against 6, 7, 6 (the same jar,
+   `day17/u0.sh`); the mainboard's stage 1 9 of 9, 513 mm a side against 530; the bench byte for byte (off).
+-  **The mainboard whole with all four, five seeds (11:51): KiCad 11, 11, 12, 13, 14 open (mean 12.2) against 11, 16, 15,
+-  13, 16 (14.2)**, no seed worse, 9 of 9 pairs on each, about the same time (`day17/mb4-s0` to `-s4`, chatelet). It
+-  holds: the four the default and `leftLoose` out is recommended, the user decides.
++  **Running at the restart: the mainboard whole with all four** on chatelet (`day17/mb4.sh`, pid in `mb4.pid`,
++  `rr-f2.jar`, heat 8, 16 GB, seeds 0 to 2 from 05:55, then 3 and 4; done about 11:30): read
++  `ssh chatelet.local cat ~/git/routing/WeaveEngine-java/build/eval-2026-11-17/day17/mb4.out` and
++  `grep mb4 .../day17/results.txt`; against `night16/mb-on-s0..s4`, KiCad 11, 16, 15, 13, 16 (mean 14.2).
++  (Corrected at 09:12: the first three seeds still ran, all five about 12:30.)
+   **Then, the user's order (2026-12-17): "what pairs broke"** (begun 08:25, `11-pairs.md`): the pairs shut in the
+   same balls of Glasgow's U8 on every run (K1, K3, P7 open in eight of eight, in none without pairs); the diagnosis
+   that named C152 was wrong and is mended. Trials `pairs.leaveWays` and `keptNoBone` (the table
+   above); whole runs queued on chatelet after the mainboard (`day17/glw.sh`, out in `glw.out`, done about 20:00).
+   /ADC/A1 at U7 is the same at a row of pins (/ADC/A2 runs down their front): trial `pairs.leavePads`, whole runs
+-  behind the others (`day17/glp.sh`, `glp.out`, done about 01:00). Also open: J6 laid in full but untidy (56 vias, 294 mm a side against
++  behind the others (`day17/glp.sh`, `glp.out`, done about 01:00). The mainboard's first three seeds (09:54): KiCad
++  11, 11, 12 open against 11, 16, 15. Also open: J6 laid in full but untidy (56 vias, 294 mm a side against
+   the designers' 32 and 236; a bundle in order would be larger work, not started). The `moveVias` picture
+   (CPArti, no licence) was left out of the docs; one from the mainboard (ETH_TRD2 at J1603) is offered.
+ 
+diff --git b/src/main/java/to/etc/rr/Router.java a/src/main/java/to/etc/rr/Router.java
+index 6290790..d77767d 100644
+--- b/src/main/java/to/etc/rr/Router.java
++++ a/src/main/java/to/etc/rr/Router.java
+@@ -350,7 +350,7 @@ public final class Router {
+       remarks.addAll(sorted.remarks());
+     }
+     // T8: each differential pair that can be is routed as one net of its own (plan.PairNets, -Dwe.pairs)
+-    PairNets.Joined joinedPairs = options.pairs ? PairNets.join(board, PairNets.LOOSE, apart) : null;
++    PairNets.Joined joinedPairs = options.pairs ? PairNets.join(board, PairNets.LOOSE || options.pairsLeftLoose, apart) : null;
+     if (joinedPairs != null) {
+       board = joinedPairs.board();
+     }
+diff --git b/src/main/java/to/etc/rr/plan/Options.java a/src/main/java/to/etc/rr/plan/Options.java
+index 6ccb078..cee1021 100644
+--- b/src/main/java/to/etc/rr/plan/Options.java
++++ a/src/main/java/to/etc/rr/plan/Options.java
+@@ -124,6 +124,14 @@ public final class Options {
+    */
+   public boolean pairsAlone = !"false".equals(System.getProperty("we.pairs.alone"));
+ 
++  /**
++   * T8, with {@link #pairs}: a pair that is not laid as one (its ends too far apart, more than two)
++   * is routed as two loose nets while the pairs are routed, not left as copper of no net, so that
++   * the pairs laid first leave it a way ({@code -Dwe.pairs.leftLoose}, a trial, off; Glasgow's ADC
++   * A1, its pads at U7 shut in by the A2 pair, 2026-12-16).
++   */
++  public boolean pairsLeftLoose = Boolean.getBoolean("we.pairs.leftLoose");
++
+   /** T8: a pair that cannot be laid stops the run after the pairs ({@code -Dwe.pairs.stop}, on). */
+   public boolean pairsStop = !"false".equals(System.getProperty("we.pairs.stop"));
+ 
+@@ -265,6 +273,7 @@ public final class Options {
+     o.pairs = pairs;
+     o.pairsAlone = pairsAlone;
+     o.pairsStop = pairsStop;
++    o.pairsLeftLoose = pairsLeftLoose;
+     o.pairsOthers = pairsOthers;
+     o.pairsNeckNeeded = pairsNeckNeeded;
+     o.pairsTurnNeeded = pairsTurnNeeded;

@@ -1,0 +1,2 @@
+04:35
+jar mainboard-w2/we.jar with --seed 1 (noise: several seeds per version)

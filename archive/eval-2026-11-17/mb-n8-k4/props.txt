@@ -1,0 +1,1 @@
+-Dwe.pairs=true -Dwe.pairs.debug=true -Dwe.pairs.neck=true --seed 4 (heat 8, 16g)

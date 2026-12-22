@@ -1,0 +1,29 @@
+== night10 start 2026-12-11 00:08:36, 50 GB available, no new runs after 0730
+2026-12-11 00:08:36 start mb-n10-o1 (50 GB available)
+2026-12-11 00:08:36 start glasgow-n10-hv (50 GB available)
+2026-12-11 01:30:52 glasgow-n10-hv rc 0
+glasgow-n10-hv: 1234/1246 connections routed (F.Cu: 885, In1.Cu: 0, In2.Cu:  | error    hole_clearance               196 error    starved_thermal              97 ratsnest 1959 connections, 10 open in 8 nets  | 1:22:16
+2026-12-11 01:42:04 mb-n10-o1 rc 0
+mb-n10-o1: 1192/1228 connections routed (F.Cu: 2104, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 33 open in 27 nets  | 1:33:28
+2026-12-11 01:43:27 start mb-n10-o2 (51 GB available)
+2026-12-11 01:43:27 start glasgow-n10-v (51 GB available)
+2026-12-11 03:01:12 glasgow-n10-v rc 0
+glasgow-n10-v: 1323/1326 connections routed (F.Cu: 987, In1.Cu: 0, In2.Cu:  | error    hole_clearance               1 error    starved_thermal              92 ratsnest 1959 connections, 3 open in 3 nets  | 1:17:44
+2026-12-11 03:45:46 mb-n10-o2 rc 0
+mb-n10-o2: 1190/1227 connections routed (F.Cu: 2104, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 35 open in 29 nets  | 2:02:18
+2026-12-11 03:47:10 start mb-n10-o3 (52 GB available)
+2026-12-11 03:47:10 start mb-n10-h2 (52 GB available)
+2026-12-11 05:16:46 mb-n10-o3 rc 0
+2026-12-11 05:17:22 mb-n10-h2 rc 0
+mb-n10-o3: 1199/1228 connections routed (F.Cu: 2129, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 26 open in 23 nets  | 1:29:34
+mb-n10-h2: 1203/1227 connections routed (F.Cu: 2128, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 22 open in 20 nets  | 1:30:11
+2026-12-11 05:18:47 start mb-n10-h3 (52 GB available)
+2026-12-11 05:18:47 start mb-n10-o4 (52 GB available)
+2026-12-11 06:51:18 mb-n10-o4 rc 0
+2026-12-11 06:51:52 mb-n10-h3 rc 0
+mb-n10-o4: 1193/1228 connections routed (F.Cu: 2098, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 32 open in 29 nets  | 1:32:31
+mb-n10-h3: 1206/1227 connections routed (F.Cu: 2125, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 19 open in 17 nets  | 1:33:05
+2026-12-11 06:53:15 start mb-n10-h4 (52 GB available)
+2026-12-11 08:09:52 mb-n10-h4 rc 0
+mb-n10-h4: 1205/1226 connections routed (F.Cu: 2122, GND: 0, PWR: 0, B. | ratsnest 2358 connections, 20 open in 19 nets  | 1:16:36
+== night10 done 2026-12-11 08:11:11

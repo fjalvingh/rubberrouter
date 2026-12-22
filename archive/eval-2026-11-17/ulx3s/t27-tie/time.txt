@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.tieDeclared=true -Xmx6g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/ulx3s/t27-tie -cp build/eval-2026-11-17/night5/rr-t27.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/ulx3s/t27-tie/ulx3s.json boards-large/ulx3s.dsn -o build/eval-2026-11-17/ulx3s/t27-tie/ulx3s.ses --workers 4 --portfolio 8"
+	User time (seconds): 6191.72
+	System time (seconds): 46.36
+	Percent of CPU this job got: 317%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 32:46.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5635608
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 5754652
+	Voluntary context switches: 1083949
+	Involuntary context switches: 42014
+	Swaps: 0
+	File system inputs: 1576
+	File system outputs: 4832
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

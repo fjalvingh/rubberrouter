@@ -1,0 +1,40 @@
+  what is open, by the part in its way:
+    at C1306: 2 connections open, 1 with room now, 1 with no room in a gap. In the way: traces of +3V3 (2)
+    at C71: 2 connections open, 2 with room now
+    at C1402: 1 connection open, 1 with room now
+    at C1607: 1 connection open, 1 whose via does not fit. In the way: traces of /mpu/SD_DAT1
+    at C1704: 1 connection open, 1 with traces across the way. In the way: traces of +3V3
+    at C1727: 1 connection open, 1 with room now
+    at C1728: 1 connection open, 1 with room now
+    at C1730: 1 connection open, 1 with room now
+    at C24: 1 connection open, 1 with traces across the way. In the way: traces of GND
+    at C48: 1 connection open, 1 walled in. In the way: the router's own: the dog-bone of U1-D6, the dog-bone of U1-E8
+    at C63: 1 connection open, 1 with room now
+    at C66: 1 connection open, 1 with room now
+    at C70: 1 connection open, 1 with room now
+    at J1: 1 connection open, 1 with room now
+    at J1603: 1 connection open, 1 with no room in a gap. In the way: the board's own: a keepout
+    at Q2: 1 connection open, 1 with no room in a gap. In the way: the board's own: pad R20-2, pad Q2-5
+    at R1001: 1 connection open, 1 with room now
+    at R1002: 1 connection open, 1 with room now
+    at R101: 1 connection open, 1 with room now
+    at R1101: 1 connection open, 1 with room now
+    at R1201: 1 connection open, 1 with room now
+    at R1312: 1 connection open, 1 with room now
+    at R1409: 1 connection open, 1 with room now
+    at R1501: 1 connection open, 1 walled in. In the way: the board's own: pad U6-3, pad R1501-1, a keepout
+    at R201: 1 connection open, 1 with room now
+    at R301: 1 connection open, 1 with room now
+    at R35: 1 connection open, 1 with room now
+    at R401: 1 connection open, 1 with room now
+    at R501: 1 connection open, 1 with room now
+    at R601: 1 connection open, 1 with room now
+    at R701: 1 connection open, 1 with room now
+    at R801: 1 connection open, 1 with room now
+    at R901: 1 connection open, 1 with room now
+    at U1: 1 connection open, 1 with traces across the way. In the way: traces of GND (3)
+    at U1303: 1 connection open, 1 with no room in a gap. In the way: the board's own: pad U1305-4, pad U1303-3
+measured ok: false
+vias in a no-via area: 0, via holes apart at least 0.47765816150167184 (rule 0.25)
+local state check: commit took 1 kinds of argument error for a refused plan
+  41 x no room for a via site at this point of the triangle

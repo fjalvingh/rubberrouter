@@ -1,0 +1,30 @@
+	User time (seconds): 72169.50
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:00:19
+	Maximum resident set size (kbytes): 17991420
+1214/1252 connections routed (F.Cu: 2122, GND: 0, PWR: 0, B.Cu: 1298; 1895 vias), length ratio 1.216, 7210.3s -> build/eval-2026-11-17/mainboard-n44d/mainboard.ses
+  1 ball of an open connection has a trace out of the array to a via, to route on from by hand: U1-F19
+  4 balls of open connections have no trace out of the array (no way out through gaps with room): U1-M10, U1-C14, U1-D16, U1-E6
+  1 ball of an open connection has no trace out of the array (its trace gets out, but its via fits at none of the 1 places tried: no room beside the via): U1-N3
+  1 ball of an open connection has no trace out of the array (its trace out would break a rule): U1-P20
+  traces necked down inside U1 to 0.14 mm; 9 nets end no wider than the pads they end on
+  ways out laid before routing at U1 93 of 93
+  dog-bone vias under U1 218 of 227 (67 with the board's smallest via, their class's does not fit); 218 kept
+error    clearance                    5
+error    skew_out_of_range            9
+warning  track_dangling               8
+warning  via_dangling                 18
+ratsnest 2358 connections, 37 open in 35 nets
+{'trace out': 95, 'via inside': 22}
+none []
+stub []
+mainboard-n44d routed 1214 vias 1895 open per variant [40, 44, 74, 48, 53, 49, 54, 36] sum 398
+   copper 33060 vias 971 seconds 6284 max 7109
+   causes {'RULE': 12, 'CHANNEL': 15, 'CROSSING': 6, 'VIA': 3} narrowed 0 too narrow empty 8
+   escapes 1 stuck 6 plane pads left 0
+   KiCad open: signals 36, planes 1
+mainboard-n44a routed 1213 vias 1913 open per variant [37, 45, 54, 52, 46, 49, 39, 60] sum 382
+   copper 33601 vias 980 seconds 6108 max 6457
+   causes {'RULE': 13, 'CHANNEL': 15, 'VIA': 6, 'CROSSING': 3} narrowed 1 too narrow empty 4
+   escapes 3 stuck 3 plane pads left 0
+   KiCad open: signals 35, planes 2
+per variant against the control: fewer in 3 more in 4 same in 1 sum 382 -> 398

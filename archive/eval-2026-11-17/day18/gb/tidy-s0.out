@@ -1,0 +1,5 @@
+2026-12-18 00:33:17 tidy seed 0 start
+2026-12-18 00:36:06 end 0:  2:49.47 6271804 
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'build/eval-2026-11-17/day18/gb/tidy-s0/mainboard.json'

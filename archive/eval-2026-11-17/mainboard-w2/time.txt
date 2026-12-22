@@ -1,0 +1,23 @@
+	Command being timed: "java -Dwe.check.local=true -Xmx16g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/mainboard-w2 -Xlog:gc:file=build/eval-2026-11-17/mainboard-w2/gc.log -cp build/eval-2026-11-17/mainboard-w2/we.jar to.etc.weaveengine.bench.DumpRoute build/eval-2026-11-17/mainboard-w2/mainboard.json boards-large/omnibone-mainboard.dsn -o build/eval-2026-11-17/mainboard-w2/mainboard.ses --workers 24 --portfolio 8 --heat 8"
+	User time (seconds): 57722.03
+	System time (seconds): 247.48
+	Percent of CPU this job got: 990%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:37:31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 17911096
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 429
+	Minor (reclaiming a frame) page faults: 4697372
+	Voluntary context switches: 3078816
+	Involuntary context switches: 223490
+	Swaps: 0
+	File system inputs: 78936
+	File system outputs: 17536
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

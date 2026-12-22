@@ -1,0 +1,1 @@
+-Dwe.pairs=true -Dwe.pairs.debug=true -Dwe.pairs.neck=true -Dwe.x.neckNot=NECK_U1 --seed 3 (heat 8, workers 8, 16g, rr-neckx.jar)

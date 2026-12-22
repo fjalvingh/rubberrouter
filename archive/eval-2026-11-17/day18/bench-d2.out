@@ -1,0 +1,10 @@
+09:14:10 km11g-big: 246.39 s 6877720 KB DIFFERS | 396/396 connections routed | mm; 0 crossings; widths as ruled -> OK | 124 straight pieces, 17.5 mm shorter, 9 times over 0.5 mm at once;75 corners rounded, 29 left sharp;the pass took 2.5 s;
+09:14:16 blinkSP1: 6.06 s 1379656 KB same | 58/58 connections routed | mm; 0 crossings; widths as ruled -> OK | 28 straight pieces, 6.8 mm shorter, 3 times over 0.5 mm at once;11 corners rounded, 9 left sharp;the pass took 0.5 s;
+09:14:29 ALU: 12.70 s 2393016 KB same | 409/409 connections routed | mm; 0 crossings; widths as ruled -> OK | 150 straight pieces, 59.0 mm shorter, 32 times over 0.5 mm at once;48 corners rounded, 14 left sharp;the pass took 2.0 s;
+09:17:18 RAM Selector Tree: 169.33 s 4981036 KB same | 400/400 connections routed | mm; 0 crossings; widths as ruled -> OK | 378 straight pieces, 124.3 mm shorter, 70 times over 0.5 mm at once;79 corners rounded, 28 left sharp;the pass took 4.8 s;
+09:18:11 km11g-small: 52.94 s 3342512 KB DIFFERS | 242/242 connections routed | mm; 0 crossings; widths as ruled -> OK | 46 straight pieces, 7.6 mm shorter, 5 times over 0.5 mm at once;27 corners rounded, 12 left sharp;the pass took 4.4 s;
+09:18:13 Word of RAM: 2.30 s 999092 KB same | 85/85 connections routed | mm; 0 crossings; widths as ruled -> OK | 0 straight pieces, 0.0 mm shorter, 0 times over 0.5 mm at once;0 corners rounded, 0 left sharp;the pass took 0.3 s;
+09:21:18 ulx3s: 184.73 s 3677932 KB DIFFERS | 219/607 connections routed | mm; 0 crossings; widths as ruled -> OK | 57 straight pieces, 9.1 mm shorter, 2 times over 0.5 mm at once;19 corners rounded, 3 left sharp;the pass took 2.6 s;
+09:21:21 Micromouse2026PCB: 2.73 s 1029328 KB same | 69/69 connections routed | mm; 0 crossings; widths as ruled -> OK | 4 straight pieces, 0.2 mm shorter, 0 times over 0.5 mm at once;1 corners rounded, 0 left sharp;the pass took 0.4 s;
+09:21:23 omnibone-bareboard: 1.91 s 1039636 KB same | 33/33 connections routed | mm; 0 crossings; widths as ruled -> OK | 32 straight pieces, 2.4 mm shorter, 0 times over 0.5 mm at once;36 corners rounded, 1 left sharp;the pass took 0.1 s;
+09:21:23 d2 done

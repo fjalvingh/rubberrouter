@@ -1,0 +1,5 @@
+/fpga/VCCADC
+/fpga/GNDADC
+MGTAVCC
++1V8
+Net-(U1E-MGTRREF_216)

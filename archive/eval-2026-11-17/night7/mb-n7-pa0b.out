@@ -1,0 +1,5 @@
+05:56:58 mb-n7-pa0b rc 0
+1223/1243 connections routed (F.Cu: 2134, GND: 0, PWR: 0, B.Cu: 1310; 1902 vias), length ratio 1.110, 5399.8s -> build/eval-2026-11-17/mb-n7-pa0b/mainboard.ses
+error    skew_out_of_range            3
+ratsnest 2358 connections, 19 open in 15 nets
+== mb8 done 2026-12-08 05:58:25

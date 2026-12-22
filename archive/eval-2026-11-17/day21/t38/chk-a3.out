@@ -1,0 +1,8 @@
+17:41:22 a3-glasgow-ow-s0: 130 starved, 82 traces at 82 pads, 33.5 s |  copper_sliver 3 -> 5; starved_thermal 109 -> 46; unconnected 19 -> 19; | 62 mended, given 1, named;42 still, no trace, named;4 still, no trace, not named;
+17:42:46 a3-glasgow-ow-s1: 120 starved, 71 traces at 71 pads, 31.2 s |  copper_sliver 2 -> 3; starved_thermal 99 -> 44; unconnected 17 -> 17; | 55 mended, given 1, named;39 still, no trace, named;5 still, no trace, not named;
+17:44:01 a3-glasgow-ow-s2: 122 starved, 62 traces at 62 pads, 26.2 s |  starved_thermal 99 -> 56; unconnected 12 -> 12; | 50 still, no trace, named;43 mended, given 1, named;5 still, no trace, not named;1 still, given 1, named;
+17:44:16 a3-ulc-s0: 43 starved, 37 traces at 33 pads, 4.3 s |  starved_thermal 34 -> 9; unconnected 6 -> 6; | 24 mended, given 1, named;6 still, no trace, not named;2 still, no trace, named;1 mended, no trace, not named;
+17:44:33 a3-ulc-s1: 49 starved, 40 traces at 34 pads, 4.5 s |  starved_thermal 43 -> 9; unconnected 5 -> 5; | 31 mended, given 1, named;4 still, no trace, named;4 still, no trace, not named;2 mended, no trace, not named;
+17:44:50 a3-ulc-s2: 57 starved, 52 traces at 46 pads, 5.0 s |  starved_thermal 43 -> 8; unconnected 5 -> 5; | 36 mended, given 1, named;4 still, no trace, named;3 still, no trace, not named;
+17:45:06 a3-ulc-s3: 54 starved, 42 traces at 37 pads, 4.6 s |  starved_thermal 48 -> 15; unconnected 3 -> 3; | 32 mended, given 1, named;8 still, no trace, named;5 still, no trace, not named;2 mended, no trace, not named;
+17:45:22 a3-ulc-s4: 47 starved, 41 traces at 36 pads, 4.5 s |  starved_thermal 38 -> 7; unconnected 4 -> 4; | 30 mended, given 1, named;5 still, no trace, not named;1 mended, no trace, not named;1 still, no trace, named;

@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.pairs.channel=true -Dwe.pairs.outward=true -Dwe.pairs.portLeads=true -Dwe.pairs.stop=false -Xmx18g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=build/eval-2026-11-17/day17/glasgow-ow-s1 -Xlog:gc:file=build/eval-2026-11-17/day17/glasgow-ow-s1/gc.log -cp build/eval-2026-11-17/day17/rr-o6.jar to.etc.rr.bench.DumpRoute build/eval-2026-11-17/day17/glasgow-ow-s1/glasgow.json boards-large/glasgow.dsn -o build/eval-2026-11-17/day17/glasgow-ow-s1/glasgow.ses --workers 8 --portfolio 8 --heat 8 --seed 1"
+	User time (seconds): 48916.83
+	System time (seconds): 98.77
+	Percent of CPU this job got: 666%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:02:38
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20324308
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 54532
+	Minor (reclaiming a frame) page faults: 32158697
+	Voluntary context switches: 1309291
+	Involuntary context switches: 305372
+	Swaps: 0
+	File system inputs: 2109808
+	File system outputs: 16896
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,40 @@
+    at U1: 7 connections open, 7 with no room in a gap. In the way: the router's own: the plane via of U1-U10 (5), the plane via of U1-U11 (5), the dog-bone of U1-V11 (3), the dog-bone of U1-V10 (3), the plane via of U1-T9 (2), the plane via of U1-T11 (2), a via of JTAG_TCK; traces of +2V5 (6), WIFI_GPIO19 (3), ADC_MOSI (3), ADC_MISO (3), GN14 (3), USER_PROGRAMN (2), OLED_CLK (2), JTAG_TDI (2), SDRAM_D6 (2), GN17 (2), GP16, JTAG_TCK and 2 more
+    at U8: 3 connections open, 3 walled in
+    at U9: 3 connections open, 3 walled in
+    at C19: 2 connections open, 2 walled in
+    at SW1: 2 connections open, 2 walled in
+    at B6: 1 connection open, 1 walled in
+    at C30: 1 connection open, 1 walled in
+    at C45: 1 connection open, 1 whose trace broke a rule. In the way: the router's own: the way out of U1-B19
+    at C63: 1 connection open, 1 walled in
+    at D17: 1 connection open, 1 walled in
+    at D20: 1 connection open, 1 walled in
+    at J1: 1 connection open, 1 walled in
+    at J5: 1 connection open, 1 walled in
+    at R13: 1 connection open, 1 walled in
+    at R14: 1 connection open, 1 walled in
+    at R20: 1 connection open, 1 walled in
+    at R35: 1 connection open, 1 walled in
+    at R52: 1 connection open, 1 walled in
+    at R57: 1 connection open, 1 walled in
+    at R59: 1 connection open, 1 walled in
+    at R60: 1 connection open, 1 walled in
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  16 of 18 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, R32-1, U1-K8, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  ways out laid before routing at U1 105 of 105
+  dog-bone vias under U1 221 of 249; 221 kept
+  differential pairs, each net routed by itself:
+    FPDI_D2: P 3.803 mm on F.Cu; N 3.655 mm on F.Cu; lengths differ by 0.148 mm
+    FPDI_D1: P 3.659 mm on F.Cu; N 5.626 mm on F.Cu and B.Cu, 2 vias; lengths differ by 1.966 mm
+    FPDI_D0: P 4.019 mm on F.Cu; N 5.556 mm on F.Cu; lengths differ by 1.538 mm
+    FPDI_CLK: P 5.636 mm on F.Cu; N OPEN, 1.766 mm on F.Cu; not routed in full
+    USB_FPGA_PULL_D: P 38.677 mm on F.Cu and B.Cu, 1 via; N 41.890 mm on F.Cu and In1.Cu and B.Cu, 2 vias; lengths differ by 3.212 mm
+    USB_FPGA_D: P OPEN, 6.675 mm on F.Cu and In1.Cu and B.Cu, 2 vias; N OPEN, 6.644 mm on F.Cu and B.Cu, 2 vias; not routed in full
+    /gpdi/GPDI_D2: P 5.002 mm on F.Cu; N 4.913 mm on F.Cu; lengths differ by 0.089 mm
+    /gpdi/GPDI_D1: P 4.693 mm on F.Cu; N 4.672 mm on F.Cu; lengths differ by 0.021 mm
+    /gpdi/GPDI_D0: P 4.748 mm on F.Cu; N 4.843 mm on F.Cu; lengths differ by 0.095 mm
+    /gpdi/GPDI_CLK: P 5.374 mm on F.Cu; N 5.613 mm on F.Cu; lengths differ by 0.238 mm
+    /usb/FTD: P 2.823 mm on F.Cu and B.Cu, 1 via; N 2.840 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.017 mm
+    /usb/FPD: P 2.539 mm on F.Cu and B.Cu, 1 via; N 2.792 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.252 mm
+    USB_FTDI_D: P 54.053 mm on B.Cu; N 48.350 mm on In1.Cu and B.Cu, 2 vias; lengths differ by 5.703 mm
+measured from ulx3s.ses: smallest gap trace-pad 0.1276, trace-trace 0.1272 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-keepout 0.1317 (not inside) mm; 0 crossings; widths as ruled -> OK

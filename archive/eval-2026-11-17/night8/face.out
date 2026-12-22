@@ -1,0 +1,80 @@
+== start 2026-12-08 22:20:54 38 GB available
+fc0 (, seed 0): 38/39 routed; 9 routed as a pair; 120.99 s 5059552 KB
+pair /mpu/ETH_TRD2 end J1603-11/J1603-9 fanned mid [107.67000000000002, -85.0] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD1 end J1603-4/J1603-6 fanned mid [110.75, -83.80000000000001] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD3 end J1603-3/J1603-5 fanned mid [109.17000000000002, -83.80000000000001] facing [1.0, 0.0]
+pair /mpu/ETH_TRD0 end J1603-12/J1603-10 fanned mid [112.25, -85.0] facing [1.0, 0.0]
+  pair /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; coupled 96 %, skew 0.000
+  pair /mpu/ETH_TRD3: routed as a pair, tuned; coupled 97 %, skew 0.000
+fk0 (-Dwe.pairs.faceApart=8, seed 0): 38/39 routed; 9 routed as a pair; 121.44 s 5059988 KB
+pair /mpu/MPU_PCIE_CLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/MPU_PCIE_RX ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair PCIE_MPU_TX ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair PCIE_FPGA_TX ends facing another pair's: 1 one way, 1 the other; first sigma 1
+pair PCIE_REFCLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/ETH_TRD2 ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/ETH_TRD2 end J1603-11/J1603-9 fanned mid [107.67000000000002, -85.0] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD1 ends facing another pair's: 1 one way, 0 the other; first sigma -1
+pair /mpu/ETH_TRD1 end J1603-4/J1603-6 fanned mid [110.75, -83.80000000000001] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD3 ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair /mpu/ETH_TRD3 end J1603-3/J1603-5 fanned mid [109.17000000000002, -83.80000000000001] facing [1.0, 0.0]
+pair /mpu/ETH_TRD0 ends facing another pair's: 1 one way, 0 the other; first sigma 1
+pair /mpu/ETH_TRD0 end J1603-12/J1603-10 fanned mid [112.25, -85.0] facing [1.0, 0.0]
+pair PCIE_MPU_TX ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair PCIE_FPGA_TX ends facing another pair's: 1 one way, 1 the other; first sigma 1
+pair PCIE_REFCLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+  pair /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; coupled 96 %, skew 0.000
+  pair /mpu/ETH_TRD3: routed as a pair, tuned; coupled 97 %, skew 0.000
+fc1 (, seed 1): 38/39 routed; 9 routed as a pair; 121.57 s 5115064 KB
+pair /mpu/ETH_TRD2 end J1603-11/J1603-9 fanned mid [107.67000000000002, -85.0] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD1 end J1603-4/J1603-6 fanned mid [110.75, -83.80000000000001] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD3 end J1603-3/J1603-5 fanned mid [109.17000000000002, -83.80000000000001] facing [1.0, 0.0]
+pair /mpu/ETH_TRD0 end J1603-12/J1603-10 fanned mid [112.25, -85.0] facing [1.0, 0.0]
+  pair /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; coupled 96 %, skew 0.000
+  pair /mpu/ETH_TRD3: routed as a pair, tuned; coupled 97 %, skew 0.000
+fk1 (-Dwe.pairs.faceApart=8, seed 1): 38/39 routed; 9 routed as a pair; 121.69 s 5091572 KB
+pair /mpu/MPU_PCIE_CLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/MPU_PCIE_RX ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair PCIE_MPU_TX ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair PCIE_FPGA_TX ends facing another pair's: 1 one way, 1 the other; first sigma 1
+pair PCIE_REFCLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/ETH_TRD2 ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/ETH_TRD2 end J1603-11/J1603-9 fanned mid [107.67000000000002, -85.0] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD1 ends facing another pair's: 1 one way, 0 the other; first sigma -1
+pair /mpu/ETH_TRD1 end J1603-4/J1603-6 fanned mid [110.75, -83.80000000000001] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD3 ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair /mpu/ETH_TRD3 end J1603-3/J1603-5 fanned mid [109.17000000000002, -83.80000000000001] facing [1.0, 0.0]
+pair /mpu/ETH_TRD0 ends facing another pair's: 1 one way, 0 the other; first sigma 1
+pair /mpu/ETH_TRD0 end J1603-12/J1603-10 fanned mid [112.25, -85.0] facing [1.0, 0.0]
+pair PCIE_MPU_TX ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair PCIE_FPGA_TX ends facing another pair's: 1 one way, 1 the other; first sigma 1
+pair PCIE_REFCLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+  pair /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; coupled 96 %, skew 0.000
+  pair /mpu/ETH_TRD3: routed as a pair, tuned; coupled 97 %, skew 0.000
+fk2 (-Dwe.pairs.faceApart=8, seed 2): 38/39 routed; 9 routed as a pair; 124.27 s 4805832 KB
+pair /mpu/MPU_PCIE_CLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/MPU_PCIE_RX ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair PCIE_MPU_TX ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair PCIE_FPGA_TX ends facing another pair's: 1 one way, 1 the other; first sigma 1
+pair PCIE_REFCLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/ETH_TRD2 ends facing another pair's: 0 one way, 1 the other; first sigma -1
+pair /mpu/ETH_TRD2 end J1603-11/J1603-9 fanned mid [107.67000000000002, -85.0] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD1 ends facing another pair's: 1 one way, 0 the other; first sigma -1
+pair /mpu/ETH_TRD1 end J1603-4/J1603-6 fanned mid [110.75, -83.80000000000001] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD3 ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair /mpu/ETH_TRD3 end J1603-3/J1603-5 fanned mid [109.17000000000002, -83.80000000000001] facing [1.0, 0.0]
+pair /mpu/ETH_TRD0 ends facing another pair's: 1 one way, 0 the other; first sigma 1
+pair /mpu/ETH_TRD0 end J1603-12/J1603-10 fanned mid [112.25, -85.0] facing [1.0, 0.0]
+pair PCIE_MPU_TX ends facing another pair's: 0 one way, 1 the other; first sigma 1
+pair PCIE_FPGA_TX ends facing another pair's: 1 one way, 1 the other; first sigma 1
+pair PCIE_REFCLK ends facing another pair's: 0 one way, 1 the other; first sigma -1
+  pair /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; coupled 96 %, skew 0.000
+  pair /mpu/ETH_TRD3: routed as a pair, tuned; coupled 97 %, skew 0.000
+fc2 (, seed 2): 38/39 routed; 9 routed as a pair; 125.52 s 4898304 KB
+pair /mpu/ETH_TRD2 end J1603-11/J1603-9 fanned mid [107.67000000000002, -85.0] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD1 end J1603-4/J1603-6 fanned mid [110.75, -83.80000000000001] facing [-1.0, 1.2246467991473532E-16]
+pair /mpu/ETH_TRD3 end J1603-3/J1603-5 fanned mid [109.17000000000002, -83.80000000000001] facing [1.0, 0.0]
+pair /mpu/ETH_TRD0 end J1603-12/J1603-10 fanned mid [112.25, -85.0] facing [1.0, 0.0]
+  pair /mpu/ETH_TRD1: routed as a pair, 1 via pairs, tuned; coupled 96 %, skew 0.000
+  pair /mpu/ETH_TRD3: routed as a pair, tuned; coupled 97 %, skew 0.000
+== face done 2026-12-08 22:27:02

@@ -1,0 +1,29 @@
+compiled kernels ready (Java 25)
+rules: trace 0.25 mm, clearance 0.2 mm, via 0.8/0.4 (1/0.6 for 3 nets) mm; 2 layers, 529 pads
+edge clearance 0.2 mm (the DSN does not carry one; set it with --edge-clearance or --kicad-pro)
+[....................]   0%  variants 1 to 4:                 0:01 gone, timing it
+[....................]   0%  variants 1 to 4: candidates      0:01 gone, timing it
+[....................]   0%  variants 1 to 4: global selection 0:02 gone, timing it
+[....................]   0%  variants 1 to 4: commit          0:03 gone, timing it
+[##..................]  12%  variants 1 to 4: rip-up          0:10 gone, about 0:46 left (0:04 to 3:28), or 0:55 more
+[###.................]  14%  variants 1 to 4: rip-up          0:22 gone, about 1:26 left (0:34 to 3:39), or 1:46 more
+[####................]  21%  variants 1 to 4: rip-up          0:32 gone, about 1:13 left (0:30 to 2:57), or 1:44 more
+[#####...............]  26%  variants 1 to 4: rip-up          0:44 gone, about 1:08 left (0:28 to 2:46), or 1:51 more
+[#######.............]  37%  variants 1 to 4: rip-up          0:54 gone, about 0:43 left (0:18 to 1:40), or 1:36 more
+[###########.........]  54%  variants 1 to 4: rip-up          1:05 gone, about 0:15 left (0:07 to 0:35), or 1:19 more
+[############........]  62%  variants 1 to 4: refinement      1:06 gone, about 0:05 left (0:02 to 0:14), or 1:10 more
+[#############.......]  64%  variants 1 to 4: geometry        1:43 gone, about 0:05 left (up to 0:20), or 1:46 more
+[#############.......]  64%  variants 1 to 4: design-rule repair 1:44 gone, about 0:26 left (0:11 to 1:01), or 2:09 more
+[#############.......]  64%  variants 1 to 4: rip-up          1:44 gone, about 0:27 left (0:12 to 1:01), or 2:10 more
+[#############.......]  64%  variants 1 to 4: design-rule repair 1:48 gone, about 0:18 left (0:11 to 0:27), or 2:05 more
+[#############.......]  64%  variants 1 to 4: rip-up          1:48 gone, about 0:21 left (0:14 to 0:31), or 2:08 more
+[#############.......]  64%  variants 1 to 4: refinement      1:51 gone, about 0:18 left (0:11 to 0:27), or 2:07 more
+[#############.......]  64%  variants 1 to 4: refinement      2:23 gone, about 0:18 left (0:11 to 0:28), or 2:40 more
+[#############.......]  64%  variants 1 to 4: refinement      2:46 gone, about 0:18 left (0:11 to 0:29), or 3:03 more
+[#############.......]  64%  variants 1 to 4: straightening vias 3:06 gone, about 0:18 left (0:11 to 0:29), or 3:23 more
+[#############.......]  64%  variants 1 to 4: last fill       3:10 gone, about 0:18 left (0:11 to 0:30), or 3:27 more
+[#############.......]  66%  variants 1 to 4: finished        3:10 gone, about 0:01 left (up to 0:06), or 3:10 more
+[####################]  99%  finishing                        3:12 gone, about 0:01 left (up to 0:06)
+396/396 connections routed (F.Cu: 478, B.Cu: 264; 340 vias), length ratio 1.161, 193.8s -> board.ses
+measured from board.ses: smallest gap trace-pad 0.2002, trace-trace 0.2000 (rule 0.2), trace-edge 0.2624 (rule 0.2), trace-keepout 0.2908 (not inside) mm; 0 crossings; widths as ruled -> OK
+195.55 s

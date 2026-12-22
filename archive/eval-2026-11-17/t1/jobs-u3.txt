@@ -1,0 +1,4 @@
+cap100|-Dwe.t1.cap=100|t1/union.nets|0
+hist3|-Dwe.t1.hist=3|t1/union.nets|0
+cap100|-Dwe.t1.cap=100|t1/union.nets|1
+hist3|-Dwe.t1.hist=3|t1/union.nets|1

@@ -1,0 +1,40 @@
+  unrouted: net FPDI_CLK+: U1-A17 -> C44-1: no way at all, even across other traces: U1-A17 reaches 0.11 mm2 on F.Cu, and there is no way on from there; round it a keepout
+  unrouted: net GN20: U1-E17 -> J2-17: no way at all, even across other traces: U1-E17 reaches 0.63 mm2 on F.Cu, and there is no way on from there; round it a keepout
+  unrouted: net FTDI_TXD: U6-17 -> U1-M1: no room in 3 gaps on its way (2 too narrow for its trace with nothing in it, the first on B.Cu between pad U6-18 and a via of FTDI_nSLEEP); 1 trace in the way (a trace of FTDI_nDTR)
+  2 balls of open connections have no trace out of the array (no way out through gaps with room): U1-A17, U1-E17
+  137 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 3 connections open, 1 with no room in a gap, 2 walled in. In the way: the router's own: a via of FTDI_nSLEEP, the way out of U1-N1, a via of WIFI_GPIO22; traces of FTDI_nDTR
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  8 differential pairs routed as pairs; 3 left out and reported: FPDI_D1 (U1-A14 and U1-C14 lie deep in a ball array, and no place near them for the pair to start), FPDI_CLK (U1-A18 lies in the way out of U1-A17 and U1-B18, and no place near them to meet, and no place near them for the pair to start), USB_FPGA_PULL_D (D24-2 and D25-1 are 14.95 mm apart); 2 routed as two loose nets: /usb/FTD (too short to be laid as a pair: its ends, 2.80 mm apart, leave no room between their ways out for a pair of vias), /usb/FPD (too short to be laid as a pair: its ends, 0.37 mm apart, leave no room between their ways out for a pair of vias); laid alone first (32.1 s) and kept: 8 of 13; 2 too short to need coupling, routed as two loose nets; the run has failed: 3 not as asked; 149 of 426 lines of the other nets cross a laid pair, 15 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /gpdi/GPDI_CLK 1, /gpdi/GPDI_D0 0, /gpdi/GPDI_D1 0, /gpdi/GPDI_D2 0, FPDI_D0 7, FPDI_D2 2, USB_FPGA_D 5, USB_FTDI_D 3
+  18 of 18 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, U1-P9, U1-P10, R32-1, U1-K8, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  ways out laid before routing at U1 103 of 105
+  dog-bone vias under U1 220 of 249; 216 kept
+  1 pads cannot be reached by any trace under these rules, and their connections are left open. 1 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U1-B11.
+  differential pairs:
+    FPDI_D2: routed as a pair, laid alone first and kept; P 4.054 mm on F.Cu; N 4.052 mm on F.Cu; lengths differ by 0.002 mm (limit 0.13, the default); coupled 56 %, together 98 %
+    FPDI_D1: routed as two loose nets, the run has failed: U1-A14 and U1-C14 lie deep in a ball array, and no place near them for the pair to start; P 3.659 mm on F.Cu; N 6.612 mm on F.Cu and In1.Cu, 2 vias; lengths differ by 2.952 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 26 %
+    FPDI_D0: routed as a pair, tuned, laid alone first and kept; P 6.387 mm on F.Cu; N 6.387 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 63 %, together 100 %
+    FPDI_CLK: routed as two loose nets, the run has failed: U1-A18 lies in the way out of U1-A17 and U1-B18, and no place near them to meet, and no place near them for the pair to start; P OPEN, no trace; N 6.759 mm on F.Cu; not routed in full; coupled 0 %, together 0 %
+    USB_FPGA_PULL_D: routed as two loose nets, the run has failed: D24-2 and D25-1 are 14.95 mm apart; P 37.752 mm on F.Cu and B.Cu, 1 via; N 44.185 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 6.433 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 2 %
+    USB_FPGA_D: routed as a pair, 2 via pairs, from a port at both ends, laid alone first and kept; P 41.910 mm on F.Cu and In1.Cu and B.Cu, 4 vias; N 42.413 mm on F.Cu and In1.Cu and B.Cu, 4 vias; lengths differ by 0.504 mm, OVER the limit of 0.13 (the default); coupled 79 %, together 91 %
+    /gpdi/GPDI_D2: routed as a pair, laid alone first and kept; P 5.731 mm on F.Cu; N 5.733 mm on F.Cu; lengths differ by 0.002 mm (limit 0.13, the default); coupled 54 %, together 98 %
+    /gpdi/GPDI_D1: routed as a pair, laid alone first and kept; P 5.159 mm on F.Cu; N 5.159 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 50 %, together 100 %
+    /gpdi/GPDI_D0: routed as a pair, laid alone first and kept; P 5.417 mm on F.Cu; N 5.417 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 52 %, together 100 %
+    /gpdi/GPDI_CLK: routed as a pair, laid alone first and kept; P 6.577 mm on F.Cu; N 6.581 mm on F.Cu; lengths differ by 0.004 mm (limit 0.13, the default); coupled 61 %, together 100 %
+    /usb/FTD: routed as two loose nets, a warning: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: too short to be laid as a pair: its ends, 2.80 mm apart, leave no room between their ways out for a pair of vias; P 2.908 mm on F.Cu and B.Cu, 1 via; N 4.493 mm on F.Cu and B.Cu, 1 via; lengths differ by 1.586 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 32 %
+    /usb/FPD: routed as two loose nets, a warning: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: too short to be laid as a pair: its ends, 0.37 mm apart, leave no room between their ways out for a pair of vias; P 2.717 mm on F.Cu and B.Cu, 1 via; N 3.169 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.453 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 97 %
+    USB_FTDI_D: routed as a pair, tuned, laid alone first and kept; P 80.718 mm on B.Cu; N 80.718 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 97 %, together 100 %
+WARNING: 2 pairs are too short to need coupling, routed as two loose nets:
+  /usb/FTD (P US1-3, R50-2; N US1-2, R49-2): routed as two loose nets: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: too short to be laid as a pair: its ends, 2.80 mm apart, leave no room between their ways out for a pair of vias
+  /usb/FPD (P US2-3, R53-2; N US2-2, R52-2): routed as two loose nets: a pair this short (its pads within 5.0 mm) is not coupled; it cannot be laid as a pair: too short to be laid as a pair: its ends, 0.37 mm apart, leave no room between their ways out for a pair of vias
+FAILED: 3 pairs are not as asked; the rest is routed:
+  FPDI_D1 (P U1-A14, C40-1; N U1-C14, C41-1): not a pair the router lays as one, routed as two loose nets: U1-A14 and U1-C14 lie deep in a ball array, and no place near them for the pair to start
+  FPDI_CLK (P U1-A17, C44-1; N U1-B18, C45-1): not a pair the router lays as one, routed as two loose nets: U1-A18 lies in the way out of U1-A17 and U1-B18, and no place near them to meet, and no place near them for the pair to start
+  USB_FPGA_PULL_D (P U1-B12, D23-1, D24-2; N U1-C12, D26-2, D25-1): not a pair the router lays as one, routed as two loose nets: D24-2 and D25-1 are 14.95 mm apart
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    GND: 246 pads, joined; its fill in 232 on F.Cu, 92 on In2.Cu, 254 on B.Cu pieces
+    2V5_3V3: 20 pads, joined; its fill in 32 on In1.Cu pieces
+    +3V3: 71 pads, joined; its fill in 94 on In1.Cu pieces
+    +1V1: 36 pads, joined; its fill in 18 on In1.Cu pieces
+measured from ulx3s.ses: smallest gap trace-pad 0.1270, trace-trace 0.1271 (rule 0.127), trace-edge 0.5125 (rule 0.5), trace-keepout 0.1317 (not inside) mm; 0 crossings; widths as ruled -> OK

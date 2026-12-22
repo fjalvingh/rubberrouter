@@ -1,0 +1,165 @@
+diff --git a/src/main/java/to/etc/weaveengine/topo/Sites.java b/src/main/java/to/etc/weaveengine/topo/Sites.java
+index 2b2f5e3..0a5067d 100644
+--- a/src/main/java/to/etc/weaveengine/topo/Sites.java
++++ b/src/main/java/to/etc/weaveengine/topo/Sites.java
+@@ -2016,6 +2016,11 @@ public final class Sites {
+     for (int e : site.spokes) {
+       setCapacity(pmap, state, e);
+     }
++    if (REACH) {
++      for (int e : beyond(pmap, site)) {
++        setCapacity(pmap, state, e);
++      }
++    }
+   }
+ 
+   /**
+@@ -2036,9 +2041,134 @@ public final class Sites {
+         keep += site.active() ? site.keep : asleepKeep(pmap);
+       }
+     }
++    if (REACH && keep == 0.0) {
++      keep = reach(pmap, e);
++    }
+     return pmap.capacity(e, pmap.edgeWidth[e] - keep);
+   }
+ 
++  /**
++   * T17 ({@code -Dwe.viaReach}, off): an active site takes room of the gates beyond its own spokes
++   * too. A via's keep-off circle often holds a corner of the map beside it (the spoke to that corner
++   * has no room for a wire then), and reaches past the corner along the gates that end there; those
++   * were counted at their full width. Each such gate loses the part of it that lies in the circle
++   * ({@link #reach}), and a site is not made a via where that puts one of them over capacity
++   * ({@link #fits}). (PCBWorld 0086: a via in a pocket beside the channel along the board's edge, its
++   * circle 0.28 mm into the channel's gate of 0.585; a 0.635 mm trace counted as fitting was drawn
++   * 0.12 mm over the edge.)
++   */
++  static final boolean REACH = Boolean.getBoolean("we.viaReach");
++
++  /**
++   * What the active sites beside the ends of gate {@code e} (no spoke or hole edge itself) take of
++   * it: for each end, the longest stretch of the gate from that end on that lies within a site's
++   * keep-off of the site's centre, for the sites that have a spoke to that end and whose circle
++   * holds it.
++   */
++  static double reach(PlanarMap pmap, int e) {
++    if (pmap.edgeKind[e] != PlanarMap.GATE) {
++      return 0.0;
++    }
++    double lost = 0.0;
++    double len = pmap.edgeLen[e];
++    for (int j = 0; j < 2 && len > 1e-9; j++) {
++      int v = pmap.edgeV[2 * e + j];
++      int w = pmap.edgeV[2 * e + 1 - j];
++      double ux = (pmap.vx[w] - pmap.vx[v]) / len;
++      double uy = (pmap.vy[w] - pmap.vy[v]) / len;
++      double most = 0.0;
++      for (int x : around(pmap, v, e)) {
++        int z = pmap.edgeV[2 * x] == v ? pmap.edgeV[2 * x + 1] : pmap.edgeV[2 * x];
++        Site site = pmap.siteOfVertex.get(z);
++        if (site == null || !site.active()) {
++          continue;
++        }
++        double keep = site.keep - SITE_RADIUS;
++        double sx = site.centre[0] - pmap.vx[v];
++        double sy = site.centre[1] - pmap.vy[v];
++        double d2 = sx * sx + sy * sy;
++        if (d2 >= keep * keep) {
++          continue; // (the circle does not hold this end: a wire may pass between it and the site)
++        }
++        double b = ux * sx + uy * sy;
++        double took = Math.min(len, b + Math.sqrt(b * b - (d2 - keep * keep)));
++        // (and no more room than between the circle and the boundary the gate's far end lies on: a
++        // gate from a corner to a point of a long wall is longer than the way past the via is wide)
++        for (int y : around(pmap, w, e)) {
++          if (pmap.edgeKind[y] == PlanarMap.GATE) {
++            continue;
++          }
++          int a = pmap.edgeV[2 * y];
++          int c = pmap.edgeV[2 * y + 1];
++          double room = segmentDistance(site.centre[0], site.centre[1], pmap.vx[a], pmap.vy[a], pmap.vx[c], pmap.vy[c]) - keep;
++          took = Math.max(took, pmap.edgeWidth[e] - room);
++        }
++        most = Math.max(most, took);
++      }
++      lost += most;
++    }
++    return lost;
++  }
++
++  private static double segmentDistance(double px, double py, double ax, double ay, double bx, double by) {
++    double dx = bx - ax;
++    double dy = by - ay;
++    double l2 = dx * dx + dy * dy;
++    double t = l2 == 0.0 ? 0.0 : Math.max(0.0, Math.min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2));
++    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
++  }
++
++  /** The edges that meet at vertex {@code v}, found from one of them by going round v both ways. */
++  static List<Integer> around(PlanarMap pmap, int v, int start) {
++    List<Integer> out = new ArrayList<>();
++    out.add(start);
++    for (int side = 0; side < 2; side++) {
++      int e = start;
++      int t = pmap.edgeT[2 * start + side];
++      boolean round = false;
++      for (int guard = 0; t >= 0 && guard < 256; guard++) {
++        int next = -1;
++        for (int k = 0; k < 3; k++) {
++          int x = pmap.triE[3 * t + k];
++          if (x != e && (pmap.edgeV[2 * x] == v || pmap.edgeV[2 * x + 1] == v)) {
++            next = x;
++            break;
++          }
++        }
++        if (next < 0) {
++          break;
++        }
++        if (next == start) {
++          round = true; // (all the way round: the other way would give the same edges)
++          break;
++        }
++        out.add(next);
++        t = pmap.edgeT[2 * next] == t ? pmap.edgeT[2 * next + 1] : pmap.edgeT[2 * next];
++        e = next;
++      }
++      if (round) {
++        break;
++      }
++    }
++    return out;
++  }
++
++  /** The gates beyond the site's spokes that its keep-off may reach: those that meet a spoke's far end. */
++  static List<Integer> beyond(PlanarMap pmap, Site site) {
++    java.util.LinkedHashSet<Integer> out = new java.util.LinkedHashSet<>();
++    for (int s : site.spokes) {
++      int v = site.hasVertex(pmap.edgeV[2 * s]) ? pmap.edgeV[2 * s + 1] : pmap.edgeV[2 * s];
++      for (int x : around(pmap, v, s)) {
++        if (pmap.edgeKind[x] == PlanarMap.GATE
++            && !pmap.siteOfVertex.containsKey(pmap.edgeV[2 * x])
++            && !pmap.siteOfVertex.containsKey(pmap.edgeV[2 * x + 1])) {
++          out.add(x);
++        }
++      }
++    }
++    return new ArrayList<>(out);
++  }
++
+   /**
+    * Whether the site can be made active with this keep-off without putting any of its spokes over
+    * capacity.
+@@ -2058,6 +2188,13 @@ public final class Sites {
+           return false;
+         }
+       }
++      if (REACH) {
++        for (int e : beyond(pmap, site)) {
++          if (state.load[e] > capacityOf(pmap, e) + 1e-9 && state.load[e] <= state.cap[e] + 1e-9) {
++            return false; // (a gate beyond its spokes that has room now and would not with the via)
++          }
++        }
++      }
+       return true;
+     } finally {
+       site.net = wasNet;

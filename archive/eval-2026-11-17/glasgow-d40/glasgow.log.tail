@@ -1,0 +1,40 @@
+    at U38: 1 connection open, 1 whose via does not fit
+    at U39: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of /FPGA/RAM + LVDS/Z11_P, a via of +3V3; traces of /IO Banks/B.Q6, /IO Banks/B.DIR7, /IO Banks/B.Q7, /FPGA/RAM + LVDS/Z14_P, /D6, /D1, /MCU_~{RST}, /FPGA_~{RESET}, Net-(U8H-PB15B), /A0, /A1, +1V1
+    at U55: 1 connection open, 1 whose trace broke a rule
+    at U59: 1 connection open, 1 whose trace broke a rule
+    at Y3: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of /FPGA/RAM + LVDS/CLK0, the plane via of TP28-1; traces of /IO Banks/C.Q7, /SDA, /FPGA/RAM + LVDS/CS#0, /CLKREF, /FPGA/OEB
+  pours on layers that carry traces: 2 kept as their nets' copper (nothing else in them): /Power/BOOST_OUT15V, GND; 1 left to the fill (other nets' pads in them; routed as if not there): GND; routed as traces, having no plane (an island a pad of its net): /Power/BOOST_OUT15V
+  120 of 123 plane pads with no place for a via are joined to their plane by a trace: U7-31, U7-47, U5-8, C62-2, C72-2, C73-2, R83-1, R67-1, R28-1, R6-2, C32-1, C121-1, C2-1, C17-1, C9-1, C120-1, U8-F6, U8-F7, U8-H6, U8-H7, U8-L6, C31-1, C12-1, C58-1, R53-1, R7-2, R8-2, R1-1, R56-1, NT12-2, R49-1, R51-1, R29-1, R82-1, R52-1, U7-57, C5-1, C3-1, C4-1, C6-1, C232-2, C8-1, C7-1, C27-2, U4-3, U4-4, J5-1, J2-1, J6-1, J6-2, U3-4, U3-5, U1-1, U1-8, C1-1, C226-2, C117-1, C166-1, C216-1, C191-1, C141-1, R57-1, R55-1, C116-1, C60-1, NT5-2, U2-3, U2-7, U2-11, U2-17, U2-27, U2-32, U2-43, U2-44, U2-55, R274-1, U46-2, U46-6, U70-6, NT8-2, R54-2, R9-2, U58-6, U34-6, U9-8, U76-5, U24-2, U24-3, U25-2, U25-3, U6-3, Y3-9, Y3-16, D37-1, U8-G9, J6-4, C61-1, NT13-2, NT6-2, U12-D1, U12-E4, U11-D1, U11-E4, C77-1, C76-1, J12-1, J12-5, J6-3, R261-1, R262-2, C224-1, C74-1, C75-1, R264-2, C225-1, R260-1, Y3-8, Y3-11, Y3-14, U7-65
+  ways out laid before routing at U8 88 of 88, U12 13 of 13, U11 13 of 13
+  dog-bone vias under U8 133 of 163, U12 3 of 5, U11 3 of 5; 139 kept
+  differential pairs, each net routed by itself:
+    /FPGA/RAM + LVDS/Z12: P 12.809 mm on F.Cu and In3.Cu, 2 vias; N 12.837 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.027 mm
+    /FPGA/RAM + LVDS/Z14: P 29.652 mm on F.Cu and In3.Cu, 2 vias; N 12.301 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 17.351 mm
+    /FPGA/RAM + LVDS/Z13: P 14.896 mm on F.Cu and In3.Cu, 2 vias; N 15.752 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.856 mm
+    /FPGA/RAM + LVDS/Z15: P 23.129 mm on F.Cu and In3.Cu, 2 vias; N 20.516 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 2.612 mm
+    /FPGA/RAM + LVDS/Z11: P 12.247 mm on F.Cu and B.Cu, 2 vias; N OPEN, 1.766 mm on F.Cu; not routed in full
+    /FPGA/RAM + LVDS/Z9: P 14.726 mm on F.Cu and In3.Cu, 2 vias; N 18.941 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 4.215 mm
+    /FPGA/RAM + LVDS/Z7: P 17.146 mm on F.Cu and In2.Cu, 2 vias; N 15.264 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 1.882 mm
+    /FPGA/RAM + LVDS/Z0: P 14.924 mm on F.Cu and In2.Cu, 2 vias; N 13.138 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 1.786 mm
+    /FPGA/RAM + LVDS/Z10: P OPEN, 0.800 mm on F.Cu; N 13.183 mm on F.Cu; not routed in full
+    /FPGA/RAM + LVDS/Z8: P 11.713 mm on F.Cu and In2.Cu, 2 vias; N 11.431 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.282 mm
+    /FPGA/RAM + LVDS/Z6: P 8.569 mm on F.Cu and In3.Cu, 2 vias; N 8.843 mm on F.Cu; lengths differ by 0.275 mm
+    /FPGA/RAM + LVDS/Z4: P 11.129 mm on F.Cu and In3.Cu, 2 vias; N 12.100 mm on F.Cu; lengths differ by 0.971 mm
+    /FPGA/RAM + LVDS/Z5: P 22.672 mm on F.Cu and In3.Cu, 2 vias; N 23.481 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.809 mm
+    /FPGA/RAM + LVDS/Z3: P 12.545 mm on F.Cu and In2.Cu, 2 vias; N 19.830 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 7.285 mm
+    /FPGA/RAM + LVDS/Z1: P 16.516 mm on F.Cu and In3.Cu, 2 vias; N 15.340 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 1.176 mm
+    /FPGA/RAM + LVDS/Z2: P 13.862 mm on F.Cu; N 12.471 mm on F.Cu; lengths differ by 1.390 mm
+    /ADC/A1: P 58.046 mm on F.Cu and In2.Cu and B.Cu, 2 vias; N 67.396 mm on F.Cu and In3.Cu and B.Cu, 2 vias; lengths differ by 9.350 mm
+    /ADC/A2: P 107.807 mm on F.Cu and In2.Cu and B.Cu, 2 vias; N 93.137 mm on F.Cu and In2.Cu and In3.Cu and B.Cu, 3 vias; lengths differ by 14.670 mm
+    /ADC/A3: P 17.775 mm on F.Cu and B.Cu, 1 via; N 27.644 mm on F.Cu and B.Cu, 1 via; lengths differ by 9.869 mm
+    /ADC/A4: P 52.672 mm on F.Cu and In2.Cu and B.Cu, 2 vias; N 47.732 mm on F.Cu and In3.Cu and B.Cu, 2 vias; lengths differ by 4.939 mm
+    /ADC/A2raw: P 5.723 mm on F.Cu and B.Cu, 1 via; N 4.958 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.765 mm
+    /USB: P 29.422 mm on F.Cu and B.Cu, 1 via; N 30.068 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.646 mm
+    /ADC/A3raw: P 5.241 mm on F.Cu and B.Cu, 1 via; N 4.479 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.762 mm
+    /ADC/A1raw: P 7.518 mm on F.Cu and B.Cu, 1 via; N 4.846 mm on F.Cu and B.Cu, 1 via; lengths differ by 2.672 mm
+    /ADC/A4raw: P 5.665 mm on F.Cu and B.Cu, 1 via; N 5.966 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.301 mm
+    /IO Banks/Bank A/Vin: P 15.683 mm on B.Cu; N 18.252 mm on B.Cu; lengths differ by 2.569 mm
+    /IO Banks/Bank D/Vin: P 14.719 mm on B.Cu; N 17.167 mm on B.Cu; lengths differ by 2.449 mm
+    /IO Banks/Bank B/Vin: P 14.666 mm on B.Cu; N 15.298 mm on In2.Cu and B.Cu, 2 vias; lengths differ by 0.632 mm
+    /IO Banks/Bank C/Vin: P 15.138 mm on In2.Cu and B.Cu, 2 vias; N 21.772 mm on In3.Cu and B.Cu, 2 vias; lengths differ by 6.633 mm
+measured from glasgow.ses: smallest gap trace-pad 0.1009, trace-trace 0.1003 (rule 0.1), trace-edge 0.5059 (rule 0.5), trace-keepout 0.1009 (not inside) mm; 0 crossings; widths as ruled -> OK

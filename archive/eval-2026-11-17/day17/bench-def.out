@@ -1,0 +1,11 @@
+11:59:11 ALU: same
+11:59:13 Micromouse2026PCB: same
+12:02:23 RAM Selector Tree: same
+12:02:26 Word of RAM: same
+12:02:31 blinkSP1: same
+12:06:40 km11g-big: same
+12:07:29 km11g-small: same
+12:07:31 omnibone-bareboard: same
+build/eval-2026-11-17/day17/bench/old/ulx3s.ses build/eval-2026-11-17/day17/bench/def/ulx3s.ses differ: byte 1376, line 30
+12:10:56 ulx3s: DIFFERS
+done

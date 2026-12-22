@@ -1,0 +1,40 @@
+  differential pairs, each net routed by itself:
+    /FPGA/RAM + LVDS/Z12: P 11.053 mm on F.Cu and In3.Cu, 2 vias; N 13.401 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 2.348 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 35 %
+    /FPGA/RAM + LVDS/Z14: P 10.550 mm on F.Cu and In2.Cu, 2 vias; N 12.707 mm on F.Cu; lengths differ by 2.157 mm, OVER the limit of 0.13 (the default); coupled 14 %, together 67 %
+    /FPGA/RAM + LVDS/Z13: P 14.478 mm on F.Cu and In3.Cu, 2 vias; N 15.022 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.544 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 16 %
+    /FPGA/RAM + LVDS/Z15: P 16.231 mm on F.Cu and In2.Cu, 2 vias; N 19.338 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 3.107 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 11 %
+    /FPGA/RAM + LVDS/Z11: P 12.252 mm on F.Cu and In3.Cu, 2 vias; N 14.136 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 1.883 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 30 %
+    /FPGA/RAM + LVDS/Z9: P 14.775 mm on F.Cu and In2.Cu, 2 vias; N 15.180 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.405 mm, OVER the limit of 0.13 (the default); coupled 46 %, together 80 %
+    /FPGA/RAM + LVDS/Z7: P 16.707 mm on F.Cu and In3.Cu, 2 vias; N 15.734 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.973 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 11 %
+    /FPGA/RAM + LVDS/Z0: P 14.886 mm on F.Cu and In3.Cu, 2 vias; N 12.558 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 2.328 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 6 %
+    /FPGA/RAM + LVDS/Z10: P 9.524 mm on F.Cu; N 10.721 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 1.197 mm, OVER the limit of 0.13 (the default); coupled 38 %, together 92 %
+    /FPGA/RAM + LVDS/Z8: P 11.800 mm on F.Cu and In3.Cu, 2 vias; N 11.157 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.644 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 69 %
+    /FPGA/RAM + LVDS/Z6: P 8.307 mm on F.Cu and In2.Cu, 2 vias; N 8.695 mm on F.Cu; lengths differ by 0.387 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 28 %
+    /FPGA/RAM + LVDS/Z4: P 10.559 mm on F.Cu and In2.Cu, 2 vias; N 12.004 mm on F.Cu and B.Cu, 2 vias; lengths differ by 1.445 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 34 %
+    /FPGA/RAM + LVDS/Z5: P 16.087 mm on F.Cu and In3.Cu, 2 vias; N 15.073 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 1.014 mm, OVER the limit of 0.13 (the default); coupled 10 %, together 42 %
+    /FPGA/RAM + LVDS/Z3: P 20.493 mm on F.Cu; N 13.345 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 7.148 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 8 %
+    /FPGA/RAM + LVDS/Z1: P 16.337 mm on F.Cu and In2.Cu, 2 vias; N 18.928 mm on F.Cu; lengths differ by 2.591 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 18 %
+    /FPGA/RAM + LVDS/Z2: P 15.098 mm on F.Cu and In2.Cu, 2 vias; N 19.377 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 4.279 mm, OVER the limit of 0.13 (the default); coupled 3 %, together 17 %
+    /ADC/A1: P 65.906 mm on F.Cu and In3.Cu and B.Cu, 2 vias; N 59.292 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 6.614 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 1 %
+    /ADC/A2: P 85.963 mm on F.Cu and In2.Cu and B.Cu, 2 vias; N 82.840 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 3.123 mm, OVER the limit of 0.13 (the default); coupled 24 %, together 35 %
+    /ADC/A3: P 15.886 mm on F.Cu and B.Cu, 1 via; N 33.157 mm on F.Cu and B.Cu, 1 via; lengths differ by 17.271 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 8 %
+    /ADC/A4: P 53.693 mm on F.Cu and In3.Cu and B.Cu, 2 vias; N 49.614 mm on F.Cu and In2.Cu and B.Cu, 2 vias; lengths differ by 4.079 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 3 %
+    /ADC/A2raw: P 5.745 mm on F.Cu and B.Cu, 1 via; N 5.507 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.238 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /USB: P 28.797 mm on F.Cu and B.Cu, 1 via; N 26.695 mm on F.Cu and B.Cu, 1 via; lengths differ by 2.102 mm, OVER the limit of 0.13 (the default); coupled 11 %, together 56 %
+    /ADC/A3raw: P 5.410 mm on F.Cu and B.Cu, 1 via; N 3.734 mm on F.Cu and B.Cu, 1 via; lengths differ by 1.676 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /ADC/A1raw: P 5.810 mm on F.Cu and B.Cu, 1 via; N 5.758 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.052 mm (limit 0.13, the default); coupled 0 %, together 0 %
+    /ADC/A4raw: P 7.316 mm on F.Cu and B.Cu, 1 via; N 3.703 mm on F.Cu and B.Cu, 1 via; lengths differ by 3.612 mm, OVER the limit of 0.13 (the default); coupled 0 %, together 0 %
+    /IO Banks/Bank A/Vin: P 14.792 mm on B.Cu; N 15.737 mm on B.Cu; lengths differ by 0.944 mm, OVER the limit of 0.13 (the default); coupled 66 %, together 85 %
+    /IO Banks/Bank D/Vin: P 14.691 mm on B.Cu; N 15.627 mm on B.Cu; lengths differ by 0.937 mm, OVER the limit of 0.13 (the default); coupled 64 %, together 84 %
+    /IO Banks/Bank B/Vin: P 14.664 mm on B.Cu; N 15.600 mm on B.Cu; lengths differ by 0.936 mm, OVER the limit of 0.13 (the default); coupled 67 %, together 85 %
+    /IO Banks/Bank C/Vin: P 14.786 mm on B.Cu; N 15.730 mm on B.Cu; lengths differ by 0.944 mm, OVER the limit of 0.13 (the default); coupled 66 %, together 85 %
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    GND: 598 pads, joined; its fill in 2 on In1.Cu, 2 on In4.Cu, 825 on B.Cu pieces
+    +3V3: 99 pads, joined; its fill in 2 on In3.Cu pieces
+    +1V1: 14 pads, joined; its fill in 3 on In3.Cu pieces
+    +1V8: 25 pads, joined; its fill in 12 on In3.Cu pieces
+    -15V: 5 pads, joined; its fill in 8 on In2.Cu pieces
+measured from glasgow.ses: smallest gap trace-pad 0.1001, trace-trace 0.1001 (rule 0.1), trace-edge 0.5170 (rule 0.5), trace-keepout 0.1010 (not inside) mm; 0 crossings; widths as ruled; via holes 0.2230 apart (rule 0.25) -> VIOLATIONS
+local state check: commit took 2 kinds of argument error for a refused plan
+  45143 x no room for a via site at this point of the triangle
+  5 x # is not an edge of the site's triangle

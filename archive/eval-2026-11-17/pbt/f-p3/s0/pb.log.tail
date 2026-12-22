@@ -1,0 +1,23 @@
+compiled kernels ready (Java 25)
+from pocketbeagle.kicad_pcb/.kicad_pro: local clearances on 3 pads, solder-mask openings wider than the clearance on 3 pads, the hole clearance, 0.25 mm, kept from vias, 2 holes, 2 planes without the area a zone of higher priority takes from them
+rules: trace 0.1524 mm, clearance 0.1524 mm, via 0.635/0.381 mm; 4 layers, 484 pads
+from pocketbeagle.kicad_pro: edge clearance 0.5 mm
+2 nets have a copper plane and are not routed as traces: GND, VDD_3V3B
+layer DigitalGND is a power plane: vias pass, no trace is routed there (--route-power-layers routes on them too)
+186/191 connections routed (Top: 328, VDD: 57, DigitalGND: 0, Bottom: 46; 225 vias), length ratio 1.272, 96.6s -> build/eval-2026-11-17/pbt/f-p3/s0/pb.ses
+  unrouted: net /(U1.K16)USBC.D-: U3-2 -> X1-D-: no way but across other traces; 2 traces in the way
+  unrouted: net /(U1.J3)LCD.D6.G3: R8-2 -> U1-J3: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of /(U1.H1)LCD.D5.G2, pad U1-H1
+  unrouted: net /JTAG_TMS: U1-D2 -> TP5-TP: no room in 12 gaps on its way (3 too narrow for its trace with nothing in it, the first on Top between pad U1-C2 and a via of /JTAG_EMU0); 2 traces in the way
+  unrouted: net /(U1.H3)LCD.D3.B6: R9-5 -> U1-H3: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of /(U1.H1)LCD.D5.G2, a trace of /(U1.H2)LCD.D4.B7, pad R8-3
+  unrouted: net /(U1.L15)USB1.D+: U1-L15 -> P1-11: no room in 6 gaps on its way (1 too narrow for its trace with nothing in it, the first on Top between pad U1-K15 and a via of /(U1.M15)USB1.VBUS); 1 trace in the way
+  2 balls of open connections have a trace out of the array to a via, to route on from by hand: U1-J3, U1-H3
+  2 balls of open connections have no trace out of the array (no way out through gaps with room): U1-D2, U1-L15
+  24 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 2 connections open, 2 with no room in a gap. In the way: the router's own: a via of /JTAG_EMU0, the plane via of C6-2, a via of /JTAG_TDO, a via of /(U1.M15)USB1.VBUS, a via of USB_DC; traces of /JTAG_TDO, /JTAG_TCK, /(U1.K15)USBC.D+
+    at R8: 1 connection open, 1 whose via does not fit. In the way: traces of /(U1.H1)LCD.D5.G2
+    at R9: 1 connection open, 1 whose via does not fit. In the way: traces of /(U1.H1)LCD.D5.G2, /(U1.H2)LCD.D4.B7
+    at U3: 1 connection open, 1 with traces across the way. In the way: traces of /(U1.K15)USBC.D+ (2)
+  pours on layers that carry traces: 12 kept as their nets' copper (nothing else in them): GND, SYS_5V, USB_DC (2), VBUS.RAW, VDD_1V8, VDD_3V3A, VDD_3V3AUX, VDD_3V3B, VDD_5V, VDD_RTC, VIN.BAT; 5 left to the fill (other nets' pads in them; routed as if not there): CGND (2), GND (2), VDD_3V3B; routed as traces, having no plane (an island a pad of its net): CGND, SYS_5V, USB_DC, VBUS.RAW, VDD_1V8, VDD_3V3A, VDD_3V3AUX, VDD_5V, VDD_RTC, VIN.BAT
+  dog-bone vias under U1 122 of 122; 121 kept
+measured from pb.ses: smallest gap trace-pad 0.1553, trace-trace 0.1549 (rule 0.1524), trace-edge 0.6194 (rule 0.5), trace-keepout 0.1554 (not inside) mm; 0 crossings; widths as ruled -> OK

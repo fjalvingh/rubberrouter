@@ -1,0 +1,4 @@
+05:43:56 mainboard build/eval-2026-11-17/mainboard-pl2 rc 0
+warning  via_dangling                 16
+unconnected_items (capped): 34
+ratsnest 2358 connections, 34 open in 29 nets

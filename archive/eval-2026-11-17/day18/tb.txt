@@ -1,0 +1,3 @@
+18:56:28 misc: laid alone first: 9 of 9, the run ends there  | TB laid 8 of 9; failed [/mpu/ETH_TRD2]; grants 6, to take back 1;TB again laid 9 of 9; | 22830a3a
+19:08:37 rn: laid alone first: 9 of 9, the run ends there  | TB laid 8 of 9; failed [/mpu/ETH_TRD2]; grants 6, to take back 1;TB again laid 9 of 9; | 22830a3a
+19:18:41 all: laid alone first: 9 of 9, the run ends there  | TB laid 8 of 9; failed [/mpu/ETH_TRD2]; grants 5, to take back 1;TB again laid 9 of 9; | 1c59cfe4

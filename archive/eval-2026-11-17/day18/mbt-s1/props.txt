@@ -1,0 +1,1 @@
+-Dwe.tidy=true -Dwe.tidy.pass=false | seed 1 | build/eval-2026-11-17/day18/rr-p10.jar

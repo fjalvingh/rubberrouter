@@ -1,0 +1,351 @@
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index db099b8..61ec05b 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -326,6 +326,15 @@ public final class Router {
+     }
+     List<Layer> layers = layers(board, workers, a.maps);
+     Context.Decomposed d = Context.decompose(board, layers);
++    String powered = "";
++    Map<Integer, Integer> fed = Context.powerBalls(board);
++    if (!fed.isEmpty()) {
++      List<String> parts = new ArrayList<>();
++      for (var e : fed.entrySet()) {
++        parts.add(board.netNames.getOrDefault(e.getKey(), "net " + e.getKey()) + " (" + e.getValue() + ")");
++      }
++      powered = "power balls each joined from outside their array, not ball to ball: " + String.join(", ", parts);
++    }
+     Map<Integer, Double> narrowed = new LinkedHashMap<>();
+     if (options.narrow && options.narrowNets && !d.buried().isEmpty()) {
+       Reached r = reach(board, layers, d.buried(), workers, a.maps);
+@@ -471,11 +480,36 @@ public final class Router {
+     placed.addAll(broken.bones());
+     placed.addAll(boned.bones());
+     placed.addAll(planedFirst.bones());
++    // (a dog-bone's via that touches a pad of its net in use is in use too: the decomposition took
++    // the two for one piece of copper, and joined the pad, not the via)
++    Map<Integer, Pad> byIdW = new HashMap<>();
++    for (Pad p : work.pads) {
++      byIdW.put(p.padId, p);
++    }
++    Map<Integer, List<Pad>> usedOfNet = new HashMap<>();
++    for (int id : used) {
++      Pad p = byIdW.get(id);
++      if (p != null) {
++        usedOfNet.computeIfAbsent(p.netId, k -> new ArrayList<>()).add(p);
++      }
++    }
+     for (Dogbone.Bone b : placed) {
++      boolean touching = false;
++      Pad via = byIdW.get(b.via());
++      if (via != null && !used.contains(b.via())) {
++        for (Pad q : usedOfNet.getOrDefault(b.net(), List.of())) {
++          if (q.padId != b.via() && (q.layers == null || via.layers == null || !java.util.Collections.disjoint(q.layers, via.layers))
++              && q.shape.intersects(via.shape)) {
++            touching = true;
++            break;
++          }
++        }
++      }
+       if (board.planeNets.contains(b.net())
+           || used.contains(b.via())
+           || used.contains(b.stub())
+-          || used.contains(b.ball())) {
++          || used.contains(b.ball())
++          || touching) {
+         bones.add(b);
+         used.add(b.ball()); // (what it starts from is in use)
+       } else {
+@@ -722,6 +756,7 @@ public final class Router {
+     stats.narrowed = narrowed;
+     stats.necked = necked;
+     stats.poured = poured;
++    stats.powered = powered;
+     stats.branched = branched;
+     Set<Integer> dogboned = new HashSet<>(); // (the balls with a dog-bone: not a way out, not a plane via)
+     for (Dogbone.Bone b : boned.bones()) {
+diff --git a/src/main/java/to/etc/weaveengine/RoutingResult.java b/src/main/java/to/etc/weaveengine/RoutingResult.java
+index 8eefde2..f1eb88c 100644
+--- a/src/main/java/to/etc/weaveengine/RoutingResult.java
++++ b/src/main/java/to/etc/weaveengine/RoutingResult.java
+@@ -98,6 +98,9 @@ public final class RoutingResult implements Ses.Routed {
+     /** What the pours on layers that carry traces were taken for ({@code plan.Pours}; "": none). */
+     public String poured = "";
+ 
++    /** The power nets whose balls in an area array are each joined from outside it ("": none). */
++    public String powered = "";
++
+     /** Dog-bone vias put under area arrays before routing and kept ({@code plan.Dogbone}). */
+     public int dogbones;
+ 
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index 6432375..a6dc76e 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -1222,6 +1222,9 @@ public final class Cli {
+     if (!stats.poured.isEmpty()) {
+       out.println("  " + stats.poured);
+     }
++    if (!stats.powered.isEmpty()) {
++      out.println("  " + stats.powered);
++    }
+     if (!stats.necked.isEmpty()) {
+       out.println("  " + stats.necked);
+     }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 9011b48..e69344f 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -280,13 +280,33 @@ public final class Context {
+    */
+   public static List<PadPair> spanningPairs(
+       List<Integer> pads, Map<Integer, double[]> centre, Collection<int[]> touching, Set<Integer> hidden) {
++    return spanningPairs(pads, centre, touching, hidden, null);
++  }
++
++  /**
++   * The same, with {@code apart} (per pad, the area array whose ball it stands for, -1 none; null
++   * for none at all): two pads of one array are joined only where nothing else joins them (a power
++   * net's balls each get their own way out of the array, {@link #powerBalls}).
++   */
++  public static List<PadPair> spanningPairs(
++      List<Integer> pads, Map<Integer, double[]> centre, Collection<int[]> touching, Set<Integer> hidden, int[] apart) {
+     int n = pads.size();
+     double[][] dist = new double[n][n];
++    double[][] real = dist;
++    if (apart != null) {
++      real = new double[n][n];
++    }
+     for (int i = 0; i < n; i++) {
+       double[] p = centre.get(pads.get(i));
+       for (int j = 0; j < n; j++) {
+         double[] q = centre.get(pads.get(j));
+         dist[i][j] = Geo.hypot(p[0] - q[0], p[1] - q[1]);
++        if (apart != null) {
++          real[i][j] = dist[i][j];
++          if (i != j && apart[i] >= 0 && apart[i] == apart[j]) {
++            dist[i][j] += APART;
++          }
++        }
+       }
+     }
+     int[] group = new int[n];
+@@ -367,7 +387,7 @@ public final class Context {
+       }
+       int i = Math.min(ia.get(bx), ib.get(by));
+       int j = Math.max(ia.get(bx), ib.get(by));
+-      out.add(new PadPair(pads.get(i), pads.get(j), dist[i][j]));
++      out.add(new PadPair(pads.get(i), pads.get(j), real[i][j]));
+     }
+     out.sort(
+         (x, y) ->
+@@ -554,6 +574,72 @@ public final class Context {
+     return false;
+   }
+ 
++  /** mm added to the length of a connection between two balls of one array of a power net. */
++  static final double APART = 1e4;
++
++  /**
++   * Whether a net is a power net to the decomposition: its class's trace is wider than the board's
++   * default.
++   */
++  public static boolean power(Board board, int net) {
++    return board.rules.width(net) > board.rules.traceWidth + 1e-9;
++  }
++
++  /**
++   * The balls of area arrays ({@code Dogbone.fields}): pad id -> the array's index. A power net's
++   * balls in one array are not joined to each other where its pads outside the array can join them:
++   * each ball's connection leaves the array, by its own short branch at the width the part allows,
++   * to copper of the net at its class's width outside (the user's rule, 2026-11-22: power is not
++   * fed to a row of balls through one thin trace from ball to ball).
++   */
++  public static Map<Integer, Integer> arrayBalls(Board board) {
++    Map<Integer, Integer> out = new HashMap<>();
++    List<Dogbone.Field> fields = Dogbone.fields(board);
++    for (int f = 0; f < fields.size(); f++) {
++      for (Pad b : fields.get(f).balls()) {
++        out.put(b.padId, f);
++      }
++    }
++    return out;
++  }
++
++  /**
++   * The power nets with two or more balls in one array and pads outside it, and how many balls:
++   * the nets whose balls are each joined from outside the array ({@link #decompose}).
++   */
++  public static Map<Integer, Integer> powerBalls(Board board) {
++    Map<Integer, Integer> balls = arrayBalls(board);
++    Map<Integer, Integer> out = new java.util.TreeMap<>();
++    for (var e : board.nets().entrySet()) {
++      if (!power(board, e.getKey())) {
++        continue;
++      }
++      Map<Integer, Integer> per = new HashMap<>();
++      int outside = 0;
++      for (int id : e.getValue()) {
++        Integer a = balls.get(id);
++        if (a == null) {
++          Pad p = board.pad(id);
++          if (p != null && p.terminal() && p.boneOf < 0) {
++            outside++;
++          }
++        } else {
++          per.merge(a, 1, Integer::sum);
++        }
++      }
++      int most = 0;
++      for (int c : per.values()) {
++        if (c >= 2) {
++          most += c;
++        }
++      }
++      if (most > 0 && outside > 0) {
++        out.put(e.getKey(), most);
++      }
++    }
++    return out;
++  }
++
+   /**
+    * Multi-pin nets -> 2-pin connections (net, pad, pad). Also returns pads that cannot be reached
+    * on any layer, other than through copper of their own net that they touch.
+@@ -574,6 +660,7 @@ public final class Context {
+     List<NetPair> pairs = new ArrayList<>();
+     List<Integer> buried = new ArrayList<>();
+     Set<Integer> direct = Set.copyOf(reachable); // (the pads a trace reaches by itself)
++    Map<Integer, Integer> balls = null; // (made when a power net needs it)
+     for (var e : new TreeMap<>(board.nets()).entrySet()) {
+       int netId = e.getKey();
+       // (a ball's dog-bone via stands for it, and the stub between them is neither)
+@@ -642,7 +729,24 @@ public final class Context {
+             }
+           }
+         }
+-        for (PadPair pp : spanningPairs(kept, centre, near, hidden)) {
++        int[] apart = null; // (a power net's balls of one array: each joined from outside it)
++        if (power(board, netId)) {
++          if (balls == null) {
++            balls = arrayBalls(board);
++          }
++          apart = new int[kept.size()];
++          int within = 0;
++          for (int k = 0; k < kept.size(); k++) {
++            Pad p = byId.get(kept.get(k));
++            Integer a = balls.get(p.boneOf >= 0 ? p.boneOf : p.padId);
++            apart[k] = a == null ? -1 : a;
++            within += a == null ? 0 : 1;
++          }
++          if (within < 2) {
++            apart = null;
++          }
++        }
++        for (PadPair pp : spanningPairs(kept, centre, near, hidden, apart)) {
+           pairs.add(new NetPair(netId, pp.a(), pp.b()));
+         }
+       }
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index 32b8adc..c7f2bbf 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -2400,4 +2400,47 @@ class RouterTest {
+     assertTrue(after.get(0).isEmpty());
+     assertTrue(after.get(1).equalsTopo(plain.get(1)));
+   }
++
++  /**
++   * A deep ball of a BGA whose dog-bone via lands on a pad of its own net on the back (a decoupling
++   * cap under the part): the two are one piece of copper to the decomposition, which joins the
++   * pad, so no trace ends at the via; the dog-bone is kept all the same, the ball's only copper
++   * (on the mainboard U1-H12's via on C1516-1 was dropped, the ball left with nothing, unreported).
++   */
++  @Test
++  void aDogBoneWhoseViaTouchesAPadOfItsNetIsKept() {
++    int n = 8;
++    Board board = to.etc.weaveengine.plan.DogboneTest.bga(n, Set.of());
++    int ball = 3 * n + 3; // (ring 4)
++    double[] c = null;
++    for (Pad p : board.pads) {
++      if (p.padId == ball) {
++        c = p.centre();
++      }
++    }
++    double[] far = null; // (the ball's pad on the ring round the array)
++    for (Pad p : board.pads) {
++      if (p.padId == n * n + ball) {
++        far = p.centre();
++      }
++    }
++    // a pad of its net on the back over the four gaps round it, reaching 4 mm towards its far pad:
++    // its centre is nearer to that than the via is, so the tree joins the pad
++    double len = Math.hypot(far[0] - c[0], far[1] - c[1]);
++    double[] to = {c[0] + 4.0 * (far[0] - c[0]) / len, c[1] + 4.0 * (far[1] - c[1]) / len};
++    org.locationtech.jts.geom.Geometry hull =
++        Geo.union(List.of(Geo.box(c[0] - 0.65, c[1] - 0.65, c[0] + 0.65, c[1] + 0.65),
++            Geo.box(to[0] - 0.65, to[1] - 0.65, to[0] + 0.65, to[1] + 0.65))).convexHull();
++    board.pads.add(new Pad(5000, ball, (org.locationtech.jts.geom.Polygon) hull, "C9-1", Set.of(1)));
++    RoutingResult result = route(board);
++    Pad via = null;
++    for (Pad p : result.board.pads) {
++      if (p.isVia && p.boneOf == ball) {
++        via = p;
++      }
++    }
++    assertTrue(via != null, "the dog-bone of the ball is on the board");
++    final Pad v = via;
++    assertTrue(result.vias.stream().anyMatch(p -> p.padId == v.padId), "and its via is written");
++  }
+ }
+diff --git a/src/test/java/to/etc/weaveengine/plan/ContextTest.java b/src/test/java/to/etc/weaveengine/plan/ContextTest.java
+index 1962a51..a67d6a8 100644
+--- a/src/test/java/to/etc/weaveengine/plan/ContextTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/ContextTest.java
+@@ -749,4 +749,46 @@ class ContextTest {
+       }
+     }
+   }
++
++  /**
++   * Three balls of one array 1 mm apart and a pad of their net 10 mm off: without the array they
++   * are joined ball to ball and once to the pad; as a power net's balls each is joined to the pad
++   * (its own way out of the array). Two balls with nothing outside are joined to each other.
++   */
++  @Test
++  void aPowerNetsBallsAreEachJoinedFromOutsideTheirArray() {
++    List<Integer> pads = List.of(0, 1, 2, 3);
++    Map<Integer, double[]> at =
++        Map.of(0, new double[] {0, 0}, 1, new double[] {1, 0}, 2, new double[] {2, 0}, 3, new double[] {1, 10});
++    List<Context.PadPair> plain = Context.spanningPairs(pads, at, List.of(), Set.of(), null);
++    assertEquals(3, plain.size());
++    assertEquals(1, plain.stream().filter(pp -> pp.a() == 3 || pp.b() == 3).count());
++    List<Context.PadPair> fed = Context.spanningPairs(pads, at, List.of(), Set.of(), new int[] {0, 0, 0, -1});
++    assertEquals(3, fed.size());
++    for (Context.PadPair pp : fed) {
++      assertTrue(pp.a() == 3 || pp.b() == 3, "a ball joined to a ball");
++      assertTrue(pp.dist() < 11.0, "the real length is given");
++    }
++    List<Context.PadPair> alone =
++        Context.spanningPairs(List.of(0, 1), at, List.of(), Set.of(), new int[] {0, 0});
++    assertEquals(1, alone.size());
++    assertEquals(1.0, alone.get(0).dist(), 1e-9);
++  }
++
++  /** Of a BGA's nets, a wide one with balls in the array and a pad outside it is fed so. */
++  @Test
++  void theWideNetsWithBallsInAnArrayAreTheOnesFedFromOutside() {
++    Board board = DogboneTest.bga(8, Set.of());
++    // ball 10 and ball 11 onto net 10, which has its pad on the ring round the array too
++    for (Pad p : board.pads) {
++      if (p.padId == 11) {
++        p.netId = 10;
++      }
++    }
++    board.rules.netWidth.put(10, 0.5);
++    Map<Integer, Integer> fed = Context.powerBalls(board);
++    assertEquals(Map.of(10, 2), fed);
++    board.rules.netWidth.remove(10);
++    assertTrue(Context.powerBalls(board).isEmpty(), "a net of the default width is not");
++  }
+ }

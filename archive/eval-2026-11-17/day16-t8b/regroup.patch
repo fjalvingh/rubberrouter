@@ -1,0 +1,290 @@
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index 6290790..12bc3c5 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -4021,6 +4021,13 @@ public final class Router {
+       }
+     }
+     stage(ctx, "finished", now);
++    if (System.getProperty("we.rescue.debug") != null) {
++      List<String> open = new ArrayList<>();
++      for (int w : new java.util.TreeSet<>(ctx.unrouted)) {
++        open.add(ctx.board.netNames.get(ctx.conns.get(w).netId));
++      }
++      ctx.stages.add("  open at the end: " + open);
++    }
+     ctx.emitSnapshot(true, now.polylines());
+     ctx.report(
+         "finished",
+diff --git a/src/main/java/to/etc/rr/plan/Ripup.java b/src/main/java/to/etc/rr/plan/Ripup.java
+index 947534e..d2e1b66 100644
+--- a/src/main/java/to/etc/rr/plan/Ripup.java
++++ b/src/main/java/to/etc/rr/plan/Ripup.java
+@@ -3,12 +3,14 @@ package to.etc.rr.plan;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collection;
++import java.util.Comparator;
+ import java.util.HashMap;
+ import java.util.HashSet;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.Set;
++import java.util.TreeMap;
+ import java.util.TreeSet;
+ import to.etc.rr.board.Rules;
+ import to.etc.rr.geom.Geo;
+@@ -1138,6 +1140,14 @@ public final class Ripup {
+             return c != 0 ? c : Integer.compare(a, b);
+           });
+       int changed = 0;
++      if (DEBUG != null) {
++        for (int w : ctx.unrouted) {
++          Connection c = ctx.conns.get(w);
++          if (c != null && debug(ctx, c)) {
++            ctx.stages.add("  rescue debug, sweep " + sweep + ": " + ctx.board.netNames.get(c.netId) + " open; parent " + (c.parent != null) + ", held " + hold.contains(w) + ", broke " + ctx.broke.containsKey(w));
++          }
++        }
++      }
+       for (int w : open) {
+         Connection conn = ctx.conns.get(w);
+         if (conn != null && !conn.routed() && rescueOnce(ctx, conn, hold, failed)) {
+@@ -1160,6 +1170,10 @@ public final class Ripup {
+     if (way == null) {
+       way = Paths.find(ctx, conn, Paths.how().mode("relaxed"));
+     }
++    boolean dbg = DEBUG != null && debug(ctx, conn);
++    if (dbg) {
++      ctx.stages.add("  rescue debug: way " + (way == null ? "none" : way.blocking().size() + " blocking"));
++    }
+     if (way == null) {
+       return false; // walled in: nothing of the router's own to move
+     }
+@@ -1182,6 +1196,13 @@ public final class Ripup {
+     atEnds.remove(w);
+     boolean ends = false;
+     for (int round = 0; round < 3; round++) {
++      if (dbg) {
++        List<String> names = new ArrayList<>();
++        for (int x : move) {
++          names.add(ctx.board.netNames.get(ctx.conns.get(x).netId) + (hold.contains(x) ? " (held)" : ""));
++        }
++        ctx.stages.add("  rescue debug, round " + round + ": move " + names + ", at ends " + atEnds.size() + ", tried before " + failed.contains(new Try(w, move)));
++      }
+       for (int x : move) {
+         if (hold.contains(x)) {
+           return false;
+@@ -1220,13 +1241,29 @@ public final class Ripup {
+               int c = Double.compare(ctx.conns.get(a).airLen, ctx.conns.get(b).airLen);
+               return c != 0 ? c : Integer.compare(a, b);
+             });
++        boolean allBack = true;
+         for (int x : back) {
+           Connection cx = ctx.conns.get(x);
+           if (!Paths.place(
+               ctx, cx, Paths.find(ctx, cx, Paths.how().hardCap(true)), Paths.how().hardCap(true))) {
++            allBack = false;
+             break;
+           }
+         }
++        if (!allBack && REGROUP > 0 && pairsAll(ctx, conn, move)) {
++          // T8b: in once the others are out, and they do not go back one by one by the cheapest
++          // way left: all of them are laid again together, from where they were lifted.
++          ctx.undo();
++          List<Integer> wasIn = new ArrayList<>();
++          for (Object[] l : lifted) {
++            wasIn.add(((Connection) l[0]).wireId);
++          }
++          wasIn.sort(Comparator.comparingInt(back::indexOf));
++          boolean together = regroup(ctx, conn, wasIn, lifted, hold, dbg);
++          if (dbg) {
++            ctx.stages.add("  rescue debug: regrouped " + together);
++          }
++        }
+       }
+       boolean noWorse = true; // (no gate over-full that was not, or more)
+       for (var e : over(ctx).entrySet()) {
+@@ -1234,6 +1271,15 @@ public final class Ripup {
+           noWorse = false;
+         }
+       }
++      if (dbg) {
++        Set<Integer> newly = new TreeSet<>(ctx.unrouted);
++        newly.removeAll(openBefore);
++        List<String> names = new ArrayList<>();
++        for (int x : newly) {
++          names.add(ctx.board.netNames.get(ctx.conns.get(x).netId));
++        }
++        ctx.stages.add("  rescue debug: in " + in + ", routed " + conn.routed() + ", newly open " + names + ", no worse " + noWorse + ", refusals " + said.size());
++      }
+       if (conn.routed() && openBefore.containsAll(ctx.unrouted) && noWorse) {
+         ctx.trail = null;
+         return true;
+@@ -1264,6 +1310,166 @@ public final class Ripup {
+     return false;
+   }
+ 
++  /**
++   * T8b trial ({@code -Dwe.rescue.regroup=N}, 0: off): rounds of {@link #regroup}. Glasgow's stage 1
++   * (2026-12-16): a J6 pair goes in once the pairs in its way are lifted, and they do not go back
++   * one by one, each by the cheapest way left (round the connector's end), though the way under its
++   * near row is there; the try is undone and the pair stays open.
++   */
++  static final int REGROUP = Integer.getInteger("we.rescue.regroup", 0);
++
++  /** Whether {@code conn} and all of {@code move} are pairs' wide nets ({@link to.etc.rr.board.Board#prized}). */
++  private static boolean pairsAll(Context ctx, Connection conn, Set<Integer> move) {
++    Set<Integer> prized = ctx.board.prized;
++    if (!prized.contains(conn.netId)) {
++      return false;
++    }
++    for (int x : move) {
++      if (!prized.contains(ctx.conns.get(x).netId)) {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  /**
++   * {@code conn} and the connections of {@code others} (all out, nothing recorded) laid again
++   * together: a few rounds, each from the same state and undone if one of them does not go in. Who
++   * failed goes first in the next round, and the gates it found without room (its way with the
++   * gates priced, not forbidden) get a price for all of them, half a via a round, so that one of
++   * them takes another way. True with all in (what the last round laid is on the trail, {@link
++   * Context#record}); false with none of them in and a trail with nothing on it.
++   */
++  static boolean regroup(Context ctx, Connection conn, List<Integer> others, List<Object[]> lifted, Set<Integer> hold, boolean trace) {
++    List<Integer> group = new ArrayList<>();
++    group.add(conn.wireId);
++    group.addAll(others);
++    Map<Integer, Integer> fails = new HashMap<>();
++    Map<Integer, Map<Long, Double>> priced = new TreeMap<>(); // layer -> gate by its two vertices -> price
++    double step = 0.5 * ctx.params.viaCost;
++    for (int round = 0; round < REGROUP; round++) {
++      Map<Integer, Map<Integer, Double>> penalty = new HashMap<>();
++      for (var byLayer : priced.entrySet()) {
++        to.etc.rr.topo.PlanarMap m = ctx.layers.get(byLayer.getKey()).pmap;
++        Map<Integer, Double> on = new HashMap<>();
++        for (int e = 0; e < m.numEdges; e++) {
++          if (m.edgeKind[e] == to.etc.rr.topo.PlanarMap.GATE) {
++            Double v = byLayer.getValue().get(ends(m, e));
++            if (v != null) {
++              on.put(e, v);
++            }
++          }
++        }
++        penalty.put(byLayer.getKey(), on);
++      }
++      List<Integer> order = new ArrayList<>(group);
++      order.sort(
++          (a, b) -> {
++            int c = Integer.compare(fails.getOrDefault(b, 0), fails.getOrDefault(a, 0));
++            return c != 0 ? c : Integer.compare(group.indexOf(a), group.indexOf(b));
++          });
++      ctx.record();
++      List<Integer> out = new ArrayList<>();
++      for (int x : order) {
++        Connection cx = ctx.conns.get(x);
++        Paths.How how = Paths.how().hardCap(true);
++        how.penalty = penalty;
++        Plan way = Paths.find(ctx, cx, how);
++        Paths.How put = Paths.how().hardCap(true);
++        put.penalty = penalty;
++        if (way == null || !Paths.place(ctx, cx, way, put)) {
++          out.add(x);
++        }
++      }
++      if (trace) {
++        List<String> o = new ArrayList<>();
++        for (int x : order) {
++          o.add(ctx.board.netNames.get(ctx.conns.get(x).netId).replace("/FPGA/RAM + LVDS/", "") + (out.contains(x) ? " OUT" : ""));
++        }
++        int n = 0;
++        for (var m : priced.values()) {
++          n += m.size();
++        }
++        ctx.stages.add("  regroup round " + round + ": " + o + ", priced gates " + n);
++      }
++      if (out.isEmpty()) {
++        return true;
++      }
++      Set<Integer> join = new TreeSet<>(); // pairs on the gates without room of a way that failed
++      for (int x : out) {
++        fails.merge(x, 1, Integer::sum);
++        Connection cx = ctx.conns.get(x);
++        Paths.How soft = Paths.how();
++        soft.penalty = penalty;
++        Plan way = Paths.find(ctx, cx, soft);
++        if (trace) {
++          int full = 0, all = 0;
++          if (way != null) {
++            for (Route r : way.routes) {
++              for (int g : r.gates()) {
++                all++;
++                if (!ctx.layers.get(r.layer).state.fits(g, cx.weight, cx.netId)) {
++                  full++;
++                }
++              }
++            }
++          }
++          ctx.stages.add("    " + ctx.board.netNames.get(cx.netId).replace("/FPGA/RAM + LVDS/", "") + ": priced way " + (way == null ? "none" : full + " of " + all + " gates without room, " + way.routes.size() + " routes"));
++        }
++        if (way == null) {
++          continue;
++        }
++        for (Route r : way.routes) {
++          Layer l = ctx.layers.get(r.layer);
++          for (int g : r.gates()) {
++            if (!l.state.fits(g, cx.weight, cx.netId)) {
++              priced.computeIfAbsent(r.layer, k -> new HashMap<>()).merge(ends(l.pmap, g), step, Double::sum);
++              for (int y : l.state.gateOrder.get(g).toArray()) {
++                int whole = ctx.conns.get(y).whole();
++                if (!group.contains(whole) && !hold.contains(whole) && ctx.board.prized.contains(ctx.conns.get(whole).netId)) {
++                  join.add(whole);
++                }
++              }
++            }
++          }
++        }
++      }
++      ctx.undo();
++      // The group grows by the pairs in the way of who failed (lifted after the others: put back
++      // before them, as the caller puts back what it lifted last first).
++      for (int y : join) {
++        if (group.size() > MOST_MOVED) {
++          break;
++        }
++        Connection c = ctx.conns.get(y);
++        if (c.routed()) {
++          lifted.add(new Object[] {c, ctx.lift(c)});
++          group.add(y);
++        }
++      }
++      if (trace && !join.isEmpty()) {
++        ctx.stages.add("  regroup: the group now " + group.size());
++      }
++    }
++    ctx.record();
++    return false;
++  }
++
++  /** A gate by its two vertices, the same after the map has been changed and changed back. */
++  private static long ends(to.etc.rr.topo.PlanarMap m, int e) {
++    int a = m.edgeV[2 * e];
++    int b = m.edgeV[2 * e + 1];
++    return ((long) Math.min(a, b) << 32) | Math.max(a, b);
++  }
++
++  /** Scratch ({@code -Dwe.rescue.debug=TEXT}): the rescue's tries of the nets whose name holds TEXT, as stage lines. */
++  static final String DEBUG = System.getProperty("we.rescue.debug");
++
++  private static boolean debug(Context ctx, Connection c) {
++    String n = ctx.board.netNames.get(c.netId);
++    return n != null && n.contains(DEBUG);
++  }
++
+   /**
+    * The connections whose vias stand at an end of a gate of {@code way} that has no room for {@code
+    * conn}: such a gate may be empty and still too narrow, for what the via keeps clear, and then

@@ -1,0 +1,1887 @@
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 5224726..9e9cd44 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -45,6 +45,7 @@ import to.etc.weaveengine.plan.Ripup;
+ import to.etc.weaveengine.plan.Select;
+ import to.etc.weaveengine.plan.Slide;
+ import to.etc.weaveengine.plan.Stitch;
++import to.etc.weaveengine.plan.ViaBlame;
+ import to.etc.weaveengine.realize.Drc;
+ import to.etc.weaveengine.realize.Relax;
+ import to.etc.weaveengine.realize.Relax.Realized;
+@@ -55,6 +56,7 @@ import to.etc.weaveengine.topo.CostParams;
+ import to.etc.weaveengine.topo.PlanarMap;
+ import to.etc.weaveengine.topo.Runs;
+ import to.etc.weaveengine.topo.Runs.GatePath;
++import to.etc.weaveengine.topo.Site;
+ import to.etc.weaveengine.topo.Sites;
+ import to.etc.weaveengine.topo.TopoState;
+ import to.etc.weaveengine.util.Num;
+@@ -106,7 +108,7 @@ public final class Router {
+     public CostParams params;
+     public Options options;
+     public long seed;
+-    public int drcRounds = 4;
++    public int drcRounds = Integer.getInteger("we.t1.drcRounds", 4); // (T9 experiment: -Dwe.t1.drcRounds)
+     public boolean dropViolators = true;
+     public Integer workers;
+     public Progress progress;
+@@ -399,6 +401,15 @@ public final class Router {
+     Kept routing = keep(ctx, lines, violations, wireNet, maps);
+     // Why what is open is open (plan.Diagnosis): read from the states as they are, changing nothing.
+     List<Diagnosis.Open> whyOpen = Diagnosis.connections(ctx);
++    // T1 experiment (-Dwe.t1.viaBlame): whether the routed vias at the ends of the open connections'
++    // tight gates keep them out; tried on copies of the routing, which is not touched.
++    List<String> viaBlame = List.of();
++    if (ViaBlame.ON) {
++      viaBlame = ViaBlame.lines(ctx, ViaBlame.measure(ctx, whyOpen));
++      for (String line : viaBlame) {
++        System.err.println(line);
++      }
++    }
+     // The way out of an area array for what stays open (plan.Escape): drawn, and counted as open.
+     List<Escape.Made> escapes = new ArrayList<>();
+     List<Escape.Left> stuck = new ArrayList<>();
+@@ -882,6 +893,7 @@ public final class Router {
+     result.kept = routing;
+     result.wireCap = wireCap;
+     result.why = List.copyOf(why);
++    result.viaBlame = viaBlame;
+     result.escapes = List.copyOf(escapes);
+     result.stuck = List.copyOf(stuck);
+     // What became of the differential pairs (plan.Pairs): read from what was drawn, as the above.
+@@ -2030,11 +2042,104 @@ public final class Router {
+         String b = v.kind.equals("crossing") ? "" : short_ < 0.005 ? "<5um" : short_ < 0.03 ? "<30um" : short_ < 0.1 ? "<100um" : ">=100um";
+         by.merge(v.kind + b, 1, Integer::sum);
+       }
+-      kinds = " kinds " + by;
++      kinds = " kinds " + by + partners(ctx, now.violations());
+     }
+     ctx.stages.add(
+         what + " open " + ctx.unrouted.size() + " over " + Ripup.overCount(ctx)
+             + (now == null ? "" : " violations " + now.violations().size()) + kinds);
++    if (now != null && to.etc.weaveengine.realize.Relax.WHY) { // T9 measurement
++      for (Layer l : ctx.layers) {
++        List<String> found = to.etc.weaveengine.realize.Relax.WHY_FOUND.remove(l.state);
++        if (found != null) {
++          for (String f : found) {
++            ctx.stages.add("  " + l.name + " " + f);
++          }
++        }
++      }
++    }
++    if (now != null && what.equals("drawn") && to.etc.weaveengine.plan.Cuts.ON) { // T9 measurement
++      ctx.stages.addAll(to.etc.weaveengine.plan.Cuts.measure(ctx, now.polylines(), now.violations()));
++    }
++  }
++
++  /**
++   * T1 experiment ({@code -Dwe.t1.kinds}): the violations by what the trace came too near. {@code
++   * partners}: tt trace to trace (spacing, crossing); tv to a via the routing placed; tpv to copper
++   * put down before the routing (a dog-bone's via or stub, a plane via or stub, a way out, a via of
++   * the DSN); tpad to a pad of the board; tother to fixed copper, a keepout or the edge; and {@code
++   * via}: those with a via in them at all, tv and tpv's vias, and tt where a via (any, any net)
++   * stands within its radius and the distance asked of the two traces of the violation's place
++   * ({@code tt~via}). {@code pre}: tpv by what it is. Read only.
++   */
++  private static String partners(Context ctx, List<Drc.Violation> violations) {
++    Map<Integer, Pad> byId = new HashMap<>();
++    for (Pad p : ctx.board.pads) {
++      byId.put(p.padId, p);
++    }
++    List<double[]> vias = new ArrayList<>(); // x, y, radius, layer (-1: every layer)
++    for (Site site : ctx.layers.get(0).pmap.sites.values()) {
++      if (site.active()) {
++        vias.add(new double[] {site.centre[0], site.centre[1], ctx.board.rules.viaDiameter(site.net) / 2.0, -1});
++      }
++    }
++    for (Pad p : ctx.board.pads) {
++      if (p.isVia) {
++        double[] c = p.centre();
++        double r = p.radius != null ? p.radius : ctx.board.rules.viaDiameter(p.netId) / 2.0;
++        for (int l : p.layers == null ? Set.<Integer>of() : p.layers) {
++          vias.add(new double[] {c[0], c[1], r, l});
++        }
++      }
++    }
++    Map<String, Integer> by = new java.util.TreeMap<>();
++    Map<String, Integer> pre = new java.util.TreeMap<>();
++    for (String k : new String[] {"tt", "tv", "tpv", "tpad", "tother", "via", "tt~via"}) {
++      by.put(k, 0);
++    }
++    for (Drc.Violation v : violations) {
++      String k;
++      boolean via = false;
++      if (v.wires.length >= 2) {
++        k = "tt";
++        for (double[] c : vias) {
++          if ((c[3] < 0 || c[3] == v.layer) && Geo.hypot(v.at[0] - c[0], v.at[1] - c[1]) <= c[2] + v.required) {
++            via = true;
++            by.merge("tt~via", 1, Integer::sum);
++            break;
++          }
++        }
++      } else if (v.pad == null) {
++        k = "tother";
++      } else if (!byId.containsKey(v.pad.padId)) {
++        k = v.pad.isVia ? "tv" : "tother";
++        via = v.pad.isVia;
++      } else {
++        Pad p = v.pad;
++        String what = null;
++        if (p.fanout) {
++          what = "plane";
++        } else if (p.boneOf >= 0) {
++          Pad served = byId.get(p.boneOf);
++          Pad stands = served == null ? null : byId.get(served.boned);
++          what = ctx.board.planeNets.contains(p.netId) ? "plane"
++              : p.stubEnd || (stands != null && stands.stubEnd) ? "wayout" : "dogbone";
++        } else if (p.isVia) {
++          what = "dsn";
++        }
++        if (what == null) {
++          k = "tpad";
++        } else {
++          k = "tpv";
++          via = p.isVia;
++          pre.merge(what + (p.isVia ? "-via" : "-stub"), 1, Integer::sum);
++        }
++      }
++      by.merge(k, 1, Integer::sum);
++      if (via) {
++        by.merge("via", 1, Integer::sum);
++      }
++    }
++    return " partners " + by + " pre " + pre;
+   }
+ 
+   /** {@link #routeOnce(Context, int, boolean, boolean)} from nothing. */
+@@ -2102,7 +2207,7 @@ public final class Router {
+       }
+       ctx.report("design-rule repair", fix, drcRounds);
+       disturbed = true;
+-      if (opts.ripup) {
++      if (opts.ripup && !T9_GENTLE) {
+         Ripup.negotiate(ctx, ctx.rounds + 5);
+       }
+       Ripup.legalise(ctx);
+@@ -2491,11 +2596,21 @@ public final class Router {
+     return new Realized(lines, violations, wireNet);
+   }
+ 
++  /**
++   * T9 experiment ({@code -Dwe.t1.gentle}): the repair of a drawing that broke a rule does not
++   * negotiate; the gates narrowed at the violations are made legal (what is over-full there goes
++   * out and is put back where it fits), and nothing else moves.
++   */
++  static final boolean T9_GENTLE = Boolean.getBoolean("we.t1.gentle");
++
++  /** T9 experiment: the drawing's own repair rounds ({@code -Dwe.t1.relaxRounds}, default 4). */
++  static final int RELAX_ROUNDS = Integer.getInteger("we.t1.relaxRounds", 4);
++
+   private static LayerRealized realizeTask(Context ctx, Board board, int index) {
+     Layer layer = ctx.layers.get(index);
+     // Let each trace leave its pad through the edge it is heading for (M8).
+     Set<Integer> changed = Terminals.straighten(layer.state, board);
+-    Realized r = Relax.realize(layer.state, board);
++    Realized r = Relax.realize(layer.state, board, RELAX_ROUNDS);
+     return new LayerRealized(changed, r);
+   }
+ 
+diff --git a/src/main/java/to/etc/weaveengine/RoutingResult.java b/src/main/java/to/etc/weaveengine/RoutingResult.java
+index 265b43b..128a22a 100644
+--- a/src/main/java/to/etc/weaveengine/RoutingResult.java
++++ b/src/main/java/to/etc/weaveengine/RoutingResult.java
+@@ -50,6 +50,13 @@ public final class RoutingResult implements Ses.Routed {
+    */
+   public List<Diagnosis.Open> why = List.of();
+ 
++  /**
++   * T1 experiment ({@code -Dwe.t1.viaBlame}, else empty): per open connection and routed via at an
++   * end of its tight gates, whether it goes in with the via's connections lifted, and they back
++   * after it; the last line sums them up ({@code plan.ViaBlame}).
++   */
++  public List<String> viaBlame = List.of();
++
+   /**
+    * What became of each differential pair of the board, in the board's order: whether its two nets
+    * are routed, how long, on which layers, with how many vias ({@code plan.Pairs}). The pairs are
+diff --git a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+index a72c1f9..900ffde 100644
+--- a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
++++ b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+@@ -219,6 +219,9 @@ public final class DumpRoute {
+       why.add(m);
+     }
+     dump.put("why", why);
++    if (!result.viaBlame.isEmpty()) { // (T1 experiment, -Dwe.t1.viaBlame)
++      dump.put("via_blame", result.viaBlame);
++    }
+     // the differential pairs: what the input asks of each, and how its two nets came out
+     // (plan.Pairs)
+     List<Object> pairs = new ArrayList<>();
+diff --git a/src/main/java/to/etc/weaveengine/bench/Perturb.java b/src/main/java/to/etc/weaveengine/bench/Perturb.java
+index 9519eb9..769e21a 100644
+--- a/src/main/java/to/etc/weaveengine/bench/Perturb.java
++++ b/src/main/java/to/etc/weaveengine/bench/Perturb.java
+@@ -330,7 +330,15 @@ public final class Perturb {
+             // (should a run not fit its heap: what filled it, beside the run's other files)
+             "-XX:+HeapDumpOnOutOfMemoryError",
+             "-XX:HeapDumpPath=" + dir,
+-            "-Djava.awt.headless=true",
++            "-Djava.awt.headless=true"));
++    // (the router's experiment switches, -Dwe.*, go to every run as they were given to the set)
++    for (String name : new java.util.TreeSet<>(System.getProperties().stringPropertyNames())) {
++      if (name.startsWith("we.")) {
++        cmd.add("-D" + name + "=" + System.getProperty(name));
++      }
++    }
++    cmd.addAll(
++        List.of(
+             "-cp",
+             cp,
+             DumpRoute.class.getName(),
+diff --git a/src/main/java/to/etc/weaveengine/plan/Ripup.java b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+index 59539da..7878134 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Ripup.java
++++ b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+@@ -289,12 +289,13 @@ public final class Ripup {
+           todo.add(w);
+         }
+       }
++      boolean rippedFirst = REPAIR_ORDER && maxRounds != null;
+       todo.sort(
+           (a, b) -> {
+             boolean ra = whole.contains(a);
+             boolean rb = whole.contains(b);
+             if (ra != rb) {
+-              return ra ? 1 : -1;
++              return ra != rippedFirst ? 1 : -1;
+             }
+             Connection ca = ctx.conns.get(a);
+             Connection cb = ctx.conns.get(b);
+@@ -373,6 +374,12 @@ public final class Ripup {
+     return "obs" + obs;
+   }
+ 
++  /**
++   * T9 experiment ({@code -Dwe.t1.repairOrder}): in the short negotiations of the drawing's repair,
++   * the wires just ripped are placed again before the connections that were open.
++   */
++  static final boolean REPAIR_ORDER = Boolean.getBoolean("we.t1.repairOrder");
++
+   /** T1 experiment: the main negotiation's price cap in crossing penalties (0: as the parameters say). */
+   static final double T1_CAP = Double.parseDouble(System.getProperty("we.t1.cap", "0"));
+ 
+diff --git a/src/main/java/to/etc/weaveengine/realize/Drc.java b/src/main/java/to/etc/weaveengine/realize/Drc.java
+index ffa0d67..34271b4 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Drc.java
++++ b/src/main/java/to/etc/weaveengine/realize/Drc.java
+@@ -53,6 +53,15 @@ public final class Drc {
+     public final double[] at;
+     public final int layer;
+ 
++    /**
++     * For a "clearance": the copper the trace came too near, a pad (a via is a pad too) or else an
++     * obstacle; null for the other kinds. Only read by reports (the T1 count by partner, {@code
++     * -Dwe.t1.kinds}).
++     */
++    public Pad pad;
++
++    public Obstacle obstacle;
++
+     public Violation(String kind, int[] wires, double distance, double required, double[] at, int layer) {
+       this.kind = kind;
+       this.wires = wires;
+@@ -84,7 +93,7 @@ public final class Drc {
+    * Copper of a layer: its shape and net, what it asks of its own beyond the rules ({@link
+    * Rules#apart}: 0, nothing) and what it is to them.
+    */
+-  private record Copper(Geometry shape, int net, double own, Locals.Side side) {}
++  private record Copper(Geometry shape, int net, double own, Locals.Side side, Pad pad, Obstacle obstacle) {}
+ 
+   /** The copper of a layer: pads, then obstacles. */
+   private static List<Copper> copper(Board board, int layer) {
+@@ -92,10 +101,10 @@ public final class Drc {
+     List<Copper> copper = new ArrayList<>();
+     for (Pad p : board.padsOn(layer)) {
+       int kind = p.isVia ? Locals.VIA : Locals.PAD;
+-      copper.add(new Copper(p.shape, p.netId, p.clearance, Rules.side(p.netId, kind, layer, rules.maskOf(p.shape, layer))));
++      copper.add(new Copper(p.shape, p.netId, p.clearance, Rules.side(p.netId, kind, layer, rules.maskOf(p.shape, layer)), p, null));
+     }
+     for (Obstacle o : board.obstaclesOn(layer)) {
+-      copper.add(new Copper(o.shape, o.netId, o.clearance, Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer))));
++      copper.add(new Copper(o.shape, o.netId, o.clearance, Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer)), null, o));
+     }
+     return copper;
+   }
+@@ -180,14 +189,17 @@ public final class Drc {
+           double need = need(rules, p.side(), copper.get(c).side(), copper.get(c).own()) + p.half();
+           double dist = p.line().distance(copper.get(c).shape());
+           if (dist < need - slack) {
+-            out.add(
++            Violation v =
+                 new Violation(
+                     "clearance",
+                     new int[] {p.wire()},
+                     dist,
+                     need,
+                     closest(p.line(), copper.get(c).shape()),
+-                    layer));
++                    layer);
++            v.pad = copper.get(c).pad();
++            v.obstacle = copper.get(c).obstacle();
++            out.add(v);
+           }
+         }
+       }
+diff --git a/src/main/java/to/etc/weaveengine/realize/Relax.java b/src/main/java/to/etc/weaveengine/realize/Relax.java
+index cba0b66..4c0a3bf 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Relax.java
++++ b/src/main/java/to/etc/weaveengine/realize/Relax.java
+@@ -108,8 +108,37 @@ public final class Relax {
+ 
+     /** Out: what two neighbouring wires keep from each other at a vertex ({@code Run.spacing}). */
+     Spacing spacing;
++
++    /** In: find the near discs ({@link #NEAR}). */
++    boolean near;
++
++    /** Out, with {@link #near}: per disc found, (wire, x and y on its trace, centre x and y, radius). */
++    List<double[]> nearCuts;
+   }
+ 
++  /**
++   * T9 experiment ({@code -Dwe.t1.near}): discs from the corners of the map near a trace that its
++   * own triangles do not give it. 0: off; 1: these in place of the repair's discs from the check;
++   * 2: both.
++   */
++  public static final int NEAR = Integer.getInteger("we.t1.near", 0);
++
++  /**
++   * T9 experiment ({@code -Dwe.t1.apex}): each wire also keeps clear of the far corner beyond the
++   * side of each of its triangles that it does not cross ({@code Run.apex}).
++   */
++  public static final boolean APEX = Boolean.getBoolean("we.t1.apex");
++
++  /**
++   * T9 experiment ({@code -Dwe.t1.portal}): a trace the repair's discs push out of its own corridor
++   * (across one of its gates outside the stretch its discs leave it) loses the nearest such disc.
++   */
++  public static final boolean PORTAL = Boolean.getBoolean("we.t1.portal");
++
++
++  /** T9 experiment ({@code -Dwe.t1.nearExits}): the near discs also round where other traces leave their pads. */
++  public static final boolean NEAR_EXITS = Boolean.getBoolean("we.t1.nearExits");
++
+   /** The centreline distance two neighbouring wires keep at a vertex of the map. */
+   interface Spacing {
+     double of(int w1, int w2, int vertex);
+@@ -582,6 +611,12 @@ public final class Relax {
+           if (vertex == was[side]) {
+             continue;
+           }
++          if (APEX && i >= 1 && was[side] >= 0) {
++            Making ap = apex(w, steps, i, e, k, was[side], vertex, side == 0);
++            if (ap != null) {
++              out.add(ap);
++            }
++          }
+           boolean roundVia = r > 0.0 && hole.containsKey(vertex);
+           if (roundVia
+               && hole.get(was[side]) == hole.get(vertex)
+@@ -621,6 +656,106 @@ public final class Relax {
+       return discs;
+     }
+ 
++    /**
++     * T9 experiment ({@link #APEX}): the far corner of the triangle beyond the side of triangle t
++     * (step i) that the wire does not cross, the side between {@code a} (on the wire's previous
++     * gate) and {@code b} (on gate e). The wire passes it on that side, between a and b; it keeps
++     * from it a spacing for every wire between: those beyond it towards that side on its two gates
++     * (they cross the side) and those cutting the corner in the triangle beyond. Null if there is
++     * no such corner (the side is copper) or it is the wire's own.
++     */
++    Making apex(int w, List<Step> steps, int i, int e, int k, int a, int b, boolean left) {
++      int t = steps.get(i).tri();
++      int ePrev = steps.get(i - 1).edge();
++      if (t < 0) {
++        return null;
++      }
++      int side = -1;
++      for (int j = 0; j < 3; j++) {
++        int ej = pmap.triE[3 * t + j];
++        if (ej != e && ej != ePrev) {
++          side = ej;
++        }
++      }
++      if (side < 0 || pmap.edgeKind[side] != PlanarMap.GATE) {
++        return null;
++      }
++      int sa = pmap.edgeV[2 * side];
++      int sb = pmap.edgeV[2 * side + 1];
++      if (!((sa == a && sb == b) || (sa == b && sb == a))) {
++        return null;
++      }
++      int beyond = pmap.edgeT[2 * side] == t ? pmap.edgeT[2 * side + 1] : pmap.edgeT[2 * side];
++      if (beyond < 0) {
++        return null;
++      }
++      int apex = -1;
++      int kApex = -1;
++      for (int j = 0; j < 3; j++) {
++        int q = pmap.triV[3 * beyond + j];
++        if (q != sa && q != sb) {
++          apex = q;
++          kApex = j;
++        }
++      }
++      if (apex < 0 || own.get(w).contains(apex) || Math.abs(pmap.vx[apex]) > 1e6) {
++        return null;
++      }
++      int net = wireNet.get(w);
++      Site site = hole.get(apex);
++      if (site != null && (!site.active() || site.net == net)) {
++        return null;
++      }
++      Locals.Place p = view == null ? null : place(apex);
++      // What lies between: the wires cutting the same corner of t as w, further from it (between w
++      // and the side), and those cutting the apex's corner beyond. (A wire that crosses the side
++      // goes round one of its two ends, not between w and the apex.)
++      int c = -1;
++      int kc = -1;
++      for (int j = 0; j < 3; j++) {
++        int q = pmap.triV[3 * t + j];
++        if (q != a && q != b) {
++          c = q;
++          kc = j;
++        }
++      }
++      if (c < 0) {
++        return null;
++      }
++      IntList gate = order.get(e);
++      int fromC = c == pmap.edgeV[2 * e] ? k : gate.size() - 1 - k;
++      int outer = Math.max(0, state.corner[3 * t + kc] - 1 - fromC);
++      double r = beside(w, p);
++      for (int j = 1; j <= outer; j++) {
++        int x = c == pmap.edgeV[2 * e] ? gate.get(k + j) : gate.get(k - j);
++        r += spacing(x, w, p);
++      }
++      r += state.corner[3 * beyond + kApex] * d;
++      double[] at = vxy(apex);
++      if (site != null) {
++        at = site.centre;
++        Sites.Keep vk = viaKeep.get(apex);
++        if (vk != null) {
++          r = pyMax(r, vk.keep() + beside(w, p));
++        }
++      }
++      return new Making(at, r, left, -1, e, k, 1.5 * Math.PI, false);
++    }
++
++    /** The wires of gate e from place k (not included) towards its end {@code end}. */
++    private void collect(int e, int k, int end, Set<Integer> into) {
++      IntList gate = order.get(e);
++      if (end == pmap.edgeV[2 * e]) {
++        for (int j = k - 1; j >= 0; j--) {
++          into.add(gate.get(j));
++        }
++      } else {
++        for (int j = k + 1; j < gate.size(); j++) {
++          into.add(gate.get(j));
++        }
++      }
++    }
++
+     /**
+      * Distance the wire at place k of gate e keeps from where {@code other} leaves its pad at
+      * {@code vertex}: a spacing for every wire in between.
+@@ -876,6 +1011,388 @@ public final class Relax {
+       return near;
+     }
+ 
++    /**
++     * The near discs ({@link #NEAR}): for each trace and each corner of the map (or via) within six
++     * pitches of it that is not one of its own discs, the distance the trace has to keep from it by
++     * what lies between them (the traces of other nets the straight line from the corner to the
++     * trace crosses, as {@link #keep} counts them on a gate), where the trace comes nearer than
++     * that and the line runs through free space. Each as (wire, foot x, y, centre x, y, radius).
++     */
++    List<double[]> nearCuts() {
++      List<double[]> exitsNow = new ArrayList<>();
++      for (var e : where.entrySet()) {
++        List<Step> path = state.wirePath.get(e.getKey());
++        if (path == null) {
++          continue;
++        }
++        double[] a = point(path.get(0).edge(), e.getValue()[0]);
++        double[] b = point(path.get(path.size() - 1).edge(), e.getValue()[1]);
++        exitsNow.add(new double[] {e.getKey(), a[0], a[1]});
++        exitsNow.add(new double[] {e.getKey(), b[0], b[1]});
++      }
++      exitPoints = exitsNow;
++      double reach = 6.0 * d;
++      double cell = reach;
++      Map<Long, IntList> vgrid = new HashMap<>();
++      for (int v = 0; v < pmap.numVertices; v++) {
++        if (Math.abs(pmap.vx[v]) > 1e6) {
++          continue;
++        }
++        vgrid.computeIfAbsent(key(pmap.vx[v], pmap.vy[v], cell), k -> new IntList(4)).add(v);
++      }
++      // the segments of the traces, and the sides of the copper (walls and pad edges)
++      Map<Long, List<int[]>> sgrid = new HashMap<>();
++      for (var e : lines.entrySet()) {
++        List<double[]> line = e.getValue();
++        for (int i = 0; i + 1 < line.size(); i++) {
++          addBox(sgrid, line.get(i), line.get(i + 1), cell, new int[] {e.getKey(), i});
++        }
++      }
++      Map<Long, List<int[]>> wgrid = new HashMap<>();
++      for (int e = 0; e < pmap.numEdges; e++) {
++        if (pmap.edgeKind[e] == PlanarMap.GATE || (pmap.edgeT[2 * e] < 0 && pmap.edgeT[2 * e + 1] < 0)) {
++          continue;
++        }
++        int u = pmap.edgeV[2 * e];
++        int v = pmap.edgeV[2 * e + 1];
++        if (u < 0 || Math.abs(pmap.vx[u]) > 1e6 || Math.abs(pmap.vx[v]) > 1e6) {
++          continue;
++        }
++        addBox(wgrid, vxy(u), vxy(v), cell, new int[] {e});
++      }
++      List<double[]> out = new ArrayList<>();
++      for (var entry : lines.entrySet()) {
++        int w = entry.getKey();
++        List<double[]> line = entry.getValue();
++        if (line.size() < 2) {
++          continue;
++        }
++        int net = wireNet.get(w);
++        Set<Integer> mine = new HashSet<>();
++        for (Disc disc : sleeves.getOrDefault(w, List.of())) {
++          if (disc.vertex() >= 0) {
++            mine.add(disc.vertex());
++            Site site = hole.get(disc.vertex());
++            if (site != null) {
++              for (int q : site.verts) {
++                mine.add(q);
++              }
++            }
++          }
++        }
++        Set<Integer> skip = own.getOrDefault(w, Set.of());
++        Set<Site> sitesDone = new HashSet<>();
++        double x0 = Double.POSITIVE_INFINITY, y0 = x0, x1 = -x0, y1 = -x0;
++        for (double[] p : line) {
++          x0 = Math.min(x0, p[0]);
++          y0 = Math.min(y0, p[1]);
++          x1 = Math.max(x1, p[0]);
++          y1 = Math.max(y1, p[1]);
++        }
++        Set<Integer> cand = new java.util.TreeSet<>();
++        for (long ix = (long) Math.floor((x0 - reach) / cell); ix <= (long) Math.floor((x1 + reach) / cell); ix++) {
++          for (long iy = (long) Math.floor((y0 - reach) / cell); iy <= (long) Math.floor((y1 + reach) / cell); iy++) {
++            IntList got = vgrid.get((ix << 32) ^ (iy & 0xffffffffL));
++            if (got != null) {
++              for (int i = 0; i < got.size(); i++) {
++                cand.add(got.get(i));
++              }
++            }
++          }
++        }
++        for (int v : cand) {
++          if (mine.contains(v) || skip.contains(v)) {
++            continue;
++          }
++          Site site = hole.get(v);
++          double[] c;
++          if (site != null) {
++            if (!site.active() || site.net == net || !sitesDone.add(site)) {
++              continue;
++            }
++            c = site.centre;
++          } else {
++            c = vxy(v);
++          }
++          double[] foot = nearestOn(line, c);
++          double dist = Geo.hypot(foot[0] - c[0], foot[1] - c[1]);
++          if (dist >= reach || dist < 1e-9) {
++            continue;
++          }
++          Locals.Place p = view == null ? null : place(v);
++          // what lies between: the traces of other nets crossing the line from the corner
++          List<double[]> between = new ArrayList<>(); // (distance from c, wire)
++          Set<Integer> seen = new HashSet<>();
++          forCells(sgrid, c, foot, cell, item -> {
++            int x = item[0];
++            if (x == w || seen.contains(x)) {
++              return;
++            }
++            Integer xn = wireNet.get(x);
++            if (xn == null || (xn >= 0 && xn == net)) {
++              return;
++            }
++            List<double[]> lx = lines.get(x);
++            double[] a = lx.get(item[1]);
++            double[] b = lx.get(item[1] + 1);
++            double t = crossAt(c, foot, a, b);
++            if (t >= 0) {
++              seen.add(x);
++              between.add(new double[] {t, x});
++            }
++          });
++          between.sort((a, b) -> Double.compare(a[0], b[0]));
++          double r;
++          if (between.isEmpty()) {
++            r = site != null ? 0.0 : beside(w, p);
++          } else {
++            int first = (int) between.get(0)[1];
++            r = site != null ? 0.0 : beside(first, p);
++            for (int i = 1; i < between.size(); i++) {
++              r += spacing((int) between.get(i - 1)[1], (int) between.get(i)[1], p);
++            }
++            r += spacing((int) between.get(between.size() - 1)[1], w, p);
++          }
++          if (site != null) {
++            Sites.Keep vk = viaKeep.get(v);
++            if (vk != null) {
++              r = pyMax(r, vk.keep() + beside(w, p));
++            }
++          }
++          if (dist >= r - 1e-4) {
++            continue;
++          }
++          // through free space only: no side of the copper between the corner and the trace
++          boolean[] blocked = {false};
++          int vv = v;
++          Site vs = site;
++          forCells(wgrid, c, foot, cell, item -> {
++            if (blocked[0]) {
++              return;
++            }
++            int e = item[0];
++            int a = pmap.edgeV[2 * e];
++            int b = pmap.edgeV[2 * e + 1];
++            if (a == vv || b == vv || (vs != null && (hole.get(a) == vs || hole.get(b) == vs))) {
++              return;
++            }
++            double t = crossAt(c, foot, vxy(a), vxy(b));
++            if (t > 1e-6 && t < 1 - 1e-6) {
++              blocked[0] = true;
++            }
++          });
++          if (blocked[0]) {
++            continue;
++          }
++          out.add(new double[] {w, foot[0], foot[1], c[0], c[1], r});
++        }
++        if (NEAR_EXITS) {
++          // where the traces of other nets leave their pads nearby
++          for (var ex : exitPoints) {
++            int x = (int) ex[0];
++            Integer xn = wireNet.get(x);
++            if (x == w || xn == null || (xn >= 0 && xn == net)) {
++              continue;
++            }
++            double[] c = {ex[1], ex[2]};
++            if (c[0] < x0 - reach || c[0] > x1 + reach || c[1] < y0 - reach || c[1] > y1 + reach) {
++              continue;
++            }
++            double[] foot = nearestOn(line, c);
++            double dist = Geo.hypot(foot[0] - c[0], foot[1] - c[1]);
++            if (dist >= reach || dist < 1e-9) {
++              continue;
++            }
++            Locals.Place p = view == null ? null : board.rules.locals.placeAt(c[0], c[1], pmap.layer);
++            List<double[]> between = new ArrayList<>();
++            Set<Integer> seen = new HashSet<>();
++            seen.add(x);
++            forCells(sgrid, c, foot, cell, item -> {
++              int y = item[0];
++              if (y == w || seen.contains(y)) {
++                return;
++              }
++              Integer yn = wireNet.get(y);
++              if (yn == null || (yn >= 0 && yn == net)) {
++                return;
++              }
++              List<double[]> ly = lines.get(y);
++              double t = crossAt(c, foot, ly.get(item[1]), ly.get(item[1] + 1));
++              if (t > 1e-6) {
++                seen.add(y);
++                between.add(new double[] {t, y});
++              }
++            });
++            between.sort((a, b) -> Double.compare(a[0], b[0]));
++            double r = 0.0;
++            int prev = x;
++            for (double[] b : between) {
++              r += spacing(prev, (int) b[1], p);
++              prev = (int) b[1];
++            }
++            r += spacing(prev, w, p);
++            if (dist >= r - 1e-4) {
++              continue;
++            }
++            out.add(new double[] {w, foot[0], foot[1], c[0], c[1], r});
++          }
++        }
++      }
++      return out;
++    }
++
++    /** Where each trace leaves its two pads: (wire, x, y). */
++    List<double[]> exitPoints = List.of();
++
++    private static long key(double x, double y, double cell) {
++      long ix = (long) Math.floor(x / cell);
++      long iy = (long) Math.floor(y / cell);
++      return (ix << 32) ^ (iy & 0xffffffffL);
++    }
++
++    private static void addBox(Map<Long, List<int[]>> grid, double[] a, double[] b, double cell, int[] item) {
++      for (long ix = (long) Math.floor(Math.min(a[0], b[0]) / cell); ix <= (long) Math.floor(Math.max(a[0], b[0]) / cell); ix++) {
++        for (long iy = (long) Math.floor(Math.min(a[1], b[1]) / cell); iy <= (long) Math.floor(Math.max(a[1], b[1]) / cell); iy++) {
++          grid.computeIfAbsent((ix << 32) ^ (iy & 0xffffffffL), k -> new ArrayList<>()).add(item);
++        }
++      }
++    }
++
++    private static void forCells(Map<Long, List<int[]>> grid, double[] a, double[] b, double cell, java.util.function.Consumer<int[]> f) {
++      Set<int[]> done = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
++      for (long ix = (long) Math.floor(Math.min(a[0], b[0]) / cell); ix <= (long) Math.floor(Math.max(a[0], b[0]) / cell); ix++) {
++        for (long iy = (long) Math.floor(Math.min(a[1], b[1]) / cell); iy <= (long) Math.floor(Math.max(a[1], b[1]) / cell); iy++) {
++          List<int[]> got = grid.get((ix << 32) ^ (iy & 0xffffffffL));
++          if (got != null) {
++            for (int[] item : got) {
++              if (done.add(item)) {
++                f.accept(item);
++              }
++            }
++          }
++        }
++      }
++    }
++
++    /** Where segment a-b crosses segment c-d, as the fraction along c-d; -1 if it does not. */
++    private static double crossAt(double[] c, double[] d, double[] a, double[] b) {
++      double rx = d[0] - c[0];
++      double ry = d[1] - c[1];
++      double sx = b[0] - a[0];
++      double sy = b[1] - a[1];
++      double den = rx * sy - ry * sx;
++      if (Math.abs(den) < 1e-15) {
++        return -1;
++      }
++      double qx = a[0] - c[0];
++      double qy = a[1] - c[1];
++      double t = (qx * sy - qy * sx) / den;
++      double u = (qx * ry - qy * rx) / den;
++      return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : -1;
++    }
++
++    private static double[] nearestOn(List<double[]> line, double[] c) {
++      double best = Double.POSITIVE_INFINITY;
++      double[] at = line.get(0);
++      for (int i = 0; i + 1 < line.size(); i++) {
++        double[] p = line.get(i);
++        double[] q = line.get(i + 1);
++        double dx = q[0] - p[0];
++        double dy = q[1] - p[1];
++        double l2 = dx * dx + dy * dy;
++        double t = l2 == 0 ? 0 : Math.max(0, Math.min(1, ((c[0] - p[0]) * dx + (c[1] - p[1]) * dy) / l2));
++        double x = p[0] + t * dx;
++        double y = p[1] + t * dy;
++        double g = Geo.hypot(x - c[0], y - c[1]);
++        if (g < best) {
++          best = g;
++          at = new double[] {x, y};
++        }
++      }
++      return at;
++    }
++
++    /**
++     * {@code discs} with the repair's discs in: each between the two discs the trace touched either
++     * side of the trouble, after the last one on its own side that the trace passes before it (and
++     * never among the window ends, the first two and last two).
++     */
++    List<Disc> insertCuts(List<Disc> discs, List<Cut> mine) {
++      for (int c = mine.size() - 1; c >= 0; c--) {
++        Cut cut = mine.get(c);
++        // A disc round a vertex of the wire's own route: the wire passes that on the side its
++        // route says, and all the repair can ask there is more room. (By where the trace ran, a
++        // disc of its own could come to stand on the other side of it, and the string went wild.)
++        boolean own = false;
++        for (int j = 0; j < discs.size(); j++) {
++          Disc dj = discs.get(j);
++          if (dj.vertex() >= 0 && Math.abs(dj.x() - cut.x()) < 1e-5 && Math.abs(dj.y() - cut.y()) < 1e-5) {
++            own = true;
++            if (dj.r() < cut.r()) {
++              discs.set(j, new Disc(dj.x(), dj.y(), cut.r(), dj.left(), dj.vertex(), dj.e(), dj.k(), dj.swept(), dj.place()));
++            }
++          }
++        }
++        if (own) {
++          continue;
++        }
++        int i = Math.min(Math.max(cut.place(), 1), discs.size() - 3);
++        double far = (cut.x() - cut.ox()) * cut.dx() + (cut.y() - cut.oy()) * cut.dy();
++        for (int j = i + 1; j < Math.min(cut.until(), discs.size() - 2); j++) {
++          Disc dj = discs.get(j);
++          if (dj.left() == cut.left()
++              && (dj.x() - cut.ox()) * cut.dx() + (dj.y() - cut.oy()) * cut.dy() < far) {
++            i = j;
++          }
++        }
++        discs.add(
++            i + 1,
++            new Disc(cut.x(), cut.y(), cut.r(), cut.left(), -1, -1, 0, 1.5 * Math.PI, cut.place()));
++      }
++      return discs;
++    }
++
++    /**
++     * T9 experiment ({@link #PORTAL}): where the trace of wire w crosses one of its gates outside the
++     * stretch its own discs leave it there (or not at all), that point; else null.
++     */
++    double[] outOfCorridor(int w, List<double[]> line) {
++      if (line == null || line.size() < 2) {
++        return null;
++      }
++      for (Step st : state.wirePath.get(w)) {
++        int e = st.edge();
++        if (pmap.edgeKind[e] != PlanarMap.GATE) {
++          continue;
++        }
++        int u = pmap.edgeV[2 * e];
++        int v = pmap.edgeV[2 * e + 1];
++        int k = order.get(e).index(w);
++        if (k < 0) {
++          continue;
++        }
++        double lo = keep(e, u)[k];
++        double hi = pmap.edgeLen[e] - keep(e, v)[k];
++        double[] a = vxy(u);
++        double[] b = vxy(v);
++        double best = Double.NaN;
++        for (int i = 0; i + 1 < line.size(); i++) {
++          double t = crossAt(a, b, line.get(i), line.get(i + 1));
++          if (t >= 0) {
++            best = t * pmap.edgeLen[e];
++            break;
++          }
++        }
++        if (Double.isNaN(best)) {
++          return point(e, pmap.edgeLen[e] / 2.0);
++        }
++        if (best < lo - 1e-3 || best > hi + 1e-3) {
++          return point(e, best);
++        }
++      }
++      return null;
++    }
++
+     Map<Integer, List<double[]>> relax(Report report) {
+       // A wire's discs, and its trace pulled against them, follow from the wires on its own gates
+       // and from the map. Relaxation is run many times over a layer in which little has changed
+@@ -899,43 +1416,9 @@ public final class Relax {
+           memo.put(w, had);
+         }
+         fresh.put(w, had);
+-        List<Disc> discs = new ArrayList<>(had.discs);
+-        sleeves.put(w, discs);
+-        // Discs from the repair loop. Each goes between the two discs the trace touched either side
+-        // of the trouble: after the last one on its own side that the trace passes before it (and
+-        // never among the window ends, the first two and last two).
+         List<Cut> mine = sortedCuts(cuts == null ? null : cuts.get(w));
+-        for (int c = mine.size() - 1; c >= 0; c--) {
+-          Cut cut = mine.get(c);
+-          // A disc round a vertex of the wire's own route: the wire passes that on the side its
+-          // route says, and all the repair can ask there is more room. (By where the trace ran, a
+-          // disc of its own could come to stand on the other side of it, and the string went wild.)
+-          boolean own = false;
+-          for (int j = 0; j < discs.size(); j++) {
+-            Disc dj = discs.get(j);
+-            if (dj.vertex() >= 0 && Math.abs(dj.x() - cut.x()) < 1e-5 && Math.abs(dj.y() - cut.y()) < 1e-5) {
+-              own = true;
+-              if (dj.r() < cut.r()) {
+-                discs.set(j, new Disc(dj.x(), dj.y(), cut.r(), dj.left(), dj.vertex(), dj.e(), dj.k(), dj.swept(), dj.place()));
+-              }
+-            }
+-          }
+-          if (own) {
+-            continue;
+-          }
+-          int i = Math.min(Math.max(cut.place(), 1), discs.size() - 3);
+-          double far = (cut.x() - cut.ox()) * cut.dx() + (cut.y() - cut.oy()) * cut.dy();
+-          for (int j = i + 1; j < Math.min(cut.until(), discs.size() - 2); j++) {
+-            Disc dj = discs.get(j);
+-            if (dj.left() == cut.left()
+-                && (dj.x() - cut.ox()) * cut.dx() + (dj.y() - cut.oy()) * cut.dy() < far) {
+-              i = j;
+-            }
+-          }
+-          discs.add(
+-              i + 1,
+-              new Disc(cut.x(), cut.y(), cut.r(), cut.left(), -1, -1, 0, 1.5 * Math.PI, cut.place()));
+-        }
++        List<Disc> discs = insertCuts(new ArrayList<>(had.discs), mine);
++        sleeves.put(w, discs);
+         Pulled pulled = had.pulled.get(mine);
+         if (pulled == null) {
+           first.put(w, discs);
+@@ -946,6 +1429,41 @@ public final class Relax {
+         }
+       }
+       pull(first, false);
++      if (PORTAL && cuts != null) {
++        // A trace the repair's discs have pushed out of its own corridor (across a gate outside the
++        // stretch its discs leave it) loses the disc nearest that gate, and is pulled again.
++        for (int pass = 0; pass < 3; pass++) {
++          Map<Integer, List<Disc>> again = new LinkedHashMap<>();
++          for (int w : first.keySet()) {
++            Map<CutKey, Cut> mine = cuts.get(w);
++            if (mine == null || mine.isEmpty()) {
++              continue;
++            }
++            double[] out = outOfCorridor(w, lines.get(w));
++            if (out == null) {
++              continue;
++            }
++            CutKey worst = null;
++            double near = Double.POSITIVE_INFINITY;
++            for (var e : mine.entrySet()) {
++              double g = Geo.hypot(e.getValue().x() - out[0], e.getValue().y() - out[1]) - e.getValue().r();
++              if (g < near) {
++                near = g;
++                worst = e.getKey();
++              }
++            }
++            mine.remove(worst);
++            // (this wire's discs again: its sleeve and the cuts it keeps)
++            List<Disc> discs = insertCuts(new ArrayList<>(fresh.get(w).discs), sortedCuts(mine));
++            sleeves.put(w, discs);
++            again.put(w, discs);
++          }
++          if (again.isEmpty()) {
++            break;
++          }
++          pull(again, false);
++        }
++      }
+       for (int w : first.keySet()) {
+         List<Cut> mine = sortedCuts(cuts == null ? null : cuts.get(w));
+         fresh.get(w).pulled.put(mine, new Pulled(lines.get(w), where.get(w), touch.get(w)));
+@@ -980,6 +1498,9 @@ public final class Relax {
+       if (report != null) {
+         report.touched = touch;
+         report.spacing = this::spacing;
++        if (report.near) {
++          report.nearCuts = nearCuts();
++        }
+       }
+       Map<Integer, List<double[]>> result = new LinkedHashMap<>();
+       List<Pressed> pressed = new ArrayList<>();
+@@ -1457,10 +1978,65 @@ public final class Relax {
+     List<Drc.Violation> bestViolations = null;
+     int bestCount = 0;
+     double bestSum = 0.0;
++    int bestRound = 0;
++    int rounds = 0;
++    StringBuilder perRound = new StringBuilder();
++    Map<Integer, Integer> lastPer = null;
++    Map<Integer, Set<CutKey>> lastKeys = null;
++    boolean withdrawn = false;
++    BANNED.set(new HashMap<>());
++    Map<Integer, List<double[]>> lastLines = null;
++    List<Drc.Violation> lastViolations = null;
+     for (int round = 0; round < repairRounds + 1; round++) {
++      rounds = round + 1;
+       Report report = new Report();
++      report.near = NEAR > 0 && round < repairRounds;
+       Map<Integer, List<double[]>> lines = board.rules.split(relax(state, board, cuts, report), pmap.layer);
+       List<Drc.Violation> violations = Drc.check(board, lines, wireNet, pmap.layer);
++      if (WITHDRAW) {
++        // A wire whose violations went up since the last round loses the discs the repair gave
++        // it, and they are not given again.
++        Map<Integer, Integer> per = new HashMap<>();
++        for (Drc.Violation v : violations) {
++          for (int w : v.wires) {
++            per.merge(w, 1, Integer::sum);
++          }
++        }
++        if (lastPer != null) {
++          for (var e : per.entrySet()) {
++            int w = e.getKey();
++            Map<CutKey, Cut> mine = cuts.get(w);
++            if (mine != null && !mine.isEmpty() && e.getValue() > lastPer.getOrDefault(w, 0)) {
++              Set<CutKey> take = new java.util.HashSet<>(mine.keySet());
++              if (WITHDRAW_LAST && lastKeys != null) {
++                take.removeAll(lastKeys.getOrDefault(w, Set.of())); // (only what the last round added)
++              }
++              if (!take.isEmpty()) {
++                BANNED.get().computeIfAbsent(w, k -> new java.util.HashSet<>()).addAll(take);
++                mine.keySet().removeAll(take);
++                withdrawn = true;
++              }
++            }
++          }
++        }
++        lastPer = per;
++        lastKeys = new HashMap<>();
++        for (var e : cuts.entrySet()) {
++          lastKeys.put(e.getKey(), new java.util.HashSet<>(e.getValue().keySet()));
++        }
++      }
++      if (WHY) {
++        int nc = 0, ns = 0, nx = 0;
++        for (Drc.Violation v : violations) {
++          if (v.kind.equals("crossing")) nx++;
++          else if (v.kind.equals("spacing")) ns++;
++          else nc++;
++        }
++        perRound.append(round == 0 ? "" : ",").append(violations.size())
++            .append("(c").append(nc).append(" s").append(ns).append(" x").append(nx).append(")");
++        lastLines = lines;
++        lastViolations = violations;
++      }
+       double compensated = 0.0; // (Python's sum(): compensated)
+       for (Drc.Violation v : violations) {
+         compensated += v.required - v.distance;
+@@ -1473,10 +2049,20 @@ public final class Relax {
+         bestViolations = violations;
+         bestCount = violations.size();
+         bestSum = sum;
++        bestRound = round;
+       }
+       Map<Integer, List<Touch>> touched = report.touched == null ? Map.of() : report.touched;
+       boolean more = false;
+-      for (Drc.Violation v : violations) {
++      if (report.nearCuts != null) {
++        for (double[] nc : report.nearCuts) {
++          int w = (int) nc[0];
++          List<Touch> tw = touched.get(w);
++          if (tw != null && !tw.isEmpty()) {
++            more |= cut(cuts, w, tw, new double[] {nc[1], nc[2]}, nc[3], nc[4], nc[5]);
++          }
++        }
++      }
++      for (Drc.Violation v : NEAR == 1 ? List.<Drc.Violation>of() : violations) {
+         if (v.kind.equals("spacing")) {
+           // Each of the two keeps clear of what the other is pulled against there.
+           for (int pass = 0; pass < 2; pass++) {
+@@ -1507,13 +2093,77 @@ public final class Relax {
+           }
+         }
+       }
+-      if (!more) {
++      if (!more && !withdrawn) {
+         break;
+       }
++      withdrawn = false;
++    }
++    if (WHY && !bestViolations.isEmpty()) {
++      why(state, cuts, lastLines, lastViolations, bestRound, rounds, perRound.toString());
+     }
+     return new Realized(bestLines, bestViolations, wireNet);
+   }
+ 
++  /** T9 measurement ({@code -Dwe.t1.relaxWhy}): why the repair left what it left. */
++  public static final boolean WHY = Boolean.getBoolean("we.t1.relaxWhy");
++
++  /** Per state, what {@link #why} found (read and removed by the router's stage log). */
++  public static final Map<TopoState, List<String>> WHY_FOUND =
++      java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
++
++  private static void why(
++      TopoState state, Map<Integer, Map<CutKey, Cut>> cuts, Map<Integer, List<double[]>> lines,
++      List<Drc.Violation> violations, int bestRound, int rounds, String perRound) {
++    Map<String, Integer> count = new java.util.TreeMap<>();
++    count.put("best round " + bestRound + " of " + rounds + " [" + perRound + "]", 1);
++    List<String> details = new ArrayList<>();
++    for (Drc.Violation v : violations) {
++      String verdict = "none";
++      for (int w : v.wires) {
++        Map<CutKey, Cut> mine = cuts.get(w);
++        if (mine == null) {
++          continue;
++        }
++        List<double[]> line = lines.get(w);
++        for (Cut c : mine.values()) {
++          double toAt = Geo.hypot(c.x() - v.at[0], c.y() - v.at[1]);
++          if (toAt > c.r() + 0.5) {
++            continue;
++          }
++          double gap = line == null ? Double.NaN : distanceTo(line, c.x(), c.y());
++          String here = gap >= c.r() - 2e-3 ? "honoured" : "ignored";
++          if (here.equals("ignored") && details.size() < 6) {
++            details.add(String.format(java.util.Locale.ROOT,
++                "ignored %s wire %d disc %.3f,%.3f r %.3f gap %.3f left %s place %d until %d of %d cuts",
++                v.kind, w, c.x(), c.y(), c.r(), gap, c.left(), c.place(), c.until(), mine.size()));
++          }
++          if (verdict.equals("none") || here.equals("ignored")) {
++            verdict = here;
++          }
++        }
++      }
++      count.merge(v.kind + "-" + verdict, 1, Integer::sum);
++    }
++    WHY_FOUND.computeIfAbsent(state, k -> new ArrayList<>()).add("relax why " + count);
++    for (String dline : details) {
++      WHY_FOUND.get(state).add("  " + dline);
++    }
++  }
++
++  private static double distanceTo(List<double[]> line, double x, double y) {
++    double best = Double.POSITIVE_INFINITY;
++    for (int i = 0; i + 1 < line.size(); i++) {
++      double[] p = line.get(i);
++      double[] q = line.get(i + 1);
++      double dx = q[0] - p[0];
++      double dy = q[1] - p[1];
++      double l2 = dx * dx + dy * dy;
++      double t = l2 == 0 ? 0 : Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / l2));
++      best = Math.min(best, Geo.hypot(p[0] + t * dx - x, p[1] + t * dy - y));
++    }
++    return best;
++  }
++
+   /**
+    * {@link #cut} for wire w, and for the wires that pass on its far side from the disc: they get
+    * the same disc, wider by what they keep from w and from each other. (Pushing one wire of a
+@@ -1575,17 +2225,74 @@ public final class Relax {
+     int step = towards < 0.0 ? 1 : -1;
+     int vertex = towards < 0.0 ? u : v;
+     double total = r;
++    if (CUT_ROOM) {
++      // A disc may not push w out through the far side of its corridor: from the disc's centre to
++      // the gate's other end there must be room for the disc and for what w keeps from that end.
++      Map<CutKey, Cut> wCuts = cuts.get(w);
++      int opposite = towards < 0.0 ? v : u;
++      if (!roomFor(pmap, row, k, -step, opposite, spacing, x, y, r)) {
++        if (wCuts != null) {
++          wCuts.remove(new CutKey(Num.round(x, 5), Num.round(y, 5), true));
++          wCuts.remove(new CutKey(Num.round(x, 5), Num.round(y, 5), false));
++        }
++        return false;
++      }
++    }
+     for (int i = k + step; 0 <= i && i < row.size(); i += step) {
+       int other = row.get(i);
+       total += spacing.of(row.get(i - step), other, vertex);
+       List<Touch> theirs = touched.get(other);
+       if (theirs != null && !theirs.isEmpty()) {
++        if (CUT_CAP) {
++          // only a wire that comes within the disc needs it; the ones beyond it are further still
++          Foot f = foot(theirs, new double[] {x, y});
++          if (Geo.hypot(f.foot()[0] - x, f.foot()[1] - y) >= total - 1e-9) {
++            break;
++          }
++        }
++        if (CUT_ROOM && !roomFor(pmap, row, i, -step, towards < 0.0 ? v : u, spacing, x, y, total)) {
++          break;
++        }
+         more |= cut(cuts, other, theirs, at, x, y, total);
+       }
+     }
+     return more;
+   }
+ 
++  /** T9 experiment ({@code -Dwe.t1.cutRoom}): a repair disc only where the corridor has room for it. */
++  public static final boolean CUT_ROOM = Boolean.getBoolean("we.t1.cutRoom");
++
++  /**
++   * T9 experiment ({@code -Dwe.t1.withdraw}): a wire that a repair round made worse loses the
++   * repair's discs, for good (per drawing of a layer; the set is the thread's, as a layer is drawn on
++   * one thread).
++   */
++  public static final boolean WITHDRAW = Boolean.getBoolean("we.t1.withdraw");
++
++  /** With {@link #WITHDRAW} ({@code -Dwe.t1.withdrawLast}): only the discs the last round added are taken back. */
++  public static final boolean WITHDRAW_LAST = Boolean.getBoolean("we.t1.withdrawLast");
++
++  static final ThreadLocal<Map<Integer, Set<CutKey>>> BANNED = ThreadLocal.withInitial(HashMap::new);
++
++  /**
++   * Whether the wire at place k of a gate's row can keep r from (x, y) and still what it keeps from
++   * the gate's end {@code end}, the wires from it to that end (going {@code dir} along the row)
++   * between: the distance from the centre to that end has to hold both.
++   */
++  static boolean roomFor(PlanarMap pmap, IntList row, int k, int dir, int end, Spacing spacing, double x, double y, double r) {
++    double keepEnd = 0.0;
++    for (int i = k; 0 <= i + dir && i + dir < row.size(); i += dir) {
++      keepEnd += spacing.of(row.get(i), row.get(i + dir), end);
++    }
++    return Geo.hypot(pmap.vx[end] - x, pmap.vy[end] - y) >= r + keepEnd - 1e-9;
++  }
++
++  /**
++   * T9 experiment ({@code -Dwe.t1.cutCap}): the repair passes a disc on along the gate only to wires
++   * that come within it, and never gives a wire a disc on the other side of one it has there.
++   */
++  public static final boolean CUT_CAP = Boolean.getBoolean("we.t1.cutCap");
++
+   /** What {@link #foot} finds: the disc touched last before the spot, the point, the direction. */
+   record Foot(int i, double[] foot, double[] along) {}
+ 
+@@ -1663,6 +2370,15 @@ public final class Relax {
+     boolean left = along[0] * (y - foot[1]) - along[1] * (x - foot[0]) > 0.0;
+     Map<CutKey, Cut> known = cuts.computeIfAbsent(w, k -> new LinkedHashMap<>());
+     CutKey key = new CutKey(Num.round(x, 5), Num.round(y, 5), left);
++    if (WITHDRAW) {
++      Set<CutKey> banned = BANNED.get().get(w);
++      if (banned != null && banned.contains(key)) {
++        return false;
++      }
++    }
++    if (CUT_CAP && known.containsKey(new CutKey(key.x(), key.y(), !left))) {
++      return false; // (a disc there on its other side already: the two cannot both hold)
++    }
+     Cut had = known.get(key);
+     if (had != null && had.r() >= r - 1e-9) {
+       return false;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Cuts.java b/src/main/java/to/etc/weaveengine/plan/Cuts.java
+new file mode 100644
+index 0000000..f2d969f
+--- /dev/null
++++ b/src/main/java/to/etc/weaveengine/plan/Cuts.java
+@@ -0,0 +1,405 @@
++package to.etc.weaveengine.plan;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import java.util.TreeMap;
++import org.locationtech.jts.geom.Coordinate;
++import org.locationtech.jts.geom.Geometry;
++import org.locationtech.jts.geom.LineString;
++import to.etc.weaveengine.board.Board;
++import to.etc.weaveengine.board.Locals;
++import to.etc.weaveengine.geom.Geo;
++import to.etc.weaveengine.geom.Inflate;
++import to.etc.weaveengine.realize.Drc;
++
++/**
++ * T1 / T9 measurement ({@code -Dwe.t1.split}): for each violation of a drawing, whether the room is
++ * there. A straight cut is laid through the place of the violation, from the copper on one side to
++ * the copper on the other (both grown by what a centre line keeps from them, so the free space of
++ * {@link Inflate}, with the routed vias in), at the direction of the violation and turned by up to
++ * 45 degrees. Every trace that crosses a cut has to cross it a pitch from the next (two curves that
++ * keep a distance d apart cross any segment at least d apart), so a cut that more traces cross than
++ * its width holds by the count of 6.3 proves that this topology cannot be drawn: the room is not
++ * there ({@code noroom}, the count was wrong). Where no cut is over-full, the room may be there and
++ * the drawing failed to find it ({@code room}). {@code closed}: the place lies in no free space
++ * within half a millimetre and not at copper of the trace's own net (the grown copper either side overlaps: no room at all; {@code exit}: at its own net's pad or via). Read only: it changes nothing.
++ */
++public final class Cuts {
++  private Cuts() {}
++
++  public static final boolean ON = Boolean.getBoolean("we.t1.split");
++
++  /** How many violations are listed one by one in the stage log, at most. */
++  public static final int LIST = Integer.getInteger("we.t1.splitList", 0);
++
++
++  /** The summary (and up to {@link #LIST} lines) for {@code violations} of the drawing {@code lines}. */
++  public static List<String> measure(Context ctx, Map<Integer, List<double[]>> lines, List<Drc.Violation> violations) {
++    Board board = ctx.boardWithVias();
++    Map<Integer, Integer> layerOf = new HashMap<>();
++    for (Layer l : ctx.layers) {
++      for (int w : l.state.wirePath.keySet()) {
++        layerOf.put(w, l.index);
++      }
++    }
++    Map<Integer, Geometry> free = new HashMap<>();
++    Map<Integer, Map<Integer, LineString>> geoms = new HashMap<>();
++    for (var e : lines.entrySet()) {
++      Integer li = layerOf.get(e.getKey());
++      if (li == null || e.getValue().size() < 2) {
++        continue;
++      }
++      Coordinate[] cs = new Coordinate[e.getValue().size()];
++      for (int i = 0; i < cs.length; i++) {
++        cs[i] = new Coordinate(e.getValue().get(i)[0], e.getValue().get(i)[1]);
++      }
++      geoms.computeIfAbsent(li, k -> new HashMap<>()).put(e.getKey(), Geo.F.createLineString(cs));
++    }
++    Map<String, Integer> count = new TreeMap<>();
++    List<String> out = new ArrayList<>();
++    List<String> listed = new ArrayList<>();
++    for (Drc.Violation v : violations) {
++      Layer layer = null;
++      for (Layer l : ctx.layers) {
++        if (l.index == v.layer) {
++          layer = l;
++        }
++      }
++      if (layer == null || v.wires.length == 0) {
++        count.merge("other", 1, Integer::sum);
++        continue;
++      }
++      final int li = layer.index;
++      Geometry fr = free.computeIfAbsent(li, k -> Inflate.preprocess(board, k).free());
++      Map<Integer, LineString> onLayer = geoms.getOrDefault(li, Map.of());
++      LineString a = onLayer.get(v.wires[0]);
++      if (a == null) {
++        count.merge("other", 1, Integer::sum);
++        continue;
++      }
++      double[] pa = nearest(a, v.at);
++      double[] m;
++      double[] u;
++      if (v.wires.length >= 2 && onLayer.get(v.wires[1]) != null) {
++        double[] pb = nearest(onLayer.get(v.wires[1]), v.at);
++        m = new double[] {(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2};
++        double dx = pb[0] - pa[0];
++        double dy = pb[1] - pa[1];
++        double d = Math.hypot(dx, dy);
++        u = d > 1e-6 ? new double[] {dx / d, dy / d} : normal(a, pa);
++      } else if (v.pad != null) {
++        double[] pp = nearest(v.pad.shape, pa);
++        m = pa;
++        double dx = pp[0] - pa[0];
++        double dy = pp[1] - pa[1];
++        double d = Math.hypot(dx, dy);
++        u = d > 1e-6 ? new double[] {dx / d, dy / d} : normal(a, pa);
++      } else {
++        count.merge("edge-or-fixed", 1, Integer::sum);
++        continue;
++      }
++      String verdict = "room";
++      double least = Double.POSITIVE_INFINITY;
++      String worst = "";
++      // At a pad or via of the trace's own net (its way out of the pad, or onto a via), the trace
++      // is inside that copper's grown outline by right: no cut from free space measures it.
++      Connection own = ctx.conns.get(v.wires[0]);
++      if (own != null && !fr.covers(Geo.point(m[0], m[1]))) {
++        double reachOwn = board.rules.inflation() + 0.02;
++        boolean exit = false;
++        for (var p : board.padsOn(li)) {
++          if (p.netId == own.netId && p.shape.distance(Geo.point(m[0], m[1])) < reachOwn) {
++            exit = true;
++            break;
++          }
++        }
++        if (exit) {
++          String kind0 = v.wires.length >= 2 ? (v.kind.equals("crossing") ? "crossing" : "spacing") : "clearance";
++          count.merge("exit", 1, Integer::sum);
++          count.merge("exit-" + kind0, 1, Integer::sum);
++          if (listed.size() < LIST) {
++            listed.add(String.format(Locale.ROOT, "cut exit %s at %.3f,%.3f layer %d short %.3f wires %s",
++                kind0, v.at[0], v.at[1], v.layer, v.required - v.distance, java.util.Arrays.toString(v.wires)));
++          }
++          continue;
++        }
++      }
++      // The cuts: through the place at every 15 degrees from the violation's direction, and from
++      // every corner of the map within 1.5 mm through the place (the cuts between two pieces of
++      // copper that the cut condition is about).
++      List<double[]> dirs = new ArrayList<>();
++      for (int deg = 0; deg < 180; deg += 15) {
++        double t = Math.toRadians(deg);
++        dirs.add(new double[] {u[0] * Math.cos(t) - u[1] * Math.sin(t), u[0] * Math.sin(t) + u[1] * Math.cos(t), deg});
++      }
++      var pm = layer.pmap;
++      for (int q = 0; q < pm.numVertices; q++) {
++        double dx = m[0] - pm.vx[q];
++        double dy = m[1] - pm.vy[q];
++        double dd = Math.hypot(dx, dy);
++        if (dd > 1e-4 && dd < 1.5) {
++          dirs.add(new double[] {dx / dd, dy / dd, 1000 + q});
++        }
++      }
++      for (double[] dir : dirs) {
++        double turn = dir[2];
++        double ux = dir[0];
++        double uy = dir[1];
++        double reach = 3.0;
++        LineString line =
++            Geo.F.createLineString(
++                new Coordinate[] {
++                  new Coordinate(m[0] - reach * ux, m[1] - reach * uy),
++                  new Coordinate(m[0] + reach * ux, m[1] + reach * uy)
++                });
++        Geometry pieces;
++        try {
++          pieces =
++              org.locationtech.jts.operation.overlayng.OverlayNGRobust.overlay(
++                  fr, line, org.locationtech.jts.operation.overlayng.OverlayNG.INTERSECTION);
++        } catch (RuntimeException ex) {
++          continue; // (a cut the overlay cannot do: left out)
++        }
++        LineString piece = null;
++        double near = Double.POSITIVE_INFINITY;
++        for (int i = 0; i < pieces.getNumGeometries(); i++) {
++          Geometry g = pieces.getGeometryN(i);
++          if (!(g instanceof LineString ls) || ls.getLength() < 1e-9) {
++            continue;
++          }
++          double d = ls.distance(Geo.point(m[0], m[1]));
++          if (d < near) {
++            near = d;
++            piece = ls;
++          }
++        }
++        if (piece == null || near > 0.5) {
++          if (turn == 0) {
++            verdict = "closed";
++            StringBuilder what = new StringBuilder();
++            var pt = Geo.point(m[0], m[1]);
++            for (var p : board.padsOn(li)) {
++              if (p.shape.distance(pt) < board.rules.inflation() + 0.05) {
++                what.append(" pad ").append(p.name).append('/').append(p.netId).append(p.isVia ? "v" : "");
++              }
++            }
++            for (var o : board.obstaclesOn(li)) {
++              if (o.shape.distance(pt) < board.rules.inflation() + 0.05) {
++                what.append(" obstacle/").append(o.netId);
++              }
++            }
++            worst = String.format(Locale.ROOT, "pieces %d nearest %.3f m %.3f,%.3f own net %d near%s", pieces.getNumGeometries(), near, m[0], m[1], own == null ? -9 : own.netId, what);
++            break;
++          }
++          continue;
++        }
++        Coordinate q1 = piece.getCoordinateN(0);
++        Coordinate q2 = piece.getCoordinateN(piece.getNumPoints() - 1);
++        double len = piece.getLength();
++        PlaceCap pc = capacity(layer, q1, q2, len);
++        Map<Integer, Double> byNet = new HashMap<>();
++        for (var e : onLayer.entrySet()) {
++          int w = e.getKey();
++          boolean mine = w == v.wires[0] || (v.wires.length > 1 && w == v.wires[1]);
++          if (mine || e.getValue().intersects(piece)) {
++            Connection c = ctx.conns.get(w);
++            if (c == null) {
++              continue;
++            }
++            byNet.merge(c.netId, c.weight * pc.share(c.netId), Math::max);
++          }
++        }
++        double load = 0;
++        for (double x : byNet.values()) {
++          load += x;
++        }
++        double slack = pc.cap - load;
++        if (slack < least) {
++          least = slack;
++          worst = String.format(Locale.ROOT, "cut %.0f len %.3f cap %.2f load %.2f traces %d", turn, len, pc.cap, load, byNet.size());
++        }
++        if (slack < -1e-9) {
++          verdict = "noroom";
++        }
++      }
++      String kind = v.wires.length >= 2 ? (v.kind.equals("crossing") ? "crossing" : "spacing") : "clearance";
++      if (DUMP != null && verdict.equals("room") && DUMPED.get() < DUMP_MOST) {
++        dump(layer, fr, onLayer, v, kind, worst);
++      }
++      count.merge(verdict, 1, Integer::sum);
++      count.merge(verdict + "-" + kind, 1, Integer::sum);
++      if (listed.size() < LIST) {
++        // what it is near: the pad of a clearance, and how far the trace's own end pads are
++        StringBuilder near = new StringBuilder();
++        if (v.pad != null) {
++          near.append(" pad ").append(v.pad.name).append(v.pad.isVia ? " (via)" : "");
++        }
++        double ownEnd = Double.POSITIVE_INFINITY;
++        var path = layer.state.wirePath.get(v.wires[0]);
++        if (path != null) {
++          for (int end : new int[] {pm.edgeOwner[path.get(0).edge()], pm.edgeOwner[path.get(path.size() - 1).edge()]}) {
++            for (var p : board.padsOn(li)) {
++              if (p.padId == end) {
++                ownEnd = Math.min(ownEnd, p.shape.distance(Geo.point(m[0], m[1])));
++              }
++            }
++          }
++        }
++        near.append(String.format(Locale.ROOT, " own end %.3f", ownEnd));
++        listed.add(
++            String.format(
++                Locale.ROOT,
++                "cut %s %s at %.3f,%.3f layer %d short %.3f wires %s: %s;%s",
++                verdict, kind, v.at[0], v.at[1], v.layer, v.required - v.distance,
++                java.util.Arrays.toString(v.wires), worst, near));
++      }
++    }
++    out.add("split " + count);
++    out.addAll(listed);
++    return out;
++  }
++
++  /** {@code -Dwe.t1.drawDump=DIR}: pictures of the first violations with room, for reading. */
++  static final String DUMP = System.getProperty("we.t1.drawDump");
++
++  static final int DUMP_MOST = Integer.getInteger("we.t1.drawDumpMost", 16);
++
++  static final java.util.concurrent.atomic.AtomicInteger DUMPED = new java.util.concurrent.atomic.AtomicInteger();
++
++  private static void dump(Layer layer, Geometry free, Map<Integer, LineString> lines, Drc.Violation v, String kind, String worst) {
++    int n = DUMPED.incrementAndGet();
++    if (n > DUMP_MOST) {
++      return;
++    }
++    double half = 0.9;
++    double x0 = v.at[0] - half;
++    double y0 = v.at[1] - half;
++    double sc = 500.0;
++    java.util.function.DoubleUnaryOperator fx = x -> (x - x0) * sc;
++    java.util.function.DoubleUnaryOperator fy = y -> (y - y0) * sc;
++    StringBuilder sb = new StringBuilder();
++    double W = 2 * half * sc;
++    sb.append(String.format(Locale.ROOT, "<svg xmlns='http://www.w3.org/2000/svg' width='%.0f' height='%.0f' viewBox='0 0 %.0f %.0f' font-family='sans-serif'>%n", W, W + 40, W, W + 40));
++    sb.append(String.format(Locale.ROOT, "<rect width='%.0f' height='%.0f' fill='#d9d9d9'/>%n", W, W));
++    Geometry box = Geo.F.toGeometry(new org.locationtech.jts.geom.Envelope(x0, x0 + 2 * half, y0, y0 + 2 * half));
++    Geometry fr;
++    try {
++      fr = org.locationtech.jts.operation.overlayng.OverlayNGRobust.overlay(free, box, org.locationtech.jts.operation.overlayng.OverlayNG.INTERSECTION);
++    } catch (RuntimeException ex) {
++      fr = box;
++    }
++    StringBuilder d = new StringBuilder();
++    for (int i = 0; i < fr.getNumGeometries(); i++) {
++      if (fr.getGeometryN(i) instanceof org.locationtech.jts.geom.Polygon pg) {
++        ring(d, pg.getExteriorRing(), fx, fy);
++        for (int k = 0; k < pg.getNumInteriorRing(); k++) {
++          ring(d, pg.getInteriorRingN(k), fx, fy);
++        }
++      }
++    }
++    sb.append("<path fill-rule='evenodd' fill='#f6f6f2' d='").append(d).append("'/>\n");
++    var pm = layer.pmap;
++    for (int e = 0; e < pm.numEdges; e++) {
++      int a = pm.edgeV[2 * e];
++      int b = pm.edgeV[2 * e + 1];
++      if (a < 0 || Math.abs(pm.vx[a]) > 1e6 || Math.abs(pm.vx[b]) > 1e6) {
++        continue;
++      }
++      if (Math.max(pm.vx[a], pm.vx[b]) < x0 || Math.min(pm.vx[a], pm.vx[b]) > x0 + 2 * half
++          || Math.max(pm.vy[a], pm.vy[b]) < y0 || Math.min(pm.vy[a], pm.vy[b]) > y0 + 2 * half) {
++        continue;
++      }
++      String c = pm.edgeKind[e] == 0 ? "#9db9e0" : "#555";
++      sb.append(String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' stroke='%s' stroke-width='1'/>%n",
++          fx.applyAsDouble(pm.vx[a]), fy.applyAsDouble(pm.vy[a]), fx.applyAsDouble(pm.vx[b]), fy.applyAsDouble(pm.vy[b]), c));
++    }
++    for (var e : lines.entrySet()) {
++      LineString ls = e.getValue();
++      if (!ls.getEnvelopeInternal().intersects(box.getEnvelopeInternal())) {
++        continue;
++      }
++      int w = e.getKey();
++      boolean a = w == v.wires[0];
++      boolean b = v.wires.length > 1 && w == v.wires[1];
++      String col = a ? "#2e9e44" : b ? "#9b37c4" : "#c88a3a";
++      StringBuilder pts = new StringBuilder();
++      for (Coordinate c : ls.getCoordinates()) {
++        pts.append(String.format(Locale.ROOT, "%.1f,%.1f ", fx.applyAsDouble(c.x), fy.applyAsDouble(c.y)));
++      }
++      double pitch = pm.pitch;
++      sb.append("<polyline fill='none' stroke='").append(col).append("' stroke-opacity='0.18' stroke-linejoin='round' stroke-width='")
++          .append(String.format(Locale.ROOT, "%.1f", pitch * sc)).append("' points='").append(pts).append("'/>\n");
++      sb.append("<polyline fill='none' stroke='").append(col).append("' stroke-width='2' points='").append(pts).append("'/>\n");
++    }
++    sb.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='14' fill='none' stroke='#d62728' stroke-width='2'/>%n", fx.applyAsDouble(v.at[0]), fy.applyAsDouble(v.at[1])));
++    sb.append(String.format(Locale.ROOT, "<text x='6' y='%.0f' font-size='13'>%s %s short %.3f wires %s; %s</text>%n", W + 16, layer.name, kind, v.required - v.distance, java.util.Arrays.toString(v.wires), worst));
++    sb.append(String.format(Locale.ROOT, "<text x='6' y='%.0f' font-size='12'>at %.3f, %.3f; 1 mm = %.0f px; bands: a pitch wide (two traces whose bands overlap are too close)</text>%n", W + 34, v.at[0], v.at[1], sc));
++    sb.append("</svg>\n");
++    try {
++      java.nio.file.Files.createDirectories(java.nio.file.Path.of(DUMP));
++      java.nio.file.Files.writeString(java.nio.file.Path.of(DUMP, String.format("v%02d-%s.svg", n, kind)), sb);
++    } catch (java.io.IOException ex) {
++      // (a picture for reading only)
++    }
++  }
++
++  private static void ring(StringBuilder d, LineString r, java.util.function.DoubleUnaryOperator fx, java.util.function.DoubleUnaryOperator fy) {
++    Coordinate[] c = r.getCoordinates();
++    for (int i = 0; i < c.length; i++) {
++      d.append(i == 0 ? "M" : "L").append(String.format(Locale.ROOT, "%.1f,%.1f ", fx.applyAsDouble(c[i].x), fy.applyAsDouble(c[i].y)));
++    }
++    d.append("Z ");
++  }
++
++  private record PlaceCap(double cap, double[] shares, Locals.View view) {
++    double share(int net) {
++      if (view == null || shares == null || shares == Locals.View.WHOLE) {
++        return 1.0;
++      }
++      int k = view.kind(net);
++      return k < 0 || k >= shares.length ? 1.0 : shares[k];
++    }
++  }
++
++  private static PlaceCap capacity(Layer layer, Coordinate q1, Coordinate q2, double len) {
++    var pm = layer.pmap;
++    if (pm.view == null) {
++      return new PlaceCap(len / pm.pitch + 1.0, null, null);
++    }
++    var place = pm.view.gate(new double[] {q1.x, q1.y}, new double[] {q2.x, q2.y}, pm.layer);
++    return new PlaceCap(pm.view.capacity(len, place, pm.pitch), pm.view.shares(place), pm.view);
++  }
++
++  private static double[] nearest(Geometry g, double[] p) {
++    Coordinate[] c =
++        org.locationtech.jts.operation.distance.DistanceOp.nearestPoints(g, Geo.point(p[0], p[1]));
++    return new double[] {c[0].x, c[0].y};
++  }
++
++  /** The unit normal of {@code line} at its point nearest {@code p}. */
++  private static double[] normal(LineString line, double[] p) {
++    double best = Double.POSITIVE_INFINITY;
++    double[] n = {1, 0};
++    for (int i = 0; i + 1 < line.getNumPoints(); i++) {
++      Coordinate s = line.getCoordinateN(i);
++      Coordinate e = line.getCoordinateN(i + 1);
++      double dx = e.x - s.x;
++      double dy = e.y - s.y;
++      double l2 = dx * dx + dy * dy;
++      if (l2 < 1e-18) {
++        continue;
++      }
++      double t = Math.max(0, Math.min(1, ((p[0] - s.x) * dx + (p[1] - s.y) * dy) / l2));
++      double d = Math.hypot(s.x + t * dx - p[0], s.y + t * dy - p[1]);
++      if (d < best) {
++        best = d;
++        double l = Math.sqrt(l2);
++        n = new double[] {-dy / l, dx / l};
++      }
++    }
++    return n;
++  }
++}
+diff --git a/src/main/java/to/etc/weaveengine/plan/ViaBlame.java b/src/main/java/to/etc/weaveengine/plan/ViaBlame.java
+new file mode 100644
+index 0000000..58800eb
+--- /dev/null
++++ b/src/main/java/to/etc/weaveengine/plan/ViaBlame.java
+@@ -0,0 +1,225 @@
++package to.etc.weaveengine.plan;
++
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeMap;
++import java.util.TreeSet;
++import to.etc.weaveengine.board.Pad;
++
++/**
++ * T1 experiment, a measurement only ({@code -Dwe.t1.viaBlame=true}, off by default): are the
++ * router's own vias at the ends of an open connection's tight gates what keeps it out?
++ *
++ * <p>For each open connection whose diagnosis ({@link Diagnosis}) has a gate without room with a
++ * routed via ({@link Diagnosis.Kind#VIA}) at an end, and for each such via: the connections routed
++ * through that via are lifted, the open one is placed as {@link Ripup#fill} would place it (no gate
++ * over capacity), and if it went in, the lifted ones are placed back the same way, shortest first.
++ * The same for the vias among the blockers of a connection whose own via did not fit ({@link
++ * Diagnosis.Cause#VIA}). Each trial is made on a copy of the routing ({@link Context#copy}), which
++ * is then dropped: the routing itself is not touched (checked at the end against a snapshot, {@link
++ * Ripup#same}). Topology only: nothing is drawn, so a "yes" is that it fits by the gates' count.
++ */
++public final class ViaBlame {
++  private ViaBlame() {}
++
++  /** The switch (a T1 experiment): read-only, it changes no routing. */
++  public static final boolean ON = Boolean.getBoolean("we.t1.viaBlame");
++
++  /**
++   * One trial: the open connection, the via (its pad) and the connections routed through it
++   * ({@code owners}); {@code from}: "tight" (a gate without room with the via at an end) or
++   * "refused" (the open one's own via did not fit beside it); for "tight", {@code empty}: one of
++   * those gates has no wire on it, {@code narrow}: one is too narrow by itself ({@link
++   * Diagnosis.Tight#narrow}); {@code in}: the open one went in with the owners out; {@code back}:
++   * then every owner went back too; {@code note}: why there was no trial, else empty.
++   */
++  public record Case(
++      int open,
++      int net,
++      int via,
++      List<Integer> owners,
++      String from,
++      boolean empty,
++      boolean narrow,
++      boolean in,
++      boolean back,
++      String note) {
++    public boolean both() {
++      return in && back;
++    }
++  }
++
++  /** The trials for the open connections of {@code why}, in their order; the routing is left exactly as it was. */
++  public static List<Case> measure(Context ctx, List<Diagnosis.Open> why) {
++    Map<Integer, Set<Integer>> owners = new TreeMap<>(); // via pad -> the whole connections through it
++    for (Connection c : new TreeMap<>(ctx.conns).values()) {
++      if (c.parent == null) {
++        for (int pad : c.sites) {
++          owners.computeIfAbsent(pad, k -> new TreeSet<>()).add(c.wireId);
++        }
++      }
++    }
++    Context.Snapshot before = ctx.snapshot(); // (to check that the routing is as it was)
++    List<Case> out = new ArrayList<>();
++    for (Diagnosis.Open o : why) {
++      if (o.planePad()) {
++        continue;
++      }
++      Connection conn = ctx.conns.get(o.wire());
++      if (conn == null || conn.routed()) {
++        continue;
++      }
++      // via pad -> {empty, narrow, from tight}
++      Map<Integer, boolean[]> vias = new LinkedHashMap<>();
++      for (Diagnosis.Tight t : o.tight()) {
++        for (Diagnosis.Blocker b : new Diagnosis.Blocker[] {t.a(), t.b()}) {
++          if (b != null && b.kind() == Diagnosis.Kind.VIA) {
++            boolean[] f = vias.computeIfAbsent(b.id(), k -> new boolean[3]);
++            f[0] |= t.wires().isEmpty();
++            f[1] |= t.narrow();
++            f[2] = true;
++          }
++        }
++      }
++      if (o.cause() == Diagnosis.Cause.VIA) {
++        for (Diagnosis.Blocker b : o.blockers()) {
++          if (b.kind() == Diagnosis.Kind.VIA) {
++            vias.computeIfAbsent(b.id(), k -> new boolean[3]);
++          }
++        }
++      }
++      for (var e : vias.entrySet()) {
++        int pad = e.getKey();
++        boolean[] f = e.getValue();
++        String from = f[2] ? "tight" : "refused";
++        List<Integer> through = new ArrayList<>(owners.getOrDefault(pad, Set.of()));
++        through.remove(Integer.valueOf(conn.wireId));
++        if (through.isEmpty()) {
++          out.add(new Case(o.wire(), o.net(), pad, List.of(), from, f[0], f[1], false, false, "no other connection through it"));
++          continue;
++        }
++        boolean[] got = trial(ctx, conn, through);
++        out.add(new Case(o.wire(), o.net(), pad, List.copyOf(through), from, f[0], f[1], got[0], got[1], ""));
++      }
++    }
++    Ripup.same(ctx, before); // (throws if anything of the routing has changed)
++    return out;
++  }
++
++  /**
++   * {in, back}: on a copy of the routing ({@link Context#copy}, so that the routing itself is never
++   * touched), lifts {@code through}, places {@code conn}, then them.
++   */
++  private static boolean[] trial(Context ctx, Connection open, List<Integer> through) {
++    Context work = ctx.copy();
++    work.progress = null;
++    work.events = null;
++    work.stop = null;
++    List<Connection> lifted = new ArrayList<>();
++    for (int x : through) {
++      Connection c = work.conns.get(x);
++      if (c != null && c.routed()) {
++        work.lift(c);
++        lifted.add(c);
++      }
++    }
++    boolean in = place(work, work.conns.get(open.wireId));
++    boolean back = in;
++    if (in) {
++      lifted.sort(
++          (a, b) -> {
++            int c = Double.compare(a.airLen, b.airLen);
++            return c != 0 ? c : Integer.compare(a.wireId, b.wireId);
++          });
++      for (Connection c : lifted) {
++        back &= place(work, c); // (the others are still tried: all of them have to be back)
++      }
++    }
++    return new boolean[] {in, back};
++  }
++
++  private static boolean place(Context ctx, Connection c) {
++    return Paths.place(ctx, c, Paths.find(ctx, c, Paths.how().hardCap(true)), Paths.how().hardCap(true));
++  }
++
++  /** One line per case and a summary, for the log. */
++  public static List<String> lines(Context ctx, List<Case> cases) {
++    Map<Integer, Pad> pads = new LinkedHashMap<>();
++    for (Pad p : ctx.board.pads) {
++      pads.put(p.padId, p);
++    }
++    List<String> out = new ArrayList<>();
++    int tried = 0, in = 0, both = 0, emptyTried = 0, emptyIn = 0, emptyBoth = 0, refused = 0, refusedBoth = 0;
++    Set<Integer> opens = new TreeSet<>();
++    Set<Integer> opensBoth = new TreeSet<>();
++    Set<Integer> opensIn = new TreeSet<>();
++    for (Case c : cases) {
++      Connection conn = ctx.conns.get(c.open());
++      StringBuilder b = new StringBuilder("via blame: ");
++      b.append(net(ctx, c.net())).append(' ').append(name(pads, conn.src)).append(" -> ").append(name(pads, conn.dst));
++      b.append(" via ").append(c.via()).append(' ').append(c.from());
++      if (c.from().equals("tight")) {
++        b.append(c.empty() ? " empty" : " wired").append(c.narrow() ? " narrow" : "");
++      }
++      if (!c.note().isEmpty()) {
++        b.append(": ").append(c.note());
++        out.add(b.toString());
++        continue;
++      }
++      b.append(" owners");
++      for (int x : c.owners()) {
++        Connection o = ctx.conns.get(x);
++        b.append(' ').append(net(ctx, o.netId)).append(':').append(name(pads, o.src)).append("->").append(name(pads, o.dst));
++      }
++      b.append(": open one ").append(c.in() ? "in" : "not in");
++      if (c.in()) {
++        b.append(", owners ").append(c.back() ? "back" : "not all back");
++      }
++      out.add(b.toString());
++      tried++;
++      opens.add(c.open());
++      in += c.in() ? 1 : 0;
++      both += c.both() ? 1 : 0;
++      if (c.in()) {
++        opensIn.add(c.open());
++      }
++      if (c.both()) {
++        opensBoth.add(c.open());
++      }
++      if (c.from().equals("tight") && c.empty()) {
++        emptyTried++;
++        emptyIn += c.in() ? 1 : 0;
++        emptyBoth += c.both() ? 1 : 0;
++      }
++      if (c.from().equals("refused")) {
++        refused++;
++        refusedBoth += c.both() ? 1 : 0;
++      }
++    }
++    out.add(
++        "via blame (topology only, nothing drawn): "
++            + cases.size() + " cases, " + tried + " tried over " + opens.size() + " open connections; open one in "
++            + in + ", and owners back " + both + " (" + opensIn.size() + " / " + opensBoth.size()
++            + " connections); with an empty gate " + emptyTried + " tried, in " + emptyIn + ", both " + emptyBoth
++            + "; refused-via cases " + refused + ", both " + refusedBoth);
++    return out;
++  }
++
++  private static String net(Context ctx, int net) {
++    return ctx.board.netNames.getOrDefault(net, String.valueOf(net));
++  }
++
++  private static String name(Map<Integer, Pad> pads, int pad) {
++    Pad p = pads.get(pad);
++    if (p == null) {
++      return "via" + pad;
++    }
++    if (p.boneOf >= 0 && pads.containsKey(p.boneOf)) {
++      return pads.get(p.boneOf).name + "'"; // (a dog-bone's via or a way out's end: its ball)
++    }
++    return p.name.isEmpty() ? "pad" + pad : p.name;
++  }
++}

@@ -1,0 +1,56 @@
+Mem:              60           7          40           0          13          52
+15:06:54 mainboard build/eval-2026-11-17/mainboard-fast0 rc 0
+warning  via_dangling                 15
+unconnected_items (capped): 37
+ratsnest 2358 connections, 37 open in 35 nets
+15:48:46 mainboard build/eval-2026-11-17/mainboard-m30 rc 0
+warning  via_dangling                 12
+unconnected_items (capped): 25
+ratsnest 2358 connections, 25 open in 25 nets
+15:54:44 mainboard build/eval-2026-11-17/mainboard-m31 rc 0
+warning  via_dangling                 12
+unconnected_items (capped): 28
+ratsnest 2358 connections, 28 open in 27 nets
+===== mainboard-m30 (seed 0) [ --margin 0.003]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:11:37
+1216/1243 connections routed (F.Cu: 2151, GND: 0, PWR: 0, B.Cu: 1305; 1908 vias), length ratio 1.168, 7887.2s -> build/eval-2026-11-17/mainboard-m30/mainboard.ses
+  traces necked down inside U1 to 0.16 mm; 9 nets end no wider than the pads they end on
+error    skew_out_of_range            9
+ratsnest 2358 connections, 25 open in 25 nets
+mainboard-m30 routed 1216 vias 1908 open per variant [32, 38, 52, 28, 33, 47, 31, 25] sum 286
+   causes {'RULE': 9, 'CHANNEL': 12, 'VIA': 1, 'CROSSING': 3} narrowed 0 too narrow empty 8
+   KiCad open: signals 25, planes 0
+mainboard-p10 routed 1229 vias 1908 open per variant [44, 28, 31, 33, 46, 36, 21, 39] sum 278
+   causes {'CHANNEL': 11, 'RULE': 3, 'CROSSING': 6, 'VIA': 1} narrowed 1 too narrow empty 5
+   KiCad open: signals 20, planes 1
+per variant against the control: fewer in 4 more in 4 same in 0 sum 278 -> 286
+measured from mainboard.ses: smallest gap trace-pad 0.1529, trace-trace 0.1508 (rule 0.15), trace-edge 0.3379 (rule 0.3), trace-keepout 0.1530 (not inside) mm; 0 crossings; widths as ruled -> OK
+===== mainboard-m31 (seed 1) [ --margin 0.003]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:17:34
+1213/1243 connections routed (F.Cu: 2133, GND: 0, PWR: 0, B.Cu: 1299; 1894 vias), length ratio 1.173, 8244.5s -> build/eval-2026-11-17/mainboard-m31/mainboard.ses
+  traces necked down inside U1 to 0.16 mm; 9 nets end no wider than the pads they end on
+error    skew_out_of_range            9
+ratsnest 2358 connections, 28 open in 27 nets
+mainboard-m31 routed 1213 vias 1894 open per variant [37, 37, 28, 29, 37, 40, 30, 36] sum 274
+   causes {'CHANNEL': 12, 'CROSSING': 7, 'VIA': 3, 'RULE': 6} narrowed 2 too narrow empty 7
+   KiCad open: signals 26, planes 2
+mainboard-p11 routed 1215 vias 1855 open per variant [38, 35, 39, 41, 55, 35, 42, 39] sum 324
+   causes {'CHANNEL': 10, 'RULE': 19, 'CROSSING': 4, 'VIA': 2} narrowed 3 too narrow empty 4
+   KiCad open: signals 35, planes 0
+per variant against the control: fewer in 6 more in 2 same in 0 sum 324 -> 274
+measured from mainboard.ses: smallest gap trace-pad 0.1522, trace-trace 0.1518 (rule 0.15), trace-edge 0.3158 (rule 0.3), trace-keepout 0.1530 (not inside) mm; 0 crossings; widths as ruled -> OK
+===== mainboard-fast0 (seed 0) [ --fast --portfolio 2]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:29:44
+1205/1243 connections routed (F.Cu: 2123, GND: 0, PWR: 0, B.Cu: 1280; 1870 vias), length ratio 1.195, 5373.4s -> build/eval-2026-11-17/mainboard-fast0/mainboard.ses
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+error    skew_out_of_range            8
+ratsnest 2358 connections, 37 open in 35 nets
+mainboard-fast0 routed 1205 vias 1870 open per variant [44, 36] sum 80
+   causes {'CROSSING': 3, 'CHANNEL': 12, 'RULE': 18, 'VIA': 3} narrowed 0 too narrow empty 5
+   KiCad open: signals 35, planes 2
+mainboard-p10 routed 1229 vias 1908 open per variant [44, 28, 31, 33, 46, 36, 21, 39] sum 278
+   causes {'CHANNEL': 11, 'RULE': 3, 'CROSSING': 6, 'VIA': 1} narrowed 1 too narrow empty 5
+   KiCad open: signals 20, planes 1
+per variant against the control: fewer in 0 more in 1 same in 1 sum 278 -> 80
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1503 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+15:56:02

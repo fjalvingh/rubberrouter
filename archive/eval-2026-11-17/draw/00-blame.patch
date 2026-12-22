@@ -1,0 +1,259 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index a99eea0..e05d5dd 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,7 +1,8 @@
+ # WeaveEngine (Java): notes for continuing work
+ 
+ The README covers the router, its options and the benchmarks.
+-`docs/architecture.md` covers the pipeline and the packages.
++`docs/architecture.md` covers the pipeline and the packages; `docs/routing-explained.md` explains the ideas
++step by step with pictures (the map, capacity, the search, vias, the drawing).
+ `docs/development.md` explains how a change is judged.
+ `improvement-plan-1.md` records the route-quality work and the real boards (section 5).
+ This file holds the working rules and where things stand; the journal of how it got there, with every
+diff --git a/notes/README.md b/notes/README.md
+index f8e12ed..6b7e034 100644
+--- a/notes/README.md
++++ b/notes/README.md
+@@ -16,3 +16,7 @@ The scratch results they name are in `build/eval-2026-11-17/` (ignored by git, g
+ - `07-night-2026-11-22.md`: the day's commits judged on the mainboard (runs n43, n44a to d), 220eda2 out, the night's changes;
+   T1 on 2026-11-23 (the stage log, the subsets, the pad-edge fix 6167085); the night of 2026-11-23 to 24 (six
+   convergence changes, none kept; where the mainboard's open come from by stage) and its morning report.
++- `08-drawing.md`: why upstream gains do not reach the result (2026-11-24): what drawing and repair add by stage,
++  two kinds of drawn violation on a within-capacity topology (a missing disc; a corner touched with no gate
++  crossed), how often on random boards, what the diagnosis says about routed vias, and the measurements in
++  progress (`we.t1.viaBlame`, violations by partner). Pictures in `docs/img/`.
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 5224726..0bfbf8a 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -45,6 +45,7 @@ import to.etc.weaveengine.plan.Ripup;
+ import to.etc.weaveengine.plan.Select;
+ import to.etc.weaveengine.plan.Slide;
+ import to.etc.weaveengine.plan.Stitch;
++import to.etc.weaveengine.plan.ViaBlame;
+ import to.etc.weaveengine.realize.Drc;
+ import to.etc.weaveengine.realize.Relax;
+ import to.etc.weaveengine.realize.Relax.Realized;
+@@ -55,6 +56,7 @@ import to.etc.weaveengine.topo.CostParams;
+ import to.etc.weaveengine.topo.PlanarMap;
+ import to.etc.weaveengine.topo.Runs;
+ import to.etc.weaveengine.topo.Runs.GatePath;
++import to.etc.weaveengine.topo.Site;
+ import to.etc.weaveengine.topo.Sites;
+ import to.etc.weaveengine.topo.TopoState;
+ import to.etc.weaveengine.util.Num;
+@@ -399,6 +401,15 @@ public final class Router {
+     Kept routing = keep(ctx, lines, violations, wireNet, maps);
+     // Why what is open is open (plan.Diagnosis): read from the states as they are, changing nothing.
+     List<Diagnosis.Open> whyOpen = Diagnosis.connections(ctx);
++    // T1 experiment (-Dwe.t1.viaBlame): whether the routed vias at the ends of the open connections'
++    // tight gates keep them out; tried on copies of the routing, which is not touched.
++    List<String> viaBlame = List.of();
++    if (ViaBlame.ON) {
++      viaBlame = ViaBlame.lines(ctx, ViaBlame.measure(ctx, whyOpen));
++      for (String line : viaBlame) {
++        System.err.println(line);
++      }
++    }
+     // The way out of an area array for what stays open (plan.Escape): drawn, and counted as open.
+     List<Escape.Made> escapes = new ArrayList<>();
+     List<Escape.Left> stuck = new ArrayList<>();
+@@ -882,6 +893,7 @@ public final class Router {
+     result.kept = routing;
+     result.wireCap = wireCap;
+     result.why = List.copyOf(why);
++    result.viaBlame = viaBlame;
+     result.escapes = List.copyOf(escapes);
+     result.stuck = List.copyOf(stuck);
+     // What became of the differential pairs (plan.Pairs): read from what was drawn, as the above.
+@@ -2030,13 +2042,93 @@ public final class Router {
+         String b = v.kind.equals("crossing") ? "" : short_ < 0.005 ? "<5um" : short_ < 0.03 ? "<30um" : short_ < 0.1 ? "<100um" : ">=100um";
+         by.merge(v.kind + b, 1, Integer::sum);
+       }
+-      kinds = " kinds " + by;
++      kinds = " kinds " + by + partners(ctx, now.violations());
+     }
+     ctx.stages.add(
+         what + " open " + ctx.unrouted.size() + " over " + Ripup.overCount(ctx)
+             + (now == null ? "" : " violations " + now.violations().size()) + kinds);
+   }
+ 
++  /**
++   * T1 experiment ({@code -Dwe.t1.kinds}): the violations by what the trace came too near. {@code
++   * partners}: tt trace to trace (spacing, crossing); tv to a via the routing placed; tpv to copper
++   * put down before the routing (a dog-bone's via or stub, a plane via or stub, a way out, a via of
++   * the DSN); tpad to a pad of the board; tother to fixed copper, a keepout or the edge; and {@code
++   * via}: those with a via in them at all, tv and tpv's vias, and tt where a via (any, any net)
++   * stands within its radius and the distance asked of the two traces of the violation's place
++   * ({@code tt~via}). {@code pre}: tpv by what it is. Read only.
++   */
++  private static String partners(Context ctx, List<Drc.Violation> violations) {
++    Map<Integer, Pad> byId = new HashMap<>();
++    for (Pad p : ctx.board.pads) {
++      byId.put(p.padId, p);
++    }
++    List<double[]> vias = new ArrayList<>(); // x, y, radius, layer (-1: every layer)
++    for (Site site : ctx.layers.get(0).pmap.sites.values()) {
++      if (site.active()) {
++        vias.add(new double[] {site.centre[0], site.centre[1], ctx.board.rules.viaDiameter(site.net) / 2.0, -1});
++      }
++    }
++    for (Pad p : ctx.board.pads) {
++      if (p.isVia) {
++        double[] c = p.centre();
++        double r = p.radius != null ? p.radius : ctx.board.rules.viaDiameter(p.netId) / 2.0;
++        for (int l : p.layers == null ? Set.<Integer>of() : p.layers) {
++          vias.add(new double[] {c[0], c[1], r, l});
++        }
++      }
++    }
++    Map<String, Integer> by = new java.util.TreeMap<>();
++    Map<String, Integer> pre = new java.util.TreeMap<>();
++    for (String k : new String[] {"tt", "tv", "tpv", "tpad", "tother", "via", "tt~via"}) {
++      by.put(k, 0);
++    }
++    for (Drc.Violation v : violations) {
++      String k;
++      boolean via = false;
++      if (v.wires.length >= 2) {
++        k = "tt";
++        for (double[] c : vias) {
++          if ((c[3] < 0 || c[3] == v.layer) && Geo.hypot(v.at[0] - c[0], v.at[1] - c[1]) <= c[2] + v.required) {
++            via = true;
++            by.merge("tt~via", 1, Integer::sum);
++            break;
++          }
++        }
++      } else if (v.pad == null) {
++        k = "tother";
++      } else if (!byId.containsKey(v.pad.padId)) {
++        k = v.pad.isVia ? "tv" : "tother";
++        via = v.pad.isVia;
++      } else {
++        Pad p = v.pad;
++        String what = null;
++        if (p.fanout) {
++          what = "plane";
++        } else if (p.boneOf >= 0) {
++          Pad served = byId.get(p.boneOf);
++          Pad stands = served == null ? null : byId.get(served.boned);
++          what = ctx.board.planeNets.contains(p.netId) ? "plane"
++              : p.stubEnd || (stands != null && stands.stubEnd) ? "wayout" : "dogbone";
++        } else if (p.isVia) {
++          what = "dsn";
++        }
++        if (what == null) {
++          k = "tpad";
++        } else {
++          k = "tpv";
++          via = p.isVia;
++          pre.merge(what + (p.isVia ? "-via" : "-stub"), 1, Integer::sum);
++        }
++      }
++      by.merge(k, 1, Integer::sum);
++      if (via) {
++        by.merge("via", 1, Integer::sum);
++      }
++    }
++    return " partners " + by + " pre " + pre;
++  }
++
+   /** {@link #routeOnce(Context, int, boolean, boolean)} from nothing. */
+   public static Realized routeOnce(Context ctx, int drcRounds, boolean dropViolators) {
+     return routeOnce(ctx, drcRounds, dropViolators, false);
+diff --git a/src/main/java/to/etc/weaveengine/RoutingResult.java b/src/main/java/to/etc/weaveengine/RoutingResult.java
+index 265b43b..128a22a 100644
+--- a/src/main/java/to/etc/weaveengine/RoutingResult.java
++++ b/src/main/java/to/etc/weaveengine/RoutingResult.java
+@@ -50,6 +50,13 @@ public final class RoutingResult implements Ses.Routed {
+    */
+   public List<Diagnosis.Open> why = List.of();
+ 
++  /**
++   * T1 experiment ({@code -Dwe.t1.viaBlame}, else empty): per open connection and routed via at an
++   * end of its tight gates, whether it goes in with the via's connections lifted, and they back
++   * after it; the last line sums them up ({@code plan.ViaBlame}).
++   */
++  public List<String> viaBlame = List.of();
++
+   /**
+    * What became of each differential pair of the board, in the board's order: whether its two nets
+    * are routed, how long, on which layers, with how many vias ({@code plan.Pairs}). The pairs are
+diff --git a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+index a72c1f9..900ffde 100644
+--- a/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
++++ b/src/main/java/to/etc/weaveengine/bench/DumpRoute.java
+@@ -219,6 +219,9 @@ public final class DumpRoute {
+       why.add(m);
+     }
+     dump.put("why", why);
++    if (!result.viaBlame.isEmpty()) { // (T1 experiment, -Dwe.t1.viaBlame)
++      dump.put("via_blame", result.viaBlame);
++    }
+     // the differential pairs: what the input asks of each, and how its two nets came out
+     // (plan.Pairs)
+     List<Object> pairs = new ArrayList<>();
+diff --git a/src/main/java/to/etc/weaveengine/realize/Drc.java b/src/main/java/to/etc/weaveengine/realize/Drc.java
+index ffa0d67..34271b4 100644
+--- a/src/main/java/to/etc/weaveengine/realize/Drc.java
++++ b/src/main/java/to/etc/weaveengine/realize/Drc.java
+@@ -53,6 +53,15 @@ public final class Drc {
+     public final double[] at;
+     public final int layer;
+ 
++    /**
++     * For a "clearance": the copper the trace came too near, a pad (a via is a pad too) or else an
++     * obstacle; null for the other kinds. Only read by reports (the T1 count by partner, {@code
++     * -Dwe.t1.kinds}).
++     */
++    public Pad pad;
++
++    public Obstacle obstacle;
++
+     public Violation(String kind, int[] wires, double distance, double required, double[] at, int layer) {
+       this.kind = kind;
+       this.wires = wires;
+@@ -84,7 +93,7 @@ public final class Drc {
+    * Copper of a layer: its shape and net, what it asks of its own beyond the rules ({@link
+    * Rules#apart}: 0, nothing) and what it is to them.
+    */
+-  private record Copper(Geometry shape, int net, double own, Locals.Side side) {}
++  private record Copper(Geometry shape, int net, double own, Locals.Side side, Pad pad, Obstacle obstacle) {}
+ 
+   /** The copper of a layer: pads, then obstacles. */
+   private static List<Copper> copper(Board board, int layer) {
+@@ -92,10 +101,10 @@ public final class Drc {
+     List<Copper> copper = new ArrayList<>();
+     for (Pad p : board.padsOn(layer)) {
+       int kind = p.isVia ? Locals.VIA : Locals.PAD;
+-      copper.add(new Copper(p.shape, p.netId, p.clearance, Rules.side(p.netId, kind, layer, rules.maskOf(p.shape, layer))));
++      copper.add(new Copper(p.shape, p.netId, p.clearance, Rules.side(p.netId, kind, layer, rules.maskOf(p.shape, layer)), p, null));
+     }
+     for (Obstacle o : board.obstaclesOn(layer)) {
+-      copper.add(new Copper(o.shape, o.netId, o.clearance, Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer))));
++      copper.add(new Copper(o.shape, o.netId, o.clearance, Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer)), null, o));
+     }
+     return copper;
+   }
+@@ -180,14 +189,17 @@ public final class Drc {
+           double need = need(rules, p.side(), copper.get(c).side(), copper.get(c).own()) + p.half();
+           double dist = p.line().distance(copper.get(c).shape());
+           if (dist < need - slack) {
+-            out.add(
++            Violation v =
+                 new Violation(
+                     "clearance",
+                     new int[] {p.wire()},
+                     dist,
+                     need,
+                     closest(p.line(), copper.get(c).shape()),
+-                    layer));
++                    layer);
++            v.pad = copper.get(c).pad();
++            v.obstacle = copper.get(c).obstacle();
++            out.add(v);
+           }
+         }
+       }

@@ -1,0 +1,86 @@
+diff -ruN A/src/main/java/to/etc/weaveengine/plan/Fanout.java B/src/main/java/to/etc/weaveengine/plan/Fanout.java
+--- a/src/main/java/to/etc/weaveengine/plan/Fanout.java	2026-11-22 05:15:27.960784581 +0100
++++ b/src/main/java/to/etc/weaveengine/plan/Fanout.java	2026-11-22 05:15:27.969341263 +0100
+@@ -355,7 +355,33 @@
+         room.addTrack(copper, pad.netId, layer, own(pad));
+         continue;
+       }
+-      double[] spot = spot(pad, r, legal::test);
++      // On the empty board (the vias placed before the routing) the nearest place that closes no
++      // passage a trace gets through now, on the layers traces run on: a plane via can stand
++      // anywhere within reach of its pad, a trace through a gap cannot go elsewhere. Failing that
++      // the nearest place, as when the board is routed.
++      double[] spot = null;
++      if (lines.isEmpty()) {
++        double passage = rules.traceWidth + 2.0 * rules.clearance;
++        spot =
++            spot(
++                pad,
++                r,
++                (x, y) -> {
++                  if (!legal.test(x, y)) {
++                    return false;
++                  }
++                  Geometry disc = Pad.circlePolygon(x, y, r);
++                  for (int i = 0; i < nlayers; i++) {
++                    if (board.traces(i) && room.closes(disc, new double[] {x, y}, i, passage)) {
++                      return false;
++                    }
++                  }
++                  return true;
++                });
++      }
++      if (spot == null) {
++        spot = spot(pad, r, legal::test);
++      }
+       if (spot == null) {
+         left.add(pad);
+         // Why: how far the copper of its plane is, and if that is within reach, what refuses each
+diff -ruN A/src/main/java/to/etc/weaveengine/plan/Room.java B/src/main/java/to/etc/weaveengine/plan/Room.java
+--- a/src/main/java/to/etc/weaveengine/plan/Room.java	2026-11-21 23:44:32.000000000 +0100
++++ b/src/main/java/to/etc/weaveengine/plan/Room.java	2026-11-22 05:15:27.969789264 +0100
+@@ -225,6 +225,44 @@
+     return refuser(shape, net, layer, need, drilled) == null;
+   }
+ 
++  /**
++   * Whether new copper {@code shape} about {@code at} would close a passage on {@code layer} that
++   * is open now: two things there, one on either side of it, that are {@code need} apart or more
++   * (a trace gets between them) and each nearer than {@code need} to the new copper (none gets
++   * between it and either).
++   */
++  boolean closes(Geometry shape, double[] at, int layer, double need) {
++    Spatial.Tree tree = tree(layer);
++    if (tree == null) {
++      return false;
++    }
++    List<Thing> ts = things.get(layer);
++    List<Geometry> near = new ArrayList<>();
++    for (int i : tree.dwithin(shape, need)) {
++      Geometry g = ts.get(i).shape();
++      if (g.distance(shape) < need - 1e-9) {
++        near.add(g);
++      }
++    }
++    if (near.size() < 2) {
++      return false;
++    }
++    org.locationtech.jts.geom.Point p = Geo.point(at[0], at[1]);
++    double[][] to = new double[near.size()][];
++    for (int i = 0; i < near.size(); i++) {
++      Coordinate q = org.locationtech.jts.operation.distance.DistanceOp.nearestPoints(near.get(i), p)[0];
++      to[i] = new double[] {q.x - at[0], q.y - at[1]};
++    }
++    for (int i = 0; i < near.size(); i++) {
++      for (int j = i + 1; j < near.size(); j++) {
++        if (to[i][0] * to[j][0] + to[i][1] * to[j][1] < 0.0 && near.get(i).distance(near.get(j)) >= need - 1e-9) {
++          return true;
++        }
++      }
++    }
++    return false;
++  }
++
+   /** Everything on {@code layer} that {@link #clear} fails by (empty: it is clear), for a diagnosis. */
+   List<Thing> refusers(Geometry shape, int net, int layer, double need, boolean drilled) {
+     List<Thing> all = new ArrayList<>();

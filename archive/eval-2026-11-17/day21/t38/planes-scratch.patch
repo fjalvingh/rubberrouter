@@ -1,0 +1,194 @@
+diff --git a/src/main/java/to/etc/rr/plan/Planes.java b/src/main/java/to/etc/rr/plan/Planes.java
+index 3342911..7c9c5c3 100644
+--- a/src/main/java/to/etc/rr/plan/Planes.java
++++ b/src/main/java/to/etc/rr/plan/Planes.java
+@@ -51,12 +51,17 @@ public final class Planes {
+   /** Debug ({@code -Dwe.planes.debug=NET}): each piece of that net's fill, with its area and bounds. */
+   static final String DEBUG = System.getProperty("we.planes.debug");
+ 
++  static final String SPOKE_DEBUG = System.getProperty("we.planes.spokeDebug"); // (scratch, T38)
++
++  static final int SPOKE_MODEL = Integer.getInteger("we.planes.spokeModel", 0); // (scratch, T38)
++
+   /**
+    * One plane net: its pads, the groups they fall into, the size of the largest group, how many
+    * pads are a group of their own, per layer with a pour of it the pieces its fill is in, and the
+    * pads (ids) of every group but the largest, the smallest groups first. {@code groupOf}: for
+    * every pad and via of the net on the board as routed (the router's own too), the group it is
+-   * in, as a number that says no more than which are together.
++   * in, as a number that says no more than which are together. {@code spokes}: for every pad the
++   * fill joins through spokes, by layer, how many of its spokes are laid (land in the fill).
+    */
+   public record Count(
+       int net,
+@@ -67,7 +72,8 @@ public final class Planes {
+       int alone,
+       Map<Integer, Integer> pieces,
+       List<List<Integer>> cut,
+-      Map<Integer, Integer> groupOf) {
++      Map<Integer, Integer> groupOf,
++      Map<Integer, Map<Integer, Integer>> spokes) {
+     /** The connections the CAD tool will count open for this net. */
+     public int open() {
+       return Math.max(0, groups - 1);
+@@ -175,6 +181,7 @@ public final class Planes {
+                     return parent.size() - 1;
+                   });
+       Map<Integer, Integer> pieces = new TreeMap<>();
++      Map<Integer, Map<Integer, Integer>> spokesOf = new TreeMap<>();
+       for (int layer = 0; layer < work.layers.size(); layer++) {
+         // the net's own copper on this layer, each with the node it is
+         List<Geometry> own = new ArrayList<>();
+@@ -281,15 +288,53 @@ public final class Planes {
+           if (!gaps.isEmpty()) {
+             fill = Geo.difference(fill, Geo.union(gaps));
+           }
++          Geometry raw = fill;
+           // (what is narrower than the least width is no copper)
+           fill = Geo.buffer(Geo.buffer(fill, -least / 2.0, 4), least / 2.0, 4);
+           if (!spoked.isEmpty()) {
+             // a spoke is laid where its far end lands in the fill; another net's copper across it
+             // still cuts it
+-            PreparedGeometry reached = PreparedGeometryFactory.prepare(fill);
++            PreparedGeometry reached = PreparedGeometryFactory.prepare((SPOKE_MODEL & 1) != 0 ? raw : fill);
+             List<Geometry> spokes = new ArrayList<>();
++            Map<Pad, List<Geometry[]>> cands = new LinkedHashMap<>();
++            List<Geometry> allCands = new ArrayList<>();
+             for (Pad p : spoked) {
+-              spokes.addAll(spokes(p, how, reached));
++              List<Geometry[]> c = candidates(p, how);
++              cands.put(p, c);
++              for (Geometry[] g : c) {
++                allCands.add(g[0]);
++              }
++            }
++            STRtree candTree = new STRtree();
++            for (Geometry g : allCands) {
++              candTree.insert(g.getEnvelopeInternal(), g);
++            }
++            for (Pad p : spoked) {
++              if (SPOKE_DEBUG != null && SPOKE_DEBUG.equals(p.name)) {
++                Envelope near = p.shape.getEnvelopeInternal();
++                near.expandBy(2.5);
++                System.err.println("spoke-wkt " + p.name + " " + layer + " fill " + Geo.intersection(fill, Geo.box(near.getMinX(), near.getMinY(), near.getMaxX(), near.getMaxY())).toText());
++                System.err.println("spoke-wkt " + p.name + " " + layer + " pad " + p.shape.toText());
++                System.err.println("spoke-wkt " + p.name + " " + layer + " region " + Geo.intersection(region, Geo.box(near.getMinX(), near.getMinY(), near.getMaxX(), near.getMaxY())).toText());
++                if (holes != null) System.err.println("spoke-wkt " + p.name + " " + layer + " holes " + Geo.intersection(holes, Geo.box(near.getMinX(), near.getMinY(), near.getMaxX(), near.getMaxY())).toText());
++              }
++              List<Geometry> laid = new ArrayList<>();
++              for (Geometry[] g : cands.get(p)) {
++                boolean in = reached.contains(g[1]);
++                if (!in && (SPOKE_MODEL & 2) != 0) {
++                  for (Object o : candTree.query(g[1].getEnvelopeInternal())) {
++                    if (o != g[0] && ((Geometry) o).contains(g[1])) {
++                      in = true;
++                      break;
++                    }
++                  }
++                }
++                if (in) {
++                  laid.add(g[0]);
++                }
++              }
++              spokes.addAll(laid);
++              spokesOf.computeIfAbsent(p.padId, x -> new TreeMap<>()).merge(layer, laid.size(), Math::max);
+             }
+             if (!spokes.isEmpty()) {
+               spokes.add(fill);
+@@ -300,6 +345,29 @@ public final class Planes {
+               fill = Geo.buffer(Geo.buffer(fill, -least / 2.0, 4), least / 2.0, 4);
+             }
+           }
++          if ((SPOKE_MODEL & 8) != 0 && !spoked.isEmpty()) {
++            // (scratch, T38) a piece of trace of the net from the pad into the fill counts as a spoke, as KiCad counts it
++            PreparedGeometry in = PreparedGeometryFactory.prepare(fill);
++            for (Pad p : spoked) {
++              int more = 0;
++              for (var e : lines.entrySet()) {
++                if (!Integer.valueOf(net).equals(wireNet.get(e.getKey())) || !Integer.valueOf(layer).equals(wireLayer.get(e.getKey()))) {
++                  continue;
++                }
++                List<double[]> pts = e.getValue();
++                for (int i = 0; i + 1 < pts.size(); i++) {
++                  Geometry a = Geo.point(pts.get(i)[0], pts.get(i)[1]);
++                  Geometry b = Geo.point(pts.get(i + 1)[0], pts.get(i + 1)[1]);
++                  if ((p.shape.covers(a) && in.covers(b)) || (p.shape.covers(b) && in.covers(a))) {
++                    more++;
++                  }
++                }
++              }
++              if (more > 0) {
++                spokesOf.computeIfAbsent(p.padId, x -> new TreeMap<>()).merge(layer, more, Integer::sum);
++              }
++            }
++          }
+           for (Polygon piece : Geo.polygons(fill)) {
+             if (piece.getArea() < least * least / 4.0) {
+               continue;
+@@ -373,7 +441,7 @@ public final class Planes {
+         }
+       }
+       out.add(
+-          new Count(net, given.netNames.getOrDefault(net, "net " + net), pads, size.size(), largest, alone, pieces, cut, groupOf));
++          new Count(net, given.netNames.getOrDefault(net, "net " + net), pads, size.size(), largest, alone, pieces, cut, groupOf, spokesOf));
+     }
+     return out;
+   }
+@@ -426,6 +494,10 @@ public final class Planes {
+       for (int sign = -1; sign <= 1; sign += 2) {
+         double tx = cx + sign * ux * reach;
+         double ty = cy + sign * uy * reach;
++        if (SPOKE_DEBUG != null && SPOKE_DEBUG.equals(p.name)) {
++          System.err.printf(java.util.Locale.ROOT, "spoke-debug %s centre %.3f,%.3f side %.3f across %.3f gap %.3f end %.3f,%.3f in fill %s, distance %.4f%n",
++              p.name, cx, cy, len, across, how.gap(), tx, ty, fill.contains(Geo.point(tx, ty)), fill.getGeometry().distance(Geo.point(tx, ty)));
++        }
+         if (!fill.contains(Geo.point(tx, ty))) {
+           continue;
+         }
+@@ -443,6 +515,46 @@ public final class Planes {
+     return out;
+   }
+ 
++  /** Scratch (T38): every spoke a pad would get, each with the point that must land in the fill. */
++  private static List<Geometry[]> candidates(Pad p, Pour.Fill how) {
++    List<Geometry[]> out = new ArrayList<>();
++    Geometry box = org.locationtech.jts.algorithm.MinimumDiameter.getMinimumRectangle(p.shape);
++    org.locationtech.jts.geom.Coordinate[] c = box.getCoordinates();
++    if (c.length < 5) {
++      return out;
++    }
++    double cx = (c[0].x + c[2].x) / 2.0;
++    double cy = (c[0].y + c[2].y) / 2.0;
++    double[][] side = {{c[1].x - c[0].x, c[1].y - c[0].y}, {c[2].x - c[1].x, c[2].y - c[1].y}};
++    boolean round = (SPOKE_MODEL & 4) != 0 && Math.abs(p.shape.getArea() - Math.PI / 4.0 * Math.hypot(side[0][0], side[0][1]) * Math.hypot(side[1][0], side[1][1])) < 0.03 * p.shape.getArea();
++    if (round) { // (KiCad's default for a round pad: the spokes at 45 degrees)
++      double r = Math.hypot(side[0][0], side[0][1]);
++      double q = Math.sqrt(0.5) * r;
++      side = new double[][] {{q, q}, {-q, q}};
++    }
++    for (int k = 0; k < 2; k++) {
++      double len = Math.hypot(side[k][0], side[k][1]);
++      double across = Math.hypot(side[1 - k][0], side[1 - k][1]);
++      if (len < 1e-9) {
++        continue;
++      }
++      double ux = side[k][0] / len;
++      double uy = side[k][1] / len;
++      double half = Math.min(how.spoke(), across) / 2.0;
++      double reach = len / 2.0 + how.gap() + 0.02;
++      for (int sign = -1; sign <= 1; sign += 2) {
++        double tx = cx + sign * ux * reach;
++        double ty = cy + sign * uy * reach;
++        double nx = -uy * half;
++        double ny = ux * half;
++        out.add(new Geometry[] {
++            Geo.polygon(List.of(new double[] {cx + nx, cy + ny}, new double[] {tx + nx, ty + ny}, new double[] {tx - nx, ty - ny}, new double[] {cx - nx, cy - ny})),
++            Geo.point(tx, ty)});
++      }
++    }
++    return out;
++  }
++
+   private static int find(List<Integer> parent, int i) {
+     while (parent.get(i) != i) {
+       parent.set(i, parent.get(parent.get(i)));

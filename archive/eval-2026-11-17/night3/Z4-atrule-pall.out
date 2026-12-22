@@ -1,0 +1,27 @@
+ALU
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 6.9 +- 0.4     copper 10815.9 +- 73.7
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+Micromouse2026PCB
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1710.2 +- 11.4
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+RAM_Selector_Tree
+  Z3-def     variants  36 complete  34 open     3 viol    0 | complete: vias 88.6 +- 2.7    copper 24079.1 +- 156.3
+  Z4-atrule  variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+Word_of_RAM
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.1 +- 0.1     copper 1949.2 +- 5.6
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+blinkSP1
+  Z3-def     variants  52 complete  11 open    82 viol    0 | complete: vias 35.9 +- 1.3    copper 1220.8 +- 18.6
+  Z4-atrule  variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+km11g-big
+  Z3-def     variants  68 complete   6 open   301 viol    0 | complete: vias 333.8 +- 6.6   copper 12585.0 +- 287.6
+  Z4-atrule  variants  64 complete   3 open   309 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.8
+km11g-small
+  Z3-def     variants  36 complete  23 open    13 viol    0 | complete: vias 162.8 +- 2.4   copper 5292.5 +- 44.3
+  Z4-atrule  variants  36 complete  31 open     6 viol    0 | complete: vias 162.0 +- 2.3   copper 5272.3 +- 45.5
+omnibone-bareboard
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1062.5 +- 4.3
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+ulx3s
+  Z3-def     variants  72 complete   0 open  9769 viol    0 | complete: vias -              copper -
+  Z4-atrule  variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -

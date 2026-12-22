@@ -1,0 +1,1 @@
+-Dwe.pairs.leaveWays=true -Dwe.boneOffMiddle=true -Dwe.keptNoBone=true | seed 3 | build/eval-2026-11-17/day18/rr-o1.jar

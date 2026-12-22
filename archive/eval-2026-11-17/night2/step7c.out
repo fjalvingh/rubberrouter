@@ -1,0 +1,4 @@
+13:19:39 mainboard build/eval-2026-11-17/mainboard-dlg2 rc 0
+warning  via_dangling                 16
+unconnected_items (capped): 22
+ratsnest 2358 connections, 22 open in 20 nets

@@ -1,0 +1,5 @@
+09:38:06 mainboard build/eval-2026-11-17/mainboard-ov0 rc 0
+warning  via_dangling                 14
+unconnected_items (capped): 25
+ratsnest 2358 connections, 25 open in 24 nets
+09:39:24 chain17 done

@@ -1,0 +1,6 @@
+01:00:40 cparti build/eval-2026-11-17/cparti-d40 rc 0
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'build/eval-2026-11-17/cparti-d40/cparti.json'
+05:17:26 glasgow build/eval-2026-11-17/glasgow-d40 rc 0
+glasgow-d40: routed 1300 / 1330, per variant 314 [34, 39, 44, 47, 36, 47, 37, 30], wall 19393s | KiCad: hole_clearance 1, starved_thermal 90 | ratsnest 1959 connections, 31 open in 27 nets

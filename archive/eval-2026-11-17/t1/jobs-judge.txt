@@ -1,0 +1,12 @@
+judge1|-Dwe.t1.judge=1|step4/ring12-plus2.nets|0
+judge1|-Dwe.t1.judge=1|step4/ring12-plus2.nets|1
+judge1|-Dwe.t1.judge=1|step4/ring12-plus2.nets|2
+judge1|-Dwe.t1.judge=1|rep/level.nets|0
+judge1|-Dwe.t1.judge=1|rep/level.nets|1
+judge1|-Dwe.t1.judge=1|rep/level.nets|2
+judge1s|-Dwe.t1.judge=1 -Dwe.t1.judgeStall=true|step4/ring12-plus2.nets|0
+judge1s|-Dwe.t1.judge=1 -Dwe.t1.judgeStall=true|step4/ring12-plus2.nets|1
+judge1s|-Dwe.t1.judge=1 -Dwe.t1.judgeStall=true|step4/ring12-plus2.nets|2
+judge1s|-Dwe.t1.judge=1 -Dwe.t1.judgeStall=true|rep/level.nets|0
+judge1s|-Dwe.t1.judge=1 -Dwe.t1.judgeStall=true|rep/level.nets|1
+judge1s|-Dwe.t1.judge=1 -Dwe.t1.judgeStall=true|rep/level.nets|2

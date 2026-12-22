@@ -1,0 +1,4 @@
+04:07:06 mainboard build/eval-2026-11-17/mainboard-ng-c1000s40-0 rc 0
+warning  via_dangling                 19
+unconnected_items (capped): 25
+ratsnest 2358 connections, 25 open in 23 nets

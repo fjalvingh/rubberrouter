@@ -1,0 +1,77 @@
+== start 2026-12-06 22:15:10 46 GB free
+01:42:03 glasgow build/eval-2026-11-17/glasgow-n6-l rc 0
+glasgow-n6-l: routed 1308 / 1334, per variant 256 [39, 31, 29, 26, 26, 38, 37, 30], wall 11625s | KiCad: hole_clearance 1, starved_thermal 89 | ratsnest 1959 connections, 24 open in 23 nets
+== mb-n5-c0 ( --seed 0)
+1222/1243 connections routed (F.Cu: 2161, GND: 0, PWR: 0, B.Cu: 1301; 1912 vias), length ratio 1.164, 16068.9s
+   per variant 236 [33, 21, 25, 35, 19, 35, 35, 33], vias 1912, length 31324 mm
+   MEM-START-L 257 mm, FPGA_MODE_SLAVE 136 mm, /mpu/MPU_SPI0_MOSI 0 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 20 open in 19 nets;
+   46 traces more than twice their straight line; changes of layer the straight line would need:
+   3462 traces; swinging over 270: 41, over 360: 6, over 540: 1; the most: 549 d
+   mb-n5-c0               F.Cu      17326 mm  across  32%  up/down  24%  diagonal  44%
+   mb-n5-c0               B.Cu      15116 mm  across  28%  up/down  21%  diagonal  51%
+== mb-n5-v0 (-Dwe.viaPitches=46 --seed 0)
+1224/1243 connections routed (F.Cu: 2181, GND: 0, PWR: 0, B.Cu: 1310; 1941 vias), length ratio 1.153, 12967.8s
+   per variant 216 [36, 20, 26, 28, 17, 35, 20, 34], vias 1941, length 31355 mm
+   MEM-START-L 218 mm, FPGA_MODE_SLAVE 233 mm, /mpu/MPU_SPI0_MOSI 311 mm
+   KiCad: error skew_out_of_range 8;ratsnest 2358 connections, 18 open in 16 nets;
+   42 traces more than twice their straight line; changes of layer the straight line would need:
+   3491 traces; swinging over 270: 27, over 360: 5, over 540: 0; the most: 437 d
+   mb-n5-v0               F.Cu      17190 mm  across  32%  up/down  25%  diagonal  43%
+   mb-n5-v0               B.Cu      15282 mm  across  28%  up/down  21%  diagonal  52%
+== mb-n6-l0 (-Dwe.viaPitches=46 -Dwe.viaPitches.late=8 --seed 0)
+1225/1243 connections routed (F.Cu: 2139, GND: 0, PWR: 0, B.Cu: 1308; 1898 vias), length ratio 1.107, 13961.2s
+   per variant 193 [19, 18, 26, 26, 19, 37, 32, 16], vias 1898, length 29856 mm
+   MEM-START-L 223 mm, FPGA_MODE_SLAVE 198 mm, /mpu/MPU_SPI0_MOSI 119 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 15 open in 15 nets;
+   29 traces more than twice their straight line; changes of layer the straight line would need:
+   3447 traces; swinging over 270: 25, over 360: 9, over 540: 0; the most: 426 d
+   mb-n6-l0               F.Cu      16341 mm  across  37%  up/down  23%  diagonal  40%
+   mb-n6-l0               B.Cu      14633 mm  across  25%  up/down  22%  diagonal  53%
+== mb-n5-c1 ( --seed 1)
+1214/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1295; 1896 vias), length ratio 1.168, 14892.4s
+   per variant 287 [51, 33, 35, 35, 35, 29, 27, 42], vias 1896, length 31434 mm
+   MEM-START-L 225 mm, FPGA_MODE_SLAVE 249 mm, /mpu/MPU_SPI0_MOSI 119 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 28 open in 22 nets;
+   45 traces more than twice their straight line; changes of layer the straight line would need:
+   3437 traces; swinging over 270: 45, over 360: 9, over 540: 0; the most: 456 d
+   mb-n5-c1               F.Cu      17066 mm  across  31%  up/down  27%  diagonal  42%
+   mb-n5-c1               B.Cu      15486 mm  across  31%  up/down  20%  diagonal  49%
+== mb-n5-v1 (-Dwe.viaPitches=46 --seed 1)
+1225/1243 connections routed (F.Cu: 2179, GND: 0, PWR: 0, B.Cu: 1356; 1993 vias), length ratio 1.140, 12931.7s
+   per variant 195 [20, 31, 30, 19, 34, 16, 24, 21], vias 1993, length 31633 mm
+   MEM-START-L 549 mm, FPGA_MODE_SLAVE 167 mm, /mpu/MPU_SPI0_MOSI 132 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 16 open in 15 nets;
+   32 traces more than twice their straight line; changes of layer the straight line would need:
+   3535 traces; swinging over 270: 21, over 360: 4, over 540: 0; the most: 390 d
+   mb-n5-v1               F.Cu      16636 mm  across  30%  up/down  28%  diagonal  42%
+   mb-n5-v1               B.Cu      16114 mm  across  33%  up/down  18%  diagonal  49%
+== mb-n6-l1 (-Dwe.viaPitches=46 -Dwe.viaPitches.late=8 --seed 1)
+1225/1243 connections routed (F.Cu: 2189, GND: 0, PWR: 0, B.Cu: 1327; 1966 vias), length ratio 1.128, 14233.6s
+   per variant 211 [31, 16, 26, 23, 27, 22, 39, 27], vias 1966, length 30886 mm
+   MEM-START-L 228 mm, FPGA_MODE_SLAVE 188 mm, /mpu/MPU_SPI0_MOSI 104 mm
+   KiCad: error skew_out_of_range 9;ratsnest 2358 connections, 17 open in 14 nets;
+   26 traces more than twice their straight line; changes of layer the straight line would need:
+   3516 traces; swinging over 270: 25, over 360: 4, over 540: 0; the most: 383 d
+   mb-n6-l1               F.Cu      16074 mm  across  32%  up/down  25%  diagonal  43%
+   mb-n6-l1               B.Cu      15929 mm  across  28%  up/down  22%  diagonal  50%
+== mainboard-pairs5 ()
+1216/1243 connections routed (F.Cu: 2134, GND: 0, PWR: 0, B.Cu: 1301; 1888 vias), length ratio 1.181, 13710.8s
+   per variant 300 [36, 45, 24, 36, 35, 47, 41, 36], vias 1888, length 31939 mm
+   MEM-START-L 219 mm, FPGA_MODE_SLAVE 184 mm, /mpu/MPU_SPI0_MOSI 0 mm
+   KiCad: error skew_out_of_range 1;ratsnest 2358 connections, 26 open in 25 nets;
+   55 traces more than twice their straight line; changes of layer the straight line would need:
+   3455 traces; swinging over 270: 41, over 360: 11, over 540: 1; the most: 583 
+   mainboard-pairs5       F.Cu      17384 mm  across  34%  up/down  24%  diagonal  41%
+   mainboard-pairs5       B.Cu      16046 mm  across  31%  up/down  21%  diagonal  49%
+== mb-n6-p0 (-Dwe.viaPitches=46 -Dwe.viaPitches.late=8 -Dwe.pairs=true --seed 0)
+1220/1243 connections routed (F.Cu: 2166, GND: 0, PWR: 0, B.Cu: 1316; 1952 vias), length ratio 1.149, 13639.7s
+   per variant 255 [33, 28, 30, 23, 44, 40, 37, 20], vias 1952, length 31190 mm
+   MEM-START-L 238 mm, FPGA_MODE_SLAVE 235 mm, /mpu/MPU_SPI0_MOSI 116 mm
+   KiCad: ratsnest 2358 connections, 21 open in 19 nets;
+   36 traces more than twice their straight line; changes of layer the straight line would need:
+   3508 traces; swinging over 270: 31, over 360: 7, over 540: 0; the most: 451 d
+   mb-n6-p0               F.Cu      16740 mm  across  30%  up/down  25%  diagonal  46%
+   mb-n6-p0               B.Cu      15943 mm  across  33%  up/down  21%  diagonal  46%
+from omnibone-mainboard.kicad_pcb/.kicad_pro: the shapes of 8 custom pads (a DSN has only their outline's hull), local clearances on 8 pads, solder-mask openings wider than the clearance on 8 pads, th
+== done 2026-12-07 02:14:06

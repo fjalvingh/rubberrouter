@@ -1,0 +1,87 @@
+diff --git a/src/main/java/to/etc/weaveengine/topo/TopoState.java b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+index e639377..37e6e43 100644
+--- a/src/main/java/to/etc/weaveengine/topo/TopoState.java
++++ b/src/main/java/to/etc/weaveengine/topo/TopoState.java
+@@ -261,10 +261,25 @@ public final class TopoState {
+     return net >= 0 && only(edgeId, net);
+   }
+ 
++  /**
++   * Whether the edge is a pad's own edge with nothing on it but wires of one net: they all end in
++   * (or go on through) the pad's copper, and the load counts the wires of a net there as one, so a
++   * pad edge lets its net's traces leave the pad however wide they are, and however many (a power
++   * net's pad joined by several of its connections; the user's T1: MPU_3V3 at C1602-2 and J1603
++   * stayed over-full in every round of every variant while one wire alone was let through).
++   */
++  private boolean ownPadEdge(int edgeId) {
++    if (map.edgeKind[edgeId] != PlanarMap.TERMINAL) {
++      return false;
++    }
++    IntList row = gateOrder.get(edgeId);
++    return row.size() <= 1 || only(edgeId, netOf(row.get(0)));
++  }
++
+   /** Whole base-width wires by which the gate is over capacity. */
+   public int overflow(int edgeId) {
+-    if (gateOrder.get(edgeId).size() <= 1 && map.edgeKind[edgeId] == PlanarMap.TERMINAL) {
+-      return 0; // a pad edge always lets one trace leave its own pad, however wide
++    if (ownPadEdge(edgeId)) {
++      return 0; // a pad edge always lets its net's traces leave its own pad, however wide
+     }
+     if (ownGap(edgeId)) {
+       return 0;
+@@ -276,7 +291,7 @@ public final class TopoState {
+     List<Integer> out = new ArrayList<>();
+     for (int e = 0; e < load.length; e++) {
+       if (load[e] > cap[e] + 1e-9
+-          && !(gateOrder.get(e).size() <= 1 && map.edgeKind[e] == PlanarMap.TERMINAL)
++          && !ownPadEdge(e)
+           && !ownGap(e)) {
+         out.add(e);
+       }
+@@ -291,8 +306,9 @@ public final class TopoState {
+ 
+   /** Whether one more wire of this weight and net fits on the edge. */
+   public boolean fits(int edgeId, double w, int net) {
+-    if (gateOrder.get(edgeId).isEmpty() && map.edgeKind[edgeId] == PlanarMap.TERMINAL) {
+-      return true;
++    if (map.edgeKind[edgeId] == PlanarMap.TERMINAL
++        && (gateOrder.get(edgeId).isEmpty() || (net >= 0 && only(edgeId, net)))) {
++      return true; // its pad's edge, with nothing there but wires of the net (ownPadEdge)
+     }
+     if (net >= 0 && map.gapNet(edgeId) == net && only(edgeId, net)) {
+       return true; // between two pads of its net, with nothing there but wires of the net
+diff --git a/src/test/java/to/etc/weaveengine/topo/TopoStateTest.java b/src/test/java/to/etc/weaveengine/topo/TopoStateTest.java
+index 84733ad..e9f0323 100644
+--- a/src/test/java/to/etc/weaveengine/topo/TopoStateTest.java
++++ b/src/test/java/to/etc/weaveengine/topo/TopoStateTest.java
+@@ -144,4 +144,29 @@ class TopoStateTest {
+     assertEquals(1.0, state.load[e]);
+     assertEquals(1.0, state.tally(e));
+   }
++
++  /**
++   * A pad's own edge with nothing on it but wires of its net is never over-full, however many and
++   * however wide: they all end in the pad's copper (T1: MPU_3V3's pads joined by several of its
++   * connections stayed over-full in every round when a second wire came onto the edge).
++   */
++  @Test
++  void aPadEdgeTakesEveryWireOfItsNet() {
++    Board board = Board.rectangle(10, 10);
++    board.pads.add(Pad.circle(0, 2, 5, 0.3, 7));
++    board.pads.add(Pad.circle(1, 8, 5, 0.3, -1));
++    PlanarMap pmap = PlanarMap.build(board, 0);
++    TopoState state = new TopoState(pmap);
++    int e = pmap.padEdges.get(0).get(0);
++    assertEquals(PlanarMap.TERMINAL, pmap.edgeKind[e]);
++    double wide = state.cap[e] + 2.0;
++    state.insert(1, List.of(new Step(e, -1, -1, 0)), wide, 7);
++    assertTrue(state.fits(e, wide, 7));
++    state.insert(2, List.of(new Step(e, -1, -1, 1)), wide, 7);
++    assertTrue(state.load[e] > state.cap[e]);
++    assertEquals(0, state.overflow(e));
++    assertTrue(state.overflowedGates().isEmpty());
++    assertTrue(state.fits(e, wide, 7));
++    assertFalse(state.fits(e, wide, 8));
++  }
+ }

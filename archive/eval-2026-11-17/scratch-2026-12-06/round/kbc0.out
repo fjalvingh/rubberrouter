@@ -1,0 +1,10 @@
+3260 tracks, 880 vias 631 of 0.45/0.25, 162 of 0.6/0.3, 87 of 0.8/0.4
+23 zones filled
+error    skew_out_of_range            1
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  track_dangling               3
+unconnected_items (capped): 499
+ratsnest 2358 connections, 1220 open in 690 nets
+pairs (with the teardrops' tracks, lengths too long): 8 pairs, 462 mm a net: coupled 90 % of the length, together 97 % (coupled by pair: median 95 %, 6 of 8 at 80 % or more, 0 under 20 %); same layers and via count in 8; skew median 0.27 mm, most 4.43; vias 16

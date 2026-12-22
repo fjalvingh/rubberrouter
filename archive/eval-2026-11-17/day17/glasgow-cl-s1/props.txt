@@ -1,0 +1,1 @@
+-Dwe.pairs.channel=true -Dwe.pairs.leftLoose=true -Dwe.pairs.stop=false | --workers 8 --portfolio 8 --heat 8 --seed 1 | -Xmx18g

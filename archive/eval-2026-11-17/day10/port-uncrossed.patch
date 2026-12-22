@@ -1,0 +1,30 @@
+diff --git a/src/main/java/to/etc/rr/plan/PairNets.java b/src/main/java/to/etc/rr/plan/PairNets.java
+index 293a656..0325882 100644
+--- a/src/main/java/to/etc/rr/plan/PairNets.java
++++ b/src/main/java/to/etc/rr/plan/PairNets.java
+@@ -1198,6 +1198,9 @@ public final class PairNets {
+           continue;
+         }
+         double cost = d + 2.0 * (1.0 - cosTo);
++        if (PORT_UNCROSSED && onLayer < 0 && Geo.line(p.centre(), pc).intersects(Geo.line(n.centre(), nc))) {
++          cost += 2.0 * PORT_REACH + 4.0; // (after every place whose lead-ins do not cross)
++        }
+         if (cost < bestCost - 1e-9) {
+           bestCost = cost;
+           List<double[]> pl = new ArrayList<>(List.of(pc, new double[] {spot[0] + l[0] * s * half, spot[1] + l[1] * s * half}));
+@@ -1214,6 +1217,15 @@ public final class PairNets {
+     return best;
+   }
+ 
++  /**
++   * A trial ({@code -Dwe.pairs.portUncrossed=true}, off): of the places for a port on its pads' own
++   * layer, those whose two lead-ins would not cross (the straight lines from each pad to its port)
++   * come first. A pair twisted between its ends takes the twist at a port, and where the port's two
++   * places stand in the other order than the pads, one lead-in must go round the other pad or find no
++   * way (Glasgow's Z6: its port between the rows of its two balls, the lead-in of N left open).
++   */
++  static final boolean PORT_UNCROSSED = Boolean.getBoolean("we.pairs.portUncrossed");
++
+   /**
+    * Whether a port of net {@code net} has room: its copper and a trace's width round it free of the
+    * copper of every other net (its own net's pads may touch it: then they are joined).

@@ -218,3 +218,139 @@ runs of the same board: ulx3s 4.2 GB in the first run, 2.6 in this.)
   `BoardPicture` from the reference run); `tools/docs-check.sh` passes. The tables of `docs/switches/` keep the old
   boards' names: they record what was measured then.
 - **km11g's licence**: the GPL version 3 (the user, 15:33).
+
+## 2026-12-22, 15:50: T42 prepared, the inventory of `build/eval-2026-11-17`
+
+Counted, nothing moved. The directory is 124 GB in 327 entries at its top.
+
+| Kind | Files | Size |
+|---|---|---|
+| patches (`.patch`, `.diff`) | 118 | 6.3 MB (44 of them the nightly tree patches in `brk/`, about 190 kB each) |
+| shell scripts | 323 | 0.4 MB |
+| Python | 114 | 0.2 MB |
+| Java (scratch tools) | 125 | 1.3 MB |
+| `kicad_check.out`, `props.txt`, `time.txt`, `summary.md` | 462, 236, 638, 21 | 1.0 MB together |
+| nets files | 50 | small |
+| sessions | 18 398 | 2.3 GB |
+| run dumps and other JSON | 18 781 | 2.0 GB |
+| logs | 46 965 | 0.7 GB |
+| KiCad boards (copies with a session read in) | 57 032 | 12.0 GB |
+| jars | 1042 | 3.3 GB |
+
+The bulk by directory: `night15` 58.5 GB, `day17` 24.2, `day14` 21.4, `pw` 6.8, `night16` 5.0; the rest under
+2 GB each.
+
+- **The 680 scripts and patches**: 661 distinct contents, 544 distinct names (`run.sh` in 23 places,
+  `night.sh` 13, `bench.sh` 11, `tree.patch` 10, `RouteSome.java` 6). Named in `CLAUDE.md`, `DEVELOPMENT.md`,
+  `review-3.md` or the notes by a path: 322; by their bare name: 153; not named: 205.
+- **What they hold that a public repository would show**: the home path with the login name in 299 files, the
+  machines' names in 76, a path into a personal skill directory in 4 (`kicad_check.sh`'s pad census,
+  `~/.claude/skills/kicad-verify/scripts/conn.py`, 41 lines), CPArti's name in 18 (its name only). No password,
+  key, token or mail address: the three matches of those words are Java identifiers in a patch.
+- **The instruments** (`tools/` there, 51 files, and the run scripts `notes/boards.md` names): `kicad_check.sh`
+  finds the repository as three directories above itself and the board only in `boards-large`; `mbeval.sh` the
+  same, with the mainboard's plane nets written in it.
+- **The baselines `notes/state.md` names**: `day18/mbg-s*`, `mbt-s*`, `ulc-s*`, `ult-s0`, `ulp-s*`, `day17/mb4-s*`,
+  `u4-s0`, `glasgow-ow-s0..s2`, `cparti-c0..c2`, `day19/gl-ot`, `night15` to `night17`, `day21/t38`, `day22/t38`,
+  and on the second machine only: `day17/glasgow-os-s*`, `glasgow-arcs-s0`, `day18/mba-s0`, `mbp-s0..s2`. The
+  second machine's name does not resolve today, so those cannot be copied yet. A baseline run's directory is
+  25 MB (`day18/mbg-s0`: session 1.9 MB, dump 2.5 MB, `gc.log` 2.0 MB, the KiCad copy the rest); its small
+  files are under 20 kB.
+- **The jar holds no licence text**: its libraries are JTS 1.20.0, Tinfour 2.2.0 and Gson 2.13.2, and with Gson the
+  errorprone annotations (`com/google/errorprone` is in the jar); Tinfour's jar holds a package
+  `org.tinfour.vividsolutions`. None of the libraries' jars carries a licence file: each licence is to be read at
+  its source.
+- **The disks**: `/` 896 GB free of 1.9 TB; a second disk at `/d2`, 870 GB free, empty.
+
+## 2026-12-22, 16:20: the perturbed baseline of the nine boards
+
+`bench.Perturb --jobs 5 --heap 6g` with `-Dwe.pairs.stop=false` for every run, the jar of the reference run
+(`day22/perturb/nine/rr.jar`, the same checksum as `day22/bench/nine2/rr.jar`): 81 runs, 15:43 to 16:18, 35
+minutes; all ended, none out of memory. In `build/eval-2026-11-17/day22/perturb/nine` (48 MB, `summary.md`).
+Five at once because the user gave 40 GB and the set's own budget would have taken 45.
+
+| Board | Routed (median, range) | Vias | Copper mm (median, range) | Session's check | Open over a run's variants (median, range) | Wall s (5 at once) |
+|---|---|---|---|---|---|---|
+| pic-programmer | 124 of 124 | 0 | 1906.6 (1901.3 to 1923.5) | 9 of 9 | 0 | 6 |
+| pico-vga | 92 of 92 | 64 (64 to 65) | 1104.8 (1052.9 to 1104.9) | 9 of 9 | 0 | 10 |
+| juno-chorus | 297 of 297 | 7 (3 to 7) | 4226.7 (4190.5 to 4233.2) | 9 of 9 | 1 (0 to 2) | 17 |
+| rp2040-minimal | 79 of 79 | 24 | 1024.0 (1014.4 to 1040.3) | 9 of 9 | 0 (0 to 1) | 32 |
+| lily58-pro | 317 of 319 | 61 (59 to 67) | 4646.5 (4562.1 to 4647.0) | 9 of 9 | 0 | 40 |
+| km11g-small | all (241 to 246 of as many) | 213 (207 to 223) | 4892.3 (4822.2 to 4962.8) | 9 of 9 | 0 (0 to 3) | 94 |
+| rp2350-pico2-bb48 | 129 (125 to 132) of 145 to 149 | 115 (110 to 118) | 1715.2 (1605.8 to 1758.9) | **5 of 9** | 138 (135 to 150), 8 variants | 205 |
+| ulx3s | 219 (219 to 220) of 607 | 159 (156 to 159) | 1640.2 (1577.5 to 1695.7) | 9 of 9 | 1121 (1119 to 1128), 8 variants | 288 |
+| km11g-big | 396 of 396 | 281 (268 to 284) | 10400.2 (10043.5 to 10773.9) | 9 of 9 | 2 (0 to 5) | 392 |
+
+- **Six boards are complete in every run** (km11g-small's count of connections moves with how its pour's pads are
+  joined).
+- **lily58-pro's two open connections are the same in all nine runs and in every raced variant**: "2 pads cannot
+  be reached by any trace under these rules" (they sit closer to other copper than the clearance and the
+  narrowest trace allow). So it is not a board that sometimes completes: it tells versions apart by vias and
+  copper only. What it adds is its 68 keepouts and two pours at 40 s.
+- **The cheap board whose variants do move is juno-chorus**: 8 of its 36 raced variants leave one or two open
+  (17 s a run). km11g-big 11 of 36, km11g-small 5 of 36, rp2040-minimal 1 of 36.
+- **rp2350-pico2-bb48 is the board that moves most**: 16 to 20 open in the kept result, every variant incomplete,
+  and in 4 of the 9 runs the session breaks a rule at the USB-C connector (three times /USB_D+ against /USB_D-
+  at one place, once /USB_CC1 against /USB_D-). Its open nets: /+1V1 in every run (18 lines), the GPIO at the
+  QFN in 3 to 5 runs each.
+- Wall times with five runs side by side are 1.4 to 1.7 times a run alone (km11g-big 392 s where 243).
+
+## 2026-12-22, 16:35: what of the 124 GB is needed
+
+The user: "what do we really need? Because that seems a large amount of largely historic data no one really
+needs anymore." Counted by kind of file:
+
+| Kind | Files | Size | Needed? |
+|---|---|---|---|
+| checkpoints (`.ckpt`) | 320 | 111.5 GB | no: `day17/gb` 24.1 GB, `day14/base` 22.9, `night15/s0` to `s4` 59.8, `night16/mb-on-s4` 4.7; written by the jars of 2026-12-14 to 17. A checkpoint names its program, `--go-on` refuses another's, and `--go-on-from` would go on from state laid by older code under older defaults |
+| KiCad copies of routed boards (`.kicad_pcb`, `.kicad_pro`, `.kicad_prl`) | 143 000 | 12.7 GB | no: made again from the session and the board by `kicad_check.sh` in a minute |
+| jars | 1042, 539 distinct | 3.3 GB | the baselines' only; another is built again from its commit and patch |
+| sessions, dumps, logs | 84 000 | 4.8 GB | the baselines' and the pictures'; the older ones' figures are in the journal |
+| profiles (`.jfr`) | 13 | 0.3 GB | no |
+| scripts, patches, small result files | 2100 | 11 MB | yes: into git (T42) |
+
+Without the checkpoints and the KiCad copies the directory is 9.2 GB. A baseline's run directory without its KiCad
+copy and `gc.log` is 4 to 6 MB (`day18/mbg-s0` 4.5 MB, `day18/ulc-s0` 1.6, `day19/gl-ot` 4.5); the perturbed
+baseline of the nine 46 MB, the bench's reference run 5 MB. `day17/mb4-s0`, which `notes/state.md` names, is
+not on this machine. The router is deterministic, so an older run can be made again from its commit, switches and
+board; what that costs is the time (the mainboard three to four hours a seed).
+
+`RouteSome` is in the tree (the user): `src/main/java/to/etc/rr/bench/RouteSome.java`, the copy of 2026-12-08
+with a description; it compiles against today's code unchanged. Six nets of pico-vga: 51 of 51, the session's
+check passes.
+
+## 2026-12-22, 16:50: the bulk deleted, the baselines copied out
+
+The user: "Yes, delete what is not needed." First the baselines copied to `baselines/` at the repository's root
+(in `.gitignore`; 396 MB, 4674 files; `rsync` without `*.ckpt`, `gc.log`, the board files of `kicad/` and
+`kicad0/`): `day18/mbg-s0..s3`, `mbt-s0..s4`, `ulc-s0..s4`, `ula-s3`, `ult-s0`, `rr-o1.jar`; `day17/glasgow-ow-s0..s2`,
+`u4-s1`, `pics`, `cparti-c0..c2`; `day19/gl-ot`, `mba-s0`; `day16-pairs/glasgow-s1`; `night16/ulx3s-on`, `glasgow-on`,
+`cparti-on`, `chatelet`; `pbt/f-d40`; `pw/d18-tidy`, `pw/n16-on`; `day22/bench/nine2`, `bench/arcsdef`, `perturb/nine`,
+`newboards` (with the source files of coldfire and discretesim-hwtest), `testcard`; `perturb/P-rs` from
+`build/perturb`. A session compared byte for byte with its source (`day18/mbg-s0`). Not on this machine, so not
+copied: `day18/mbg-s4`, `day17/mb4-s0`, `night17/cparti-on`, `night17/glasgow-on`, and the second machine's
+`day17/glasgow-os-s*`, `glasgow-arcs-s0`, `day18/mbp-s*`.
+
+Then deleted from `build/eval-2026-11-17`, each class counted before:
+
+| What | Files | Size |
+|---|---|---|
+| checkpoints (`*.ckpt`), and the 112 links to them in `day14/t9` and `day15/t9` | 320 | 111.5 GB |
+| board files (`.kicad_pcb`, `.kicad_pro`, `.kicad_prl`, `fp-info-cache`) in directories named `kicad` and `kicad0` | 1645 | 6.2 GB |
+| the PCBWorld runs' board copies (`pw/*/x`, `pw/*/r`; not `d18-tidy`, `n16-on`); the source boards are in the benchmark's own tree | 138 587 | 4.8 GB |
+| the scripted board copies of `day21/t38` (the spoke traces tried by script before they were built) | 332 | 1.2 GB |
+| profiler recordings (`*.jfr`) | 13 | 0.3 GB |
+
+The directory is 9.1 GB where 124; the disk has 1010 GB free where 895. Left there: every session (18 472), dump
+and log, the 680 scripts and patches, the 462 `kicad_check.out` with their `drc.json` and `conn.txt`, 933 board
+files that are not a check's copy (0.4 GB: sources and scratch), the jars.
+
+## 2026-12-22, 17:00: the archive built
+
+The user: "The scripts and patches move into the public repo." `archive/eval-2026-11-17/`, made by
+`archive/mkarchive.py` from `build/eval-2026-11-17` with its directories kept: 3853 files, 20.0 MB (730 scripts,
+patches and nets lists; 1367 result files `kicad_check.out`, `props.txt`, `time.txt`, `summary.md`,
+`results*.txt`; 1288 other `*.out`, `*.txt`, `*.md` under 200 kB; 468 ends of logs, the last 40 lines of each log
+of a run that KiCad checked). In the copies the repository's path reads `REPO`, the home directory `/home/USER`,
+the login name `USER`; searched after that: no home path, no login name, no mail address, no network address.
+A second build into the scratchpad gave the same files. git's ignore rules hide none of them. Not committed.

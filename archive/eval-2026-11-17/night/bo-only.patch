@@ -1,0 +1,199 @@
+diff --git a/src/main/java/to/etc/weaveengine/plan/Breakout.java b/src/main/java/to/etc/weaveengine/plan/Breakout.java
+index b0d9e28..6afc959 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Breakout.java
++++ b/src/main/java/to/etc/weaveengine/plan/Breakout.java
+@@ -50,6 +50,21 @@ public final class Breakout {
+   /** Of the pitch: how far past the outer row's centres a way out ends. */
+   static final double BEYOND = 1.0;
+ 
++  /**
++   * Of the pitch: how far past the outer row's centres a way out ends at least. A way out that
++   * would end where a trace no longer passes between its end and the copper beyond the array is
++   * drawn back towards this, as far as it must: past the outer row by half a pitch it is out of its
++   * channel. Ended nearer, the ways out side by side fence the room in front of the array into
++   * channels, and a pad there whose ball's way out ends in another channel cannot be reached
++   * (PocketBeagle: the resistor packs 2 mm from the SiP's edge, 12 connections walled in).
++   */
++  static final double LEAST = 0.5;
++
++  /** Whether a way out of {@code net} may end at {@code end}, {@code half} its trace's width round it. */
++  interface Ending {
++    boolean test(double[] end, double half, int net);
++  }
++
+   /** A pad that wants a way out: the ball (or the via that stands for it), and its ways. */
+   private record Want(Pad from, List<Way> ways) {}
+ 
+@@ -204,6 +219,57 @@ public final class Breakout {
+     }
+   }
+ 
++  /**
++   * Where a way out may end on {@code layer}: where a trace of the board's base width passes, at its
++   * clearances, between the end and every pad of another net that is not of the array's part
++   * ({@code own}), and every obstacle.
++   */
++  private static Ending ending(Board board, int layer, Set<Integer> own) {
++    Rules rules = board.rules;
++    double pass = rules.baseWidth() + 2.0 * rules.baseClearance();
++    List<Pad> pads = new ArrayList<>();
++    for (Pad p : board.padsOn(layer)) {
++      if (!own.contains(p.padId) && p.boneOf < 0) {
++        pads.add(p);
++      }
++    }
++    List<to.etc.weaveengine.board.Obstacle> obstacles = board.obstaclesOn(layer);
++    return (end, half, net) -> {
++      org.locationtech.jts.geom.Point pt = Geo.point(end[0], end[1]);
++      double reach = half + pass;
++      for (Pad p : pads) {
++        if ((p.netId < 0 || p.netId != net)
++            && p.shape.getEnvelopeInternal().distance(pt.getEnvelopeInternal()) < reach
++            && p.shape.distance(pt) < reach - 1e-9) {
++          return false;
++        }
++      }
++      for (to.etc.weaveengine.board.Obstacle o : obstacles) {
++        if ((o.netId < 0 || o.netId != net)
++            && o.shape.getEnvelopeInternal().distance(pt.getEnvelopeInternal()) < reach
++            && o.shape.distance(pt) < reach - 1e-9) {
++          return false;
++        }
++      }
++      return true;
++    };
++  }
++
++  /**
++   * How far past the outer row a way out ends: {@link #BEYOND} pitches, or less down to {@link
++   * #LEAST} where a trace would not pass beyond its end ({@code at} the end's place for a distance
++   * in pitches); {@link #LEAST} where none of those has room.
++   */
++  private static double beyond(java.util.function.DoubleFunction<double[]> at, Ending ending, double half, int net) {
++    for (int k = 0; k <= 5; k++) {
++      double b = BEYOND - k * (BEYOND - LEAST) / 5.0;
++      if (ending.test(at.apply(b), half, net)) {
++        return b;
++      }
++    }
++    return LEAST;
++  }
++
+   /** Where a net goes from {@code from}: its nearest pad that is not of the array; null if none. */
+   private static double[] goal(Map<Integer, Pad> byId, List<Integer> net, Set<Integer> own, double[] from) {
+     double[] goal = null;
+@@ -238,6 +304,7 @@ public final class Breakout {
+     Work work = new Work(board);
+     for (Dogbone.Field f : Dogbone.fields(board)) {
+       Set<Integer> own = Set.copyOf(f.comp().pads);
++      Ending ending = ending(board, f.layer(), own);
+       List<Want> wants = new ArrayList<>();
+       for (int k = 0; k < f.balls().size(); k++) {
+         Pad ball = f.balls().get(k);
+@@ -254,7 +321,8 @@ public final class Breakout {
+         if (goal == null) {
+           continue; // (its net does not leave the array)
+         }
+-        wants.add(new Want(ball, ways(f, k, ring, from, goal)));
++        double half = board.rules.drawn(ball.netId) / 2.0;
++        wants.add(new Want(ball, ways(f, k, ring, from, goal, ending, half, ball.netId)));
+       }
+       int made = work.lay(wants, f.layer());
+       if (made > 0) {
+@@ -290,6 +358,7 @@ public final class Breakout {
+       }
+       Dogbone.Lattice lat = f.lat();
+       Set<Integer> own = Set.copyOf(f.comp().pads);
++      Ending ending = ending(board, layer, own);
+       List<Want> wants = new ArrayList<>();
+       for (int k = 0; k < f.balls().size(); k++) {
+         Pad ball = f.balls().get(k);
+@@ -323,7 +392,7 @@ public final class Breakout {
+         if (Double.isNaN(vi)) {
+           continue; // (not in a gap of the lattice)
+         }
+-        wants.add(new Want(via, backWays(f, vi, vj, from, goal)));
++        wants.add(new Want(via, backWays(f, vi, vj, from, goal, ending, board.rules.drawn(ball.netId) / 2.0, ball.netId)));
+       }
+       int made = work.lay(wants, layer);
+       if (made > 0) {
+@@ -376,7 +445,8 @@ public final class Breakout {
+    * away), and 1000 for every ring deeper than the second: where two rings want a channel, the
+    * outer one has it.
+    */
+-  private static List<Way> ways(Dogbone.Field f, int k, int ring, double[] from, double[] goal) {
++  private static List<Way> ways(
++      Dogbone.Field f, int k, int ring, double[] from, double[] goal, Ending ending, double half, int net) {
+     Dogbone.Lattice lat = f.lat();
+     int i = lat.at()[k][0];
+     int j = lat.at()[k][1];
+@@ -394,8 +464,9 @@ public final class Breakout {
+       for (int s = ring == 1 ? 0 : -1; s <= (ring == 1 ? 0 : 1); s += 2) {
+         double ci = di != 0 ? i + 0.5 * di : i + 0.5 * s; // the channel's first point
+         double cj = dj != 0 ? j + 0.5 * dj : j + 0.5 * s;
+-        double ei = di < 0 ? f.imin() - BEYOND : di > 0 ? f.imax() + BEYOND : ci;
+-        double ej = dj < 0 ? f.jmin() - BEYOND : dj > 0 ? f.jmax() + BEYOND : cj;
++        double far = beyond(b -> lat.point(di < 0 ? f.imin() - b : di > 0 ? f.imax() + b : ci, dj < 0 ? f.jmin() - b : dj > 0 ? f.jmax() + b : cj), ending, half, net);
++        double ei = di < 0 ? f.imin() - far : di > 0 ? f.imax() + far : ci;
++        double ej = dj < 0 ? f.jmin() - far : dj > 0 ? f.jmax() + far : cj;
+         double[] end = lat.point(ei, ej);
+         int cost = 1000 * Math.max(0, ring - 2) + turn(from, end, goal);
+         // (the channel: its side, and twice its place along the side; a ball's own line out is one too)
+@@ -414,7 +485,8 @@ public final class Breakout {
+    * balls. Its cost: how far it turns from the line to {@code goal}, and 10 for every pitch of its
+    * length (a short way out before a long one).
+    */
+-  private static List<Way> backWays(Dogbone.Field f, double vi, double vj, double[] from, double[] goal) {
++  private static List<Way> backWays(
++      Dogbone.Field f, double vi, double vj, double[] from, double[] goal, Ending ending, double half, int net) {
+     Dogbone.Lattice lat = f.lat();
+     double[] off = {vi - f.imin(), f.imax() - vi, vj - f.jmin(), f.jmax() - vj};
+     List<Way> out = new ArrayList<>();
+@@ -429,8 +501,9 @@ public final class Breakout {
+         // the channel: the line of whole numbers half a step to either side of the via
+         double ci = di != 0 ? vi + 0.5 * di : vi + 0.5 * s;
+         double cj = dj != 0 ? vj + 0.5 * dj : vj + 0.5 * s;
+-        double ei = di < 0 ? f.imin() - BEYOND : di > 0 ? f.imax() + BEYOND : ci;
+-        double ej = dj < 0 ? f.jmin() - BEYOND : dj > 0 ? f.jmax() + BEYOND : cj;
++        double far = beyond(b -> lat.point(di < 0 ? f.imin() - b : di > 0 ? f.imax() + b : ci, dj < 0 ? f.jmin() - b : dj > 0 ? f.jmax() + b : cj), ending, half, net);
++        double ei = di < 0 ? f.imin() - far : di > 0 ? f.imax() + far : ci;
++        double ej = dj < 0 ? f.jmin() - far : dj > 0 ? f.jmax() + far : cj;
+         double[] end = lat.point(ei, ej);
+         int cost = turn(from, end, goal) + (int) Math.round(10.0 * (off[side] + BEYOND));
+         // (a channel of the far layer: its side, and twice its place along the side)
+diff --git a/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java b/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java
+index 54a6e14..a051d7f 100644
+--- a/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/BreakoutTest.java
+@@ -148,6 +148,31 @@ public class BreakoutTest {
+     }
+   }
+ 
++  /**
++   * A way out that would end where no trace passes between its end and a pad beyond the array (a
++   * resistor pack beside the part) ends nearer, as far as it must and no nearer than half a pitch
++   * past the outer row: else the ways out side by side fence the room in front of the pads. The
++   * others end a pitch past it.
++   */
++  @Test
++  void aWayOutEndsShortWhereATraceWouldNotPassBeyondIt() {
++    Board board = DogboneTest.bga(6, Set.of());
++    // ball 2 (17.5, 19.5) of the outer row goes straight out to x = 16.5: a pad of no net at x
++    // 15.75 to 16.25 leaves less than a trace and its two clearances beyond that end
++    board.pads.add(Pad.rect(900, 16.0, 19.5, 0.5, 0.5, -1, 0, "R1", Set.of(0)));
++    Dogbone.Result r = Breakout.place(board, 3);
++    Map<Integer, Pad> pads = DogboneTest.byId(r.board());
++    Pad end = pads.get(pads.get(2).boned);
++    double pass = board.rules.baseWidth() + 2.0 * board.rules.baseClearance() + board.rules.drawn(end.netId) / 2.0;
++    assertTrue(end.centre()[0] > 16.5 + 1e-9 && end.centre()[0] <= 17.0 + 1e-9, "ends at " + end.centre()[0]);
++    assertTrue(pads.get(900).shape.distance(Geo.point(end.centre()[0], end.centre()[1])) >= pass - 1e-9);
++    // a tenth of a pitch further out it would not leave a trace room
++    assertTrue(pads.get(900).shape.distance(Geo.point(end.centre()[0] - 0.1, end.centre()[1])) < pass - 1e-9);
++    assertEquals(19.5, end.centre()[1], 1e-9);
++    Pad other = pads.get(pads.get(4).boned); // ball 4 (17.5, 21.5): far from the pad
++    assertEquals(16.5, other.centre()[0], 1e-9);
++  }
++
+   /**
+    * Of the two channels a ball may leave by, its stub takes the one that turns towards where its
+    * net goes; a ball whose net has no pad outside the array gets no way out.

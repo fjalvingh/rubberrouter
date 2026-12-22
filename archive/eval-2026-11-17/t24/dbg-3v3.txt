@@ -1,0 +1,141 @@
+planes-debug +3V3 layer 1 piece 0: area 508.877, x 145.82..187.56 y -94.88..-68.80
+planes-debug   piece 0 touches pad1479 at 178.05,-94.11
+planes-debug   piece 0 touches pad1464 at 175.89,-92.84
+planes-debug   piece 0 touches pad1484 at 179.81,-88.77
+planes-debug   piece 0 touches pad1471 at 173.18,-88.44
+planes-debug   piece 0 touches pad457 at 184.27,-88.09
+planes-debug   piece 0 touches pad458 at 186.81,-88.09
+planes-debug   piece 0 touches pad1493 at 167.89,-86.60
+planes-debug   piece 0 touches pad1494 at 169.79,-86.60
+planes-debug   piece 0 touches pad1482 at 159.06,-83.53
+planes-debug   piece 0 touches pad1465 at 163.71,-81.25
+planes-debug   piece 0 touches pad1489 at 180.16,-79.16
+planes-debug   piece 0 touches pad1490 at 179.96,-77.07
+planes-debug   piece 0 touches pad1466 at 158.47,-81.25
+planes-debug +3V3 layer 1 piece 1: area 435.501, x 114.40..187.46 y -81.13..-62.20
+planes-debug   piece 1 touches pad1468 at 136.12,-70.09
+planes-debug   piece 1 touches pad1491 at 147.95,-67.14
+planes-debug +3V3 layer 1 piece 2: area 482.049, x 145.15..187.46 y -111.72..-91.83
+planes-debug   piece 2 touches pad439 at 184.27,-110.95
+planes-debug   piece 2 touches pad440 at 186.81,-110.95
+planes-debug   piece 2 touches pad1476 at 180.39,-102.96
+planes-debug   piece 2 touches pad1477 at 160.31,-95.74
+planes-debug   piece 2 touches pad1478 at 164.10,-95.59
+planes-debug   piece 2 touches pad1462 at 160.87,-94.35
+planes-debug   piece 2 touches pad1463 at 165.31,-94.35
+planes-debug   piece 2 touches pad1460 at 154.46,-94.40
+planes-debug   piece 2 touches pad1461 at 156.07,-94.35
+planes-debug +3V3 layer 1 piece 3: area 27.054, x 172.41..187.46 y -74.56..-68.25
+planes-debug +3V3 layer 1 piece 4: area 0.555, x 186.27..187.46 y -72.02..-71.14
+planes-debug +3V3 layer 1 piece 5: area 0.016, x 185.47..185.61 y -111.72..-111.57
+planes-debug +3V3 layer 1 piece 6: area 1.721, x 178.86..183.95 y -74.50..-72.68
+planes-debug +3V3 layer 1 piece 7: area 1.973, x 177.86..183.74 y -69.77..-68.69
+planes-debug +3V3 layer 1 piece 8: area 0.573, x 181.15..183.52 y -95.38..-94.91
+planes-debug +3V3 layer 1 piece 9: area 69.654, x 141.04..171.54 y -92.49..-84.39
+planes-debug   piece 9 touches pad1452 at 141.68,-88.60
+planes-debug   piece 9 touches pad1455 at 142.48,-88.60
+planes-debug   piece 9 touches pad1453 at 142.48,-87.80
+planes-debug   piece 9 touches pad1450 at 142.48,-86.20
+planes-debug   piece 9 touches pad1448 at 141.68,-85.40
+planes-debug   piece 9 touches pad1449 at 142.48,-85.40
+planes-debug +3V3 layer 1 piece 10: area 20.224, x 157.69..170.53 y -74.07..-67.48
+planes-debug +3V3 layer 1 piece 11: area 74.973, x 143.87..169.95 y -83.64..-69.22
+planes-debug   piece 11 touches pad1492 at 149.23,-80.20
+planes-debug +3V3 layer 1 piece 12: area 32.538, x 142.83..162.76 y -77.38..-67.69
+planes-debug +3V3 layer 1 piece 13: area 0.063, x 159.95..160.28 y -92.48..-92.20
+planes-debug +3V3 layer 1 piece 14: area 1.140, x 150.53..155.42 y -93.43..-92.80
+planes-debug +3V3 layer 1 piece 15: area 3.497, x 149.89..154.89 y -92.30..-90.61
+planes-debug +3V3 layer 1 piece 16: area 0.738, x 150.81..153.72 y -93.93..-93.54
+planes-debug +3V3 layer 1 piece 17: area 13.063, x 141.15..151.16 y -81.89..-74.63
+planes-debug +3V3 layer 1 piece 18: area 7.077, x 145.22..150.17 y -93.83..-90.40
+planes-debug +3V3 layer 1 piece 19: area 72.778, x 138.05..149.36 y -109.19..-100.25
+planes-debug   piece 19 touches pad1472 at 146.20,-104.23
+planes-debug   piece 19 touches pad480 at 145.38,-100.79
+planes-debug +3V3 layer 1 piece 20: area 0.612, x 146.35..148.68 y -79.97..-78.22
+planes-debug +3V3 layer 1 piece 21: area 1.627, x 144.39..148.42 y -90.08..-89.19
+planes-debug +3V3 layer 1 piece 22: area 0.573, x 144.76..146.11 y -81.13..-79.98
+planes-debug +3V3 layer 1 piece 23: area 0.201, x 145.15..145.99 y -93.25..-92.59
+planes-debug +3V3 layer 1 piece 24: area 0.508, x 144.13..145.69 y -85.38..-84.39
+planes-debug +3V3 layer 1 piece 25: area 0.107, x 145.15..145.62 y -91.53..-91.08
+planes-debug +3V3 layer 1 piece 26: area 0.247, x 143.87..144.88 y -92.33..-91.31
+planes-debug +3V3 layer 1 piece 27: area 0.154, x 143.87..144.61 y -90.95..-90.47
+planes-debug +3V3 layer 1 piece 28: area 0.180, x 143.89..144.61 y -93.59..-92.87
+planes-debug +3V3 layer 1 piece 29: area 0.061, x 144.39..144.57 y -84.01..-83.59
+planes-debug +3V3 layer 1 piece 30: area 0.036, x 144.39..144.57 y -81.61..-81.35
+planes-debug +3V3 layer 1 piece 31: area 0.022, x 143.87..144.03 y -89.89..-89.72
+planes-debug +3V3 layer 1 piece 32: area 0.280, x 142.79..143.77 y -85.13..-84.39
+planes-debug +3V3 layer 1 piece 33: area 0.026, x 143.59..143.77 y -84.01..-83.82
+planes-debug +3V3 layer 1 piece 34: area 0.246, x 143.09..143.76 y -92.79..-92.07
+planes-debug +3V3 layer 1 piece 35: area 0.031, x 143.27..143.49 y -82.69..-82.51
+planes-debug +3V3 layer 1 piece 36: area 0.105, x 142.82..143.26 y -82.21..-81.67
+planes-debug +3V3 layer 1 piece 37: area 0.061, x 142.79..142.97 y -84.01..-83.59
+planes-debug +3V3 layer 1 piece 38: area 0.031, x 142.79..142.97 y -83.21..-82.99
+planes-debug +3V3 layer 1 piece 39: area 0.031, x 142.62..142.84 y -81.13..-80.91
+planes-debug +3V3 layer 1 piece 40: area 0.140, x 141.99..142.49 y -83.21..-82.47
+planes-debug +3V3 layer 1 piece 41: area 0.022, x 142.27..142.43 y -81.89..-81.71
+planes-debug +3V3 layer 1 piece 42: area 0.061, x 141.99..142.17 y -84.01..-83.59
+planes-debug +3V3 layer 1 piece 43: area 0.115, x 141.15..141.63 y -82.73..-82.25
+planes-debug +3V3 layer 1 piece 44: area 0.301, x 140.39..141.41 y -84.01..-82.79
+planes-debug +3V3 layer 1 piece 45: area 0.361, x 140.08..141.01 y -81.13..-79.60
+planes-debug +3V3 layer 1 piece 46: area 2.489, x 138.68..140.72 y -85.00..-82.88
+planes-debug   piece 46 touches pad1483 at 138.91,-84.14
+planes-debug   piece 46 touches pad1446 at 139.28,-83.80
+planes-debug   piece 46 touches pad1447 at 140.08,-83.80
+planes-debug +3V3 layer 1 piece 47: area 1.217, x 138.68..140.61 y -82.73..-81.67
+planes-debug +3V3 layer 1 piece 48: area 0.039, x 138.77..138.99 y -81.67..-81.43
+planes-debug +3V3 layer 1 piece 49: area 0.171, x 138.68..138.97 y -81.36..-80.48
+planes-debug +3V3 layer 1 piece 50: area 4.739, x 136.44..138.62 y -104.82..-100.24
+planes-debug   piece 50 touches pad632 at 137.76,-104.60
+planes-debug +3V3 layer 1 piece 51: area 0.387, x 136.80..137.63 y -106.56..-105.67
+planes-debug +3V3 layer 1 piece 52: area 18.633, x 132.11..137.44 y -108.85..-100.23
+planes-debug +3V3 layer 1 piece 53: area 325.864, x 99.83..137.36 y -76.00..-62.54
+planes-debug   piece 53 touches pad1481 at 115.45,-72.33
+planes-debug   piece 53 touches pad1480 at 118.45,-72.33
+planes-debug   piece 53 touches pad1469 at 107.54,-71.33
+planes-debug   piece 53 touches pad630 at 135.14,-71.73
+planes-debug +3V3 layer 1 piece 54: area 281.111, x 99.83..135.75 y -109.19..-85.98
+planes-debug   piece 54 touches pad1467 at 124.89,-108.96
+planes-debug   piece 54 touches pad1495 at 109.86,-108.81
+planes-debug   piece 54 touches pad1487 at 128.13,-97.82
+planes-debug +3V3 layer 1 piece 55: area 0.626, x 134.78..135.48 y -90.99..-89.68
+planes-debug +3V3 layer 1 piece 56: area 0.436, x 135.07..135.48 y -89.09..-88.00
+planes-debug +3V3 layer 1 piece 57: area 9.508, x 127.00..134.69 y -91.60..-88.00
+planes-debug   piece 57 touches pad1454 at 134.48,-89.40
+planes-debug   piece 57 touches pad1451 at 134.48,-88.60
+planes-debug +3V3 layer 1 piece 58: area 0.018, x 134.03..134.18 y -91.98..-91.82
+planes-debug +3V3 layer 1 piece 59: area 17.825, x 125.87..133.17 y -94.17..-88.26
+planes-debug   piece 59 touches pad1459 at 131.28,-92.60
+planes-debug   piece 59 touches pad1457 at 132.08,-92.60
+planes-debug   piece 59 touches pad1458 at 132.88,-92.60
+planes-debug   piece 59 touches pad1456 at 132.08,-91.80
+planes-debug +3V3 layer 1 piece 60: area 0.365, x 130.70..131.77 y -95.16..-94.22
+planes-debug +3V3 layer 1 piece 61: area 0.771, x 129.50..131.41 y -95.05..-93.84
+planes-debug +3V3 layer 1 piece 62: area 12.784, x 122.45..127.80 y -93.65..-86.41
+planes-debug +3V3 layer 1 piece 63: area 3.693, x 122.60..127.51 y -94.07..-91.04
+planes-debug +3V3 layer 1 piece 64: area 143.000, x 99.83..126.68 y -83.75..-75.52
+planes-debug   piece 64 touches pad1486 at 114.05,-82.51
+planes-debug   piece 64 touches pad1470 at 107.54,-75.73
+planes-debug +3V3 layer 1 piece 65: area 25.934, x 109.23..126.68 y -90.48..-79.50
+planes-debug   piece 65 touches pad1474 at 116.98,-83.95
+planes-debug +3V3 layer 1 piece 66: area 8.812, x 120.80..126.68 y -84.83..-81.53
+planes-debug +3V3 layer 1 piece 67: area 0.831, x 125.48..126.68 y -87.50..-86.31
+planes-debug +3V3 layer 1 piece 68: area 0.051, x 126.23..126.49 y -87.86..-87.57
+planes-debug +3V3 layer 1 piece 69: area 56.446, x 99.83..125.29 y -90.75..-78.56
+planes-debug +3V3 layer 1 piece 70: area 8.747, x 120.86..124.72 y -90.16..-85.40
+planes-debug +3V3 layer 1 piece 71: area 106.257, x 99.83..119.97 y -104.60..-85.77
+planes-debug   piece 71 touches pad1475 at 102.96,-104.35
+planes-debug +3V3 layer 1 piece 72: area 0.443, x 118.35..119.49 y -86.77..-85.56
+planes-debug +3V3 layer 1 piece 73: area 26.278, x 99.83..118.39 y -102.06..-86.80
+planes-debug +3V3 layer 1 piece 74: area 37.255, x 99.83..117.50 y -99.72..-86.07
+planes-debug   piece 74 touches pad1488 at 102.83,-98.24
+planes-debug +3V3 layer 1 piece 75: area 5.424, x 107.69..116.21 y -95.96..-87.97
+planes-debug +3V3 layer 1 piece 76: area 31.255, x 99.83..115.61 y -93.31..-83.57
+planes-debug   piece 76 touches pad1485 at 102.98,-91.29
+planes-debug +3V3 layer 1 piece 77: area 3.309, x 106.35..114.18 y -62.94..-62.20
+planes-debug +3V3 layer 1 piece 78: area 10.787, x 99.83..107.54 y -96.32..-91.06
+planes-debug   piece 78 touches pad1473 at 101.92,-94.03
+planes-debug +3V3 layer 1 piece 79: area 5.114, x 99.83..104.61 y -77.75..-75.18
+planes-debug +3V3 layer 1 piece 80: area 3.154, x 99.83..103.07 y -80.12..-76.34
+planes-debug +3V3 layer 1 piece 81: area 0.812, x 99.83..102.34 y -100.64..-99.13
+planes-debug +3V3 layer 1 piece 82: area 1.717, x 99.83..101.86 y -64.15..-62.20
+planes-debug +3V3 layer 1 piece 83: area 0.391, x 99.83..101.03 y -97.30..-95.96

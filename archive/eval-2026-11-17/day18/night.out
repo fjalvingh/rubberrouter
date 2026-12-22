@@ -1,0 +1,20 @@
+2026-12-18 20:00:00 start: Mem:              60          11           0           0          49          49
+2026-12-18 20:00:00 mbg-s0 start
+2026-12-18 20:00:00 mbb-s0 start
+2026-12-18 22:36:17 mbb-s0 end 0: mbb-s0 rc 0: routed 1230 / 1244, per variant 155 [17, 17, 12, 24, 27, 12, 29, 17], vias 1866, wall 9342s | KiCad: no error | ratsnest 2358 connections, 12 open in 11 nets | 2:35:42 18009196
+2026-12-18 22:36:17 mbg-s1 start
+2026-12-18 22:37:33 mbg-s0 end 0: mbg-s0 rc 0: routed 1231 / 1243, per variant 128 [19, 13, 17, 19, 13, 10, 17, 20], vias 1891, wall 9410s | KiCad: no error | ratsnest 2358 connections, 11 open in 11 nets | 2:36:50 18228520
+2026-12-18 22:37:33 mbb-s1 start
+2026-12-19 01:11:11 mbg-s1 end 0: mbg-s1 rc 0: routed 1231 / 1243, per variant 128 [16, 14, 11, 18, 16, 10, 16, 27], vias 1891, wall 9251s | KiCad: no error | ratsnest 2358 connections, 11 open in 11 nets | 2:34:11 18171708
+2026-12-19 01:11:11 mbb-s2 start
+2026-12-19 01:23:11 mbb-s1 end 0: mbb-s1 rc 0: routed 1226 / 1243, per variant 169 [15, 17, 15, 23, 24, 33, 24, 18], vias 1853, wall 9891s | KiCad: no error | ratsnest 2358 connections, 16 open in 15 nets | 2:44:51 18274944
+2026-12-19 01:23:11 mbg-s2 start
+2026-12-19 03:50:14 mbb-s2 end 0: mbb-s2 rc 0: routed 1228 / 1243, per variant 152 [18, 23, 18, 23, 22, 17, 18, 13], vias 1909, wall 9504s | KiCad: no error | ratsnest 2358 connections, 14 open in 13 nets | 2:38:24 18168916
+2026-12-19 03:50:14 mbg-s3 start
+2026-12-19 04:04:46 mbg-s2 end 0: mbg-s2 rc 0: routed 1230 / 1243, per variant 143 [18, 19, 20, 11, 17, 19, 16, 23], vias 1902, wall 9645s | KiCad: no error | ratsnest 2358 connections, 12 open in 11 nets | 2:40:45 18271644
+2026-12-19 04:04:46 mbb-s3 start
+2026-12-19 06:17:50 mbg-s3 end 0: mbg-s3 rc 0: routed 1230 / 1244, per variant 151 [21, 26, 13, 19, 12, 16, 18, 26], vias 1893, wall 8811s | KiCad: no error | ratsnest 2358 connections, 11 open in 9 nets | 2:26:51 18254012
+2026-12-19 06:17:50 mbb-s4 not started: run on chatelet instead (day18/mb4s.sh, 2026-12-19 04:55), so pere is free by 09:00
+2026-12-19 06:29:03 mbb-s3 end 0: mbb-s3 rc 0: routed 1228 / 1244, per variant 140 [17, 20, 14, 21, 20, 17, 14, 17], vias 1832, wall 8621s | KiCad: no error | ratsnest 2358 connections, 13 open in 11 nets | 2:23:41 18189148
+2026-12-19 06:29:03 mbg-s4 not started: run on chatelet instead (day18/mb4s.sh, 2026-12-19 04:55), so pere is free by 09:00
+2026-12-19 06:29:03 all done

@@ -1,0 +1,1 @@
+-Dwe.cornerCut=true -Dwe.wideNarrow=1

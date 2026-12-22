@@ -1,0 +1,456 @@
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 76f5006..e9df724 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -236,6 +236,9 @@ public final class Router {
+     /** The connections taken off for a rule their trace broke ({@code Context.broke}). */
+     public Map<Integer, Drc.Violation> broke = Map.of();
+ 
++    /** The gates connections are kept out of ({@code Context.shut}). */
++    public Map<Integer, List<Context.Shut>> shut = Map.of();
++
+     /** The maps it was made on, as built ({@link #print}); null for a raced variant's. */
+     public List<String> maps;
+   }
+@@ -1124,6 +1127,11 @@ public final class Router {
+     }
+     k.rounds = ctx.rounds;
+     k.broke = Collections.unmodifiableMap(new LinkedHashMap<>(ctx.broke));
++    Map<Integer, List<Context.Shut>> shut = new LinkedHashMap<>();
++    for (var e : ctx.shut.entrySet()) {
++      shut.put(e.getKey(), List.copyOf(e.getValue()));
++    }
++    k.shut = Collections.unmodifiableMap(shut);
+     k.lines = Collections.unmodifiableMap(new LinkedHashMap<>(lines));
+     k.violations = List.copyOf(violations);
+     k.wireNet = Collections.unmodifiableMap(new LinkedHashMap<>(wireNet));
+@@ -1145,6 +1153,10 @@ public final class Router {
+     ctx.params.presFac = kept.pres;
+     ctx.rounds = kept.rounds;
+     ctx.broke = new LinkedHashMap<>(kept.broke);
++    ctx.shut = new LinkedHashMap<>();
++    for (var e : kept.shut.entrySet()) {
++      ctx.shut.put(e.getKey(), new ArrayList<>(e.getValue()));
++    }
+     for (var e : kept.flags.entrySet()) {
+       Connection c = ctx.conns.get(e.getKey());
+       if (c != null) {
+@@ -1567,45 +1579,57 @@ public final class Router {
+   }
+ 
+   /**
+-   * Capacity was only an estimate: lower it on the gate nearest each violation and add history, so
+-   * Phase 3 moves a wire away. Returns false if there was nothing to adjust.
++   * What a violation says to the topology, at the gate nearest to it that its traces pass (the one
++   * they share, if they share one). A gate's capacity is a count, and a trace can break a rule
++   * where the count has room: that says something of that trace there, not of the gate. So the
++   * connection is kept out of the gate from now on ({@code Context.shut}; of two traces that came
++   * too near each other, each while the other lies there) and is taken out, to be routed again
++   * another way. Only where the gate has no room for another trace by its count, and a different
++   * connection has been kept out of it before, is the count itself taken to be wrong and the
++   * capacity lowered, for good. History is added either way. Returns false if there was nothing
++   * to adjust.
+    */
+   static boolean penalise(Context ctx, List<Drc.Violation> violations) {
+     boolean changed = false;
++    Set<Integer> out = new LinkedHashSet<>(); // the wires to take out, in the order found
+     for (Drc.Violation v : violations) {
+       Layer layer = ctx.layers.get(v.layer);
+       PlanarMap pmap = layer.pmap;
+       TopoState state = layer.state;
+-      List<GatePath> paths = new ArrayList<>();
++      List<Integer> wires = new ArrayList<>();
+       for (int w : v.wires) {
+-        GatePath p = layer.paths.get(w);
+-        if (p != null) {
+-          paths.add(p);
++        if (layer.paths.get(w) != null) {
++          wires.add(w);
+         }
+       }
+-      if (paths.isEmpty()) {
++      if (wires.isEmpty()) {
+         continue;
+       }
+-      // The gates all the paths share, else every gate of any of them (by gate number: of gates
+-      // as near to the violation as each other, the lowest is taken).
++      // The gates all the paths share (by gate number: of gates as near to the violation as each
++      // other, the lowest is taken).
+       Set<Integer> pool0 = new TreeSet<>();
+-      if (paths.size() > 1) {
+-        for (int g : paths.get(0).gates) {
++      if (wires.size() > 1) {
++        for (int g : layer.paths.get(wires.get(0)).gates) {
+           pool0.add(g);
+         }
+-        for (GatePath p : paths.subList(1, paths.size())) {
++        for (int w : wires.subList(1, wires.size())) {
+           Set<Integer> theirs = new HashSet<>();
+-          for (int g : p.gates) {
++          for (int g : layer.paths.get(w).gates) {
+             theirs.add(g);
+           }
+           pool0.retainAll(theirs);
+         }
+       }
+       if (pool0.isEmpty()) {
+-        for (GatePath p : paths) {
+-          for (int g : p.gates) {
+-            pool0.add(g);
+-          }
++        // One trace, or traces with no gate in common: the gates of the one with the highest
++        // number (the one Router.drop would take out).
++        int most = wires.get(0);
++        for (int w : wires) {
++          most = Math.max(most, w);
++        }
++        wires = List.of(most);
++        for (int g : layer.paths.get(most).gates) {
++          pool0.add(g);
+         }
+       }
+       List<Integer> pool = new ArrayList<>();
+@@ -1626,9 +1650,30 @@ public final class Router {
+           g = pool.get(k);
+         }
+       }
+-      state.cap[g] = pyMin(state.cap[g], state.load[g] - 1.0);
+       state.hist[g] += ctx.params.histInc;
+       changed = true;
++      Set<Integer> who = new LinkedHashSet<>();
++      for (int w : wires) {
++        who.add(ctx.conns.get(w).whole());
++      }
++      boolean room = state.cap[g] - state.load[g] >= 1.0;
++      if (room || !ctx.shutToOthers(v.layer, g, who)) {
++        for (int a : who) {
++          int other = -1;
++          for (int b : who) {
++            other = b != a ? b : other;
++          }
++          ctx.shut(a, v.layer, g, other);
++        }
++        out.addAll(wires);
++      } else {
++        state.cap[g] = pyMin(state.cap[g], state.load[g] - 1.0);
++      }
++    }
++    for (int w : out) {
++      if (ctx.conns.containsKey(w) && ctx.conns.get(w).routed()) {
++        ctx.rip(w);
++      }
+     }
+     return changed;
+   }
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index 4d6d6b1..33c8ff3 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -752,6 +752,9 @@ public final class Cli {
+           if (crossed > 0) {
+             parts.add(crossed + (crossed == 1 ? " trace" : " traces") + " in the way");
+           }
++          if (!o.note().isEmpty()) {
++            parts.add(o.note());
++          }
+           return String.join("; ", parts);
+         }
+       case WALLED:
+@@ -761,7 +764,8 @@ public final class Cli {
+                 : ": "
+                     + o.tight().size()
+                     + (o.tight().size() == 1 ? " gap" : " gaps")
+-                    + " round its pads too narrow for its trace");
++                    + " round its pads too narrow for its trace")
++            + (o.note().isEmpty() ? "" : "; " + o.note());
+       case NO_PLANE:
+         return "no copper of its plane within reach"
+             + (Double.isNaN(o.far()) ? "" : " (the nearest is " + fixed(o.far(), 1) + " mm away)");
+diff --git a/src/main/java/to/etc/weaveengine/plan/Candidates.java b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+index 1ca9597..9a3320b 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Candidates.java
++++ b/src/main/java/to/etc/weaveengine/plan/Candidates.java
+@@ -84,18 +84,20 @@ public final class Candidates {
+     Layer layer = ctx.layers.get(li);
+     PlanarMap pmap = layer.pmap;
+     TopoState state = layer.state;
++    // (the gates this connection is kept out of: Context.shut)
++    Map<Integer, Double> shut = ctx.closed(conn, li, null);
+     Route first = null;
+     if (plain
+         != null) { // the search find starts with: it may go through pads of its net, which a
+                    // candidate does not
+       Search.Found f =
+           Search.search(
+-              pmap, state, conn.src, conn.dst, plain(ctx, conn).reach(true).through(true));
++              pmap, state, conn.src, conn.dst, plain(ctx, conn).reach(true).through(true).penalty(shut));
+       plain.put(li, f);
+       first = f.route();
+     }
+     if (first == null || !first.lead.isEmpty()) {
+-      first = Search.route(pmap, state, conn.src, conn.dst, plain(ctx, conn));
++      first = Search.route(pmap, state, conn.src, conn.dst, plain(ctx, conn).penalty(shut));
+     }
+     if (first == null) {
+       return List.of();
+@@ -103,7 +105,7 @@ public final class Candidates {
+     Map<List<Integer>, Route> found = new LinkedHashMap<>();
+     found.put(gates(first), first);
+     double limit = (1.0 + params.alpha) * first.cost + 1e-9;
+-    Map<Integer, Double> penalty = new HashMap<>();
++    Map<Integer, Double> penalty = shut == null ? new HashMap<>() : new HashMap<>(shut);
+     Route last = first;
+     for (int i = 0; i < 3 * k; i++) {
+       if (found.size() >= k) {
+diff --git a/src/main/java/to/etc/weaveengine/plan/Context.java b/src/main/java/to/etc/weaveengine/plan/Context.java
+index 83dc35a..a5ba232 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Context.java
++++ b/src/main/java/to/etc/weaveengine/plan/Context.java
+@@ -88,6 +88,18 @@ public final class Context {
+    */
+   public Map<Integer, to.etc.weaveengine.realize.Drc.Violation> broke = new LinkedHashMap<>();
+ 
++  /**
++   * A gate a connection is kept out of: its trace broke a rule there that the count of the gate
++   * does not see. With the gate its two ends as they were (the gates round a via site come and
++   * go, and a number may be given to another place: then this no longer holds), and the other
++   * connection of the violation ({@code other}; -1: none, it was copper or the edge): two traces
++   * that came too near each other are kept apart there only while the other lies on the gate.
++   */
++  public record Shut(int layer, int gate, double ux, double uy, double vx, double vy, int other) {}
++
++  /** By connection: the gates it is kept out of ({@link #shut(int, int, int, int)}). */
++  public Map<Integer, List<Shut>> shut = new LinkedHashMap<>();
++
+   public int rounds;
+ 
+   /** Ids of the pieces of connections through vias; never reused. */
+@@ -227,6 +239,9 @@ public final class Context {
+     c.pairs = pairs;
+     c.unrouted = new LinkedHashSet<>(unrouted);
+     c.broke = new LinkedHashMap<>(broke);
++    for (var e : shut.entrySet()) {
++      c.shut.put(e.getKey(), new ArrayList<>(e.getValue()));
++    }
+     c.rounds = rounds;
+     c.nextWire = nextWire;
+     c.nextPad = nextPad;
+@@ -1155,6 +1170,115 @@ public final class Context {
+     checkTouched("after undo");
+   }
+ 
++  /**
++   * Keeps connection {@code whole} out of gate {@code gate} of layer {@code li} from now on (while
++   * connection {@code other} lies on it; -1: for good). False if it was kept out of it already.
++   */
++  public boolean shut(int whole, int li, int gate, int other) {
++    PlanarMap m = layers.get(li).pmap;
++    int u = m.edgeV[2 * gate];
++    int v = m.edgeV[2 * gate + 1];
++    Shut s = new Shut(li, gate, m.vx[u], m.vy[u], m.vx[v], m.vy[v], other);
++    List<Shut> list = shut.computeIfAbsent(whole, k -> new ArrayList<>());
++    if (list.contains(s)) {
++      return false;
++    }
++    list.add(s);
++    return true;
++  }
++
++  /**
++   * Whether a connection other than those of {@code who} has been kept out of this gate ({@link
++   * #shut(int, int, int, int)}): then more than one trace has broken a rule there.
++   */
++  public boolean shutToOthers(int li, int gate, Set<Integer> who) {
++    PlanarMap m = layers.get(li).pmap;
++    int u = m.edgeV[2 * gate];
++    int v = m.edgeV[2 * gate + 1];
++    for (var e : shut.entrySet()) {
++      if (who.contains(e.getKey())) {
++        continue;
++      }
++      for (Shut s : e.getValue()) {
++        if (s.layer() == li
++            && s.gate() == gate
++            && Math.abs(m.vx[u] - s.ux()) <= 1e-9
++            && Math.abs(m.vy[u] - s.uy()) <= 1e-9
++            && Math.abs(m.vx[v] - s.vx()) <= 1e-9
++            && Math.abs(m.vy[v] - s.vy()) <= 1e-9) {
++          return true;
++        }
++      }
++    }
++    return false;
++  }
++
++  /** Whether a {@link Shut} still names the gate it was made for, and its other trace is there. */
++  private boolean holds(Shut s) {
++    Layer layer = layers.get(s.layer());
++    PlanarMap m = layer.pmap;
++    int g = s.gate();
++    if (g >= m.numEdges || m.edgeKind[g] != PlanarMap.GATE) {
++      return false;
++    }
++    int u = m.edgeV[2 * g];
++    int v = m.edgeV[2 * g + 1];
++    if (Math.abs(m.vx[u] - s.ux()) > 1e-9
++        || Math.abs(m.vy[u] - s.uy()) > 1e-9
++        || Math.abs(m.vx[v] - s.vx()) > 1e-9
++        || Math.abs(m.vy[v] - s.vy()) > 1e-9) {
++      return false;
++    }
++    if (s.other() < 0) {
++      return true;
++    }
++    Connection o = conns.get(s.other());
++    if (o == null) {
++      return false;
++    }
++    var row = layer.state.gateOrder.get(g);
++    for (int w : o.pieces.length > 0 ? o.pieces : new int[] {o.wireId}) {
++      if (row.contains(w)) {
++        return true;
++      }
++    }
++    return false;
++  }
++
++  /**
++   * The gates of layer {@code li} the connection is kept out of now, as a cost per gate for a
++   * search ({@code Search.Options.penalty}: no way through them), on top of {@code with} (null:
++   * nothing). {@code with} itself where there are none.
++   */
++  public Map<Integer, Double> closed(Connection conn, int li, Map<Integer, Double> with) {
++    List<Shut> list = shut.isEmpty() ? null : shut.get(conn.whole());
++    if (list == null) {
++      return with;
++    }
++    Map<Integer, Double> out = null;
++    for (Shut s : list) {
++      if (s.layer() == li && holds(s)) {
++        if (out == null) {
++          out = with == null ? new HashMap<>() : new HashMap<>(with);
++        }
++        out.put(s.gate(), Double.POSITIVE_INFINITY);
++      }
++    }
++    return out == null ? with : out;
++  }
++
++  /** How many gates the connection is kept out of now ({@link #closed}). */
++  public int closed(Connection conn) {
++    List<Shut> list = shut.get(conn.whole());
++    int n = 0;
++    if (list != null) {
++      for (Shut s : list) {
++        n += holds(s) ? 1 : 0;
++      }
++    }
++    return n;
++  }
++
+   /**
+    * Removes the connection this wire belongs to: all its pieces, and from the maps the vias no
+    * other connection has a trace on. The barrier is not updated (append-only); rebuild it per
+diff --git a/src/main/java/to/etc/weaveengine/plan/Diagnosis.java b/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
+index 0b3dc4c..b46ac94 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
++++ b/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
+@@ -247,7 +247,10 @@ public final class Diagnosis {
+         }
+       }
+     }
+-    return new Open(c.wireId, c.netId, c.src, c.dst, cause, tight, List.copyOf(blockers), Double.NaN, 0, "");
++    int out = ctx.closed(c);
++    String note =
++        out == 0 ? "" : "kept out of " + out + (out == 1 ? " gap" : " gaps") + " where its trace broke a rule";
++    return new Open(c.wireId, c.netId, c.src, c.dst, cause, tight, List.copyOf(blockers), Double.NaN, 0, note);
+   }
+ 
+   /**
+diff --git a/src/main/java/to/etc/weaveengine/plan/Paths.java b/src/main/java/to/etc/weaveengine/plan/Paths.java
+index f2e4d48..5912f27 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Paths.java
++++ b/src/main/java/to/etc/weaveengine/plan/Paths.java
+@@ -521,7 +521,7 @@ public final class Paths {
+                 layer.state,
+                 conn.src,
+                 conn.dst,
+-                search(ctx, conn, goal, how).penalty(penalty.get(layer.index)).bound(how.bound));
++                search(ctx, conn, goal, how).penalty(ctx.closed(conn, layer.index, penalty.get(layer.index))).bound(how.bound));
+       }
+       fromPad.put(layer.index, f);
+       reached.put(layer.index, new Reached(changes > 0 ? f.reach() : null, null, Map.of()));
+@@ -613,7 +613,7 @@ public final class Paths {
+                         ? null
+                         : new Search.Seeds(seeds.tris(), seeds.cost(), seeds.x(), seeds.y()))
+                 .bound(limit)
+-                .penalty(penalty.get(layer.index));
++                .penalty(ctx.closed(conn, layer.index, penalty.get(layer.index)));
+         Search.Found f = Search.search(layer.pmap, layer.state, null, conn.dst, o);
+         reached.put(layer.index, new Reached(hop < changes ? f.reach() : null, seeds, padLayer));
+         Route r = f.route();
+diff --git a/src/test/java/to/etc/weaveengine/plan/ContextTest.java b/src/test/java/to/etc/weaveengine/plan/ContextTest.java
+index 71313a3..da12aa2 100644
+--- a/src/test/java/to/etc/weaveengine/plan/ContextTest.java
++++ b/src/test/java/to/etc/weaveengine/plan/ContextTest.java
+@@ -654,4 +654,60 @@ class ContextTest {
+       }
+     }
+   }
++
++  /**
++   * {@link Context#shut(int, int, int, int)}: a connection kept out of a gate of the gap it took
++   * finds its way through the other gap; kept out of it only while another connection lies on the
++   * gate, it is free to pass while that one does not.
++   */
++  @Test
++  void aConnectionKeptOutOfAGateGoesAnotherWay() {
++    Options options = new Options();
++    options.portfolio = 1;
++    Context ctx = context(twoGaps(true), options);
++    Connection normal = ctx.conns.values().stream().filter(c -> c.netId == 0).findFirst().orElseThrow();
++    Connection wide = ctx.conns.values().stream().filter(c -> c.netId == 1).findFirst().orElseThrow();
++    assertTrue(Paths.place(ctx, normal, Paths.find(ctx, normal, Paths.how().hardCap(true)), Paths.how().hardCap(true)));
++    Layer layer = ctx.layers.get(normal.layer);
++    PlanarMap m = layer.pmap;
++    // a gate of its way that spans the upper gap: from one wall to the other
++    int gate = -1;
++    for (int g : layer.paths.get(normal.wireId).gates) {
++      int u = m.edgeV[2 * g];
++      int v = m.edgeV[2 * g + 1];
++      boolean walls = true; // both its ends on the walls, at the gap
++      for (int q : new int[] {u, v}) {
++        walls &= m.vx[q] > 14.0 && m.vx[q] < 16.0 && m.vy[q] > 14.0 && m.vy[q] < 16.0;
++      }
++      if (walls && m.vObs[u] != m.vObs[v]) {
++        gate = g;
++      }
++    }
++    assertTrue(gate >= 0, "the normal connection runs through the upper gap");
++    // while the wide one lies there: it does not, so nothing is closed
++    assertTrue(ctx.shut(normal.wireId, layer.index, gate, wide.wireId));
++    assertEquals(0, ctx.closed(normal));
++    assertEquals(null, ctx.closed(normal, layer.index, null));
++    // for good
++    assertTrue(ctx.shut(normal.wireId, layer.index, gate, -1));
++    assertFalse(ctx.shut(normal.wireId, layer.index, gate, -1), "kept out of it already");
++    assertEquals(1, ctx.closed(normal));
++    ctx.rip(normal.wireId);
++    Plan again = Paths.find(ctx, normal, Paths.how().hardCap(true));
++    assertTrue(again != null, "there is the lower gap");
++    assertTrue(Paths.place(ctx, normal, again, Paths.how().hardCap(true)));
++    for (int w : normal.pieces.length > 0 ? normal.pieces : new int[] {normal.wireId}) {
++      Layer l = ctx.layers.get(ctx.conns.get(w).layer);
++      for (int g : l.paths.get(w).gates) {
++        assertFalse(l == layer && g == gate, "it passes the gate it is kept out of");
++        assertTrue(l.pmap.edgeMid[2 * g + 1] < 14.0, "it passes the upper gap");
++      }
++    }
++    // the other connection is not kept out of anything
++    ctx.rebuildBarrier(); // (it only grows: the way the normal one had is still in it)
++    assertEquals(0, ctx.closed(wide));
++    assertTrue(Paths.find(ctx, wide, Paths.how().hardCap(true)) != null, "the upper gap is free for the wide one");
++    // a copy of the context knows it too
++    assertEquals(1, ctx.copy().closed(ctx.copy().conns.get(normal.wireId)));
++  }
+ }

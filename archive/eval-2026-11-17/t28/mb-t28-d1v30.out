@@ -1,0 +1,4 @@
+15:12:47 viaCost=30 rc 0
+1217/1243 connections routed (F.Cu: 2183, GND: 0, PWR: 0, B.Cu: 1348; 1991 vias), length ratio 1.121, 14616.3s -> build/eval-2026-11-17/mb-t28-d1v30/mainboard.ses
+error    skew_out_of_range            8
+ratsnest 2358 connections, 25 open in 25 nets

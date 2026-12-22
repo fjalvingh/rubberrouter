@@ -1,0 +1,16 @@
+2026-12-12 19:38:53 start (38 GB available)
+2026-12-12 19:46:36 A suite rc 0
+   352 tests, 0 failures, 0 errors []
+2026-12-12 19:46:40 B Micromouse2026PCB: same
+2026-12-12 19:46:51 B ALU: same
+2026-12-12 19:46:56 B Word of RAM: same
+2026-12-12 19:50:20 B RAM Selector Tree: same
+2026-12-12 19:50:28 B blinkSP1: same
+2026-12-12 19:53:11 B km11g-big: same
+2026-12-12 19:53:14 B omnibone-bareboard: same
+2026-12-12 19:53:55 B km11g-small: same
+2026-12-12 19:55:12 B ulx3s: same
+2026-12-12 20:16:40 C s1: laid alone first: 8 of 9, the run stopped there (-Dwe.pairs.stop=false routes the rest all the same); necked down where needed: PCIE_REFCLK at U1 (not laid) (the pairs laid again 1 time, 171.4 s); 50 of 1220 lines of the other nets cross a laid pair, 22 on a layer of both their ends (priced at 10.00 pitches a line); by pair: /mp
+2026-12-12 20:16:40 C j3: 111/118 routed | laid alone first and kept; coupled 94 %, skew 0.000
+2026-12-12 20:16:40 C j4: 36/39 routed | 
+2026-12-12 20:16:40 done

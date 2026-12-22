@@ -1,0 +1,2 @@
+t24-j5-p4s1: 488/488 10:05.77 |  trace-pad 0.1270, trace-trace 0.1271 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-ke | KiCad: clearance 27, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 45,  ratsnest 831 connections, 1 open in 1 nets
+ULXDONE

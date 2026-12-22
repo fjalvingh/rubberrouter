@@ -1,0 +1,9 @@
+ALU                  409/409   OK          1028 pushes kept, 380 refused, 54 violations of the r
+Micromouse2026PCB    69/69     OK          70 pushes kept, 0 refused, 0 violations of the rules 
+RAM Selector Tree    400/400   OK          3697 pushes kept, 1036 refused, 193 violations of the
+Word of RAM          85/85     OK          81 pushes kept, 10 refused, 1 violations of the rules
+blinkSP1             58/59     OK          401 pushes kept, 115 refused, 15 violations of the ru
+km11g-big            395/399   OK          2792 pushes kept, 345 refused, 74 violations of the r
+km11g-small          238/238   OK          1682 pushes kept, 342 refused, 50 violations of the r
+omnibone-bareboard   33/33     OK          52 pushes kept, 0 refused, 0 violations of the rules 
+ulx3s                236/620   OK          421 pushes kept, 63 refused, 4 violations of the rule

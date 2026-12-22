@@ -1,0 +1,59 @@
+diff --git a/src/main/java/to/etc/weaveengine/plan/Ripup.java b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+index 9997818..bbeb652 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Ripup.java
++++ b/src/main/java/to/etc/weaveengine/plan/Ripup.java
+@@ -25,6 +25,10 @@ public final class Ripup {
+   public static final int STALL_LIMIT = 8;
+   public static final int QUIET_STALL_LIMIT = 3;
+ 
++  // T1 experiments only (not committed): -Dwe.t1.stall=N, -Dwe.t1.cap=F (the cap of an over-full
++  // gate's present price in crossing penalties, 10 by default; the via cost keeps presCap)
++  private static final int T1_STALL = Integer.getInteger("we.t1.stall", STALL_LIMIT);
++
+   /**
+    * A connection this many times longer than it would be alone on the board is in a detour ({@link
+    * #untangle}).
+@@ -108,7 +112,7 @@ public final class Ripup {
+       }
+       // Once nothing is over-full, a round only changes which connections are the open ones: if
+       // that has stopped helping, it will not start again.
+-      int limit = over.isEmpty() ? QUIET_STALL_LIMIT : STALL_LIMIT;
++      int limit = over.isEmpty() ? QUIET_STALL_LIMIT : T1_STALL;
+       boolean done = over.isEmpty() && openConns.isEmpty();
+       boolean stop = done || stall >= limit || ctx.rounds >= most0;
+       ctx.stages.add(
+@@ -133,7 +137,9 @@ public final class Ripup {
+           more);
+ 
+       // 1. Raise prices, up to the cap.
+-      params.presFac = Math.min(params.presCap(), params.presFac * params.presGrowth);
++      String capF = System.getProperty("we.t1.cap");
++      double cap = capF == null ? params.presCap() : Double.parseDouble(capF) * params.crossPenalty;
++      params.presFac = Math.min(cap, params.presFac * params.presGrowth);
+       for (Over o : over) {
+         o.layer().state.hist[o.e()] += params.histInc * o.layer().state.overflow(o.e());
+       }
+@@ -201,6 +207,23 @@ public final class Ripup {
+     if (bestSnap != null && key(ctx).compareTo(bestKey) > 0) {
+       ctx.restore(bestSnap);
+     }
++    if (Boolean.getBoolean("we.t1.dump")) { // T1 experiment only
++      for (Over o : overflowed(ctx)) {
++        var st = o.layer().state;
++        var pm = o.layer().pmap;
++        StringBuilder nets = new StringBuilder();
++        for (int w : st.gateOrder.get(o.e()).toArray()) {
++          nets.append(ctx.conns.get(w).netId).append(',');
++        }
++        int e0 = o.e();
++        int[] onIt = st.gateOrder.get(e0).toArray();
++        double[] sh = onIt.length == 0 ? null : pm.shares(ctx.conns.get(onIt[0]).netId);
++        ctx.stages.add(String.format(java.util.Locale.ROOT, "gate %s %.2f %.2f load %.2f cap %.2f nets %s ends %.3f,%.3f %.3f,%.3f share %s kind %d",
++            o.layer().name, pm.edgeMid[2 * e0], pm.edgeMid[2 * e0 + 1], st.load[e0], st.cap[e0], nets,
++            pm.vx[pm.edgeV[2 * e0]], pm.vy[pm.edgeV[2 * e0]], pm.vx[pm.edgeV[2 * e0 + 1]], pm.vy[pm.edgeV[2 * e0 + 1]],
++            sh == null ? "-" : String.format(java.util.Locale.ROOT, "%.3f", sh[pm.edgeMix[e0]]), pm.edgeKind[e0]));
++      }
++    }
+   }
+ 
+   /**

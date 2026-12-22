@@ -1,0 +1,464 @@
+diff --git a/PORTING.md b/PORTING.md
+index ab80a8d..bec0481 100644
+--- a/PORTING.md
++++ b/PORTING.md
+@@ -224,6 +224,11 @@ boards route to the same SES, byte for byte, with and without the change.
+   out by `replan` could leave one); a gate narrowed after a broken rule gets its room back
+   before the last fill (`Router.giveBack`); `Ripup.rescue` also lifts the connections whose
+   vias stand at the ends of the gaps without room.
++- **A trace keeps its class's width but for where it ends** (2026-11-22): the neck inside a
++  fine-pitch part holds for the nets that have a pad in its courtyard only (`Router.neck`); an end is
++  narrowed for any net at a pad it cannot leave at its width (`Router.ends`); and a net is
++  narrowed all along to reach a pad (`Router.reach`, which the Python always does) only
++  with `--narrow-nets` (`Options.narrowNets`).
+ - **A connection whose via does not fit is planned eight times, not three**
+   (`CostParams.viaTries`, 2026-11-22); judged over perturbed runs.
+ - **The in-loop check lets a trace four fifths into the routing margin** (`Drc.MARGIN_SLACK`
+diff --git a/README.md b/README.md
+index d3db6ea..37d92b7 100644
+--- a/README.md
++++ b/README.md
+@@ -133,17 +133,27 @@ conditions on rule areas, courtyards, net classes, net names, the kind of
+ copper and the layer (a rule with any other condition is left out, and the
+ summary says so); the gap and skew rules of differential pairs are read for
+ the report on the pairs only, and length and the other constraints are left to
+-KiCad's check. Inside a fine-pitch part (a BGA's ball field) whose pads are too close
+-for a trace of the default width to pass between them, but not for one the
+-board's minimum width allows, traces are necked down within its courtyard
+-(`--no-narrowing` turns that off with the other narrowing). A trace of a wide
+-class is no wider than the pads it ends on while it is near them (a 2 mm
+-supply trace on a 0.6 mm resistor pad), as a designer necks the last stretch
+-down; where a pad stands at exactly its class's clearance from the pads
+-beside it (a fine-pitch pin), the end is narrower than the pad by what the
+-routing margin needs. The board's own minimum widths still hold, by place, as
+-its rules give them. `--no-ends` turns this off; it needs the KiCad board
+-beside the DSN, as the necking does.
++KiCad's check.
++
++A trace keeps the width of its class, with three exceptions, each where it
++ends on a single part or where a rule of the board says so. Inside a
++fine-pitch part (a BGA's ball field) whose pads are too close for a trace of
++the default width to pass between them, but not for one the board's minimum
++width allows, the traces of the nets that have a pad inside its courtyard
++(the part's own, or a capacitor's under it) are necked down in there; a trace
++of another net keeps its width there, so none narrows, passes through and
++widens again. A trace is no wider than the
++pads it ends on while it is near them (a 2 mm supply trace on a 0.6 mm
++resistor pad), as a designer necks the last stretch down; where a pad stands
++at exactly its class's clearance from the pads beside it (a fine-pitch pin),
++the end is narrower than the pad by what the routing margin needs. And a
++branch that joins a single pad to its plane (below) is no wider than that
++pad near it. The board's own minimum widths still hold, by place, as its
++rules give them. `--no-narrowing` turns the first two off, `--no-ends` the
++second alone; both need the KiCad board beside the DSN. A net whose width
++cannot reach one of its pads even so keeps its width and that pad is left
++open and named; `--narrow-nets` routes such a net narrower all along instead
++(down to the board's minimum width).
+ 
+ Before routing, the balls of a BGA (an area array of pads) get dog-bone vias:
+ each ball from the array's third ring in whose net is routed, and each ball of
+@@ -199,7 +209,8 @@ have no way out, with the reason. `--no-escape` turns it off.
+ | `--no-branches` | a pad of a plane net that no via can join to its plane is left open (default: a trace joins it to a via or pad in the plane) |
+ | `--no-escape` | a BGA ball whose connection stays open gets no trace out of the array to a via (default: it gets one where there is room) |
+ | `--no-dogbone`, `--dogbone-depth N` | no dog-bone vias under BGAs before routing, or the ring of the array from which balls get one (default 3) |
+-| `--no-narrowing` | never route a net narrower than its class to reach fine-pitch pins |
++| `--no-narrowing` | every trace at its class's width: no neck inside a BGA for the nets that end there, no narrower end on a small pad |
++| `--narrow-nets` | a net whose width cannot reach one of its pads is routed narrower all along (default: a trace is narrowed only where it ends; such a pad is left open) |
+ | `--edge-clearance MM`, `--kicad-pro FILE` | the copper-to-edge clearance, or the KiCad project to take it from |
+ | `--trace-width MM`, `--clearance MM`, `--via DIAMETER DRILL` | override the DSN's rules (`--clearance` sets one clearance for every net, its class's or not) |
+ | `--ignore-keepouts` | drop the DSN's keepout areas |
+diff --git a/docs/architecture.md b/docs/architecture.md
+index 8627a3e..401b932 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -23,7 +23,7 @@ explain why the code is as it is.
+     │     plan.Breakout.back: ways out on the far layer from the dog-bones' vias (off by default)
+     │     plan.Fanout.before: vias from pads to their net's plane, on the empty board
+     │     Router.branches: a connection to the plane's copper for each plane pad no via serves
+-    │     Router.reach: nets narrowed to reach fine-pitch pins (design 4.1)
++    │     Router.reach: with --narrow-nets, nets narrowed all along to reach fine-pitch pins (design 4.1)
+     │     per layer: geom.Inflate/FreeSpace → geom.Triangulate → topo.PlanarMap (+ geom.Capacity, geom.Exits)
+     │               topo.TopoState (the wires on the gates)
+     │     plan.Context: the layers, the connections (Context.decompose: spanning tree per net),
+@@ -129,7 +129,7 @@ This is the core (design 6 to 9, 12.2).
+ | `Diagnosis` | why what should be joined is not, found on the finished routing and leaving it as it is. Per open connection: taken off for a rule its trace broke that no repair mended (`RULE`, from `Context.broke`, which `Router.routeOnce` fills in); else its cheapest way with ever more allowed: room everywhere (it is put in as `Ripup.fill` would and taken out again exactly: it goes, `FITS`, or the via it needs does not fit, `VIA`, with what `Context.commit` refused it for, `Context.Refusal`), through gates with no room (`CHANNEL`), across other wires (`CROSSING`), none (`WALLED`). The gates on that way with no room (`Tight`: where, what stands at its two ends, the wires on it, whether it is too narrow by itself or was narrowed by the rule repair), and all that is in the way (`Blocker`), each known as the router's own (a wire, a via, a plane via, a dog-bone: it could give way) or the board's (a pad, fixed copper, the edge). Per plane pad left (from `Fanout`, through `Room.refusers`): no copper of its plane within reach and how far it is (`NO_PLANE`), or what refuses each place its via could stand at, and how many places only the router's own refuse (`NO_PLACE`, `Open.free`). `issues` puts the open things together by the part in their way |
+ | `Escape` | when the routing is done, the way out of an area array for each ball an open connection ends on: `make` plans and commits them (a search from the ball through gaps with room, `Paths.viaPoints` for where a via may stand, the place of the least length plus half the distance to the connection's other end), `Made` and `Left` say what went in and which balls have no way out and why, `undo` takes them out again. Drawn and checked by `Router.escape`, which bars a place whose drawing broke a rule so that the ball is tried at its next place (three at most). `giving`: where no gap on the way out has room, the wires on the full gates are lifted, the escape goes in and they are placed again; kept if all are back and nothing else is open |
+ | `Pairs` | the report on the board's differential pairs after the routing, which it leaves as it is: per pair (`Report`) and for each of its two nets (`Half`) whether it is routed in full, the length of its traces as drawn, its layers and its vias; `differ` and `over` hold the two lengths against the pair's skew limit |
+-| `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, narrow, planes, fanout and fanoutFirst, breakout and breakoutBack, ends, branches, giveBack, dogbone and dogboneDepth, escape, teardrops and their sizes, portfolio, raceAll, heat) |
++| `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, narrow and narrowNets, planes, fanout and fanoutFirst, breakout and breakoutBack, ends, branches, giveBack, dogbone and dogboneDepth, escape, teardrops and their sizes, portfolio, raceAll, heat) |
+ | `Events`, `Progress` | the sinks a routing reports into: snapshots of the routing as it stands, progress per phase |
+ 
+ ### `realize`: topology to coordinates
+@@ -187,10 +187,17 @@ This is the core (design 6 to 9, 12.2).
+    and its planes are joined to their pads, but no search runs on it
+    (`Board.traces`, asked in `Context`, `Context.decompose` and `Paths.find`).
+    `Options.planes` off (`--route-power-layers`) clears the set.
++   **Widths.** A trace keeps its class's width but for where it ends on a
++   single part, or where a rule of the board says otherwise.
+    **Neck.** `Router.neck` necks traces down inside the courtyards of
+-   fine-pitch parts (needs the KiCad board: courtyards and the minimum width).
++   fine-pitch parts (needs the KiCad board: courtyards and the minimum
++   width), those of the nets that have a pad inside the courtyard only
++   (the part's own, or of a part that stands in it; a `Locals.End` for those
++   nets): a trace of another net keeps its width there and so does not
++   narrow, pass through and widen again.
+    **Ends.** `Router.ends` gives each routed net whose trace is wider than
+-   some of its pads an area round those pads (each grown by the trace's
++   some of its pads, or cannot leave one at its width for the pads beside
++   it, an area round those pads (each grown by the trace's
+    width) in which the net is as wide as the narrowest of them: a trace that
+    stands out of the pad it ends on takes room beside the pad that no gate
+    counts. Only where the trace is a quarter wider than the pad at least
+@@ -237,9 +244,12 @@ This is the core (design 6 to 9, 12.2).
+    the local rules' view); the final fanout leaves a pad with a branch alone;
+    `Stats.branched` says which were joined (`Options.branches`,
+    `--no-branches`).
+-1. **Reach.** `Router.reach` builds the layers, finds pads no trace can reach
+-   at their class's width, and narrows those nets step by step down to the
+-   board's minimum (`Rules.netDrawn`), rebuilding the maps each step.
++1. **Reach.** Only with `Options.narrowNets` (`--narrow-nets`; off):
++   `Router.reach` builds the layers, finds pads no trace can reach
++   at their class's width, and narrows those nets all along, step by step
++   down to the board's minimum (`Rules.netDrawn`), rebuilding the maps each
++   step. Without it such a pad is left, and reported as one no trace can
++   reach.
+ 2. **Decompose.** `Context.decompose`: pads of one net that touch are one
+    piece of copper; a minimum spanning tree over the pieces gives the
+    connections; pads with no legal exit on any layer that takes traces are
+diff --git a/improvement-plan-1.md b/improvement-plan-1.md
+index 71d4b99..8814e1f 100644
+--- a/improvement-plan-1.md
++++ b/improvement-plan-1.md
+@@ -518,7 +518,7 @@ about 1.75 h each, and `--heat 8` races them at once.
+ | the same with the search held to a window round its connection (not kept, below) | 80 | 61 / 19 | 1169 | 1:20 |
+ | 3b6cbcf (the way out of the array for open balls) with two drawing fixes that are not committed (below) | 70 | 51 / 19 | 1179 | 1:43 |
+ | bac98b1 (the second fill after the vias are slid) with the ways out laid before routing (`plan.Breakout`, section 6) | 69 | 50 / 19 | 1180 | 1:55 |
+-| 2026-11-22: 0d8b3b0 with the work of section 7, its first eleven items (not committed), eight via tries | 40 | 35 / 5 | 1212 of 1251 (20 of them branches to plane pads) | 1:57 |
++| 2026-11-22: 0d8b3b0 with the work of section 7, its first eleven items, eight via tries | 40 | 35 / 5 | 1212 of 1251 (20 of them branches to plane pads) | 1:57 |
+ | the same with items 12 to 15 | 38 | 37 / 1 | 1214 of 1251 | 2:05 |
+ | the same with item 16 (and two end areas a net, not kept) | 36 | 36 / 0 | 1214 of 1251 | 2:02 |
+ | that code without item 12 (the ways out on the far layer) | 33 | 33 / 0 | 1219 of 1251 | 2:08 |
+@@ -700,7 +700,7 @@ router that routes boards like it, so each item is a mechanism, not a setting.
+    cross each gate at the point nearest the line to the goal. It changes
+    every board's routing and needs a full perturbed comparison.
+ 
+-## 7. The work of 2026-11-22 (in the working tree, not committed)
++## 7. The work of 2026-11-22 (committed as 934483a to cbbce22)
+ 
+ Section 6's items 1, 3 and 4 and part of 5, taken up one by one from what the
+ diagnosis said of the connections that stay open in every run. One mainboard
+@@ -815,3 +815,18 @@ them plans the commit refuses for the way their own pieces lie at a new via); ga
+ of its narrowed stretch, two crossings, two near misses); the four branches
+ at fine-pitch pins (item 14 answers three).
+ 
++**The rule on widths (2026-11-22, the owner's; in the working tree, not yet
++committed, no mainboard run yet).** A trace keeps the width of its class
++except where it ends on a single part or where a rule of the board says
++otherwise. Three consequences in the code: the neck inside a fine-pitch
++part holds only for the nets that have a pad inside its courtyard (no trace
++narrows there, passes through and widens again; measured on five mainboard
++results, none did: the only two nets without a ball on the BGA that have
++copper in its courtyard end on parts under it); a net is narrowed all along
++to reach a pad only with `--narrow-nets` (the one net the mainboard still
++narrowed so, a 0.2 mm signal at 0.16 mm, now gets a narrowed end at its
++pin instead); and an end is narrowed for any net at a pad it cannot leave
++at its width, not only for the wide classes. Rings 1 and 2 of the BGA route
++251 of 252 with it (250 before), one run. What it leaves open is the case
++of section 6, item 3's second form: a wide trunk that does not fit along
++its way stays at its width and its connection stays open.
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index a2935ad..7ec33d4 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -321,7 +321,7 @@ public final class Router {
+     List<Layer> layers = layers(board, workers, a.maps);
+     Context.Decomposed d = Context.decompose(board, layers);
+     Map<Integer, Double> narrowed = new LinkedHashMap<>();
+-    if (options.narrow && !d.buried().isEmpty()) {
++    if (options.narrow && options.narrowNets && !d.buried().isEmpty()) {
+       Reached r = reach(board, layers, d.buried(), workers, a.maps);
+       board = r.board();
+       layers = r.layers();
+@@ -798,9 +798,11 @@ public final class Router {
+   /**
+    * Neck-downs inside fine-pitch area arrays ({@link #array}): where the pads of one are too close together for a trace
+    * of the default width to pass between two of them with its clearance either side, but a trace of
+-   * at least the narrowest width the board allows ({@code Rules.minWidth}) would, every trace inside
+-   * the part's courtyard is narrowed to the widest that passes (a BGA's ball field, say; a designer
+-   * necks down there by hand). The gap of a part is the median of the distances from each of its pads
++   * at least the narrowest width the board allows ({@code Rules.minWidth}) would, the traces of the
++   * nets that have a pad inside the part's courtyard (the part's own, or those of a part that stands
++   * in it) are narrowed in there to the widest that passes (a BGA's ball field, say; a designer
++   * necks down there by hand). Only those: a trace that ends in there may be narrow in there; one
++   * of another net keeps its width, and so does not narrow, pass through and widen again. The gap of a part is the median of the distances from each of its pads
+    * to the nearest other; the clearance is what the rules give a default trace beside its pads. The
+    * rules' own minimum widths still hold (a class that may not be narrower keeps its width). Needs
+    * the board's minimum width and the courtyards (a KiCad board beside the DSN); returns the board
+@@ -867,8 +869,24 @@ public final class Router {
+         continue;
+       }
+       double width = Math.max(rules.minWidth, Math.floor(fit / 0.005 + 1e-9) * 0.005);
++      // the nets that end in there: with a pad of the part, or of a part that stands in its
++      // courtyard (a capacitor or a net tie under a BGA)
++      Set<Integer> own = new java.util.TreeSet<>();
++      for (Pad p : board.pads) {
++        if (p.netId >= 0 && !p.isVia && p.boneOf < 0) {
++          double[] at = p.centre();
++          if (shape.contains(Geo.point(at[0], at[1]))) {
++            own.add(p.netId);
++          }
++        }
++      }
++      for (Pad p : pads) {
++        if (p.netId >= 0) {
++          own.add(p.netId);
++        }
++      }
+       int bit = l.area("neck-down of " + c.reference, shape, null);
+-      l.necks.put(bit, width);
++      l.ends.put(bit, new Locals.End(Set.copyOf(own), width));
+       parts.add(c.reference + " to " + Num.g(width) + " mm");
+     }
+     if (parts.isEmpty()) {
+@@ -1112,7 +1130,8 @@ public final class Router {
+   }
+ 
+   /**
+-   * Narrower ends for wide traces: a net whose trace is wider than some of its pads is routed, near
++   * Narrower ends: a net whose trace is wider than some of its pads, or cannot leave one at its
++   * width for the pads beside it ({@link #pinched}), is routed, near
+    * each such pad, no wider than the narrowest of them (never under the board's own trace width,
+    * nor under a minimum the rules give it there); everywhere else it keeps its width. A trace
+    * that stands out of the pad it ends on takes room beside the pad that no gap counts, and what
+@@ -1134,12 +1153,7 @@ public final class Router {
+     for (Pad p : board.pads) {
+       byId.put(p.padId, p);
+     }
+-    List<Integer> wide = new ArrayList<>();
+-    for (int n : nets.keySet()) {
+-      if (rules.width(n) > rules.traceWidth + 1e-9) {
+-        wide.add(n);
+-      }
+-    }
++    List<Integer> wide = new ArrayList<>(nets.keySet());
+     wide.sort((x, y) -> {
+       int c = Double.compare(rules.width(y), rules.width(x));
+       return c != 0 ? c : Integer.compare(x, y);
+@@ -1151,6 +1165,8 @@ public final class Router {
+       // per set of layers: the pads of the net narrower than its trace, and the narrowest
+       Map<Set<Integer>, List<Geometry>> zones = new LinkedHashMap<>();
+       Map<Set<Integer>, Double> least = new LinkedHashMap<>();
++      Set<Set<Integer>> pinched = new HashSet<>(); // layer sets with a pad the trace cannot leave at its width
++      double near = width + 2.0 * (rules.widestAny() + rules.margin);
+       for (int id : nets.get(n)) {
+         Pad p = byId.get(id);
+         if (p == null || p.isVia || p.boneOf >= 0) {
+@@ -1158,20 +1174,29 @@ public final class Router {
+         }
+         org.locationtech.jts.geom.Envelope box = p.shape.getEnvelopeInternal();
+         double side = Math.min(box.getWidth(), box.getHeight());
+-        if (side >= width - 1e-9) {
++        if (side >= near) {
++          continue; // (no neighbour takes that much from a pad)
++        }
++        // a pad narrower than the trace, or one its neighbours leave less than the trace's width of
++        double end = endWidth(board, p, side);
++        boolean narrower = side < width - 1e-9;
++        if (!narrower && end >= width - 1e-9) {
+           continue;
+         }
+         Set<Integer> on = p.layers == null ? Set.of() : Set.copyOf(p.layers);
+         zones.computeIfAbsent(on, k -> new ArrayList<>()).add(endZone(board, p, width));
+-        least.merge(on, endWidth(board, p, side), Math::min);
++        least.merge(on, end, Math::min);
++        if (end < Math.min(side, width) - 1e-9) {
++          pinched.add(on);
++        }
+       }
+       for (var e : zones.entrySet()) {
+         if (l.areas.size() >= 62) {
+           break; // (the rules' areas are bits of a long; what is left keeps its width)
+         }
+         double to = least.get(e.getKey());
+-        if (width < ENDS * to) {
+-          continue; // (not worth an area: the trace is hardly wider than the pad)
++        if (width < ENDS * to && !pinched.contains(e.getKey())) {
++          continue; // (not worth an area: the trace is hardly wider than the pad, and can leave it)
+         }
+         Geometry shape = e.getValue().size() == 1 ? e.getValue().get(0) : org.locationtech.jts.operation.union.UnaryUnionOp.union(e.getValue());
+         int bit = l.area("ends of " + board.netNames.getOrDefault(n, "net " + n), shape, e.getKey().isEmpty() ? null : e.getKey());
+@@ -1186,9 +1211,11 @@ public final class Router {
+     Board out = board.shallowCopy();
+     out.rules = rules.copy();
+     out.rules.locals = l;
+-    Set<Integer> named = new java.util.TreeSet<>();
+-    for (Locals.End e : l.ends.values()) {
+-      named.addAll(e.nets());
++    Set<Integer> named = new java.util.TreeSet<>(); // (the nets given an end here: not a part's neck)
++    for (var e : l.ends.entrySet()) {
++      if (!rules.locals.ends.containsKey(e.getKey())) {
++        named.addAll(e.getValue().nets());
++      }
+     }
+     return new Necked(out, named.size() + (named.size() == 1 ? " net ends" : " nets end") + " no wider than the pads they end on");
+   }
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index 4104b6e..db15c0e 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -201,6 +201,7 @@ public final class Cli {
+     public boolean routePowerLayers;
+     public Integer dogboneDepth;
+     public boolean noNarrowing;
++    public boolean narrowNets;
+     public boolean noSesTeardrops;
+     public Double edgeClearance;
+     public String kicadPro;
+@@ -278,9 +279,12 @@ public final class Cli {
+           + "                        balls of a net with a plane get one in any ring)\n"
+           + "  --route-power-layers  route traces on the layers the DSN declares as power planes\n"
+           + "                        too (default: vias pass through them, no trace lies there)\n"
+-          + "  --no-narrowing        never route a net narrower than its class, even where its\n"
+-          + "                        pads cannot be reached otherwise, nor neck traces down\n"
+-          + "                        inside a BGA (custom rules still set their widths)\n"
++          + "  --no-narrowing        every trace at its class's width: no neck inside a BGA for\n"
++          + "                        the nets that end there, no narrower end on a small pad\n"
++          + "                        (custom rules still set their widths)\n"
++          + "  --narrow-nets         a net whose width cannot reach one of its pads is routed\n"
++          + "                        narrower all along (default: a trace is narrowed only\n"
++          + "                        where it ends, and such a pad is left open)\n"
+           + "  --no-ses-teardrops    keep teardrops out of the SES (they are written as short\n"
+           + "                        widening traces; leave them out to use the CAD tool's own\n"
+           + "                        teardrops instead)\n"
+@@ -322,6 +326,7 @@ public final class Cli {
+           "--route-power-layers",
+           "--dogbone-depth",
+           "--no-narrowing",
++          "--narrow-nets",
+           "--no-ses-teardrops",
+           "--edge-clearance",
+           "--kicad-pro",
+@@ -467,6 +472,7 @@ public final class Cli {
+         case "--route-power-layers" -> a.routePowerLayers = true;
+         case "--dogbone-depth" -> a.dogboneDepth = intArg(name, one.get());
+         case "--no-narrowing" -> a.noNarrowing = true;
++        case "--narrow-nets" -> a.narrowNets = true;
+         case "--no-ses-teardrops" -> a.noSesTeardrops = true;
+         case "--ignore-keepouts" -> a.ignoreKeepouts = true;
+         case "--quiet" -> a.quiet = true;
+@@ -703,6 +709,7 @@ public final class Cli {
+     options.portfolio = args.portfolio;
+     options.heat = args.heat;
+     options.narrow = !args.noNarrowing;
++    options.narrowNets = args.narrowNets;
+     options.fanout = !args.noFanout;
+     options.fanoutFirst = !args.fanoutLast;
+     options.dogbone = !args.noDogbone;
+diff --git a/src/main/java/to/etc/weaveengine/plan/Options.java b/src/main/java/to/etc/weaveengine/plan/Options.java
+index 7c2dc87..210a440 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Options.java
++++ b/src/main/java/to/etc/weaveengine/plan/Options.java
+@@ -37,9 +37,21 @@ public final class Options {
+    */
+   public boolean rescue = true;
+ 
+-  /** Narrower traces for nets whose pads their width cannot reach ({@code router.reach}). */
++  /**
++   * Traces narrower than their class where the board calls for it: necked down inside a
++   * fine-pitch part for the nets that end there ({@code Router.neck}), no wider than a pad near
++   * the pad they end on ({@link #ends}). Off: every trace at its class's width (custom rules still
++   * set theirs).
++   */
+   public boolean narrow = true;
+ 
++  /**
++   * A net whose pads its width cannot reach is routed narrower all along ({@code Router.reach}).
++   * Off: a trace keeps its class's width but for where it ends ({@link #narrow}) and where a rule
++   * says otherwise; a pad that cannot be reached so is left, and said to be.
++   */
++  public boolean narrowNets = false;
++
+   /**
+    * A trace wider than a pad of its net is no wider than that pad near it ({@code Router.ends});
+    * with {@link #narrow}.
+@@ -145,6 +157,7 @@ public final class Options {
+     o.untangle = untangle;
+     o.rescue = rescue;
+     o.narrow = narrow;
++    o.narrowNets = narrowNets;
+     o.ends = ends;
+     o.planes = planes;
+     o.fanout = fanout;
+diff --git a/src/test/java/to/etc/weaveengine/LocalRulesTest.java b/src/test/java/to/etc/weaveengine/LocalRulesTest.java
+index 26d5f34..c678955 100644
+--- a/src/test/java/to/etc/weaveengine/LocalRulesTest.java
++++ b/src/test/java/to/etc/weaveengine/LocalRulesTest.java
+@@ -190,6 +190,23 @@ class LocalRulesTest {
+     Design design = ballBoard(true);
+     Router.Necked n = Router.neck(design.board);
+     assertTrue(n.said().contains("U1 to 0.14 mm"), n.said()); // (the balls are 16-gons round them)
++    // Only the nets that end on the part are necked in there: a trace of another net keeps its
++    // width, so none narrows in the courtyard, passes through and widens again.
++    to.etc.weaveengine.board.Pad ball = null;
++    for (to.etc.weaveengine.board.Component c : n.board().components) {
++      if (c.reference.equals("U1")) {
++        for (to.etc.weaveengine.board.Pad p : n.board().pads) {
++          if (p.padId == c.pads.get(0)) {
++            ball = p;
++          }
++        }
++      }
++    }
++    assertTrue(ball != null && ball.netId >= 0);
++    Rules necked = n.board().rules;
++    long inside = necked.maskAt(ball.centre()[0], ball.centre()[1], 0);
++    assertEquals(0.14, necked.widthIn(ball.netId, 0, inside), 1e-9);
++    assertEquals(0.2, necked.widthIn(987654, 0, inside), 1e-9); // a net with no pad on U1
+     RoutingResult result = Router.routeBoard(design.board);
+     assertEquals(0, result.unrouted.size(), result.stats.necked);
+     assertTrue(result.violations.isEmpty(), result.violations::toString);
+@@ -271,14 +288,23 @@ class LocalRulesTest {
+     Check.Measured measured = Check.measure(design, ses.toString());
+     assertTrue(measured.ok(), measured::toString);
+ 
++    // with that off the pad cannot be left at the net's width, and is left,
+     to.etc.weaveengine.plan.Options off = new to.etc.weaveengine.plan.Options();
+     off.ends = false;
++    RoutingResult none = Router.routeBoard(endsBoard().board, Router.args().options(off));
++    assertFalse(none.stats.buriedPads.isEmpty());
++    assertTrue(none.stats.narrowed.isEmpty());
++    // unless whole nets may be narrowed: then all of it is
++    off.narrowNets = true;
+     Design plain = endsBoard();
+     RoutingResult without = Router.routeBoard(plain.board, Router.args().options(off));
+     assertEquals(0, without.unrouted.size());
++    assertFalse(without.stats.narrowed.isEmpty());
+     Path other = tmp.resolve("ends-off.ses");
+     Ses.writeSes(plain, without, other.toString(), false);
+-    assertFalse(Files.readString(other).contains("(path F.Cu 10000 "), "the whole net is narrowed");
++    String narrowed = Files.readString(other);
++    assertTrue(narrowed.contains("(path F.Cu "), narrowed);
++    assertFalse(narrowed.contains("(path F.Cu 10000 "), "the whole net is narrowed");
+   }
+ 
+   /**
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index 0c201f0..32b8adc 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -1815,8 +1815,14 @@ class RouterTest {
+     assertTrue(plainRun.stats.narrowed.isEmpty());
+     RoutingResult unknown = route(pinsBoard(0.0)); // no least width known: nothing is narrowed
+     assertEquals(List.of(0, 2, 4), unknown.stats.buriedPads);
++    // a net keeps its width unless that is asked for: the pads are left, and said to be
++    RoutingResult kept = route(pinsBoard(0.2));
++    assertEquals(List.of(0, 2, 4), kept.stats.buriedPads);
++    assertTrue(kept.stats.narrowed.isEmpty());
+     Board board = pinsBoard(0.2);
+-    RoutingResult result = route(board);
++    Options all = new Options();
++    all.narrowNets = true;
++    RoutingResult result = route(board, all);
+     assertTrue(result.stats.buriedPads.isEmpty() && result.unrouted.isEmpty());
+     // drawn at the least width the rules allow,
+     assertEquals(Set.of(0, 1, 2), result.stats.narrowed.keySet());

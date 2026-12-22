@@ -1,0 +1,2 @@
+2026-12-16 23:22:02 ch-z0 (-Dwe.pairs.channel=true): 377.93 s 5195060 KB | 
+2026-12-16 23:25:33 ch2-z0 (-Dwe.pairs.channel=true): 175.86 s 5056484 KB | 

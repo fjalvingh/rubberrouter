@@ -1,0 +1,164 @@
+## no pairs kept
+ways out laid before routing at U8 88 of 88, U12 13 of 13, U11 13 of 13
+  88 balls want one, 0 of them of kept pairs, of which 0 got one
+## out/p-s0.json: 23 pairs kept, 182 traces, 68 vias
+ways out laid before routing at U8 74 of 88, U12 13 of 13, U11 13 of 13
+  none: U8-K1 ring 1 /IO Banks/B.DIR7
+      way to (157.48, -109.41): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+  none: U8-K2 ring 2 /IO Banks/B.Q7
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+      way to (157.48, -109.01): [then WAY_OUT /IO Banks/B.Q6 U8-J2]
+  none: U8-L1 ring 1 /FPGA/RAM + LVDS/Z14_P  (of a kept pair)
+      way to (157.48, -110.21): [PAIR COPPER /FPGA/RAM + LVDS/Z11_N ]
+  none: U8-L2 ring 2 /FPGA/RAM + LVDS/Z14_N  (of a kept pair)
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P , PAIR COPPER /FPGA/RAM + LVDS/Z11_N ]
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P ]
+  none: U8-M1 ring 1 /FPGA/RAM + LVDS/Z11_P  (of a kept pair)
+      way to (157.48, -111.01): [PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+  none: U8-M2 ring 2 /FPGA/RAM + LVDS/Z11_N  (of a kept pair)
+      way to (157.48, -111.41): [PAIR COPPER /FPGA/RAM + LVDS/Z10_P , PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P ]
+  none: U8-P1 ring 1 /FPGA/RAM + LVDS/Z6_P  (of a kept pair)
+      way to (157.48, -112.61): [PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+  none: U8-R1 ring 1 /FPGA/RAM + LVDS/Z6_N  (of a kept pair)
+      way to (157.48, -113.41): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+  none: U8-R2 ring 2 /FPGA/RAM + LVDS/Z3_P  (of a kept pair)
+      way to (157.48, -113.81): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+      way to (157.48, -113.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+      way to (158.68, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z3_N , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-R3 ring 2 /FPGA/RAM + LVDS/Z4_N  (of a kept pair)
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-R4 ring 2 /FPGA/RAM + LVDS/Z1_P  (of a kept pair)
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+      way to (161.07, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  none: U8-T2 ring 1 /FPGA/RAM + LVDS/Z3_N  (of a kept pair)
+      way to (159.08, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-T3 ring 1 /FPGA/RAM + LVDS/Z1_N  (of a kept pair)
+      way to (159.88, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-T4 ring 1 /FPGA/RAM + LVDS/Z2_N  (of a kept pair)
+      way to (160.67, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  88 balls want one, 15 of them of kept pairs, of which 3 got one
+## glasgow-ow-s0/glasgow.json: 23 pairs kept, 182 traces, 68 vias
+ways out laid before routing at U8 74 of 88, U12 13 of 13, U11 13 of 13
+  none: U8-K1 ring 1 /IO Banks/B.DIR7
+      way to (157.48, -109.41): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+  none: U8-K2 ring 2 /IO Banks/B.Q7
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+      way to (157.48, -109.01): [then WAY_OUT /IO Banks/B.Q6 U8-J2]
+  none: U8-L1 ring 1 /FPGA/RAM + LVDS/Z14_P  (of a kept pair)
+      way to (157.48, -110.21): [PAIR COPPER /FPGA/RAM + LVDS/Z11_N ]
+  none: U8-L2 ring 2 /FPGA/RAM + LVDS/Z14_N  (of a kept pair)
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P , PAIR COPPER /FPGA/RAM + LVDS/Z11_N ]
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P ]
+  none: U8-M1 ring 1 /FPGA/RAM + LVDS/Z11_P  (of a kept pair)
+      way to (157.48, -111.01): [PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+  none: U8-M2 ring 2 /FPGA/RAM + LVDS/Z11_N  (of a kept pair)
+      way to (157.48, -111.41): [PAIR COPPER /FPGA/RAM + LVDS/Z10_P , PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P ]
+  none: U8-P1 ring 1 /FPGA/RAM + LVDS/Z6_P  (of a kept pair)
+      way to (157.48, -112.61): [PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+  none: U8-R1 ring 1 /FPGA/RAM + LVDS/Z6_N  (of a kept pair)
+      way to (157.48, -113.41): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+  none: U8-R2 ring 2 /FPGA/RAM + LVDS/Z3_P  (of a kept pair)
+      way to (157.48, -113.81): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+      way to (157.48, -113.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+      way to (158.68, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z3_N , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-R3 ring 2 /FPGA/RAM + LVDS/Z4_N  (of a kept pair)
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-R4 ring 2 /FPGA/RAM + LVDS/Z1_P  (of a kept pair)
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+      way to (161.07, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  none: U8-T2 ring 1 /FPGA/RAM + LVDS/Z3_N  (of a kept pair)
+      way to (159.08, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-T3 ring 1 /FPGA/RAM + LVDS/Z1_N  (of a kept pair)
+      way to (159.88, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-T4 ring 1 /FPGA/RAM + LVDS/Z2_N  (of a kept pair)
+      way to (160.67, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  88 balls want one, 15 of them of kept pairs, of which 3 got one
+## glasgow-ow-s1/glasgow.json: 23 pairs kept, 182 traces, 68 vias
+ways out laid before routing at U8 73 of 88, U12 13 of 13, U11 13 of 13
+  none: U8-G2 ring 2 /IO Banks/B.Q0
+      way to (157.48, -107.41): [PAIR COPPER /FPGA/RAM + LVDS/Z12_P ]
+      way to (157.48, -106.61): [PAIR COPPER /FPGA/RAM + LVDS/Z12_P ]
+  none: U8-J1 ring 1 /IO Banks/B.DIR6
+      way to (157.48, -108.61): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+  none: U8-J2 ring 2 /IO Banks/B.Q6
+      way to (157.48, -109.01): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N , PAIR COPPER /FPGA/RAM + LVDS/Z12_N ]
+      way to (157.48, -108.21): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+  none: U8-K1 ring 1 /IO Banks/B.DIR7
+      way to (157.48, -109.41): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+  none: U8-K2 ring 2 /IO Banks/B.Q7
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+      way to (157.48, -109.01): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N , PAIR COPPER /FPGA/RAM + LVDS/Z12_N ]
+  none: U8-L2 ring 2 /FPGA/RAM + LVDS/Z14_N  (of a kept pair)
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P , PAIR COPPER /FPGA/RAM + LVDS/Z11_N ]
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P ]
+  none: U8-M1 ring 1 /FPGA/RAM + LVDS/Z11_P  (of a kept pair)
+      way to (157.48, -111.01): [PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+  none: U8-M2 ring 2 /FPGA/RAM + LVDS/Z11_N  (of a kept pair)
+      way to (157.48, -111.41): [PAIR COPPER /FPGA/RAM + LVDS/Z10_P , PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P ]
+  none: U8-P1 ring 1 /FPGA/RAM + LVDS/Z6_P  (of a kept pair)
+      way to (157.48, -112.61): [PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+  none: U8-R2 ring 2 /FPGA/RAM + LVDS/Z3_P  (of a kept pair)
+      way to (157.48, -113.81): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+      way to (157.48, -113.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+      way to (158.68, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z3_N ]
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-R3 ring 2 /FPGA/RAM + LVDS/Z4_N  (of a kept pair)
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-R4 ring 2 /FPGA/RAM + LVDS/Z1_P  (of a kept pair)
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+      way to (161.07, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  none: U8-T2 ring 1 /FPGA/RAM + LVDS/Z3_N  (of a kept pair)
+      way to (159.08, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-T3 ring 1 /FPGA/RAM + LVDS/Z1_N  (of a kept pair)
+      way to (159.88, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-T4 ring 1 /FPGA/RAM + LVDS/Z2_N  (of a kept pair)
+      way to (160.67, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  88 balls want one, 15 of them of kept pairs, of which 5 got one
+## glasgow-ow-s2/glasgow.json: 23 pairs kept, 183 traces, 69 vias
+ways out laid before routing at U8 74 of 88, U12 13 of 13, U11 13 of 13
+  none: U8-K1 ring 1 /IO Banks/B.DIR7
+      way to (157.48, -109.41): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+  none: U8-K2 ring 2 /IO Banks/B.Q7
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P , PAIR COPPER /FPGA/RAM + LVDS/Z14_N ]
+      way to (157.48, -109.01): [then WAY_OUT /IO Banks/B.Q6 U8-J2]
+  none: U8-L2 ring 2 /FPGA/RAM + LVDS/Z14_N  (of a kept pair)
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P , PAIR COPPER /FPGA/RAM + LVDS/Z11_N ]
+      way to (157.48, -109.81): [PAIR COPPER /FPGA/RAM + LVDS/Z14_P ]
+  none: U8-M2 ring 2 /FPGA/RAM + LVDS/Z11_N  (of a kept pair)
+      way to (157.48, -111.41): [PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+      way to (157.48, -110.61): [PAIR COPPER /FPGA/RAM + LVDS/Z11_P ]
+  none: U8-N1 ring 1 /FPGA/RAM + LVDS/Z10_P  (of a kept pair)
+      way to (157.48, -111.81): [PAIR COPPER /FPGA/RAM + LVDS/Z10_N ]
+  none: U8-P1 ring 1 /FPGA/RAM + LVDS/Z6_P  (of a kept pair)
+      way to (157.48, -112.61): [PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+  none: U8-P2 ring 2 /FPGA/RAM + LVDS/Z10_N  (of a kept pair)
+      way to (157.48, -113.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+      way to (157.48, -112.21): [PAIR COPPER /FPGA/RAM + LVDS/Z10_P ]
+  none: U8-R1 ring 1 /FPGA/RAM + LVDS/Z6_N  (of a kept pair)
+      way to (157.48, -113.41): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+  none: U8-R2 ring 2 /FPGA/RAM + LVDS/Z3_P  (of a kept pair)
+      way to (157.48, -113.81): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P ]
+      way to (157.48, -113.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z6_N ]
+      way to (158.68, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z6_P , PAIR COPPER /FPGA/RAM + LVDS/Z3_N , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-R3 ring 2 /FPGA/RAM + LVDS/Z4_N  (of a kept pair)
+      way to (159.48, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+  none: U8-R4 ring 2 /FPGA/RAM + LVDS/Z1_P  (of a kept pair)
+      way to (160.27, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P , PAIR COPPER /FPGA/RAM + LVDS/Z2_N ]
+      way to (161.07, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  none: U8-T2 ring 1 /FPGA/RAM + LVDS/Z3_N  (of a kept pair)
+      way to (159.08, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z3_P , PAIR COPPER /FPGA/RAM + LVDS/Z1_N ]
+  none: U8-T3 ring 1 /FPGA/RAM + LVDS/Z1_N  (of a kept pair)
+      way to (159.88, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z1_P ]
+  none: U8-T4 ring 1 /FPGA/RAM + LVDS/Z2_N  (of a kept pair)
+      way to (160.67, -115.01): [PAIR COPPER /FPGA/RAM + LVDS/Z2_P ]
+  88 balls want one, 15 of them of kept pairs, of which 3 got one

@@ -1,0 +1,20 @@
+Mem:              60          24          32           0           4          36
+09:14:55 mainboard build/eval-2026-11-17/mainboard-gb0 rc 0
+warning  via_dangling                 9
+unconnected_items (capped): 19
+ratsnest 2358 connections, 19 open in 18 nets
+===== mainboard-gb0 (seed 0) [-Dwe.grownBase=true ]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:33:30
+1223/1243 connections routed (F.Cu: 2146, GND: 0, PWR: 0, B.Cu: 1296; 1895 vias), length ratio 1.195, 9199.5s -> build/eval-2026-11-17/mainboard-gb0/mainboard.ses
+  traces necked down inside U1 to 0.165 mm; 23 nets end no wider than the pads they end on
+error    skew_out_of_range            9
+ratsnest 2358 connections, 19 open in 18 nets
+mainboard-gb0 routed 1223 vias 1895 open per variant [40, 18, 38, 38, 29, 32, 28, 37] sum 260
+   causes {'CHANNEL': 10, 'RULE': 4, 'CROSSING': 3, 'VIA': 1} narrowed 0 too narrow empty 4
+   KiCad open: signals 19, planes 0
+mainboard-p10 routed 1229 vias 1908 open per variant [44, 28, 31, 33, 46, 36, 21, 39] sum 278
+   causes {'CHANNEL': 11, 'RULE': 3, 'CROSSING': 6, 'VIA': 1} narrowed 1 too narrow empty 5
+   KiCad open: signals 20, planes 1
+per variant against the control: fewer in 5 more in 3 same in 0 sum 278 -> 260
+measured from mainboard.ses: smallest gap trace-pad 0.1503, trace-trace 0.1505 (rule 0.15), trace-edge 0.3373 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+09:16:29

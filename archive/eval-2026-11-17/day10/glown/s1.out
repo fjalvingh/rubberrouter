@@ -1,0 +1,31 @@
+s1 (): rc 0 124/131 routed; 4 of 29 routed as a pair; 77.73 s 4497160 KB
+  pair /FPGA/RAM + LVDS/Z12: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z14: not routed: no trace can leave an end of it; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z13: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z15: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z11: not routed: no trace can leave an end of it; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z9: routed as a pair, 1 via pairs, from a port at one end, tuned; coupled 66 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z7: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z0: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z10: routed as a pair, open; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z8: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z6: routed as a pair, from a port at one end; 1 of its pads not reached; coupled 78 %, skew 0.676
+  pair /FPGA/RAM + LVDS/Z4: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z5: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z3: routed as a pair, 2 via pairs, tuned; coupled 84 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z1: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /FPGA/RAM + LVDS/Z2: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A1: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A2: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A3: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A4: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A2raw: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /USB: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A3raw: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A1raw: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /ADC/A4raw: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank A/Vin: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank D/Vin: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank B/Vin: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+  pair /IO Banks/Bank C/Vin: routed as two loose nets: P has 0 pads and N 0; coupled 0 %, skew 0.000
+build/eval-2026-11-17/day10/glown/s1.ses: OK  trace-pad 0.1003 trace-trace 0.1002 (rule 0.1000) trace-edge 1.0987 (rule 0.5000) keepout 0.1010 | via-via 0.1620 holes 0.2620 (rule 0.2500) | NEW via-pad 0.1011 via-edge 0.9937 via-keepout 0.0086 outside 0 | wrongWidth [] crossings 0 viasInKeepout 0 | 2524 traces 442 vias, 1.1 s

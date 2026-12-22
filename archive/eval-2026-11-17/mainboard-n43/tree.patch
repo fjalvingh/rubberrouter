@@ -1,0 +1,74 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 482c647..8ee7894 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -19,6 +19,15 @@ When something is learnt, put the conclusion here (a line) and the evidence in t
+   layers that carry traces sorted** (`plan.Pours`: island = its net's copper, a pad of it; flood = joins nothing;
+   a net with islands only is routed as traces; `--pours-as-planes` for the old way). 250 tests.
+   Patches and jars of each step: `build/eval-2026-11-17/vias/` (`we-vias.jar`, `we-stroke.jar`, `we-pours.jar`).
++- **Later on 2026-11-22, committed:** 3e9dab6 (a pour round other nets' through-hole pads only is a plane: the
++  first pour rule broke ulx3s's inner planes), 220eda2 (an end narrowed only where another net's copper is near:
++  BUS_5V_F, SD_3V3, MGTAVCC lose their end areas), c7bcdcb (a dog-bone whose via touches a used pad of its net is
++  kept: U1-H12's via on C1516-1 was dropped, the ball left bare and unreported), 93a753b (a power net's balls of
++  an array each joined from outside it, the user's option (a); the 0.14 mm copper inside U1 stays ~58 mm: a
++  0.6 mm trace fits neither between balls nor between dog-bone vias). 255 tests at 93a753b.
++  **In the tree, not committed and not tested (the user: "do not start tests/runs"):** the report of how much of
++  each such power net is drawn narrower than its class (`Router`, after `stats.powered`).
++  Not run on the mainboard: the vias, the stroke fix, the pours, 220eda2, c7bcdcb, 93a753b.
+ - **The width rule on the mainboard** (`mainboard-w2`, HEAD a38839e, `--heat 8`, 1:37): KiCad 27 open (26 signals,
+   1 plane) against R5's 33; per variant 340 against 328 (fewer in 4, more in 4). It had one clearance violation
+   (+5V stub end at C1605, 0.1908 where 0.2): the round-end fault, fixed since. No mainboard run of the vias, the
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index 61ec05b..177e287 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -756,6 +756,49 @@ public final class Router {
+     stats.narrowed = narrowed;
+     stats.necked = necked;
+     stats.poured = poured;
++    // (and how much of each such net is drawn narrower than its class: inside the part, where no
++    // trace of its width fits; copper there, a pour or a plane area, is the board's to give)
++    if (!fed.isEmpty()) {
++      List<String> thin = new ArrayList<>();
++      for (int n : fed.keySet()) {
++        double w = board.rules.width(n);
++        double least = Double.POSITIVE_INFINITY;
++        double len = 0.0;
++        for (var e : lines.entrySet()) {
++          Integer net = wireNet.get(e.getKey());
++          Integer layer = wireLayer.get(e.getKey());
++          if (net == null || net != n || layer == null) {
++            continue;
++          }
++          List<double[]> pts = e.getValue();
++          for (int k = 0; k + 1 < pts.size(); k++) {
++            double[] p = pts.get(k);
++            double[] q = pts.get(k + 1);
++            double here = board.rules.widthAt(n, layer, (p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0);
++            if (here < w - 1e-9) {
++              len += Geo.hypot(q[0] - p[0], q[1] - p[1]);
++              least = Math.min(least, here);
++            }
++          }
++        }
++        if (len > 0.0) {
++          thin.add(
++              board.netNames.getOrDefault(n, "net " + n)
++                  + " "
++                  + String.format(Locale.ROOT, "%.1f", len)
++                  + " mm at "
++                  + Num.g(least)
++                  + " where its class asks "
++                  + Num.g(w));
++        }
++      }
++      if (!thin.isEmpty()) {
++        powered +=
++            "; drawn narrower than their class (inside the part to reach those balls, and at narrowed"
++                + " ends; give them copper there, a pour or a plane area, if they carry much): "
++                + String.join(", ", thin);
++      }
++    }
+     stats.powered = powered;
+     stats.branched = branched;
+     Set<Integer> dogboned = new HashSet<>(); // (the balls with a dog-bone: not a way out, not a plane via)

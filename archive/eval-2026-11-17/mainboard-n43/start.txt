@@ -1,0 +1,4 @@
+15:54
+HEAD 93a753b + the narrow-feed report (tree.patch), --workers 24 --portfolio 8 --heat 8, -Xmx16g
+exit 0
+17:50

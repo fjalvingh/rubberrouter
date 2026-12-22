@@ -1,0 +1,1 @@
+0 -Dwe.pairs.others=10 -Dwe.pairs.loose=true -Dwe.pairs.stop=false

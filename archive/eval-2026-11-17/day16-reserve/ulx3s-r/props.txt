@@ -1,0 +1,1 @@
+-Dwe.pairs.reserve=true | --workers 4 --portfolio 8 | -Xmx6g

@@ -1,0 +1,23 @@
+compiled kernels ready (Java 25)
+52 existing traces and vias that are not marked fixed are discarded and routed afresh
+rules: trace 0.3048 mm, clearance 0.2 mm, via 0.6/0.4 mm; 2 layers, 29 pads
+from board.kicad_pro: edge clearance 0.001 mm
+[....................]   0%  variants 1 to 4:                 0:00 gone, timing it
+[....................]   0%  variants 1 to 4: candidates      0:00 gone, timing it
+[....................]   0%  variants 1 to 4: global selection 0:00 gone, timing it
+[....................]   0%  variants 1 to 4: commit          0:00 gone, timing it
+[######..............]  29%  variants 1 to 4: rip-up          0:00 gone, about 0:01 left
+[##########..........]  52%  variants 1 to 4: refinement      0:00 gone, nearly done
+[###########.........]  56%  variants 1 to 4: geometry        0:00 gone, nearly done
+[###########.........]  57%  variants 1 to 4: straightening vias 0:01 gone, nearly done
+[###############.....]  75%  variants 1 to 4: finished        0:01 gone, nearly done
+[####################]  99%  variants 5 to 8: finished        0:01 gone, nearly done
+[####################]  99%  finishing                        0:01 gone, nearly done
+11/13 connections routed (F.Cu: 20, B.Cu: 2; 0 vias), length ratio 1.056, 0.8s -> board.ses
+  unrouted: net Net-(C2-Pad2): C2-2 -> R1-2: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of GND, a keepout
+  unrouted: net Net-(C1-Pad1): U1-1 -> U1-4: its way has room, but the via it needs does not fit (no via may stand there): beside it a keepout, pad Ref**_2-0
+  what is open, by the part in its way:
+    at C2: 1 connection open, 1 whose via does not fit. In the way: traces of GND
+    at U1: 1 connection open, 1 whose via does not fit. In the way: the board's own: pad Ref**_2-0, a keepout
+  1 net ends no wider than the pads they end on
+measured from board.ses: smallest gap trace-pad 0.2069, trace-trace 0.3921 (rule 0.2), trace-edge 0.2479 (rule 0.001) mm; 0 crossings; widths as ruled -> OK

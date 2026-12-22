@@ -1,0 +1,50 @@
+2026-12-13 13:10:46 start glasgow-n14-t0 (33 GB available)
+2026-12-13 14:45:26 glasgow-n14-t0 rc 0
+glasgow-n14-t0: 1313/1331 connections routed (F.Cu: 880, In1.Cu: 0, In2.Cu: 141, In3.C | laid alone first (664.1 s) and kept: 22 of 29; the run has failed: 7 not as asked; turned where needed: /FPGA/RAM + LVDS/Z10 (laid), /FPGA/RAM + LVDS/Z6 (laid), /IO Banks/Bank A/Vin (laid), /IO Banks/
+laid alone first and kept; P 16.385 mm on F.Cu and B.Cu, 2 vias; N 16.385 mm on F.Cu and In2.Cu and B.Cu, 3 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 45 %, together 63 %
+laid alone first and kept; P 10.923 mm on F.Cu; N 10.923 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 78 %, together 98 %
+laid alone first and kept; P 34.778 mm on F.Cu and In3.Cu, 2 vias; N 34.778 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 87 %, together 97 %
+laid alone first and kept; P 25.552 mm on F.Cu and In2.Cu and In3.Cu, 3 vias; N 25.552 mm on F.Cu and In2.Cu and In3.Cu, 3 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 82 %, tog
+laid alone first and kept; P 13.760 mm on F.Cu and In2.Cu, 2 vias; N 13.760 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 82 %, together 99 %
+laid alone first and kept; P 16.508 mm on F.Cu and B.Cu, 2 vias; N 16.508 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 66 %, together 93 %
+laid alone first and kept; P 18.588 mm on F.Cu and In3.Cu, 2 vias; N 18.588 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 69 %, together 91 %
+laid alone first and kept; P 17.318 mm on F.Cu and In2.Cu, 2 vias; N 17.318 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 64 %, together 90 %
+laid alone first and kept; P 11.260 mm on F.Cu; N 11.260 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 68 %, together 92 %
+laid alone first and kept; P 13.545 mm on F.Cu and B.Cu, 2 vias; N 13.545 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 63 %, together 91 %
+laid alone first and kept; P 10.476 mm on F.Cu; N 10.476 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 72 %, together 94 %
+laid alone first and kept; P 12.157 mm on F.Cu and In3.Cu, 2 vias; N 12.157 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 66 %, together 97 %
+laid alone first and kept; P 20.260 mm on F.Cu and In2.Cu and In3.Cu, 3 vias; N 20.260 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 64 %, together 77 %
+laid alone first and kept; P 15.046 mm on F.Cu and In3.Cu, 2 vias; N 15.046 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 82 %, together 98 %
+laid alone first and kept; P 16.780 mm on F.Cu and B.Cu, 2 vias; N 16.780 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 83 %, together 97 %
+laid alone first and kept; P 18.414 mm on F.Cu; N 18.414 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 84 %, together 98 %
+laid alone first and kept; P 110.171 mm on F.Cu and B.Cu, 1 via; N 107.775 mm on F.Cu and In2.Cu and B.Cu, 3 vias; lengths differ by 2.395 mm, OVER the limit of 0.13 (the default); coupled 90 %, toget
+laid alone first and kept; P 43.813 mm on F.Cu and B.Cu, 1 via; N 31.386 mm on F.Cu and B.Cu, 1 via; lengths differ by 12.427 mm, OVER the limit of 0.13 (the default); coupled 47 %, together 57 %
+laid alone first and kept; P 35.793 mm on F.Cu and B.Cu, 1 via; N 48.996 mm on F.Cu and In2.Cu and B.Cu, 3 vias; lengths differ by 13.203 mm, OVER the limit of 0.13 (the default); coupled 63 %, togeth
+laid alone first and kept; P 20.898 mm on B.Cu; N 21.763 mm on B.Cu; lengths differ by 0.865 mm, OVER the limit of 0.13 (the default); coupled 75 %, together 99 %
+laid alone first and kept; P 22.515 mm on B.Cu; N 18.155 mm on B.Cu; lengths differ by 4.360 mm, OVER the limit of 0.13 (the default); coupled 66 %, together 100 %
+laid alone first and kept; P 22.506 mm on B.Cu; N 18.149 mm on B.Cu; lengths differ by 4.357 mm, OVER the limit of 0.13 (the default); coupled 66 %, together 100 % | error    hole_clearance               1 error    starved_thermal              106 ratsnest 1959 connections, 18 open in 17 nets  | 1:34:40
+2026-12-13 14:46:37 start mb-n14-z2 (27 GB available)
+2026-12-13 16:38:41 mb-n14-z2 rc 0
+mb-n14-z2: 1211/1243 connections routed (F.Cu: 2103, GND: 0, PWR: 0, B.Cu: 1277;  | laid alone first (127.3 s) and kept: 9 of 9; 62 of 1220 lines of the other nets cross a laid pair, 50 on a layer of both their ends; by pair: /mpu/ETH_TRD0 12, /mpu/ETH_TRD1 0, /mpu/ETH_TRD2 2, /mpu/E
+laid alone first and kept; P 48.196 mm on F.Cu; N 48.196 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 98 %
+laid alone first and kept; P 41.658 mm on F.Cu and B.Cu, 2 vias; N 41.658 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 96 %, together 99 %
+laid alone first and kept; P 55.397 mm on F.Cu; N 55.397 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 93 %, together 100 %
+laid alone first and kept; P 14.477 mm on F.Cu; N 14.477 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+laid alone first and kept; P 28.569 mm on F.Cu and B.Cu, 2 vias; N 28.569 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 80 %, together 95 %
+laid alone first and kept; P 72.497 mm on F.Cu and B.Cu, 1 via; N 72.497 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 98 %
+laid alone first and kept; P 68.943 mm on F.Cu and B.Cu, 1 via; N 68.943 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 98 %
+laid alone first and kept; P 97.384 mm on F.Cu; N 97.384 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 75.065 mm on F.Cu; N 75.065 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 % | ratsnest 2358 connections, 31 open in 29 nets  | 1:52:04
+2026-12-13 16:40:05 start mb-n14-z4 (27 GB available)
+2026-12-13 18:18:27 mb-n14-z4 rc 0
+mb-n14-z4: 1211/1243 connections routed (F.Cu: 2119, GND: 0, PWR: 0, B.Cu: 1283;  | laid alone first (110.9 s) and kept: 9 of 9; 62 of 1220 lines of the other nets cross a laid pair, 50 on a layer of both their ends; by pair: /mpu/ETH_TRD0 12, /mpu/ETH_TRD1 0, /mpu/ETH_TRD2 2, /mpu/E
+laid alone first and kept; P 48.196 mm on F.Cu; N 48.196 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 94 %, together 98 %
+laid alone first and kept; P 41.658 mm on F.Cu and B.Cu, 2 vias; N 41.658 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 96 %, together 99 %
+laid alone first and kept; P 55.397 mm on F.Cu; N 55.397 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 93 %, together 100 %
+laid alone first and kept; P 14.477 mm on F.Cu; N 14.477 mm on F.Cu; lengths differ by 0.000 mm (limit 0.13); coupled 73 %, together 93 %
+laid alone first and kept; P 28.569 mm on F.Cu and B.Cu, 2 vias; N 28.569 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13); coupled 80 %, together 95 %
+laid alone first and kept; P 72.497 mm on F.Cu and B.Cu, 1 via; N 72.497 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 96 %, together 98 %
+laid alone first and kept; P 68.943 mm on F.Cu and B.Cu, 1 via; N 68.943 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 98 %
+laid alone first and kept; P 97.384 mm on F.Cu; N 97.384 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 %
+laid alone first and kept; P 75.065 mm on F.Cu; N 75.065 mm on F.Cu; lengths differ by 0.000 mm (limit 0.15); coupled 97 %, together 99 % | ratsnest 2358 connections, 31 open in 29 nets  | 1:38:21
+2026-12-13 18:19:46 worker b done

@@ -1,0 +1,467 @@
+== start 2026-12-04 00:00:00 45 GB free
+== pcbworld 2026-12-04 00:00:00 45 GB free
+d30-def 107 clean, open 2 | t18-e 108 clean, open 2 errors 0
+  0024 base open 1 errors 0 8/9 | run open 0 errors 0  9/9
+  0086 base open 1 errors 0 12/13 | run open 2 errors 0  11/13
+  time 141 s -> 226 s
+d30-defs1 107 clean, open 2 | t18-es1 108 clean, open 2 errors 0
+  0024 base open 1 errors 0 8/9 | run open 0 errors 0  9/9
+  0086 base open 1 errors 0 12/13 | run open 2 errors 0  11/13
+  time 142 s -> 219 s
+d30-def 107 clean, open 2 | t24-g 107 clean, open 2 errors 0
+  0024 base open 1 errors 0 8/9 | run open 1 errors 0  8/9
+  0086 base open 1 errors 0 12/13 | run open 1 errors 0  12/13
+  time 141 s -> 201 s
+d30-defs1 107 clean, open 2 | t24-gs1 107 clean, open 2 errors 0
+  0024 base open 1 errors 0 8/9 | run open 1 errors 0  8/9
+  0086 base open 1 errors 0 12/13 | run open 1 errors 0  12/13
+  time 142 s -> 184 s
+d30-defs1 107 clean, open 2 | t24-js1 108 clean, open 2 errors 0
+  0024 base open 1 errors 0 8/9 | run open 0 errors 0  9/9
+  0086 base open 1 errors 0 12/13 | run open 2 errors 0  11/13
+  time 142 s -> 220 s
+== pocketbeagle 2026-12-04 00:28:41 48 GB free
+f-e s0: routed 186, per variant 34 [5, 3, 3, 5, 3, 6, 3, 6], wall 124s | KiCad:  | ratsnest 296 connections, 9 open in 5 nets
+f-e s1: routed 186, per variant 43 [6, 3, 7, 4, 6, 6, 5, 6], wall 130s | KiCad:  | ratsnest 296 connections, 9 open in 5 nets
+f-e s2: routed 189, per variant 39 [6, 3, 5, 9, 5, 0, 3, 8], wall 131s | KiCad:  | ratsnest 296 connections, 6 open in 2 nets
+f-g s0: routed 187, per variant 40 [2, 7, 6, 4, 5, 6, 6, 4], wall 94s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-g s1: routed 187, per variant 35 [2, 4, 6, 3, 5, 5, 6, 4], wall 127s | KiCad:  | ratsnest 296 connections, 8 open in 4 nets
+f-g s2: routed 187, per variant 40 [5, 7, 5, 2, 9, 2, 6, 4], wall 80s | KiCad:  | ratsnest 296 connections, 6 open in 4 nets
+f-j s0: routed 192, per variant 38 [5, 5, 3, 5, 3, 6, 5, 6], wall 130s | KiCad:  | ratsnest 296 connections, 3 open in 3 nets
+f-j s1: routed 189, per variant 45 [6, 5, 7, 4, 6, 6, 5, 6], wall 131s | KiCad:  | ratsnest 296 connections, 4 open in 4 nets
+f-j s2: routed 195, per variant 46 [7, 5, 5, 9, 7, 1, 3, 9], wall 135s | KiCad:  | ratsnest 296 connections, 1 open in 1 nets
+== ulx3s 2026-12-04 00:35:42 45 GB free
+t18-e-p8s0: 463/463 22:35.38 |  trace-pad 0.1270, trace-trace 0.1270 (rule 0.127), trace-edge 0.5253 (rule 0.5), trace-ke | KiCad: clearance 20, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 43,  ratsnest 831 connections, 26 open in 4 nets
+t18-e-p8s1: 463/463 10:04.96 |  trace-pad 0.1270, trace-trace 0.1271 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-ke | KiCad: clearance 21, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 5, solder_mask_bridge 199, starved_thermal 42,  ratsnest 831 connections, 25 open in 4 nets
+t18-e-p8s2: 463/463 22:54.16 |  trace-pad 0.1270, trace-trace 0.1272 (rule 0.127), trace-edge 0.5125 (rule 0.5), trace-ke | KiCad: clearance 22, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 7, solder_mask_bridge 199, starved_thermal 43,  ratsnest 831 connections, 26 open in 3 nets
+  the plane nets as the routing leaves them, by an estimate of the fill: 23 connections open
+    GND: 246 pads in 7 groups (6 open; the largest 239, 5 alone); its fill in 241 on F.Cu, 85 on In2.Cu, 256 on B.Cu pieces; cut off: U1-B7 | U1-B14 | U1-R19 | 
+    2V5_3V3: 20 pads in 5 groups (4 open; the largest 6, 0 alone); its fill in 25 on In1.Cu pieces; cut off: J1-39 J1-40 | U1-F9 U1-F10 R51-1 | U1-H6 U1-H7 U1-J
+    +3V3: 71 pads in 13 groups (12 open; the largest 17, 3 alone); its fill in 61 on In1.Cu pieces; cut off: U1-T4 | R38-2 | RP3-2 | R33-1 R32-1 | U1-L6 U1-L7 C
+    +1V1: 36 pads in 2 groups (1 open; the largest 23, 0 alone); its fill in 10 on In1.Cu pieces; cut off: U1-H8 U1-H9 U1-H10 U1-H11 +9
+  the plane nets as the routing leaves them, by an estimate of the fill: 24 connections open
+    GND: 246 pads in 4 groups (3 open; the largest 239, 0 alone); its fill in 241 on F.Cu, 50 on In2.Cu, 236 on B.Cu pieces; cut off: U1-G17 U1-H19 | U1-J2 U1-M
+    2V5_3V3: 20 pads in 5 groups (4 open; the largest 10, 0 alone); its fill in 30 on In1.Cu pieces; cut off: U1-H6 U1-J6 | J1-39 J1-40 | J1-1 J1-2 C48-1 | J1-1
+    +3V3: 71 pads in 17 groups (16 open; the largest 16, 6 alone); its fill in 82 on In1.Cu pieces; cut off: J4-2 | C21-1 | R34-1 | R7-1 | R38-2 | RP3-2 | RV3-2
+    +1V1: 36 pads in 2 groups (1 open; the largest 31, 0 alone); its fill in 12 on In1.Cu pieces; cut off: U1-T13 U1-T14 U1-T15 U1-U15 +1
+  the plane nets as the routing leaves them, by an estimate of the fill: 25 connections open
+    GND: 246 pads in 8 groups (7 open; the largest 239, 7 alone); its fill in 217 on F.Cu, 86 on In2.Cu, 251 on B.Cu pieces; cut off: U1-C19 | U1-D4 | U1-G4 | U
+    2V5_3V3: 20 pads in 5 groups (4 open; the largest 7, 0 alone); its fill in 20 on In1.Cu pieces; cut off: J1-39 J1-40 | J1-1 J1-2 C48-1 | J1-19 J1-20 C49-1 |
+    +3V3: 71 pads in 15 groups (14 open; the largest 17, 4 alone); its fill in 64 on In1.Cu pieces; cut off: Y1-4 | R31-1 | C50-1 | RP3-2 | U1-T2 U1-T4 | U1-T3 
+t24-j-p8s0: 494/494 35:03.99 |  trace-pad 0.1270, trace-trace 0.1270 (rule 0.127), trace-edge 0.5253 (rule 0.5), trace-ke | KiCad: clearance 19, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 5, solder_mask_bridge 199, starved_thermal 38,  ratsnest 831 connections, 2 open in 2 nets
+t24-j-p8s1: 488/488 11:27.74 |  trace-pad 0.1270, trace-trace 0.1271 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-ke | KiCad: clearance 27, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 45,  ratsnest 831 connections, 1 open in 1 nets
+t24-j-p8s2: 492/492 38:22.60 |  trace-pad 0.1270, trace-trace 0.1270 (rule 0.127), trace-edge 0.5125 (rule 0.5), trace-ke | KiCad: clearance 22, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 7, solder_mask_bridge 199, starved_thermal 45,  ratsnest 831 connections, 1 open in 1 nets
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+t26-k-p8s0: 483/483 15:13.62 |  trace-pad 0.1270, trace-trace 0.1270 (rule 0.127), trace-edge 0.5227 (rule 0.5), trace-ke | KiCad: clearance 26, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 8, solder_mask_bridge 199, starved_thermal 38,  ratsnest 831 connections, 2 open in 2 nets
+t26-k-p8s1: 493/493 27:08.03 |  trace-pad 0.1270, trace-trace 0.1270 (rule 0.127), trace-edge 0.5125 (rule 0.5), trace-ke | KiCad: clearance 24, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 5, solder_mask_bridge 199, starved_thermal 49,  ratsnest 831 connections, 3 open in 2 nets
+t26-k-p8s2: 490/490 41:56.63 |  trace-pad 0.1270, trace-trace 0.1272 (rule 0.127), trace-edge 0.5253 (rule 0.5), trace-ke | KiCad: clearance 27, copper_edge_clearance 46, courtyards_overlap 63, shorting_items 4, solder_mask_bridge 199, starved_thermal 43,  ratsnest 831 connections, 0 open in 0 nets
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+== perturbed Z4-atrule 2026-12-04 02:19:56 41 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 | 13 (12 to 13) | 0 (-1 to 0) | -2.63 (-2.98 to -2.63) | 4.0 (3.7 to 4.7) | 4.2 (3.5 to 5.6) 
+ ulx3s | 9 | 204 (203 to 205) / 588 | 204 (204 to 205) | 2 / 5 / 2 | 153 (150 to 157) | 155 (151 to 156) | 2 (-6 to 5) | 0.89 (-5.02 to 1.93) | 128.5 (104.3 to 156.8) | 147.7 (100.1 to 167.8) 
+03:02:40
+ALU                  runs 9/9 open    0 ->    0  vias    36 ->    57  copper +0.80%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->     0  copper -2.65%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   660 ->   572  copper +0.26%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     0  copper -0.70%
+blinkSP1             runs 9/9 open    1 ->    0  vias   321 ->   355  copper +0.32%
+km11g-big            runs 9/9 open    6 ->   12  vias  2952 ->  2890  copper -3.47%
+km11g-small          runs 9/9 open    0 ->    0  vias  2033 ->  2006  copper +0.93%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->   116  copper -2.81%
+ulx3s                runs 9/9 open 3453 -> 3455  vias  1360 ->  1392  copper -3.26%
+ALU
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 6.9 +- 0.4     copper 10815.9 +- 73.7
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+Micromouse2026PCB
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1710.2 +- 11.4
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+RAM_Selector_Tree
+  Z3-def     variants  36 complete  34 open     3 viol    0 | complete: vias 88.6 +- 2.7    copper 24079.1 +- 156.3
+  Z4-atrule  variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+Word_of_RAM
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.1 +- 0.1     copper 1949.2 +- 5.6
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+blinkSP1
+  Z3-def     variants  52 complete  11 open    82 viol    0 | complete: vias 35.9 +- 1.3    copper 1220.8 +- 18.6
+  Z4-atrule  variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+km11g-big
+  Z3-def     variants  68 complete   6 open   301 viol    0 | complete: vias 333.8 +- 6.6   copper 12585.0 +- 287.6
+  Z4-atrule  variants  64 complete   3 open   309 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.8
+km11g-small
+  Z3-def     variants  36 complete  23 open    13 viol    0 | complete: vias 162.8 +- 2.4   copper 5292.5 +- 44.3
+  Z4-atrule  variants  36 complete  31 open     6 viol    0 | complete: vias 162.0 +- 2.3   copper 5272.3 +- 45.5
+omnibone-bareboard
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1062.5 +- 4.3
+  Z4-atrule  variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+ulx3s
+  Z3-def     variants  72 complete   0 open  9769 viol    0 | complete: vias -              copper -
+  Z4-atrule  variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+== perturbed Z4-giveback 2026-12-04 03:02:41 45 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 | 13 (12 to 13) | 0 (-1 to 0) | 0.00 (-0.40 to 0.45) | 4.0 (3.7 to 4.7) | 4.2 (3.7 to 4.6) 
+ ulx3s | 9 | 204 (203 to 205) / 588 | 204 (204 to 205) | 2 / 6 / 1 | 153 (150 to 157) | 151 (147 to 155) | -3 (-6 to 2) | 2.17 (-3.87 to 5.41) | 128.5 (104.3 to 156.8) | 126.0 (103.7 to 149.5) 
+03:40:06
+ALU                  runs 9/9 open    0 ->    0  vias    36 ->    36  copper +0.00%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   660 ->   660  copper +0.00%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     0  copper +0.00%
+blinkSP1             runs 9/9 open    1 ->    1  vias   321 ->   321  copper +0.00%
+km11g-big            runs 9/9 open    6 ->    6  vias  2952 ->  2952  copper -0.00%
+km11g-small          runs 9/9 open    0 ->    0  vias  2033 ->  2033  copper +0.00%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->   116  copper +0.00%
+ulx3s                runs 9/9 open 3453 -> 3453  vias  1360 ->  1360  copper +0.00%
+ALU
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 6.9 +- 0.4     copper 10815.9 +- 73.7
+  Z4-giveback variants  36 complete  36 open     0 viol    0 | complete: vias 6.9 +- 0.4     copper 10815.9 +- 73.7
+Micromouse2026PCB
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1710.2 +- 11.4
+  Z4-giveback variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1710.2 +- 11.4
+RAM_Selector_Tree
+  Z3-def     variants  36 complete  34 open     3 viol    0 | complete: vias 88.6 +- 2.7    copper 24079.1 +- 156.3
+  Z4-giveback variants  36 complete  34 open     3 viol    0 | complete: vias 88.6 +- 2.7    copper 24079.1 +- 156.3
+Word_of_RAM
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.1 +- 0.1     copper 1949.2 +- 5.6
+  Z4-giveback variants  36 complete  36 open     0 viol    0 | complete: vias 0.1 +- 0.1     copper 1949.2 +- 5.6
+blinkSP1
+  Z3-def     variants  52 complete  11 open    82 viol    0 | complete: vias 35.9 +- 1.3    copper 1220.8 +- 18.6
+  Z4-giveback variants  52 complete  11 open    82 viol    0 | complete: vias 35.9 +- 1.3    copper 1220.8 +- 18.6
+km11g-big
+  Z3-def     variants  68 complete   6 open   301 viol    0 | complete: vias 333.8 +- 6.6   copper 12585.0 +- 287.6
+  Z4-giveback variants  68 complete   6 open   301 viol    0 | complete: vias 333.8 +- 6.6   copper 12585.0 +- 287.6
+km11g-small
+  Z3-def     variants  36 complete  23 open    13 viol    0 | complete: vias 162.8 +- 2.4   copper 5292.5 +- 44.3
+  Z4-giveback variants  36 complete  23 open    13 viol    0 | complete: vias 162.8 +- 2.4   copper 5288.3 +- 44.5
+omnibone-bareboard
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1062.5 +- 4.3
+  Z4-giveback variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1062.5 +- 4.3
+ulx3s
+  Z3-def     variants  72 complete   0 open  9769 viol    0 | complete: vias -              copper -
+  Z4-giveback variants  72 complete   0 open  9769 viol    0 | complete: vias -              copper -
+== perturbed Z4-join 2026-12-04 03:40:07 49 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 | 13 (12 to 13) | 0 (-1 to 0) | -2.63 (-2.98 to -2.63) | 4.0 (3.7 to 4.7) | 4.3 (3.5 to 5.2) 
+ ulx3s | 9 | 204 (203 to 205) / 588 | 206 (205 to 207) | 8 / 1 / 0 | 153 (150 to 157) | 155 (151 to 156) | 0 | -1.80 | 128.5 (104.3 to 156.8) | 144.1 (104.2 to 179.7) 
+04:19:49
+ALU                  runs 9/9 open    0 ->    0  vias    36 ->    57  copper +0.80%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->     0  copper -2.65%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   660 ->   572  copper +0.26%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     0  copper -0.70%
+blinkSP1             runs 9/9 open    1 ->    0  vias   321 ->   355  copper +0.32%
+km11g-big            runs 9/9 open    6 ->   11  vias  2952 ->  2888  copper -3.81%
+km11g-small          runs 9/9 open    0 ->    0  vias  2033 ->  2030  copper +6.10%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->   116  copper -2.81%
+ulx3s                runs 9/9 open 3453 -> 3455  vias  1360 ->  1392  copper -1.53%
+ALU
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 6.9 +- 0.4     copper 10815.9 +- 73.7
+  Z4-join    variants  36 complete  36 open     0 viol    0 | complete: vias 9.2 +- 0.5     copper 10671.3 +- 29.0
+Micromouse2026PCB
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1710.2 +- 11.4
+  Z4-join    variants  36 complete  36 open     0 viol    0 | complete: vias 0.2 +- 0.1     copper 1741.7 +- 11.1
+RAM_Selector_Tree
+  Z3-def     variants  36 complete  34 open     3 viol    0 | complete: vias 88.6 +- 2.7    copper 24079.1 +- 156.3
+  Z4-join    variants  36 complete  33 open     3 viol    0 | complete: vias 86.4 +- 3.7    copper 23909.1 +- 119.2
+Word_of_RAM
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.1 +- 0.1     copper 1949.2 +- 5.6
+  Z4-join    variants  36 complete  36 open     0 viol    0 | complete: vias 0.0 +- 0.0     copper 1917.2 +- 2.9
+blinkSP1
+  Z3-def     variants  52 complete  11 open    82 viol    0 | complete: vias 35.9 +- 1.3    copper 1220.8 +- 18.6
+  Z4-join    variants  40 complete  14 open    44 viol    0 | complete: vias 39.9 +- 0.7    copper 1227.9 +- 13.5
+km11g-big
+  Z3-def     variants  68 complete   6 open   301 viol    0 | complete: vias 333.8 +- 6.6   copper 12585.0 +- 287.6
+  Z4-join    variants  64 complete   3 open   304 viol    0 | complete: vias 327.0 +- 1.7   copper 12135.1 +- 259.9
+km11g-small
+  Z3-def     variants  36 complete  23 open    13 viol    0 | complete: vias 162.8 +- 2.4   copper 5292.5 +- 44.3
+  Z4-join    variants  36 complete  26 open    13 viol    0 | complete: vias 161.9 +- 2.4   copper 5551.3 +- 59.3
+omnibone-bareboard
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1062.5 +- 4.3
+  Z4-join    variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1023.8 +- 3.9
+ulx3s
+  Z3-def     variants  72 complete   0 open  9769 viol    0 | complete: vias -              copper -
+  Z4-join    variants  72 complete   0 open  9801 viol    0 | complete: vias -              copper -
+== perturbed Z4-replan 2026-12-04 04:19:51 46 GB free
+ omnibone-bareboard | 9 | 33 / 33 | 33 | 0 / 9 / 0 | 13 | 5 | -8 | 18.46 (18.40 to 18.55) | 4.0 (3.7 to 4.7) | 4.2 (4.0 to 4.7) 
+ ulx3s | 9 | 204 (203 to 205) / 588 | 204 (204 to 205) | 2 / 6 / 1 | 153 (150 to 157) | 154 (152 to 162) | 2 (-4 to 6) | -3.56 (-8.27 to 1.30) | 128.5 (104.3 to 156.8) | 158.0 (99.5 to 190.9) 
+05:10:12
+ALU                  runs 9/9 open    0 ->    0  vias    36 ->   275  copper -9.11%
+Micromouse2026PCB    runs 9/9 open    0 ->    0  vias     0 ->    16  copper -2.91%
+RAM_Selector_Tree    runs 9/9 open    0 ->    0  vias   660 ->  1003  copper -8.99%
+Word_of_RAM          runs 9/9 open    0 ->    0  vias     0 ->     1  copper +0.48%
+blinkSP1             runs 9/9 open    1 ->    2  vias   321 ->   355  copper -0.98%
+km11g-big            runs 9/9 open    6 ->   11  vias  2952 ->  2938  copper -1.68%
+km11g-small          runs 9/9 open    0 ->    0  vias  2033 ->  1983  copper -1.92%
+omnibone-bareboard   runs 9/9 open    0 ->    0  vias   116 ->    45  copper +18.33%
+ulx3s                runs 9/9 open 3453 -> 3453  vias  1360 ->  1396  copper -5.93%
+ALU
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 6.9 +- 0.4     copper 10815.9 +- 73.7
+  Z4-replan  variants  36 complete  36 open     0 viol    0 | complete: vias 35.7 +- 1.2    copper 9762.6 +- 25.6
+Micromouse2026PCB
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.4 +- 0.1     copper 1710.2 +- 11.4
+  Z4-replan  variants  36 complete  36 open     0 viol    0 | complete: vias 4.3 +- 0.4     copper 1629.0 +- 7.5
+RAM_Selector_Tree
+  Z3-def     variants  36 complete  34 open     3 viol    0 | complete: vias 88.6 +- 2.7    copper 24079.1 +- 156.3
+  Z4-replan  variants  36 complete  35 open     4 viol    0 | complete: vias 142.8 +- 4.9   copper 21833.4 +- 115.7
+Word_of_RAM
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 0.1 +- 0.1     copper 1949.2 +- 5.6
+  Z4-replan  variants  36 complete  36 open     0 viol    0 | complete: vias 1.2 +- 0.2     copper 1914.7 +- 4.3
+blinkSP1
+  Z3-def     variants  52 complete  11 open    82 viol    0 | complete: vias 35.9 +- 1.3    copper 1220.8 +- 18.6
+  Z4-replan  variants  52 complete   9 open    88 viol    0 | complete: vias 40.7 +- 0.9    copper 1196.3 +- 12.4
+km11g-big
+  Z3-def     variants  68 complete   6 open   301 viol    0 | complete: vias 333.8 +- 6.6   copper 12585.0 +- 287.6
+  Z4-replan  variants  68 complete   3 open   315 viol    0 | complete: vias 333.7 +- 9.6   copper 12600.9 +- 176.6
+km11g-small
+  Z3-def     variants  36 complete  23 open    13 viol    0 | complete: vias 162.8 +- 2.4   copper 5292.5 +- 44.3
+  Z4-replan  variants  36 complete  28 open    10 viol    0 | complete: vias 158.6 +- 1.8   copper 5204.9 +- 34.0
+omnibone-bareboard
+  Z3-def     variants  36 complete  36 open     0 viol    0 | complete: vias 13.0 +- 0.0    copper 1062.5 +- 4.3
+  Z4-replan  variants  36 complete  36 open     0 viol    0 | complete: vias 5.0 +- 0.0     copper 1389.3 +- 11.9
+ulx3s
+  Z3-def     variants  72 complete   0 open  9769 viol    0 | complete: vias -              copper -
+  Z4-replan  variants  72 complete   0 open  9768 viol    0 | complete: vias -              copper -
+== mainboard j0 j1 2026-12-04 05:10:14 50 GB free
+===== mainboard-j0 (seed 0) [-Dwe.atRule=true -Dwe.planes.join=true -Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:33:33
+1222/1243 connections routed (F.Cu: 2161, GND: 0, PWR: 0, B.Cu: 1301; 1912 vias), length ratio 1.164, 9199.2s -> build/eval-2026-11-17/mainboard-j0/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 20 open in 19 nets
+mainboard-j0 routed 1222 vias 1912 open per variant [33, 21, 25, 35, 19, 35, 35, 33] sum 236
+   causes {'RULE': 6, 'CHANNEL': 9, 'VIA': 2, 'CROSSING': 2} narrowed 2 too narrow empty 2
+   KiCad open: signals 20, planes 0
+mainboard-d30 routed 1217 vias 1930 open per variant [36, 32, 24, 31, 27, 49, 26, 26] sum 251
+   causes {'CHANNEL': 8, 'VIA': 6, 'RULE': 7, 'CROSSING': 3} narrowed 0 too narrow empty 6
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 4 more in 4 same in 0 sum 251 -> 236
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1499 (rule 0.15), trace-edge 0.3412 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 483 mm a net: coupled 14 % of the length, together 35 % (coupled by pair: median 10 %, 0 of 9 at 80 % or more, 7 under 20 %); same layers and via count in 8; skew median 3.57 mm, most 
+===== mainboard-j1 (seed 1) [-Dwe.atRule=true -Dwe.planes.join=true -Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:23:40
+1214/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1295; 1896 vias), length ratio 1.168, 8606.2s -> build/eval-2026-11-17/mainboard-j1/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 28 open in 22 nets
+mainboard-j1 routed 1214 vias 1896 open per variant [51, 33, 35, 35, 35, 29, 27, 42] sum 287
+   causes {'CROSSING': 5, 'RULE': 9, 'CHANNEL': 11, 'VIA': 2} narrowed 3 too narrow empty 3
+   KiCad open: signals 26, planes 2
+mainboard-d31 routed 1217 vias 1904 open per variant [24, 34, 36, 41, 34, 29, 26, 24] sum 248
+   causes {'VIA': 1, 'RULE': 11, 'CHANNEL': 9, 'CROSSING': 3} narrowed 1 too narrow empty 2
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 3 more in 4 same in 1 sum 248 -> 287
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1502 (rule 0.15), trace-edge 0.3246 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 507 mm a net: coupled 4 % of the length, together 15 % (coupled by pair: median 6 %, 0 of 9 at 80 % or more, 9 under 20 %); same layers and via count in 7; skew median 5.86 mm, most 25
+== mainboard e0 e1 2026-12-04 07:45:16 42 GB free
+===== mainboard-e0 (seed 0) [-Dwe.atRule=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:26:29
+1222/1243 connections routed (F.Cu: 2161, GND: 0, PWR: 0, B.Cu: 1298; 1909 vias), length ratio 1.166, 8776.4s -> build/eval-2026-11-17/mainboard-e0/mainboard.ses
+error    skew_out_of_range            8
+ratsnest 2358 connections, 20 open in 19 nets
+mainboard-e0 routed 1222 vias 1909 open per variant [34, 25, 26, 37, 19, 37, 37, 33] sum 248
+   causes {'RULE': 7, 'CHANNEL': 8, 'VIA': 3, 'CROSSING': 1} narrowed 0 too narrow empty 2
+   KiCad open: signals 20, planes 0
+mainboard-d30 routed 1217 vias 1930 open per variant [36, 32, 24, 31, 27, 49, 26, 26] sum 251
+   causes {'CHANNEL': 8, 'VIA': 6, 'RULE': 7, 'CROSSING': 3} narrowed 0 too narrow empty 6
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 4 more in 4 same in 0 sum 251 -> 248
+measured from mainboard.ses: smallest gap trace-pad 0.1499, trace-trace 0.1502 (rule 0.15), trace-edge 0.3351 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 494 mm a net: coupled 16 % of the length, together 36 % (coupled by pair: median 11 %, 0 of 9 at 80 % or more, 6 under 20 %); same layers and via count in 8; skew median 3.65 mm, most 
+===== mainboard-e1 (seed 1) [-Dwe.atRule=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:20:49
+1214/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1287; 1888 vias), length ratio 1.171, 8437.3s -> build/eval-2026-11-17/mainboard-e1/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 28 open in 22 nets
+mainboard-e1 routed 1214 vias 1888 open per variant [53, 32, 37, 36, 35, 29, 27, 42] sum 291
+   causes {'CHANNEL': 8, 'RULE': 11, 'CROSSING': 7, 'VIA': 1} narrowed 0 too narrow empty 3
+   KiCad open: signals 26, planes 2
+mainboard-d31 routed 1217 vias 1904 open per variant [24, 34, 36, 41, 34, 29, 26, 24] sum 248
+   causes {'VIA': 1, 'RULE': 11, 'CHANNEL': 9, 'CROSSING': 3} narrowed 1 too narrow empty 2
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 2 more in 5 same in 1 sum 248 -> 291
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1502 (rule 0.15), trace-edge 0.3246 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 517 mm a net: coupled 4 % of the length, together 14 % (coupled by pair: median 4 %, 0 of 9 at 80 % or more, 9 under 20 %); same layers and via count in 7; skew median 6.45 mm, most 31
+== mainboard j2 e2 2026-12-04 10:13:15 40 GB free
+===== mainboard-j2 (seed 2) [-Dwe.atRule=true -Dwe.planes.join=true -Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 19:11.79
+===== mainboard-e2 (seed 2) [-Dwe.atRule=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:09:11
+1216/1243 connections routed (F.Cu: 2125, GND: 0, PWR: 0, B.Cu: 1285; 1877 vias), length ratio 1.170, 7738.7s -> build/eval-2026-11-17/mainboard-e2/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 26 open in 24 nets
+mainboard-e2 routed 1216 vias 1877 open per variant [30, 25, 30, 38, 47, 25, 29, 30] sum 254
+   causes {'VIA': 4, 'CHANNEL': 11, 'CROSSING': 5, 'RULE': 5} narrowed 0 too narrow empty 7
+   KiCad open: signals 24, planes 2
+mainboard-d32 routed 1214 vias 1891 open per variant [32, 32, 27, 33, 32, 31, 42, 29] sum 258
+   causes {'CHANNEL': 8, 'WALLED': 1, 'RULE': 12, 'CROSSING': 3, 'VIA': 3} narrowed 0 too narrow empty 3
+   KiCad open: signals 27, planes 0
+per variant against the control: fewer in 4 more in 4 same in 0 sum 258 -> 254
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1502 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 463 mm a net: coupled 23 % of the length, together 50 % (coupled by pair: median 1 %, 1 of 9 at 80 % or more, 6 under 20 %); same layers and via count in 5; skew median 1.89 mm, most 1
+== mainboard r0 r1 2026-12-04 12:23:51 40 GB free
+===== mainboard-r0 (seed 0) [-Dwe.atRule=true -Dwe.planes.join=true -Dwe.giveBack.drawn=true -Dwe.replan.more=2]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:57:06
+1221/1243 connections routed (F.Cu: 2163, GND: 0, PWR: 0, B.Cu: 1321; 1941 vias), length ratio 1.180, 10612.0s -> build/eval-2026-11-17/mainboard-r0/mainboard.ses
+error    skew_out_of_range            8
+ratsnest 2358 connections, 21 open in 20 nets
+mainboard-r0 routed 1221 vias 1941 open per variant [26, 24, 25, 43, 20, 36, 36, 28] sum 238
+   causes {'CHANNEL': 9, 'RULE': 3, 'VIA': 4, 'CROSSING': 4} narrowed 1 too narrow empty 2
+   KiCad open: signals 21, planes 0
+mainboard-d30 routed 1217 vias 1930 open per variant [36, 32, 24, 31, 27, 49, 26, 26] sum 251
+   causes {'CHANNEL': 8, 'VIA': 6, 'RULE': 7, 'CROSSING': 3} narrowed 0 too narrow empty 6
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 4 more in 4 same in 0 sum 251 -> 238
+measured from mainboard.ses: smallest gap trace-pad 0.1500, trace-trace 0.1501 (rule 0.15), trace-edge 0.3438 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 481 mm a net: coupled 15 % of the length, together 31 % (coupled by pair: median 15 %, 0 of 9 at 80 % or more, 6 under 20 %); same layers and via count in 7; skew median 1.68 mm, most 
+===== mainboard-r1 (seed 1) [-Dwe.atRule=true -Dwe.planes.join=true -Dwe.giveBack.drawn=true -Dwe.replan.more=2]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:04:59
+1221/1243 connections routed (F.Cu: 2142, GND: 0, PWR: 0, B.Cu: 1297; 1897 vias), length ratio 1.214, 11084.8s -> build/eval-2026-11-17/mainboard-r1/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 21 open in 19 nets
+mainboard-r1 routed 1221 vias 1897 open per variant [48, 31, 34, 48, 27, 20, 24, 38] sum 270
+   causes {'RULE': 8, 'CHANNEL': 8, 'VIA': 1, 'CROSSING': 3} narrowed 1 too narrow empty 4
+   KiCad open: signals 21, planes 0
+mainboard-d31 routed 1217 vias 1904 open per variant [24, 34, 36, 41, 34, 29, 26, 24] sum 248
+   causes {'VIA': 1, 'RULE': 11, 'CHANNEL': 9, 'CROSSING': 3} narrowed 1 too narrow empty 2
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 5 more in 3 same in 0 sum 248 -> 270
+measured from mainboard.ses: smallest gap trace-pad 0.1502, trace-trace 0.1501 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 476 mm a net: coupled 12 % of the length, together 22 % (coupled by pair: median 5 %, 0 of 9 at 80 % or more, 6 under 20 %); same layers and via count in 5; skew median 1.85 mm, most 2
+mainboard-d30/mainboard.json: 3465 traces; swinging over 270: 40, over 360: 11, over 540: 0; the most: 521 deg (wire 26766, 49 mm), 475 deg (wire 26579, 103 mm), 458 deg (wire 26387, 597 mm), 434 deg 
+mainboard-j0/mainboard.json: 3462 traces; swinging over 270: 41, over 360: 6, over 540: 1; the most: 549 deg (wire 105, 52 mm), 406 deg (wire 16, 37 mm), 370 deg (wire 24099, 215 mm), 370 deg (wire 22
+mainboard-r0/mainboard.json: 3484 traces; swinging over 270: 37, over 360: 5, over 540: 0; the most: 523 deg (wire 105, 47 mm), 429 deg (wire 16, 38 mm), 390 deg (wire 22164, 224 mm), 386 deg (wire 23
+mainboard-d31/mainboard.json: 3438 traces; swinging over 270: 34, over 360: 5, over 540: 0; the most: 428 deg (wire 191, 45 mm), 414 deg (wire 64, 22 mm), 390 deg (wire 85, 37 mm), 371 deg (wire 1070,
+mainboard-j1/mainboard.json: 3437 traces; swinging over 270: 45, over 360: 9, over 540: 0; the most: 456 deg (wire 23939, 62 mm), 431 deg (wire 1011, 23 mm), 427 deg (wire 888, 36 mm), 421 deg (wire 6
+mainboard-r1/mainboard.json: 3439 traces; swinging over 270: 35, over 360: 9, over 540: 0; the most: 461 deg (wire 32183, 52 mm), 450 deg (wire 577, 54 mm), 428 deg (wire 390, 48 mm), 388 deg (wire 44
+mainboard-d30    negotiated  445 settled  198 first-drawing violations  612 finished  251
+mainboard-e0     negotiated  467 settled  220 first-drawing violations  501 finished  248
+mainboard-j0     negotiated  467 settled  220 first-drawing violations  501 finished  235
+mainboard-d31    negotiated  515 settled  195 first-drawing violations  585 finished  248
+mainboard-e1     negotiated  502 settled  257 first-drawing violations  738 finished  291
+mainboard-j1     negotiated  502 settled  257 first-drawing violations  738 finished  286
+mainboard-d32    negotiated  457 settled  207 first-drawing violations  668 finished  258
+mainboard-e2     negotiated  463 settled  212 first-drawing violations  707 finished  254
+mainboard-j2 - [Errno 2] No such file or directory: 'build/eval-2026-11-17/mainboard-j2/mainboard.json'
+== glasgow cparti j 2026-12-04 15:30:21 41 GB free
+18:07:58 glasgow build/eval-2026-11-17/glasgow-j0 rc 0
+glasgow-j0: routed 1309 / 1336, per variant 269 [30, 34, 38, 42, 29, 35, 34, 27], wall 9456s | KiCad: hole_clearance 1, starved_thermal 85 | ratsnest 1959 connections, 25 open in 24 nets
+16:38:34 cparti build/eval-2026-11-17/cparti-j0 rc 0
+cparti-j0: routed 440 / 512, per variant 553 [68, 71, 67, 69, 68, 75, 71, 64], wall 4092s | KiCad: hole_clearance 4, skew_out_of_range 66, starved_thermal 56 | ratsnest 1097 connections, 63 open in 58 nets
+unconnected_items (capped): 25
+ratsnest 1959 connections, 25 open in 24 nets
+pairs: 29 pairs, 567 mm a net: coupled 17 % of the length, together 33 % (coupled by pair: median 8 %, 2 of 29 at 80 % or more, 23 under 20 %); same layers and via count in 14; skew median 1.78 mm, most 20.35; vias 87
+  the plane nets as the routing leaves them, by an estimate of the fill: 2 connections open
+    +3V3: 99 pads in 2 groups (1 open; the largest 97, 0 alone); its fill in 1 on In3.Cu piece; cut off: C67-1 C69-1
+    +1V1: 14 pads in 2 groups (1 open; the largest 8, 0 alone); its fill in 3 on In3.Cu pieces; cut off: U8-L8 U8-L9 U8-L10 C64-1 +2
+unconnected_items (capped): 63
+ratsnest 1097 connections, 63 open in 58 nets
+pairs: 2 pairs, 24 mm a net: coupled 0 % of the length, together 22 % (coupled by pair: median 0 %, 0 of 2 at 80 % or more, 2 under 20 %); same layers and via count in 1; skew median 3.43 mm, most 5.65; vias 2
+  the plane nets as the routing leaves them, by an estimate of the fill: 7 connections open
+    +3V3: 150 pads in 7 groups (6 open; the largest 143, 5 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: C49-2 | U1-D7 | U1-E4 | U1-N10 | U1-P7 | U1-J12 U1-M13
+    +1V8: 18 pads in 2 groups (1 open; the largest 16, 0 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: U1-F8 U1-G8
+== glasgow cparti r 2026-12-04 18:09:14 41 GB free
+20:50:19 glasgow build/eval-2026-11-17/glasgow-r0 rc 0
+glasgow-r0: routed 1311 / 1335, per variant 264 [34, 38, 34, 35, 31, 37, 31, 24], wall 9663s | KiCad: hole_clearance 1, starved_thermal 93 | ratsnest 1959 connections, 21 open in 20 nets
+19:17:17 cparti build/eval-2026-11-17/cparti-r0 rc 0
+cparti-r0: routed 441 / 513, per variant 553 [67, 70, 64, 67, 70, 74, 75, 66], wall 4082s | KiCad: hole_clearance 4, skew_out_of_range 65, starved_thermal 43 | ratsnest 1097 connections, 63 open in 58 nets
+unconnected_items (capped): 21
+ratsnest 1959 connections, 21 open in 20 nets
+pairs: 29 pairs, 571 mm a net: coupled 24 % of the length, together 46 % (coupled by pair: median 11 %, 2 of 29 at 80 % or more, 19 under 20 %); same layers and via count in 16; skew median 2.25 mm, most 25.80; vias 88
+  the plane nets as the routing leaves them, by an estimate of the fill: 1 connection open
+    +3V3: 99 pads in 2 groups (1 open; the largest 97, 0 alone); its fill in 1 on In3.Cu piece; cut off: C67-1 C69-1
+unconnected_items (capped): 63
+ratsnest 1097 connections, 63 open in 58 nets
+pairs: 2 pairs, 21 mm a net: coupled 43 % of the length, together 80 % (coupled by pair: median 30 %, 0 of 2 at 80 % or more, 1 under 20 %); same layers and via count in 2; skew median 0.97 mm, most 1.21; vias 0
+  the plane nets as the routing leaves them, by an estimate of the fill: 8 connections open
+    +3V3: 150 pads in 7 groups (6 open; the largest 143, 5 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: U1-D7 | U1-E4 | U1-N10 | U1-P7 | U1-T11 | U1-J12 U1-M13
+    +1V8: 18 pads in 2 groups (1 open; the largest 16, 0 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: U1-F8 U1-G8
+    +3.3VA: 9 pads in 2 groups (1 open; the largest 5, 0 alone); its fill in 1 on In2(VCC).Cu piece; cut off: C126-1 C127-1 C125-2 U24-24
+== glasgow cparti e 2026-12-04 20:51:35 39 GB free
+23:23:11 glasgow build/eval-2026-11-17/glasgow-e0 rc 0
+glasgow-e0: routed 1306 / 1331, per variant 252 [28, 31, 36, 39, 25, 36, 32, 25], wall 9094s | KiCad: hole_clearance 1, starved_thermal 97 | ratsnest 1959 connections, 27 open in 21 nets
+21:52:42 cparti build/eval-2026-11-17/cparti-e0 rc 0
+cparti-e0: routed 423 / 488, per variant 484 [58, 62, 60, 58, 61, 66, 62, 57], wall 3666s | KiCad: hole_clearance 4, skew_out_of_range 66, starved_thermal 51 | ratsnest 1097 connections, 80 open in 61 nets
+unconnected_items (capped): 27
+ratsnest 1959 connections, 27 open in 21 nets
+pairs: 29 pairs, 612 mm a net: coupled 18 % of the length, together 36 % (coupled by pair: median 8 %, 1 of 29 at 80 % or more, 19 under 20 %); same layers and via count in 18; skew median 1.46 mm, most 24.72; vias 88
+  the plane nets as the routing leaves them, by an estimate of the fill: 8 connections open
+    +3V3: 99 pads in 7 groups (6 open; the largest 93, 6 alone); its fill in 5 on In3.Cu pieces; cut off: C67-1 | C226-2 | C69-1 | U2-17 | Y3-9 | Y3-16
+    +1V1: 14 pads in 2 groups (1 open; the largest 8, 0 alone); its fill in 5 on In3.Cu pieces; cut off: U8-L8 U8-L9 U8-L10 C64-1 +2
+    -15V: 5 pads in 2 groups (1 open; the largest 4, 1 alone); its fill in 10 on In2.Cu pieces; cut off: C34-1
+unconnected_items (capped): 80
+ratsnest 1097 connections, 80 open in 61 nets
+pairs: 2 pairs, 24 mm a net: coupled 0 % of the length, together 24 % (coupled by pair: median 0 %, 0 of 2 at 80 % or more, 2 under 20 %); same layers and via count in 1; skew median 3.80 mm, most 6.39; vias 2
+  the plane nets as the routing leaves them, by an estimate of the fill: 24 connections open
+    +3V3: 150 pads in 9 groups (8 open; the largest 140, 7 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: C49-2 | U1-D7 | U1-E4 | U1-J12 | U1-M13 | U1-N10 | U1-P7 | C78-2 C79-2 L2-2
+    +1V8: 18 pads in 4 groups (3 open; the largest 13, 2 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: U1-F8 | U1-G8 | C83-2 C82-2 L3-2
+    +1V0: 26 pads in 2 groups (1 open; the largest 23, 0 alone); its fill in 1 on F.Cu, 1 on In2(VCC).Cu pieces; cut off: C86-2 C87-2 L4-2
+    +5V: 51 pads in 5 groups (4 open; the largest 27, 0 alone); its fill in 13 on F.Cu, 2 on In2(VCC).Cu, 22 on B.Cu pieces; cut off: C98-2 U19-5 U19-6 | C104-2 R139-1 C103-1 U14-19 | R151-2 R154-2 R1
+    +3.3VA: 9 pads in 9 groups (8 open; the largest 1, 9 alone); its fill in 1 on In2(VCC).Cu piece; cut off: R6-1 | TP9-1 | C128-2 | C126-1 | C127-1 | C125-2 | U25-7 | FB4-2
+-- glasgow-j0 against the designers:
+all tracks: theirs 11301 mm in 556 nets, ours 13401 mm in 560 nets
+the 555 nets routed by both: theirs 11290 mm, ours 13378 mm: 1.18 times
+ours / theirs by net: a tenth of the nets under 0.82, a quarter under 0.94, median 1.03, a quarter over 1.22, a tenth over 1.68, most 45.79
+nets longer in ours: 310, by 2941 mm in all; shorter: 211, by 854 mm
+-- glasgow-r0 against the designers:
+all tracks: theirs 11301 mm in 556 nets, ours 13226 mm in 560 nets
+the 555 nets routed by both: theirs 11290 mm, ours 13201 mm: 1.17 times
+ours / theirs by net: a tenth of the nets under 0.84, a quarter under 0.95, median 1.03, a quarter over 1.21, a tenth over 1.60, most 44.90
+nets longer in ours: 310, by 2703 mm in all; shorter: 206, by 793 mm
+-- glasgow-e0 against the designers:
+all tracks: theirs 11301 mm in 556 nets, ours 12929 mm in 560 nets
+the 555 nets routed by both: theirs 11285 mm, ours 12884 mm: 1.14 times
+ours / theirs by net: a tenth of the nets under 0.84, a quarter under 0.95, median 1.03, a quarter over 1.20, a tenth over 1.60, most 64.57
+nets longer in ours: 305, by 2429 mm in all; shorter: 204, by 830 mm
+== mainboard g0 g1 2026-12-04 23:24:27 50 GB free
+===== mainboard-g0 (seed 0) [-Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:20:23
+1217/1243 connections routed (F.Cu: 2131, GND: 0, PWR: 0, B.Cu: 1304; 1893 vias), length ratio 1.179, 8409.2s -> build/eval-2026-11-17/mainboard-g0/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 25 open in 25 nets
+mainboard-g0 routed 1217 vias 1893 open per variant [36, 32, 24, 29, 27, 47, 26, 24] sum 245
+   causes {'CHANNEL': 15, 'CROSSING': 5, 'RULE': 3, 'VIA': 1} narrowed 10 too narrow empty 5
+   KiCad open: signals 24, planes 1
+mainboard-d30 routed 1217 vias 1930 open per variant [36, 32, 24, 31, 27, 49, 26, 26] sum 251
+   causes {'CHANNEL': 8, 'VIA': 6, 'RULE': 7, 'CROSSING': 3} narrowed 0 too narrow empty 6
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 3 more in 0 same in 5 sum 251 -> 245
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3184 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 494 mm a net: coupled 5 % of the length, together 13 % (coupled by pair: median 2 %, 0 of 9 at 80 % or more, 8 under 20 %); same layers and via count in 5; skew median 3.83 mm, most 20
+===== mainboard-g1 (seed 1) [-Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:11:05
+1220/1243 connections routed (F.Cu: 2153, GND: 0, PWR: 0, B.Cu: 1306; 1926 vias), length ratio 1.163, 7850.8s -> build/eval-2026-11-17/mainboard-g1/mainboard.ses
+error    skew_out_of_range            8
+ratsnest 2358 connections, 22 open in 19 nets
+mainboard-g1 routed 1220 vias 1926 open per variant [24, 32, 33, 39, 32, 29, 26, 21] sum 236
+   causes {'VIA': 3, 'RULE': 4, 'CHANNEL': 13, 'CROSSING': 1} narrowed 3 too narrow empty 6
+   KiCad open: signals 21, planes 1
+mainboard-d31 routed 1217 vias 1904 open per variant [24, 34, 36, 41, 34, 29, 26, 24] sum 248
+   causes {'VIA': 1, 'RULE': 11, 'CHANNEL': 9, 'CROSSING': 3} narrowed 1 too narrow empty 2
+   KiCad open: signals 24, planes 1
+per variant against the control: fewer in 5 more in 0 same in 3 sum 248 -> 236
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1501 (rule 0.15), trace-edge 0.3010 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: 1 connection open
+    +1V0: 30 pads in 2 groups (1 open; the largest 29, 1 alone); its fill in 1 on PWR piece; cut off: C1510-1
+pairs: 9 pairs, 497 mm a net: coupled 16 % of the length, together 26 % (coupled by pair: median 2 %, 0 of 9 at 80 % or more, 5 under 20 %); same layers and via count in 4; skew median 4.58 mm, most 1
+== mainboard g2 2026-12-05 01:46:18 42 GB free
+===== mainboard-g2 (seed 2) [-Dwe.giveBack.drawn=true]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:17:57
+1214/1243 connections routed (F.Cu: 2143, GND: 0, PWR: 0, B.Cu: 1281; 1894 vias), length ratio 1.203, 8262.9s -> build/eval-2026-11-17/mainboard-g2/mainboard.ses
+error    skew_out_of_range            9
+ratsnest 2358 connections, 28 open in 26 nets
+mainboard-g2 routed 1214 vias 1894 open per variant [29, 32, 27, 29, 31, 28, 42, 28] sum 246
+   causes {'CHANNEL': 16, 'RULE': 6, 'CROSSING': 2, 'VIA': 3} narrowed 6 too narrow empty 3
+   KiCad open: signals 28, planes 0
+mainboard-d32 routed 1214 vias 1891 open per variant [32, 32, 27, 33, 32, 31, 42, 29] sum 258
+   causes {'CHANNEL': 8, 'WALLED': 1, 'RULE': 12, 'CROSSING': 3, 'VIA': 3} narrowed 0 too narrow empty 3
+   KiCad open: signals 27, planes 0
+per variant against the control: fewer in 5 more in 0 same in 3 sum 258 -> 246
+measured from mainboard.ses: smallest gap trace-pad 0.1501, trace-trace 0.1500 (rule 0.15), trace-edge 0.3271 (rule 0.3), trace-keepout 0.1510 (not inside) mm; 0 crossings; widths as ruled -> OK
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+pairs: 9 pairs, 460 mm a net: coupled 16 % of the length, together 26 % (coupled by pair: median 7 %, 0 of 9 at 80 % or more, 5 under 20 %); same layers and via count in 6; skew median 3.77 mm, most 7
+== done 2026-12-05 04:05:41 26 GB free

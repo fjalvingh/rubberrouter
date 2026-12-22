@@ -1,0 +1,38 @@
+compiled kernels ready (Java 25)
+from ulx3s.kicad_pcb/.kicad_pro: local clearances on 2 pads, the hole clearance, 0.2 mm, kept from vias, 2 holes, 6 texts and drawings on copper, 2 openings in the solder mask, what 13 differential pairs ask (gap, width, skew limit) from their net classes
+rules: trace 0.127 mm, clearance 0.127 mm, via 0.419/0.2 mm; 4 layers, 1171 pads
+13 differential pairs (gap 0.25 mm; width 0.2 mm): not routed as pairs yet, each net by itself; reported on after the routing
+from ulx3s.kicad_pro: edge clearance 0.5 mm
+4 nets have a copper plane and are not routed as traces: +1V1, +3V3, 2V5_3V3, GND
+488/490 connections routed (F.Cu: 685, In1.Cu: 69, In2.Cu: 65, B.Cu: 417; 514 vias), length ratio 1.107, 797.0s -> build/eval-2026-11-17/ulx3s/t24-j5-p4/ulx3s.ses
+  unrouted: net /flash/FLASH_nCS: U10-1 -> U1-R2: no room in 3 gaps on its way (the first on F.Cu between a via of SD_D1 and a via of BTN_F2); 11 traces in the way
+  unrouted: net 2V5_3V3: U1-H6 -> C53-1: its way has room, but the via it needs does not fit (no room beside the via): beside it the plane via of C53-1, a via of LED7, a via of AUDIO_V1, the plane via of C53-2
+  1 ball of an open connection has a trace out of the array to a via, to route on from by hand: U1-H6
+  138 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 1 connection open, 1 whose via does not fit. In the way: the router's own: the plane via of C53-1, a via of LED7, a via of AUDIO_V1, the plane via of C53-2, a via of GN9; traces of WIFI_GPIO0 (2), GN9, LED1, LED2, LED3, LED4, LED5, LED6, AUDIO_V1, CLK_25MHz, LED7, AUDIO_V0 and 5 more
+    at U10: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of SD_D1, a via of BTN_F2; traces of SD_CLK, SD_CMD, SD_D2, SD_D3, WIFI_GPIO26, WIFI_GPIO22, FTDI_TXD, FTDI_nDTR, OLED_CS, OLED_DC, OLED_RES
+  pours on layers that carry traces: 2 left to the fill (other nets' pads in them; routed as if not there): GND (2)
+  18 of 18 plane pads with no place for a via are joined to their plane by a trace: U9-1, U9-38, J5-2, RV2-2, RV3-1, C47-1, C48-1, R51-1, C49-1, U1-P9, U1-P10, R32-1, U1-K8, U1-T6, U1-T7, U1-T8, U1-U6, RP1-2
+  ways out laid before routing at U1 105 of 105
+  dog-bone vias under U1 221 of 249; 221 kept
+  differential pairs, each net routed by itself:
+    FPDI_D2: P 3.799 mm on F.Cu; N 3.655 mm on F.Cu; lengths differ by 0.144 mm
+    FPDI_D1: P 3.659 mm on F.Cu; N 5.801 mm on F.Cu and B.Cu, 2 vias; lengths differ by 2.142 mm
+    FPDI_D0: P 6.449 mm on F.Cu; N 5.556 mm on F.Cu; lengths differ by 0.893 mm
+    FPDI_CLK: P 5.663 mm on F.Cu; N 7.027 mm on F.Cu; lengths differ by 1.363 mm
+    USB_FPGA_PULL_D: P 38.666 mm on F.Cu and B.Cu, 1 via; N 44.028 mm on F.Cu and In1.Cu and B.Cu, 2 vias; lengths differ by 5.362 mm
+    USB_FPGA_D: P 42.496 mm on F.Cu and In1.Cu and In2.Cu and B.Cu, 3 vias; N 41.848 mm on F.Cu and In1.Cu and In2.Cu and B.Cu, 3 vias; lengths differ by 0.649 mm
+    /gpdi/GPDI_D2: P 5.002 mm on F.Cu; N 4.913 mm on F.Cu; lengths differ by 0.089 mm
+    /gpdi/GPDI_D1: P 4.693 mm on F.Cu; N 4.672 mm on F.Cu; lengths differ by 0.021 mm
+    /gpdi/GPDI_D0: P 4.748 mm on F.Cu; N 4.843 mm on F.Cu; lengths differ by 0.095 mm
+    /gpdi/GPDI_CLK: P 5.408 mm on F.Cu; N 5.865 mm on F.Cu; lengths differ by 0.457 mm
+    /usb/FTD: P 3.379 mm on F.Cu and B.Cu, 1 via; N 4.002 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.623 mm
+    /usb/FPD: P 9.735 mm on F.Cu and B.Cu, 1 via; N 5.191 mm on F.Cu and B.Cu, 1 via; lengths differ by 4.544 mm
+    USB_FTDI_D: P 73.106 mm on F.Cu and B.Cu, 2 vias; N 67.491 mm on In1.Cu and B.Cu, 2 vias; lengths differ by 5.616 mm
+  the plane nets as the routing leaves them, by an estimate of the fill: 1 connection open
+    GND: 246 pads, joined; its fill in 243 on F.Cu, 72 on In2.Cu, 234 on B.Cu pieces
+    2V5_3V3: 20 pads in 2 groups (1 open; the largest 13, 0 alone); its fill in 27 on In1.Cu pieces; cut off: U1-F9 U1-F10 U1-H6 U1-H7 +3
+    +3V3: 71 pads, joined; its fill in 68 on In1.Cu pieces
+    +1V1: 36 pads, joined; its fill in 13 on In1.Cu pieces
+measured from ulx3s.ses: smallest gap trace-pad 0.1270, trace-trace 0.1272 (rule 0.127), trace-edge 0.5269 (rule 0.5), trace-keepout 0.1317 (not inside) mm; 0 crossings; widths as ruled -> OK

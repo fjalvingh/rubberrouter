@@ -1,0 +1,659 @@
+diff --git a/PORTING.md b/PORTING.md
+index f72839f..72de728 100644
+--- a/PORTING.md
++++ b/PORTING.md
+@@ -193,6 +193,10 @@ boards route to the same SES, byte for byte, with and without the change.
+   yet.
+ - **The ball of an open connection gets a trace out of its array** (`plan.Escape`, 3b6cbcf):
+   to a via just outside, for finishing by hand. `--no-escape`.
++- **The ways out of an area array are laid before routing** (`plan.Breakout`, 2026-11-21): a
++  ball of the second ring, which can leave only between two balls of the outer row, gets a
++  stub into a channel and out along it, one stub to a channel, and is routed from its end
++  (`Pad.stubEnd`). `--no-breakout`.
+ 
+ ## Layout
+ 
+diff --git a/README.md b/README.md
+index f8cdeb0..02f30d6 100644
+--- a/README.md
++++ b/README.md
+@@ -142,6 +142,15 @@ ball's connections from the via, on any layer. A dog-bone of a routed net that
+ no trace ends at is left off the board. `--dogbone-depth N` sets the ring from
+ which balls get one, `--no-dogbone` turns it off.
+ 
++A ball of the second ring (and of any ring that gets no dog-bone) can leave
++only between the balls outside it, one trace to a channel. Its way out is laid
++before routing, as a designer would: a short trace from the ball diagonally
++into a channel and straight out along it to a pitch past the outer row, each
++ball with a channel of its own, turned towards where its net goes. The router
++routes the ball's connections from the end of that trace. This is done first,
++so the dog-bone and plane vias keep clear of the channels in use.
++`--no-breakout` turns it off.
++
+ A ball whose connection stays open still gets a trace out of the array: from
+ the ball (or its dog-bone's via) through gaps that have room to a via just
+ outside the array, from which the connection can be finished by hand on any
+@@ -160,6 +169,7 @@ balls that got such a trace and those that have no way out, with the reason.
+ | `--no-vias` | every connection stays on one layer |
+ | `--no-teardrops`, `--no-ses-teardrops` | no teardrops at all, or teardrops drawn but kept out of the SES |
+ | `--no-fanout`, `--fanout-last` | no vias joining pads to their net's plane, or those vias placed only when the board is routed (default: before the routing, and after it for the pads that had no place) |
++| `--no-breakout` | no way out laid before routing for a BGA ball that is shut in on its own layer (default: a trace between the balls outside it to past the outer row, from which it is routed) |
+ | `--no-escape` | a BGA ball whose connection stays open gets no trace out of the array to a via (default: it gets one where there is room) |
+ | `--no-dogbone`, `--dogbone-depth N` | no dog-bone vias under BGAs before routing, or the ring of the array from which balls get one (default 3) |
+ | `--no-narrowing` | never route a net narrower than its class to reach fine-pitch pins |
+diff --git a/docs/architecture.md b/docs/architecture.md
+index d5ccb7b..fb16cc0 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -17,6 +17,7 @@ explain why the code is as it is.
+  io.Design { board.Board: outline, layers, Rules, Pads, Obstacles, Pours, nets }
+     │  Router.routeBoard
+     │     Router.neck: traces necked down inside fine-pitch parts
++    │     plan.Breakout.place: the ways out of BGAs for balls shut in on their own layer
+     │     plan.Dogbone.place: vias in the gaps of BGAs for deep balls and plane balls
+     │     plan.Fanout.before: vias from pads to their net's plane, on the empty board
+     │     Router.reach: nets narrowed to reach fine-pitch pins (design 4.1)
+@@ -59,7 +60,7 @@ of the same name; the module's functions are its static methods in camelCase.
+ | `Board` | outline (JTS polygon with holes for cutouts), layer names, the layers declared power planes (`powerLayers`), `Rules`, pads, obstacles, the areas that forbid vias only (`viaKeepouts`), pours, nets, components, the differential pairs (`pairs`); `Board.rectangle` for synthetic boards |
+ | `Rules` | trace width, clearance, via diameter, drill and clearance, edge clearance, the routing margin, per-net widths and clearances of the nets in other classes (`netWidth`, `netClearance`; two items keep the larger of their classes' clearances, `between`, `against`, `apart`; the map is built for the smallest, `baseClearance`, and a stricter class's traces carry the difference, `clearanceExtra`), the board's minimum track width from the KiCad project (`minWidth`), the narrowest a trace may be written in a place (`leastIn`) and a width capped by a pad (`cappedIn`), the distance between via holes (`holeToHole`), the width a narrowed net is drawn at (`netDrawn`), the rules that hold only in places or for some items (`locals`; `pair`, `widthIn`, `maskAt`, `split`, `view` answer with them, and as the classes without); the built-in defaults live here |
+ | `Locals` | custom design rules and neck-downs: the areas they name (rule areas, courtyards) as bits, the rules in file order (the last that holds wins, tested both ways round), a condition being true, false or unknown for an item (`Side`: what it surely and maybe is in); `pair` and `width` exactly for laid copper, `View` for plans: what an item asks at a `Place`, the base width and clearance there, the scale of a gate's capacity and how much of its weight each kind of net puts on a gate there (`shares`); `split` cuts a trace where it crosses an area's edge |
+-| `Pad` | a pad or via: shape per layer, net, hole, local and hole clearance, component |
++| `Pad` | a pad or via: shape per layer, net, hole, local and hole clearance, component; what the router put down before routing is pads too: a ball's dog-bone via or the end of its way out stands for it (`boned`), the stub between them belongs to it (`boneOf`), and `terminal()` says which of them its net's connections are made to |
+ | `Obstacle` | copper that is not a pad: keepout, fixed trace, text, drawing; with its net (or none) and layers |
+ | `Pour` | a zone: its outline, net and layer; a net with a pour is not routed as traces |
+ | `Pair` | a differential pair: its two nets, the name they share, and what the input asks of it (gap, width, skew limit, the gap inside named rule areas; NaN where it says nothing). `named` finds the pairs by the nets' names (a trailing `_P`/`_N` or `+`/`-`). Not used by the routing yet: read for the report of `plan.Pairs` |
+@@ -118,12 +119,13 @@ This is the core (design 6 to 9, 12.2).
+ | `Ripup` | Phase 3 `negotiate` (negotiated congestion), and Phase 4 `settle`: `legalise`, `refine`, `fill`, `untangle` (undo long detours), `unvia` (vias that a wire in the way keeps: the wire is moved), `replan` (vias where a trace would do), `rescue` (the wires in the way of an open connection give way to it), `viaWorth` |
+ | `Slide` | vias moved towards the line between their traces' corners, with the geometry checked (design 13.3) |
+ | `Fanout` | a via beside each pad its net's pour does not reach (design 11.2), or a trace to a via of its net that stands in the pour already: before routing on the empty board (`before`: the vias and stubs become pads of the board, as a dog-bone's do), and after it among the traces for the pads that had no place (`fanout`) |
++| `Breakout` | before routing, the way out of an area array for each ball shut in on its own layer that gets no dog-bone: a stub into a channel between the balls outside it and along it to past the outer row, the channels given out by `Dogbone.assign` (as many balls as can be, then turned towards their nets), every stub clear of the board by `Room`; the stub and the round at its end are pads, the end standing for the ball (`Pad.stubEnd`) |
+ | `Dogbone` | before routing, a via in a gap of an area array (BGA) for each deep ball and each ball of a plane net, joined by a stub: the lattice of the array (`lattice`), the gaps by a least-cost assignment (`assign`, the gap away from the array's middle cheapest), each via and stub kept clear of everything (`Room`); the stub is a pad of the ball's net, the via stands for the ball in its connections (`Pad.boned`, `Pad.boneOf`, `Pad.terminal`) |
+ | `Room` | what a via and stub put down by themselves keep clear of, per layer, and the test of it (`Fanout`, `Dogbone`): clearances, the distance between drilled holes (within a net too), the areas that forbid vias |
+ | `Diagnosis` | why what should be joined is not, found on the finished routing and leaving it as it is. Per open connection: taken off for a rule its trace broke that no repair mended (`RULE`, from `Context.broke`, which `Router.routeOnce` fills in); else its cheapest way with ever more allowed: room everywhere (it is put in as `Ripup.fill` would and taken out again exactly: it goes, `FITS`, or the via it needs does not fit, `VIA`, with what `Context.commit` refused it for, `Context.Refusal`), through gates with no room (`CHANNEL`), across other wires (`CROSSING`), none (`WALLED`). The gates on that way with no room (`Tight`: where, what stands at its two ends, the wires on it, whether it is too narrow by itself or was narrowed by the rule repair), and all that is in the way (`Blocker`), each known as the router's own (a wire, a via, a plane via, a dog-bone: it could give way) or the board's (a pad, fixed copper, the edge). Per plane pad left (from `Fanout`, through `Room.refusers`): no copper of its plane within reach and how far it is (`NO_PLANE`), or what refuses each place its via could stand at, and how many places only the router's own refuse (`NO_PLACE`, `Open.free`). `issues` puts the open things together by the part in their way |
+ | `Escape` | when the routing is done, the way out of an area array for each ball an open connection ends on: `make` plans and commits them (a search from the ball through gaps with room, `Paths.viaPoints` for where a via may stand, the place of the least length plus half the distance to the connection's other end), `Made` and `Left` say what went in and which balls have no way out and why, `undo` takes them out again. Drawn and checked by `Router.escape` |
+ | `Pairs` | the report on the board's differential pairs after the routing, which it leaves as it is: per pair (`Report`) and for each of its two nets (`Half`) whether it is routed in full, the length of its traces as drawn, its layers and its vias; `differ` and `over` hold the two lengths against the pair's skew limit |
+-| `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, narrow, planes, fanout and fanoutFirst, dogbone and dogboneDepth, escape, teardrops and their sizes, portfolio, raceAll, heat) |
++| `Options` | the feature switches (phases, vias, slide, smooth, untangle, rescue, narrow, planes, fanout and fanoutFirst, breakout, dogbone and dogboneDepth, escape, teardrops and their sizes, portfolio, raceAll, heat) |
+ | `Events`, `Progress` | the sinks a routing reports into: snapshots of the routing as it stands, progress per phase |
+ 
+ ### `realize`: topology to coordinates
+@@ -140,7 +142,7 @@ This is the core (design 6 to 9, 12.2).
+ 
+ | Class | Role |
+ |---|---|
+-| `Router` | the pipeline (design 10): `routeBoard` (neck, dog-bones, plane vias first, maps, context, raced variants, smoothing and teardrops, fanout, diagnosis, result), `routeOnce` (Phases 1 to 4, realisation, repair, `drop` of violators, settle again, `fillLast`, slide), `realize`, `penalise` (DRC feedback into prices), `redundant` (what to draw), `Key` (how good a routing is: open, violations, vias, copper), `Raced` (what each raced variant gave), `Kept` and `adopt` (a routing carried to another copy of the maps: raced variants, Improve) |
++| `Router` | the pipeline (design 10): `routeBoard` (neck, ways out of arrays, dog-bones, plane vias first, maps, context, raced variants, smoothing and teardrops, fanout, diagnosis, result), `routeOnce` (Phases 1 to 4, realisation, repair, `drop` of violators, settle again, `fillLast`, slide), `realize`, `penalise` (DRC feedback into prices), `redundant` (what to draw), `Key` (how good a routing is: open, violations, vias, copper), `Raced` (what each raced variant gave), `Kept` and `adopt` (a routing carried to another copy of the maps: raced variants, Improve) |
+ | `RoutingResult` | the result: polylines, nets and layers per wire, vias, teardrops, violations, unrouted, `why` (the `Diagnosis.Open` of each thing left open), `escapes` and `stuck` (the `Escape.Made` and `Escape.Left` of the balls of open connections), `pairs` (the `Pairs.Report` of each differential pair), `wireCap` (traces written narrower than their net: plane stubs), `Stats`, the `Kept` routing to go on from |
+ | `Parallel` | the thread pool: `run` a batch (results merged in submission order), `firstAccepted` (a heat of tasks that can stop the rest when one is accepted; the race accepts none, so every heat runs to its end), `StopFlag` with a parent, `Stopped` |
+ | `Settings` | the application's settings file (the Python's, byte for byte), descriptions for the editor, rules detected in a board, `costParams` |
+@@ -183,6 +185,15 @@ This is the core (design 6 to 9, 12.2).
+    `Options.planes` off (`--route-power-layers`) clears the set.
+    **Neck.** `Router.neck` necks traces down inside the courtyards of
+    fine-pitch parts (needs the KiCad board: courtyards and the minimum width).
++   **Ways out.** `Breakout.place` gives each ball of an area array that is
++   shut in on its own layer and gets no dog-bone (the second ring at the
++   default depth) a stub between the balls outside it: half a step diagonally
++   into a channel on its nearest side and straight out to a pitch past the
++   outer row, one stub to a channel, by an assignment that serves as many
++   balls as can be and turns the stubs towards where their nets go. The round
++   at the stub's end (`Pad.stubEnd`) is the ball's end in its net's
++   connections. It runs first: what follows has more places to choose from
++   and keeps clear of the stubs (`Options.breakout`; off, `--no-breakout`).
+    **Dog-bones.** `Dogbone.place` puts vias in the gaps of area arrays for
+    their deep balls and their plane balls, each joined to its ball by a stub;
+    the via is the ball's end in its net's connections.
+@@ -285,8 +296,8 @@ This is the core (design 6 to 9, 12.2).
+    them, so the two nets of a pair are routed as any two nets are.
+ 8. **Result.** `redundant` chose what to draw of each net (a tree over
+    pads and vias, shortest wires first; a dog-bone's ball, stub and via are one
+-   piece, and its via is no dead end); a dog-bone of a routed net that no trace
+-   ends at is left off, the stubs of the others and of the plane vias are written as traces; `RoutingResult` with `Stats`, the diagnosis (`why`), the pairs' report (`pairs`) and the
++   piece, and its via is no dead end; so are a ball, its way out and its end); a dog-bone of a routed net that no trace
++   ends at is left off, the stubs of the others, of the ways out and of the plane vias are written as traces; `RoutingResult` with `Stats`, the diagnosis (`why`), the pairs' report (`pairs`) and the
+    `Kept` routing.
+ 
+ **Going on from a routing** (`Args.resume`, design 23a): the maps are built
+diff --git a/docs/development.md b/docs/development.md
+index 70c1468..3433f1b 100644
+--- a/docs/development.md
++++ b/docs/development.md
+@@ -170,7 +170,7 @@ Four kinds:
+ 
+ - **Behaviour tests** (`RouterTest`, `topo.SearchTest`, `topo.TopoStateTest`,
+   `topo.SitesTest`, `topo.CopyTest`, `io.IoTest`, `plan.ContextTest`,
+-  `plan.DogboneTest`, `plan.FanoutTest`, `realize.RelaxKernelTest` (the pull
++  `plan.DogboneTest`, `plan.BreakoutTest`, `plan.FanoutTest`, `realize.RelaxKernelTest` (the pull
+   kernel on rows captured from real boards), `LocalRulesTest`,
+   `ClassClearanceTest`, `OwnCopperTest`, `SessionTest`, `VizTest`,
+   `app.AppTest`, ...). They build
+diff --git a/improvement-plan-1.md b/improvement-plan-1.md
+index ee4874a..81cb160 100644
+--- a/improvement-plan-1.md
++++ b/improvement-plan-1.md
+@@ -516,6 +516,7 @@ about 1.75 h each, and `--heat 8` races them at once.
+ | 0946b42: with the last fill (a5a672e), the heats (7747e36), the locating grid (07133f0) | 71 | 52 / 19 | 1178 | 1:42 |
+ | the same with the search held to a window round its connection (not kept, below) | 80 | 61 / 19 | 1169 | 1:20 |
+ | 3b6cbcf (the way out of the array for open balls) with two drawing fixes that are not committed (below) | 70 | 51 / 19 | 1179 | 1:43 |
++| bac98b1 (the second fill after the vias are slid) with the ways out laid before routing (`plan.Breakout`, section 6) | 69 | 50 / 19 | 1180 | 1:55 |
+ 
+ The first row's SES is 9dd2507's byte for byte: eight variants at once give
+ the result of two heats of four in half the time, the grid changes nothing,
+@@ -528,7 +529,7 @@ a rule, 12 with no place for their via, 3 that fit at the end, 4 other.
+ **The way out for open balls** (`plan.Escape`, 3b6cbcf; third row): 19 balls
+ of U1 are ends of open connections. 6 got a trace to a via outside the array;
+ 9 have no gap with room left, 3 no place for the via, 1 would break a rule.
+-What it cannot do needs the ways out laid before the routing (section 6, item 1).
++What it cannot do is what `plan.Breakout` is for (section 6).
+ 
+ **Judged over perturbed runs** (nine boards, nine perturbations, 81 runs a
+ set; no run of any set has a violation; km11g-big is the board that moves):
+@@ -630,11 +631,22 @@ router that routes boards like it, so each item is a mechanism, not a setting.
+ 1. **Balls shut in on their own layer.** The second ring can leave only
+    between two balls of the outer row, one trace to a gap, and the
+    negotiation does not solve that matching: 8 or 9 such balls stay open in
+-   every run, and they are the hardest to finish by hand. Next: their ways
+-   out laid before routing, as a designer draws them first (a stub into a
+-   gap and out past the outer row, one to a gap, the router going on from its
+-   end). In work; a full run is to show what fixing the exits early costs
+-   further out.
++   every run, and they are the hardest to finish by hand. `plan.Breakout`
++   (2026-11-21) lays their ways out before routing: on the mainboard's
++   preparation all 40 get one, and nine power balls of the outer row then get
++   their plane via from the general fanout instead of a dog-bone.
++   The full run (fourth row of the table in section 5, one run): per variant
++   the eight leave 54, 66, 64, 59, 72, 61, 49 and 50 open, 475 in sum against
++   the control's 558, fewer in six and more in two. All 40 balls of the
++   second ring have copper out of the array; ten of their connections are
++   still open, each from its way out on. What it costs: seven connections of
++   the outer row are open (none before) and six of those balls have no copper
++   out. The diagnosis names the cause: gaps just outside the array, beside the
++   ends of the ways out, narrowed for good after a first drawing broke a rule
++   there. 19 of the 49 open connections now pass such a gap (13 before).
++   Next, either or both: the outer row gets its way out as well, so that every
++   ball out to the dog-bone depth leaves by construction; and a gap's
++   narrowing is given back when what broke the rule there has gone.
+ 2. **Traces drawn too near what they have no disc for** (about a quarter of
+    what is open: "taken off for a rule", and the gaps narrowed after it). A
+    wire is pulled taut round discs at the corners of the map it passes. With
+diff --git a/src/main/java/to/etc/weaveengine/Router.java b/src/main/java/to/etc/weaveengine/Router.java
+index b57a69f..b2e4303 100644
+--- a/src/main/java/to/etc/weaveengine/Router.java
++++ b/src/main/java/to/etc/weaveengine/Router.java
+@@ -25,6 +25,7 @@ import to.etc.weaveengine.board.Rules;
+ import to.etc.weaveengine.geom.Geo;
+ import to.etc.weaveengine.geom.Spatial;
+ import to.etc.weaveengine.io.Kicad;
++import to.etc.weaveengine.plan.Breakout;
+ import to.etc.weaveengine.plan.Candidates;
+ import to.etc.weaveengine.plan.Candidates.Candidate;
+ import to.etc.weaveengine.plan.Commit;
+@@ -277,6 +278,14 @@ public final class Router {
+       board = n.board();
+       necked = n.said();
+     }
++    // the ways out of the area arrays for the balls shut in on their own layer (plan.Breakout)
++    Dogbone.Result broken = new Dogbone.Result(board, List.of(), "");
++    if (options.breakout) {
++      broken =
++          Breakout.place(
++              board, options.dogbone && options.vias ? options.dogboneDepth : Integer.MAX_VALUE);
++      board = broken.board();
++    }
+     Dogbone.Result boned = new Dogbone.Result(board, List.of(), "");
+     if (options.dogbone && options.vias) {
+       boned = Dogbone.place(board, options.dogboneDepth);
+@@ -372,7 +381,9 @@ public final class Router {
+     for (Escape.Made m : escapes) {
+       viaPads.remove(m.via()); // (where routing by hand starts, not a dead end)
+     }
+-    Set<Integer> loops = redundant(ctx, lines, viaPads, boned.bones());
++    List<Dogbone.Bone> stubs = new ArrayList<>(broken.bones());
++    stubs.addAll(boned.bones());
++    Set<Integer> loops = redundant(ctx, lines, viaPads, stubs);
+     Map<Integer, List<double[]>> kept = new LinkedHashMap<>();
+     for (var e : lines.entrySet()) { // (not a piece of no length)
+       if (!loops.contains(e.getKey()) && Relax.polylineLength(e.getValue()) > 1e-9) {
+@@ -424,7 +435,8 @@ public final class Router {
+     }
+     List<Dogbone.Bone> bones = new ArrayList<>();
+     Set<Integer> dropped = new HashSet<>();
+-    List<Dogbone.Bone> placed = new ArrayList<>(boned.bones());
++    List<Dogbone.Bone> placed = new ArrayList<>(broken.bones());
++    placed.addAll(boned.bones());
+     placed.addAll(planedFirst.bones());
+     for (Dogbone.Bone b : placed) {
+       if (board.planeNets.contains(b.net())
+@@ -641,8 +653,17 @@ public final class Router {
+     stats.buriedPads = List.copyOf(buried);
+     stats.narrowed = narrowed;
+     stats.necked = necked;
+-    stats.dogbones = bones.size() - planedFirst.bones().size();
++    Set<Integer> dogboned = new HashSet<>(); // (the balls with a dog-bone: not a way out, not a plane via)
++    for (Dogbone.Bone b : boned.bones()) {
++      dogboned.add(b.ball());
++    }
++    int keptBones = 0;
++    for (Dogbone.Bone b : bones) {
++      keptBones += dogboned.contains(b.ball()) ? 1 : 0;
++    }
++    stats.dogbones = keptBones;
+     stats.dogboned = boned.said();
++    stats.brokenOut = broken.said();
+     int first = 0;
+     for (Pad p : work.pads) {
+       first += p.isVia && p.fanout && p.boneOf >= 0 ? 1 : 0;
+diff --git a/src/main/java/to/etc/weaveengine/RoutingResult.java b/src/main/java/to/etc/weaveengine/RoutingResult.java
+index 903e665..adb6171 100644
+--- a/src/main/java/to/etc/weaveengine/RoutingResult.java
++++ b/src/main/java/to/etc/weaveengine/RoutingResult.java
+@@ -98,6 +98,9 @@ public final class RoutingResult implements Ses.Routed {
+     /** Where they were put ("": nowhere). */
+     public String dogboned = "";
+ 
++    /** The ways out of area arrays laid before routing, and where ({@code plan.Breakout}; "": none). */
++    public String brokenOut = "";
++
+     /** Vias placed to join pads to their net's plane ({@code plan.Fanout}). */
+     public int fanout;
+ 
+diff --git a/src/main/java/to/etc/weaveengine/app/MainWindow.java b/src/main/java/to/etc/weaveengine/app/MainWindow.java
+index 5ece1a2..99fe2a8 100644
+--- a/src/main/java/to/etc/weaveengine/app/MainWindow.java
++++ b/src/main/java/to/etc/weaveengine/app/MainWindow.java
+@@ -880,6 +880,9 @@ public final class MainWindow {
+     if (!stats.narrowed.isEmpty()) {
+       say(Cli.narrowedNote(stats.narrowed, routedDesign.netNames()));
+     }
++    if (!stats.brokenOut.isEmpty()) {
++      say(stats.brokenOut);
++    }
+     if (!stats.dogboned.isEmpty()) {
+       say(stats.dogboned + "; " + stats.dogbones + " kept");
+     }
+diff --git a/src/main/java/to/etc/weaveengine/board/Pad.java b/src/main/java/to/etc/weaveengine/board/Pad.java
+index 2c7cb26..92f3b83 100644
+--- a/src/main/java/to/etc/weaveengine/board/Pad.java
++++ b/src/main/java/to/etc/weaveengine/board/Pad.java
+@@ -42,6 +42,13 @@ public final class Pad {
+   /** The stub or the via of a dog-bone: the pad id of the ball it belongs to; -1 for none. */
+   public int boneOf = -1;
+ 
++  /**
++   * The end of a way out of an area array laid before the routing ({@code plan.Breakout}): a round
++   * of the trace's width where the stub stops, on the ball's layer. It stands for the ball as a
++   * dog-bone's via does, though it is no via.
++   */
++  public boolean stubEnd;
++
+   public Pad(int padId, int netId, Polygon shape) {
+     this.padId = padId;
+     this.netId = netId;
+@@ -64,6 +71,7 @@ public final class Pad {
+     p.anchor = anchor == null ? null : anchor.clone();
+     p.boned = boned;
+     p.boneOf = boneOf;
++    p.stubEnd = stubEnd;
+     return p;
+   }
+ 
+@@ -75,11 +83,11 @@ public final class Pad {
+   }
+ 
+   /**
+-   * Whether the pad is one its net's connections are made to: not a ball whose dog-bone via stands
+-   * for it, nor the stub of a dog-bone.
++   * Whether the pad is one its net's connections are made to: not a ball whose dog-bone via (or
++   * the end of whose way out) stands for it, nor the stub of either.
+    */
+   public boolean terminal() {
+-    return boned < 0 && (boneOf < 0 || isVia);
++    return boned < 0 && (boneOf < 0 || isVia || stubEnd);
+   }
+ 
+   public boolean on(int layer) {
+diff --git a/src/main/java/to/etc/weaveengine/cli/Cli.java b/src/main/java/to/etc/weaveengine/cli/Cli.java
+index f75eab3..bd6a0a7 100644
+--- a/src/main/java/to/etc/weaveengine/cli/Cli.java
++++ b/src/main/java/to/etc/weaveengine/cli/Cli.java
+@@ -194,6 +194,7 @@ public final class Cli {
+     public boolean fanoutLast;
+     public boolean noDogbone;
+     public boolean noEscape;
++    public boolean noBreakout;
+     public boolean routePowerLayers;
+     public Integer dogboneDepth;
+     public boolean noNarrowing;
+@@ -227,7 +228,7 @@ public final class Cli {
+   static final String USAGE =
+       "usage: weaveengine [-h] [--version] [-o OUTPUT] [--layers LAYER [LAYER ...]] [--svg SVG]\n"
+           + "                   [--no-vias] [--no-teardrops] [--no-fanout] [--fanout-last]\n"
+-          + "                   [--no-dogbone] [--no-escape]\n"
++          + "                   [--no-dogbone] [--no-escape] [--no-breakout]\n"
+           + "                   [--dogbone-depth N] [--route-power-layers] [--no-narrowing]\n"
+           + "                   [--no-ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
+           + "                   [--trace-width MM] [--clearance MM] [--via DIAMETER DRILL]\n"
+@@ -256,6 +257,9 @@ public final class Cli {
+           + "                        for the pads that had no place then)\n"
+           + "  --no-dogbone          no vias put in the gaps of a BGA's balls before routing\n"
+           + "                        (the router then looks for room for its own vias)\n"
++          + "  --no-breakout         no way out laid before routing for a BGA ball that is shut\n"
++          + "                        in on its own layer (default: a stub between the balls\n"
++          + "                        outside it, to past the outer row; routing starts there)\n"
+           + "  --no-escape           a BGA ball whose connection stays open gets no trace out of\n"
+           + "                        the array (default: one to a via outside it, to start\n"
+           + "                        routing by hand from)\n"
+@@ -301,6 +305,7 @@ public final class Cli {
+           "--fanout-last",
+           "--no-dogbone",
+           "--no-escape",
++          "--no-breakout",
+           "--route-power-layers",
+           "--dogbone-depth",
+           "--no-narrowing",
+@@ -442,6 +447,7 @@ public final class Cli {
+         case "--fanout-last" -> a.fanoutLast = true;
+         case "--no-dogbone" -> a.noDogbone = true;
+         case "--no-escape" -> a.noEscape = true;
++        case "--no-breakout" -> a.noBreakout = true;
+         case "--route-power-layers" -> a.routePowerLayers = true;
+         case "--dogbone-depth" -> a.dogboneDepth = intArg(name, one.get());
+         case "--no-narrowing" -> a.noNarrowing = true;
+@@ -685,6 +691,7 @@ public final class Cli {
+     options.fanoutFirst = !args.fanoutLast;
+     options.dogbone = !args.noDogbone;
+     options.escape = !args.noEscape;
++    options.breakout = !args.noBreakout;
+     options.planes = !args.routePowerLayers;
+     if (args.dogboneDepth != null) {
+       options.dogboneDepth = args.dogboneDepth;
+@@ -700,6 +707,7 @@ public final class Cli {
+       case VIA -> "a via of " + net;
+       case PLANE_VIA -> b.name().isEmpty() ? "a plane via of " + net : "the plane via of " + b.name();
+       case DOGBONE -> "the dog-bone of " + b.name();
++      case WAY_OUT -> "the way out of " + b.name();
+       case PAD -> "pad " + b.name();
+       case COPPER -> b.net() >= 0 ? "fixed copper of " + net : "a keepout";
+       case EDGE -> "the board's edge";
+@@ -1175,6 +1183,9 @@ public final class Cli {
+     if (!stats.necked.isEmpty()) {
+       out.println("  " + stats.necked);
+     }
++    if (!stats.brokenOut.isEmpty()) {
++      out.println("  " + stats.brokenOut);
++    }
+     if (!stats.dogboned.isEmpty()) {
+       out.println("  " + stats.dogboned + "; " + stats.dogbones + " kept");
+     }
+diff --git a/src/main/java/to/etc/weaveengine/plan/Diagnosis.java b/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
+index 0b3dc4c..05c3a1f 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
++++ b/src/main/java/to/etc/weaveengine/plan/Diagnosis.java
+@@ -81,6 +81,8 @@ public final class Diagnosis {
+     PLANE_VIA,
+     /** The via or stub of a dog-bone of a routed net. */
+     DOGBONE,
++    /** The stub of a way out of an area array laid before the routing ({@code Breakout}). */
++    WAY_OUT,
+     /** A pad of the board. */
+     PAD,
+     /** Fixed copper or a keepout of the board. */
+@@ -90,14 +92,14 @@ public final class Diagnosis {
+ 
+     /** Whether the router put it there itself, so that it could give way. */
+     public boolean own() {
+-      return this == WIRE || this == VIA || this == PLANE_VIA || this == DOGBONE;
++      return this == WIRE || this == VIA || this == PLANE_VIA || this == DOGBONE || this == WAY_OUT;
+     }
+   }
+ 
+   /**
+    * Something in the way. {@code id}: the connection of a wire, the pad id of a via or pad, else of
+-   * no meaning. {@code name}: a pad's name; for a plane via or dog-bone the name of the pad it
+-   * serves; else empty.
++   * no meaning. {@code name}: a pad's name; for a plane via, dog-bone or way out the name of the
++   * pad it serves; else empty.
+    */
+   public record Blocker(Kind kind, int id, int net, String name) {}
+ 
+@@ -480,8 +482,10 @@ public final class Diagnosis {
+   static Blocker of(Board board, Pad p, Map<Integer, Pad> byId) {
+     if (p.boneOf >= 0) {
+       Pad served = byId.get(p.boneOf);
++      Pad stands = served == null ? null : byId.get(served.boned);
++      boolean wayOut = p.stubEnd || (stands != null && stands.stubEnd);
+       return new Blocker(
+-          board.planeNets.contains(p.netId) ? Kind.PLANE_VIA : Kind.DOGBONE,
++          board.planeNets.contains(p.netId) ? Kind.PLANE_VIA : wayOut ? Kind.WAY_OUT : Kind.DOGBONE,
+           p.padId,
+           p.netId,
+           served == null ? "" : served.name);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Dogbone.java b/src/main/java/to/etc/weaveengine/plan/Dogbone.java
+index 56e4e73..6c58b8d 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Dogbone.java
++++ b/src/main/java/to/etc/weaveengine/plan/Dogbone.java
+@@ -147,6 +147,65 @@ public final class Dogbone {
+     return ((long) i << 32) ^ (j & 0xffffffffL);
+   }
+ 
++  /**
++   * An area array of the board: the part, its balls, the layer they are on, their lattice and its
++   * extent.
++   */
++  record Field(
++      Component comp, List<Pad> balls, int layer, Lattice lat, int imin, int imax, int jmin, int jmax) {
++    /** The ring ball {@code k} is in: 1 the outer row, counted by the lattice's extent. */
++    int ring(int k) {
++      int i = lat.at()[k][0];
++      int j = lat.at()[k][1];
++      return 1 + Math.min(Math.min(i - imin, imax - i), Math.min(j - jmin, jmax - j));
++    }
++  }
++
++  /**
++   * The area arrays of the board: the parts whose pads are all on one layer, at least {@link
++   * #LEAST} of them, an array ({@code Router.array}) and on a lattice.
++   */
++  static List<Field> fields(Board board) {
++    Map<Integer, Pad> byId = new HashMap<>();
++    for (Pad p : board.pads) {
++      byId.put(p.padId, p);
++    }
++    List<Field> out = new ArrayList<>();
++    for (Component comp : board.components) {
++      List<Pad> balls = new ArrayList<>();
++      for (int id : comp.pads) {
++        Pad p = byId.get(id);
++        if (p != null && !p.isVia && p.layers != null && p.layers.size() == 1) {
++          balls.add(p);
++        }
++      }
++      if (balls.size() < LEAST || balls.size() != comp.pads.size() || !Router.array(balls)) {
++        continue;
++      }
++      int layer = balls.get(0).layers.iterator().next();
++      boolean oneLayer = true;
++      for (Pad p : balls) {
++        oneLayer &= p.layers.contains(layer);
++      }
++      Lattice lat = oneLayer ? lattice(balls) : null;
++      if (lat == null) {
++        continue;
++      }
++      int imin = Integer.MAX_VALUE;
++      int imax = Integer.MIN_VALUE;
++      int jmin = Integer.MAX_VALUE;
++      int jmax = Integer.MIN_VALUE;
++      for (int[] ij : lat.at()) {
++        imin = Math.min(imin, ij[0]);
++        imax = Math.max(imax, ij[0]);
++        jmin = Math.min(jmin, ij[1]);
++        jmax = Math.max(jmax, ij[1]);
++      }
++      out.add(new Field(comp, balls, layer, lat, imin, imax, jmin, jmax));
++    }
++    return out;
++  }
++
+   /** A ball that wants a via, and the gaps where one may stand with their costs. */
+   private record Want(Pad ball, int layer, boolean plane, int depth, List<int[]> gaps) {}
+ 
+@@ -200,36 +259,15 @@ public final class Dogbone {
+     }
+     List<Bone> bones = new ArrayList<>();
+     List<String> said = new ArrayList<>();
+-    for (Component comp : board.components) {
+-      List<Pad> balls = new ArrayList<>();
+-      for (int id : comp.pads) {
+-        Pad p = byId.get(id);
+-        if (p != null && !p.isVia && p.layers != null && p.layers.size() == 1) {
+-          balls.add(p);
+-        }
+-      }
+-      if (balls.size() < LEAST || balls.size() != comp.pads.size() || !Router.array(balls)) {
+-        continue;
+-      }
+-      int layer = balls.get(0).layers.iterator().next();
+-      boolean oneLayer = true;
+-      for (Pad p : balls) {
+-        oneLayer &= p.layers.contains(layer);
+-      }
+-      Lattice lat = oneLayer ? lattice(balls) : null;
+-      if (lat == null) {
+-        continue;
+-      }
+-      int imin = Integer.MAX_VALUE;
+-      int imax = Integer.MIN_VALUE;
+-      int jmin = Integer.MAX_VALUE;
+-      int jmax = Integer.MIN_VALUE;
+-      for (int[] ij : lat.at()) {
+-        imin = Math.min(imin, ij[0]);
+-        imax = Math.max(imax, ij[0]);
+-        jmin = Math.min(jmin, ij[1]);
+-        jmax = Math.max(jmax, ij[1]);
+-      }
++    for (Field f : fields(board)) {
++      Component comp = f.comp();
++      List<Pad> balls = f.balls();
++      int layer = f.layer();
++      Lattice lat = f.lat();
++      int imin = f.imin();
++      int imax = f.imax();
++      int jmin = f.jmin();
++      int jmax = f.jmax();
+       double ci = (imin + imax) / 2.0;
+       double cj = (jmin + jmax) / 2.0;
+ 
+diff --git a/src/main/java/to/etc/weaveengine/plan/Escape.java b/src/main/java/to/etc/weaveengine/plan/Escape.java
+index 3e5d96f..0e11dff 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Escape.java
++++ b/src/main/java/to/etc/weaveengine/plan/Escape.java
+@@ -167,6 +167,11 @@ public final class Escape {
+       }
+       out.add(roots);
+     }
++    for (Pad p : board.pads) { // a way out laid before the routing (plan.Breakout) is one
++      if (p.stubEnd && arrayOf.containsKey(p.padId)) {
++        out.get(arrayOf.get(p.padId)).add(root(parent, p.padId));
++      }
++    }
+     Set<Integer> done = new HashSet<>();
+     for (int w : new TreeSet<>(ctx.unrouted)) {
+       Connection c = ctx.conns.get(w);
+diff --git a/src/main/java/to/etc/weaveengine/plan/Options.java b/src/main/java/to/etc/weaveengine/plan/Options.java
+index 157caec..d73f774 100644
+--- a/src/main/java/to/etc/weaveengine/plan/Options.java
++++ b/src/main/java/to/etc/weaveengine/plan/Options.java
+@@ -64,6 +64,12 @@ public final class Options {
+    */
+   public boolean escape = true;
+ 
++  /**
++   * A ball of an area array that is shut in on its own layer and gets no dog-bone has its way out
++   * between the balls outside it laid before routing ({@link Breakout}).
++   */
++  public boolean breakout = true;
++
+   /** From which ring of an array a ball of a routed net gets a dog-bone. */
+   public int dogboneDepth = Dogbone.DEPTH;
+ 
+@@ -117,6 +123,7 @@ public final class Options {
+     o.fanoutFirst = fanoutFirst;
+     o.dogbone = dogbone;
+     o.escape = escape;
++    o.breakout = breakout;
+     o.dogboneDepth = dogboneDepth;
+     o.teardrops = teardrops;
+     o.teardropMaxLength = teardropMaxLength;
+diff --git a/src/test/java/to/etc/weaveengine/RouterTest.java b/src/test/java/to/etc/weaveengine/RouterTest.java
+index fe8566d..b8d0db6 100644
+--- a/src/test/java/to/etc/weaveengine/RouterTest.java
++++ b/src/test/java/to/etc/weaveengine/RouterTest.java
+@@ -1799,7 +1799,8 @@ class RouterTest {
+           }
+         }
+       } else if (p.padId < 36) {
+-        assertEquals(-1, p.boned);
++        // (the outer row has nothing; the second ring its way out, which is no via)
++        assertTrue(p.boned < 0 || pads.get(p.boned).stubEnd);
+       }
+     }
+     assertEquals(4, stubs);
+@@ -1906,6 +1907,58 @@ class RouterTest {
+     assertEquals(result.vias.size() - 1, without.vias.size());
+   }
+ 
++  /**
++   * The balls of the second ring of an array are routed from the end of the way out laid for them
++   * before routing: the stub is drawn as a trace of the ball's net from the ball to past the outer
++   * row, the connection's trace starts where it ends, and the board is routed in full and clean.
++   * Switched off, nothing of it is there.
++   */
++  @Test
++  void aBallOfTheSecondRingIsRoutedFromItsWayOut() {
++    Board board = to.etc.weaveengine.plan.DogboneTest.bga(6, Set.of());
++    RoutingResult result = route(board, new Options());
++    assertEquals("ways out laid before routing at U1 12 of 12", result.stats.brokenOut);
++    assertEquals(List.of(), result.unrouted);
++    assertClean(board, result);
++    Map<Integer, Pad> pads = pads(result.board);
++    int ends = 0;
++    for (Pad end : pads.values()) {
++      if (!end.stubEnd) {
++        continue;
++      }
++      ends++;
++      Pad ball = pads.get(end.boneOf);
++      assertEquals(end.padId, ball.boned);
++      // a trace of the net ends on the stub's end, and none on the ball
++      boolean from = false;
++      for (Connection c : result.connections.values()) {
++        if (c.layer != null) {
++          from |= c.src == end.padId || c.dst == end.padId;
++          assertTrue(c.src != ball.padId && c.dst != ball.padId);
++        }
++      }
++      assertTrue(from, () -> "no trace from the way out of " + ball.name);
++      // the stub is drawn: a line of the ball's net from the ball's centre to the end's
++      boolean drawn = false;
++      for (var e : result.polylines.entrySet()) {
++        List<double[]> line = e.getValue();
++        drawn |=
++            result.wireNet.get(e.getKey()) == ball.netId
++                && dist(line.get(0), ball.centre()) < 1e-9
++                && dist(line.get(line.size() - 1), end.centre()) < 1e-9;
++      }
++      assertTrue(drawn, () -> "the way out of " + ball.name + " is not drawn");
++      assertFalse(result.vias.contains(end));
++    }
++    assertEquals(12, ends);
++    Options off = new Options();
++    off.breakout = false;
++    RoutingResult without = route(board, off);
++    assertEquals("", without.stats.brokenOut);
++    assertEquals(List.of(), without.unrouted);
++    assertEquals(0, pads(without.board).values().stream().filter(q -> q.stubEnd).count());
++  }
++
+   /**
+    * Ground poured on the back only: each front pad of ground gets a via beside it, inside the pour,
+    * joined by a short trace; a pad the pour reaches on its own layer gets none, and the signal is
