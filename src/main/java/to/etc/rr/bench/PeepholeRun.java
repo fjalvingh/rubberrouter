@@ -124,6 +124,7 @@ public final class PeepholeRun {
       if (Math.abs(v.diameter() - board.rules.viaDiameter(p.netId)) > 1e-6) {
         p.drill = v.drill();
       }
+      p.clearance = board.rules.viaClearance(p); // (what its hole asks beyond its ring, as the router's own have it)
       vias.add(p);
     }
     Set<Integer> pairs = new HashSet<>();

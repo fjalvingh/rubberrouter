@@ -813,3 +813,18 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - The floor is taken out for custom rules; it stays for the net classes. The 17 boards of `boards/` and `boards-large/` are read as before.
   - **`seven` then** (`runs-t48b`): KiCad 4, 4, 4, 5, 5 open for 6, 6, 6, 6, 7, no error in any. The kept result gains; the sum over the variants does not move (371 for 366 over the five seeds).
   - The whole check (`runs/day23/check-t48b`): 462 tests, the twelve sessions the same, KiCad as recorded.
+- **2026-12-23 11:03 to 13:24: T49, a rule check after the last two passes and their plane guard** (C7, C15):
+  - **Measured first**: a check of its own (`realize.LastCheck`) before and after the passes. **Neither broke a rule or parted a plane on any board**: seven boards routed (pic-programmer,
+    pico-vga, juno-chorus, lily58-pro, rp2040-minimal, rp2040-devboard, km11g-small) or tidied by `PeepholeRun` from stored runs (the mainboard `mb4-s1`, `mb4-s2`, `mbg-s1`; Glasgow
+    `glasgow-on`, `glasgow-os-s0`; CPArti `cparti-on`, `cparti-c0`; ulx3s `u4-s1`). The review had both effects as suspected: they are not shown.
+  - **True of the code all the same**: the pass took the planes' state after its changes of layer (`Peephole.hops`), so a plane parted by one was not seen. The mainboard has 2 or 3 such runs.
+  - **A fault of the tool**: `bench.PeepholeRun` gave the vias without what their hole asks beyond the ring, and so made 154 rule breaks on Glasgow and 129 on CPArti that the router does not
+    make. Mended; figures of 2026-12-18 made by it on boards whose hole clearance goes beyond the clearance are to be read with that in mind.
+  - **Built**: `PeepholePass.guarded` (what is broken that was not before: the pass made again with those nets left alone; a plane parted: again without changes of layer, then with the nets in its
+    pours left alone; after three times more the routing stays untidied, with a warning); `SpokeTraces.guarded` (a trace that breaks a rule or lies in the pour of a net whose plane is parted is
+    taken out). The planes by the stricter of the two estimates (`Planes.strict`), the counts and the pass's own guard as they were. `LastCheckTest`, six tests.
+  - **The cost**: a rule check 0.02 to 2 s, a count of the planes 0.1 to 10 s, each two to four times a run.
+  - **Inside the router**: the whole check (`runs/day23/check-t49`: 468 tests, the twelve sessions the same, KiCad as recorded), and Glasgow and the mainboard, one variant each
+    (`chatelet:rr-wide/runs-t49`): the guard found nothing to do. KiCad 16 and 20 open (one variant: not to be read against the baselines).
+  - **Found on the way: T62.** That Glasgow has two pairs of vias with holes 0.230 and 0.239 mm apart where 0.25 is asked. `LastCheck` sees both in the result and had nothing new to report after the
+    tidy pass: the routing made them.

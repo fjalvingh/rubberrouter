@@ -202,6 +202,11 @@ public final class Peephole {
 
   /** {@code traces} and {@code vias} of {@code board} tidied ({@code given}: the board as read, with every pour); the nets {@code not} (the pairs') left as they are. */
   public static Result tidy(Board given, Board board, List<Trace> traces, List<Pad> vias, Set<Integer> not) {
+    return tidy(given, board, traces, vias, not, true);
+  }
+
+  /** The same; without {@code hops} no run is laid on another layer. */
+  public static Result tidy(Board given, Board board, List<Trace> traces, List<Pad> vias, Set<Integer> not, boolean hops) {
     Peephole p = new Peephole(given, board, vias, not);
     long t = System.nanoTime();
     p.take(traces);
@@ -209,7 +214,9 @@ public final class Peephole {
     t = took("the runs", t);
     p.leftovers();
     t = took("leftovers", t);
-    p.hops();
+    if (hops) {
+      p.hops();
+    }
     p.refix();
     t = took("layers", t);
     p.offPads();

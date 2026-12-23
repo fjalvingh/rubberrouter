@@ -400,6 +400,12 @@ A via that has to stay on a pad of its net is warned of
 asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes (`SpokeTraces`;
 [the switches of the planes](../switches/planes/index.md#we-planes-spoketraces)). Nothing of the routing moves.
 
+**Both are checked afterwards** (`LastCheck`), by a measure apart from their own: every trace at the width it is
+written with, every via and every teardrop against the rules, and each copper zone for whether it still joins what
+it joined. If the tidy pass broke a rule or parted a zone, it is made again with the nets there left alone, and
+given up if that does not help; a trace into the fill that did is taken out again. On the boards tried so far it
+has not had to act.
+
 Then the session file (SES) is written, and measured against the rules once more.
 
 ## 13. Differential pairs

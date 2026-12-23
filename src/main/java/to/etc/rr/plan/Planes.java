@@ -156,6 +156,23 @@ public final class Planes {
     return out;
   }
 
+  /**
+   * The count of the nets {@code only} by the stricter estimate of the fill, the one {@link #starved}
+   * is made with: what a pad and a via's hole ask of their own, the areas that keep a fill out, and the
+   * spokes laid the CAD tool's way. To compare a routing with itself after a change (the lines as
+   * {@link #count}).
+   */
+  public static List<Count> strict(
+      Board given,
+      Board work,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Map<Integer, Double> wireCap,
+      java.util.Set<Integer> only) {
+    return count(given, work, lines, wireNet, wireLayer, wireCap, only, new Spokes());
+  }
+
   /** What {@link #starved} gathers while the fills are made: the spokes by pad and layer, the fills by net and layer. */
   private static final class Spokes {
     final Map<Integer, Map<Integer, Integer>> counted = new LinkedHashMap<>();

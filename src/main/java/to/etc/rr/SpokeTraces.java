@@ -1,7 +1,9 @@
 package to.etc.rr;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -12,10 +14,12 @@ import org.locationtech.jts.geom.prep.PreparedGeometry;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
+import to.etc.rr.board.Pour;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Ses;
 import to.etc.rr.plan.Planes;
 import to.etc.rr.realize.Drc;
+import to.etc.rr.realize.LastCheck;
 import to.etc.rr.realize.Relax;
 
 /**
@@ -113,22 +117,16 @@ public final class SpokeTraces {
     }
     List<Laid> laid = lay(work, starved, lines, nets, layers);
 
-    Map<Integer, List<double[]>> polylines = new LinkedHashMap<>(r.polylines);
-    Map<Integer, Integer> wireNet = new LinkedHashMap<>(r.wireNet);
-    Map<Integer, Integer> wireLayer = new LinkedHashMap<>(r.wireLayer);
-    double more = 0.0;
-    Set<Integer> pads = new HashSet<>();
-    for (Laid l : laid) {
-      int w = next++;
-      polylines.put(w, l.line());
-      wireNet.put(w, l.pad().netId);
-      wireLayer.put(w, l.layer());
-      more += Relax.polylineLength(l.line());
-      pads.add(l.pad().padId);
-    }
     int lacking = 0;
     for (Planes.Starved s : starved) {
       lacking += Planes.LEAST_SPOKES - s.spokes();
+    }
+    RoutingResult res = guarded(given, r, laid, next);
+    double more = 0.0;
+    Set<Integer> pads = new HashSet<>();
+    for (Laid l : laid) {
+      more += Relax.polylineLength(l.line());
+      pads.add(l.pad().padId);
     }
     System.err.println(
         String.format(
@@ -139,26 +137,79 @@ public final class SpokeTraces {
     if (laid.isEmpty()) {
       return r;
     }
-    RoutingResult res = r.redrawn(r.board, polylines, wireNet, wireLayer, r.vias, r.teardrops);
-    res.wireCap = r.wireCap;
-    res.wireWidth = r.wireWidth;
-    res.widthNet = r.widthNet;
-    res.wirePads = r.wirePads;
     res.stats.copper += more;
     if (Router.PLANES) {
       Map<Integer, List<double[]>> all = new LinkedHashMap<>(lines);
       Map<Integer, Integer> allNet = new LinkedHashMap<>(nets);
       Map<Integer, Integer> allLayer = new LinkedHashMap<>(layers);
-      for (var e : polylines.entrySet()) {
-        if (!all.containsKey(e.getKey()) && wireLayer.get(e.getKey()) != null) {
+      for (var e : res.polylines.entrySet()) {
+        if (!all.containsKey(e.getKey()) && res.wireLayer.get(e.getKey()) != null) {
           all.put(e.getKey(), e.getValue());
-          allNet.put(e.getKey(), wireNet.get(e.getKey()));
-          allLayer.put(e.getKey(), wireLayer.get(e.getKey()));
+          allNet.put(e.getKey(), res.wireNet.get(e.getKey()));
+          allLayer.put(e.getKey(), res.wireLayer.get(e.getKey()));
         }
       }
       res.planes = List.copyOf(Planes.count(given, work, all, allNet, allLayer, caps));
     }
     res.stats.timeTotal += (System.nanoTime() - t0) / 1e9;
+    return res;
+  }
+
+  /**
+   * {@code r} with the traces {@code laid} (wires from {@code next} on), checked ({@link LastCheck}):
+   * one that breaks a rule is taken out of {@code laid}, and where the plane of a net is parted every
+   * one that lies in a pour of it on its layer.
+   */
+  static RoutingResult guarded(Board given, RoutingResult r, List<Laid> laid, int next) {
+    if (laid.isEmpty()) {
+      return r;
+    }
+    List<LastCheck.Fault> had = LastCheck.faults(given, r);
+    Map<Integer, Integer> open = LastCheck.open(given, r);
+    while (!laid.isEmpty()) {
+      RoutingResult res = with(r, laid, next);
+      Set<Laid> out = Collections.newSetFromMap(new IdentityHashMap<>());
+      for (LastCheck.Fault f : LastCheck.fresh(had, LastCheck.faults(given, res))) {
+        for (int w : new int[] {f.wireA(), f.wireB()}) {
+          if (w >= next) {
+            out.add(laid.get(w - next));
+          }
+        }
+      }
+      int broke = out.size();
+      List<Pour> pours = new ArrayList<>(given.pours);
+      pours.addAll(given.loosePours);
+      for (int net : LastCheck.parted(open, LastCheck.open(given, res))) {
+        for (Laid l : laid) {
+          if (l.pad().netId != net && pours.stream().anyMatch(p -> p.net() == net && p.layer() == l.layer() && p.outline().intersects(Geo.line(l.line())))) {
+            out.add(l);
+          }
+        }
+      }
+      if (out.isEmpty()) {
+        return res;
+      }
+      System.err.println("spoke traces: " + some(out.size(), "trace") + " taken out again (" + broke + " broke a rule, " + (out.size() - broke) + " may part a plane)");
+      laid.removeIf(out::contains);
+    }
+    return r;
+  }
+
+  private static RoutingResult with(RoutingResult r, List<Laid> laid, int next) {
+    Map<Integer, List<double[]>> polylines = new LinkedHashMap<>(r.polylines);
+    Map<Integer, Integer> wireNet = new LinkedHashMap<>(r.wireNet);
+    Map<Integer, Integer> wireLayer = new LinkedHashMap<>(r.wireLayer);
+    int w = next;
+    for (Laid l : laid) {
+      polylines.put(w, l.line());
+      wireNet.put(w, l.pad().netId);
+      wireLayer.put(w++, l.layer());
+    }
+    RoutingResult res = r.redrawn(r.board, polylines, wireNet, wireLayer, r.vias, r.teardrops);
+    res.wireCap = r.wireCap;
+    res.wireWidth = r.wireWidth;
+    res.widthNet = r.widthNet;
+    res.wirePads = r.wirePads;
     return res;
   }
 

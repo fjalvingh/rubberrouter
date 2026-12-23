@@ -1,0 +1,302 @@
+package to.etc.rr.realize;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.LineString;
+import to.etc.rr.board.Board;
+import to.etc.rr.board.Locals;
+import to.etc.rr.board.Pad;
+import to.etc.rr.board.Pour;
+import to.etc.rr.board.Rules;
+import to.etc.rr.geom.Geo;
+import to.etc.rr.geom.Spatial;
+import to.etc.rr.io.Ses;
+import to.etc.rr.plan.Planes;
+
+/**
+ * The rules checked on a whole routing as the session will have it: every trace at the width it is
+ * written with, the traces that fill its teardrops, every via. For the passes that change the
+ * copper after the routing's own last check ({@code PeepholePass}, {@code SpokeTraces}): what one of
+ * them broke is what is broken after it and was not before ({@link #fresh}).
+ *
+ * <p>Measured against the board's own rules, the routing margin taken off, and apart from the code of
+ * those passes: each stretch of one width and one set of areas against the pads, the fixed copper,
+ * the board's edge and the other traces; each via against foreign copper and other holes.
+ */
+public final class LastCheck {
+  private LastCheck() {}
+
+  /** mm: what may be short of a rule: the session file's resolution, and what a trace is simplified by. */
+  static final double SLACK = 6e-4;
+
+  /** mm: two faults of the same nets this near each other are one. */
+  static final double SAME = 0.5;
+
+  /** Traces a piece holds at most this many segments of: long ones have boxes that reach everything. */
+  private static final int CHUNK = 24;
+
+  /**
+   * One rule broken: "trace-copper", "trace-edge", "trace-trace", "via-copper" or "holes"; the two
+   * nets ({@code b} -1: none) and traces (-1: no trace), the gap there is and the one asked, and where.
+   */
+  public record Fault(String kind, int layer, int a, int b, int wireA, int wireB, double gap, double need, double[] at) {
+    /** Said with the names of {@code board}. */
+    public String said(Board board) {
+      return String.format(
+          Locale.ROOT, "%s of %s%s on %s at (%.3f, %.3f): %.4f mm where %.4f is asked", kind, board.netNames.getOrDefault(a, "no net"),
+          b < 0 ? "" : " and " + board.netNames.getOrDefault(b, "net " + b), board.layers.get(layer), at[0], at[1], gap, need);
+    }
+  }
+
+  private record Piece(int wire, int net, LineString line, double half, Locals.Side side) {}
+
+  /** What is broken in {@code r}, a routing of {@code given} (the board as read), layer by layer. */
+  public static List<Fault> faults(Board given, Ses.Routed r) {
+    List<Fault> out = new ArrayList<>();
+    Board board = board(given, r);
+    Rules rules = board.rules;
+    List<Pad> vias = board.pads.subList(given.pads.size(), board.pads.size());
+    for (int layer = 0; layer < board.layers.size(); layer++) {
+      List<Piece> pieces = new ArrayList<>();
+      for (var e : r.polylines().entrySet()) {
+        Integer on = r.wireLayer().get(e.getKey());
+        if (on != null && on == layer) {
+          pieces(rules, r, e.getKey(), layer, e.getValue(), pieces);
+        }
+      }
+      Drc.Fixed fixed = Drc.fixed(board, layer);
+      traces(board, layer, pieces, fixed, out);
+      vias(board, layer, vias, fixed, out);
+    }
+    holes(board, vias, out);
+    return out;
+  }
+
+  /** {@code given} with the rules the routing has and its vias as pads, after the board's own. */
+  private static Board board(Board given, Ses.Routed r) {
+    Board board = given.shallowCopy();
+    board.rules = r.board().rules;
+    board.pads = new ArrayList<>(given.pads);
+    Set<Integer> in = new HashSet<>();
+    for (Pad p : given.pads) {
+      in.add(p.padId);
+    }
+    for (Pad v : r.vias()) {
+      if (!in.contains(v.padId)) {
+        Pad c = v.copy();
+        c.clearance = Math.max(c.clearance, board.rules.viaClearance(c)); // (what its hole asks beyond its ring)
+        board.pads.add(c);
+      }
+    }
+    return board;
+  }
+
+  /**
+   * How many connections {@code r} leaves open in each net that has a pour, by the stricter estimate
+   * of the fills ({@link Planes#strict}).
+   */
+  public static Map<Integer, Integer> open(Board given, Ses.Routed r) {
+    Board as = given.shallowCopy();
+    as.pours = new ArrayList<>(given.pours);
+    as.pours.addAll(given.loosePours);
+    Set<Integer> poured = new TreeSet<>();
+    for (Pour p : as.pours) {
+      poured.add(p.net());
+    }
+    Map<Integer, Integer> out = new TreeMap<>();
+    if (poured.isEmpty()) {
+      return out;
+    }
+    Map<Integer, Double> caps = new HashMap<>(r.wireCap());
+    caps.putAll(r.wireWidth());
+    for (Planes.Count c : Planes.strict(as, board(given, r), r.polylines(), r.wireNet(), r.wireLayer(), caps, poured)) {
+      out.put(c.net(), c.open());
+    }
+    return out;
+  }
+
+  /** The nets with more open in {@code now} than in {@code before}. */
+  public static Set<Integer> parted(Map<Integer, Integer> before, Map<Integer, Integer> now) {
+    Set<Integer> out = new TreeSet<>();
+    now.forEach((net, n) -> {
+      if (n > before.getOrDefault(net, 0)) {
+        out.add(net);
+      }
+    });
+    return out;
+  }
+
+  /** Those of {@code now} that were not in {@code before}: none of the same kind and nets near them, or none nearly as bad. */
+  public static List<Fault> fresh(List<Fault> before, List<Fault> now) {
+    List<Fault> out = new ArrayList<>();
+    for (Fault f : now) {
+      boolean had = false;
+      for (Fault g : before) {
+        had |= g.layer() == f.layer() && g.kind().equals(f.kind()) && Set.of(g.a(), g.b() == g.a() ? -2 : g.b()).equals(Set.of(f.a(), f.b() == f.a() ? -2 : f.b()))
+            && Math.hypot(g.at()[0] - f.at()[0], g.at()[1] - f.at()[1]) < SAME && f.need() - f.gap() < g.need() - g.gap() + SLACK;
+      }
+      if (!had) {
+        out.add(f);
+      }
+    }
+    return out;
+  }
+
+  /** The trace {@code w} as it is written ({@link Ses#writeSes}), its teardrops' fill too, in pieces of one width and one set of areas. */
+  private static void pieces(Rules rules, Ses.Routed r, int w, int layer, List<double[]> pts, List<Piece> out) {
+    int net = r.wireNet().getOrDefault(w, -1);
+    int as = r.widthNet().getOrDefault(w, net);
+    double cap = r.wireCap().getOrDefault(w, Double.POSITIVE_INFINITY);
+    Double own = r.wireWidth().get(w);
+    List<double[]> line = rules.local() ? rules.locals.split(pts, layer) : pts;
+    double half = 0.0;
+    long[] areas = null;
+    int from = 0;
+    for (int s = 0; s + 1 < line.size(); s++) {
+      double[] a = line.get(s);
+      double[] b = line.get(s + 1);
+      long mask = rules.local() ? rules.maskAt((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, layer) : 0L;
+      double h = (own != null ? own : rules.cappedIn(as, layer, mask, cap)) / 2.0;
+      long[] in = rules.local() ? rules.locals.ofSegment(a, b, h, layer) : new long[] {0L, 0L};
+      if (areas != null && (h != half || in[0] != areas[0] || in[1] != areas[1] || s - from >= CHUNK)) {
+        add(w, net, line.subList(from, s + 1), half, areas, layer, out);
+        from = s;
+      }
+      half = h;
+      areas = in;
+    }
+    if (areas != null) {
+      add(w, net, line.subList(from, line.size()), half, areas, layer, out);
+    }
+    for (List<double[]> poly : r.teardrops().getOrDefault(w, List.of())) {
+      double[] at = poly.get(0);
+      double drawn = rules.local() ? rules.drawnIn(as, layer, rules.maskAt(at[0], at[1], layer)) : rules.drawn(as);
+      for (Ses.Track t : Ses.teardropTracks(poly, drawn)) {
+        long[] in = rules.local() ? rules.locals.ofSegment(t.start(), t.end(), t.width() / 2.0, layer) : new long[] {0L, 0L};
+        add(w, net, List.of(t.start(), t.end()), t.width() / 2.0, in, layer, out);
+      }
+    }
+  }
+
+  private static void add(int wire, int net, List<double[]> pts, double half, long[] areas, int layer, List<Piece> out) {
+    LineString l = Geo.line(pts);
+    if (l.getLength() > 0.0) {
+      out.add(new Piece(wire, net, l, half, Rules.side(net, Locals.TRACK, layer, areas)));
+    }
+  }
+
+  private static void traces(Board board, int layer, List<Piece> pieces, Drc.Fixed fixed, List<Fault> out) {
+    if (pieces.isEmpty()) {
+      return;
+    }
+    Rules rules = board.rules;
+    Geometry rim = board.outline.getBoundary();
+    double edge = rules.edgeClearanceOrDefault() - rules.margin;
+    double widest = 0.0;
+    List<LineString> lines = new ArrayList<>();
+    for (Piece p : pieces) {
+      widest = Math.max(widest, p.half());
+      lines.add(p.line());
+    }
+    Spatial.Tree tree = new Spatial.Tree(lines);
+    for (int i = 0; i < pieces.size(); i++) {
+      Piece p = pieces.get(i);
+      if (!fixed.copper().isEmpty()) {
+        for (int c : fixed.tree().dwithin(p.line(), fixed.far() + p.half())) {
+          Drc.Copper o = fixed.copper().get(c);
+          if (o.net() >= 0 && o.net() == p.net()) {
+            continue;
+          }
+          double need = area(o) ? 0.0 : Drc.need(rules, p.side(), o.side(), o.own()) - rules.margin;
+          double gap = to(p.line(), o) - p.half();
+          if (gap < need - SLACK) {
+            out.add(new Fault("trace-copper", layer, p.net(), o.net(), p.wire(), -1, gap, need, Drc.closest(p.line(), o.shape())));
+          }
+        }
+      }
+      double gap = p.line().distance(rim) - p.half();
+      if (gap < edge - SLACK || !board.outline.covers(p.line())) {
+        out.add(new Fault("trace-edge", layer, p.net(), -1, p.wire(), -1, gap, edge, Drc.closest(p.line(), rim)));
+      }
+      for (int j : tree.dwithin(p.line(), rules.widestAny() + p.half() + widest, i + 1)) {
+        Piece q = pieces.get(j);
+        if (q.net() == p.net()) {
+          continue;
+        }
+        double need = rules.pair(p.side(), q.side()) - rules.margin;
+        double apart = p.line().distance(q.line()) - p.half() - q.half();
+        if (apart < need - SLACK) {
+          out.add(new Fault("trace-trace", layer, p.net(), q.net(), p.wire(), q.wire(), apart, need, Drc.closest(p.line(), q.line())));
+        }
+      }
+    }
+  }
+
+  /** An area that keeps copper out: nothing may lie in it, beside it anything may (the router itself keeps further off). */
+  private static boolean area(Drc.Copper o) {
+    return o.obstacle() != null && o.net() < 0 && !o.obstacle().copper && o.own() <= 0.0;
+  }
+
+  private static double to(Geometry g, Drc.Copper o) {
+    if (o.pad() != null && o.pad().radius != null) { // (round, as the CAD tool measures it)
+      return Math.max(0.0, g.distance(Geo.point(o.pad().centre()[0], o.pad().centre()[1])) - o.pad().radius);
+    }
+    return g.distance(o.shape());
+  }
+
+  private static void vias(Board board, int layer, List<Pad> vias, Drc.Fixed fixed, List<Fault> out) {
+    Rules rules = board.rules;
+    for (Pad v : vias) {
+      if (!v.on(layer)) {
+        continue;
+      }
+      double[] c = v.centre();
+      Geometry at = Geo.point(c[0], c[1]);
+      Locals.Side side = Rules.side(v.netId, Locals.VIA, layer, rules.maskOf(v.shape, layer));
+      for (int k : fixed.tree().dwithin(at, v.radius + fixed.far())) {
+        Drc.Copper o = fixed.copper().get(k);
+        if ((o.net() >= 0 && o.net() == v.netId) || o.pad() == v || (o.pad() != null && o.pad().isVia && o.pad().padId < v.padId)) {
+          continue; // (two vias once)
+        }
+        if (o.obstacle() != null && o.obstacle().tracesOnly) {
+          continue;
+        }
+double need = area(o) ? 0.0 : Drc.need(rules, side, o.side(), Math.max(o.own(), v.clearance)) - rules.margin;
+        double gap = to(at, o) - v.radius;
+        if (gap < need - SLACK) {
+          out.add(new Fault("via-copper", layer, v.netId, o.net(), -1, -1, gap, need, c));
+        }
+      }
+    }
+  }
+
+  /** The holes of the vias against each other's, whatever their nets. */
+  private static void holes(Board board, List<Pad> vias, List<Fault> out) {
+    List<Geometry> at = new ArrayList<>();
+    double most = 0.0;
+    for (Pad v : vias) {
+      at.add(Geo.point(v.centre()[0], v.centre()[1]));
+      most = Math.max(most, board.rules.viaDrill(v));
+    }
+    if (at.isEmpty()) {
+      return;
+    }
+    Spatial.Tree tree = new Spatial.Tree(at);
+    for (int i = 0; i < vias.size(); i++) {
+      for (int j : tree.dwithin(at.get(i), board.rules.holeToHole + most, i + 1)) {
+        double gap = at.get(i).distance(at.get(j)) - (board.rules.viaDrill(vias.get(i)) + board.rules.viaDrill(vias.get(j))) / 2.0;
+        if (gap < board.rules.holeToHole - SLACK) {
+          out.add(new Fault("holes", 0, vias.get(i).netId, vias.get(j).netId, -1, -1, gap, board.rules.holeToHole, vias.get(i).centre()));
+        }
+      }
+    }
+  }
+}

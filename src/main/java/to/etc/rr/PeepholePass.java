@@ -15,6 +15,7 @@ import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.plan.Options;
 import to.etc.rr.plan.Planes;
+import to.etc.rr.realize.LastCheck;
 import to.etc.rr.realize.Peephole;
 import to.etc.rr.realize.Relax;
 import to.etc.rr.realize.Teardrop;
@@ -31,12 +32,91 @@ import to.etc.rr.realize.Teardrop;
 public final class PeepholePass {
   private PeepholePass() {}
 
-  /** {@code r}, the routing of {@code given} (the board as read), tidied. */
+  /** How often the pass is made again without what broke a rule or parted a plane, before it is given up. */
+  static final int AGAIN = 3;
+
+  /**
+   * {@code r}, the routing of {@code given} (the board as read), tidied, and what came of it checked
+   * ({@link LastCheck}: the pass keeps to the rules by its own measure, this is another). Where a rule
+   * is broken that was not before, the pass is made again with the nets there left as they were; where
+   * a net's plane is parted, with every run left on its layer, and then with the nets that may have
+   * done it left alone. {@code r} itself where that does not help.
+   */
   static RoutingResult apply(Board given, RoutingResult r, Options options) {
+    return guarded(given, r, (leave, hops) -> tidied(given, r, options, leave, hops));
+  }
+
+  /** One pass: the nets to leave as they are, and whether a run may be laid on another layer. */
+  interface Pass {
+    RoutingResult make(Set<Integer> leave, boolean hops);
+  }
+
+  static RoutingResult guarded(Board given, RoutingResult r, Pass pass) {
+    List<LastCheck.Fault> had = LastCheck.faults(given, r);
+    Map<Integer, Integer> open = LastCheck.open(given, r);
+    int vias = r.stats.vias; // (the statistics are shared by every result made of this one)
+    double copper = r.stats.copper;
+    List<RoutingResult.Remark> remarks = r.stats.remarks;
+    String onPads = r.stats.viasOnPads;
+    Set<Integer> leave = new java.util.TreeSet<>();
+    boolean hops = true;
+    for (int i = 0; i <= AGAIN; i++) {
+      RoutingResult t = pass.make(leave, hops);
+      List<LastCheck.Fault> fresh = LastCheck.fresh(had, LastCheck.faults(given, t));
+      Set<Integer> parted = LastCheck.parted(open, LastCheck.open(given, t));
+      if (fresh.isEmpty() && parted.isEmpty()) {
+        return t;
+      }
+      for (LastCheck.Fault f : fresh) {
+        System.err.println("tidy: broken by the pass: " + f.said(given));
+        leave.add(f.a());
+        if (f.b() >= 0) {
+          leave.add(f.b());
+        }
+      }
+      if (!parted.isEmpty()) {
+        System.err.println("tidy: parted by the pass: the plane of " + String.join(", ", parted.stream().map(n -> given.netNames.getOrDefault(n, "net " + n)).toList()));
+        if (!hops) {
+          leave.addAll(in(given, r, parted));
+        }
+        hops = false;
+      }
+      r.stats.vias = vias;
+      r.stats.copper = copper;
+      r.stats.remarks = remarks;
+      r.stats.viasOnPads = onPads;
+    }
+    System.err.println("tidy: WARNING: the routing is left as it was, the pass breaks a rule or parts a plane each time");
+    warn(r, onPads(r));
+    return r;
+  }
+
+  /** The nets with a trace where a pour of {@code nets} is, on its layer, and those nets themselves. */
+  private static Set<Integer> in(Board given, RoutingResult r, Set<Integer> nets) {
+    Set<Integer> out = new HashSet<>(nets);
+    List<to.etc.rr.board.Pour> pours = new ArrayList<>(given.pours);
+    pours.addAll(given.loosePours);
+    for (var e : r.polylines.entrySet()) {
+      Integer layer = r.wireLayer.get(e.getKey());
+      Integer net = r.wireNet.get(e.getKey());
+      if (layer == null || net == null || e.getValue().size() < 2 || out.contains(net)) {
+        continue;
+      }
+      for (var p : pours) {
+        if (nets.contains(p.net()) && p.layer() == layer && p.outline().intersects(Geo.line(e.getValue()))) {
+          out.add(net);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  private static RoutingResult tidied(Board given, RoutingResult r, Options options, Set<Integer> leave, boolean hops) {
     long t0 = System.nanoTime();
     Board work = r.board;
     Rules rules = work.rules;
-    Set<Integer> not = new HashSet<>();
+    Set<Integer> not = new HashSet<>(leave);
     for (Pair p : given.pairs) {
       not.add(p.p());
       not.add(p.n());
@@ -88,7 +168,7 @@ public final class PeepholePass {
         }
       }
     }
-    Peephole.Result p = Peephole.tidy(given, bare, traces, r.vias, not);
+    Peephole.Result p = Peephole.tidy(given, bare, traces, r.vias, not, hops);
 
     // The board after: the vias the routing used as the pass left them, everything else of it as it was.
     Set<Integer> were = used;
