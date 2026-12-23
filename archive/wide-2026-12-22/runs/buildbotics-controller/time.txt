@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Xmx8g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/USER/git/routing/rr-t43/runs/buildbotics-controller -Xlog:gc:file=/home/USER/git/routing/rr-t43/runs/buildbotics-controller/gc.log -cp /home/USER/git/routing/rr-t43/runs/buildbotics-controller/rr.jar to.etc.rr.bench.DumpRoute /home/USER/git/routing/rr-t43/runs/buildbotics-controller/buildbotics-controller.json /home/USER/git/routing/rr-t43/boards/buildbotics-controller.dsn -o /home/USER/git/routing/rr-t43/runs/buildbotics-controller/buildbotics-controller.ses --workers 4 --portfolio 8"
+	User time (seconds): 3827.62
+	System time (seconds): 15.37
+	Percent of CPU this job got: 344%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 18:36.05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 7618180
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 12
+	Minor (reclaiming a frame) page faults: 2900301
+	Voluntary context switches: 560943
+	Involuntary context switches: 40878
+	Swaps: 0
+	File system inputs: 560
+	File system outputs: 4008
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

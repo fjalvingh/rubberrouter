@@ -1,0 +1,1 @@
+rp2040-devboard: exit 0, routed 96 / 103, per variant 75 [12, 10, 8, 11, 8, 10, 9, 7], vias 65, wall 61s | KiCad: courtyards_overlap 3, hole_clearance 2 | ratsnest 139 connections, 7 open in 6 nets

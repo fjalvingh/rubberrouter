@@ -1,0 +1,18 @@
+==> runs-seeds/t42-s1.out <==
+2026-12-22 18:59:35 cm5io start in /home/USER/git/routing/rr-t43/runs-seeds/t42-s1
+t42-s1: exit 0, routed 218 / 240, per variant 201 [23, 27, 23, 30, 20, 27, 25, 26], vias 343, wall 4239s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 22 open in 22 nets
+2026-12-22 20:10:35 cm5io done
+
+==> runs-seeds/t45-s1.out <==
+2026-12-22 18:59:35 cm5io start in /home/USER/git/routing/rr-t43/runs-seeds/t45-s1
+t45-s1: exit 0, routed 219 / 251, per variant 254 [31, 35, 31, 34, 29, 32, 28, 34], vias 388, wall 2473s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 24 open in 23 nets
+2026-12-22 19:41:12 cm5io done
+==> runs-seeds/t42-s2.out <==
+2026-12-22 20:10:35 cm5io start in /home/USER/git/routing/rr-t43/runs-seeds/t42-s2
+t42-s2: exit 0, routed 220 / 241, per variant 170 [23, 22, 21, 24, 21, 18, 23, 18], vias 372, wall 2633s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 21 open in 21 nets
+2026-12-22 20:54:53 cm5io done
+
+==> runs-seeds/t45-s2.out <==
+2026-12-22 20:10:35 cm5io start in /home/USER/git/routing/rr-t43/runs-seeds/t45-s2
+t45-s2: exit 0, routed 209 / 251, per variant 330 [39, 48, 38, 40, 41, 45, 39, 40], vias 324, wall 2046s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 35 open in 34 nets
+2026-12-22 20:45:04 cm5io done

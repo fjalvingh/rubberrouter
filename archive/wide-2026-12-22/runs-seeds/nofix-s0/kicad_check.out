@@ -1,0 +1,11 @@
+13046 tracks, 411 vias 411 of 0.45/0.2
+9 zones filled
+error    courtyards_overlap           1
+warning  clearance                    95
+warning  copper_sliver                1
+warning  lib_footprint_issues         19
+warning  lib_footprint_mismatch       49
+warning  track_dangling               12
+unconnected_items (capped): 16
+ratsnest 435 connections, 16 open in 15 nets
+pairs (with the teardrops' tracks, lengths too long): 32 pairs, 2975 mm a net: coupled 59 % of the length, together 69 % (coupled by pair: median 92 %, 18 of 32 at 80 % or more, 8 under 20 %); same layers and via count in 21; skew median 1.13 mm, most 126.74; vias 124

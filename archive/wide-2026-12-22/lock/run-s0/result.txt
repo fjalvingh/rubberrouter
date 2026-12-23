@@ -1,0 +1,1 @@
+run-s0: exit 0, routed 1217 / 1226, per variant 120 [18, 11, 18, 25, 13, 17, 11, 7], vias 1794, wall 8723s | KiCad: no error | ratsnest 2358 connections, 8 open in 8 nets

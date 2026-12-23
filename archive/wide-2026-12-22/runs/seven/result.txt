@@ -1,0 +1,1 @@
+seven: exit 0, routed 132 / 138, per variant 72 [11, 8, 8, 12, 6, 7, 12, 8], vias 145, wall 369s | KiCad: no error | ratsnest 240 connections, 6 open in 4 nets

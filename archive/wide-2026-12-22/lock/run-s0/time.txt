@@ -1,0 +1,23 @@
+	Command being timed: "/home/USER/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java -Dwe.check.local=true -Xmx16g -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/home/USER/git/routing/rr-t43/lock/run-s0 -Xlog:gc:file=/home/USER/git/routing/rr-t43/lock/run-s0/gc.log -cp /home/USER/git/routing/rr-t43/lock/run-s0/rr.jar to.etc.rr.bench.DumpRoute /home/USER/git/routing/rr-t43/lock/run-s0/mainboard-locked.json /home/USER/git/routing/rr-t43/lock/boards/mainboard-locked.dsn -o /home/USER/git/routing/rr-t43/lock/run-s0/mainboard-locked.ses --workers 8 --portfolio 8 --heat 8"
+	User time (seconds): 86342.70
+	System time (seconds): 393.15
+	Percent of CPU this job got: 994%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:25:24
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 18311380
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 7835490
+	Voluntary context switches: 4812567
+	Involuntary context switches: 269981
+	Swaps: 0
+	File system inputs: 328
+	File system outputs: 20456
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

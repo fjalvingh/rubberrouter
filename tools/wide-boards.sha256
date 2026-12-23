@@ -1,0 +1,5 @@
+# sha256 of each board's DSN without its first line (tools/wide.sh fetch)
+5c305f2d227674052431e22ac89de40c2a088e98f40d65b73beb1c22ba4c5861  buildbotics-controller.dsn
+4166466ef0266c213461d1d36e41ad9c8ff7ee9272b8170706ecd8744309e02e  cm5io.dsn
+35231e2d171d43d18d91f4e6835473740c7be5285d78dd9cfe2aae6d1b199166  kintex-pcie.dsn
+5fadc23f8eb1a7a0e1d0c9f5de464ca77bca0bd10588100da6878701d8346845  seven.dsn

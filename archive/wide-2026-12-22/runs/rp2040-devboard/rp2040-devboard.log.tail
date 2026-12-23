@@ -1,0 +1,39 @@
+compiled kernels ready (Java 25)
+from rp2040-devboard.kicad_pcb/.kicad_pro: the hole clearance, 0.25 mm, kept from vias, 7 holes, 4 openings in the solder mask, what 1 differential pairs ask (gap, width, skew limit) from their net classes
+rules: trace 0.2 mm, clearance 0.2 mm, via 0.6/0.3 mm; 2 layers, 197 pads
+1 differential pair (gap 0.25 mm; width 0.2 mm; WARNING: none has a skew limit in the input, the default 0.13 mm is taken): routed as pairs; reported on after the routing
+from rp2040-devboard.kicad_pro: edge clearance 0.5 mm
+1 nets have a copper plane and are not routed as traces: GND
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 184 traces are 179 runs
+tidy: 0 ends that lead nowhere left out (0.0 mm), 0 vias used on one layer left out
+tidy: 0 runs laid on the layer their ends are on, 0 vias fewer
+tidy: 0 vias on a pad of their net, 0 moved off
+tidy: 20 straight pieces, 1.1 mm shorter, 0 times over 0.5 mm at once
+tidy: 16 corners rounded, 5 left sharp
+tidy: the pass took 1.4 s
+spoke traces: 15 pads short of spokes on a layer (15 spokes lacking); 9 traces laid at 9 pads, 12.1 mm; 0.4 s
+96/103 connections routed (F.Cu: 135, B.Cu: 43; 65 vias), length ratio 1.101, 60.3s -> /home/USER/git/routing/rr-t43/runs/rp2040-devboard/rp2040-devboard.ses
+  unrouted: net +3V3: U1-1 -> U1-10: no way but across other traces; 3 traces in the way (a trace of GPIO7, a trace of GPIO23, a trace of GPIO24)
+  unrouted: net RUN: U1-26 -> J6-11: no room in 12 gaps on its way (2 too narrow for its trace with nothing in it, the first on F.Cu between pad U1-26 and a via of +1V1); 6 traces in the way (a trace of GPIO26_ADC0, a trace of GPIO26_ADC1, a trace of GPIO26_ADC2, ...)
+  unrouted: net GPIO19: U1-30 -> J6-16: no room in 1 gap on its way (1 too narrow for its trace with nothing in it, the first on F.Cu between pad U1-30 and a via of GPIO20)
+  unrouted: net GPIO21: U1-32 -> J6-14: no room in 7 gaps on its way (6 too narrow for its trace with nothing in it, 1 narrowed after a rule was broken there, the first on F.Cu between pad U1-32 and a via of GPIO20)
+  unrouted: net QSPI_SCLK: U1-52 -> U3-6: no way but across other traces; 4 traces in the way (a trace of +3V3, a trace of QSPI_SD3, a trace of QSPI_SD0, ...)
+  unrouted: net +5V: C12-1 -> J1-A4: no way at all, even across other traces: J1-A4 reaches 0.89 mm2 on F.Cu, and there is no way on from there; round it a keepout
+  unrouted: net +5V: J1-A4 -> J1-A9: no way at all, even across other traces: J1-A9 reaches 0.21 mm2 on F.Cu, and there is no way on from there; round it a keepout
+  22 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 3 connections open, 1 with no room in a gap, 2 with traces across the way. In the way: the router's own: a via of GPIO20; traces of +3V3 (2), GPIO7, GPIO23, GPIO24, QSPI_SD3, QSPI_SD0
+    at J1: 2 connections open, 2 walled in. In the way: the board's own: a keepout
+    at C1: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of +1V1, a via of GPIO16, the plane via of C9-2, a via of Net-(U1-USB_DP), the plane via of C1-2, a via of GPIO26_ADC3; traces of GPIO26_ADC0, GPIO26_ADC1, GPIO26_ADC2, GPIO26_ADC3, QSPI_SD0, +1V1
+    at C4: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of GPIO20, a via of GPIO22
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): GND
+  1 differential pair routed as pairs; laid alone first (4.2 s) and kept: 1 of 1; 8 of 89 lines of the other nets cross a laid pair, 8 on a layer of both their ends (priced at 10.00 pitches a line); by pair: D 8
+  traces necked down inside U1 to 0.16 mm to reach its pads
+  1 of 1 plane pads with no place for a via are joined to their plane by a trace: U1-19
+  differential pairs:
+    D: routed as a pair, from a port at one end, laid alone first and kept; P 35.564 mm on F.Cu; N 34.716 mm on F.Cu; lengths differ by 0.848 mm, OVER the limit of 0.13 (the default); coupled 93 %, together 100 %
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    GND: 47 pads, joined; its fill in 68 on F.Cu, 44 on B.Cu pieces
+measured from rp2040-devboard.ses: smallest gap trace-pad 0.2003, trace-trace 0.2006 (rule 0.2), trace-edge 0.8545 (rule 0.5), trace-keepout 0.2010 (not inside) mm; 0 crossings; widths as ruled -> OK

@@ -1,0 +1,1 @@
+kintex-pcie-nostop: exit 0, routed 223 / 232, per variant 72 [9, 9, 9, 9, 9, 9, 9, 9], vias 494, wall 2470s | KiCad: no error | ratsnest 706 connections, 23 open in 5 nets

@@ -1,0 +1,40 @@
+  unrouted: net /MotorDriver0/enable: U1-8 -> J6-2: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of Net-(U1-VINT), pad U1-7
+  unrouted: net GND: U9-5 -> U9-39@5: no way at all, even across other traces: U9-39@5 reaches 61461.92 mm2 on In1.Cu and In2.Cu and B.Cu, and there is no way on from there; round it the plane via of U9-4, the plane via of C39-2, the plane via of C42-2, a via of /Microprocessor/sck
+  unrouted: net GND: U1-5 -> U1-39@5: no way at all, even across other traces: U1-39@5 reaches 61461.92 mm2 on In1.Cu and In2.Cu and B.Cu, and there is no way on from there; round it the plane via of U1-4, the plane via of C8-2, a via of /Microprocessor/dir_0, a via of /Microprocessor/sck
+  unrouted: net GND: U12-5 -> U12-39@5: no way at all, even across other traces: U12-39@5 reaches 61461.92 mm2 on In1.Cu and In2.Cu and B.Cu, and there is no way on from there; round it the plane via of U12-4, the plane via of C60-2, a via of /Microprocessor/step_3, a via of /MotorDriver0/enable
+  unrouted: net GND: U11-5 -> U11-39@5: no way at all, even across other traces: U11-39@5 reaches 61461.92 mm2 on In1.Cu and In2.Cu and B.Cu, and there is no way on from there; round it the plane via of U11-4, a via of /MotorDriver0/enable, the plane via of C50-2, a via of /Microprocessor/dir_2
+  195 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U1: 2 connections open, 1 whose via does not fit, 1 walled in. In the way: the router's own: the plane via of U1-4, the plane via of C8-2, a via of /Microprocessor/dir_0, a via of /Microprocessor/sck, a via of /Peripherals/spin_0to10, the plane via of C6-2, a via of /Microprocessor/drv_fault; traces of Net-(U1-VINT)
+    at U11: 1 connection open, 1 walled in. In the way: the router's own: the plane via of U11-4, a via of /MotorDriver0/enable, the plane via of C50-2, a via of /Microprocessor/dir_2, the plane via of C53-2, a via of /Microprocessor/sck, a via of /Microprocessor/mosi, a via of /Microprocessor/step_2, a via of Net-(U12-STALL_BEMFV_N)
+    at U12: 1 connection open, 1 walled in. In the way: the router's own: the plane via of U12-4, the plane via of C60-2, a via of /Microprocessor/step_3, a via of /MotorDriver0/enable, a via of /Microprocessor/mosi, the plane via of C63-2, a via of /Microprocessor/sck, a via of /Microprocessor/dir_3, the plane via of R13-2
+    at U9: 1 connection open, 1 walled in. In the way: the router's own: the plane via of U9-4, the plane via of C39-2, the plane via of C42-2, a via of /Microprocessor/sck, a via of /MotorDriver0/enable, a via of /Microprocessor/cs_1, a via of /Microprocessor/miso, a via of /Microprocessor/mosi, a via of Net-(U9-STALL_BEMFV_N), a via of /Microprocessor/drv_fault
+  pours on layers that carry traces: 8 kept as their nets' copper (nothing else in them): GND (3), Net-(Q3B-S2), Vs (4); 20 left to the fill (other nets' pads in them; routed as if not there): +3.3V, +5V (2), /Power Supply/Vdd, /Power Supply/Vin, Net-(D6-K), Net-(Q11B-S2), Net-(Q12B-S2), Net-(Q15B-S2), Net-(Q16B-S2), Net-(Q19B-S2), Net-(Q1B-S2), Net-(Q20B-S2), Net-(U4-IN+), Net-(U6-VCC), Vs (5); routed as traces, having no plane (an island a pad of its net): /Power Supply/Vdd, /Power Supply/Vin, Net-(D6-K), Net-(Q11B-S2), Net-(Q12B-S2), Net-(Q15B-S2), Net-(Q16B-S2), Net-(Q19B-S2), Net-(Q1B-S2), Net-(Q20B-S2), Net-(Q3B-S2), Net-(U4-IN+), Net-(U6-VCC)
+  WARNING: 1 via stands on a pad of its own net: it needs filling and capping, or moving by hand:
+    +5V: a via on C91-2 at (58.95, -93.72) (no free place within 1.5 mm: pads of its net lie all round)
+  0 differential pairs routed as pairs; 1 left out and reported: /Peripherals/rs485 (J5-14 and J5-13 are 30.13 mm apart); laid alone first (33.4 s) and kept: 0 of 1; the run has failed: 1 not as asked; 0 of 389 lines of the other nets cross a laid pair, 0 on a layer of both their ends (priced at 10.00 pitches a line)
+  36 of 40 plane pads with no place for a via are joined to their plane by a trace: R24-1, R25-1, C13-1, C28-1, C72-2, C73-2, C78-2, C79-2, C74-2, C76-2, C75-2, C77-2, U20-5, U22-5, U23-5, U21-5, U19-5, U24-5, U18-5, U17-5, J10-2, J10-4, U4-6, J6-11, J6-13, R42-1, R7-1, R38-1, R68-1, R91-1, R50-1, R85-1, R84-1, Q23-1, Q24-1, J14-3
+  28 pads cannot be reached by any trace under these rules, and their connections are left open. 28 sit closer to other copper than the clearance and the narrowest trace allow (a fine-pitch part: a custom rule in the board's .kicad_dru for an area round it can allow less): U1-23, U1-25, U1-28, U1-3, U1-30, U1-32, U1-34, U11-23, U11-25, U11-28, U11-3, U11-30 and 16 more.
+  differential pairs:
+    /Peripherals/rs485: routed as two loose nets, the run has failed: J5-14 and J5-13 are 30.13 mm apart; P 105.071 mm on F.Cu; N 139.139 mm on F.Cu; lengths differ by 34.068 mm, OVER the limit of 0.13 (the default); coupled 73 %, together 82 %
+FAILED: 1 pair is not as asked; the rest is routed:
+  /Peripherals/rs485 (P R77-2, J5-14; N R78-2, J5-13): not a pair the router lays as one, routed as two loose nets: J5-14 and J5-13 are 30.13 mm apart
+  the plane nets as the routing leaves them, by an estimate of the fill: 12 connections open
+    Vs: 53 pads, joined; its fill in 41 on F.Cu, 26 on In1.Cu pieces
+    GND: 291 pads in 5 groups (4 open; the largest 287, 4 alone); its fill in 8 on F.Cu, 21 on B.Cu pieces; cut off: U9-5 | U1-5 | U12-5 | U11-5
+    Net-(Q12B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 4 on F.Cu pieces; cut off: U9-34
+    Net-(U6-VCC): 13 pads, joined; its fill in 9 on F.Cu pieces
+    /Power Supply/Vdd: 20 pads, joined; its fill in 5 on F.Cu pieces
+    +5V: 50 pads, joined; its fill in 69 on F.Cu, 11 on In1.Cu pieces
+    Net-(Q3B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 1 on F.Cu piece; cut off: U1-25
+    Net-(Q1B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 2 on F.Cu pieces; cut off: U1-34
+    Net-(Q15B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 3 on F.Cu pieces; cut off: U11-25
+    Net-(Q11B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 2 on F.Cu pieces; cut off: U9-25
+    Net-(Q20B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 2 on F.Cu pieces; cut off: U12-34
+    Net-(Q16B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 2 on F.Cu pieces; cut off: U11-34
+    +3.3V: 34 pads, joined; its fill in 61 on F.Cu, 12 on In1.Cu pieces
+    /Power Supply/Vin: 11 pads, joined; its fill in 2 on F.Cu pieces
+    Net-(D6-K): 5 pads, joined; its fill in 1 on F.Cu piece
+    Net-(U4-IN+): 7 pads, joined; its fill in 7 on F.Cu pieces
+    Net-(Q19B-S2): 4 pads in 2 groups (1 open; the largest 3, 1 alone); its fill in 3 on F.Cu pieces; cut off: U12-25
+measured from buildbotics-controller.ses: smallest gap trace-pad 0.2002, trace-trace 0.2005 (rule 0.2), trace-edge 1.6629 (rule 0.2), trace-keepout 0.2011 (not inside) mm; 0 crossings; widths as ruled -> OK

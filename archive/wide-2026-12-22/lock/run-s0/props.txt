@@ -1,0 +1,1 @@
+-Dwe.check.local=true | --workers 8 --portfolio 8 --heat 8 | -Xmx16g

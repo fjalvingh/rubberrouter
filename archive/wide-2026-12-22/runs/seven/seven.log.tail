@@ -1,0 +1,36 @@
+compiled kernels ready (Java 25)
+from seven.kicad_pcb/.kicad_pro: the hole clearance, 0.25 mm, kept from vias, 4 holes, 2 texts and drawings on copper, rule 'U5 local clearance' not used: the function memberOfFootprint() is not supported, rule 'U3 local clearance' not used: the function memberOfFootprint() is not supported
+rules: trace 0.2 mm, clearance 0.2 mm, via 0.6/0.3 mm; 4 layers, 384 pads
+from seven.kicad_pro: edge clearance 0.3 mm
+1 nets have a copper plane and are not routed as traces: GND
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 288 traces are 297 runs
+tidy: 0 ends that lead nowhere left out (0.0 mm), 0 vias used on one layer left out
+tidy: 0 runs laid on the layer their ends are on, 0 vias fewer
+tidy: 2 vias on a pad of their net, 1 moved off
+tidy: 53 straight pieces, 12.2 mm shorter, 8 times over 0.5 mm at once
+tidy: 24 corners rounded, 3 left sharp
+tidy: the pass took 4.1 s
+spoke traces: no pad short of spokes
+132/138 connections routed (F.Cu: 229, In1.Cu: 30, In2.Cu: 14, B.Cu: 15; 145 vias), length ratio 1.102, 367.8s -> /home/USER/git/routing/rr-t43/runs/seven/seven.ses
+  unrouted: net VDD_GNSS: JP3-1 -> U4-29: its way has room, but the via it needs does not fit (no room beside the via): beside it a via of VDD_1V8, a trace of VDD_3V3, a trace of /MCU/SDA
+  unrouted: net VDD_GNSS: C17-2 -> U4-29: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of VDD_3V3, pad U4-31
+  unrouted: net Net-(U5-FB): R13-2 -> R12-1: it has room by the count of the gaps, but its trace broke a rule there: clearance (0.2869 mm where 0.301 is asked) on F.Cu at (184.851, -110.181), with pad R12-1
+  unrouted: net VDD_5V: C34-1 -> U4-21: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of /MCU/SCL, pad U4-14
+  unrouted: net VDD_5V: C3-1 -> U4-21: its way has room, but the via it needs does not fit (no room beside the via): beside it a trace of Net-(U4-VBUSOUT), pad U4-23
+  unrouted: net Net-(U4-SW1): L2-2 -> U4-3: no room in 2 gaps on its way (the first on F.Cu between pad L2-2 and a via of VDD_3V3); 1 trace in the way (a trace of Net-(U4-PVDD))
+  68 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at C17: 1 connection open, 1 whose via does not fit. In the way: traces of VDD_3V3 (3)
+    at C3: 1 connection open, 1 whose via does not fit. In the way: traces of Net-(U4-VBUSOUT)
+    at C34: 1 connection open, 1 whose via does not fit. In the way: traces of /MCU/SCL (2)
+    at JP3: 1 connection open, 1 whose via does not fit. In the way: the router's own: a via of VDD_1V8; traces of VDD_3V3, /MCU/SDA
+    at L2: 1 connection open, 1 with no room in a gap. In the way: the router's own: a via of VDD_3V3, the plane via of U4-2; traces of Net-(U4-PVDD)
+    at R13: 1 connection open, 1 whose trace broke a rule. In the way: the board's own: pad R12-1
+  pours on layers that carry traces: 1 left to the fill (other nets' pads in them; routed as if not there): GND
+  WARNING: 1 via stands on a pad of its own net: it needs filling and capping, or moving by hand:
+    GND: a via on U1-108 at (177.30, -77.58) (no free place within 1.5 mm: pads of its net lie all round)
+  6 nets end no wider than the pads they end on; traces necked down inside U1 to 0.175 mm to reach its pads
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    GND: 103 pads, joined; its fill in 54 on F.Cu, 24 on In1.Cu, 9 on In2.Cu, 5 on B.Cu pieces
+measured from seven.ses: smallest gap trace-pad 0.2002, trace-trace 0.2003 (rule 0.2), trace-edge 0.5388 (rule 0.3), trace-keepout 0.2010 (not inside) mm; 0 crossings; widths as ruled -> OK

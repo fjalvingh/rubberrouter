@@ -1,0 +1,1 @@
+cm5io: exit 0, routed 199 / 245, per variant 392 [44, 48, 51, 48, 44, 50, 56, 51], vias 341, wall 3031s | KiCad: courtyards_overlap 1; WARNINGS ON COPPER: clearance 25 | ratsnest 435 connections, 43 open in 43 nets

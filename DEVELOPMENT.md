@@ -6,16 +6,24 @@ How to change the router without making it worse. The code's layout is in
 
 ## 1. Two kinds of change
 
-**`tools/check.sh` is the check of either**: the whole suite, then the nine bench boards against the reference, in
-one command; at the end it names the tests that failed and the boards that differ.
+**`tools/check.sh` is the check of either**: the whole suite, then the twelve bench boards against the reference,
+then KiCad's own check of what the bench made, in one command; at the end it names the tests that failed and the
+boards that differ or are worse in KiCad. With `TOGETHER=1` the suite and the bench run side by side, which needs
+up to 28 GB.
 
 **A change that is meant only to save time** has to give the same routing to
 the last digit, on every board, with and without it. Check it with `bench.DumpRoute` on the boards
 of `boards/` and compare the dumps; the SES files must be identical. `tools/bench.sh JAR OUTDIR` does that
 against the recorded reference (`tools/bench-reference.sha256`, the checksum of each board's session): it routes the
-nine boards, about seven minutes two at a time, says `same` or `DIFF` for each, and fails on a difference, a
+twelve boards, about nine minutes two at a time, says `same` or `DIFF` for each, and fails on a difference, a
 variant left out or a board without a session. When a change is meant to alter the routing, record the reference
 anew (`--record`) and say so in the commit.
+
+**A session that is the same as the reference can still be wrong**: a fault that was there when the reference was
+recorded stays unseen (three were, in December 2026: arcs too flat for KiCad, teardrops too near each other, a
+thermal pad taken for its hole). So `tools/bench_kicad.sh OUTDIR` has KiCad check every bench board that has its
+KiCad files, routed and bare, and compares what the routing adds and what is open with `tools/bench-kicad.txt`. It
+takes some fifteen seconds. Not checked by it: km11g-small, km11g-big and ulx3s, which are DSN files only.
 
 **A change of the routing** is judged on results, over a spread, never on one
 run. How a pass ends depends strongly on small differences early on: on
@@ -116,13 +124,19 @@ The boards (`boards/`), and what each is for:
 | lily58-pro | 2 | 319 (438) | a keyboard: 68 keepouts, two pours; 317 of 319 in every run (two pads no trace can reach under its rules), so it moves in vias and copper only; half a minute |
 | km11g-small | 2 | 242 | a real dense two-layer board (the km11-2 project), about 200 vias; a minute |
 | rp2350-pico2-bb48 | 4 | 145 (269) | a QFN, a USB-C connector, two pairs, three net classes; 19 open (KiCad, 2026-12-23), no clearance error; two minutes. Stops after the pairs at the defaults too: the bench gives it `-Dwe.pairs.stop=false` |
+| rp2040-devboard | 2 | 103 | dense for two layers, and the one board of the bench whose USB pair is laid as asked; 7 open, and its variants move (7 to 12 open): half a minute |
+| rp2040-devboard-locked | 2 | 93 | the same with six nets locked (80 tracks and vias): kept wiring; half a minute |
+| stm32h7-hdmi-sodimm | 6 | 278 | six layers, a card edge, custom rules (`.kicad_dru`): widths by layer for nets of several classes; about 340 vias; two and a half minutes |
 | ulx3s | 4 | 607 (219 routed) | a part of the board without its pours: fanout, pads in keepouts, narrowing; four minutes |
 | km11g-big | 2 | 396 | the same project as km11g-small, larger: about 280 vias; the board to judge completion on; four to five minutes |
 
-Where each comes from, and its licence: `boards/README.md`. Two more boards are kept outside the bench, for when
+Where each comes from, and its licence: `boards/README.md`. **The wide set**: four more
+boards by others are measured and **never tuned on** (seven, buildbotics-controller, kintex-pcie, cm5io;
+`tools/wide.sh`, `notes/boards.md`). A fault found there is mended for every board and judged on others. One seed of them
+says little. Two more boards are kept outside the bench, for when
 a change of the routing is judged (their files are not in the repository; `notes/18-review-3.md`): coldfire (KiCad's
 demo, four layers, 14 minutes) and discretesim-hwtest (two layers, dense, 18 open, 5 minutes). **A board goes
-into the bench only for what no other board tests, or because it routes in seconds**: one pass is about twelve
+into the bench only for what no other board tests, or because it routes in seconds**: one pass is about seventeen
 minutes of routing, and every change waits for it.
 
 Real boards are exported from KiCad 10 unrouted with `tools/export_dsn.py`,
@@ -144,8 +158,8 @@ pad shapes, local and hole clearances, the 0.3 mm edge clearance and the
 minimum track width, which lets nets be narrowed; and its custom rules
 (`.kicad_dru`) with the rule areas they name, which relax the clearances in
 the FPGA's ball field and escape area and neck the differential pairs down at
-their pins, and the FPGA's courtyard, inside which traces neck down. The
-boards of `boards/` have none.
+their pins, and the FPGA's courtyard, inside which traces neck down. Of the
+boards of `boards/` only stm32h7-hdmi-sodimm has custom rules.
 
 | Board | Layers | Connections | What it tests |
 |---|---|---|---|

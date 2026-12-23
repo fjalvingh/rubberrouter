@@ -1,0 +1,40 @@
+    PCIE_RX1: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 33.246 mm on F.Cu and In4.Cu, 2 vias; N 33.246 mm on F.Cu and In4.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 87 %, together 101 %
+    PCIE_TX2: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 28.366 mm on F.Cu and B.Cu, 1 via; N 28.366 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.13, the default); coupled 92 %, together 100 %
+    REFCLK: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 11.798 mm on F.Cu and In3.Cu and B.Cu, 2 vias; N 11.798 mm on F.Cu and In3.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 57 %, together 88 %
+    PCIE_RX2: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 34.117 mm on F.Cu and In2.Cu, 2 vias; N 34.117 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 77 %, together 100 %
+    PCIE_TX3: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 28.591 mm on F.Cu and B.Cu, 1 via; N 28.591 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.13, the default); coupled 92 %, together 100 %
+    PCIE_RX3: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 34.735 mm on F.Cu and In1.Cu, 2 vias; N 34.735 mm on F.Cu and In1.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 89 %, together 100 %
+    PCIE_TX4: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 28.529 mm on F.Cu and B.Cu, 1 via; N 28.529 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.13, the default); coupled 92 %, together 100 %
+    PCIE_RX4: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 40.943 mm on F.Cu and B.Cu, 2 vias; N 40.943 mm on F.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 72 %, together 92 %
+    PCIE_TX5: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 30.460 mm on F.Cu and B.Cu, 1 via; N 30.460 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.13, the default); coupled 93 %, together 101 %
+    /GTX_125: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 23.956 mm on F.Cu and In6.Cu and B.Cu, 2 vias; N 23.956 mm on F.Cu and In6.Cu and B.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 67 %, together 99 %
+    PCIE_RX5: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 39.890 mm on F.Cu and In4.Cu, 2 vias; N 39.890 mm on F.Cu and In4.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 84 %, together 100 %
+    PCIE_TX6: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 34.018 mm on F.Cu and B.Cu, 1 via; N 34.018 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.13, the default); coupled 94 %, together 101 %
+    PCIE_RX6: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 41.339 mm on F.Cu and In3.Cu, 2 vias; N 41.339 mm on F.Cu and In3.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 87 %, together 100 %
+    PCIE_TX7: routed as a pair, 1 via pairs, tuned, laid alone first and kept; P 40.897 mm on F.Cu and B.Cu, 1 via; N 40.897 mm on F.Cu and B.Cu, 1 via; lengths differ by 0.000 mm (limit 0.13, the default); coupled 94 %, together 100 %
+    PCIE_RX7: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 44.087 mm on F.Cu and In2.Cu, 2 vias; N 44.087 mm on F.Cu and In2.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 86 %, together 97 %
+    DDR_CK: routed as a pair, 1 via pairs, from a port at one end, tuned, laid alone first and kept; P 20.096 mm on F.Cu and In1.Cu, 2 vias; N 20.096 mm on F.Cu and In1.Cu, 2 vias; lengths differ by 0.000 mm (limit 0.13, the default); coupled 66 %, together 101 %
+    /REFCLK_C: routed as a pair, tuned, laid alone first and kept; P 23.788 mm on B.Cu; N 23.788 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 84 %, together 100 %
+    /PCIE_TX0_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX1_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX2_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX3_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX4_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX5_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX6_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /PCIE_TX7_C: routed as a pair, laid alone first and kept; P 5.015 mm on B.Cu; N 5.015 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 31 %, together 100 %
+    /VSENSE: routed as a pair, from a port at one end, laid alone first and kept; P 40.577 mm on B.Cu; N 43.722 mm on F.Cu and B.Cu, 1 via; lengths differ by 3.145 mm, OVER the limit of 0.13 (the default); coupled 93 %, together 96 %
+    /GTX_125_C: routed as a pair, tuned, laid alone first and kept; P 5.721 mm on B.Cu; N 5.721 mm on B.Cu; lengths differ by 0.000 mm (limit 0.13, the default); coupled 58 %, together 93 %
+FAILED: 2 pairs are not as asked; the rest is routed:
+  /B2B_RXC (P J4-2, U7-4, U7-7, U1-AB11; N J4-1, U7-5, U7-6, U1-AC11): not laid as a pair: routed as a pair, 1 via pairs, from a port at both ends; 1 of its pads not reached; routed as two loose nets (-Dwe.pairs.stop=false)
+  /B2B_TXC (P J3-4, U6-1, U6-10, C143-2; N J3-3, U6-2, U6-9, C142-2): not laid as a pair: routed as a pair, open; open where: no room in 6 gaps on its way (the first on F.Cu between pad U6-6 and pad J3-2/J3-1); 2 traces in the way (a trace of /B2B_TXD (pair), a trace of /B2B_TXD_P (to a)); routed as two loose nets (-Dwe.pairs.stop=false)
+  the plane nets as the routing leaves them, by an estimate of the fill: 3 connections open
+    GND: 277 pads in 3 groups (2 open; the largest 275, 2 alone); its fill in 1 on F.Cu, 3 on In1.Cu, 1 on In2.Cu, 1 on In3.Cu, 2 on In4.Cu, 6 on In5.Cu, 3 on In6.Cu, 2 on B.Cu pieces; cut off: U1-A6 | U1-AF1
+    +3V3: 59 pads, joined; its fill in 1 on In2.Cu, 4 on In5.Cu pieces
+    +12V: 23 pads, joined; its fill in 1 on F.Cu, 1 on In2.Cu pieces
+    +1V8: 70 pads, joined; its fill in 1 on F.Cu, 1 on In2.Cu, 1 on In5.Cu, 6 on B.Cu pieces
+    /MGTAVTT: 14 pads in 2 groups (1 open; the largest 13, 1 alone); its fill in 7 on In2.Cu, 1 on In5.Cu pieces; cut off: U1-M5
+    /MGTAVCC: 10 pads, joined; its fill in 1 on In2.Cu, 1 on In5.Cu pieces
+    +1V0: 40 pads, joined; its fill in 2 on F.Cu, 3 on In2.Cu, 1 on In5.Cu, 1 on B.Cu pieces
+    /SW: 4 pads, joined; its fill in 1 on F.Cu, 1 on B.Cu pieces
+measured from kintex-pcie.ses: smallest gap trace-pad 0.1021, trace-trace 0.1022 (rule 0.1016), trace-edge 0.1280 (rule 0.127), trace-keepout 0.1125 (not inside) mm; 0 crossings; widths as ruled -> OK

@@ -4,7 +4,7 @@
 # usage: tools/bench.sh JAR OUTDIR [--record] [-- ROUTER ARGS...]
 #   JAR       the router's jar; it is copied into OUTDIR first, so a rebuild during the run does no harm
 #   OUTDIR    gets NAME.ses, NAME.json, NAME.log a board, and ses.sha256
-#   --record  writes OUTDIR/ses.sha256 over the reference, tools/bench-reference.sha256
+#   --record  writes OUTDIR/ses.sha256 over the reference, tools/bench-reference.sha256, then KiCad's part of it (tools/bench_kicad.sh)
 # environment: BENCH_PAR boards at once (default 2: each run may take 6 GB), JAVA the java to use (default: java),
 #   BENCH_PROPS -D switches for every board (a run with any is not compared with the reference)
 #
@@ -25,9 +25,12 @@ mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/rr.jar"
 # be laid as asked, at the connector); the switch routes the rest all the same, which is what the bench is to
 # compare.
 BOARDS='km11g-big|
+stm32h7-hdmi-sodimm|
 ulx3s|
 rp2350-pico2-bb48|-Dwe.pairs.stop=false
 km11g-small|
+rp2040-devboard|
+rp2040-devboard-locked|
 rp2040-minimal|-Dwe.pairs.stop=false
 lily58-pro|
 juno-chorus|
@@ -69,6 +72,7 @@ if [ $RECORD = 1 ]; then
     echo "# Recorded at commit $(cd "$ROOT" && git rev-parse --short HEAD)$(cd "$ROOT" && git diff --quiet -- src build.gradle || echo ' with uncommitted changes of the source')."
     cat "$OUT/ses.sha256"; } > "$REF"
   echo "recorded: $REF"
+  bash "$ROOT/tools/bench_kicad.sh" "$OUT" --record || { echo "KICAD'S PART OF THE REFERENCE IS NOT RECORDED: tools/bench_kicad.sh $OUT --record" >&2; exit 1; }
 elif [ $compare = 1 ] && [ ! -f "$REF" ]; then echo "no reference to compare with ($REF): record one with --record"
 fi
 exit $bad

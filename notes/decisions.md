@@ -359,3 +359,6 @@ the day has the reasons and the measurements.
   too flat for KiCad, teardrops side by side, a thermal pad and its hole) committed and pushed; (2) **`we.x.paths`, `x.restore`, `x.hold` and
   `x.catchUp` become the default, `x.hist` and `x.viaApart` stay off** (T46; five seeds of the mainboard a draw, the bench the same); (3) the
   check for pins of plain parts shut in by a pair is a task, beside T50 (**T60**).
+- 2026-12-23, the test boards rounded off (the user, "Yes" twice): KiCad's check of the bench in `tools/check.sh`; rp2040-devboard and
+  stm32h7-hdmi-sodimm from the wide set into the bench, and rp2040-devboard-locked (locked copper); the wide set (four boards) by a script and
+  its results in the archive; five seeds of it and the perturbed baseline of the new boards on chatelet.

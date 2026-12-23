@@ -1,0 +1,1 @@
+t42-s2: exit 0, routed 220 / 241, per variant 170 [23, 22, 21, 24, 21, 18, 23, 18], vias 372, wall 2633s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 21 open in 21 nets

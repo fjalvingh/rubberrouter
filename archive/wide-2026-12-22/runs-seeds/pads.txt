@@ -1,0 +1,4 @@
+pads-s5: exit 0, routed 198 / 244, per variant 404 [61, 48, 51, 52, 44, 53, 49, 46], vias 354, wall 3040s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 43 open in 43 nets
+pads-s4: exit 0, routed 198 / 251, per variant 405 [51, 51, 51, 51, 50, 49, 51, 51], vias 333, wall 3117s | KiCad: courtyards_overlap 1, shorting_items 155 | ratsnest 435 connections, 46 open in 45 nets
+pads-s2: exit 143, no result ([Errno 2] No such file or directory: '/home/USER/git/routing/rr-t43/runs-seeds/pads-s2/cm5io.json') | not checked by KiCad
+pads-s0: exit 143, no result ([Errno 2] No such file or directory: '/home/USER/git/routing/rr-t43/runs-seeds/pads-s0/cm5io.json') | not checked by KiCad

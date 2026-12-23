@@ -1,0 +1,12 @@
+35372 tracks, 1794 vias 1521 of 0.45/0.25, 192 of 0.6/0.3, 81 of 0.8/0.4
+455 locked before the import (counted above), 455 still there after it, 0 put back
+23 zones filled
+warning  copper_sliver                2
+warning  lib_footprint_issues         20
+warning  lib_footprint_mismatch       9
+warning  silk_edge_clearance          2
+warning  track_dangling               4
+warning  via_dangling                 1
+unconnected_items (capped): 8
+ratsnest 2358 connections, 8 open in 8 nets
+pairs: mainboard-locked.kicad_pcb: no pair with tracks (9 pairs by name)

@@ -1,0 +1,1 @@
+buildbotics-controller: exit 0, routed 473 / 506, per variant 55 [8, 10, 5, 6, 10, 6, 5, 5], vias 330, wall 1115s | KiCad: footprint_type_mismatch 4, starved_thermal 2, zones_intersect 1 | ratsnest 890 connections, 33 open in 30 nets

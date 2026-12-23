@@ -725,3 +725,18 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   the new sites), but mending it loses on the mainboard (14 and 16 open for 11). **`viaApart` stays off**: it loses /mpu/ETH_TRD1 on the mainboard.
 - **2026-12-23 08:17: T46 done** (the user, "Yes to all 3 questions"): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default; `x.hist` and `x.viaApart`
   stay off, "out" in the documentation. The whole check (`runs/night23/check-x`): 440 tests, the plugin's, all nine sessions the new reference's.
+- **2026-12-23 08:35 to 08:55: the test boards rounded off** (the user asked whether anything was missing; "Yes" to the list):
+  - **KiCad's check of the bench** (`tools/bench_kicad.sh`, the last step of `tools/check.sh`, about 14 s): routed against bare, the reference
+    `tools/bench-kicad.txt`. Tried on the session that was rp2350-pico2-bb48's reference until this morning: 29 clearance errors added, 21 open,
+    `WORSE`. At the record no board has an error added but lily58-pro (2 starved thermals). km11g-small, km11g-big and ulx3s have no KiCad files.
+  - **Three boards more on the bench, twelve now**: rp2040-devboard (MIT; 96 of 103, 7 open, the USB pair laid and kept), stm32h7-hdmi-sodimm (Apache 2.0;
+    276 of 278, 2 open, six layers, its rule file), both from the wide set, and **rp2040-devboard-locked** (six nets, 80 tracks and vias of the designer
+    locked; 88 of 93, 5 open; all 80 the same after the import). The nine others byte for byte as before; the three give the same session on
+    every run (two runs each). Their DSNs name themselves `boards/NAME.dsn`.
+  - **The wide set**: four boards, `tools/wide.sh`; fetched anew into a scratch directory, all four DSNs as measured (but the first line, a path). The runs of
+    2026-12-22 copied to `baselines/wide/` on pere, the small files in `archive/wide-2026-12-22/`.
+  - `tools/check.sh` with `TOGETHER=1`: the suite and the bench side by side.
+  - Running on chatelet (`~/git/routing/rr-wide`), T46's jar: kintex-pcie, buildbotics-controller and seven, seeds 0 to 4, three at a time since 08:43;
+    the perturbed baseline of the three new bench boards (27 runs, `perturb-three`), two at a time since 08:50.
+  - 09:00: the whole check so (`runs/night23/check-boards`, `TOGETHER=1`, 10 minutes): 440 tests, the plugin's, twelve sessions the reference's, KiCad as
+    recorded.

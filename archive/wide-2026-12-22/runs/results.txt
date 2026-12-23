@@ -1,0 +1,26 @@
+2026-12-22 17:28:49 rp2040-devboard start in /home/USER/git/routing/rr-t43/runs/rp2040-devboard
+rp2040-devboard: exit 0, routed 96 / 103, per variant 75 [12, 10, 8, 11, 8, 10, 9, 7], vias 65, wall 61s | KiCad: courtyards_overlap 3, hole_clearance 2 | ratsnest 139 connections, 7 open in 6 nets
+2026-12-22 17:29:58 rp2040-devboard done
+2026-12-22 17:28:49 stm32h7-hdmi-sodimm start in /home/USER/git/routing/rr-t43/runs/stm32h7-hdmi-sodimm
+stm32h7-hdmi-sodimm: exit 0, routed 278 / 278, per variant 6 [0, 1, 0, 5], vias 349, wall 256s | KiCad: courtyards_overlap 4, track_width 199 | ratsnest 567 connections, 0 open in 0 nets
+2026-12-22 17:33:14 stm32h7-hdmi-sodimm done
+2026-12-22 17:28:49 seven start in /home/USER/git/routing/rr-t43/runs/seven
+seven: exit 0, routed 132 / 138, per variant 72 [11, 8, 8, 12, 6, 7, 12, 8], vias 145, wall 369s | KiCad: no error | ratsnest 240 connections, 6 open in 4 nets
+2026-12-22 17:35:06 seven done
+2026-12-22 17:28:49 buildbotics-controller start in /home/USER/git/routing/rr-t43/runs/buildbotics-controller
+buildbotics-controller: exit 0, routed 473 / 506, per variant 55 [8, 10, 5, 6, 10, 6, 5, 5], vias 330, wall 1115s | KiCad: footprint_type_mismatch 4, starved_thermal 2, zones_intersect 1 | ratsnest 890 connections, 33 open in 30 nets
+2026-12-22 17:47:39 buildbotics-controller done
+2026-12-22 17:28:49 cm5io start in /home/USER/git/routing/rr-t43/runs/cm5io
+cm5io: exit 0, routed 86 / 116, per variant 101 [12, 13, 12, 14, 12, 14, 13, 11], vias 63, wall 1688s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 284 open in 124 nets
+STOPPED after the pairs were laid alone: 13 pairs are not as asked. The session holds the pairs that were laid and nothing else: lay these by hand (or change the placement), lock them, and route again
+2026-12-22 17:57:12 cm5io done
+2026-12-22 17:28:49 kintex-pcie start in /home/USER/git/routing/rr-t43/runs/kintex-pcie
+kintex-pcie: exit 0, routed 97 / 108, per variant 57 [7, 7, 8, 6, 7, 7, 7, 8], vias 77, wall 1957s | KiCad: no error | ratsnest 706 connections, 606 open in 107 nets
+STOPPED after the pairs were laid alone: 2 pairs are not as asked. The session holds the pairs that were laid and nothing else: lay these by hand (or change the placement), lock them, and route again 
+2026-12-22 18:01:41 kintex-pcie done
+2026-12-22 18:01:41 kintex-pcie start in /home/USER/git/routing/rr-t43/runs/kintex-pcie-nostop
+kintex-pcie-nostop: exit 0, routed 223 / 232, per variant 72 [9, 9, 9, 9, 9, 9, 9, 9], vias 494, wall 2470s | KiCad: no error | ratsnest 706 connections, 23 open in 5 nets
+2026-12-22 18:43:12 kintex-pcie done
+2026-12-22 17:57:12 cm5io start in /home/USER/git/routing/rr-t43/runs/cm5io-nostop
+cm5io-nostop: exit 0, routed 232 / 256, per variant 196 [24, 25, 25, 32, 20, 24, 23, 23], vias 411, wall 3642s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 16 open in 15 nets
+2026-12-22 18:58:21 cm5io done

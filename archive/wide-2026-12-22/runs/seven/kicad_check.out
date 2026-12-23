@@ -1,0 +1,6 @@
+3310 tracks, 145 vias 145 of 0.6/0.3
+4 zones filled
+warning  lib_footprint_issues         83
+unconnected_items (capped): 6
+ratsnest 240 connections, 6 open in 4 nets
+pairs (with the teardrops' tracks, lengths too long): seven.kicad_pcb: no pair with tracks (0 pairs by name)

@@ -1,0 +1,26 @@
+compiled kernels ready (Java 25)
+from stm32h7-hdmi-sodimm.kicad_pcb/.kicad_pro: the board's minimum clearance, 0.1016 mm, the hole clearance, 0.25 mm, kept from vias, 2 holes, 8 custom rules for clearances and track widths (55Ohm-se_ADDR_outer, 55Ohm-se_ADDR_inner, 55Ohm-se_CKE_outer, 55Ohm-se_CKE_inner, 55Ohm-se_S_outer, 55Ohm-se_S_inner, 55Ohm-se_CK_outer, 55Ohm-se_CK_inner)
+rules: trace 0.18 mm, clearance 0.1016 mm, via 0.6/0.3 mm; 6 layers, 789 pads
+from stm32h7-hdmi-sodimm.kicad_pro: edge clearance 0.5 mm
+2 nets have a copper plane and are not routed as traces: +3.3V, GND
+layers In1.Cu, In4.Cu are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 758 traces are 801 runs
+tidy: 0 ends that lead nowhere left out (0.0 mm), 0 vias used on one layer left out
+tidy: 0 runs laid on the layer their ends are on, 0 vias fewer
+tidy: 23 vias on a pad of their net, 19 moved off
+tidy: 106 straight pieces, 22.3 mm shorter, 14 times over 0.5 mm at once
+tidy: 62 corners rounded, 21 left sharp
+tidy: the pass took 2.7 s
+spoke traces: no pad short of spokes
+278/278 connections routed (F.Cu: 376, In1.Cu: 0, In2.Cu: 50, In3.Cu: 43, In4.Cu: 0, B.Cu: 289; 349 vias), length ratio 1.082, 252.0s -> /home/USER/git/routing/rr-t43/runs/stm32h7-hdmi-sodimm/stm32h7-hdmi-sodimm.ses
+  160 vias placed to join pads to their net's plane
+  WARNING: 4 vias stand on a pad of their own net: they need filling and capping, or moving by hand:
+    +3.3V: a via on C16-1 at (131.85, -70.85) (no free place within 1.5 mm: pads of its net lie all round)
+    +3.3V: a via on C2-1 at (116.26, -89.44) (no free place within 1.5 mm: pads of its net lie all round)
+    GND: a via on C51-2 at (133.56, -86.75) (no free place within 1.5 mm: pads of its net lie all round)
+    GND: a via on C2-2 at (117.34, -88.80) (no free place within 1.5 mm: pads of its net lie all round)
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    +3.3V: 144 pads, joined; its fill in 2 on In4.Cu pieces
+    GND: 147 pads, joined; its fill in 1 on In1.Cu piece
+measured from stm32h7-hdmi-sodimm.ses: smallest gap trace-pad 0.1016, trace-trace 0.1016 (rule 0.1016), trace-edge 0.6322 (rule 0.5), trace-keepout 0.1026 (not inside) mm; 0 crossings; widths as ruled -> OK

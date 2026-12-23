@@ -1,0 +1,1 @@
+cm5io-nostop: exit 0, routed 232 / 256, per variant 196 [24, 25, 25, 32, 20, 24, 23, 23], vias 411, wall 3642s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 16 open in 15 nets

@@ -1,0 +1,1 @@
+stm32h7-hdmi-sodimm: exit 0, routed 278 / 278, per variant 6 [0, 1, 0, 5], vias 349, wall 256s | KiCad: courtyards_overlap 4, track_width 199 | ratsnest 567 connections, 0 open in 0 nets

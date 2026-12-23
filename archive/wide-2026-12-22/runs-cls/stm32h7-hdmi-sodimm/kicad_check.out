@@ -1,0 +1,8 @@
+6518 tracks, 343 vias 343 of 0.6/0.3
+3 zones filled
+error    courtyards_overlap           4
+warning  copper_sliver                1
+warning  lib_footprint_issues         90
+unconnected_items (capped): 2
+ratsnest 567 connections, 2 open in 1 nets
+pairs (with the teardrops' tracks, lengths too long): stm32h7-hdmi-sodimm.kicad_pcb: no pair with tracks (0 pairs by name)

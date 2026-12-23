@@ -1,0 +1,1 @@
+kintex-pcie: exit 0, routed 97 / 108, per variant 57 [7, 7, 8, 6, 7, 7, 7, 8], vias 77, wall 1957s | KiCad: no error | ratsnest 706 connections, 606 open in 107 nets

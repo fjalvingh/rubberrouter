@@ -84,7 +84,7 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   `KicadFixturesTest` (a line marked FAULT holds a known fault), `export_dsn.py --keep-locked` / `--lock-nets`; the runs are in
   `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and `corridorCap`'s order
   (the plugin's work folder stays: the user). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class
-  clearance in the pairs' first stage. **T46 is done** (2026-12-23): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default (the user; the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` stay off. **Next: T47**; T60 (pairs that shut in a plain part's pins) stands beside T50. No hosted CI
+  clearance in the pairs' first stage. **T46 is done** (2026-12-23): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default (the user; the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` stay off. **The boards rounded off (2026-12-23, the user):** twelve on the bench (with six layers, a rule file, a laid pair, locked tracks), KiCad's check in `tools/check.sh`, the wide set of four by `tools/wide.sh` (`notes/boards.md`). **Next: T47**; T60 (pairs that shut in a plain part's pins) stands beside T50. No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
@@ -154,8 +154,9 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 - **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
   in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
   Using chatelet as well, driven from here, is planned.
-- **Memory:** the machine has 60 GB; the IDE and browsers take 30 to 42 GB. **While the user works, all runs
-  together "not more than about 16GB"**: two 6 GB runs, or PCBWorld at 4 jobs (`pw.sh JAR RUN 4`); no perturbed
+- **Memory:** the machine has 60 GB; the IDE and browsers take 30 to 42 GB. **Since 2026-12-23 all runs together may take 33 GB on pere
+  "for the coming period"** (the user; `TOGETHER=1 tools/check.sh` fits, with nothing beside it). When that period ends, the rule is again: while the user works, all runs
+  together "not more than about 16GB": two 6 GB runs, or PCBWorld at 4 jobs (`pw.sh JAR RUN 4`); no perturbed
   set, no mainboard, no `bench2.sh` (5 x 6 GB) without asking. Every run gets at most `-Xmx8g`, subset runs
   `-Xmx4g`; a mainboard at `--heat 8` takes `-Xmx16g` and only with memory free (`free -g` first). Nights and agreed
   windows are as agreed then. Claude Code stops background commands when memory runs low. (Measurements:
@@ -170,17 +171,17 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Build and check
 
-- **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference).
+- **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference, KiCad's check of the bench; `TOGETHER=1` sooner, up to 28 GB).
 - `./gradlew -q test fatJar` runs the tests (440 on 2026-12-23, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with
   `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/javac`. A tool that needs package-private API (for example
   `Dogbone.lattice`) must be declared in that package.
-- **Bench check (byte-identical SES):** `tools/bench.sh JAR OUTDIR` routes the nine boards of `boards/` (pic-programmer,
-  pico-vga, rp2040-minimal, juno-chorus, lily58-pro, km11g-small, rp2350-pico2-bb48, ulx3s, km11g-big; about seven minutes,
+- **Bench check (byte-identical SES):** `tools/bench.sh JAR OUTDIR` routes the twelve boards of `boards/` (pic-programmer,
+  pico-vga, rp2040-minimal, rp2040-devboard, rp2040-devboard-locked, juno-chorus, lily58-pro, km11g-small, rp2350-pico2-bb48, ulx3s, stm32h7-hdmi-sodimm, km11g-big; about nine minutes,
   two at a time, 6 GB each) and compares each session's checksum with `tools/bench-reference.sha256`; it fails on a
-  difference, a variant left out, a stop after the pairs or a missing session. `--record` writes the reference anew (only
+  difference, a variant left out, a stop after the pairs or a missing session. `--record` writes the reference anew, KiCad's part (`tools/bench-kicad.txt`, `tools/bench_kicad.sh`) too (only
   for a change meant to alter the routing). rp2040-minimal and rp2350-pico2-bb48 get `-Dwe.pairs.stop=false` from the
   script. One board by hand:
 

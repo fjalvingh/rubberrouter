@@ -6,6 +6,17 @@ by git, gone after `./gradlew clean`), and since 2026-12-22 every script, patch 
 as `archive/eval-2026-11-17/` with the same paths (records, not kept working; `archive/README.md`); scripts there that name `to.etc.weaveengine` work only with jars built
 before the rename of 2026-12-03 (a new jar's classes are `to.etc.rr.*`).
 
+## The wide set (never tuned on)
+
+Since 2026-12-23 four boards: **seven** (4 layers, 384 pads, a rule file with `memberOfFootprint()`), **buildbotics-controller**
+(4, 1185, motor drivers, high current), **kintex-pcie** (8, 1252, 38 pairs, a fine ball grid) and **cm5io** (4, 653, a
+carrier with 32 pairs). Not in the repository; `tools/wide.sh fetch` makes them from their pinned sources by way of the
+checkout of autorouter-bench, the same DSN each time (`tools/wide-boards.sha256`). On pere in `baselines/wide/` (the boards, and
+the whole runs of 2026-12-22), on chatelet in `rr-t43` and `rr-wide`; the scripts and small result files in
+`archive/wide-2026-12-22/`. rp2040-devboard and stm32h7-hdmi-sodimm were of the set until 2026-12-23 and are bench
+boards now. The baseline: seeds 0 to 4 with T46's jar (`rr-wide`, 2026-12-23); cm5io's six seeds are in
+`archive/wide-2026-12-22/runs-seeds`.
+
 ## The large boards (`boards-large/`)
 
 Each is a DSN with its `.kicad_pcb`, `.kicad_pro` (and `.kicad_dru` where it has one) beside it, made by

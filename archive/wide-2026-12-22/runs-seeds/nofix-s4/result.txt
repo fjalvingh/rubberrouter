@@ -1,0 +1,1 @@
+nofix-s4: exit 0, routed 223 / 244, per variant 180 [18, 22, 19, 26, 23, 30, 20, 22], vias 399, wall 3393s | KiCad: courtyards_overlap 1 | ratsnest 435 connections, 20 open in 20 nets

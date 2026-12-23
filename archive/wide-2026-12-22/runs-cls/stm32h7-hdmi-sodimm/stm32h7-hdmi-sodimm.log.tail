@@ -1,0 +1,30 @@
+RubberRouter 0.1.0, commit b5da3c601f2a with changes, program 10980c1b4760; switches: none
+compiled kernels ready (Java 25)
+from stm32h7-hdmi-sodimm.kicad_pcb/.kicad_pro: the board's minimum clearance, 0.1016 mm, the hole clearance, 0.25 mm, kept from vias, 2 holes, 8 custom rules for clearances and track widths (55Ohm-se_ADDR_outer, 55Ohm-se_ADDR_inner, 55Ohm-se_CKE_outer, 55Ohm-se_CKE_inner, 55Ohm-se_S_outer, 55Ohm-se_S_inner, 55Ohm-se_CK_outer, 55Ohm-se_CK_inner)
+WARNING: the router does not keep to edge_clearance, which custom rule 'Ignore edge clearance inside SODIMM edge connector' asks: check the result with KiCad
+rules: trace 0.18 mm, clearance 0.1016 mm, via 0.6/0.3 mm; 6 layers, 789 pads
+from stm32h7-hdmi-sodimm.kicad_pro: edge clearance 0.5 mm
+2 nets have a copper plane and are not routed as traces: +3.3V, GND
+layers In1.Cu, In4.Cu are power planes: vias pass, no trace is routed there (--route-power-layers routes on them too)
+tidy: 0 dog-bone vias used on one layer left out, 0 hooks at ways out pulled straight (not counted: those of the pairs)
+tidy: 750 traces are 800 runs
+tidy: 0 ends that lead nowhere left out (0.0 mm), 0 vias used on one layer left out
+tidy: 0 runs laid on the layer their ends are on, 0 vias fewer
+tidy: 23 vias on a pad of their net, 21 moved off
+tidy: 137 straight pieces, 28.6 mm shorter, 20 times over 0.5 mm at once
+tidy: 69 corners rounded, 20 left sharp
+tidy: the pass took 2.8 s
+spoke traces: no pad short of spokes
+276/278 connections routed (F.Cu: 374, In1.Cu: 0, In2.Cu: 48, In3.Cu: 43, In4.Cu: 0, B.Cu: 285; 343 vias), length ratio 1.098, 250.3s -> /home/USER/git/routing/rr-t43/runs-cls/stm32h7-hdmi-sodimm/stm32h7-hdmi-sodimm.ses
+  unrouted: net /SDR/A12: U4-36 -> U8-36: its way has room, but the via it needs does not fit (no room beside the via; the plan passes a triangle one of its own vias went into): beside it a via of /BA0
+  unrouted: net /SDR/A12: U4-36 -> U7-36: its way has room, but the via it needs does not fit (no room beside the via): beside it the plane via of C21-1, a trace of /RAS, a keepout
+  160 vias placed to join pads to their net's plane
+  what is open, by the part in its way:
+    at U4: 2 connections open, 2 whose via does not fit. In the way: the router's own: a via of /BA0, the plane via of C21-1; traces of /RAS
+  WARNING: 2 vias stand on a pad of their own net: they need filling and capping, or moving by hand:
+    +3.3V: a via on C16-1 at (131.85, -70.85) (no free place within 1.5 mm: pads of its net lie all round)
+    +3.3V: a via on C9-1 at (131.80, -90.35) (no free place within 1.5 mm: pads of its net lie all round)
+  the plane nets as the routing leaves them, by an estimate of the fill: all joined
+    +3.3V: 144 pads, joined; its fill in 3 on In4.Cu pieces
+    GND: 147 pads, joined; its fill in 3 on In1.Cu pieces
+measured from stm32h7-hdmi-sodimm.ses: smallest gap trace-pad 0.1016, trace-trace 0.1016 (rule 0.1016), trace-edge 0.5409 (rule 0.5), trace-keepout 0.1026 (not inside) mm; 0 crossings; widths as ruled -> OK
