@@ -56,8 +56,9 @@ class LocalRulesTest {
     assertEquals(1, rules.get(1).unitless().size());
 
     assertTrue(Dru.parseCondition("A.Type == 'Track' || (B.NetName != '/x*' && A.Layer == 'F.Cu')") != null);
-    assertThrows(IllegalArgumentException.class, () -> Dru.parseCondition("A.Width > 0.2mm"));
-    assertThrows(IllegalArgumentException.class, () -> Dru.parseCondition("A.isPlated()"));
+    assertEquals("the property Width is not supported", Dru.unknown(Dru.parseCondition("A.Width > 0.2mm")));
+    assertEquals("", Dru.unknown(Dru.parseCondition("A.isPlated()")));
+    assertThrows(IllegalArgumentException.class, () -> Dru.parseCondition("A.Width >"));
     assertTrue(Dru.matches("PCIE_*", "pcie_rx_p"));
     assertTrue(Dru.matches("/mpu/ETH_TRD?_N", "/mpu/ETH_TRD3_N"));
     assertFalse(Dru.matches("PCIE_*", "/PCIE_RX"));

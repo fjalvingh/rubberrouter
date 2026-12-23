@@ -106,6 +106,12 @@ public final class SettingsDialog {
         writers.put(name, v -> box.setSelected((Boolean) v));
       } else if (Settings.AUTOMATIC.containsKey(name)) {
         automaticRow(form, name, label, description, value instanceof Integer);
+      } else if (value instanceof String) {
+        javax.swing.JTextField field = new javax.swing.JTextField(18);
+        field.setToolTipText(description);
+        form.addRow(new JLabel(label), field);
+        readers.put(name, field::getText);
+        writers.put(name, v -> field.setText((String) v));
       } else {
         JSpinner spin = spin(value instanceof Integer, 0);
         form.addRow(new JLabel(label), spin);

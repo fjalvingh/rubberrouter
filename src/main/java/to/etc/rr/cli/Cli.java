@@ -217,6 +217,7 @@ public final class Cli {
 
     /** Route on the DSN alone where the KiCad board beside it cannot be read. */
     public boolean dsnAlone;
+    public String pairNames = "";
     public double margin = 0.001;
     public Integer workers;
     public int portfolio = 0;
@@ -259,7 +260,7 @@ public final class Cli {
           + "          [--dogbone-depth N] [--route-power-layers] [--no-narrowing]\n"
           + "          [--no-ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
           + "          [--trace-width MM] [--clearance MM] [--via DIAMETER DRILL]\n"
-          + "          [--pair WIDTH GAP]\n"
+          + "          [--pair WIDTH GAP] [--pair-names NAMES]\n"
           + "          [--ignore-keepouts] [--dsn-alone] [--margin MM] [--workers N] [--portfolio N]\n"
           + "          [--heat N] [--fast] [--quiet] [--seed SEED]\n"
           + "          [--checkpoints DIR] [--checkpoint-every N] [--go-on] [--go-on-from DIR]\n"
@@ -333,6 +334,9 @@ public final class Cli {
           + "  --via DIAMETER DRILL  override the via size from the DSN (mm)\n"
           + "  --pair WIDTH GAP      the trace width and the gap of every differential pair (mm), in\n"
           + "                        place of the net class's\n"
+          + "  --pair-names NAMES    route as pairs nets that KiCad pairs by name and the router does\n"
+          + "                        not (the log names them): names with * and ?, separated by\n"
+          + "                        commas, for example 'SRX*,CLK_P0'\n"
           + "  --ignore-keepouts     drop the keepout areas of the DSN\n"
           + "  --dsn-alone           where the .kicad_pcb beside the DSN cannot be read: route on the\n"
           + "                        DSN alone, without the board's holes, own clearances, zones and\n"
@@ -397,6 +401,7 @@ public final class Cli {
           "--clearance",
           "--via",
           "--pair",
+          "--pair-names",
           "--ignore-keepouts",
           "--dsn-alone",
           "--margin",
@@ -551,6 +556,7 @@ public final class Cli {
               };
           index[0] += 2;
         }
+        case "--pair-names" -> a.pairNames = one.get();
         case "--no-vias" -> a.noVias = true;
         case "--no-teardrops" -> a.noTeardrops = true;
         case "--one-via" -> a.oneVia = true;
@@ -779,6 +785,7 @@ public final class Cli {
     set.viaDrill = args.via != null ? args.via[1] : 0.0;
     set.pairWidth = args.pair != null ? args.pair[0] : 0.0;
     set.pairGap = args.pair != null ? args.pair[1] : 0.0;
+    set.pairNames = args.pairNames;
     set.edgeClearance = args.edgeClearance;
     set.project = pro != null ? pro : rsplitDot(args.dsn) + ".kicad_pro";
     set.margin = args.margin;

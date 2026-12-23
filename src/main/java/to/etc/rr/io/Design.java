@@ -41,6 +41,15 @@ public final class Design {
    */
   public Map<Integer, String> netViaPadstack = new LinkedHashMap<>();
 
+  /**
+   * Nets KiCad sees as a pair by their names and the router does not ({@link
+   * to.etc.rr.board.Pair#kicads}), with what the input asks of them.
+   */
+  public List<to.etc.rr.board.Pair> unpaired = new ArrayList<>();
+
+  /** What the custom rules ask of the board's edge, its holes and its vias (null: nothing). */
+  public Limits limits;
+
   /** Rule the DSN did not give -> what is used instead. */
   public Map<String, String> defaulted = new LinkedHashMap<>();
 

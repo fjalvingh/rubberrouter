@@ -157,10 +157,11 @@ class SetUpTest {
   @Test
   void theOptionsAreGivenAlike() throws Exception {
     Path dsn = Path.of("boards/ulx3s.dsn"); // (it has pairs)
-    List<String> d = differences("options", byCommandLine(dsn, "--pair", "0.18", "0.21", "--heat", "2", "--no-breakout", "--fast", "--no-dogbone", "--no-vias"),
+    List<String> d = differences("options", byCommandLine(dsn, "--pair", "0.18", "0.21", "--pair-names", "GP?", "--heat", "2", "--no-breakout", "--fast", "--no-dogbone", "--no-vias"),
         byWindow(dsn, s -> {
           s.pairWidth = 0.18;
           s.pairGap = 0.21;
+          s.pairNames = "GP?";
           s.heat = 2;
           s.breakoutBgas = false;
           s.fast = true;

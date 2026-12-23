@@ -47,5 +47,12 @@
   "fill_beside_it": true,
   "filled_mm2": 274.998137846472,
   "zones": 1
+ },
+ "arc": {
+  "copper_at_its_middle": true,
+  "copper_at_the_chord": false
+ },
+ "join": {
+  "open": 1
  }
 }

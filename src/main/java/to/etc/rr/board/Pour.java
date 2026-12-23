@@ -16,6 +16,16 @@ public record Pour(int net, int layer, Geometry outline, Fill fill) {
     return new Pour(net, layer, shape, fill);
   }
 
+  /** How the fill joins {@code pad}, of its net: as the pad says, else as the zone does; null: not known. */
+  public Join joining(Pad pad) {
+    return pad.isVia ? Join.SOLID : pad.join != null ? pad.join : fill == null ? null : fill.join();
+  }
+
+  /** Whether the fill joins {@code pad}, of its net, at all where it is round it. */
+  public boolean joins(Pad pad) {
+    return joining(pad) != Join.NONE;
+  }
+
   /** How a pad of the pour's net is joined to its fill. */
   public enum Join {
     /** Through spokes across a gap round the pad (a thermal relief). */

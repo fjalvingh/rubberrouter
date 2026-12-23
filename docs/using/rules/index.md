@@ -21,20 +21,44 @@ From the `.kicad_pcb` and `.kicad_pro`:
 - the **true shape of custom pads** (a DSN has only the hull of their outline);
 - solder-mask openings wider than the clearance;
 - the board's **minimum clearance and track width**, and the **copper-to-edge clearance** (no DSN carries it);
-- **which of two overlapping zones has the copper**, and each zone's clearance, least width and thermal relief;
+- **which of two overlapping zones has the copper**, the holes drawn in a zone, and each zone's clearance, least
+  width and thermal relief; the pads that are **not to be joined by their zone**, which get a trace or a via;
 - the net classes' **differential pair** width and gap.
 
-From the `.kicad_dru`, the **custom design rules**: their clearance and track width rules, with conditions on
-rule areas, courtyards, net classes, net names, the kind of copper and the layer. The gap and skew rules of
-differential pairs are read for the pairs.
+## Custom rules
+
+From the `.kicad_dru` the router takes the **custom design rules**. As in KiCad, the last rule that holds counts,
+and it takes the place of the net class's or the project's value, whether it asks more or less (but no clearance
+goes below the board's minimum).
+
+| Constraint | How it is kept |
+|---|---|
+| `clearance`, `track_width` | item by item and place by place |
+| `edge_clearance`, `hole_clearance`, `hole_to_hole` | one value for the whole board: the most any rule may ask of a trace or via (the clearance to a via's hole and to a pad's are two values) |
+| `annular_width`, `hole_size`, `via_diameter` | each net's via is made at least that large |
+| `diff_pair_gap`, `skew` within pairs | for the [differential pairs](../pairs/index.md) |
+
+A condition may name rule areas, courtyards, net classes, net names, layers, the kind of copper, the pads of a
+part (`memberOfFootprint`) and the nets of a pair (`inDiffPair`, `isCoupledDiffPair`).
+
+**A condition the router cannot tell** (`A.Width > 0.5mm`, `fromTo`, two properties compared) counts as one that
+may hold: the clearance is kept wherever the rest of the condition allows it, where it is the larger. So the
+result keeps to the rule, and may keep more room than it asks.
+
+!w A rule for a part of the board that asks much of the edge or the holes is kept on the whole board, which can
+!w cost connections: the router warns of it ("the clearance to the board's edge is 3 mm on the whole board: the
+!w router has one value for it, and custom rule 'HV' asks that much for a part of it"). `--edge-clearance MM`
+!w sets the edge's by hand.
 
 !w What the router does not keep to is named in a line starting `WARNING:`, and only KiCad's check of the
 !w result tells whether the board has it:
 !w 
-!w - every other constraint (`edge_clearance`, `hole_clearance`, `hole_size`, `annular_width`, `via_diameter`,
-!w   `disallow`, lengths and so on), with the rules that ask it. Constraints on the silkscreen, on texts and on
-!w   where the parts stand are not named: no routing changes them;
-!w - a rule whose condition uses anything else, which is not used at all;
+!w - every other constraint (`disallow`, `physical_clearance`, `creepage`, lengths and so on), with the rules that
+!w   ask it. Constraints on the silkscreen, on texts and on where the parts stand are not named: no routing
+!w   changes them;
+!w - a rule whose condition cannot be told, with what is made of it, and one whose condition is no condition at
+!w   all, which is not used (KiCad then uses none of the file's rules);
+!w - a greatest via size, hole or ring that the net's via is over;
 !w - a track width rule that holds for no net of the board.
 
 The first lines of a run say what was taken:
@@ -56,7 +80,8 @@ vias, 17 holes, 1 texts and drawings on copper, 6 custom rules for clearances an
 ## Net classes
 
 The router keeps each net class's clearance (the larger of two where two classes meet, as KiCad checks it), and
-takes each class's trace width and via.
+takes each class's trace width and via. A class whose width is less than the board's minimum track width is routed
+at that minimum.
 
 !w The trace width, the via and the size of a differential pair come from the **net class**, not from the
 !w sizes picked by hand in the editor. A board whose class says a via of 0.45 mm, and whose designer laid
@@ -75,6 +100,9 @@ takes each class's trace width and via.
 - A locked via whose ring is narrower than the hole clearance less the clearance (a 0.3 / 0.2 mm via under a
   hole clearance of 0.16 mm) is kept as far from other nets' tracks as the hole clearance asks, as the router's
   own vias of that size are. This needs the `.kicad_pro` beside the DSN.
+
+- A locked **arc** is kept along its arc. KiCad's DSN has only the straight line between its ends, so this needs
+  the `.kicad_pcb` beside the DSN.
 
 ## A margin on every rule
 

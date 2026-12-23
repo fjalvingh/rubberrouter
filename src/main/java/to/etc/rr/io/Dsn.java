@@ -304,6 +304,14 @@ public final class Dsn {
       List<double[]> pts = pairs(nums);
       return pts.size() >= 3 ? new Shape(Geo.buffer(Geo.polygon(pts), 0), layer, null) : null;
     }
+    if ("qarc".equals(kind)) { // (its two ends and its centre)
+      List<double[]> p = pairs(nums);
+      if (p.size() != 3) {
+        return null;
+      }
+      List<double[]> points = quarter(p.get(0), p.get(1), p.get(2));
+      return new Shape(pathCopper(points, Math.max(nums[0], 1e-6) / 2.0 + sag(points), flat), layer, null);
+    }
     if ("path".equals(kind)) {
       List<double[]> all = pairs(nums);
       List<double[]> pts = new ArrayList<>();
@@ -616,6 +624,10 @@ public final class Dsn {
         outline = o;
       }
     }
+    double lost = 0.0; // (of a piece of the board beside the largest)
+    for (Geometry o : outlines) {
+      lost = Math.max(lost, Geo.difference(o, outline).getArea());
+    }
     // A keepout on every layer at once ("signal") is how KiCad writes a cutout
     // in the board (Edge.Cuts inside the outline); a keepout area it writes
     // per layer. A cutout is board edge, and keeps the edge clearance.
@@ -639,8 +651,14 @@ public final class Dsn {
     }
     // (The board's outline is one polygon: of an outline that is still several polygons, with
     // or without a cutout, the largest is taken.)
+    List<String> warnings = new ArrayList<>();
     if (!(outline instanceof Polygon)) {
+      Geometry whole = outline;
       outline = largest(outline);
+      lost = Math.max(lost, whole.getArea() - outline.getArea());
+    }
+    if (lost > 0.01 * outline.getArea()) {
+      warnings.add("the board's outline is more than one piece: only the largest is routed");
     }
 
     RuleOf structureRule = ruleOf(structure, scale);
@@ -845,10 +863,12 @@ public final class Dsn {
       if (!circles.isEmpty()) {
         board.rules.viaDiameter = Collections.max(circles);
         Matcher m = VIA_NAME.matcher(viaName);
-        board.rules.viaDrill =
-            m.find()
-                ? Num.parse(m.group(2)) / 1000.0
-                : board.rules.viaDiameter / 2.0;
+        if (m.find()) {
+          board.rules.viaDrill = Num.parse(m.group(2)) / 1000.0;
+        } else {
+          board.rules.viaDrill = board.rules.viaDiameter / 2.0;
+          defaulted.put("via_drill", "via drill " + Num.g(board.rules.viaDrill) + " mm (half the via's diameter)");
+        }
       }
     }
     // every via padstack the structure offers: a class may name one of them (use_via)
@@ -889,6 +909,16 @@ public final class Dsn {
     board.netNames = design.netNames();
     // Differential pairs, by the names of their nets; their rules come from the KiCad project.
     board.pairs = Pair.named(board.netNames);
+    Set<Integer> paired = new HashSet<>();
+    for (Pair p : board.pairs) {
+      paired.add(p.p());
+      paired.add(p.n());
+    }
+    for (Pair p : Pair.kicads(board.netNames)) {
+      if (!paired.contains(p.p()) && !paired.contains(p.n())) {
+        design.unpaired.add(p);
+      }
+    }
     for (NetClass c : classes) {
       if (truthy(c.width()) && Math.abs(c.width() - width) > 1e-9) {
         for (Object name : c.cls().subList(Math.min(2, c.cls().size()), c.cls().size())) {
@@ -910,10 +940,16 @@ public final class Dsn {
         }
       }
       Matcher m = VIA_NAME.matcher(c.via());
-      if (!(diameter > 0) || !m.find()) {
-        continue; // (not a round via whose drill the name gives)
+      String cls = c.cls().size() > 1 ? str(c.cls().get(1)) : "";
+      if (!(diameter > 0)) {
+        warnings.add("the via of net class '" + cls + "', " + c.via() + ", is not a round one: its nets get the default via");
+        continue;
       }
-      double drill = Num.parse(m.group(2)) / 1000.0;
+      boolean named = m.find();
+      double drill = named ? Num.parse(m.group(2)) / 1000.0 : diameter / 2.0;
+      if (!named) {
+        warnings.add("the drill of the via of net class '" + cls + "', " + c.via() + ", is not known: " + Num.g(drill) + " mm, half its diameter, is taken");
+      }
       if (Math.abs(diameter - board.rules.viaDiameter) < 1e-9 && Math.abs(drill - board.rules.viaDrill) < 1e-9) {
         continue;
       }
@@ -1121,6 +1157,7 @@ public final class Dsn {
     }
 
     design.kicadProblems.addAll(kicadProblems);
+    design.kicadProblems.addAll(warnings);
     if (kicad == null && !kicadProblems.isEmpty()) {
       design.boardUnread = kicadProblems.get(0);
     }
@@ -1174,6 +1211,7 @@ public final class Dsn {
               + unread
               + " fixed traces are in a form that is not read (polyline_path) and are ignored";
     }
+    int bentWires = 0;
     for (List<Object> wire : children(wiring, "wire")) {
       if (!fixed(wire)) {
         continue;
@@ -1183,6 +1221,11 @@ public final class Dsn {
         if (d instanceof List<?> desc && SHAPE_KINDS.contains(desc.get(0))) {
           Shape got = shape(d, scale, flat);
           if (got != null) {
+            Geometry bent = kicad == null ? null : alongArc(asList(desc), netId, design, kicad, scale, flat);
+            if (bent != null) {
+              got = new Shape(bent, got.layer(), null);
+              bentWires++;
+            }
             Set<Integer> on = layerSet.of(List.of(got.layer()), false);
             if (on == null || !on.isEmpty()) {
               int at = board.obstacles.size();
@@ -1196,6 +1239,10 @@ public final class Dsn {
           }
         }
       }
+    }
+    if (bentWires > 0) {
+      String what = bentWires + " kept traces along their arcs (a DSN has a straight line for each)";
+      design.kicad = design.kicad == null || design.kicad.isEmpty() ? what : design.kicad + ", " + what;
     }
     int narrowVias = 0;
     for (List<Object> v : children(wiring, "via")) {
@@ -1304,7 +1351,58 @@ public final class Dsn {
     return sag > 0 && sag <= 0.01 ? Geo.bufferMitre(g, sag + 1e-3, 2.0) : g;
   }
 
-  private static final Set<String> SHAPE_KINDS = Set.of("path", "polygon", "rect", "circle");
+  private static final Set<String> SHAPE_KINDS = Set.of("path", "polygon", "rect", "circle", "qarc");
+
+  /**
+   * The copper of a kept trace that is an arc on the KiCad board: its export writes the straight line
+   * between the arc's ends (F5). Null for a trace that is none.
+   */
+  private static Geometry alongArc(
+      List<Object> desc, int netId, Design design, Kicad.KicadBoard kicad, double scale, boolean flat) {
+    if (!"path".equals(desc.get(0)) || kicad.arcs.isEmpty()) {
+      return null;
+    }
+    double[] nums = numbers(desc, 2, scale, true);
+    if (nums.length != 5) {
+      return null;
+    }
+    double near = 2e-3;
+    for (Kicad.Arc a : kicad.arcs) {
+      double[] s = a.points().get(0);
+      double[] e = a.points().get(a.points().size() - 1);
+      boolean along = Geo.hypot(s[0] - nums[1], s[1] - nums[2]) < near && Geo.hypot(e[0] - nums[3], e[1] - nums[4]) < near;
+      boolean back = Geo.hypot(e[0] - nums[1], e[1] - nums[2]) < near && Geo.hypot(s[0] - nums[3], s[1] - nums[4]) < near;
+      Integer net = design.netIds.get(a.net());
+      if ((along || back)
+          && Math.abs(a.width() - nums[0]) < near
+          && kicad.layerNames.getOrDefault(a.layer(), a.layer()).equals(desc.get(1))
+          && (net == null || net == netId)) {
+        return pathCopper(a.points(), a.width() / 2.0 + sag(a.points()), flat);
+      }
+    }
+    return null;
+  }
+
+  /** How far an arc given by evenly spaced points on it stands outside the lines between them. */
+  private static double sag(List<double[]> points) {
+    double[] a = points.get(0);
+    double[] b = points.get(1);
+    double[] c = points.get(Math.min(2, points.size() - 1));
+    double turn = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])));
+    return Geo.hypot(b[0] - a[0], b[1] - a[1]) / 2.0 * Math.tan(turn / 4.0);
+  }
+
+  /** A quarter of a circle from {@code a} to {@code b} round {@code c}, as points on it. */
+  private static List<double[]> quarter(double[] a, double[] b, double[] c) {
+    double r = Geo.hypot(a[0] - c[0], a[1] - c[1]);
+    double from = Math.atan2(a[1] - c[1], a[0] - c[0]);
+    double turn = Math.IEEEremainder(Math.atan2(b[1] - c[1], b[0] - c[0]) - from, 2.0 * Math.PI);
+    List<double[]> out = new ArrayList<>();
+    for (int i = 0; i <= 16; i++) {
+      out.add(new double[] {c[0] + r * Math.cos(from + turn * i / 16.0), c[1] + r * Math.sin(from + turn * i / 16.0)});
+    }
+    return out;
+  }
 
   private static boolean hasShape(List<Object> wire) {
     for (Object x : wire.subList(1, wire.size())) {

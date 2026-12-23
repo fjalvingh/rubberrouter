@@ -781,3 +781,28 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     counts it no more (the solder mask on ulx3s and lily58-pro).
   - The perturbed baseline of the km11g boards with their KiCad files (`baselines/day23/perturb/perturb-km`): km11g-big 396 of 396 in all nine runs, 281 vias (272 to 303);
     km11g-small 245 (244 to 257) of 257, 220 vias; no violation in 18 runs. buildbotics-controller, seed 0: 473 of 506, KiCad 33 open.
+- **2026-12-23 10:00 to 10:30: T48, rule fidelity** (C5, C6, F1 to F3, F5, F6, F9). KiCad 10.0.9 was asked first, on small boards (`kicad-cli pcb drc`), and the
+  reader follows its answers:
+  - **A custom rule takes the place of the project's value, up and down**: asked for the edge, the holes, hole to hole and the track width; it holds with A and B
+    either way round. `memberOfFootprint` holds for pads only, with wildcards. `inDiffPair('x')`: the name up to the side, the underscore before it or not (`/X`, `/X_`; not `/X_P`).
+    A condition KiCad cannot read takes the whole file with it: no rule of it is used.
+  - **Pair names**: the rule given from memory in the review is right: `DP0`/`DN0`, `D1P`/`D1N` and `P1_P`/`P1_N` are pairs to KiCad.
+  - **Built (1)**: a function or comparison that is not known is an `Unknown` in the condition, so its clearance is kept wherever the rest may hold, as the larger, with a warning.
+    New: `memberOfFootprint`, `inDiffPair`, `isCoupledDiffPair`, `isPlated`, `isMicroVia`, `isBlindBuriedVia`.
+  - **(2)** `io.Limits`: `edge_clearance`, `hole_clearance` (a via's hole and a pad's apart), `hole_to_hole`: one value for the board, the most that may be asked, a warning where only a
+    part of the board asks it; `annular_width`, `hole_size`, `via_diameter`: net by net.
+  - **(3)** the log names the nets KiCad pairs and the router does not; `--pair-names 'SRX*'` (window: `pair_names`) takes them.
+  - **(4)** a hole in a zone is no copper, and no second zone (F3); a pad with `zone_connect 0` is not taken as joined by the fill round it, and a pad's own way of being joined counts in the
+    estimate of the fill; `F&B.Cu` is two layers (F9); arcs in zone outlines are followed; a class below the least track width is raised to it (F2); a drill that is not
+    known is said (F1); an outline of several pieces, and an inner layer that is nearly all one zone but called a signal layer, are said (F6); `qarc` is read (F5).
+  - **Found: KiCad's DSN has a locked arc as the straight line between its ends**, and says nothing of it: the router kept clear of the chord and not of the copper. The arc is taken from the
+    `.kicad_pcb` now. A board of three parts with such an arc: 2 clearance errors in KiCad before, none now.
+  - A board with a fab house's kind of rule file, routed and checked in KiCad: 54 edge errors before, 6 now, the six pads that stand too near the edge themselves.
+  - Not read: `polyline_path` (said, as before): what its numbers mean differs between programs (points, or lines that cross at the corners), and no board here has one to tell by.
+  - **What the reader makes of the boards, before and after** (17 boards, every rule, pad, pour and obstacle summed): only three differ. rp2040-minimal's pour 5073 to 4090 mm2, 7 pads more that no plane
+    reaches (they lie in the zone's hole); pocketbeagle 8192 to 6104 mm2, 2 pads more; pico-vga 18440 to 18335 mm2, no pad.
+  - **The whole check** (`runs/day23/check-t48`): 461 tests, the plugin's, KiCad's check of the bench as recorded on all twelve; nine sessions the same, three not: rp2350-pico2-bb48, rp2040-minimal and
+    pico-vga, by the traces into the fill (5 to 3, 2 to 1, 17 to 18: pads joined solid by their own setting, the holes in the zones) and, on the first, two runs the tidying no longer puts back. The same
+    connections, vias and pairs on all three.
+  - Not measured: seven (wide set), whose two rules are `memberOfFootprint` and are kept to now; its five runs on the jar before T48 are under way on chatelet. The mainboard was not
+    run whole: its rules, pads and pours are read as before, but for two pads joined solid by their own setting, which counts in the traces into the fill only.

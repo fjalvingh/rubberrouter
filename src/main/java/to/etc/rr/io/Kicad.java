@@ -144,6 +144,9 @@ public final class Kicad {
     /** Its local clearance, else its part's (0: none). */
     public double clearance = 0.0;
 
+    /** How a zone's fill joins it, its own or its part's {@code zone_connect} (null: as the zone says). */
+    public Pour.Join join;
+
     /** The hole as a shape, if it has one. */
     public Geometry hole;
 
@@ -210,6 +213,9 @@ public final class Kicad {
   public record Zone(
       String net, String layer, Geometry outline, int priority, double clearance, boolean teardrop, Pour.Fill fill) {}
 
+  /** A trace drawn as an arc: its two ends, the points along it, its width, canonical layer and net. */
+  public record Arc(List<double[]> points, double width, String layer, String net) {}
+
   /** What the KiCad board and project give. */
   public static final class KicadBoard {
     /** Canonical copper layer name -> the name the DSN uses. */
@@ -249,6 +255,12 @@ public final class Kicad {
 
     /** The copper zones, one entry for each outline on each layer. */
     public List<Zone> zones = new ArrayList<>();
+
+    /** The traces that are arcs: a DSN has only a straight line between their ends. */
+    public List<Arc> arcs = new ArrayList<>();
+
+    /** The project ignores the clearance to holes. */
+    public boolean holeIgnored;
 
     /** Rule areas that have a name (several may share one), for the custom rules. */
     public List<Area> areas = new ArrayList<>();
@@ -442,6 +454,7 @@ public final class Kicad {
     if (Files.exists(Path.of(stem + ".kicad_pro"))) {
       try {
         out.rules = projectRules(stem + ".kicad_pro");
+        out.holeIgnored = SEVERITY && ignored(stem + ".kicad_pro", "hole_clearance");
         out.maskBridgeIgnored = SEVERITY && ignored(stem + ".kicad_pro", "solder_mask_bridge");
       } catch (IOException
           | RuntimeException e) { // (unreadable, or not what a project file holds)
@@ -488,9 +501,83 @@ public final class Kicad {
         text(item, place(0.0, 0.0, 0.0), out, kind, 0.0, "");
       } else if (kind.startsWith("gr_")) {
         drawing(item, place(0.0, 0.0, 0.0), out, kind, "", false);
+      } else if (kind.equals("arc")) {
+        arcTrack(item, out);
       }
     }
     return out;
+  }
+
+  /** A trace that is an arc ({@code (arc (start x y) (mid x y) (end x y) (width w) (layer l) (net n))}). */
+  private static void arcTrack(List<Object> item, KicadBoard out) {
+    Place place = place(0.0, 0.0, 0.0);
+    double[] start = pt(child(item, "start"), place);
+    double[] mid = pt(child(item, "mid"), place);
+    double[] end = pt(child(item, "end"), place);
+    List<Object> net = child(item, "net");
+    if (start == null || mid == null || end == null) {
+      return;
+    }
+    // (up to KiCad 9 the net is its number in the file: no name then)
+    String name = net != null && net.size() > 1 ? Dsn.str(net.get(net.size() - 1)) : "";
+    for (String layer : layers(item)) {
+      out.arcs.add(new Arc(arc(start, mid, end), number(child(item, "width"), 0.0), layer, name));
+    }
+  }
+
+  /** The copper layers of a zone or rule area by their own names ({@code F&B.Cu} is two; {@code *.Cu} stays). */
+  private static List<String> copperLayers(List<Object> item) {
+    List<String> out = new ArrayList<>();
+    for (String l : layers(item)) {
+      if (l.equals("F&B.Cu")) {
+        out.add("F.Cu");
+        out.add("B.Cu");
+      } else if (l.endsWith(".Cu")) {
+        out.add(l);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The outline of a zone or rule area: its first polygon, without those after it, which are the holes
+   * in it (KiCad has one outline a zone). An arc in it is followed. Empty where it has none.
+   */
+  private static Geometry zoneOutline(List<Object> item) {
+    Geometry out = null;
+    for (List<Object> polygon : children(item, "polygon")) {
+      List<double[]> pts = new ArrayList<>();
+      Place place = place(0.0, 0.0, 0.0);
+      for (List<Object> p : children(child(polygon, "pts"), null)) {
+        if ("xy".equals(p.get(0))) {
+          pts.add(need(pt(p, place)));
+        } else if ("arc".equals(p.get(0))) {
+          double[] start = pt(child(p, "start"), place);
+          double[] mid = pt(child(p, "mid"), place);
+          double[] end = pt(child(p, "end"), place);
+          if (start != null && mid != null && end != null) {
+            pts.addAll(arc(start, mid, end));
+          }
+        }
+      }
+      if (pts.size() < 3) {
+        continue;
+      }
+      Geometry one = Geo.buffer(Geo.polygon(pts), 0);
+      out = out == null ? one : Geo.difference(out, one);
+    }
+    return out == null ? Geo.F.createPolygon() : out;
+  }
+
+  /** An outline with its holes filled. */
+  private static Geometry shell(Geometry g) {
+    boolean holed = false;
+    List<Geometry> parts = new ArrayList<>();
+    for (Polygon p : Geo.polygons(g)) {
+      holed |= p.getNumInteriorRing() > 0;
+      parts.add(Geo.F.createPolygon(p.getExteriorRing()));
+    }
+    return holed ? Geo.union(parts) : g;
   }
 
   /** The number a list such as {@code (min_thickness 0.25)} gives, or {@code or} where it is none. */
@@ -551,26 +638,16 @@ public final class Kicad {
             number(fill != null ? child(fill, "thermal_gap") : null, 0.0),
             number(fill != null ? child(fill, "thermal_bridge_width") : null, 0.0),
             join);
-    for (List<Object> polygon : children(item, "polygon")) {
-      List<double[]> pts = new ArrayList<>();
-      for (List<Object> xy : children(child(polygon, "pts"), "xy")) {
-        pts.add(new double[] {Num.parse(xy.get(1)), -Num.parse(xy.get(2))});
-      }
-      if (pts.size() >= 3) {
-        Geometry outline = Geo.buffer(Geo.polygon(pts), 0);
-        for (String layer : layers(item)) {
-          if (layer.endsWith(".Cu")) {
-            out.zones.add(new Zone(name, layer, outline, priority, clearance, teardrop, how));
-            if (smooth) {
-              out.rounded.add(
-                  new Rounded(
-                      name,
-                      layer,
-                      outline,
-                      Num.parse(radius.get(1)),
-                      "chamfer".equals(smoothing.get(1))));
-            }
-          }
+    Geometry outline = zoneOutline(item);
+    if (outline.isEmpty()) {
+      return;
+    }
+    for (String on : copperLayers(item)) {
+      for (String layer : on.equals("*.Cu") ? List.copyOf(out.layerNames.keySet()) : List.of(on)) {
+        out.zones.add(new Zone(name, layer, outline, priority, clearance, teardrop, how));
+        if (smooth) {
+          out.rounded.add(
+              new Rounded(name, layer, outline, Num.parse(radius.get(1)), "chamfer".equals(smoothing.get(1))));
         }
       }
     }
@@ -759,9 +836,11 @@ public final class Kicad {
     }
     double own = localClearance(item);
     Double mask = maskMargin(item);
+    Pour.Join joined = zoneConnect(item, null);
     List<List<Geometry>> yard = List.of(new ArrayList<>(), new ArrayList<>());
     for (List<Object> pad : children(item, "pad")) {
       pad(pad, place, angle, ref, own, out);
+      out.pads.get(out.pads.size() - 1).join = zoneConnect(pad, joined);
       boolean opening = false;
       for (String l : layers(pad)) {
         opening |= l.endsWith(".Mask");
@@ -888,6 +967,18 @@ public final class Kicad {
     }
     Geometry all = Geo.buffer(Geo.union(areas), 0);
     return all.isEmpty() ? null : all;
+  }
+
+  /** {@code (zone_connect n)} of a pad or a part, or {@code or} where it has none. */
+  private static Pour.Join zoneConnect(List<Object> item, Pour.Join or) {
+    List<Object> node = child(item, "zone_connect");
+    return switch (node != null && node.size() > 1 ? Dsn.str(node.get(1)) : "") {
+      case "0" -> Pour.Join.NONE;
+      case "1" -> Pour.Join.SPOKES;
+      case "2" -> Pour.Join.SOLID;
+      case "3" -> Pour.Join.SPOKES_THROUGH;
+      default -> or;
+    };
   }
 
   private static Double maskMargin(List<Object> item) {
@@ -1349,40 +1440,16 @@ public final class Kicad {
     }
     List<Object> named = child(item, "name");
     if (named != null && named.size() > 1 && named.get(1) instanceof String name && !name.isEmpty()) {
-      List<String> on = new ArrayList<>();
-      for (String l : layers(item)) {
-        if (l.endsWith(".Cu")) {
-          on.add(l);
-        }
-      }
-      for (List<Object> polygon : children(item, "polygon")) {
-        List<double[]> pts = new ArrayList<>();
-        for (List<Object> xy : children(child(polygon, "pts"), "xy")) {
-          pts.add(new double[] {Num.parse(xy.get(1)), -Num.parse(xy.get(2))});
-        }
-        if (pts.size() >= 3) {
-          Geometry shape = Geo.buffer(Geo.polygon(pts), 0);
-          if (!shape.isEmpty()) {
-            out.areas.add(new Area(name, shape, on));
-          }
-        }
+      Geometry shape = zoneOutline(item);
+      if (!shape.isEmpty()) {
+        out.areas.add(new Area(name, shape, copperLayers(item)));
       }
     }
     for (List<Object> rule : children(keepout, "copperpour")) {
       if (rule.size() > 1 && "not_allowed".equals(rule.get(1))) {
-        for (List<Object> polygon : children(item, "polygon")) {
-          List<double[]> pts = new ArrayList<>();
-          for (List<Object> xy : children(child(polygon, "pts"), "xy")) {
-            pts.add(new double[] {Num.parse(xy.get(1)), -Num.parse(xy.get(2))});
-          }
-          Geometry shape = pts.size() >= 3 ? Geo.buffer(Geo.polygon(pts), 0) : null;
-          for (String l : shape == null || shape.isEmpty() ? List.<String>of() : layers(item)) {
-            for (String one : l.equals("F&B.Cu") ? List.of("F.Cu", "B.Cu") : List.of(l)) {
-              if (one.endsWith(".Cu")) {
-                out.noFill.add(new Copper(shape, one, "rule area", false));
-              }
-            }
-          }
+        Geometry shape = zoneOutline(item);
+        for (String l : shape.isEmpty() ? List.<String>of() : copperLayers(item)) {
+          out.noFill.add(new Copper(shape, l, "rule area", false));
         }
       }
     }
@@ -1455,6 +1522,25 @@ public final class Kicad {
       rules.netClearance.values().removeIf(c -> Math.abs(c - rules.clearance) < 1e-12);
       said.add("the board's minimum clearance, " + Num.g(least) + " mm");
     }
+    // (a class may ask less than the board's minimum: KiCad reports every trace of it)
+    double thin = r.getOrDefault("min_track_width", 0.0);
+    int widened = 0;
+    if (rules.traceWidth < thin - 1e-9) {
+      rules.traceWidth = thin;
+      widened++;
+    }
+    for (var e : rules.netWidth.entrySet()) {
+      if (e.getValue() < thin - 1e-9) {
+        e.setValue(thin);
+        widened++;
+      }
+    }
+    if (widened > 0) {
+      rules.netWidth.values().removeIf(w -> Math.abs(w - rules.traceWidth) < 1e-12);
+      said.add("the board's minimum track width, " + Num.g(thin) + " mm, where a net class asks less");
+    }
+    Limits limits = limits(design, kicad, on);
+    design.limits = limits;
     double drill = Math.max(rules.viaDrill, r.getOrDefault("min_drill", 0.0));
     double diameter =
         Math.max(
@@ -1495,6 +1581,18 @@ public final class Kicad {
       rules.holeToHole = r.get("hole_to_hole");
     }
     double hole = r.getOrDefault("hole_clearance", 0.0);
+    double padHole = hole;
+    if (limits != null) {
+      design.kicadProblems.addAll(limits.problems);
+      viaSizes(design, r, limits, said);
+      if (limits.has(Limits.HOLES)) {
+        rules.holeToHole = kept(design, said, "distance between holes", limits.holes(rules.holeToHole), rules.holeToHole);
+      }
+      if (limits.has(Limits.HOLE) && !kicad.holeIgnored) {
+        padHole = kept(design, said, "clearance to a pad's hole", limits.padHole(hole), hole);
+        hole = kept(design, said, "clearance to a via's hole", limits.viaHole(hole), hole);
+      }
+    }
     rules.holeClearance = hole;
     if (hole > (rules.viaDiameter - rules.viaDrill) / 2.0 + 1e-9) {
       rules.viaClearance = hole - (rules.viaDiameter - rules.viaDrill) / 2.0;
@@ -1584,12 +1682,13 @@ public final class Kicad {
         masked++;
         need = Math.max(need, opening);
       }
-      if (kp.drill != 0.0 && kp.plated && hole > (kp.size - kp.drill) / 2.0 + 1e-9) {
-        if (hole - (kp.size - kp.drill) / 2.0 > cl + 1e-9) {
+      if (kp.drill != 0.0 && kp.plated && padHole > (kp.size - kp.drill) / 2.0 + 1e-9) {
+        if (padHole - (kp.size - kp.drill) / 2.0 > cl + 1e-9) {
           narrow++;
         }
-        need = Math.max(need, hole - (kp.size - kp.drill) / 2.0);
+        need = Math.max(need, padHole - (kp.size - kp.drill) / 2.0);
       }
+      pad.join = kp.join;
       pad.clearance = Math.max(pad.clearance, need);
       pad.override = kp.clearance; // (as given: where it is less than the class asks, the check goes by it)
     }
@@ -1633,7 +1732,7 @@ public final class Kicad {
             kp.hole,
             -1,
             bare.equals(every) ? null : bare,
-            Math.max(hole, kp.clearance),
+            Math.max(padHole, kp.clearance),
             true);
         holes++;
       }
@@ -1648,9 +1747,9 @@ public final class Kicad {
     if (holes > 0) {
       kept.add(holes + " holes");
     }
-    if (!kept.isEmpty() && hole > 0) {
+    if (!kept.isEmpty() && Math.max(hole, padHole) > 0) {
       said.add(
-          "the hole clearance, " + Num.g(hole) + " mm, kept from " + String.join(", ", kept));
+          "the hole clearance, " + Num.g(Math.max(hole, padHole)) + " mm, kept from " + String.join(", ", kept));
     } else if (holes > 0) {
       said.add(holes + " holes kept clear");
     }
@@ -1755,7 +1854,10 @@ public final class Kicad {
       Zone zone = zoneOf(pour, design, kicad, on);
       own.add(zone);
       if (zone != null && zone.fill() != null) {
-        board.pours.set(k, new Pour(pour.net(), pour.layer(), pour.outline(), zone.fill()));
+        // (the holes drawn in the zone, which a DSN does not have: no fill there)
+        Geometry holed = Geo.difference(shell(zone.outline()), zone.outline());
+        Geometry left = holed.isEmpty() ? pour.outline() : Geo.difference(pour.outline(), holed);
+        board.pours.set(k, new Pour(pour.net(), pour.layer(), left, zone.fill()));
       }
     }
     // A pour whose fill has rounded corners has no copper in the corners of its outline
@@ -1794,6 +1896,102 @@ public final class Kicad {
     return String.join(", ", said);
   }
 
+  /** The clearance to the board's edge: the project's, or what the custom rules ask in its place. */
+  public static double edge(Design design, double base, java.util.function.Consumer<String> say) {
+    if (design.limits == null || !design.limits.hasEdge()) {
+      return base;
+    }
+    List<String> said = new ArrayList<>();
+    int had = design.kicadProblems.size();
+    double e = kept(design, said, "clearance to the board's edge", design.limits.edge(base), base);
+    said.forEach(say);
+    for (String p : design.kicadProblems.subList(had, design.kicadProblems.size())) {
+      say.accept("WARNING: " + p); // (the others have been said)
+    }
+    return e;
+  }
+
+  /** Takes what the rules ask of something the router has one value for: the most, and says what is kept. */
+  static double kept(Design design, List<String> said, String what, Limits.Asked asked, double base) {
+    if (asked.rules().isEmpty()) {
+      return asked.most();
+    }
+    String by = (asked.rules().size() == 1 ? "custom rule " : "custom rules ") + String.join(", ", asked.rules().stream().map(n -> "'" + n + "'").toList());
+    if (asked.varies() && asked.most() > base + 1e-9) {
+      design.kicadProblems.add(
+          "the " + what + " is " + Num.g(asked.most()) + " mm on the whole board: the router has one value for it, and "
+              + by + (asked.rules().size() == 1 ? " asks" : " ask") + " that much for a part of it");
+    } else {
+      said.add(
+          "the " + what + ", " + Num.g(asked.most()) + " mm"
+              + (asked.varies() ? " (" + by + " would let it be less for a part of the board)" : ", by " + by));
+    }
+    return asked.most();
+  }
+
+  /** The nets' vias at least as large as the custom rules ask ({@link Limits#via}), in place of the board's minimums. */
+  private static void viaSizes(Design design, Map<String, Double> r, Limits limits, List<String> said) {
+    if (!limits.has(Limits.DRILL) && !limits.has(Limits.RING) && !limits.has(Limits.VIA)) {
+      return;
+    }
+    Rules rules = design.board.rules;
+    Map<List<Double>, List<Integer>> sizes = new LinkedHashMap<>(); // of the nets with the default via
+    Set<String> by = new LinkedHashSet<>();
+    Set<String> over = new LinkedHashSet<>();
+    int grown = 0;
+    for (int net : design.board.netNames.keySet()) {
+      double d0 = rules.viaDiameter(net);
+      double h0 = rules.viaDrill(net);
+      Limits.Asked drill = limits.via(Limits.DRILL, net, r.getOrDefault("min_drill", 0.0));
+      Limits.Asked ring = limits.via(Limits.RING, net, r.getOrDefault("via_annulus", 0.0));
+      Limits.Asked least = limits.via(Limits.VIA, net, r.getOrDefault("via_diameter", 0.0));
+      double h = Math.max(h0, drill.most());
+      double d = Math.max(d0 + h - h0, Math.max(h + 2.0 * ring.most(), least.most()));
+      if (d > d0 + 1e-9 || h > h0 + 1e-9) {
+        grown++;
+        by.addAll(drill.rules());
+        by.addAll(ring.rules());
+        by.addAll(least.rules());
+      } else {
+        d = d0;
+        h = h0;
+      }
+      over.addAll(limits.over(net, d, h));
+      if (rules.netVia.containsKey(net)) {
+        rules.netVia.put(net, new double[] {d, h});
+      } else {
+        sizes.computeIfAbsent(List.of(d, h), k -> new ArrayList<>()).add(net);
+      }
+    }
+    if (!over.isEmpty()) {
+      design.kicadProblems.add("the vias are larger than custom rules " + String.join(", ", over) + " let them be: check the result with KiCad");
+    }
+    if (grown == 0) {
+      return;
+    }
+    // the size most of them have is the default; the others' is their own
+    List<Double> most = null;
+    for (var e : sizes.entrySet()) {
+      if (most == null || e.getValue().size() > sizes.get(most).size()) {
+        most = e.getKey();
+      }
+    }
+    for (var e : sizes.entrySet()) {
+      for (int net : e.getKey().equals(most) ? List.<Integer>of() : e.getValue()) {
+        rules.netVia.put(net, new double[] {e.getKey().get(0), e.getKey().get(1)});
+        design.netViaPadstack.put(net, design.viaPadstack); // (the writer names it by its size)
+      }
+    }
+    if (most != null && (most.get(0) != rules.viaDiameter || most.get(1) != rules.viaDrill)) {
+      rules.viaDiameter = most.get(0);
+      rules.viaDrill = most.get(1);
+      design.viaShapes = new ArrayList<>();
+      design.viaPadstack =
+          "Via[0-" + (design.board.layers.size() - 1) + "]_" + Num.roundToLong(most.get(0) * 1000) + ":" + Num.roundToLong(most.get(1) * 1000) + "_um";
+    }
+    said.add("vias of " + rules.viasNote() + " mm, by custom rules (" + String.join(", ", by) + ")");
+  }
+
   /** The zone a pour was read from: of its net, on its layer, with its outline (null: none). */
   private static Zone zoneOf(
       Pour pour, Design design, KicadBoard kicad, java.util.function.Function<String, Integer> on) {
@@ -1804,7 +2002,7 @@ public final class Kicad {
           && layer == pour.layer()
           && net != null
           && net == pour.net()
-          && Geo.symDifference(z.outline(), pour.outline()).getArea()
+          && Geo.symDifference(shell(z.outline()), pour.outline()).getArea()
               < 0.01 * pour.outline().getArea()) {
         return z;
       }
@@ -1887,21 +2085,9 @@ public final class Kicad {
     if (kicad.dru == null && kicad.courtyards.isEmpty()) {
       return "";
     }
-    Locals l = new Locals();
+    Locals l = named(design, kicad, on);
     l.courtyards.putAll(kicad.courtyards);
-    l.netClass.putAll(rules.netClass);
-    l.netNames = board.netNames;
     l.floor = least;
-    Map<Integer, String> canonical = new LinkedHashMap<>();
-    for (var e : kicad.layerNames.entrySet()) {
-      Integer i = on.apply(e.getKey());
-      if (i != null) {
-        canonical.put(i, e.getKey());
-      }
-    }
-    for (int i = 0; i < board.layers.size(); i++) {
-      l.layerNames.add(canonical.getOrDefault(i, board.layers.get(i)));
-    }
     List<String> used = new ArrayList<>();
     if (kicad.dru != null) {
       List<Dru.Rule> raw;
@@ -1926,8 +2112,11 @@ public final class Kicad {
           continue;
         }
         Locals.Cond cond;
+        String unknown;
         try {
-          cond = compile(Dru.parseCondition(r.condition()), l, kicad, on);
+          Dru.Expr e = Dru.parseCondition(r.condition());
+          unknown = Dru.unknown(e);
+          cond = compile(e, l, kicad, on, board);
         } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
           throw e;
         } catch (IllegalArgumentException e) {
@@ -1935,18 +2124,7 @@ public final class Kicad {
               "custom rule '" + r.name() + "' (" + String.join(", ", r.constraints().keySet()) + ") is not used: " + e.getMessage());
           continue;
         }
-        Set<Integer> layers = null;
-        if (r.layers() != null) {
-          layers = new TreeSet<>();
-          for (String name : r.layers()) {
-            for (int i = 0; i < l.layerNames.size(); i++) {
-              boolean outer = i == 0 || i == l.layerNames.size() - 1;
-              if (name.equals("outer") ? outer : name.equals("inner") ? !outer : Dru.matches(name, l.layerNames.get(i))) {
-                layers.add(i);
-              }
-            }
-          }
-        }
+        Set<Integer> layers = layersOf(r, l);
         double c = clearance == null ? Double.NaN : clearance.min();
         double[] w =
             width == null
@@ -1958,6 +2136,12 @@ public final class Kicad {
         }
         l.rules.add(rule);
         used.add(r.name());
+        if (!unknown.isEmpty()) {
+          design.kicadProblems.add(
+              "custom rule '" + r.name() + "': " + unknown
+                  + (Double.isNaN(c) ? "" : "; its clearance of " + Num.g(c) + " mm is kept wherever it may hold, where it is the larger")
+                  + (rule.width() ? "; its track width is not used where that decides" : ""));
+        }
         if (rule.width() && !holdsSomewhere(rule, l, design)) {
           design.kicadProblems.add("custom rule '" + r.name() + "' (track_width) holds for no net of this board as the router reads it");
         }
@@ -1973,6 +2157,60 @@ public final class Kicad {
       out.add(n);
     }
     return String.join(", ", out);
+  }
+
+  /** Rules' own view of the board's nets and layers, with no area or rule in it yet. */
+  private static Locals named(Design design, KicadBoard kicad, java.util.function.Function<String, Integer> on) {
+    Board board = design.board;
+    Locals l = new Locals();
+    l.netClass.putAll(board.rules.netClass);
+    l.netNames = board.netNames;
+    Map<Integer, String> canonical = new LinkedHashMap<>();
+    for (var e : kicad.layerNames.entrySet()) {
+      Integer i = on.apply(e.getKey());
+      if (i != null) {
+        canonical.put(i, e.getKey());
+      }
+    }
+    for (int i = 0; i < board.layers.size(); i++) {
+      l.layerNames.add(canonical.getOrDefault(i, board.layers.get(i)));
+    }
+    return l;
+  }
+
+  /** The layers a rule holds on (null: every one). */
+  static Set<Integer> layersOf(Dru.Rule r, Locals l) {
+    if (r.layers() == null) {
+      return null;
+    }
+    Set<Integer> layers = new TreeSet<>();
+    for (String name : r.layers()) {
+      for (int i = 0; i < l.layerNames.size(); i++) {
+        boolean outer = i == 0 || i == l.layerNames.size() - 1;
+        if (name.equals("outer") ? outer : name.equals("inner") ? !outer : Dru.matches(name, l.layerNames.get(i))) {
+          layers.add(i);
+        }
+      }
+    }
+    return layers;
+  }
+
+  /**
+   * What the custom rules ask of the edge, the holes and the vias (null: nothing). Its areas are its
+   * own: they are not the routing's, which has room for so many.
+   */
+  private static Limits limits(Design design, KicadBoard kicad, java.util.function.Function<String, Integer> on) {
+    if (kicad.dru == null) {
+      return null;
+    }
+    List<Dru.Rule> raw;
+    try {
+      raw = Dru.parse(kicad.dru);
+    } catch (RuntimeException e) {
+      return null; // (said with the local rules)
+    }
+    Locals l = named(design, kicad, on);
+    return Limits.of(design.board, l, raw, e -> compile(e, l, kicad, on, design.board));
   }
 
   /** The constraints the router keeps to: {@link #locals}, {@link #pairs}. */
@@ -1997,7 +2235,7 @@ public final class Kicad {
       }
       for (String kind : r.constraints().keySet()) {
         boolean pair = kind.equals("skew") && r.flags().contains(WITHIN);
-        if (!TAKEN.contains(kind) && !NOT_ROUTING.contains(kind) && !pair) {
+        if (!TAKEN.contains(kind) && !Limits.KINDS.contains(kind) && !NOT_ROUTING.contains(kind) && !pair) {
           by.computeIfAbsent(kind, k -> new ArrayList<>()).add("'" + r.name() + "'");
         }
       }
@@ -2044,9 +2282,10 @@ public final class Kicad {
    */
   static String pairs(Design design, KicadBoard kicad) {
     Board board = design.board;
-    if (board.pairs.isEmpty()) {
+    if (board.pairs.isEmpty() && design.unpaired.isEmpty()) {
       return "";
     }
+    List<String> problems = board.pairs.isEmpty() ? new ArrayList<>() : design.kicadProblems;
     record Custom(Dru.Rule rule, Dru.Expr cond, List<String> areas) {}
     List<Custom> custom = new ArrayList<>();
     if (kicad.dru != null) {
@@ -2064,11 +2303,14 @@ public final class Kicad {
         }
         String unused = "custom rule '" + r.name() + "' is not used for the differential pairs: ";
         if (r.layers() != null) {
-          design.kicadProblems.add(unused + "it holds on some layers only");
+          problems.add(unused + "it holds on some layers only");
           continue;
         }
         try {
           Dru.Expr cond = Dru.parseCondition(r.condition());
+          if (!Dru.unknown(cond).isEmpty()) {
+            throw new IllegalArgumentException(Dru.unknown(cond));
+          }
           Set<String> named = new LinkedHashSet<>();
           areasOf(cond, named);
           List<String> areas = new ArrayList<>();
@@ -2079,14 +2321,20 @@ public final class Kicad {
           }
           custom.add(new Custom(r, cond, areas));
         } catch (IllegalArgumentException e) {
-          design.kicadProblems.add(unused + e.getMessage());
+          problems.add(unused + e.getMessage());
         }
       }
     }
     Set<String> used = new LinkedHashSet<>();
     boolean classes = false;
     List<Pair> out = new ArrayList<>();
-    for (Pair pair : board.pairs) {
+    List<Pair> all = new ArrayList<>(design.unpaired);
+    all.addAll(board.pairs);
+    for (Pair pair : all) {
+      if (out.size() == design.unpaired.size()) { // (what is said is of the pairs that are routed)
+        used.clear();
+        classes = false;
+      }
       String[] names = {
         board.netNames.getOrDefault(pair.p(), ""), board.netNames.getOrDefault(pair.n(), "")
       };
@@ -2139,7 +2387,12 @@ public final class Kicad {
               skew,
               Collections.unmodifiableMap(areaGap)));
     }
+    design.unpaired = new ArrayList<>(out.subList(0, design.unpaired.size()));
+    out = new ArrayList<>(out.subList(design.unpaired.size(), out.size()));
     board.pairs = out;
+    if (out.isEmpty()) {
+      return "";
+    }
     List<String> said = new ArrayList<>();
     if (classes || !used.isEmpty()) {
       List<String> from = new ArrayList<>();
@@ -2185,6 +2438,7 @@ public final class Kicad {
   private static void areasOf(Dru.Expr e, Set<String> into) {
     switch (e) {
       case Dru.Literal lit -> {}
+      case Dru.Unknown u -> {}
       case Dru.Compare cmp -> {}
       case Dru.Not n -> areasOf(n.inner(), into);
       case Dru.And and -> {
@@ -2218,6 +2472,9 @@ public final class Kicad {
       case Dru.Literal lit -> {
         return lit.value() ? 1 : 0;
       }
+      case Dru.Unknown u -> {
+        return 2;
+      }
       case Dru.Not n -> {
         int v = truth(n.inner(), names, classes, in, a);
         return v == 2 ? 2 : 1 - v;
@@ -2238,6 +2495,9 @@ public final class Kicad {
         return switch (what) {
           case "class" -> Dru.hasClass(call.argument(), classes[side]) ? 1 : 0;
           case "area", "enclosed" -> in.contains(call.argument()) ? 1 : 0;
+          case "pair" -> inPair(call.argument(), names[side]) ? 1 : 0;
+          case "coupled" -> 1; // (the two of one pair)
+          case "member", "plated", "never" -> 0; // (a trace is none of these)
           default -> 2; // a courtyard: where the pair runs is not known
         };
       }
@@ -2269,24 +2529,58 @@ public final class Kicad {
     return c + 0.02 + rules.traceWidth;
   }
 
+  /** Whether the pair a net of this name is of is called {@code pattern}: its name up to the side, the underscore before it or not. */
+  static boolean inPair(String pattern, String net) {
+    int at = Pair.side(net);
+    if (at < 0) {
+      return false;
+    }
+    String base = net.substring(0, at);
+    return Dru.matches(pattern, base) || (base.endsWith("_") && Dru.matches(pattern, base.substring(0, base.length() - 1)));
+  }
+
+  /**
+   * The pads of the parts called {@code pattern}, as areas of the rules, one for each set of layers
+   * they are on: the bits. (What is asked of them is asked of pads only.)
+   */
+  private static long padsOf(String pattern, Locals l, Board board) {
+    Map<Set<Integer>, List<Geometry>> by = new LinkedHashMap<>();
+    for (Pad p : board.pads) {
+      if (Dru.matches(pattern, keyOf(p.name).ref())) {
+        by.computeIfAbsent(p.layers == null ? Set.of() : p.layers, k -> new ArrayList<>()).add(p.shape);
+      }
+    }
+    long mask = 0;
+    for (var e : by.entrySet()) {
+      mask |= 1L << l.area("pads of " + pattern, Geo.union(e.getValue()), e.getKey().isEmpty() ? null : e.getKey());
+    }
+    if (mask == 0) {
+      l.notes.add("no part named '" + pattern + "'");
+    }
+    return mask;
+  }
+
   /** The condition as the rules evaluate it, its areas named on the board. */
   static Locals.Cond compile(
-      Dru.Expr e, Locals l, KicadBoard kicad, java.util.function.Function<String, Integer> on) {
+      Dru.Expr e, Locals l, KicadBoard kicad, java.util.function.Function<String, Integer> on, Board board) {
     switch (e) {
       case Dru.Literal lit -> {
         int v = lit.value() ? 1 : 0;
         return (lx, a, b) -> v;
       }
+      case Dru.Unknown u -> {
+        return (lx, a, b) -> 2;
+      }
       case Dru.Not n -> {
-        Locals.Cond inner = compile(n.inner(), l, kicad, on);
+        Locals.Cond inner = compile(n.inner(), l, kicad, on, board);
         return (lx, a, b) -> {
           int v = inner.eval(lx, a, b);
           return v == 2 ? 2 : 1 - v;
         };
       }
       case Dru.And and -> {
-        Locals.Cond x = compile(and.left(), l, kicad, on);
-        Locals.Cond y = compile(and.right(), l, kicad, on);
+        Locals.Cond x = compile(and.left(), l, kicad, on, board);
+        Locals.Cond y = compile(and.right(), l, kicad, on, board);
         return (lx, a, b) -> {
           int u = x.eval(lx, a, b);
           if (u == 0) {
@@ -2297,8 +2591,8 @@ public final class Kicad {
         };
       }
       case Dru.Or or -> {
-        Locals.Cond x = compile(or.left(), l, kicad, on);
-        Locals.Cond y = compile(or.right(), l, kicad, on);
+        Locals.Cond x = compile(or.left(), l, kicad, on, board);
+        Locals.Cond y = compile(or.right(), l, kicad, on, board);
         return (lx, a, b) -> {
           int u = x.eval(lx, a, b);
           if (u == 1) {
@@ -2318,6 +2612,48 @@ public final class Kicad {
             return s.kind() < 0 ? 0 : Dru.hasClass(arg, lx.classOf(s.net())) ? 1 : 0;
           };
         }
+        if (what.equals("never") || what.equals("plated")) {
+          // (every via of the router's is a plated one through the board; of a pad it is not known here)
+          return (lx, a, b) ->
+              switch ((first ? a : b).kind()) {
+                case Locals.VIA -> what.equals("plated") ? 1 : 0;
+                case Locals.PAD -> what.equals("plated") ? 2 : 0;
+                case Locals.OTHER -> 2;
+                default -> 0;
+              };
+        }
+        if (what.equals("pair") || what.equals("coupled")) {
+          if (l.paired.isEmpty()) {
+            Map<String, String[]> paired = new LinkedHashMap<>();
+            for (Pair p : Pair.kicads(board.netNames)) {
+              String[] n = {board.netNames.get(p.p()), board.netNames.get(p.n())};
+              paired.put(n[0], new String[] {p.name(), n[1]});
+              paired.put(n[1], new String[] {p.name(), n[0]});
+            }
+            l.paired = paired;
+          }
+          if (what.equals("coupled")) {
+            return (lx, a, b) -> {
+              String[] p = a.kind() < 0 || b.kind() < 0 ? null : lx.paired.get(lx.nameOf(a.net()));
+              return p != null && p[1].equals(lx.nameOf(b.net())) ? 1 : 0;
+            };
+          }
+          return (lx, a, b) -> {
+            Locals.Side s = first ? a : b;
+            String name = s.kind() < 0 ? "" : lx.nameOf(s.net());
+            return lx.paired.containsKey(name) && inPair(arg, name) ? 1 : 0;
+          };
+        }
+        if (what.equals("member")) {
+          long pads = padsOf(arg, l, board);
+          return (lx, a, b) -> {
+            Locals.Side s = first ? a : b;
+            if (s.kind() != Locals.PAD) {
+              return s.kind() == Locals.OTHER ? 2 : 0; // (a drawing may be a part's)
+            }
+            return (s.in() & pads) != 0 ? 1 : (s.maybe() & pads) == 0 ? 0 : 2;
+          };
+        }
         long mask = 0;
         if (what.equals("area") || what.equals("enclosed")) {
           for (Area area : kicad.areas) {
@@ -2325,7 +2661,7 @@ public final class Kicad {
               Set<Integer> layers = new TreeSet<>();
               boolean all = false;
               for (String name : area.layers()) {
-                if (name.equals("*.Cu") || name.equals("F&B.Cu")) {
+                if (name.equals("*.Cu")) {
                   all = true;
                 }
                 Integer i = on.apply(name);

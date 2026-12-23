@@ -114,6 +114,12 @@ public final class Settings {
             + "inside a rule area stays",
         "Rules");
     d(
+        "pair_names",
+        "More differential pairs, by name",
+        "Nets that are pairs to KiCad by their names and not to the router (the log names them): "
+            + "names with * and ?, separated by commas, such as SRX*,CLK_P0",
+        "Rules");
+    d(
         "margin",
         "Safety margin (mm)",
         "Extra clearance routed with, so nothing sits exactly on a limit",
@@ -243,6 +249,7 @@ public final class Settings {
   public double edgeClearance = 0.0;
   public double pairWidth = 0.0;
   public double pairGap = 0.0;
+  public String pairNames = "";
   public boolean dsnAlone = false;
   public double margin = 0.001;
   public boolean ignoreKeepouts = false;
@@ -289,6 +296,7 @@ public final class Settings {
           "edge_clearance",
           "pair_width",
           "pair_gap",
+          "pair_names",
           "margin",
           "ignore_keepouts",
           "dsn_alone",
@@ -338,7 +346,7 @@ public final class Settings {
     }
   }
 
-  /** Sets a setting by its name in the file (an Integer, Double or Boolean as its type is). */
+  /** Sets a setting by its name in the file (an Integer, Double, Boolean or String as its type is). */
   public void set(String name, Object value) {
     Field f = field(name);
     try {
@@ -346,6 +354,8 @@ public final class Settings {
         f.setInt(this, ((Number) value).intValue());
       } else if (f.getType() == double.class) {
         f.setDouble(this, ((Number) value).doubleValue());
+      } else if (f.getType() == String.class) {
+        f.set(this, value);
       } else {
         f.setBoolean(this, (Boolean) value);
       }
@@ -435,6 +445,9 @@ public final class Settings {
       return null;
     }
     JsonPrimitive p = value.getAsJsonPrimitive();
+    if (def instanceof String) {
+      return p.isString() ? p.getAsString() : null;
+    }
     if (def instanceof Integer) {
       if (p.isBoolean()) {
         return p.getAsBoolean() ? 1 : 0;
@@ -581,6 +594,7 @@ public final class Settings {
     set.viaDrill = viaDrill;
     set.pairWidth = pairWidth;
     set.pairGap = pairGap;
+    set.pairNames = pairNames;
     set.edgeClearance = edgeClearance > 0 ? edgeClearance : null;
     set.project = kicadProject(dsnPath);
     set.margin = margin;
@@ -646,6 +660,9 @@ public final class Settings {
       try {
         Double e = Check.kicadProjectRules(project).get("edge_clearance");
         edge = e == null ? 0.0 : e;
+        if (design.limits != null && design.limits.hasEdge()) {
+          edge = design.limits.edge(edge).most();
+        }
       } catch (IOException | RuntimeException e) {
         edge = 0.0;
         unread = true;

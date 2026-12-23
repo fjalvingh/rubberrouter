@@ -24,7 +24,7 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 4. **T45**, the quick wins. **Next**, after what is left of T43.
 5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
    corrections decided on consistency; **done 2026-12-23**), **T47** (one set-up of the rules for the window and the command line),
-   **T48** (rule fidelity), **T49** (a rule check after the last two passes), **T50** (T10 in a narrow form, with
+   **T48** (rule fidelity; built 2026-12-23), **T49** (a rule check after the last two passes), **T50** (T10 in a narrow form, with
    the gate's limit of 15 wires: T45's count shows it bites), **T60** (pairs that shut in a plain part's pins; the
    user, 2026-12-23) and then **T17**, **T4** (vias by current at plane
    pads), **T51** (meanders low and many), **T52** (the pair code's distances), **T53** (run time and memory),
@@ -483,22 +483,10 @@ is mended.
   `hist` (14 and 16 open for 11) and `viaApart` (loses ETH_TRD1) stay off. In the code, the tests and `docs/switches/`; **T46 is done**, next is T47.
 - **T47. One set-up of the rules for the window and the command line** (C20). **Done 2026-12-23**: `SetUp`, used by
   both; `SetUpTest` compares the two field by field on every bench board (`notes/18-review-3.md`, 09:45).
-- **T48. Rule fidelity** (C5, C6, F1 to F6). **Found 2026-12-22 (T43)**: `A.NetClass == 'X'` did not hold for a net of the
-  classes `X,Default` (mended the same day); a zone's hole is read as filled, and as a zone of its own (F3); zones on
-  `F&B.Cu` lose their settings (F9). The FAULT lines of `KicadFixturesTest` hold the last two and C5. (1) A custom rule whose condition is not understood applied as the
-  larger clearance (the condition's "unknown" value already does that in `Locals.pair`), not dropped. (2) The
-  constraints fab-house files use taken: `edge_clearance`, `hole_clearance`, `annular_width`, `via_diameter`,
-  `hole_to_hole`. (3) The pair names. **Decided 2026-12-22 (the user, "Agreed. It is not urgent.")**: KiCad's name rule is not
-  taken as it is; today's rule (`_P`/`_N`, `+`/`-`) stays for what is routed as a pair. Counted that day on the
-  boards, KiCad's rule (trailing digits and underscores skipped, then `P`/`N` or `+`/`-`) would add on ulx3s 33
-  pairs, 5 of them real (the serdes' `SRCLKP`, `SRXP00`, ...) and 28 the `GP`/`GN` GPIO, on the mainboard and
-  the bareboard the two supply rails `/+15` and `/-15`, on Glasgow `P12` with `N12`; ulx3s has one net class, so
-  the class cannot tell them apart. To build: a line in the log naming the nets KiCad's rule would pair and the
-  router does not, and an option that names pairs by pattern (the "flexible way" of 2026-12-03). (4)
-  The reader's gaps: a via's drill known only from KiCad's padstack name (F1), class widths against the least
-  track width (F2), zone holes and a pad's `zone_connect` (F3), kept wires written as `polyline_path` or `qarc`
-  (F5), plane layers the DSN calls "signal" (F6). Through vias only (F4) stays. T43's rule-file board and
-  fixtures are its test.
+- **T48. Rule fidelity** (C5, C6, F1 to F3, F5, F6, F9). **Built 2026-12-23** (`notes/18-review-3.md`, 10:00; `docs/using/rules/index.md`): a condition not understood keeps the
+  larger clearance; `edge_clearance`, `hole_clearance`, `hole_to_hole`, `annular_width`, `hole_size`, `via_diameter` taken (`io.Limits`); the nets KiCad pairs by name are named and
+  `--pair-names` takes them; zone holes, a pad's `zone_connect`, `F&B.Cu`, locked arcs (KiCad's DSN has only their chord), class widths under the least. Through vias only (F4) stays,
+  `polyline_path` is not read (said). **Owed**: `seven` (its rules are `memberOfFootprint`) over five seeds against `chatelet:rr-wide/runs/s*/seven`.
 - **T49. A rule check after the last two passes, and their plane guard** (C7, C15). The tidy pass and the spoke
   traces run after the last internal check; only the measure of the written session sees them. A run laid anew
   on an outer layer by the tidy pass, and a spoke trace, are not guarded against parting a pour; `Planes.count`

@@ -36,6 +36,13 @@ public final class SetUp {
   public double pairWidth;
   public double pairGap;
 
+  /**
+   * Which of the nets that KiCad's rule pairs by name, and the router's does not ({@link
+   * Pair#kicads}), are pairs all the same: names with wildcards ({@code *}, {@code ?}), separated by
+   * commas; one that fits either net's name takes the two. "": none.
+   */
+  public String pairNames = "";
+
   /** The copper's clearance to the board's edge; null: what the project says, else the clearance. */
   public Double edgeClearance;
 
@@ -91,6 +98,7 @@ public final class SetUp {
     if (viaDrill != 0.0) {
       rules.viaDrill = viaDrill;
     }
+    String loose = pairsByName(design);
     if (pairWidth != 0.0 || pairGap != 0.0) {
       // (the size the pairs are to be made with, where the net class says another: a rule area's gap stays)
       List<Pair> sized = new ArrayList<>();
@@ -146,6 +154,9 @@ public final class SetUp {
     if (!paired.isEmpty()) {
       say.accept(paired);
     }
+    if (!loose.isEmpty()) {
+      say.accept(loose);
+    }
     for (String tight : to.etc.rr.plan.PairFit.notes(design.board)) {
       say.accept(tight);
     }
@@ -160,10 +171,11 @@ public final class SetUp {
             Path.of(project).getFileName() + " could not be read as a KiCad project (" + Kicad.said(e) + "); give the edge"
                 + (window ? " clearance in Settings, Rules, to route without it" : " clearance with --edge-clearance to route without it"));
       }
+      boolean ignored = Kicad.SEVERITY && Kicad.ignored(project, "copper_edge_clearance");
       rules.edgeClearance =
-          Kicad.SEVERITY && Kicad.ignored(project, "copper_edge_clearance")
+          ignored
               ? Kicad.IGNORED_EDGE // (the project ignores it: copper only stays on the board)
-              : Math.max(read.get("edge_clearance"), rules.widestClearance());
+              : Math.max(Kicad.edge(design, read.get("edge_clearance"), say), rules.widestClearance());
       String stem = stem(project);
       double hole = read.getOrDefault("hole_clearance", 0.0);
       say.accept(
@@ -179,6 +191,9 @@ public final class SetUp {
                       + Path.of(stem).getFileName()
                       + ".kicad_pcb beside it)"
                   : ""));
+    } else if (design.limits != null && design.limits.hasEdge()) {
+      rules.edgeClearance = Math.max(Kicad.edge(design, 0.0, say), rules.widestClearance());
+      say.accept("edge clearance " + Num.g(rules.edgeClearance) + " mm");
     } else {
       say.accept(
           "edge clearance "
@@ -215,6 +230,21 @@ public final class SetUp {
                       + ": vias pass, no trace is routed there"
                       + (window ? "" : " (--route-power-layers routes on them too)")));
     }
+    // (an inner layer that a zone covers, called a signal layer: ulx3s' ground and supply)
+    for (int i = 1; i + 1 < design.board.layers.size(); i++) {
+      Map<Integer, Double> area = new LinkedHashMap<>();
+      for (to.etc.rr.board.Pour p : design.board.traces(i) ? design.board.pours : List.<to.etc.rr.board.Pour>of()) {
+        if (p.layer() == i) {
+          area.merge(p.net(), p.outline().getArea(), Double::sum);
+        }
+      }
+      for (var e : area.entrySet()) {
+        if (e.getValue() > 0.8 * design.board.outline.getArea()) {
+          say.accept("layer " + design.board.layers.get(i) + " is nearly all a zone of " + design.board.netNames.get(e.getKey())
+              + " and is a signal layer by the board's setup: traces may be routed on it (make it a power plane there to keep them off)");
+        }
+      }
+    }
     if (!design.board.viaKeepouts.isEmpty()) {
       int n = design.board.viaKeepouts.size();
       say.accept(
@@ -243,6 +273,57 @@ public final class SetUp {
     rules.addMargin(margin);
     rules.edgeClearance = wantEdge + margin;
     return new Wanted(wantClearance, wantEdge);
+  }
+
+  /**
+   * Takes the pairs {@link #pairNames} names, and returns the line on those KiCad sees by their names
+   * and the router does not ("" for none).
+   */
+  private String pairsByName(Design design) {
+    List<Pair> left = new ArrayList<>(design.unpaired);
+    List<String> none = new ArrayList<>();
+    List<Pair> taken = new ArrayList<>();
+    for (String pattern : pairNames.split(",")) {
+      String p = pattern.strip();
+      if (p.isEmpty()) {
+        continue;
+      }
+      Map<Integer, String> names = design.board.netNames;
+      List<Pair> fit = new ArrayList<>();
+      for (Pair pair : left) {
+        if (to.etc.rr.io.Dru.matches(p, names.get(pair.p())) || to.etc.rr.io.Dru.matches(p, names.get(pair.n()))) {
+          fit.add(pair);
+        }
+      }
+      if (fit.isEmpty()) {
+        none.add(p);
+      }
+      left.removeAll(fit);
+      taken.addAll(fit);
+    }
+    if (!taken.isEmpty()) {
+      List<Pair> all = new ArrayList<>(design.board.pairs);
+      all.addAll(taken);
+      design.board.pairs = all;
+      design.unpaired = left;
+    }
+    for (String p : none) {
+      design.kicadProblems.add("no two nets that KiCad pairs by name, and the router does not already, are named " + p);
+    }
+    if (left.isEmpty()) {
+      return "";
+    }
+    List<String> names = new ArrayList<>();
+    for (Pair p : left.subList(0, Math.min(left.size(), 8))) {
+      names.add(design.board.netNames.get(p.p()) + " and " + design.board.netNames.get(p.n()));
+    }
+    return left.size()
+        + (left.size() == 1 ? " pair of nets is a differential pair" : " pairs of nets are differential pairs")
+        + " to KiCad by the names alone, and not routed as "
+        + (left.size() == 1 ? "one: " : "such: ")
+        + String.join(", ", names)
+        + (left.size() > names.size() ? " and " + (left.size() - names.size()) + " more" : "")
+        + (window ? " (Settings, Rules, names those that are)" : " (--pair-names names those that are)");
   }
 
   private static String stem(String path) {

@@ -18,7 +18,20 @@ recognises pairs by their names, reports on every one of them, and can lay them 
 ## Which nets are pairs
 
 Two nets whose names differ only in a trailing `_P`/`_N` or `+`/`-` are a pair: `ETH_TRD0_P` and `ETH_TRD0_N`,
-`USB_D+` and `USB_D-`. With the KiCad files beside the DSN, the pair's sizes come from the board:
+`USB_D+` and `USB_D-`.
+
+KiCad takes more names than that: it passes over digits and underscores at the end, and then `P` and `N` (or `+`
+and `-`) are the two sides, so `USB_DP` and `USB_DN`, `SRXP00` and `SRXN00`, but also `GP0` and `GN0` of a row of
+plain I/O pins, or the supplies `+15` and `-15`. The router does not route those as pairs by itself; it names them:
+
+```
+33 pairs of nets are differential pairs to KiCad by the names alone, and not routed as such: GP9 and GN9, ...
+```
+
+`--pair-names 'SRX*,CLK_P0'` takes the ones that are pairs (in the window **Settings, Rules, More differential
+pairs, by name**): names with `*` and `?`, separated by commas; one that fits either net takes the two.
+
+With the KiCad files beside the DSN, the pair's sizes come from the board:
 
 - the **width and gap** from its net class (`diff_pair_width`, `diff_pair_gap` in the `.kicad_pro`);
 - a **narrower gap inside a rule area** from the custom rules (`diff_pair_gap` in the `.kicad_dru`): KiCad's

@@ -46,6 +46,13 @@ public final class Pad {
    */
   public double spokeAngle = Double.NaN;
 
+  /**
+   * How a fill of its net joins it, where the pad or its part gives its own ({@code zone_connect});
+   * null: as the zone says. {@link Pour.Join#NONE}: the fill keeps off it, so a plane round it does
+   * not join it ({@link Pour#joins}).
+   */
+  public Pour.Join join;
+
   /** A via put beside a pad to join it to its net's plane ({@code plan.Fanout}). */
   public boolean fanout;
 
@@ -105,6 +112,7 @@ public final class Pad {
     p.clearance = clearance;
     p.override = override;
     p.spokeAngle = spokeAngle;
+    p.join = join;
     p.fanout = fanout;
     p.anchor = anchor == null ? null : anchor.clone();
     p.boned = boned;

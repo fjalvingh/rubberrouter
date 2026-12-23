@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.locationtech.jts.geom.Point;
 import to.etc.rr.board.BadInput;
 import to.etc.rr.board.Pad;
+import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
 
 /**
@@ -24,9 +25,8 @@ import to.etc.rr.geom.Geo;
  * built by {@code make.py} there, which also writes down what KiCad makes of them: {@code
  * truth.json}).
  *
- * <p><b>Some of these tests hold faults that are known and not mended yet</b> (review 3; T43 asks for
- * them to be seen before any is mended). Each such line is marked FAULT with the review's code and
- * what is right: whoever mends it turns that line round.
+ * <p>A test may hold a fault that is known and not mended yet: such a line is marked FAULT, with what
+ * is right, and whoever mends it turns the line round. (None is left of those of review 3.)
  */
 class KicadFixturesTest {
   private static final Path DIR = Path.of("src/test/resources/kicad");
@@ -50,22 +50,23 @@ class KicadFixturesTest {
   @Test
   void aRuleFileWithWhatTheRouterDoesNotTake() throws Exception {
     Design d = read("rules");
-    assertTrue(d.kicad.contains("3 custom rules for clearances and track widths (clearance, width, both)"), d.kicad);
+    assertTrue(d.kicad.contains("5 custom rules for clearances and track widths (clearance, width, footprint, wide traces, both)"), d.kicad);
     String not = "the router does not keep to ";
     String check = ": check the result with KiCad";
     assertEquals(
         List.of(
-            not + "edge_clearance, which custom rule 'edge' asks" + check,
-            not + "hole_clearance, which custom rule 'hole' asks" + check,
-            not + "hole_size, which custom rule 'hole size' asks" + check,
-            not + "annular_width, which custom rule 'ring' asks" + check,
-            not + "via_diameter, which custom rules 'via size', 'both' ask" + check,
-            not + "hole_to_hole, which custom rule 'holes apart' asks" + check,
             not + "physical_clearance, which custom rule 'physical' asks" + check,
             not + "disallow, which custom rule 'no vias' asks" + check,
-            "custom rule 'footprint' (clearance) is not used: the function memberOfFootprint() is not supported",
-            "custom rule 'wide traces' (clearance) is not used: the property Width is not supported"),
+            "custom rule 'wide traces': the property Width is not supported; its clearance of 0.8 mm is kept wherever it may"
+                + " hold, where it is the larger"),
         d.kicadProblems);
+    Rules r = d.board.rules;
+    assertEquals(0.7, r.viaDiameter, 1e-9); // (the ring of 0.15 round the hole of 0.3 is 0.6)
+    assertEquals(0.3, r.viaDrill, 1e-9);
+    assertEquals("Via[0-1]_700:300_um", d.viaPadstack);
+    assertEquals(0.5, r.holeToHole, 1e-9);
+    assertEquals(0.35, r.holeClearance, 1e-9);
+    assertEquals(0.4, d.limits.edge(0.1).most(), 1e-9);
   }
 
   /** Rules that ask nothing of the routing, or nothing at all, bring no warning; one no net meets does. */
@@ -79,7 +80,7 @@ class KicadFixturesTest {
         """
         (version 1)
         (rule "silk" (constraint silk_clearance (min 0.2mm)))
-        (rule "off" (severity ignore) (constraint edge_clearance (min 0.4mm)))
+        (rule "off" (severity ignore) (constraint length (max 40mm)))
         (rule "pair" (constraint skew (max 0.1mm) (within_diff_pairs)) (constraint diff_pair_gap (min 0.1mm)))
         (rule "some layer" (layer inner) (condition "A.NetName == 'A'") (constraint clearance (min 0.3mm)))
         (rule "one" (condition "A.NetName == 'A' && A.Layer == 'B.Cu'") (constraint track_width (max 0.2mm)))
@@ -151,13 +152,31 @@ class KicadFixturesTest {
     Design d = read("zonehole");
     assertEquals(1, d.board.pours.size());
     assertTrue(d.board.pours.get(0).outline().contains(Geo.point(5, -5)));
-    // FAULT (F3): the pour is taken to fill its hole; it is not to contain that place
-    assertTrue(d.board.pours.get(0).outline().contains(Geo.point(10, -10)));
-    // FAULT (F3): the hole's outline is read as a second zone on top of the first; there is one, of 288 mm2
+    assertFalse(d.board.pours.get(0).outline().contains(Geo.point(10, -10)));
     List<Kicad.Zone> zones = Kicad.readKicad(DIR.resolve("zonehole.kicad_pcb").toString()).zones;
-    assertEquals(2, zones.size());
-    assertEquals(324.0, zones.get(0).outline().getArea(), 1e-6);
-    assertEquals(36.0, zones.get(1).outline().getArea(), 1e-6);
+    assertEquals(1, zones.size());
+    assertEquals(288.0, zones.get(0).outline().getArea(), 1e-6);
+  }
+
+  /** A locked trace that is an arc: the DSN has the straight line between its ends, the copper is along the arc. */
+  @Test
+  void aKeptTraceThatIsAnArc() throws Exception {
+    JsonObject truth = truth("arc");
+    assertTrue(truth.get("copper_at_its_middle").getAsBoolean());
+    assertFalse(truth.get("copper_at_the_chord").getAsBoolean());
+    Design d = read("arc");
+    assertEquals(1, d.board.obstacles.size());
+    assertTrue(d.board.obstacles.get(0).shape.contains(Geo.point(10, -2)));
+    assertFalse(d.board.obstacles.get(0).shape.intersects(Geo.point(10, -5)));
+    assertTrue(d.board.obstacles.get(0).wired);
+  }
+
+  /** A pad in a zone of its net with "no connection" to it: the zone does not join it, and it is given a way of its own. */
+  @Test
+  void aPadItsZoneDoesNotJoin() throws Exception {
+    assertEquals(1, truth("join").get("open").getAsInt());
+    Design d = read("join");
+    assertEquals(List.of("J2-1"), to.etc.rr.plan.Fanout.lonely(d.board).stream().map(p -> p.name).toList());
   }
 
   /** More rule areas in the rules than the router keeps apart: refused with a message, no rule dropped (C17). */
@@ -181,7 +200,6 @@ class KicadFixturesTest {
     Files.writeString(old, was, StandardCharsets.UTF_8);
     List<Kicad.Zone> zones = Kicad.readKicad(old.toString()).zones;
     assertEquals("A", zones.get(0).net());
-    // FAULT (F9): one zone on a layer of no such name, so its settings are lost; there are to be two, F.Cu and B.Cu
-    assertTrue(zones.stream().allMatch(z -> z.layer().equals("F&B.Cu")), zones::toString);
+    assertEquals(List.of("F.Cu", "B.Cu"), zones.stream().map(Kicad.Zone::layer).toList());
   }
 }

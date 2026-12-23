@@ -4,7 +4,7 @@ usage: python3 make.py [OUTDIR]     (a python3 with KiCad's pcbnew module; the f
 
 NAME.kicad_pcb, .kicad_pro, .dsn (and .kicad_dru) for: rules (a rule file with what fab-house files hold), offset
 (holes with a drill offset), zonehole (a zone with a hole in its outline), areas (65 rule areas, each named by a
-rule). truth.json: what KiCad says of them, in mm, y up as the DSN has it. Original work, under the router's licence.
+rule), arc (a locked trace that is an arc), join (a pad in its net's zone that is not to be joined by it). truth.json: what KiCad says of them, in mm, y up as the DSN has it. Original work, under the router's licence.
 """
 import json, os, sys
 import pcbnew as p
@@ -134,4 +134,28 @@ for i in range(65):
     area(b, 'area%d' % i, 2.5 + i, 4, 3.3 + i, 6)
 save('areas', b, '(version 1)\n' + ''.join(
     '(rule "in %d" (condition "A.insideArea(\'area%d\')") (constraint clearance (min 0.25mm)))\n' % (i, i) for i in range(65)))
+
+b = board(20, 10)
+part(b, 'J1', 2, 5, [SMD('1', 'A', 0, 0), SMD('2', 'B', 0, 3)])
+part(b, 'J2', 18, 5, [SMD('1', 'A', 0, 0), SMD('2', 'B', 0, 3)])
+a = p.PCB_ARC(b)
+a.SetStart(V(6, 5)); a.SetMid(V(10, 2)); a.SetEnd(V(14, 5)); a.SetWidth(p.FromMM(0.3)); a.SetLayer(p.F_Cu)
+a.SetNet(b.FindNet('A')); a.SetLocked(True)
+b.Add(a)
+s = a.GetEffectiveShape(p.F_Cu)
+truth['arc'] = {'copper_at_its_middle': bool(s.Collide(V(10, 2))), 'copper_at_the_chord': bool(s.Collide(V(10, 5)))}
+save('arc', b)
+
+b = board(20, 20)
+part(b, 'J1', 2, 10, [SMD('1', 'A', 0, 0), SMD('2', 'A', 0, 5)])
+f = part(b, 'J2', 18, 10, [SMD('1', 'A', 0, 0)])
+f.FindPadByNumber('1').SetLocalZoneConnection(p.ZONE_CONNECTION_NONE)
+z = p.ZONE(b)
+z.SetLayer(p.F_Cu); z.SetNet(b.FindNet('A'))
+z.AddPolygon(p.VECTOR_VECTOR2I([V(1, 1), V(19, 1), V(19, 19), V(1, 19)]))
+b.Add(z)
+p.ZONE_FILLER(b).Fill(b.Zones())
+b.BuildConnectivity()
+truth['join'] = {'open': b.GetConnectivity().GetUnconnectedCount(False)}
+save('join', b)
 json.dump(truth, open(os.path.join(OUT, 'truth.json'), 'w'), indent=1)

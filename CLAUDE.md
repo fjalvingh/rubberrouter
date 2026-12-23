@@ -81,10 +81,10 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   files, the licence texts are in the jar (`META-INF/`) and the plugin's zip, **new runs go under `runs/`** (ignored by git), and
   `build/eval-2026-11-17` and `build/perturb` are gone (the user): of a run not in `baselines/` only what `archive/` holds exists
   (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `todo.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43 is done** (2026-12-22, `notes/18-review-3.md` from 17:28): the wide set of six boards on chatelet (`~/git/routing/rr-t43`),
-  `KicadFixturesTest` (a line marked FAULT holds a known fault), `export_dsn.py --keep-locked` / `--lock-nets`; the runs are in
+  `KicadFixturesTest`, `export_dsn.py --keep-locked` / `--lock-nets`; the runs are in
   `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and `corridorCap`'s order
   (the plugin's work folder stays: the user). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class
-  clearance in the pairs' first stage. **T46 is done** (2026-12-23): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default (the user; the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` stay off. **The boards rounded off (2026-12-23, the user):** twelve on the bench (with six layers, a rule file, a laid pair, locked tracks), KiCad's check in `tools/check.sh`, the wide set of four by `tools/wide.sh` (`notes/boards.md`). **T47 is done** (2026-12-23: `SetUp` sets the rules for the window and the command line, `SetUpTest` holds them alike). **Next: T48**; T60 (pairs that shut in a plain part's pins) stands beside T50. No hosted CI
+  clearance in the pairs' first stage. **T46 is done** (2026-12-23): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default (the user; the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` stay off. **The boards rounded off (2026-12-23, the user):** twelve on the bench (with six layers, a rule file, a laid pair, locked tracks), KiCad's check in `tools/check.sh`, the wide set of four by `tools/wide.sh` (`notes/boards.md`). **T47 is done** (2026-12-23: `SetUp` sets the rules for the window and the command line, `SetUpTest` holds them alike). **T48, rule fidelity, is built** (2026-12-23: `io.Limits`, `--pair-names`, zone holes, locked arcs; `todo.md` T48; owed: `seven` over five seeds). **Next: T49**; T60 (pairs that shut in a plain part's pins) stands beside T50. No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
@@ -172,7 +172,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 ## Build and check
 
 - **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference, KiCad's check of the bench; `TOGETHER=1` sooner, up to 28 GB).
-- `./gradlew -q test fatJar` runs the tests (442 on 2026-12-23, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+- `./gradlew -q test fatJar` runs the tests (461 on 2026-12-23, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with

@@ -43,6 +43,7 @@ Options may be abbreviated to a unique prefix and written `--opt=value`. The exi
 | `--trace-width MM`, `--clearance MM`, `--via DIAMETER DRILL` | override the DSN's rules (`--clearance` sets one clearance for every net, its class's or not) |
 | `--pair WIDTH GAP` | the trace width and the gap of every differential pair, in place of the net class's (a gap that a custom rule sets inside a rule area stays) |
 | `--ignore-keepouts` | drop the DSN's keepout areas |
+| `--pair-names NAMES` | route as pairs nets that are a pair to KiCad by name and not to the router, which names them in its first lines: names with `*` and `?`, separated by commas ([which nets are pairs](../pairs/index.md#which-nets-are-pairs)) |
 | `--dsn-alone` | where the `.kicad_pcb` beside the DSN cannot be read: route on the DSN alone, without the board's holes, own clearances, zones and custom rules (default: the run stops, status 6) |
 | `--margin MM` | extra clearance routed with, so nothing sits on a limit (default 0.001) |
 | `--workers N` | threads (default: all cores, at most 12; 1 = no parallelism). The routing is the same with any number: fewer workers take longer |

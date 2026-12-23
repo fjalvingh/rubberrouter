@@ -173,6 +173,12 @@ public final class Locals {
   /** The NetName patterns the rules use: a net's {@link #signature} tells which it matches. */
   final List<String> names = new ArrayList<>();
 
+  /**
+   * Net name -> what the pair it belongs to by KiCad's rule is called and its other net's name ({@link
+   * Pair#kicads}), for the rules that ask it; empty where none does.
+   */
+  public Map<String, String[]> paired = Map.of();
+
   /** What the rules could not use, for the user. */
   public final List<String> notes = new ArrayList<>();
 
@@ -196,6 +202,7 @@ public final class Locals {
     c.floor = floor;
     c.clearances = clearances;
     c.names.addAll(names);
+    c.paired = paired;
     c.notes.addAll(notes);
     c.reach = reach;
     return c;
@@ -577,7 +584,7 @@ public final class Locals {
    * What tells a net apart for the rules: its class, its class clearance, the names it matches,
    * and the areas it narrows in at its ends ({@link #ends}).
    */
-  String signature(Rules r, int net) {
+  public String signature(Rules r, int net) {
     StringBuilder s = new StringBuilder(classOf(net)).append('|').append(r.clearance(net)).append('|');
     if (r.fixedWidth.contains(net)) {
       s.append("w|");
@@ -587,6 +594,9 @@ public final class Locals {
     }
     for (String p : names) {
       s.append(to.etc.rr.io.Dru.matches(p, nameOf(net)) ? '1' : '0');
+    }
+    if (paired.containsKey(nameOf(net))) {
+      s.append("|p").append(nameOf(net));
     }
     for (var e : ends.entrySet()) {
       if (e.getValue().nets().contains(net)) {

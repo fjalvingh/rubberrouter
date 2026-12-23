@@ -103,7 +103,7 @@ public final class Fanout {
     double[] c = pad.centre();
     Point centre = Geo.point(c[0], c[1]);
     for (Pour p : board.pours) {
-      if (p.net() == pad.netId && pad.on(p.layer()) && p.outline().contains(centre)) {
+      if (p.net() == pad.netId && pad.on(p.layer()) && p.joins(pad) && p.outline().contains(centre)) {
         return true;
       }
     }

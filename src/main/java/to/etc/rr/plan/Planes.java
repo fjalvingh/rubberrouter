@@ -352,16 +352,17 @@ public final class Planes {
           // the pads joined through spokes, or not at all: the fill keeps a gap round each
           List<Pad> spoked = new ArrayList<>();
           List<Geometry> gaps = new ArrayList<>();
-          if (how != null && how.join() != Pour.Join.SOLID) {
+          if (how != null) {
             for (Pad p : real) {
               boolean through = p.layers == null || p.layers.size() > 1;
-              if (how.join() == Pour.Join.SPOKES_THROUGH && !through) {
+              Pour.Join join = p.join != null ? p.join : how.join(); // (the pad's own goes before the zone's)
+              if (join == Pour.Join.SOLID || (join == Pour.Join.SPOKES_THROUGH && !through)) {
                 continue;
               }
               if (!p.shape.intersects(region)) {
                 continue;
               }
-              boolean none = how.join() == Pour.Join.NONE;
+              boolean none = join == Pour.Join.NONE;
               gaps.add(Geo.buffer(p.shape, none ? Math.max(zone, rules.clearance(net) - rules.margin) : how.gap(), 4));
               if (!none && how.gap() > 0 && how.spoke() > 0) {
                 spoked.add(p);

@@ -12,18 +12,22 @@ import to.etc.rr.util.Num;
  * their condition language the router understands.
  *
  * <p>A rule is {@code (rule "name" (layer ...) (condition "...") (constraint kind (min v) (opt v)
- * (max v)) (severity ...))}. Of the constraints only {@code clearance} and {@code track_width}
- * concern the routing; {@code diff_pair_gap} and {@code skew} are read for the differential pairs
- * ({@code board.Pair}), which are reported on and not yet routed as pairs; the others (lengths,
- * hole sizes) are left to KiCad's own check. A value needs its unit, as KiCad reads it: without one
- * the constraint does nothing.
+ * (max v)) (severity ...))}. {@code clearance} and {@code track_width} are kept to item by item and
+ * place by place ({@code board.Locals}); {@code edge_clearance}, {@code hole_clearance}, {@code
+ * hole_to_hole}, {@code hole_size}, {@code annular_width} and {@code via_diameter} set the one value
+ * the router has for each ({@code io.Limits}); {@code diff_pair_gap} and {@code skew} are read for the
+ * differential pairs ({@code board.Pair}); the others are left to KiCad's own check, and said so. A
+ * value needs its unit, as KiCad reads it: without one the constraint does nothing.
  *
  * <p>The conditions understood are {@code &&}, {@code ||}, {@code !} and brackets over
  * {@code A}/{@code B}{@code .intersectsArea('name')}, {@code .enclosedByArea}, {@code
  * .intersectsCourtyard('ref')} (also its Front and Back forms, and the older {@code inside...}
- * names), {@code .hasNetclass('class')}, and comparisons {@code ==}/{@code !=} of {@code .Type},
- * {@code .NetClass}, {@code .NetName} and {@code .Layer} with a string (wildcards {@code *} and
- * {@code ?}, case ignored). A rule whose condition uses anything else is not used, and said so.
+ * names), {@code .hasNetclass('class')}, {@code .memberOfFootprint('ref')} (its pads), {@code
+ * .inDiffPair('name')}, {@code AB.isCoupledDiffPair()}, {@code .isPlated()}, {@code .isMicroVia()},
+ * {@code .isBlindBuriedVia()}, and comparisons {@code ==}/{@code !=} of {@code .Type}, {@code
+ * .NetClass}, {@code .NetName} and {@code .Layer} with a string (wildcards {@code *} and {@code ?},
+ * case ignored). Any other function or comparison is {@link Unknown}: neither true nor false, so that
+ * a clearance is kept wherever the rule may hold.
  */
 public final class Dru {
   private Dru() {}
@@ -143,7 +147,7 @@ public final class Dru {
   // -- conditions ------------------------------------------------------------------------
 
   /** A parsed condition. */
-  public sealed interface Expr permits And, Or, Not, Call, Compare, Literal {}
+  public sealed interface Expr permits And, Or, Not, Call, Compare, Literal, Unknown {}
 
   public record And(Expr left, Expr right) implements Expr {}
 
@@ -159,6 +163,9 @@ public final class Dru {
 
   public record Literal(boolean value) implements Expr {}
 
+  /** A part of a condition the router cannot tell: {@code why} says what of it. */
+  public record Unknown(String why) implements Expr {}
+
   /** The functions understood (lower case) -> what they test. */
   public static final Map<String, String> FUNCTIONS =
       Map.ofEntries(
@@ -171,14 +178,21 @@ public final class Dru {
           Map.entry("insidefrontcourtyard", "front"),
           Map.entry("intersectsbackcourtyard", "back"),
           Map.entry("insidebackcourtyard", "back"),
-          Map.entry("hasnetclass", "class"));
+          Map.entry("hasnetclass", "class"),
+          Map.entry("memberoffootprint", "member"),
+          Map.entry("indiffpair", "pair"),
+          Map.entry("iscoupleddiffpair", "coupled"),
+          Map.entry("isplated", "plated"),
+          Map.entry("ismicrovia", "never"),
+          Map.entry("isblindburiedvia", "never"));
 
   /** The properties understood (lower case). */
   public static final List<String> PROPERTIES = List.of("type", "netclass", "netname", "layer");
 
   /**
    * The condition {@code text} ("" is always true). Throws IllegalArgumentException, saying what,
-   * for one it does not understand.
+   * for one that is no condition at all (KiCad then uses none of the file's rules); a function or a
+   * comparison the router does not know is an {@link Unknown} in it ({@link #unknown}).
    */
   public static Expr parseCondition(String text) {
     if (text.isBlank()) {
@@ -191,6 +205,21 @@ public final class Dru {
       throw new IllegalArgumentException("not understood from '" + text.substring(p.at) + "'");
     }
     return e;
+  }
+
+  /** What of a condition the router cannot tell ("" for nothing). */
+  public static String unknown(Expr e) {
+    return switch (e) {
+      case Unknown u -> u.why();
+      case Not n -> unknown(n.inner());
+      case And a -> join(unknown(a.left()), unknown(a.right()));
+      case Or o -> join(unknown(o.left()), unknown(o.right()));
+      default -> "";
+    };
+  }
+
+  private static String join(String a, String b) {
+    return a.isEmpty() || a.equals(b) ? b : b.isEmpty() ? a : a + ", " + b;
   }
 
   private static final class Parser {
@@ -274,39 +303,85 @@ public final class Dru {
       return v;
     }
 
+    /** The next operand of a comparison, passed over: a name, a string, or a number with its unit. */
+    void operand() {
+      skip();
+      if (at < s.length() && (s.charAt(at) == '\'' || s.charAt(at) == '"')) {
+        string();
+        return;
+      }
+      int start = at;
+      while (at < s.length() && (Character.isLetterOrDigit(s.charAt(at)) || "_.+-".indexOf(s.charAt(at)) >= 0)) {
+        at++;
+      }
+      if (at == start) {
+        throw new IllegalArgumentException("a value was expected at '" + s.substring(at) + "'");
+      }
+    }
+
+    /** One of {@code == != <= >= < >}, or null. */
+    String comparison() {
+      for (String c : new String[] {"==", "!=", "<=", ">=", "<", ">"}) {
+        if (eat(c)) {
+          return c;
+        }
+      }
+      return null;
+    }
+
     Expr term() {
       String first = word();
       if (first.equalsIgnoreCase("true") || first.equalsIgnoreCase("false")) {
         return new Literal(first.equalsIgnoreCase("true"));
       }
-      if (!(first.equals("A") || first.equals("B")) || !eat(".")) {
+      if (first.equals("L")) { // (the layer the rule is asked for)
+        if (comparison() == null) {
+          throw new IllegalArgumentException("L needs a comparison");
+        }
+        operand();
+        return new Unknown("the variable L is not supported");
+      }
+      if (!(first.equals("A") || first.equals("B") || first.equals("AB")) || !eat(".")) {
         throw new IllegalArgumentException("not understood: '" + first + "'");
       }
       char side = first.charAt(0);
       String name = word();
       String lower = name.toLowerCase(Locale.ROOT);
       if (eat("(")) {
-        if (!FUNCTIONS.containsKey(lower)) {
-          throw new IllegalArgumentException("the function " + name + "() is not supported");
+        List<String> args = new ArrayList<>();
+        while (!eat(")")) {
+          if (!args.isEmpty() && !eat(",")) {
+            throw new IllegalArgumentException(name + "( is not closed");
+          }
+          args.add(string());
         }
-        String arg = string();
-        if (!eat(")")) {
-          throw new IllegalArgumentException(name + "( takes one argument");
+        String what = FUNCTIONS.get(lower);
+        boolean bare = what != null && List.of("coupled", "plated", "never").contains(what);
+        if (what != null && args.size() != (bare ? 0 : 1)) {
+          throw new IllegalArgumentException(name + "( takes " + (bare ? "no argument" : "one argument"));
         }
-        return new Call(side, name, arg);
+        if (what == null || (first.equals("AB") && !what.equals("coupled"))) {
+          return new Unknown("the function " + name + "() is not supported");
+        }
+        if (what.equals("member") && args.get(0).startsWith("${")) {
+          return new Unknown("the function " + name + "() is not supported for a class of parts");
+        }
+        return new Call(side, name, bare ? "" : args.get(0));
       }
-      if (!PROPERTIES.contains(lower)) {
-        throw new IllegalArgumentException("the property " + name + " is not supported");
+      String how = comparison();
+      if (how == null) {
+        throw new IllegalArgumentException(name + " needs a comparison and a value");
       }
-      boolean equal;
-      if (eat("==")) {
-        equal = true;
-      } else if (eat("!=")) {
-        equal = false;
-      } else {
-        throw new IllegalArgumentException(name + " needs == or != and a value");
+      skip();
+      boolean text = at < s.length() && (s.charAt(at) == '\'' || s.charAt(at) == '"');
+      if (!PROPERTIES.contains(lower) || !text || !(how.equals("==") || how.equals("!="))) {
+        operand();
+        return new Unknown(
+            PROPERTIES.contains(lower)
+                ? "the property " + name + " is compared with a string by == or != only"
+                : "the property " + name + " is not supported");
       }
-      return new Compare(side, name, equal, string());
+      return new Compare(side, name, how.equals("=="), string());
     }
   }
 
