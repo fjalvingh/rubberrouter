@@ -6,6 +6,7 @@ import org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Location;
+import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
@@ -100,6 +101,14 @@ public final class Legal {
       if (apart > 0.0) {
         double[] c = p.centre();
         holes.add(Geo.point(c[0], c[1]).buffer((apart + 1e-3) / Math.cos(Math.PI / 64.0), 16));
+      }
+    }
+    // (and of its kept vias: locked ones, and those of the pairs laid first)
+    for (Obstacle o : ctx.board.obstacles) {
+      double apart = o.viaDrill > 0.0 ? holesApart(rules, diameter, drill, o.viaDiameter, o.viaDrill) : 0.0;
+      if (apart > 0.0) {
+        Coordinate c = o.shape.getEnvelopeInternal().centre();
+        holes.add(Geo.point(c.x, c.y).buffer((apart + 1e-3) / Math.cos(Math.PI / 64.0), 16));
       }
     }
     if (!holes.isEmpty()) {

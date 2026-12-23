@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T63**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T64**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`).
@@ -13,7 +13,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62 |
+| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34, T16 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -25,12 +25,12 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** `pairs.leaveWays` looks at the balls of grids only. On cm5io the pair PCIE_CLK, laid along J7's row,
   shuts nine pins into one room (five of six seeds).
-- **Now:** not started (the user, 2026-12-23: yes).
-- **Next:** after the pairs are laid, ask for every other connection whether it still has a way (`Diagnosis`' "no
+- **Now:** counted, not built; waits for T63: J7 is shut in mostly because every via there keeps the 1 mm of another class.
+- **Next:** the mainboard's verdict on T63; if pairs still shut pins in, then: after the pairs are laid, ask for every other connection whether it still has a way (`Diagnosis`' "no
   way at all", at the start); where a pair takes the last way of several, lay it again elsewhere.
 - **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
   mainboard. Judge it on other boards too: cm5io is of the set never tuned on.
-- **See:** `18-review-3.md` 2026-12-23 01:00 and 01:47.
+- **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted".
 
 ### T17. The via-site cases
 
@@ -71,7 +71,7 @@ Each is judged by runs on the old boards and the new.
 - **What:** it exists about eight times (`Drc`, `Drc.Live`, `Check`, `Smooth`, `Teardrop`, `Relax`, `Peephole`),
   with different tolerances and models of a round pad (C8).
 - **With it, the checks' gaps:** hole to hole between a via and a through-hole pad (K2); two wide traces never
-  compared (K3); a teardrop against another net's (K4); the half micrometre the tolerances leave (K5).
+  compared (K3); a teardrop against another net's (K4); the half micrometre the tolerances leave (K5); a new hole beside a locked via's (found with T62).
 
 ### T55. Switches read once a run, not at class load
 
@@ -214,10 +214,18 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** Glasgow with one variant (2026-12-23) has two pairs of vias with 0.230 and 0.239 mm between their holes
   where 0.25 is asked; KiCad warns of them too. The routing makes them, not the passes after it.
-- **Now:** found, not looked into. None of the nine stored runs looked at has one. One pair is a routed via beside a plane via, the
-  other two routed vias.
-- **Next:** which step puts or moves a via there without the hole's distance.
-- **See:** `notes/18-review-3.md` 2026-12-23, T49.
+- **Now:** both causes mended (2026-12-23): a kept via's hole was not read, and a slid via was checked by its copper only.
+  Glasgow's three seeds have no such hole left; no sign that it costs pairs, the open connections a draw.
+- **Next:** Glasgow's seeds 3 and 4 with and without the change, to see that it costs no connections; then done.
+- **See:** `notes/18-review-3.md` 2026-12-23, "T62, the two causes".
+
+### T63. A net's vias keep their own clearance, not the widest class's
+
+- **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
+  1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
+- **Now:** built, not committed; cm5io over six seeds a clear gain, most with `.vias`.
+- **Next:** the mainboard over several seeds with `.vias`, before it can be the default.
+- **See:** `notes/18-review-3.md` 2026-12-23, "T63".
 
 ## 4. Lower
 

@@ -61,8 +61,11 @@ final class Room {
    */
   private final Set<Geometry> through = new HashSet<>();
 
-  /** The vias, the board's and the added ones: a new via's hole keeps {@code rules.holeToHole} from theirs. */
+  /** The vias, the board's, its kept ones ({@link Obstacle#viaDrill}) and the added ones: a new via's hole keeps {@code rules.holeToHole} from theirs. */
   private final Map<Geometry, Double> vias = new IdentityHashMap<>(); // (-> its drill)
+
+  /** mm: the largest drill of the board's kept vias, whose sizes are not the rules'. */
+  private double keptDrill;
 
   /** mm: the most anything asks (what a test looks round a shape for). */
   double widest;
@@ -111,6 +114,12 @@ final class Room {
         vias.put(p.shape, rules.viaDrill(p));
       } else if (p.layers == null || (p.layers.size() == nlayers && nlayers > 1)) {
         through.add(p.shape);
+      }
+    }
+    for (Obstacle o : board.obstacles) {
+      if (o.viaDrill > 0.0) { // (a kept via: a locked one, or one of a pair laid first)
+        vias.put(o.shape, o.viaDrill);
+        keptDrill = Math.max(keptDrill, o.viaDrill);
       }
     }
   }
@@ -185,9 +194,9 @@ final class Room {
     stale[layer] = true;
   }
 
-  /** The largest drill of any via of the rules: how far a new hole looks for others. */
+  /** The largest drill of any via of the rules and of the kept ones: how far a new hole looks for others. */
   private double biggestDrill() {
-    double d = rules.viaDrill;
+    double d = Math.max(rules.viaDrill, keptDrill);
     for (double[] v : rules.netVia.values()) {
       d = Math.max(d, v[1]);
     }

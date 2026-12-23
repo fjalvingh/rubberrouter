@@ -200,6 +200,10 @@ It was found on Glasgow routed with the via its designers used, 0.3 / 0.2 mm und
 0.25: a routed via stood 0.443 mm from a plane via, their holes 0.243 apart. `-Dwe.holesApart=false`
 gives the old behaviour.
 
+Since 2026-12-23 the vias that are kept from the start count too: those of the pairs laid first, and locked vias
+of the board. Their holes were not looked at before, and a plane via stood with its hole 0.230 mm from a pair's.
+The router's own plane vias and dog-bones keep from them whatever this switch says.
+
 <a id="we-holesmoved"></a>**`holesMoved` (on): a via moved keeps its hole apart too.** A new via is placed by
 the rule above, but the routing also moves vias that stand (to give a trace room, to set a pair's vias for its
 turn), and that move kept only the copper apart: the two radii, the widest clearance and 0.02 mm. For two of
@@ -207,6 +211,9 @@ Glasgow's pairs, whose vias are a wide via each, that let the centres come to 0.
 Z3_P's via and Z1_N's in the channel of the connector J6, their holes 0.23 mm apart where 0.25 is asked
 (2026-12-13). With `holesMoved` a move is refused where a new via would be. On a board whose vias have rings wide
 enough the routing is the same byte for byte. `-Dwe.holesMoved=false` gives the old behaviour.
+
+Since 2026-12-23 the step that slides a via along to straighten its traces looks at the holes as well when it
+decides whether the via must go back; it had looked at the copper only (two of Glasgow's holes 0.239 mm apart).
 
 ## <a id="we-pairs"></a>Differential pairs as pairs: `pairs`
 

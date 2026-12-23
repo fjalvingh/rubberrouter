@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
+import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.realize.Drc;
 import to.etc.rr.realize.Relax.Realized;
@@ -184,11 +185,18 @@ public final class Slide {
    */
   static boolean nearAny(Context ctx, int pad, double[] point, Set<Integer> going, Map<Integer, double[]> was) {
     Map<Integer, Site> site = ctx.layers.get(0).pmap.sites;
-    double mine = ctx.board.rules.viaDiameter(site.get(pad).net) / 2.0;
+    Rules rules = ctx.board.rules;
+    int net = site.get(pad).net;
     for (int other : going) {
       double[] c = was.get(other);
-      double theirs = ctx.board.rules.viaDiameter(site.get(other).net) / 2.0;
-      if (Geo.hypot(point[0] - c[0], point[1] - c[1]) < mine + theirs + ctx.board.rules.widestAny() + 0.02) {
+      int its = site.get(other).net;
+      double copper = (rules.viaDiameter(net) + rules.viaDiameter(its)) / 2.0 + rules.widestAny() + 0.02;
+      double holes =
+          Context.HOLES_MOVED
+              ? Legal.holesApart(rules, rules.viaDiameter(net), rules.viaDrill(net), rules.viaDiameter(its), rules.viaDrill(its))
+              : 0.0;
+      double d = Geo.hypot(point[0] - c[0], point[1] - c[1]);
+      if (d < copper || d < holes - 1e-9) {
         return true;
       }
     }

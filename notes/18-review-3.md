@@ -862,3 +862,52 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - **Taken out** (the user, "Yes", 15:56 on; `notes/tried.md`, `archive/eval-2026-11-17/day23/giveWay.patch`). Kept of it: the pads kept copper joins no longer counted as unreachable (`Context.decompose`,
     `ContextTest`), and the diagnosis by an index of the fixed copper.
   - **The whole check on what is committed** (`runs/day23/check-t49b`): 469 tests, the twelve sessions the same, KiCad as recorded, the guard of T49 without a line in any log.
+- **2026-12-23, 16:00 on: T62, the two causes** (mended; the reference recorded anew the same evening, the user: "commit t62 and the new bench ref").
+  - **0.230 mm**: a GND plane via beside a via of the pair `/FPGA/RAM + LVDS/Z11`. The vias of pairs laid first are kept as `Obstacle`s, and nothing that placed a via read their drill
+    (`Obstacle.viaDrill`); so a locked via of a user's board was not kept from either. Mended in `Room` (plane vias, dog-bones, tidy) and `Legal` (routed vias).
+  - **0.239 mm**: `/ADC/DRDY` beside `+3V3`. `Slide.nearAny`, which takes a slid via back, looked at copper only; now at the holes too. Confirmed by a run with that part alone and a print.
+  - Three tests more in `HolesApartTest`, failing without the change. The whole check (`runs/day23/check-t62`): 472 tests, 0 failed; eleven of the twelve boards the same; **ulx3s differs** (491 / 497,
+    529 vias; KiCad 6 open where it was 7, starved thermals 8 where 6). That is the new reference.
+  - **Glasgow, one variant, seed 0** (`chatelet:rr-wide/runs-t62`; before: `runs-t49/glasgow`):
+
+    | | `hole_to_hole` | KiCad open | Pairs laid | Routed |
+    |---|---|---|---|---|
+    | before | 2 | 16 | 23 | 1316 / 1333 |
+    | the part in `Slide` alone | 1 | 16 | 23 | 1316 / 1333 |
+    | the whole change | 0 | 28 | 22 (Z13 lost) | 1310 / 1341 |
+
+  - **The pairs' stage alone with the change** (`runs/day23/t62/pairs`): seed 0 lays 22, seeds 1 and 2 lay 23.
+  - **Seeds 0 to 2 whole** (seeds 1 and 2: `runs/day23/t62/whole`, four at once under 7 GB heaps, 77 to 99 minutes):
+
+    | Seed | Before: KiCad open, `hole_to_hole`, pairs | With the change |
+    |---|---|---|
+    | 0 | 16, 2, 23 | 28, 0, 22 |
+    | 1 | 24, 0, 22 | 14, 0, 23 |
+    | 2 | 18, 3, 23 | 22, 0, 23 |
+    | mean open | 19.3 | 21.3 |
+
+    No sign that the change costs pairs (one lost on one seed on either side); the open connections go either way, by more than the means differ. Seeds 3 and 4 are still to be run.
+- **2026-12-23: T60 counted, and J7's real cause.** "No way at all" connections in stored runs: the mainboard (5 runs) and ulx3s (5) 0; Glasgow 2 to 4; kintex-pcie 4 to 9; cm5io 2 to 27, the
+  nine at J7 in five of eleven seeded runs; CPArti 15 and 16; buildbotics 4; rp2040-devboard 2. Whether pairs cause those of Glasgow and kintex-pcie is not established.
+  - **At J7 it is not the pair alone.** `Legal` (where a via may stand) and the edge clearance take the widest clearance of any class for every net. cm5io has a class of four nets that asks 1 mm, so every via keeps
+    1 mm. By the router's own `Legal`, J7's strip has 0 mm2 for vias in seed 3 and 8.8 with the classes capped at 0.13; in another run 9.8 and 18.8. Of the unrouted board a via may stand on
+    68 % and 81 % (kintex-pcie 65 and 66, the mainboard 83 and 83, stm32h7 58 and 58).
+- **2026-12-23: T63, a net's own clearance** (`-Dwe.ownClearance`, and with it `-Dwe.ownClearance.vias`; both off; on top of T62, not committed). Each net's vias keep that net's clearance (the map already
+  grows each item by what its own class asks); the edge keeps the project's value, at least the board's normal clearance. `.vias`: two vias keep what their two nets ask.
+  - 476 tests, 0 failed, with both off and with both on. The bench off: as T62 alone. On: ten boards as off; pic-programmer (124 / 124 still) and rp2350-pico2-bb48 (109 vias for 114, 126 / 145 for 125 / 144,
+    KiCad 19 open as recorded) differ; no new KiCad error.
+  - **cm5io, six seeds of each** (`chatelet:rr-t43/runs-own`, `own.sh`, `own2.sh`; done 21:15), KiCad open. No KiCad error or clearance or hole warning that is not there with it off:
+
+    | Seed | 0 | 1 | 2 | 3 | 4 | 5 | Mean | Pairs laid |
+    |---|---|---|---|---|---|---|---|---|
+    | off | 43 | 24 | 35 | 21 | 46 | 43 | 35.3 | 15 to 19 of 32 |
+    | `ownClearance` | 18 | 23 | 20 | 18 | 21 | 21 | 20.2 | 19, 20 |
+    | with `.vias` | 7 | 7 | 17 | 7 | 17 | 7 | 10.3 | 21, 22 |
+
+    With `.vias` the worst seed (17) is better than the best with it off (21). The six come in two groups, 7 (21 pairs) and 17 (22 pairs): nearer two draws than six. Next the mainboard, several seeds.
+  - **The off side was known already**: seeds 0 and 1 are the stored runs again, variant for variant (`runs-pc/cm5io`, `runs-seeds/t45-s1`). Seeds 2 to 5 are therefore read from `t45-s2` to
+    `-s5` (35, 21, 46, 43; the six: mean 35.3) and `off` was not run further (seeds 2 and 3 stopped, `runs-own-stopped`).
+  - **Why seeds differ so much (43 and 24)**: not the race. Within a run the eight variants lie close (off seed 0: 44 to 56, seed 1: 28 to 35); between runs they do not overlap. What the variants share is the
+    pairs' laying. In seed 0, 9 signal connections are stopped at one place: B.Cu between the kept copper of DPHY1_D1_N and the plane via of Module1-192; in seed 1 that pair is not laid and none is.
+  - **A pattern, not a proof**: of the six off seeds the two best (24, 21) are the two that lay DPHY1_D2, the others (43, 35, 46, 43) do not. One pair picked afterwards from 32.
+  - **Layings repeat**: by each pair's length, layers and vias, off seeds 0 and 5 have the same laying (43 and 43), and so have `ownClearance` seeds 0 and 1 (18 and 23). Six seeds are fewer than six draws.
