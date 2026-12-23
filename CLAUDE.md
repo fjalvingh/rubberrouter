@@ -72,7 +72,7 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   and the bench check, a dropped variant fails it, runs record their switches and commit, unknown `-Dwe.*` names refused), **T45** the quick wins,
   then the larger issues from T46 on. **The bench's boards were changed first (the user, 2026-12-22; T43): nine boards, six new** (few
   boards, each earning its place; `boards/README.md`, `todo.md` T43, `notes/18-review-3.md`); the reference is `tools/bench-reference.sha256`,
-  checked by `tools/bench.sh`; the perturbed baseline of the nine is `day22/perturb/nine` (35 minutes at `--jobs 5 --heap 6g`, every run
+  checked by `tools/bench.sh`; the perturbed baseline of the nine is `day22/perturb/nine` (since 2026-12-23 not for the two km11g boards, which have their KiCad files now, nor the three new boards: `chatelet:rr-wide/perturb-km`, `perturb-three`; 35 minutes at `--jobs 5 --heap 6g`, every run
   with `-Dwe.pairs.stop=false`). **T42 is under way (2026-12-22; `todo.md` T42, `notes/18-review-3.md` 15:50 on)**: the scripts, patches and small result files
   of `build/eval-2026-11-17` are in `archive/eval-2026-11-17/` (the user: into the public repository; paths in the notes hold under it), `RouteSome`
   is `bench.RouteSome` (the user), the baselines are copied to `baselines/` (ignored by git) and the checkpoints and KiCad copies deleted (the

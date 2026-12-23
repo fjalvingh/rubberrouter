@@ -1,0 +1,5 @@
+(version 1)
+# Routed pads only need one thermal spoke from the GND pour: the track already connects them.
+(rule "gnd_pour_spokes"
+	(condition "A.NetName == 'GND'")
+	(constraint min_resolved_spokes 1))

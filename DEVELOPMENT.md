@@ -23,7 +23,7 @@ anew (`--record`) and say so in the commit.
 recorded stays unseen (three were, in December 2026: arcs too flat for KiCad, teardrops too near each other, a
 thermal pad taken for its hole). So `tools/bench_kicad.sh OUTDIR` has KiCad check every bench board that has its
 KiCad files, routed and bare, and compares what the routing adds and what is open with `tools/bench-kicad.txt`. It
-takes some fifteen seconds. Not checked by it: km11g-small, km11g-big and ulx3s, which are DSN files only.
+takes some fifteen seconds. Not checked by it: ulx3s, which is a DSN file only.
 
 **A change of the routing** is judged on results, over a spread, never on one
 run. How a pass ends depends strongly on small differences early on: on
@@ -122,13 +122,13 @@ The boards (`boards/`), and what each is for:
 | rp2040-minimal | 2 | 79 (165) | a QFN at 0.4 mm, a USB pair, pours on both routed layers; half a minute. **At the defaults the router stops after the pairs** (the pair cannot be laid as asked at the connector): the bench gives it `-Dwe.pairs.stop=false`, and the pair is routed as two loose nets |
 | juno-chorus | 2 | 297 | through-hole, traces of 1.0 and 1.5 mm, nets of 51, 19 and 18 pins drawn as traces; 10 seconds; the quick board whose raced variants do not all complete, so the one to iterate on |
 | lily58-pro | 2 | 319 (438) | a keyboard: 68 keepouts, two pours; 317 of 319 in every run (two pads no trace can reach under its rules), so it moves in vias and copper only; half a minute |
-| km11g-small | 2 | 242 | a real dense two-layer board (the km11-2 project), about 200 vias; a minute |
+| km11g-small | 2 | 245 | a real dense two-layer board (the km11-2 project), about 220 vias; one ground pin cut off from its pour; a minute |
 | rp2350-pico2-bb48 | 4 | 145 (269) | a QFN, a USB-C connector, two pairs, three net classes; 19 open (KiCad, 2026-12-23), no clearance error; two minutes. Stops after the pairs at the defaults too: the bench gives it `-Dwe.pairs.stop=false` |
 | rp2040-devboard | 2 | 103 | dense for two layers, and the one board of the bench whose USB pair is laid as asked; 7 open, and its variants move (7 to 12 open): half a minute |
 | rp2040-devboard-locked | 2 | 93 | the same with six nets locked (80 tracks and vias): kept wiring; half a minute |
 | stm32h7-hdmi-sodimm | 6 | 278 | six layers, a card edge, custom rules (`.kicad_dru`): widths by layer for nets of several classes; about 340 vias; two and a half minutes |
 | ulx3s | 4 | 607 (219 routed) | a part of the board without its pours: fanout, pads in keepouts, narrowing; four minutes |
-| km11g-big | 2 | 396 | the same project as km11g-small, larger: about 280 vias; the board to judge completion on; four to five minutes |
+| km11g-big | 2 | 396 | the same project as km11g-small, larger: about 275 vias; the board to judge completion on; four to five minutes |
 
 Where each comes from, and its licence: `boards/README.md`. **The wide set**: four more
 boards by others are measured and **never tuned on** (seven, buildbotics-controller, kintex-pcie, cm5io;
@@ -159,7 +159,8 @@ minimum track width, which lets nets be narrowed; and its custom rules
 (`.kicad_dru`) with the rule areas they name, which relax the clearances in
 the FPGA's ball field and escape area and neck the differential pairs down at
 their pins, and the FPGA's courtyard, inside which traces neck down. Of the
-boards of `boards/` only stm32h7-hdmi-sodimm has custom rules.
+boards of `boards/` stm32h7-hdmi-sodimm has custom rules, and the two km11g boards one the router does not keep to
+(how many spokes a pad needs).
 
 | Board | Layers | Connections | What it tests |
 |---|---|---|---|

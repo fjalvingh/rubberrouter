@@ -6,7 +6,8 @@
 #   OUTDIR    gets NAME.ses, NAME.json, NAME.log a board, and ses.sha256
 #   --record  writes OUTDIR/ses.sha256 over the reference, tools/bench-reference.sha256, then KiCad's part of it (tools/bench_kicad.sh)
 # environment: BENCH_PAR boards at once (default 2: each run may take 6 GB), JAVA the java to use (default: java),
-#   BENCH_PROPS -D switches for every board (a run with any is not compared with the reference)
+#   BENCH_PROPS -D switches for every board (a run with any is not compared with the reference),
+#   BENCH_ONLY only the boards named ("km11g-small pico-vga"), for a quick look: not with --record
 #
 # Prints a line a board: routed, vias, seconds, the router's own measure, and "same" or "DIFF" against the
 # reference. Ends with 1 when a session differs from the reference, a variant was left out, the router stopped
@@ -36,6 +37,10 @@ lily58-pro|
 juno-chorus|
 pico-vga|
 pic-programmer|'
+if [ -n "${BENCH_ONLY:-}" ]; then
+  [ $RECORD = 0 ] || { echo "BENCH_ONLY does not go with --record: the reference is of every board" >&2; exit 2; }
+  BOARDS=$(for b in $BENCH_ONLY; do echo "$BOARDS" | grep "^$b|" || { echo "no bench board $b" >&2; exit 2; }; done) || exit 2
+fi
 export ROOT OUT ARGS JAVA=${JAVA:-java} BENCH_PROPS=${BENCH_PROPS:-}
 run() {
   IFS='|' read -r n props <<< "$1"

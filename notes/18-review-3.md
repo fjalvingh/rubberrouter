@@ -740,3 +740,11 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     the perturbed baseline of the three new bench boards (27 runs, `perturb-three`), two at a time since 08:50.
   - 09:00: the whole check so (`runs/night23/check-boards`, `TOGETHER=1`, 10 minutes): 440 tests, the plugin's, twelve sessions the reference's, KiCad as
     recorded.
+  - 09:02: **km11g-small and km11g-big with their KiCad files** (from the user's `~/hobby/git/km11-2/kicad`, copies; "Yes, you can commit them"), exported
+    anew: the same placement, nets and rules, the rounded pads drawn some micrometres otherwise by KiCad 10.0.9. The router now reads their hole and edge
+    clearances, so both references change, by the board and not by the program: km11g-big 396 of 396, 274 vias (283), KiCad 0 open, nothing added;
+    km11g-small 245 of 245, 220 vias (242, 207), KiCad 1 open: J1-AC2 of GND, cut off from the pour, which the router's report says too.
+    `min_resolved_spokes` in their rule file is not kept to, and said so. The perturbed runs of both on chatelet (`rr-wide/perturb-km`); **`day22/perturb/nine`
+    no longer holds for these two**. `BENCH_ONLY` in `tools/bench.sh` routes only the boards named.
+    Routed a second time through the bench (09:05): both the same.
+- 2026-12-23, the user: runs on pere may take 33 GB together "for the coming period".

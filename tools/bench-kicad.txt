@@ -1,6 +1,8 @@
 # KiCad on the bench boards as recorded by tools/bench_kicad.sh --record: board, connections open, and what the
 # routing adds to the findings the bare board has (KIND=COUNT, or none).
 juno-chorus 0 none
+km11g-big 0 none
+km11g-small 1 none
 lily58-pro 2 starved_thermal=2
 pic-programmer 0 none
 pico-vga 0 none
