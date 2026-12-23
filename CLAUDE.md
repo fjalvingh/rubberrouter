@@ -12,7 +12,8 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version; tr
 | File | What it holds |
 |---|---|
 | `notes/state.md` | **Read first.** Where each board stands (the baseline runs and their figures), the defaults, the candidate switches with what is owed to judge them, and what waits for the user |
-| `notes/todo.md` | The numbered to-do list (T1 to T60), the only copy; its "Order" is what comes next |
+| `notes/todo.md` | The to-do list, open items only, **in the order they will be done**: the first is next |
+| `notes/done.md` | The finished items by number, and the earlier long notes of the open ones |
 | `review-3.md` | Review 3 (2026-12-22): the code, the electrical choices, the to-do list, the test boards; every finding with a code (C, P, E, L, B, F, K, G), which T42 to T58 refer to |
 | `notes/decisions.md` | The user's decisions and principles, dated, quoted where the words were written down |
 | `notes/tried.md` | What was measured and taken out, with where its patch and evidence are |
@@ -28,7 +29,8 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version; tr
 
 **How to write them.** The evidence goes in the journal (a dated entry, every number). The conclusion goes in
 `state.md`, `todo.md`, `decisions.md` or `tried.md`, replacing what it overrides: those files are kept current,
-not appended to. When a switch is added, becomes a default or is taken out, change its line in `docs/switches/`
+not appended to. **An item of `todo.md` stays short** (the user, 2026-12-23): *What*, *Now*, *Next*, *See*, a few lines each, no
+measurements; its place in the file is its place in the order; when it is done it moves to `done.md`. When a switch is added, becomes a default or is taken out, change its line in `docs/switches/`
 too. **A new switch also gets an explanation on its group's page** (the user, 2026-12-05), not only its row:
 what problem it answers, what it does, and what it did on the boards, with a picture where one helps; a line
 on `docs/switches/new/index.md` under the day it was added; and an anchor `<a id="we-name-with-hyphens"></a>`
@@ -66,21 +68,21 @@ site is where the documentation is read.
 Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `notes/state.md` (read it first),
 `notes/todo.md`, `notes/decisions.md` and the journal `notes/11-pairs.md`. Replace this list, do not append.
 
-- **The order of work is review 3's since 2026-12-22** (the user; `review-3.md` section 5, `notes/todo.md` "Order", `notes/decisions.md`): **T42** the
+- **The order of work is review 3's since 2026-12-22** (the user; `review-3.md` section 5, `notes/todo.md`, `notes/decisions.md`): **T42** the
   basics into git (the scratch tools, the patches, the bench's reference as checksums, the baselines' small files, the licence texts), **T43** the
   boards for the testing gap (each new board measured once at today's defaults before any fix), **T44** the safety net (one command for the suite
   and the bench check, a dropped variant fails it, runs record their switches and commit, unknown `-Dwe.*` names refused), **T45** the quick wins,
   then the larger issues from T46 on. **The bench's boards were changed first (the user, 2026-12-22; T43): nine boards, six new** (few
-  boards, each earning its place; `boards/README.md`, `todo.md` T43, `notes/18-review-3.md`); the reference is `tools/bench-reference.sha256`,
+  boards, each earning its place; `boards/README.md`, `done.md` T43, `notes/18-review-3.md`); the reference is `tools/bench-reference.sha256`,
   checked by `tools/bench.sh`; the perturbed baseline of the nine is `day22/perturb/nine` (since 2026-12-23 not for the two km11g boards, which have their KiCad files now, nor the three new boards: `baselines/day23/perturb/perturb-three`, `perturb-km`, and `chatelet:rr-wide/perturb-ulx`; 35 minutes at `--jobs 5 --heap 6g`, every run
-  with `-Dwe.pairs.stop=false`). **T42 is under way (2026-12-22; `todo.md` T42, `notes/18-review-3.md` 15:50 on)**: the scripts, patches and small result files
+  with `-Dwe.pairs.stop=false`). **T42 is under way (2026-12-22; `done.md` T42, `notes/18-review-3.md` 15:50 on)**: the scripts, patches and small result files
   of `build/eval-2026-11-17` are in `archive/eval-2026-11-17/` (the user: into the public repository; paths in the notes hold under it), `RouteSome`
   is `bench.RouteSome` (the user), the baselines are copied to `baselines/` (ignored by git) and the checkpoints and KiCad copies deleted (the
   user; 124 GB to 9 GB). **T42 is done** (2026-12-22; the baselines are on both machines): the instruments in use are in `tools/` (`tools/README.md`;
   `kicad_check.sh` gives the stored result of the mainboard's and ulx3s' baselines line for line), `bench.BoardText` writes the names and pads
   files, the licence texts are in the jar (`META-INF/`) and the plugin's zip, **new runs go under `runs/`** (ignored by git), and
   `build/eval-2026-11-17` and `build/perturb` are gone (the user): of a run not in `baselines/` only what `archive/` holds exists
-  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `todo.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43 is done** (2026-12-22, `notes/18-review-3.md` from 17:28): the wide set of six boards on chatelet (`~/git/routing/rr-t43`),
+  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `done.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43 is done** (2026-12-22, `notes/18-review-3.md` from 17:28): the wide set of six boards on chatelet (`~/git/routing/rr-t43`),
   `KicadFixturesTest`, `export_dsn.py --keep-locked` / `--lock-nets`; the runs are in
   `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and `corridorCap`'s order
   (the plugin's work folder stays: the user). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class

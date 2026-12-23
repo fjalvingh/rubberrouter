@@ -4,9 +4,9 @@ The user, 2026-12-03, late evening: "I think I would actually like better to sta
 pairs. A lot of board already route pretty well, and routing differential pairs by hand is actually hard. It
 would be a good addition that adds real value to the existing router."
 
-This file is the plan of the phase and, below it, its journal. What was there before it: T8 in `todo.md`, the
-first write-up in `06-todo.md` (T8), the recognition (0946b42), the first coupled stage that was not merged
-(`06-todo.md`, "Pairs routed coupled, first stage"; `tried.md`), the distance measured
+This file is the plan of the phase and, below it, its journal. What was there before it: T8 (`done.md`), the
+recognition (0946b42), the first coupled stage that was not merged (`tried.md`; its write-up, `06-todo.md`, was
+taken out on 2026-12-23 and is in git up to cc0170c), the distance measured
 (`09-stock-taking.md`, "How far our routing is from routing pairs as pairs").
 
 ## What is there

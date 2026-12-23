@@ -4,7 +4,8 @@ Kept current (rewritten, not appended to):
 
 - `state.md`: where the work stands: each board's baseline, the defaults, the candidate switches, what waits for
   the user.
-- `todo.md`: the numbered to-do list.
+- `todo.md`: the to-do list: what is open, in the order it will be done.
+- `done.md`: the finished items by number, and the earlier long notes of the open ones.
 - `decisions.md`: the user's decisions and principles.
 - `tried.md`: what was measured and taken out.
 - `boards.md`: the large boards' origins and the scratch tools that run and measure them.
@@ -20,8 +21,7 @@ word, commit baa0a7c has the file whole). The scratch results they name are in `
 - `04-freerouting.md`: Freerouting 2.4.1 and 2.5.0 on the mainboard.
 - `05-night-2026-11-21.md`: the night's 26 changes, runs R1 to R6, what was kept and taken out, the morning of
   2026-11-22 (the user's rule on widths).
-- `06-todo.md`: the first full write-up of the todo items of 2026-11-21 (the BGA escape, width on branches,
-  differential pairs, and later items); the list itself is `todo.md`.
+- 06 was the first write-up of the to-do items (2026-11-21); taken out on 2026-12-23, in git up to cc0170c.
 - `07-night-2026-11-22.md`: the day's commits judged on the mainboard (runs n43, n44a to d), 220eda2 out, the night's changes;
   T1 on 2026-11-23 (the stage log, the subsets, the pad-edge fix 6167085); the night of 2026-11-23 to 24 (six
   convergence changes, none kept; where the mainboard's open come from by stage) and its morning report.
