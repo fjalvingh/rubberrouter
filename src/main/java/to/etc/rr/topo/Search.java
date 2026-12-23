@@ -361,10 +361,10 @@ public final class Search {
   }
 
   /**
-   * Being judged (review of 2026-12-06, T5; {@code -Dwe.x.catchUp=true}): a route read back from an
+   * The default since 2026-12-23 ({@code -Dwe.x.catchUp=false} without; review of 2026-12-06, T5): a route read back from an
    * earlier search's reach first brings the map's transitions up to date.
    */
-  static final boolean X_CATCHUP = Boolean.getBoolean("we.x.catchUp");
+  static final boolean X_CATCHUP = !"false".equals(System.getProperty("we.x.catchUp"));
 
   private record OwnKey(int net, long epoch, int changes) {}
 

@@ -836,22 +836,25 @@ The nine bench boards are routed byte for byte the same with them, and so are th
 
 <a id="we-pairs-joinnear"></a>**`pairs.joinNear` and `pairs.first`** are explained above, with the ports and with the negotiation.
 
-## <a id="we-x"></a>Corrections being judged: `x.*`
+## <a id="we-x"></a>Corrections of stale state: `x.*`
 
-!i Six corrections from the code review of 2026-12-06, each behind a switch that is off until its perturbed
-!i runs are in. Each then becomes plain code or goes; the switches are not meant to stay.
+!i Six corrections from the code review of 2026-12-06. Four are the default since 2026-12-23 (`=false` goes back);
+!i `x.hist` and `x.viaApart` stay off, because the routing is worse with them.
 
 The review found places where the router's state is not what the code believes. Mending one changes the
-routing, so each is judged by itself over the perturbed bench before it is let in:
+routing, so they were judged before they were let in. `x.paths`, `x.restore`, `x.hold` and `x.catchUp` together
+leave every bench board's session as it was, and on a large four-layer board, five seeds, KiCad counts 11.0 open
+connections where it counted 11.2. `x.hist` left 14 and 16 open there where 11 were (two seeds), and with
+`x.viaApart` one of that board's nine differential pairs is no longer laid.
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| <a id="we-x-hist"></a>`we.x.hist` | off | candidate | A new via site's gates start without the history price of the site that had their numbers before (T1). |
-| <a id="we-x-hold"></a>`we.x.hold` | off | candidate | The settle's first legalising leaves the connections it was told to hold open too (N1). |
-| <a id="we-x-paths"></a>`we.x.paths` | off | candidate | Undoing a commit that made a via works out again the stored gate paths of the other wires that via had moved (C1). |
-| <a id="we-x-restore"></a>`we.x.restore` | off | candidate | A restore that gives a via site another net counts as a change of the map, for the caches kept by that count (C5). |
-| <a id="we-x-catchup"></a>`we.x.catchUp` | off | candidate | A route read back from an earlier search's reach first brings the map's transitions up to date (T5). |
-| <a id="we-x-viaapart"></a>`we.x.viaApart` | off | candidate | A new via keeps from each via there is by that via's own size, not by the largest via of any net (X2). |
+| <a id="we-x-hist"></a>`we.x.hist` | off | out | A new via site's gates start without the history price of the site that had their numbers before (T1). |
+| <a id="we-x-hold"></a>`we.x.hold` | on | default | The settle's first legalising leaves the connections it was told to hold open too (N1) (the default since 2026-12-23). |
+| <a id="we-x-paths"></a>`we.x.paths` | on | default | Undoing a commit that made a via works out again the stored gate paths of the other wires that via had moved (C1) (the default since 2026-12-23). |
+| <a id="we-x-restore"></a>`we.x.restore` | on | default | A restore that gives a via site another net counts as a change of the map, for the caches kept by that count (C5) (the default since 2026-12-23). |
+| <a id="we-x-catchup"></a>`we.x.catchUp` | on | default | A route read back from an earlier search's reach first brings the map's transitions up to date (T5) (the default since 2026-12-23). |
+| <a id="we-x-viaapart"></a>`we.x.viaApart` | off | out | A new via keeps from each via there is by that via's own size, not by the largest via of any net (X2). |
 
 - **`x.hist`**: the history price of a gate lives in a table by edge number. A via site that is taken out
   gives its nine edge numbers back, and the next site made anywhere on the board takes them, with the price

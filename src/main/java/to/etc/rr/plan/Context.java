@@ -1167,17 +1167,17 @@ public final class Context {
   }
 
   /**
-   * Being judged (review of 2026-12-06, C1; {@code -Dwe.x.paths=true}): undoing a commit that made
+   * The default since 2026-12-23 ({@code -Dwe.x.paths=false} without; review of 2026-12-06, C1): undoing a commit that made
    * a via works out again the stored gate paths of the other wires that via had moved. Without it
    * they keep naming the spokes of a site that is gone.
    */
-  static final boolean X_PATHS = Boolean.getBoolean("we.x.paths");
+  static final boolean X_PATHS = !"false".equals(System.getProperty("we.x.paths"));
 
   /**
-   * Being judged (review of 2026-12-06, C5; {@code -Dwe.x.restore=true}): a restore that gives a
+   * The default since 2026-12-23 ({@code -Dwe.x.restore=false} without; review of 2026-12-06, C5): a restore that gives a
    * via site another net counts as a change of the map, for the caches kept by that count.
    */
-  static final boolean X_RESTORE = Boolean.getBoolean("we.x.restore");
+  static final boolean X_RESTORE = !"false".equals(System.getProperty("we.x.restore"));
 
   /**
    * After via sites came or went: sizes of the per-gate tables, and the stored gate paths of the

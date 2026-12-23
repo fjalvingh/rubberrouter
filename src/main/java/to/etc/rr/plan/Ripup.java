@@ -771,10 +771,10 @@ public final class Ripup {
   }
 
   /**
-   * Being judged (review of 2026-12-06, N1; {@code -Dwe.x.hold=true}): the settle's first legalise
+   * The default since 2026-12-23 ({@code -Dwe.x.hold=false} without; review of 2026-12-06, N1): the settle's first legalise
    * leaves the held connections open too, as its Javadoc says of all of settle.
    */
-  static final boolean X_HOLD = Boolean.getBoolean("we.x.hold");
+  static final boolean X_HOLD = !"false".equals(System.getProperty("we.x.hold"));
 
   /**
    * From whatever negotiation left to a legal routing with nothing more to add: no gate over

@@ -723,3 +723,5 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   (without: all 38). Proposed: **`paths`, `restore`, `hold`, `catchUp` the default**: the faults of `paths`, `hold` and `catchUp` do occur, `restore`'s was never
   seen (0 stale in every run counted) and goes along as a guard, measured with the others and at no cost. **`hist` stays off**: its fault occurs (28 % of
   the new sites), but mending it loses on the mainboard (14 and 16 open for 11). **`viaApart` stays off**: it loses /mpu/ETH_TRD1 on the mainboard.
+- **2026-12-23 08:17: T46 done** (the user, "Yes to all 3 questions"): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default; `x.hist` and `x.viaApart`
+  stay off, "out" in the documentation. The whole check (`runs/night23/check-x`): 440 tests, the plugin's, all nine sessions the new reference's.

@@ -23,7 +23,7 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 3. **T44**, the safety net. **Done 2026-12-22.**
 4. **T45**, the quick wins. **Next**, after what is left of T43.
 5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
-   corrections decided on consistency), **T47** (one set-up of the rules for the window and the command line),
+   corrections decided on consistency; **done 2026-12-23**), **T47** (one set-up of the rules for the window and the command line),
    **T48** (rule fidelity), **T49** (a rule check after the last two passes), **T50** (T10 in a narrow form, with
    the gate's limit of 15 wires: T45's count shows it bites), **T60** (pairs that shut in a plain part's pins; the
    user, 2026-12-23) and then **T17**, **T4** (vias by current at plane
@@ -473,11 +473,10 @@ is mended.
   stale-state faults are off (`x.paths`, `x.restore`, `x.hold`, `x.catchUp`, `x.hist`, `x.viaApart`), left so
   on 2026-12-07 after two mainboard seeds (4 fewer routed, inside the noise). With T44's checker on: do the
   faults occur on the bench and in a mainboard run? Those that do become defaults (the rule of 2026-12-01: a
-  fix of a plain fault is on by default); the rest say why not. **Measured 2026-12-23, the user's decision is
-  owed** (`18-review-3.md`, 03:12): `paths`, `restore`, `hold`, `catchUp` together: the bench byte for byte, the mainboard
-  five seeds KiCad 11.0 open for 11.2, a draw; proposed as defaults (`restore`'s fault was never seen, a guard).
-  `hist` (14 and 16 open for 11) and `viaApart` (loses ETH_TRD1) stay off. After the decision: the defaults in the
-  code, the two tests that compare stored paths only with the switch on, `docs/switches/`.
+  fix of a plain fault is on by default); the rest say why not. **Decided 2026-12-23 (the user): the four
+  the default, `hist` and `viaApart` off** (`18-review-3.md`, 03:12): `paths`, `restore`, `hold`, `catchUp` together: the bench byte for byte, the mainboard
+  five seeds KiCad 11.0 open for 11.2, a draw; the default (`restore`'s fault was never seen, a guard).
+  `hist` (14 and 16 open for 11) and `viaApart` (loses ETH_TRD1) stay off. In the code, the tests and `docs/switches/`; **T46 is done**, next is T47.
 - **T47. One set-up of the rules for the window and the command line** (C20). `Cli.prepare` and
   `Settings.applyRules` differ (the edge clearance where the project ignores it, `--ignore-keepouts`, an
   unreadable project file; options the window cannot reach: `--no-breakout`, `--pair`, `--heat`). The plugin

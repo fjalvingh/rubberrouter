@@ -242,8 +242,8 @@ Passes that try something and take it back (`Ripup.untangle`, `replan`,
 `Slide`) rely on `Context.record`/`undo` and `lift`/`putBack` being exact.
 `Ripup.checkUndo` compares the state after every undone try with a snapshot:
 gate orders, corner counts, wires, vias, pieces, loads to 1e-9, and the
-stored gate paths. (`PlanTest` compares those only with `-Dwe.x.paths=true`:
-without that switch they go stale on its boards, a known fault, T46.)
+stored gate paths. (`PlanTest` leaves those out with `-Dwe.x.paths=false`:
+without that correction, the default since 2026-12-23, they go stale on its boards.)
 `PlanTest.anUndoneTryLeavesEverythingAsItWas` runs every board with it on and
 off and requires the same decisions; switch it on in a test of any new pass
 of that kind.

@@ -264,12 +264,12 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.settleLegal` | `rip` | out | [routing](routing/index.md#we-t9-settlelegal) |
 | `we.viaWideEnd` | on | default | [widths](widths/index.md#we-viawideend) |
 | `we.wideNarrow` | 0 | knob | [widths](widths/index.md#we-widenarrow) |
-| `we.x.catchUp` | off | candidate | [routing](routing/index.md#we-x-catchup) |
-| `we.x.hist` | off | candidate | [routing](routing/index.md#we-x-hist) |
-| `we.x.hold` | off | candidate | [routing](routing/index.md#we-x-hold) |
-| `we.x.paths` | off | candidate | [routing](routing/index.md#we-x-paths) |
-| `we.x.restore` | off | candidate | [routing](routing/index.md#we-x-restore) |
-| `we.x.viaApart` | off | candidate | [routing](routing/index.md#we-x-viaapart) |
+| `we.x.catchUp` | on | default | [routing](routing/index.md#we-x-catchup) |
+| `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |
+| `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |
+| `we.x.paths` | on | default | [routing](routing/index.md#we-x-paths) |
+| `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
+| `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
 | `rr.workers` |  |  | [tools](tools/index.md#outside-we) |
 | `sun.java2d.opengl` |  |  | [tools](tools/index.md#outside-we) |
 

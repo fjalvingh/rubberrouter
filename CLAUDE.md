@@ -84,7 +84,7 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   `KicadFixturesTest` (a line marked FAULT holds a known fault), `export_dsn.py --keep-locked` / `--lock-nets`; the runs are in
   `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and `corridorCap`'s order
   (the plugin's work folder stays: the user). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class
-  clearance in the pairs' first stage. **T46 is measured, the user's decision owed** (2026-12-23, `todo.md` T46): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` proposed as defaults (the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` to stay off. No hosted CI
+  clearance in the pairs' first stage. **T46 is done** (2026-12-23): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` the default (the user; the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` stay off. **Next: T47**; T60 (pairs that shut in a plain part's pins) stands beside T50. No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`

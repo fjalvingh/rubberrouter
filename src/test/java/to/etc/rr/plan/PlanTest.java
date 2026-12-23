@@ -41,7 +41,7 @@ class PlanTest {
   @Test
   void anUndoneTryLeavesEverythingAsItWas() {
     boolean was = Ripup.checkUndo;
-    Ripup.checkPaths = Context.X_PATHS; // (without it stored paths go stale here: T46)
+    Ripup.checkPaths = Context.X_PATHS; // (with -Dwe.x.paths=false stored paths go stale here)
     try {
       for (String name : BOARDS) {
         Ripup.checkUndo = false;
@@ -63,7 +63,7 @@ class PlanTest {
   @Test
   void unviaOnlyEverTakesViasAway() {
     boolean was = Ripup.checkUndo;
-    Ripup.checkPaths = Context.X_PATHS; // (without it stored paths go stale here: T46)
+    Ripup.checkPaths = Context.X_PATHS; // (with -Dwe.x.paths=false stored paths go stale here)
     int gone = 0;
     try {
       Ripup.checkUndo = true;
