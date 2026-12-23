@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T64**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T65**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`).
@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 | [1. In order](#1-in-order) | T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
-| [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34, T16 |
+| [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
 ## 1. In order
@@ -216,7 +216,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   where 0.25 is asked; KiCad warns of them too. The routing makes them, not the passes after it.
 - **Now:** both causes mended (2026-12-23): a kept via's hole was not read, and a slid via was checked by its copper only.
   Glasgow's three seeds have no such hole left; no sign that it costs pairs, the open connections a draw.
-- **Next:** Glasgow's seeds 3 and 4 with and without the change, to see that it costs no connections; then done.
+- **Next:** Glasgow's seeds 3 and 4 with and without the change, with eight variants (with one, the same laying of the
+  pairs ended 18 and 22 open: too noisy), to see that it costs no connections; then done.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T62, the two causes".
 
 ### T63. A net's vias keep their own clearance, not the widest class's
@@ -224,7 +225,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
   1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
 - **Now:** built, not committed; cm5io over six seeds a clear gain, most with `.vias`.
-- **Next:** the mainboard over several seeds with `.vias`, before it can be the default.
+- **Next:** the mainboard over several seeds with `.vias`, before it can be the default; and some runs of it perturbed
+  (`bench.Perturb`): its seeds all lay the pairs alike, so five seeds are one draw of the laying.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63".
 
 ## 4. Lower
@@ -256,6 +258,15 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** km11g-big 6 to 9 % more with `padArcs` at 0.003 to 0.001. Find which variant is kept and why, and
   whether `padArcs` or the margin does it.
+
+### T64. The best of several layings of the pairs
+
+- **What:** on cm5io the laying of the pairs decides the end (9 to 51 open a variant). Lay them a few times, score each by a
+  short routing of the rest, go on with the best; pairs laid count first, the score only between layings with about as many.
+- **Now:** the score is found (what is open after five rounds and the settle, two to three minutes; it tells the bad layings on cm5io).
+  Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike.
+- **Next:** only if another board with many pairs varies so: kintex-pcie over a few seeds.
+- **See:** `notes/18-review-3.md` 2026-12-23, "can a bad laying of the pairs be told early"; the tool in `archive/eval-2026-11-17/day23/score`.
 
 ### T3. Later: `Stitch`'s count by equal copper cross-section
 

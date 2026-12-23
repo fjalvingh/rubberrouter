@@ -1,0 +1,24 @@
+off-s0    laid 18 nets 36 vias 56 laying dae6e1              open a variant  49.0 best 44
+off-s1    laid 19 nets 38 vias 60 laying d819ad              open a variant  31.8 best 28
+off-s2    laid 17 nets 34 vias 53 laying c2ab0d              open a variant  41.2 best 38
+off-s3    laid 15 nets 30 vias 41 laying 289aca              open a variant  25.9 best 19
+off-s4    laid 17 nets 34 vias 57 laying d81ca7              open a variant  50.6 best 49
+off-s5    laid 18 nets 36 vias 56 laying dae6e1 = off-s0     open a variant  50.5 best 44
+nofix-s0  laid 19 nets 38 vias 63 laying 93a0a0              open a variant  24.5 best 20
+nofix-s1  laid 17 nets 34 vias 54 laying 48b96c              open a variant  25.1 best 20
+nofix-s2  laid 17 nets 34 vias 57 laying 84b072              open a variant  21.2 best 18
+nofix-s3  laid 18 nets 36 vias 52 laying 45d600              open a variant  35.8 best 27
+nofix-s4  laid 18 nets 36 vias 60 laying 781191              open a variant  22.5 best 18
+nofix-s5  laid 19 nets 38 vias 69 laying bb846f              open a variant  16.8 best 11
+own-s0    laid 20 nets 40 vias 84 laying fe196d              open a variant  27.4 best 20
+own-s1    laid 20 nets 40 vias 84 laying fe196d = own-s0     open a variant  27.0 best 25
+own-s2    laid 19 nets 38 vias 62 laying ee8449              open a variant  26.8 best 21
+own-s3    laid 20 nets 40 vias 84 laying fe196d = own-s0     open a variant  26.8 best 20
+own-s4    laid 20 nets 40 vias 84 laying fe196d = own-s0     open a variant  27.9 best 23
+own-s5    laid 20 nets 40 vias 84 laying fe196d = own-s0     open a variant  27.1 best 23
+vias-s0   laid 21 nets 42 vias 82 laying 473f6c              open a variant   9.0 best 7
+vias-s1   laid 21 nets 42 vias 82 laying 473f6c = vias-s0    open a variant   9.6 best 7
+vias-s2   laid 22 nets 44 vias 84 laying 4d72d4              open a variant  21.0 best 18
+vias-s3   laid 21 nets 42 vias 82 laying 473f6c = vias-s0    open a variant   9.1 best 7
+vias-s4   laid 22 nets 44 vias 84 laying 4d72d4 = vias-s2    open a variant  22.5 best 18
+vias-s5   laid 21 nets 42 vias 82 laying 473f6c = vias-s0    open a variant  10.0 best 7

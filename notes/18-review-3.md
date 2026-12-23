@@ -930,3 +930,38 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - **CPArti's parts over its three runs** (`baselines/day17/cparti-c0` to `-c2`): C51 against U1 at a gap of the same four nets each time; C23 with C49, and C29 with C32, narrow a channel in every run (3 to 6 connections).
     C84, the most named of all (27), is at none in one run and has a via on the other side each time; Q6 is in one run only: chance. The three capacitors C51, C23, C49 stand in a column at x 192.5, C32 and C29
     above it, on the left of the FPGA.
+- **2026-12-23, 22:20: can a bad laying of the pairs be told early?** (cm5io, from stored runs; `runs/day23/score`, `Score.java`, kept in `archive/eval-2026-11-17/day23/score`: the board with a stored laying as kept copper, then the second
+  stage's own start on one thread: each connection asked alone, the first commitment, five rounds of negotiation, the settle.)
+  - **The laying decides the end.** The 24 stored runs hold 15 different layings (compared by their copper); runs of one laying end within 1.5 open a variant of each other (49.0 and 50.5; 21.0 and 22.5; 26.8 to 27.9;
+    9.0 to 10.0), different ones from 9 to 51. Six seeds are five layings with the switches off, two with `ownClearance`, two with `.vias`.
+  - **The score that tells them apart is what is open after the settle**: "real" is the full runs' open a variant.
+
+    | Laying | Real | Score | Pairs | | Laying | Real | Score | Pairs |
+    |---|---|---|---|---|---|---|---|---|
+    | vias-s0 | 9.4 | 5 | 21 | | own-s2 | 26.8 | 26 | 19 |
+    | nofix-s5 | 16.8 | 15 | 19 | | own-s0 | 27.2 | 15 | 20 |
+    | nofix-s2 | 21.2 | 18 | 17 | | off-s1 | 31.8 | 21 | 19 |
+    | vias-s2 | 21.8 | 22 | 22 | | nofix-s3 | 35.8 | 28 | 18 |
+    | nofix-s4 | 22.5 | 25 | 18 | | off-s2 | 41.2 | 32 | 17 |
+    | nofix-s0 | 24.5 | 13 | 19 | | off-s0 | 49.8 | 36 | 18 |
+    | nofix-s1 | 25.1 | 25 | 17 | | off-s4 | 50.6 | 38 | 17 |
+    | off-s3 | 25.9 | 21 | 15 | | | | | |
+
+    Of two layings whose real figures differ by more than 5 it orders 67 of 75 rightly (rank correlation 0.76); of the 11 under the same rules (`off`, `nofix`) 38 of 42 (0.84). The four worst are the four highest.
+    Among the good ones it does not find the best. After the negotiation alone: 65 of 75. The other seven tried are worse: no way with nothing else routed 52, the first commitment 55, over-full gates 47,
+    violations 51, the pairs laid 46, shut in 33, over-full after the commitment 34 (chance is 37). Lines crossed (what the log prints) 70 to 76 in good and bad alike.
+  - **Its cost**: 90 to 170 s a laying on one thread with eight at once; laying the pairs takes 18 to 30 minutes.
+  - **Limits**: one board; nine scores tried on the same 15 layings, so the figures flatter the best of them. The laying with the fewest pairs (off-s3, 15) is among the good ones: a choice by this score alone would give
+    up pairs for connections.
+  - **Do other boards' layings differ as much? No** (stored runs, compared by the kept copper):
+
+    | Board | Runs | Layings | Open a variant, by laying |
+    |---|---|---|---|
+    | the mainboard, `mbt`, `mbg` (ten runs, five seeds) | 10 | 1 | 16.0 to 19.6 |
+    | the mainboard, `mb4` (five seeds) | 5 | 1 | 17.5 to 24.0 |
+    | ulx3s, `ulc` | 5 | 2 | 4.6 to 8.0 and 7.4 |
+    | Glasgow, `os` (three seeds, eight variants) | 3 | 3 | 13.4, 12.2, 12.2 |
+
+    So nothing to choose from there, and the score was not run on them. Glasgow with one variant: the same laying (`before-s2`, `t62-s2`) ends 18 and 22 open in KiCad; the two runs of 22 pairs 24 and 28, the
+    four of 23 pairs 14 to 22: one variant each, no more than a hint.
+  - **What it says of our measuring**: seeds do not vary the pairs' laying on the mainboard. Five seeds of a change that alters the laying are five draws of the routing after it and one draw of the laying.
