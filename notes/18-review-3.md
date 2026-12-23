@@ -911,3 +911,22 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     pairs' laying. In seed 0, 9 signal connections are stopped at one place: B.Cu between the kept copper of DPHY1_D1_N and the plane via of Module1-192; in seed 1 that pair is not laid and none is.
   - **A pattern, not a proof**: of the six off seeds the two best (24, 21) are the two that lay DPHY1_D2, the others (43, 35, 46, 43) do not. One pair picked afterwards from 32.
   - **Layings repeat**: by each pair's length, layers and vias, off seeds 0 and 5 have the same laying (43 and 43), and so have `ownClearance` seeds 0 and 1 (18 and 23). Six seeds are fewer than six draws.
+- **2026-12-23, 22:00: T36, which parts stand in the way, and would moving them help** (the user's question).
+  - **Counted from stored runs** (each open connection's `why`: the gaps too narrow, what stands on each side). Connections a run with a small part (C, R, RN, Q ...) named, and with one at *every* blocked gap:
+    CPArti 49.0 and 31.3 of 71.7; the mainboard 5.4 and 1.4 of 10.6; rp2350-pico2-bb48 11 and 1 of 15; Glasgow 7.5 and 0.5 of 25.2; cm5io 2.7 and 0 of 15.7; ulx3s 0.8 and 0 of 2.8; rp2040-devboard 4 and 0 of 7.
+  - **Tried by taking the part away, the most a new place could win**: rp2350-pico2-bb48 without C4, C16, C17 (the three named most), three seeds (`runs/day23/parts`, eleven minutes):
+
+    | | Open a variant, mean of 24 | GPIO signals open, best variant | KiCad open |
+    |---|---|---|---|
+    | all parts | 17.2 | 13, 10, 9 | 19, 15, 17 |
+    | without C4 | 16.0 | 11, 10, 11 | 18, 16, 17 |
+    | without C16 | 15.2 | 9, 11, 9 | 19, 16, 17 |
+    | without C17 | 17.0 | 7, 14, 8 | 18, 19, 16 |
+    | without all three | 13.7 | 7, 9, 9 | 15, 15, 15 |
+
+    Without all three the board also asks six connections fewer in KiCad's count. No single part matters; the signals left open are others on every seed.
+  - **What recurs over the seeds** (signal nets open in every run, and in any): rp2350-pico2-bb48 1 of 25 (three seeds), the mainboard 0 of 27 (four), Glasgow 8 of 44 (four runs, with and without
+    T62), CPArti 26 of 74 (three).
+  - **CPArti's parts over its three runs** (`baselines/day17/cparti-c0` to `-c2`): C51 against U1 at a gap of the same four nets each time; C23 with C49, and C29 with C32, narrow a channel in every run (3 to 6 connections).
+    C84, the most named of all (27), is at none in one run and has a via on the other side each time; Q6 is in one run only: chance. The three capacitors C51, C23, C49 stand in a column at x 192.5, C32 and C29
+    above it, on the left of the FPGA.

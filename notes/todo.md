@@ -239,12 +239,18 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** the length each trace has beyond the taut way, by cause. A number for T35, T2 and T26. Not started.
 
-### T36. A part moved a little, as a suggestion
+### T36. Parts that stand in the way, and a better place for them, as a suggestion
 
-- **What:** a note such as "moving C12 by 0.2 mm to the left would free this" (the user's idea, 2026-12-18). The
-  router moves no part itself.
-- **Next:** count on the mainboard's and ulx3s' open connections and via-less plane pads how many are that close to
-  fitting.
+- **What:** find the parts that block open connections, and suggest a place that does better ("move C51 0.6 mm to the
+  left"; the user's idea, 2026-12-18 and 2026-12-23). The router moves no part itself.
+- **Now:** one run's list of blockers proves nothing: rp2350-pico2-bb48 without its three most named capacitors wins about
+  two connections, and other nets stay open on every seed. Worth it only where the same nets stay open whatever the
+  seed: CPArti (26 nets in all three runs), perhaps Glasgow (8 in all four), not the mainboard.
+- **Next:** CPArti without C51, C23, C49, C29 and C32 (the capacitors on the left of the FPGA U1), three seeds, over an
+  hour a run; the runs with them are there (`cparti-c0` to `-c2`, `chatelet:rr-wide/runs-t50/cparti-c`: KiCad 60 to 63 open).
+  Their own connections are counted out on both sides. If it wins clearly (55 or fewer on each seed): search places for those five, scored by the room they open in the
+  blocked gaps (no overlap, the same side, a decoupling capacitor near its pin), and route the best few.
+- **See:** `notes/18-review-3.md` 2026-12-23, "T36".
 
 ### T19. Unexplained: a smaller margin draws more copper
 
