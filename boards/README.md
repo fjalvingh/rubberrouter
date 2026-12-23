@@ -11,12 +11,12 @@ there are any; the router reads from them what a DSN leaves out.
 | rp2040-minimal | 2 | 217 | 165 | a QFN, a differential pair, pours on the routed layers (routed with `-Dwe.pairs.stop=false`) |
 | lily58-pro | 2 | 495 | 438 | a keyboard: 68 keepouts, two pours |
 | juno-chorus | 2 | 408 | 301 | through-hole, wide rules, large nets drawn as traces |
-| km11g-small | 2 | 453 | 323 | both kinds of pad, one pour; its KiCad files with it, as have all but ulx3s |
+| km11g-small | 2 | 453 | 323 | both kinds of pad, one pour |
 | rp2350-pico2-bb48 | 4 | 364 | 269 | a QFN, a USB-C connector, two pairs, three net classes (routed with `-Dwe.pairs.stop=false`) |
 | rp2040-devboard | 2 | 197 | 139 | a small microcontroller board, dense for two layers, with a USB pair that is laid; does not complete |
 | rp2040-devboard-locked | 2 | 197 | 139 | the same with six nets of its designer's routing locked (the USB pair, the crystal, two flash lines: 80 tracks and vias), which the router has to keep and go round |
 | stm32h7-hdmi-sodimm | 6 | 789 | 567 | six layers, a card edge, and its own custom rules (`.kicad_dru`): trace widths by layer for four net classes |
-| ulx3s | 4 | 1160 | 607 | a part of the ulx3s with its ball array, without its pours |
+| ulx3s | 4 | 1160 | 831 | an FPGA in a ball grid at 0.8 mm, 13 pairs, planes and pours, rules at 0.127 mm (one variant: `ulx3s.args`) |
 | km11g-big | 2 | 529 | 399 | as km11g-small, without the pour |
 
 ## Where they come from
@@ -43,7 +43,8 @@ KiCad 10 (which brings an older file to today's format, and for the three boards
 lily58-pro and juno-chorus, makes the `.kicad_pro` from the rules the board file held); then all tracks and
 vias were removed and the DSN exported by `tools/export_dsn.py`. The rules are the designers' own: where the
 source has a `.kicad_pro` it is that file, unchanged but for its name. Nothing else was changed, but that
-`rp2040-devboard-locked` keeps the copper of the nets D+, D-, XIN, XOUT, QSPI_SCLK and QSPI_SD3, locked
+ulx3s has the hole
+clearance its designer meant, 0.2 mm (`../notes/boards.md`), and `rp2040-devboard-locked` keeps the copper of the nets D+, D-, XIN, XOUT, QSPI_SCLK and QSPI_SD3, locked
 (`tools/export_dsn.py --lock-nets`). The files were renamed to the board's name here.
 
 Thanks to their authors for publishing them.

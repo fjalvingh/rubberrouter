@@ -748,3 +748,18 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     no longer holds for these two**. `BENCH_ONLY` in `tools/bench.sh` routes only the boards named.
     Routed a second time through the bench (09:05): both the same.
 - 2026-12-23, the user: runs on pere may take 33 GB together "for the coming period".
+- **2026-12-23 09:07 to 09:45: the bench's ulx3s was the whole board with the wrong rules** (the user: "The ulx3s board should have kicad files too"). The
+  DSN from the Python project has the same 235 parts, 329 nets and 1160 pins in the same places as `boards-large/ulx3s`, but 0.2 mm / 0.2 mm and vias of
+  0.6 mm (KiCad's defaults, no project file found) for 0.127 and 0.419, and 41 keepouts for 8: so 219 of 607 routed. "A part of the board" in
+  the notes was wrong. `boards-large/ulx3s` comes from emard/ulx3s 6a92cec, still its newest (the board file the same blob).
+  - Now the full board with its KiCad files, **one variant** (`boards/ulx3s.args`, read by `tools/bench.sh` and `bench.Perturb`): 429 s, 483 of 491, 528 vias, KiCad 7
+    open; with two variants 632 s and the same routing (the file differs: a few vias in another order, one trace by nanometres; without a race the
+    map is prepared otherwise).
+  - `BenchBoardsTest`: every bench board has its KiCad files and its DSN its project's width, clearance and via; the script, both references
+    and `boards/` name the same boards. By the same comparison all the other test boards (large and wide too) agree with their projects.
+  - `tools/bench_kicad.sh` compares place by place, not totals: totals had hidden a starved ground pad on pico-vga and six on ulx3s. Of the solder mask only what a trace or
+    via does counts: 3 on ulx3s, at the jumpers D9, RP2 and RP3, whose opening covers both pads by design. The faulty session of rp2350-pico2-bb48: 28 clearance, `WORSE`.
+  - **The whole check** (`runs/night23/check-set`): 442 tests, twelve sessions the same a second time, the plugin's, KiCad as recorded; 10:30 side by side.
+  - The perturbed baseline of the three new boards (`baselines/day23/perturb/perturb-three`, T46's jar): rp2040-devboard 94 (90 to 101) of 108,
+    57 vias; the locked one 85 (83 to 88) of 95, 49; stm32h7-hdmi-sodimm 278 (276 to 278) of 278, 346; no violation in 27 runs.
+  - kintex-pcie, seeds 0, 1, 2: 223 of 232, KiCad 23 open, no error, all three; variants 72, 73, 72.

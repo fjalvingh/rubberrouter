@@ -371,6 +371,11 @@ public final class Perturb {
             Integer.toString(threads),
             "--portfolio",
             "8"));
+    // (a board's own arguments, beside it: ulx3s races one variant, as in tools/bench.sh)
+    Path own = j.dsn.resolveSibling(j.board + ".args");
+    if (Files.exists(own)) {
+      cmd.addAll(List.of(Files.readString(own).strip().split("\\s+")));
+    }
     if (j.p.margin != MARGIN) {
       cmd.addAll(List.of("--margin", Double.toString(j.p.margin)));
     }

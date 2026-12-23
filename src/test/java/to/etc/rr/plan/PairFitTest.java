@@ -93,7 +93,8 @@ class PairFitTest {
     Cli.Prepared plain = Cli.prepare(Cli.parse(List.of("boards/ulx3s.dsn")), quiet);
     assertEquals(13, plain.design().board.pairs.size());
     assertEquals(13, p.design().board.pairs.size());
-    assertTrue(Double.isNaN(plain.design().board.pairs.get(0).width())); // (the DSN alone says no size)
+    assertEquals(0.2, plain.design().board.pairs.get(0).width(), 1e-9); // (what the project asks)
+    assertEquals(0.25, plain.design().board.pairs.get(0).gap(), 1e-9);
     for (Pair pair : p.design().board.pairs) {
       assertEquals(0.09, pair.width(), 0.0);
       assertEquals(0.1, pair.gap(), 0.0);

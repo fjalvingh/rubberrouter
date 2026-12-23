@@ -7,8 +7,10 @@
 # environment: KICAD_PAR boards at once (default 4: each takes about 2 GB for some seconds)
 #
 # Every board of boards/ that has a .kicad_pcb is checked, routed and bare. Counted are KiCad's errors of every kind,
-# and findings on copper also where the board's project calls them a warning; a kind is "added" by as many as the
-# routed board has more of than the bare one. (KiCad lists at most 199 of some kinds.) Ends with 1 when a board has
+# and findings on copper also where the board's project calls them a warning; "added" is what
+# the routed board has and the bare one has not, place by place. A place KiCad names several times is counted
+# once. Of the solder mask's bridges only those of a track or a via count: a board may have hundreds between its own
+# pads, and KiCad lists at most 199 of a kind, any of them (a kind that reached that is named). Ends with 1 when a board has
 # more open or more added than the reference says, or could not be checked; with 3 where there is no KiCad.
 set -u
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd); T=$ROOT/tools; REF=$T/bench-kicad.txt
@@ -33,8 +35,12 @@ python3 -I - "$OUT/kicad" "$REF" "$RECORD" $NAMES <<'PY'
 import collections, json, os, re, sys
 k, ref, record, names = sys.argv[1], sys.argv[2], sys.argv[3] == '1', sys.argv[4:]
 COPPER = {'clearance', 'hole_clearance', 'copper_edge_clearance', 'track_width', 'shorting_items', 'tracks_crossing', 'annular_width', 'drill_out_of_range'}
-def kinds(f):
-    return collections.Counter(v['type'] for v in json.load(open(f))['violations'] if v['severity'] == 'error' or v['type'] in COPPER)
+LIMIT = 199  # KiCad lists no more of a kind
+def places(f):
+    """The findings, each a kind and the things it is about, once however often it is named; and the kinds KiCad stopped counting."""
+    vs = [v for v in json.load(open(f))['violations'] if v['severity'] == 'error' or v['type'] in COPPER]
+    mine = [v for v in vs if v['type'] != 'solder_mask_bridge' or any(re.match('Track|Via|Arc', i['description']) for i in v['items'])]
+    return {(v['type'], tuple(sorted(i['uuid'] for i in v['items']))) for v in mine}, {t for t, n in collections.Counter(v['type'] for v in vs).items() if n >= LIMIT}
 def read(line):
     n, o, *a = line.split()
     return n, int(o), {x.split('=')[0]: int(x.split('=')[1]) for x in a if '=' in x}
@@ -45,7 +51,8 @@ for n in names:
     if not os.path.exists(f'{k}/../{n}.ses'):
         print(f'{n:24} NOT CHECKED (no session)'); bad = 1; continue
     try:
-        added = kinds(f'{k}/{n}/kicad/drc.json') - kinds(f'{k}/{n}-bare/drc.json')
+        (routed, full), (bare, _) = places(f'{k}/{n}/kicad/drc.json'), places(f'{k}/{n}-bare/drc.json')
+        added = collections.Counter(t for t, _ in routed - bare)
         o = int(re.search(r'(\d+) open in', open(f'{k}/{n}.txt').read()).group(1))
     except (OSError, AttributeError, KeyError, ValueError) as e:
         print(f'{n:24} NOT CHECKED ({type(e).__name__}: {e}; {k}/{n}.txt)'); bad = 1; continue
@@ -61,7 +68,8 @@ for n in names:
             was = f"(was {wo} open, added {' '.join(f'{t}={c}' for t, c in wa.items()) or 'none'})"
             say = 'WORSE ' + was if worse else 'better ' + was if less else 'as recorded'
             bad |= worse
-    print(f'{n:24} {o:3} open, added by the routing: {a}  {say}')
+    limit = f"  (KiCad stopped counting at {LIMIT}, more may be there: {', '.join(sorted(full))})" if full else ''
+    print(f'{n:24} {o:3} open, added by the routing: {a}  {say}{limit}')
 if record and not bad:
     with open(ref, 'w') as f:
         f.write('# KiCad on the bench boards as recorded by tools/bench_kicad.sh --record: board, connections open, and what the\n'

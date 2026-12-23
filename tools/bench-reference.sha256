@@ -1,8 +1,8 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit c283aaa; km11g-small and km11g-big anew the same day, with their KiCad files beside them (the same program).
+# Recorded at commit e339b6e with uncommitted changes of the source.
+a58f11efdb5240ee8cef5d7068cfcbca62d5568971b4a6add078de16bfb0c239  ulx3s.ses
 c901402a4aa038aade6b698e36e35dc31738931614bd864cf6c7ec54096e46b6  km11g-big.ses
 46f8ed5f1fa4d5d35c6595142e3b2f69432fab81056aaf916bb4516c3b5b710b  stm32h7-hdmi-sodimm.ses
-5e68ff8c8e451662d4be71935ecb0ce9e8d3f550ae98504049000936b9697730  ulx3s.ses
 bd9860a603db999c537f87c3da655f3bffffa6cb684825290f1a385595a18b55  rp2350-pico2-bb48.ses
 fdc26c8fb6d16f7be8d1fb8e0e78f74c157a2fb60478afa888b3312df763d3f0  km11g-small.ses
 bba44bb40807fb8081e8e0a75c59a66f38f742d20cbf7f36d907cc11f73b137c  rp2040-devboard.ses

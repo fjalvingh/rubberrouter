@@ -22,12 +22,14 @@ RECORD=0; ARGS=""
 while [ $# -gt 0 ]; do case "$1" in --record) RECORD=1 ;; --) shift; ARGS="$*"; break ;; *) echo "unknown argument: $1" >&2; exit 2 ;; esac; shift; done
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/rr.jar"
 # The boards, the long ones first (so none of them runs on alone at the end); after the bar the switches a board is given.
+# A board's own arguments are in boards/NAME.args, which bench.Perturb reads too (ulx3s: one variant, 7 minutes, where
+# the race of eight takes 25 and more).
 # rp2040-minimal and rp2350-pico2-bb48: at the defaults the router stops after the pairs (the USB pair cannot
 # be laid as asked, at the connector); the switch routes the rest all the same, which is what the bench is to
 # compare.
-BOARDS='km11g-big|
+BOARDS='ulx3s|
+km11g-big|
 stm32h7-hdmi-sodimm|
-ulx3s|
 rp2350-pico2-bb48|-Dwe.pairs.stop=false
 km11g-small|
 rp2040-devboard|
@@ -44,9 +46,10 @@ fi
 export ROOT OUT ARGS JAVA=${JAVA:-java} BENCH_PROPS=${BENCH_PROPS:-}
 run() {
   IFS='|' read -r n props <<< "$1"
+  own=$(cat "$ROOT/boards/$n.args" 2>/dev/null)
   cd "$ROOT" && /usr/bin/time -f "%e s wall, %M kB" -o "$OUT/$n.time" "$JAVA" $props $BENCH_PROPS -Xmx6g -XX:+HeapDumpOnOutOfMemoryError \
     -XX:HeapDumpPath="$OUT" -cp "$OUT/rr.jar" to.etc.rr.bench.DumpRoute "$OUT/$n.json" "boards/$n.dsn" -o "$OUT/$n.ses" \
-    --workers 4 --portfolio 8 --quiet $ARGS > "$OUT/$n.log" 2>&1
+    --workers 4 --portfolio 8 --quiet $own $ARGS > "$OUT/$n.log" 2>&1
   echo $? > "$OUT/$n.exit"
 }
 export -f run

@@ -447,7 +447,8 @@ is mended.
   by two).
   **Rounded off 2026-12-23**: twelve boards on the bench (rp2040-devboard, rp2040-devboard-locked and stm32h7-hdmi-sodimm more: a laid
   pair, locked copper, six layers and a rule file), KiCad's check of them in `tools/check.sh`, the wide set of four in `tools/wide.sh`.
-  km11g-small and km11g-big have their KiCad files since the same day (the user's km11-2 project).
+  km11g-small and km11g-big have their KiCad files since the same day (the user's km11-2 project), and ulx3s is the full board from its source, one variant, where it had been the same board with
+  the wrong rules. `BenchBoardsTest` holds the boards to their projects.
 - **T44. The safety net** (step 3). **Done 2026-12-22** (`18-review-3.md`, 17:14): `tools/check.sh` (the
   suite, then the bench; nine minutes); a failed variant of either stage in the result, exit status 5, the bench
   check fails on it; the switches, version, commit and jar digest in a run's log and JSON; an unknown `-Dwe.*` refused

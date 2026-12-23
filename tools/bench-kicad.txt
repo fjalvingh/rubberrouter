@@ -5,9 +5,10 @@ km11g-big 0 none
 km11g-small 1 none
 lily58-pro 2 starved_thermal=2
 pic-programmer 0 none
-pico-vga 0 none
+pico-vga 0 starved_thermal=1
 rp2040-devboard-locked 5 none
 rp2040-devboard 7 none
 rp2040-minimal 0 none
 rp2350-pico2-bb48 19 none
 stm32h7-hdmi-sodimm 2 none
+ulx3s 7 solder_mask_bridge=3 starved_thermal=6

@@ -38,7 +38,7 @@ change, and they are too large for them.
   loaded and saved by pcbnew 10; 1297 tracks, 171 vias off): its class had clearance 0 (from EAGLE); on the copy
   0.1524 mm trace and clearance, vias 0.635 / 0.381, the layer DigitalGND a power plane. 4 layers, 484 pads, the
   OSD335x SiP (256 balls at 1.27 mm), 12 plane nets. Routed with `--no-breakout`.
-- **ulx3s** from its KiCad source (`boards-large/ulx3s.*`; the bench's `boards/ulx3s.dsn` is an older export): the
+- **ulx3s** from its KiCad source (`boards-large/ulx3s.*`; the bench's `boards/ulx3s.*` is the same since 2026-12-23, before that the board with KiCad's default rules): the
   hole clearance set to 0.2 through pcbnew (the copy had KiCad's default 0.25, which is not the designers' rule);
   via channels between the balls exactly as wide as the rules ask; In1.Cu carries the +3V3 pour and is "signal".
 

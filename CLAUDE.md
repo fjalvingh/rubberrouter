@@ -72,7 +72,7 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   and the bench check, a dropped variant fails it, runs record their switches and commit, unknown `-Dwe.*` names refused), **T45** the quick wins,
   then the larger issues from T46 on. **The bench's boards were changed first (the user, 2026-12-22; T43): nine boards, six new** (few
   boards, each earning its place; `boards/README.md`, `todo.md` T43, `notes/18-review-3.md`); the reference is `tools/bench-reference.sha256`,
-  checked by `tools/bench.sh`; the perturbed baseline of the nine is `day22/perturb/nine` (since 2026-12-23 not for the two km11g boards, which have their KiCad files now, nor the three new boards: `chatelet:rr-wide/perturb-km`, `perturb-three`; 35 minutes at `--jobs 5 --heap 6g`, every run
+  checked by `tools/bench.sh`; the perturbed baseline of the nine is `day22/perturb/nine` (since 2026-12-23 not for the two km11g boards, which have their KiCad files now, nor the three new boards: `baselines/day23/perturb/perturb-three`, `chatelet:rr-wide/perturb-km`, `perturb-ulx`; 35 minutes at `--jobs 5 --heap 6g`, every run
   with `-Dwe.pairs.stop=false`). **T42 is under way (2026-12-22; `todo.md` T42, `notes/18-review-3.md` 15:50 on)**: the scripts, patches and small result files
   of `build/eval-2026-11-17` are in `archive/eval-2026-11-17/` (the user: into the public repository; paths in the notes hold under it), `RouteSome`
   is `bench.RouteSome` (the user), the baselines are copied to `baselines/` (ignored by git) and the checkpoints and KiCad copies deleted (the
@@ -172,14 +172,14 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 ## Build and check
 
 - **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference, KiCad's check of the bench; `TOGETHER=1` sooner, up to 28 GB).
-- `./gradlew -q test fatJar` runs the tests (440 on 2026-12-23, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+- `./gradlew -q test fatJar` runs the tests (442 on 2026-12-23, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with
   `~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/javac`. A tool that needs package-private API (for example
   `Dogbone.lattice`) must be declared in that package.
 - **Bench check (byte-identical SES):** `tools/bench.sh JAR OUTDIR` routes the twelve boards of `boards/` (pic-programmer,
-  pico-vga, rp2040-minimal, rp2040-devboard, rp2040-devboard-locked, juno-chorus, lily58-pro, km11g-small, rp2350-pico2-bb48, ulx3s, stm32h7-hdmi-sodimm, km11g-big; about nine minutes,
+  pico-vga, rp2040-minimal, rp2040-devboard, rp2040-devboard-locked, juno-chorus, lily58-pro, km11g-small, rp2350-pico2-bb48, ulx3s, stm32h7-hdmi-sodimm, km11g-big; about ten minutes,
   two at a time, 6 GB each) and compares each session's checksum with `tools/bench-reference.sha256`; it fails on a
   difference, a variant left out, a stop after the pairs or a missing session. `--record` writes the reference anew, KiCad's part (`tools/bench-kicad.txt`, `tools/bench_kicad.sh`) too (only
   for a change meant to alter the routing). rp2040-minimal and rp2350-pico2-bb48 get `-Dwe.pairs.stop=false` from the

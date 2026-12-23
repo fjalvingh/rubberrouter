@@ -23,7 +23,8 @@ anew (`--record`) and say so in the commit.
 recorded stays unseen (three were, in December 2026: arcs too flat for KiCad, teardrops too near each other, a
 thermal pad taken for its hole). So `tools/bench_kicad.sh OUTDIR` has KiCad check every bench board that has its
 KiCad files, routed and bare, and compares what the routing adds and what is open with `tools/bench-kicad.txt`. It
-takes some fifteen seconds. Not checked by it: ulx3s, which is a DSN file only.
+takes some fifteen seconds. `BenchBoardsTest` holds every
+bench board to its KiCad files and its project's rules.
 
 **A change of the routing** is judged on results, over a spread, never on one
 run. How a pass ends depends strongly on small differences early on: on
@@ -127,7 +128,7 @@ The boards (`boards/`), and what each is for:
 | rp2040-devboard | 2 | 103 | dense for two layers, and the one board of the bench whose USB pair is laid as asked; 7 open, and its variants move (7 to 12 open): half a minute |
 | rp2040-devboard-locked | 2 | 93 | the same with six nets locked (80 tracks and vias): kept wiring; half a minute |
 | stm32h7-hdmi-sodimm | 6 | 278 | six layers, a card edge, custom rules (`.kicad_dru`): widths by layer for nets of several classes; about 340 vias; two and a half minutes |
-| ulx3s | 4 | 607 (219 routed) | a part of the board without its pours: fanout, pads in keepouts, narrowing; four minutes |
+| ulx3s | 4 | 491 (831) | the whole board from its KiCad source: a 381-ball grid at 0.8 mm, 13 pairs, planes, rules at 0.127 mm; one variant only (`boards/ulx3s.args`; the race of eight, 25 minutes and more, is a run of `boards-large/`); 7 open; seven minutes. Until 2026-12-23 it was the same board exported with KiCad's default rules, of which a third could be routed |
 | km11g-big | 2 | 396 | the same project as km11g-small, larger: about 275 vias; the board to judge completion on; four to five minutes |
 
 Where each comes from, and its licence: `boards/README.md`. **The wide set**: four more
