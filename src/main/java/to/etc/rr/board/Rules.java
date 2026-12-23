@@ -376,7 +376,7 @@ public final class Rules {
     if (local()) {
       for (Locals.Rule r : locals.rules) {
         if (!Double.isNaN(r.clearance())) {
-          m = Math.max(m, Math.max(r.clearance(), locals.floor) + margin);
+          m = Math.max(m, r.clearance() + margin);
         }
       }
     }

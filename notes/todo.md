@@ -11,7 +11,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | T48, T49, T50, T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | T49, T50, T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34, T16 |
@@ -20,15 +20,6 @@ What is still to be done, **in the order it will be done**: the first item is ne
 ## 1. In order
 
 Each is judged by runs on the old boards and the new.
-
-### T48. Rule fidelity
-
-- **What:** keep to the board's rules where the reader dropped or misread them (C5, C6, F1 to F3, F5, F6, F9).
-- **Now:** built 2026-12-23.
-- **Next:** the wide set's `seven` over five seeds, against `chatelet:rr-wide/runs/s*/seven`: its two rules
-  (`memberOfFootprint`) are kept to since T48.
-- **Stays as it is:** through vias only (F4); `polyline_path` is not read, and the output says so.
-- **See:** `18-review-3.md` 2026-12-23 10:00; `docs/using/rules/index.md`.
 
 ### T49. A rule check after the last two passes, and their plane guard
 

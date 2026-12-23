@@ -164,8 +164,6 @@ public final class Locals {
   /** Copper layer names, by index. */
   public List<String> layerNames = new ArrayList<>();
 
-  /** The board's minimum clearance (0: none): no rule asks less. */
-  public double floor = 0.0;
 
   /** Whether the clearance rules count (not where one clearance is set for every net). */
   public boolean clearances = true;
@@ -199,7 +197,6 @@ public final class Locals {
     c.netClass.putAll(netClass);
     c.netNames = netNames;
     c.layerNames = layerNames;
-    c.floor = floor;
     c.clearances = clearances;
     c.names.addAll(names);
     c.paired = paired;
@@ -653,7 +650,7 @@ public final class Locals {
         if (v == F) {
           continue;
         }
-        double c = Math.max(rule.clearance, floor) + r.margin;
+        double c = rule.clearance + r.margin;
         if (v == T) {
           return Math.max(acc, c);
         }
@@ -676,7 +673,7 @@ public final class Locals {
           continue;
         }
         if (or(rule.cond.eval(this, a, b), rule.cond.eval(this, b, a)) == T) {
-          return Math.max(rule.clearance, floor) + r.margin;
+          return rule.clearance + r.margin;
         }
       }
     }

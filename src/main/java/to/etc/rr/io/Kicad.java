@@ -1512,7 +1512,7 @@ public final class Kicad {
     java.util.function.Function<String, Integer> on =
         canonical -> index.get(kicad.layerNames.getOrDefault(canonical, canonical));
     rules.minWidth = Math.max(r.getOrDefault("min_track_width", 0.0), NARROWEST);
-    // (a floor under every class's clearance)
+    // (a floor under every class's clearance; not under a custom rule's: KiCad lets one ask less)
     double least = r.getOrDefault("min_clearance", 0.0);
     if (least > rules.baseClearance() + 1e-9) {
       if (least > rules.clearance + 1e-9) {
@@ -1840,7 +1840,7 @@ public final class Kicad {
       said.add(opened + " openings in the solder mask");
     }
     board.margin = new ArrayList<>(kicad.margin);
-    String custom = locals(design, kicad, on, least);
+    String custom = locals(design, kicad, on);
     if (!custom.isEmpty()) {
       said.add(custom);
     }
@@ -2078,8 +2078,7 @@ public final class Kicad {
   static String locals(
       Design design,
       KicadBoard kicad,
-      java.util.function.Function<String, Integer> on,
-      double least) {
+      java.util.function.Function<String, Integer> on) {
     Board board = design.board;
     Rules rules = board.rules;
     if (kicad.dru == null && kicad.courtyards.isEmpty()) {
@@ -2087,7 +2086,6 @@ public final class Kicad {
     }
     Locals l = named(design, kicad, on);
     l.courtyards.putAll(kicad.courtyards);
-    l.floor = least;
     List<String> used = new ArrayList<>();
     if (kicad.dru != null) {
       List<Dru.Rule> raw;

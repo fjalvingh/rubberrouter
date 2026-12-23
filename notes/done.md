@@ -28,6 +28,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T44](#t44) | 2026-12-22 | The safety net: `tools/check.sh`, exit statuses, unknown switches refused (loose end: T61) |
 | [T46](#t46) | 2026-12-23 | The `we.x.*` corrections decided on consistency |
 | [T47](#t47) | 2026-12-23 | One set-up of the rules for the window and the command line |
+| [T48](#t48) | 2026-12-23 | Rule fidelity: the board's rules kept to where the reader dropped or misread them |
 
 ### T1
 
@@ -462,6 +463,14 @@ five seeds KiCad 11.0 open for 11.2, a draw; the default (`restore`'s fault was 
 **T47. One set-up of the rules for the window and the command line** (C20). **Done 2026-12-23**: `SetUp`, used by
 both; `SetUpTest` compares the two field by field on every bench board (`notes/18-review-3.md`, 09:45).
 
+### T48
+
+**T48. Rule fidelity** (C5, C6, F1 to F3, F5, F6, F9). **Built 2026-12-23** (`notes/18-review-3.md`, 10:00; `docs/using/rules/index.md`): a condition not understood keeps the
+larger clearance; `edge_clearance`, `hole_clearance`, `hole_to_hole`, `annular_width`, `hole_size`, `via_diameter` taken (`io.Limits`); the nets KiCad pairs by name are named and
+`--pair-names` takes them; zone holes, a pad's `zone_connect`, `F&B.Cu`, locked arcs (KiCad's DSN has only their chord), class widths under the least. Through vias only (F4) stays,
+`polyline_path` is not read (said). **Done the same day**: a custom rule may ask less than the board's
+minimum clearance, as in KiCad; `seven` over five seeds 4, 4, 4, 5, 5 open in KiCad for 6, 6, 6, 6, 7 (`18-review-3.md`, 10:35).
+
 ## Earlier notes of items still open
 
 The whole text each had in `todo.md` on 2026-12-23, before that list was made short. What counts now is in
@@ -744,13 +753,6 @@ vias for 283, complete both), so a change of the routing, to be judged over pert
 (1) **The gates that hold 15 wires: counted on 2026-12-22** (`runs/night22/c-s0`): seven of the mainboard's eight variants have gates
 full at 15 (1 to 9 of them), and km11g-big, km11g-small and lily58-pro have some: the limit bites; it goes to T50. The plugin's work folder (P7) stays after a
 run (the user, 2026-12-22: "keep the plugin work folder"): it is there to look into a problem.
-
-### T48 (open)
-
-**T48. Rule fidelity** (C5, C6, F1 to F3, F5, F6, F9). **Built 2026-12-23** (`notes/18-review-3.md`, 10:00; `docs/using/rules/index.md`): a condition not understood keeps the
-larger clearance; `edge_clearance`, `hole_clearance`, `hole_to_hole`, `annular_width`, `hole_size`, `via_diameter` taken (`io.Limits`); the nets KiCad pairs by name are named and
-`--pair-names` takes them; zone holes, a pad's `zone_connect`, `F&B.Cu`, locked arcs (KiCad's DSN has only their chord), class widths under the least. Through vias only (F4) stays,
-`polyline_path` is not read (said). **Owed**: `seven` (its rules are `memberOfFootprint`) over five seeds against `chatelet:rr-wide/runs/s*/seven`.
 
 ### T49 (open)
 

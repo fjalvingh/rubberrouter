@@ -28,8 +28,8 @@ From the `.kicad_pcb` and `.kicad_pro`:
 ## Custom rules
 
 From the `.kicad_dru` the router takes the **custom design rules**. As in KiCad, the last rule that holds counts,
-and it takes the place of the net class's or the project's value, whether it asks more or less (but no clearance
-goes below the board's minimum).
+and it takes the place of the net class's or the project's value, whether it asks more or less, also less than
+the board's minimum clearance.
 
 | Constraint | How it is kept |
 |---|---|

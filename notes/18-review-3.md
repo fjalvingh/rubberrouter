@@ -804,5 +804,12 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - **The whole check** (`runs/day23/check-t48`): 461 tests, the plugin's, KiCad's check of the bench as recorded on all twelve; nine sessions the same, three not: rp2350-pico2-bb48, rp2040-minimal and
     pico-vga, by the traces into the fill (5 to 3, 2 to 1, 17 to 18: pads joined solid by their own setting, the holes in the zones) and, on the first, two runs the tidying no longer puts back. The same
     connections, vias and pairs on all three.
-  - Not measured: seven (wide set), whose two rules are `memberOfFootprint` and are kept to now; its five runs on the jar before T48 are under way on chatelet. The mainboard was not
+  - The mainboard was not
     run whole: its rules, pads and pours are read as before, but for two pads joined solid by their own setting, which counts in the traces into the fill only.
+- **2026-12-23 10:35 to 11:05: `seven`, and a rule below the board's minimum** (chatelet, `rr-wide`, five seeds each, one program against the other seed by seed):
+  - Its two rules (0.1 mm round U3 and U5, `memberOfFootprint`) were read since T48, and the result was that of before (`runs-t48` against `runs`: KiCad 6, 6, 6, 6, 7 open in both, every variant
+    the same; the sessions differ in points on straight pieces). The reason: the board's minimum clearance, 0.2 mm, was a floor under the custom rules (`Locals.floor`).
+  - **KiCad has no such floor** (10.0.9, small boards): two traces 0.15 mm apart, the minimum 0.3: an error; with a custom rule of 0.1, or of 0, with or without a condition or a layer: none.
+  - The floor is taken out for custom rules; it stays for the net classes. The 17 boards of `boards/` and `boards-large/` are read as before.
+  - **`seven` then** (`runs-t48b`): KiCad 4, 4, 4, 5, 5 open for 6, 6, 6, 6, 7, no error in any. The kept result gains; the sum over the variants does not move (371 for 366 over the five seeds).
+  - The whole check (`runs/day23/check-t48b`): 462 tests, the twelve sessions the same, KiCad as recorded.

@@ -183,6 +183,18 @@ class RuleFidelityTest {
     assertEquals(List.of("X"), Pair.named(names).stream().map(Pair::name).toList());
   }
 
+  /** A custom rule may ask less than the board's minimum clearance, as in KiCad; a class may not. */
+  @Test
+  void aRuleBelowTheBoardsMinimum() throws Exception {
+    Files.writeString(
+        tmp.resolve("rules.kicad_pro"),
+        "{\"board\": {\"design_settings\": {\"rules\": {\"min_clearance\": 0.3}}}}", StandardCharsets.UTF_8);
+    Design d = read(rule("less", "A.NetName == 'B'", "clearance (min 0.1mm)"));
+    Rules r = d.board.rules;
+    assertEquals(0.1, r.pair(side(d, "B", Locals.TRACK), side(d, "A", Locals.TRACK)), 1e-9);
+    assertEquals(0.3, r.pair(side(d, "A", Locals.TRACK), side(d, "A", Locals.VIA)), 1e-9);
+  }
+
   /** A class narrower than the board's least track width is routed at that. */
   @Test
   void aClassNarrowerThanTheBoardAllows() throws Exception {
