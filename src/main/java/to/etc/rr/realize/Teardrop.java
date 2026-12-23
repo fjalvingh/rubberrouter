@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineString;
@@ -240,6 +241,9 @@ public final class Teardrop {
 
   private record Copper(Geometry shape, int net, double asks, double own, Locals.Side side) {}
 
+  /** A teardrop given already: its copper as written, and its net. */
+  private record Given(Geometry shape, Envelope box, int net, Locals.Side side) {}
+
   private record End(Pad pad, List<double[]> pts, double reach, double size) {}
 
   /**
@@ -390,6 +394,8 @@ public final class Teardrop {
                   return zone.isEmpty() ? pad.shape : Geo.difference(pad.shape, Geo.union(zone));
                 });
     Map<Integer, List<List<double[]>>> out = new LinkedHashMap<>();
+    // (the traces alone are not enough: at two pads side by side the teardrops of both stand nearer)
+    List<Given> given = new ArrayList<>();
     for (var entry : polylines.entrySet()) {
       int w = entry.getKey();
       List<double[]> line = entry.getValue();
@@ -450,7 +456,7 @@ public final class Teardrop {
       Fits fits =
           new Fits(
               board, boundary, edge, treeC, copper, net, beyond, treeW, ids, lines, wireNet, rules,
-              widestNet, ownCopper, layer, pieces, treeP);
+              widestNet, ownCopper, layer, pieces, treeP, given);
 
       // Of the trace between its two pads each end's teardrop may take half: on a trace shorter
       // than two teardrops they would otherwise reach past each other, each with its point inside
@@ -511,7 +517,9 @@ public final class Teardrop {
             }
             halves.add(new ArrayList<>(List.of(poly.get(0), a, left, right, b, mid.clone())));
           }
-          if (fits.test(written(halves, rules.drawn(net)), List.of(padA, padB), room)) {
+          Geometry shape = written(halves, rules.drawn(net));
+          if (fits.test(shape, List.of(padA, padB), room)) {
+            fits.give(shape);
             out.put(w, halves);
             break;
           }
@@ -538,8 +546,9 @@ public final class Teardrop {
                   end.pts(),
                   end.reach() + Relax.firstMin(Relax.firstMin(tr[0] * end.size(), maxLength), share));
           List<double[]> poly = p != null ? shaped(end.pad(), p, tr[1], half, anchors) : null;
-          if (poly != null
-              && fits.test(written(List.of(poly), rules.drawn(net)), List.of(end.pad()), tr[2])) {
+          Geometry shape = poly == null ? null : written(List.of(poly), rules.drawn(net));
+          if (shape != null && fits.test(shape, List.of(end.pad()), tr[2])) {
+            fits.give(shape);
             out.computeIfAbsent(w, k -> new ArrayList<>()).add(poly);
             break;
           }
@@ -582,7 +591,32 @@ public final class Teardrop {
       Function<Pad, Geometry> ownCopper,
       int layer,
       List<Drc.Piece> pieces,
-      Spatial.Tree treeP) {
+      Spatial.Tree treeP,
+      List<Given> given) {
+    /** Notes a teardrop's copper: the later ones keep their clearance from it. */
+    void give(Geometry shape) {
+      given.add(
+          new Given(shape, shape.getEnvelopeInternal(), net,
+              rules.local() ? Rules.side(net, Locals.TRACK, layer, rules.maskOf(shape, layer)) : null));
+    }
+
+    /** Whether {@code added} keeps the clearance of the two nets from the teardrops given already. */
+    private boolean clearOfGiven(Geometry added) {
+      Envelope box = added.getEnvelopeInternal();
+      Locals.Side side = rules.local() ? Rules.side(net, Locals.TRACK, layer, rules.maskOf(added, layer)) : null;
+      for (Given g : given) {
+        if (g.net() == net) {
+          continue;
+        }
+        double apart =
+            rules.local() ? rules.pair(side, g.side()) : Math.max(rules.clearance(net), rules.clearance(g.net()));
+        if (box.distance(g.box()) < apart && added.distance(g.shape()) < apart - 1e-6) {
+          return false;
+        }
+      }
+      return true;
+    }
+
     /**
      * Whether the copper {@code shape} adds to the pads {@code own} is on the board and keeps
      * {@code room} from foreign copper and traces. What has to keep its distance is what is added:
@@ -602,6 +636,9 @@ public final class Teardrop {
         added = Geo.difference(added, ownCopper.apply(pad));
       }
       if (added.isEmpty()) {
+        return false;
+      }
+      if (!clearOfGiven(added)) {
         return false;
       }
       if (rules.local()) {

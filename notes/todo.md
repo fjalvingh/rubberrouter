@@ -25,7 +25,8 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 5. The larger issues, in this order, each judged by runs on the old boards and the new: **T46** (the `we.x.*`
    corrections decided on consistency), **T47** (one set-up of the rules for the window and the command line),
    **T48** (rule fidelity), **T49** (a rule check after the last two passes), **T50** (T10 in a narrow form, with
-   the gate's limit of 15 wires if T45's count shows it bites) and then **T17**, **T4** (vias by current at plane
+   the gate's limit of 15 wires: T45's count shows it bites), **T60** (pairs that shut in a plain part's pins; the
+   user, 2026-12-23) and then **T17**, **T4** (vias by current at plane
    pads), **T51** (meanders low and many), **T52** (the pair code's distances), **T53** (run time and memory),
    **T54** (one clearance check), **T55** (switches read once a run), **T56** (`routeBoard` in stages, when a
    stage is next touched), **T57** (the smaller hazards, as they are met), **T58** (traces spread into free room).
@@ -465,15 +466,18 @@ is mended.
   Also: a trace's width is never rounded down in the session (coldfire).
   **To do**: (6) `corridorCap`'s triangles in a fixed order (C13): **not byte for byte** (a `TreeSet` moves km11g-big: 276
   vias for 283, complete both), so a change of the routing, to be judged over perturbed runs or left.
-  (1) **the gates that hold 15 wires on a mainboard run** (C4; T11): the stage log now says it for every
-  run ("gates: at most N wires on one, M full at 15: nets", after `negotiated` and `settled`); to be read off the
-  next mainboard run; it decides part of T50. The plugin's work folder (P7) stays after a
+  (1) **The gates that hold 15 wires: counted on 2026-12-22** (`runs/night22/c-s0`): seven of the mainboard's eight variants have gates
+  full at 15 (1 to 9 of them), and km11g-big, km11g-small and lily58-pro have some: the limit bites; it goes to T50. The plugin's work folder (P7) stays after a
   run (the user, 2026-12-22: "keep the plugin work folder"): it is there to look into a problem.
 - **T46. The `we.x.*` corrections decided on consistency** (step 5, first; C2). Six corrections of known
   stale-state faults are off (`x.paths`, `x.restore`, `x.hold`, `x.catchUp`, `x.hist`, `x.viaApart`), left so
   on 2026-12-07 after two mainboard seeds (4 fewer routed, inside the noise). With T44's checker on: do the
   faults occur on the bench and in a mainboard run? Those that do become defaults (the rule of 2026-12-01: a
-  fix of a plain fault is on by default); the rest say why not.
+  fix of a plain fault is on by default); the rest say why not. **Measured 2026-12-23, the user's decision is
+  owed** (`18-review-3.md`, 03:12): `paths`, `restore`, `hold`, `catchUp` together: the bench byte for byte, the mainboard
+  five seeds KiCad 11.0 open for 11.2, a draw; proposed as defaults (`restore`'s fault was never seen, a guard).
+  `hist` (14 and 16 open for 11) and `viaApart` (loses ETH_TRD1) stay off. After the decision: the defaults in the
+  code, the two tests that compare stored paths only with the switch on, `docs/switches/`.
 - **T47. One set-up of the rules for the window and the command line** (C20). `Cli.prepare` and
   `Settings.applyRules` differ (the edge clearance where the project ignores it, `--ignore-keepouts`, an
   unreadable project file; options the window cannot reach: `--no-breakout`, `--pair`, `--heat`). The plugin
@@ -503,8 +507,15 @@ is mended.
   fit" (T17), traces across the way, and two pads no trace can reach under the rules. Only for the connections
   still open at the end: lift the own vias the diagnosis names, route, and place them again. **The odds are not
   known** (to be given before runs are spent on it); T10's ceiling runs say there is room (2 and 4 signals open
-  in the best variant with no plane via on the board, against 17 and 16). If T45's count shows gates at 15 wires
-  on a bus's way: long edges split, or more slots. Then T17.
+  in the best variant with no plane via on the board, against 17 and 16). T45's count (2026-12-22) shows gates full
+  at 15 wires in seven of the mainboard's eight variants, on LED, DBG, MA/MD and FPGA lines: long edges split, or more slots. Then T17.
+- **T60. Pairs that shut in the pins of a plain part** (the user, 2026-12-23: yes, next to T50). `pairs.leaveWays` looks at the
+  balls of grids only; on cm5io the pair PCIE_CLK, laid along connector J7's row on F.Cu, shuts nine pins into one
+  room (five of six seeds with T45's clearance fix, one of six without; `18-review-3.md`, 2026-12-23 01:00 and 01:47).
+  After the pairs are laid: ask for every other connection whether it has a way at all with the pairs kept
+  (`Diagnosis`' "no way at all", at the start instead of the end); where a pair takes the last way of several, lay that
+  pair again elsewhere. At most about 16 open to win on cm5io (35.3 against 18.8 over six seeds); little expected
+  on the mainboard; the odds not known. **To judge it on other boards as well: cm5io is of the set never tuned on.**
 - **T51. Meanders low and many** (E1). `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm
   high, legs at the least clearance, on the first straight stretch that fits. The usual guidance: a height of
   about twice the pair's gap (0.4 mm on the mainboard), a bump at least three trace widths long, near the end

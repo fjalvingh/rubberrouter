@@ -177,6 +177,17 @@ class ArcsTest {
     assertEquals(3, Arcs.pieces(line).size());
   }
 
+  /** KiCad holds a radius at 1073.74 mm: a line all but straight (cm5io, 1147 mm over 4.6 mm) is no arc. */
+  @Test
+  void aLineAllButStraightIsNoArc() {
+    List<double[]> flat = cut(0.0, 0.0, 1147.7, 90.0, -0.23, 2);
+    List<Arcs.Piece> pieces = Arcs.pieces(flat);
+    assertEquals(1, pieces.size());
+    assertFalse(pieces.get(0).arc());
+    assertJoined(flat, pieces);
+    assertTrue(Arcs.pieces(cut(0.0, 0.0, 20.0, 90.0, -2.0, 2)).stream().anyMatch(Arcs.Piece::arc)); // (a wide curve is one still)
+  }
+
   @Test
   void anArcReadBackIsChordsOnItTheShortWayRound() {
     List<double[]> pts = Arcs.chords(new double[] {1, 0}, new double[] {0, 1}, new double[] {0, 0});

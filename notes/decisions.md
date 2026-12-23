@@ -355,3 +355,7 @@ the day has the reasons and the measurements.
 - 2026-12-22, **the plugin's work folder is kept after a run** (the user: "keep the plugin work folder"). **Few seeds**: "not worse" on
   five seeds makes a default only with another reason behind it (`DEVELOPMENT.md`; the user: "it depends on what we test, but in
   general- yes"): the general rule, to be weighed by what is tested.
+- 2026-12-23, the user ("Yes to all 3 questions"): (1) **the bench's reference for rp2350-pico2-bb48 recorded anew** and the three fixes (arcs
+  too flat for KiCad, teardrops side by side, a thermal pad and its hole) committed and pushed; (2) **`we.x.paths`, `x.restore`, `x.hold` and
+  `x.catchUp` become the default, `x.hist` and `x.viaApart` stay off** (T46; five seeds of the mainboard a draw, the bench the same); (3) the
+  check for pins of plain parts shut in by a pair is a task, beside T50 (**T60**).

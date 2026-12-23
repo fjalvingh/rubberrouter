@@ -13,8 +13,8 @@ import java.util.List;
  * run of two or more such corners is taken for the arc it was cut from: its centre, its radius, and
  * the two points where it leaves the straight pieces. The arc lies between the chords and the
  * centre, never farther from the chords than their corners stand off it; a run whose corners
- * stand off more than {@link #MOST_OFF}, or whose radius is under {@link #LEAST_RADIUS}, stays as
- * it is drawn. An arc is given in pieces of at most a quarter turn.
+ * stand off more than {@link #MOST_OFF}, or whose radius is under {@link #LEAST_RADIUS} or over
+ * {@link #MOST_RADIUS}, stays as it is drawn. An arc is given in pieces of at most a quarter turn.
  */
 final class Arcs {
   private Arcs() {}
@@ -27,6 +27,13 @@ final class Arcs {
 
   /** mm: a tighter curve stays as drawn (a hair's turn at a point; an arc of it would be a dot). */
   static final double LEAST_RADIUS = 0.05;
+
+  /**
+   * mm: a flatter curve stays as drawn. KiCad holds an arc's radius at 2^30 nm, 1073.74 mm, and takes a
+   * flatter arc for one of that radius, whose copper is somewhere else (cm5io: two corners of 0.1 degree on a
+   * pair, an arc of 1147 mm, 64 shorts reported).
+   */
+  static final double MOST_RADIUS = 100.0;
 
   /** mm: the most the chords' corners may stand off the true arc for it to take their place. */
   static final double MOST_OFF = 0.001;
@@ -147,7 +154,7 @@ final class Arcs {
     double h = c / 2.0;
     double r = h / Math.tan(at / 2.0);
     double big = h / Math.sin(at / 2.0); // (the circle the corners are on)
-    if (r < LEAST_RADIUS || big - r > MOST_OFF) {
+    if (r < LEAST_RADIUS || r > MOST_RADIUS || big - r > MOST_OFF) {
       return null;
     }
     double cx = 0.0;

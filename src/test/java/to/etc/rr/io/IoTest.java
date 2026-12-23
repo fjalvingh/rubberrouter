@@ -951,6 +951,29 @@ class IoTest {
   }
 
   /**
+   * A thermal pad with a plated hole in its middle is two pads of one number on one centre: each DSN pin gets
+   * what the pad of its size asks, whichever stands first in the file (rp2350-pico2-bb48, U3-81: the pad's
+   * 0.254 was lost to the hole's nothing).
+   */
+  @Test
+  void twoPadsOfOneNumberOnOneCentreAreToldApartBySize() throws Exception {
+    String hole = "(pad \"1\" thru_hole circle (at -0.9 0) (size 0.6 0.6) (drill 0.3) (layers \"*.Cu\"))\n";
+    String pad = "(pad \"1\" smd rect (at -0.9 0) (size 1 1.3) (layers \"F.Cu\") (clearance 0.4))\n";
+    for (String both : List.of(hole + pad, pad + hole)) {
+      String pcb =
+          "(kicad_pcb (version 20240108) (generator \"pcbnew\")\n"
+              + "(layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal))\n"
+              + "(footprint \"R_0805\" (layer \"F.Cu\") (at 5 5)\n"
+              + "(property \"Reference\" \"R1\" (at 0 0 0) (layer \"F.SilkS\"))\n"
+              + both
+              + "(pad \"2\" smd rect (at 0.9 0) (size 1 1.3) (layers \"F.Cu\"))))\n";
+      Pad thermal = byName(withBoard("two", pcb).board).get("R1-1");
+      assertEquals(0.4, thermal.clearance, 1e-9);
+      assertEquals(0.4, thermal.override, 1e-9);
+    }
+  }
+
+  /**
    * A trace inside another net's solder-mask opening is bared beside it (KiCad's solder mask
    * bridge): a pad whose opening reaches past the clearance asks that of foreign copper, and mask
    * left open on purpose (drawn on a mask layer) keeps traces out on the copper below.

@@ -165,6 +165,11 @@ public final class Kicad {
     }
   }
 
+  /** The smaller side of a pad as the DSN has it. */
+  private static double smallerSide(Pad pad) {
+    return pad.radius != null ? 2.0 * pad.radius : new org.locationtech.jts.algorithm.MinimumDiameter(pad.shape).getLength();
+  }
+
   /** Copper that is not a pad: its shape, canonical layer and what it is. */
   /**
    * Copper that is no pad: a drawing or a text. {@code tie}: drawn in a footprint that declares a net
@@ -1545,11 +1550,18 @@ public final class Kicad {
       double cy = c[1];
       KicadPad kp = null;
       double best = 0;
+      double unlike = 0;
       for (KicadPad p : mine) {
         double d = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
-        if (kp == null || d < best) {
+        if (kp != null && d > best + 1e-6) {
+          continue;
+        }
+        // (of two pads of one number on one centre, a thermal pad and the hole in its middle, the one of this size)
+        double off = mine.size() < 2 ? 0.0 : Math.abs(p.size - smallerSide(pad));
+        if (kp == null || d < best - 1e-6 || off < unlike - 1e-6) {
           kp = p;
           best = d;
+          unlike = off;
         }
       }
       if (best > 4.0) {

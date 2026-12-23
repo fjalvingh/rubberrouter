@@ -2856,6 +2856,38 @@ class RouterTest {
   }
 
   /**
+   * Two pads side by side, each with its trace: the two teardrops keep the clearance from each other too,
+   * not only each from the other's trace (cm5io's module, pads 0.4 mm apart: 0.127 mm where 0.13 is asked).
+   */
+  @Test
+  void teardropsSideBySideKeepTheClearanceFromEachOther() {
+    Board board = Board.rectangle(20, 20, new Rules(0.147, 0.13), null);
+    board.pads.add(Pad.rect(0, 10.46, 9.2, 0.7, 0.2, 0));
+    board.pads.add(Pad.rect(1, 10.46, 9.6, 0.7, 0.2, 1));
+    board.pads.add(Pad.circle(2, 3, 11.1, 0.2, 0));
+    board.pads.add(Pad.circle(3, 3, 12.7, 0.2, 1));
+    Map<Integer, List<double[]>> lines = new java.util.LinkedHashMap<>();
+    lines.put(1, pts(new double[] {10.46, 9.2}, new double[] {9.917, 9.3356}, new double[] {3, 11.1}));
+    lines.put(2, pts(new double[] {10.46, 9.6}, new double[] {9.917, 9.735}, new double[] {3, 12.7}));
+    var drops =
+        Teardrop.teardrops(
+            board, lines, Map.of(1, 0, 2, 1), Map.of(1, new int[] {0, 2}, 2, new int[] {1, 3}), 0);
+    List<Geometry> copper = new ArrayList<>();
+    for (int w : List.of(1, 2)) {
+      List<Geometry> parts = new ArrayList<>();
+      for (List<double[]> poly : drops.getOrDefault(w, List.of())) {
+        for (Ses.Track t : Ses.teardropTracks(poly, 0.147)) {
+          parts.add(Geo.buffer(Geo.line(t.start(), t.end()), t.width() / 2));
+        }
+      }
+      assertFalse(parts.isEmpty(), "wire " + w + " has a teardrop");
+      copper.add(Geo.union(parts));
+    }
+    // (over their pads the teardrops are the pads', 0.2 apart)
+    assertTrue(copper.get(0).distance(copper.get(1)) >= 0.13 - 1e-4, () -> "" + copper.get(0).distance(copper.get(1)));
+  }
+
+  /**
    * A teardrop is drawn as traces, and over its pad as well as beside it they may not enter a
    * keepout: ulx3s, L2-2, a long pad met from its side whose far end lies in a keepout; the
    * teardrop's fill ended 0.1 mm inside it. The pad's centre is clear of the keepout, so the trace

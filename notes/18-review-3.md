@@ -602,3 +602,124 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   /mpu/ETH_TRD1 "no room in 1 gap" at J1603 (between J1603-4/6 and J1603-3/5); `mbg-s0` to `-s4` lay all nine, the same way on every seed.
   Seeds 1 to 4 taken out of the queue; `viaApart` and the four others are tried apart on the pairs' stage alone (`-Dwe.pairs.only=true`,
   `runs/night22/stage.txt`), and the night goes on with the four and with `hist`, a seed each in turn.
+- **20:11: it is `viaApart` that loses the pair** (`runs/night22/stage.txt`, the pairs' stage alone, seed 0): none 9 of 9 (1098 s), `viaApart` 8 of 9
+  (ETH_TRD1, as with the five; 1472 s), the four others together 9 of 9 and **the same session byte for byte as with none** (992 s). So
+  `paths`, `hold`, `restore` and `catchUp` do nothing to the mainboard's pairs, though 491 stored paths were stale there; `viaApart` lets vias
+  stand nearer, another way is taken at J1603, and the stage has nothing that gets the ninth pair through (the kind of T37). It is no
+  candidate for the default as it is. The queue goes on with the four and `hist`.
+- **cm5io, seed 1** (chatelet, `runs-seeds`): before the clearance fix 218 of 240, variants 201, KiCad 22 open (4239 s); after it 219 of 251,
+  variants 254, 24 open (2473 s). Clearance findings 29 and 26, of which 24 the board's own pads: 5 of a pair at a 1 mm pad before, none
+  after; after it 2 of 0.127 between the two nets of a pair, as in seed 0, with the same piece lengths (0.1966 and 0.6363 mm): a fault that repeats. Seed 0 was 16 against 43. Seed 2 of both is running.
+- **Two teardrops side by side came nearer than the clearance** (cm5io's Module1, pads 0.4 mm apart, USB3-0-RX and PCIE_TX: 0.127 where 0.13 is
+  asked): a teardrop was tested against pads, copper and the other traces, never against the teardrops given before it. Now it is
+  (`Teardrop.Fits.clearOfGiven`, the plain clearance of the two nets; shorter or narrower where that fits).
+  `RouterTest.teardropsSideBySideKeepTheClearanceFromEachOther` gives 0.12696 without it, KiCad's figure. The check: `runs/day22/check-tear`.
+- **20:12: the mainboard with the designers' nine pairs locked** (chatelet, `rr-t43/lock/run-s0`, T44's jar, seed 0, heat 8, 8723 s): 1217 of 1226,
+  variants 120 [18, 11, 18, 25, 13, 17, 11, 7], 1794 vias, **KiCad no error, 8 open in 8 nets**, 455 locked pieces kept, none put back. The
+  same on 2026-12-11: 19.0 open over five seeds; the router's own pairs today 11.2 (`mbg-s*`). One seed. **T43 is complete.**
+- Seeds 3 and 4 of the four corrections run on chatelet (`rr-t43/night`), seeds 0 to 2 and `hist` 1 to 3 stay in pere's queue.
+- **The check of the teardrop fix** (20:42): 438 tests; eight sessions the reference's; rp2350-pico2-bb48 differs by nine lines, one teardrop of
+  /USB_D- left out, and with it its standing violation goes (trace to trace 0.1231 where 0.127 is asked, now 0.1276 and OK). KiCad on both:
+  `runs/day22/tear-kc`. **The bench's reference for that board is to be recorded anew: for the user.**
+- **A pad's own clearance lost to the hole in its middle** (KiCad on rp2350-pico2-bb48: 25 clearance errors, all of /GPIO44's trace 0.146 from U3-81,
+  which asks 0.254, while the router said OK): a DSN pin was matched to the KiCad pad of its number nearest its centre, and of two on one
+  centre, a thermal pad and its plated hole, the first in the file won. Now the one of the pin's size (`Kicad.smallerSide`,
+  `IoTest.twoPadsOfOneNumberOnOneCentreAreToldApartBySize`). Of all pads of `boards/` and `boards-large/` three change: rp2350's U3-81 (0.254),
+  rp2040-minimal's U3-57 and cparti's U5-11 (each lost a value that was the hole's). The mainboard, Glasgow and ulx3s: none.
+  **Worth a look: the bench is not checked by KiCad, only for the same bytes; this fault had been there from the board's first day.**
+- **cm5io, three seeds: with T45's jar the loss is real** (KiCad open, seeds 0, 1, 2): before 16, 22, 21; after 43, 24, 35; sum of the variants 196, 201,
+  170 against 392, 254, 330. But as many pairs are laid (19, 17, 17 against 18, 19, 17) at about the same length, so whether it is the pairs'
+  clearance is not shown: T42's and T45's jars differ in more. Being run: T45's jar with only that fix taken out (`rr-nofix.jar`,
+  `runs-seeds/nofix-s*`), the same three seeds.
+- **21:16: the whole check with both fixes** (`runs/day22/check-pads`): 439 tests; eight sessions the reference's (rp2040-minimal's too, its pad's
+  change moves nothing); **rp2350-pico2-bb48: KiCad's clearance errors 28 to none, 19 open for 21**, 125 of 144, 114 vias, variants [19, 21, 20,
+  15, 17, 22, 16, 20] for [18, 18, 16, 18, 17, 17, 16, 17]. Not committed: the reference for that board is the user's to record.
+- **KiCad on the bench's other boards that have their KiCad file** (`runs/day22/bench-kc`, against the bare board): juno-chorus, lily58-pro,
+  pic-programmer, pico-vga and rp2040-minimal have no finding the bare board has not (silkscreen left out); open 0, 2, 0, 0, 0. km11g-small,
+  km11g-big and the bench's ulx3s have no `.kicad_pcb` beside them, so KiCad cannot say.
+- **21:54: the mainboard at the defaults with the counting jar** (`runs/night22/c-s0`, seed 0, 10 504 s beside other runs): 1231 of 1243, 1891 vias,
+  variants 128, KiCad no error, 11 open: `mbg-s0`'s figures one by one (the session's text differs: arcs and spoke traces are newer defaults).
+  So nothing of 2026-12-19 to 22 has moved the mainboard's routing.
+  - **The gates (C4, T11; T45's last count)**: after the negotiation or the settle **seven of eight variants have gates full at 15 wires**, 1 to 9
+    each, on the LED, DBG, MA/MD and FPGA control lines; the eighth has 13 at most. The limit bites on the mainboard: part of T50.
+  - **The faults**: `paths` 1 177 602 of 1 177 776 wires moved back had a stale path; `hist` 1 021 477 of 3 625 509 new sites (28 %) began with an
+    old price; `hold` 38 connections held open, all 38 placed; `catchUp` 9437 of 1 578 753 routes read with transitions behind and **660 of them
+    another route when caught up** (none on the bench); `restore` never stale; `viaApart` nearly every via is smaller than the largest.
+  - Checked variant by variant: `c-s0` and `mbg-s0` have the same open counts and not one differing line in the 1167 stage lines of the eight variants
+    (the gate line, which is new, left out).
+- **22:13: `hist` alone, the mainboard, seed 0** (`runs/night22/hist-s0`, 10 691 s): 1227 of 1243, 1830 vias, variants 140 [14, 19, 18, 22, 14, 17, 18,
+  18], KiCad no error, **14 open for the control's 11** (variants 128). One seed.
+- **cm5io without the pairs' stage clearance fix** (`nofix-s0`, `-s2`; s1 still runs): 16 and 21 open, variants 196 and 170: T42's figures. **The
+  fix is the cause of the loss** (43 and 35 with it), not another change of T45.
+  - What the fix changes: eight of the 271 foreign pads, J9's and U3's four taps each (their class asks 1.0). The seeds 0 and 2 look different
+    from the first round on: other pairs' ways shut other nets in (with the fix, seed 0: all of the card connector J7 in a room of 54.86 mm2 with no
+    way on). **The eight variants of a run share one pairs' stage, so three seeds are three samples, not 24.** Seeds 3 to 5 of both follow on
+    chatelet (`seeds2.sh`, about three hours). They decide whether the loss is the fix's or the layout's chance; the fix itself stays either way,
+    it is what the board's rules ask (5 findings of KiCad to 0 on seed 1).
+  - 22:16: seed 1 without the fix 22 open (24 with it). **All three sessions without the fix are T42's jar's byte for byte**: on cm5io nothing else
+    of T43 to T45 moves the routing. Seeds 3 to 5 run.
+- **22:34: the four corrections (`paths`, `restore`, `hold`, `catchUp`), the mainboard, seed 3** (`chatelet:rr-t43/night/four-s3`, 8357 s): 1230 of 1244,
+  1893 vias, variants 152 [22, 26, 13, 20, 12, 16, 18, 25], KiCad no error, 11 open in 9 nets; the baseline's seed 3: 1230, 1893 vias, 151 [21, 26,
+  13, 19, 12, 16, 18, 26], 11 open in 9 nets. A draw; three variants differ by one connection each.
+- **2026-12-23 00:24: `four-s0`** (the mainboard, the four corrections, 8972 s): 1231 of 1243, 1891 vias, variants 133 [19, 13, 19, 20, 15, 10, 17, 20]
+  for the control's 128, KiCad no error, 11 open in both. Two seeds, two draws in KiCad.
+- **An arc too flat for KiCad: 64 shorts reported on cm5io** (`rr-t43/runs-seeds/t45-s4`; found by KiCad only, the router's own check saw nothing). Two
+  pair traces bend by 0.1 degree twice within 4.6 mm; `io.Arcs` (`ses.arcs`, the default since 2026-12-22) took that for a curve of 1147 mm. KiCad
+  holds an arc's radius at 2^30 nm, 1073.74 mm (tried: 1070 right, 1080 wrong) and takes the copper to be elsewhere. **Mended**: a curve flatter
+  than 100 mm stays as drawn (`Arcs.MOST_RADIUS`, `ArcsTest.aLineAllButStraightIsNoArc`). The same session with the two arcs as straight lines: no
+  short, the rest as before. The 22 other sessions in `rr-t43` and pere's of these two days have no arc near the limit (largest 101 mm). **The
+  fault is in the pushed `main`.** Being checked: `runs/day22/check-arcs`.
+- cm5io, seeds 3 and 4, open in KiCad: with the clearance fix 21, 46; without 22, 20 (variants 207, 405 against 286, 180). Seed 5 runs.
+- **00:37: `hist-s1`** (8531 s): 1226 of 1243, 1911 vias, variants 156 [23, 20, 19, 15, 24, 20, 16, 19] for the baseline's 128, KiCad no error, **16 open for 11**.
+  With seed 0 (14 for 11) two losses of two, the baseline being 11 or 12 over five seeds: **the set is stopped** (seed 2 after a minute, seed 3 not
+  begun): two draws more would not make it a default. `hist` stays off: that a new via site begins with an old site's price is plainly not meant,
+  but on the mainboard and by December's runs it does no harm, rather the contrary.
+- **00:53: the whole check with the three fixes** (`runs/day22/check-arcs`): 440 tests, the plugin's, eight sessions the reference's, rp2350-pico2-bb48
+  as in `check-pads` (the arc's limit moves no bench board). Not committed; the user's word on the reference is awaited.
+- cm5io with the clearance fix, seed 5: 198 of 244, variants 404, 43 open. Six seeds with it: 43, 24, 35, 21, 46, 43.
+- **Why cm5io loses with the clearance fix** (01:00, eleven runs read): in five of six runs with it and one of five without, **nine connections are
+  shut into one room of 54.86 mm2 at the card connector J7** ("no way at all"). In all six the pair PCIE_CLK runs along J7's row of pins on F.Cu, on to
+  J11's side; in the five others it is on B.Cu there, at least partly. Between the pair and the board's edge the row's pins have no room for
+  their vias. So it is not the fix that is at fault but what the pairs' stage does not see: **that a pair shuts in a row of pins of a plain part**
+  (`pairs.leaveWays` looks at the balls of grids only). The fix makes the F.Cu way the likelier one. More is lost at J5, J10 and J11 in the same runs,
+  not looked into.
+- **`pairs.leavePads` was made for this** (2026-12-17; taken out on 2026-12-19: Glasgow 13.0 open against 10.3, three seeds). Put back in a scratch
+  copy (`rr-t43/rr-leavepads.jar`, HEAD with `day19/leavePads.patch`) and run on cm5io, seeds 4, 5, then 0, 2, then 1, 3, against 46, 43, 43, 35, 24,
+  21. It decides whether the idea is worth building anew; not whether this code comes back: Glasgow's loss stands.
+- 00:54: cm5io without the fix, seed 5: 229 of 243, variants 134, 12 open; J7 not shut in. **Six seeds, KiCad open: with the fix 43, 24, 35, 21, 46, 43
+  (mean 35.3), without 16, 22, 21, 22, 20, 12 (18.8).** J7 shut in: five of six with it, one of six without. The trial `pads-s*` first ended
+  at once (T44's check refuses a switch taken out; the scratch copy's list changed) and was started again.
+- **01:01: `four-s4`** (chatelet, 8778 s): 1231 of 1243, 1891 vias, variants 140 [17, 22, 14, 21, 15, 10, 28, 13] for the baseline's 137, KiCad no error,
+  11 open in both. Three seeds of five in: 11, 11, 11 against 11, 11, 11 in KiCad, 425 against 416 over the variants.
+- **01:47: `pairs.leavePads` does not act on cm5io**: seeds 4 and 5 give the same sessions as without it, byte for byte (46 and 43 open; the KiCad shorts of
+  seed 4 are the flat arc's, the scratch jar is without that fix). No round was begun: `shutPads` found no pin that lost its place to the pairs. It
+  asks for each pin alone whether a place for a via is within 2 mm (or whether there was none on the board without the pairs either); not whether
+  a way leads on from there, nor whether the nine have places at once. The other four seeds stopped or not begun: the switch cannot answer the question.
+  **What it would take** (not built; for the user, beside T50): after the pairs are laid, ask for every other connection whether it has a way at all
+  on the board with the pairs kept (what `Diagnosis` says at the end as "no way at all", at the start instead), and where a pair takes the last
+  way of several, lay that pair again with the place dearer or shut. Odds not known; the most to win on cm5io is about the 16 open between the means
+  (35.3 and 18.8). The mainboard's pairs are few and shut in little: hardly a gain there.
+- **2026-12-23 02:56: `four-s1`** (the mainboard, the four corrections, 9066 s): 1231 of 1243, 1891 vias, variants 124 [12, 14, 11, 18, 16, 10, 16, 27]
+  for the baseline's 128, KiCad no error, 11 open in both. Four seeds of five in: KiCad 11, 11, 11, 11 against the same; the variants 549 against
+  544. Seed 2 runs.
+- **03:10: the bench with the four corrections on** (`runs/night23/bench-four`, the jar of `check-arcs`): all nine sessions byte for byte as without
+  them.
+- **03:12: `four-s2`** (9234 s): 1231 of 1243, 1875 vias, variants 137 [18, 10, 22, 11, 17, 20, 18, 21] for the baseline's 143, KiCad no error, 11 open in
+  8 nets for 12. **The five seeds of the four corrections are whole:**
+
+  | Seed | KiCad open, the four | Baseline `mbg-s*` | Variants, the four | Baseline |
+  |---|---|---|---|---|
+  | 0 | 11 | 11 | 133 | 128 |
+  | 1 | 11 | 11 | 124 | 128 |
+  | 2 | 11 | 12 | 137 | 143 |
+  | 3 | 11 | 11 | 152 | 151 |
+  | 4 | 11 | 11 | 140 | 137 |
+  | mean | 11.0 | 11.2 | 137.2 | 137.4 |
+
+  No error of KiCad in any. A draw: "not worse", not "better". The time: 8357 to 9234 s, the control without them 10504 s (one run, other load beside it:
+  no claim of a gain).
+- **T46, the conclusion, for the user to decide.** With the four on, the counters say: `paths` mends the stored path of nearly every wire moved back (1 134 296 of
+  1 134 309 on seed 1; the counter counts them before the mend); `catchUp` never behind (without: 9437 times, 660 of them another route); no held connection placed
+  (without: all 38). Proposed: **`paths`, `restore`, `hold`, `catchUp` the default**: the faults of `paths`, `hold` and `catchUp` do occur, `restore`'s was never
+  seen (0 stale in every run counted) and goes along as a guard, measured with the others and at no cost. **`hist` stays off**: its fault occurs (28 % of
+  the new sites), but mending it loses on the mainboard (14 and 16 open for 11). **`viaApart` stays off**: it loses /mpu/ETH_TRD1 on the mainboard.

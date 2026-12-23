@@ -12,7 +12,7 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version; tr
 | File | What it holds |
 |---|---|
 | `notes/state.md` | **Read first.** Where each board stands (the baseline runs and their figures), the defaults, the candidate switches with what is owed to judge them, and what waits for the user |
-| `notes/todo.md` | The numbered to-do list (T1 to T58), the only copy; its "Order" is what comes next |
+| `notes/todo.md` | The numbered to-do list (T1 to T60), the only copy; its "Order" is what comes next |
 | `review-3.md` | Review 3 (2026-12-22): the code, the electrical choices, the to-do list, the test boards; every finding with a code (C, P, E, L, B, F, K, G), which T42 to T58 refer to |
 | `notes/decisions.md` | The user's decisions and principles, dated, quoted where the words were written down |
 | `notes/tried.md` | What was measured and taken out, with where its patch and evidence are |
@@ -80,11 +80,11 @@ Kept short on purpose (the user, 2026-12-10: the tokens): the detail is in `note
   `kicad_check.sh` gives the stored result of the mainboard's and ulx3s' baselines line for line), `bench.BoardText` writes the names and pads
   files, the licence texts are in the jar (`META-INF/`) and the plugin's zip, **new runs go under `runs/`** (ignored by git), and
   `build/eval-2026-11-17` and `build/perturb` are gone (the user): of a run not in `baselines/` only what `archive/` holds exists
-  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `todo.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43 is all but done** (2026-12-22, `notes/18-review-3.md` from 17:28): the wide set of six boards on chatelet (`~/git/routing/rr-t43`),
-  `KicadFixturesTest` (a line marked FAULT holds a known fault), `export_dsn.py --keep-locked` / `--lock-nets`; the last runs are read from
+  (`build/perturb/NAME` is `archive/perturb/NAME`, `ref/` is `baselines/ref/`). **T44, the safety net, is done** (2026-12-22; `todo.md` T44): `tools/check.sh` is the suite and the bench check in one command (nine minutes); an unknown `-Dwe.*` is refused; exit status 5 to 8 (`docs/using/index.md`). **T43 is done** (2026-12-22, `notes/18-review-3.md` from 17:28): the wide set of six boards on chatelet (`~/git/routing/rr-t43`),
+  `KicadFixturesTest` (a line marked FAULT holds a known fault), `export_dsn.py --keep-locked` / `--lock-nets`; the runs are in
   `rr-t43`. **T45, the quick wins, is all but done** (`todo.md` T45): what is left is the gate count off a mainboard run and `corridorCap`'s order
   (the plugin's work folder stays: the user). Found by the wide set and mended: `A.NetClass ==` for a net of several classes, and another net's class
-  clearance in the pairs' first stage. **T46 is under way** (`todo.md` T46). No hosted CI
+  clearance in the pairs' first stage. **T46 is measured, the user's decision owed** (2026-12-23, `todo.md` T46): `x.paths`, `x.restore`, `x.hold`, `x.catchUp` proposed as defaults (the bench the same, the mainboard a draw over five seeds), `x.hist` and `x.viaApart` to stay off. No hosted CI
   (the user, 2026-12-22). The licence is the GPL version 3, not "or later" (the user; README and `docs/index.md` corrected, committed with the review
   and the notes of that day, **not pushed: `docs/` is ready for the user to push**).
 - **T38: `planes.spokeTraces` the default since 2026-12-22** (the user; `=false` turns it off; `SpokeTraces`, `Planes.starved`; `notes/16-drawing.md`
@@ -171,7 +171,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 ## Build and check
 
 - **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference).
-- `./gradlew -q test fatJar` runs the tests (437 on 2026-12-22, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+- `./gradlew -q test fatJar` runs the tests (440 on 2026-12-23, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with
