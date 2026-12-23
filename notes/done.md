@@ -29,6 +29,8 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T46](#t46) | 2026-12-23 | The `we.x.*` corrections decided on consistency |
 | [T47](#t47) | 2026-12-23 | One set-up of the rules for the window and the command line |
 | [T48](#t48) | 2026-12-23 | Rule fidelity: the board's rules kept to where the reader dropped or misread them |
+| [T49](#t49) | 2026-12-23 | A rule check after the last two passes, and their plane guard |
+| [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
 
 ### T1
 
@@ -470,6 +472,20 @@ larger clearance; `edge_clearance`, `hole_clearance`, `hole_to_hole`, `annular_w
 `--pair-names` takes them; zone holes, a pad's `zone_connect`, `F&B.Cu`, locked arcs (KiCad's DSN has only their chord), class widths under the least. Through vias only (F4) stays,
 `polyline_path` is not read (said). **Done the same day**: a custom rule may ask less than the board's
 minimum clearance, as in KiCad; `seven` over five seeds 4, 4, 4, 5, 5 open in KiCad for 6, 6, 6, 6, 7 (`18-review-3.md`, 10:35).
+
+### T49
+
+The tidy pass and the spoke traces ran after the last internal check (C7, C15), and a run laid on another layer was not
+guarded against parting a pour. Built: `realize.LastCheck` (the rules and the planes, before against after),
+`PeepholePass.guarded` (made again without what broke something, or given up), `SpokeTraces.guarded` (the trace taken out);
+the planes by the stricter estimate (`Planes.strict`). Neither pass has broken anything on any board so far: a net under
+them, not a gain. `notes/18-review-3.md` 2026-12-23 11:03.
+
+### T50
+
+T10 in a narrow form (L1, C4): only for the connections still open at the end, what the diagnosis names in their way
+lifted, routed, and the plane vias placed again. Built as a trial (`we.giveWay`), measured, taken out: `notes/tried.md`.
+The gates' limit of 15 wires does not show in what is left open (no tight gate on an open way holds 15 wires).
 
 ## Earlier notes of items still open
 

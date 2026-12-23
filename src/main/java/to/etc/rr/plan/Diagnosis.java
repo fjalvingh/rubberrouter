@@ -512,6 +512,11 @@ public final class Diagnosis {
     private final double near;
     private final Geometry edge;
 
+    /** By layer, the board's obstacles there in their order, by where they lie: with a routing kept as copper there are many. */
+    private final List<List<to.etc.rr.board.Obstacle>> copper = new ArrayList<>();
+
+    private final List<Spatial.Tree> copperTrees = new ArrayList<>();
+
     Who(Context ctx) {
       this.ctx = ctx;
       edge = ctx.board.outline.getBoundary();
@@ -532,6 +537,16 @@ public final class Diagnosis {
         }
         pads.add(on);
         trees.add(shapes.isEmpty() ? null : new Spatial.Tree(shapes));
+        List<to.etc.rr.board.Obstacle> fixed = new ArrayList<>();
+        List<Geometry> theirs = new ArrayList<>();
+        for (to.etc.rr.board.Obstacle o : ctx.board.obstacles) {
+          if (o.on(l.index)) {
+            fixed.add(o);
+            theirs.add(o.shape);
+          }
+        }
+        copper.add(fixed);
+        copperTrees.add(theirs.isEmpty() ? null : new Spatial.Tree(theirs));
       }
     }
 
@@ -565,8 +580,8 @@ public final class Diagnosis {
     private Blocker rim(Layer l, Point at, int net) {
       double least = near;
       Blocker best = new Blocker(Kind.COPPER, 0, -1, "");
-      for (to.etc.rr.board.Obstacle o : ctx.board.obstacles) {
-        if ((net < 0 || o.netId != net) && o.on(l.index)
+      for (to.etc.rr.board.Obstacle o : beside(l, at)) {
+        if ((net < 0 || o.netId != net)
             && o.shape.getEnvelopeInternal().distance(at.getEnvelopeInternal()) < least) {
           double d = o.shape.distance(at);
           if (d < least) {
@@ -587,12 +602,27 @@ public final class Diagnosis {
       return best;
     }
 
+    /** The board's obstacles on layer {@code l} within {@link #near} of a point, in the board's order. */
+    private List<to.etc.rr.board.Obstacle> beside(Layer l, Point at) {
+      Spatial.Tree t = copperTrees.get(l.index);
+      if (t == null) {
+        return List.of();
+      }
+      int[] found = t.dwithin(at, near);
+      java.util.Arrays.sort(found);
+      List<to.etc.rr.board.Obstacle> out = new ArrayList<>(found.length);
+      for (int i : found) {
+        out.add(copper.get(l.index).get(i));
+      }
+      return out;
+    }
+
     /** The net of the kept trace or via nearest to a point (a pair laid first, a locked trace), or -1. */
     private int kept(Layer l, Point at) {
       int net = -1;
       double least = near;
-      for (to.etc.rr.board.Obstacle o : ctx.board.obstacles) {
-        if (o.wired && o.netId >= 0 && o.on(l.index) && o.shape.getEnvelopeInternal().distance(at.getEnvelopeInternal()) < least) {
+      for (to.etc.rr.board.Obstacle o : beside(l, at)) {
+        if (o.wired && o.netId >= 0 && o.shape.getEnvelopeInternal().distance(at.getEnvelopeInternal()) < least) {
           double d = o.shape.distance(at);
           if (d < least) {
             least = d;

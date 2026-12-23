@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T62**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T63**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | T49, T50, T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61 |
+| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34, T16 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -21,29 +21,11 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 Each is judged by runs on the old boards and the new.
 
-### T49. A rule check after the last two passes, and their plane guard
-
-- **What:** the tidy pass and the spoke traces run after the last internal check, so only the measure of the
-  written session sees them (C7, C15).
-- **Also:** a run the tidy pass lays anew on an outer layer, and a spoke trace, are not guarded against parting a
-  pour; `Planes.count` holds two fill models and the guard uses the more hopeful one.
-- **Now:** not started.
-
-### T50. The router's own vias give way at the end; the gate's limit
-
-- **What:** T10 in a narrow form (L1, C4). Only for the connections still open at the end: lift the router's own
-  vias that the diagnosis names, route, and place them again.
-- **Why:** the mainboard's open count has stopped moving (KiCad 11, 11, 12, 11, 11).
-- **Now:** not started. T45's count shows that the limit of 15 wires a gate bites: seven of the mainboard's eight
-  variants have full gates (LED, DBG, MA/MD and FPGA lines).
-- **Next:** give the odds before any runs are spent; T10's ceiling runs say there is room (2 and 4 signals open
-  against 17 and 16). For the gates: long edges split, or more slots.
-
 ### T60. Pairs that shut in the pins of a plain part
 
 - **What:** `pairs.leaveWays` looks at the balls of grids only. On cm5io the pair PCIE_CLK, laid along J7's row,
   shuts nine pins into one room (five of six seeds).
-- **Now:** not started (the user, 2026-12-23: yes, next to T50).
+- **Now:** not started (the user, 2026-12-23: yes).
 - **Next:** after the pairs are laid, ask for every other connection whether it still has a way (`Diagnosis`' "no
   way at all", at the start); where a pair takes the last way of several, lay it again elsewhere.
 - **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
@@ -178,7 +160,8 @@ Open, but the agreed order does not name them.
 
 - **What:** 10 to 30 traces across their only way (SB*, DBG*), and the mainboard's long ways round (MEM-START-L,
   597 mm for 183).
-- **Next:** see whether the gates' limit of 15 wires is what stops them: T50.
+- **Next:** see whether the gates' limit of 15 wires sends them round. (T50 counted it for open connections only: there it is not
+  the cause.)
 
 ### T18. Exact against the rule: what is left
 
@@ -226,6 +209,15 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - the window's settings when run from the plugin (`settings.json` beside the jar) are lost on a reinstall through
   the manager;
 - T44's new messages are not tried inside the editor.
+
+### T62. Two vias whose holes are nearer than the rule
+
+- **What:** Glasgow with one variant (2026-12-23) has two pairs of vias with 0.230 and 0.239 mm between their holes
+  where 0.25 is asked; KiCad warns of them too. The routing makes them, not the passes after it.
+- **Now:** found, not looked into. None of the nine stored runs looked at has one. One pair is a routed via beside a plane via, the
+  other two routed vias.
+- **Next:** which step puts or moves a via there without the hole's distance.
+- **See:** `notes/18-review-3.md` 2026-12-23, T49.
 
 ## 4. Lower
 
@@ -299,7 +291,7 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
 ### T10. The router's own vias give way
 
 - **Why parked** (the user, 2026-12-10): the ceiling is high, but the trial `-Dwe.planes.stubs=true` (off) leaves 56
-  open in plane nets against none. The narrow form is T50. Start no run for it.
+  open in plane nets against none. The narrow form, T50, was tried and taken out (`tried.md`). Start no run for it.
 - **If taken up again:** first the whole-board test of the contested pads' vias placed first.
 - **See:** `14-own-vias.md`.
 

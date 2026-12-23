@@ -110,6 +110,22 @@ class ContextTest {
     assertEquals(1, b.get(0).to());
   }
 
+  /** Pads no new trace reaches that a kept trace joins: nothing to route between them, and one end lost to the rest. */
+  @Test
+  void whatAKeptTraceJoinsIsLostOnceOrNotAtAll() {
+    Board board = Board.rectangle(30, 10, new Rules(0.2, 0.2), null);
+    board.pads.add(Pad.rect(0, 4, 5, 1, 1, 0));
+    board.pads.add(Pad.rect(1, 10, 5, 1, 1, 0));
+    board.obstacles.add(new Obstacle(Geo.box(2, 3, 12, 7)));
+    assertEquals(List.of(0, 1), Context.decompose(board, layers(board)).buried());
+    Obstacle trace = new Obstacle(Geo.box(4, 4.9, 10, 5.1), 0, Set.of(0));
+    trace.wired = true;
+    board.obstacles.add(trace);
+    assertEquals(List.of(), Context.decompose(board, layers(board)).buried());
+    board.pads.add(Pad.rect(2, 26, 5, 1, 1, 0));
+    assertEquals(List.of(0), Context.decompose(board, layers(board)).buried());
+  }
+
   @Test
   void aPadNoTraceCanReachIsBuried() {
     Board board = Board.rectangle(30, 10, new Rules(0.2, 0.2), null);

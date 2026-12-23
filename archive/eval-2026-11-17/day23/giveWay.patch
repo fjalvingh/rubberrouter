@@ -1,0 +1,907 @@
+diff -urN a/docs/switches/drawing/index.md b/docs/switches/drawing/index.md
+--- a/docs/switches/drawing/index.md	2026-12-23 15:56:39.522602957 +0100
++++ b/docs/switches/drawing/index.md	2026-12-23 15:56:39.507909160 +0100
+@@ -266,6 +266,7 @@
+ | <a id="we-t1-bestrepair"></a>`we.t1.bestRepair` | off | out | The repair round that would leave fewest open, once what breaks a rule is dropped, is the one gone on from. The bench loses on km11g-big. |
+ | `we.giveBack.drawn` | on | default | After the narrowed gates get their room back (`Router.giveBack`), the board is drawn again, and the room stays given back only if that drawing is clean. See below. Default since 2026-12-05; `=false` to go back. |
+ | `we.giveBack.rest` | on | default | Where that drawing breaks a rule, only the narrowed gates on the traces concerned stay narrow; the others get their room back, and the board is drawn again. [Explained below](#we-giveback-rest). |
++| `we.giveWay` | off | candidate | `planes`, `wires` or `all`: when the routing has ended, what the router put in the way of a connection left open is taken off, and only that part routed again. [Explained below](#we-giveway). |
+ 
+ With `--fast` the repair's negotiation has no rounds (`Options.repairRounds`, 5 otherwise) and legalises by
+ `rip`. On the mainboard no repair negotiation round ever beat its round 0 (`notes/08-drawing.md`, section 11):
+@@ -309,6 +310,21 @@
+ byte the same with it: on a board where the drawing with the room given back is clean, or no gate was narrowed, there is
+ nothing for it to do. `-Dwe.giveBack.rest=false` turns it off.
+ 
++### <a id="we-giveway"></a>What was put in the way gives way: `giveWay`
++
++The vias that join pads to their planes are placed before the routing, on the empty board, and stay where they
++are. One of them may stand in the only way a connection has. With `giveWay` each connection still open at the
++end has a turn: what its diagnosis names in its way is taken off the board, all the other copper is kept as if it
++were locked, and what is open or was taken off is routed again; the plane pads get their vias last, where there is
++room then. The outcome is kept only if fewer connections are open, no rule is broken and the zones do not lose as
++much by it.
++
++`planes` takes off the vias to the planes, `wires` traces with their vias, `all` first the one and, if that does
++not help, both. A trace that finds no new way goes back where it was.
++
++On rp2040-devboard two of seven open connections are routed so, both by moving vias to the planes; three other
++boards with open connections gain nothing. A turn takes a few seconds on a small board.
++
+ ### The replay
+ 
+ `-Dwe.t9.replay=NAME:KEY=VALUE,...;NAME:...` is a tool for the repair. After the first drawing each variant saves
+diff -urN a/docs/switches/index.md b/docs/switches/index.md
+--- a/docs/switches/index.md	2026-12-23 15:56:39.522562641 +0100
++++ b/docs/switches/index.md	2026-12-23 15:56:39.507877466 +0100
+@@ -111,6 +111,7 @@
+ | `we.exitEdge` | off | candidate | [pads](pads/index.md#we-exitedge) |
+ | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
+ | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
++| `we.giveWay` | off | candidate | [drawing](drawing/index.md#we-giveway) |
+ | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
+ | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
+ | `we.ses.arcs` | on (since 2026-12-22) | default | [drawing](drawing/index.md#we-ses-arcs) |
+diff -urN a/docs/switches/new/index.md b/docs/switches/new/index.md
+--- a/docs/switches/new/index.md	2026-12-23 15:56:39.522785043 +0100
++++ b/docs/switches/new/index.md	2026-12-23 15:56:39.508089203 +0100
+@@ -14,6 +14,12 @@
+ 
+ A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
+ 
++## 2026-12-23
++
++| Switch | Default | Status | What it does |
++|---|---|---|---|
++| [`we.giveWay`](../drawing/index.md#we-giveway) | off | candidate | What the router put in the way of a connection left open at the end, above all vias to the planes, is taken off and only that part routed again; kept if fewer connections are open. |
++
+ ## 2026-12-21
+ 
+ | Switch | Default | Status | What it does |
+diff -urN a/src/main/java/to/etc/rr/board/Board.java b/src/main/java/to/etc/rr/board/Board.java
+--- a/src/main/java/to/etc/rr/board/Board.java	2026-12-23 15:56:39.520376732 +0100
++++ b/src/main/java/to/etc/rr/board/Board.java	2026-12-23 15:56:39.507758141 +0100
+@@ -35,6 +35,12 @@
+   public Set<Integer> branchNets = Set.of();
+ 
+   /**
++   * T50: the pads of plane nets that kept copper joins to their plane already, so that they get no
++   * via of their own ({@code plan.Fanout.lonely}; {@code GiveWay}).
++   */
++  public Set<Integer> served = Set.of();
++
++  /**
+    * The references of the parts whose traces are necked in their courtyard because some of their
+    * pads cannot be reached otherwise ({@code Router.neckShut}): the pads of one net on such a part
+    * are each joined from outside it, not to each other ({@code Context.decompose}).
+@@ -141,6 +147,7 @@
+     b.powerLayers = powerLayers;
+     b.planeNets = planeNets;
+     b.branchNets = branchNets;
++    b.served = served;
+     b.shutParts = shutParts;
+     b.pours = pours;
+     b.noFill = noFill;
+diff -urN a/src/main/java/to/etc/rr/GiveWay.java b/src/main/java/to/etc/rr/GiveWay.java
+--- a/src/main/java/to/etc/rr/GiveWay.java	1970-01-01 01:00:00.000000000 +0100
++++ b/src/main/java/to/etc/rr/GiveWay.java	2026-12-23 15:56:39.507527308 +0100
+@@ -0,0 +1,576 @@
++package to.etc.rr;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.LinkedHashMap;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import java.util.Set;
++import java.util.TreeSet;
++import to.etc.rr.board.Board;
++import to.etc.rr.board.Pad;
++import to.etc.rr.plan.Connection;
++import to.etc.rr.plan.Diagnosis;
++import to.etc.rr.plan.Fanout;
++import to.etc.rr.plan.Options;
++import to.etc.rr.plan.Planes;
++import to.etc.rr.realize.Drc;
++import to.etc.rr.realize.LastCheck;
++import to.etc.rr.realize.Relax;
++
++/**
++ * T50, a trial ({@code -Dwe.giveWay}, off): what the router put down itself gives way to the
++ * connections left open at the end.
++ *
++ * <p>When a routing is finished, each open connection of a routed net has a turn, the one with the
++ * least in its way first: what its diagnosis names there ({@link Diagnosis}: the vias that join pads
++ * to their planes; if that does not do, the traces and their vias too) is taken off the board. All
++ * the other copper is kept where it is drawn, as a locked trace is, and the board is routed once
++ * more: only what is open and what was taken off is there to route, and the plane pads get their
++ * vias last, among everything routed. The outcome replaces the routing only if fewer connections are
++ * open in it, no rule is broken that was not, and the planes do not lose as much by it ({@link
++ * LastCheck}).
++ */
++final class GiveWay {
++  private GiveWay() {}
++
++  /** What gives way: "" nothing (off), "wires" routed traces and their vias, "planes" the vias to the planes, "all" both. */
++  static final String WHAT = what(System.getProperty("we.giveWay", ""));
++
++  private static String what(String v) {
++    return switch (v) {
++      case "", "false" -> "";
++      case "true", "all" -> "all";
++      case "wires", "planes" -> v;
++      default -> throw new IllegalArgumentException("-Dwe.giveWay=" + v + ": wires, planes, all or false");
++    };
++  }
++
++  static RoutingResult apply(Board given, RoutingResult r, Router.Args a) {
++    return apply(given, r, a, WHAT);
++  }
++
++  static RoutingResult apply(Board given, RoutingResult r, Router.Args a, String what) {
++    if (what.isEmpty() || r.stopped || signals(r) == 0) {
++      return r;
++    }
++    long t0 = System.nanoTime();
++    int before = signals(r);
++    int tries = 0;
++    int gains = 0;
++    Set<List<Integer>> done = new HashSet<>(); // (the open connections that had their turn)
++    List<LastCheck.Fault> had = LastCheck.faults(given, r);
++    Map<Integer, Integer> planes = LastCheck.open(given, r);
++    int planesBefore = sum(planes);
++    while (true) {
++      // the next open connection: of those with a turn left the one with the least in its way
++      Diagnosis.Open next = null;
++      Lifted most = null;
++      for (Diagnosis.Open o : r.why) {
++        if (o.planePad() || r.board.planeNets.contains(o.net()) || done.contains(List.of(o.net(), o.src(), o.dst()))) {
++          continue;
++        }
++        Lifted l = named(r, List.of(o), what);
++        if (!l.empty() && (most == null || l.size() < most.size())) {
++          next = o;
++          most = l;
++        }
++      }
++      if (next == null) {
++        break;
++      }
++      done.add(List.of(next.net(), next.src(), next.dst()));
++      List<Lifted> turns = new ArrayList<>();
++      if (!most.balls().isEmpty() && !most.wires().isEmpty()) {
++        turns.add(new Lifted(Set.of(), most.balls()));
++      }
++      turns.add(most);
++      for (Lifted off : turns) {
++        long t1 = System.nanoTime();
++        tries++;
++        Again again = again(r, off);
++        RoutingResult t = merged(given, r, again, route(again, a));
++        int back = putBack(given, r, t, off.wires());
++        String how = "no fewer open";
++        boolean better = signals(t) < signals(r);
++        List<LastCheck.Fault> faults = had;
++        Map<Integer, Integer> open = planes;
++        if (better) {
++          faults = LastCheck.faults(given, t);
++          List<LastCheck.Fault> fresh = LastCheck.fresh(had, faults);
++          open = LastCheck.open(given, t);
++          better = fresh.isEmpty() && signals(t) + sum(open) < signals(r) + sum(planes);
++          how = better ? "kept" : !fresh.isEmpty() ? "a rule broken: " + fresh.get(0).said(given) : "the planes lose as much";
++        }
++        say(
++            String.format(
++                Locale.ROOT, "%s %s-%s: %d connections, plane vias of %d pads off; %d put back; signals open %d, were %d; planes %d, were %d: %s; %.1f s",
++                given.netNames.getOrDefault(next.net(), "net " + next.net()), next.src(), next.dst(), off.wires().size(), off.balls().size(), back,
++                signals(t), signals(r), sum(open), sum(planes), how, (System.nanoTime() - t1) / 1e9));
++        if (better) {
++          r = t;
++          had = faults;
++          planes = open;
++          gains++;
++          break;
++        }
++      }
++    }
++    say(
++        String.format(
++            Locale.ROOT, "%d tries, %d kept; signals open %d, were %d; planes %d, were %d; %.1f s",
++            tries, gains, signals(r), before, sum(planes), planesBefore, (System.nanoTime() - t0) / 1e9));
++    return r;
++  }
++
++  /**
++   * The connections of {@code off} left open in {@code t} are put back as {@code r} has
++   * them drawn, each if nothing laid since is in its place; returns how many. (Between two kept
++   * traces there is as much room as the rule asks and no more, which the maps, that round against
++   * the trace, may call too little.)
++   */
++  static int putBack(Board given, RoutingResult r, RoutingResult t, Set<Integer> off) {
++    int n = 0;
++    List<LastCheck.Fault> had = null;
++    for (int whole : off) {
++      Connection was = r.connections.get(whole);
++      Integer open = null; // (the same connection, left open)
++      for (int w : t.unrouted) {
++        Connection c = t.connections.get(w);
++        if (c != null && open == null && same(c, was)) {
++          open = w;
++        }
++      }
++      if (open == null) {
++        continue;
++      }
++      List<Integer> ids = new ArrayList<>(List.of(whole));
++      for (int p : was.pieces) {
++        ids.add(p);
++      }
++      Set<Integer> there = byId(t.vias).keySet();
++      List<Pad> vias = new ArrayList<>();
++      for (Pad v : r.vias) {
++        for (int s : was.sites) {
++          if (v.padId == s && !there.contains(s)) {
++            vias.add(v);
++          }
++        }
++      }
++      if (had == null) {
++        had = LastCheck.faults(given, t);
++      }
++      for (int w : ids) {
++        copy(r, t, w);
++      }
++      t.vias.addAll(vias);
++      if (LastCheck.fresh(had, LastCheck.faults(given, t)).isEmpty()) {
++        t.board.pads.addAll(vias);
++        for (int w : ids) {
++          if (r.connections.containsKey(w)) {
++            t.connections.put(w, r.connections.get(w));
++          }
++        }
++        final int gone = open;
++        t.unrouted.remove(Integer.valueOf(gone));
++        t.connections.remove(gone);
++        t.why = t.why.stream().filter(o -> o.wire() != gone).toList();
++        t.stats.routed++;
++        t.stats.completion = (double) t.stats.routed / Math.max(1, t.stats.connections);
++        t.stats.vias = t.vias.size();
++        n++;
++      } else {
++        t.vias.removeAll(vias);
++        for (int w : ids) {
++          for (Map<Integer, ?> m : List.of(t.polylines, t.wireNet, t.wireLayer, t.teardrops, t.wireCap, t.wireWidth, t.widthNet, t.wirePads)) {
++            m.remove(w);
++          }
++        }
++      }
++    }
++    return n;
++  }
++
++  private static boolean same(Connection a, Connection b) {
++    return a.netId == b.netId && Set.of(a.src, a.dst).equals(Set.of(b.src, b.dst));
++  }
++
++  private static void copy(RoutingResult r, RoutingResult t, int w) {
++    put(r.polylines, t.polylines, w, w);
++    put(r.wireNet, t.wireNet, w, w);
++    put(r.wireLayer, t.wireLayer, w, w);
++    put(r.teardrops, t.teardrops, w, w);
++    put(r.wireCap, t.wireCap, w, w);
++    put(r.wireWidth, t.wireWidth, w, w);
++    put(r.widthNet, t.widthNet, w, w);
++    put(r.wirePads, t.wirePads, w, w);
++  }
++
++  private static int sum(Map<Integer, Integer> open) {
++    return open.values().stream().mapToInt(n -> n).sum();
++  }
++
++  private static void say(String line) {
++    System.err.println("give way: " + line);
++  }
++
++  /**
++   * What is open in the nets that are routed: connections, and those of pads no trace can leave (among
++   * kept copper there may be more of them). The plane nets are counted by their fills ({@link LastCheck#open}).
++   */
++  static int signals(RoutingResult r) {
++    int n = r.stats.unreachable;
++    for (int w : r.unrouted) {
++      Connection c = r.connections.get(w);
++      n += c == null || !r.board.planeNets.contains(c.netId) ? 1 : 0;
++    }
++    return n;
++  }
++
++  /** What is taken off: connections (their whole ids) and plane pads, whose via and stub go. */
++  record Lifted(Set<Integer> wires, Set<Integer> balls) {
++    boolean empty() {
++      return size() == 0;
++    }
++
++    int size() {
++      return wires.size() + balls.size();
++    }
++  }
++
++  /** What the diagnosis names in the way of {@code open}. */
++  static Lifted named(RoutingResult r, List<Diagnosis.Open> open, String what) {
++    Map<Integer, Pad> pads = byId(r.board.pads);
++    Map<Integer, Set<Integer>> ofVia = new HashMap<>(); // (a routed via -> the connections through it)
++    for (Connection c : r.connections.values()) {
++      for (int s : c.sites) {
++        ofVia.computeIfAbsent(s, k -> new TreeSet<>()).add(c.whole());
++      }
++    }
++    Set<Integer> wires = new TreeSet<>();
++    Set<Integer> vias = new TreeSet<>(); // (a plane via, or the stub into a plane beside the pad)
++    for (Diagnosis.Open o : open) {
++      for (Diagnosis.Blocker b : o.blockers()) {
++        if (b.kind() == Diagnosis.Kind.WIRE && !what.equals("planes")) {
++          wires.add(b.id());
++        } else if (b.kind() == Diagnosis.Kind.VIA && !what.equals("planes")) {
++          wires.addAll(ofVia.getOrDefault(b.id(), Set.of()));
++        } else if (b.kind() == Diagnosis.Kind.PLANE_VIA && !what.equals("wires") && pads.containsKey(b.id())) {
++          Pad ball = pads.get(pads.get(b.id()).boneOf);
++          if (ball != null && ball.boned >= 0) {
++            vias.add(ball.boned);
++          }
++        }
++      }
++    }
++    // (a trace that joins a plane net's pads is not made again by the second routing: it stays)
++    wires.removeIf(
++        w -> {
++          Connection c = r.connections.get(w);
++          return c == null || !c.routed() || r.board.planeNets.contains(c.netId);
++        });
++    Set<Integer> balls = new TreeSet<>();
++    for (Pad p : r.board.pads) {
++      if (p.boned >= 0 && vias.contains(p.boned) && r.board.planeNets.contains(p.netId)) {
++        balls.add(p.padId);
++      }
++    }
++    return new Lifted(wires, balls);
++  }
++
++  /** The board to route again, the traces and vias kept on it, and the pad added to it for its number only. */
++  record Again(Board board, List<Integer> wires, List<Pad> vias, int spare) {}
++
++  static Again again(RoutingResult r, Lifted off) {
++    Set<Integer> gone = new HashSet<>(); // (wires)
++    Set<Integer> held = new HashSet<>(); // (vias of connections that stay)
++    Set<Integer> loose = new HashSet<>(); // (vias of those that go)
++    for (Connection c : r.connections.values()) {
++      boolean goes = off.wires().contains(c.whole()) || c.escapeOf != null || (c.parent != null && r.connections.get(c.parent) != null && r.connections.get(c.parent).escapeOf != null);
++      if (goes) {
++        gone.add(c.wireId);
++      }
++      for (int s : c.sites) {
++        (goes ? loose : held).add(s);
++      }
++    }
++    loose.removeAll(held);
++    Set<Integer> dropped = new HashSet<>(loose); // (pads)
++    Map<Integer, Pad> pads = byId(r.board.pads);
++    for (int id : off.balls()) {
++      Pad ball = pads.get(id);
++      dropped.add(ball.boned);
++      for (Pad p : r.board.pads) {
++        if (p.boneOf == id) {
++          dropped.add(p.padId);
++        }
++      }
++      for (var e : r.polylines.entrySet()) { // (its stub: a trace of no connection)
++        List<double[]> line = e.getValue();
++        if (r.wireNet.get(e.getKey()) == ball.netId && !r.connections.containsKey(e.getKey()) && !line.isEmpty()
++            && ball.shape.distance(to.etc.rr.geom.Geo.point(line.get(0)[0], line.get(0)[1])) < 1e-6) {
++          gone.add(e.getKey());
++        }
++      }
++    }
++
++    Set<Integer> had = new HashSet<>(); // (plane pads joined as they are)
++    for (Pad p : Fanout.lonely(r.board)) {
++      had.add(p.padId);
++    }
++    had.removeAll(r.stats.planeLeft);
++    Board b = r.board.shallowCopy();
++    b.pads = new ArrayList<>();
++    int top = 0;
++    Set<Integer> there = new HashSet<>();
++    for (Pad p : r.board.pads) {
++      top = Math.max(top, p.padId);
++      if (!dropped.contains(p.padId) && !(p.isVia && p.boneOf < 0)) {
++        there.add(p.padId);
++      }
++    }
++    for (Pad p : r.board.pads) {
++      if (there.contains(p.padId)) {
++        if (p.boned >= 0 && !there.contains(p.boned)) { // (its via is gone, or was left out when the routing was drawn)
++          p = p.copy();
++          p.boned = -1;
++        }
++        b.pads.add(p);
++      }
++    }
++    List<Pad> vias = new ArrayList<>();
++    for (Pad v : r.vias) {
++      top = Math.max(top, v.padId);
++      if (!dropped.contains(v.padId)) {
++        vias.add(v);
++      }
++    }
++    // the new vias are numbered from the highest pad on: a copy of a pad, on it, with a number above all
++    Pad first = null;
++    for (Pad p : b.pads) {
++      if (p.terminal() && !p.isVia) {
++        first = p;
++        break;
++      }
++    }
++    Pad spare = first.copy();
++    spare.padId = top + 1;
++    spare.boneOf = first.padId;
++    b.pads.add(spare);
++
++    List<Integer> wires = new ArrayList<>();
++    for (int w : new TreeSet<>(r.polylines.keySet())) {
++      if (!gone.contains(w)) {
++        wires.add(w);
++      }
++    }
++    b.served = had;
++    b.obstacles = new ArrayList<>(r.board.obstacles);
++    // (a dog-bone's via too, though it is a pad: through it a trace on the far layer joins its ball)
++    b.obstacles.addAll(new PairsFirst.Copper(r, wires, vias).obstacles(r.board.rules));
++    return new Again(b, wires, vias, spare.padId);
++  }
++
++  static RoutingResult route(Again again, Router.Args a) {
++    return Router.routeOnce(again.board(), args(a));
++  }
++
++  /** As {@code a}, for a board whose ways out, dog-bones, widths and pairs are made already. */
++  private static Router.Args args(Router.Args a) {
++    Router.Args c = PairsFirst.copy(a);
++    c.options = (a.options != null ? a.options : new Options()).copy();
++    c.options.pairs = false;
++    c.options.sortPours = false;
++    c.options.narrow = false;
++    c.options.breakout = false;
++    c.options.dogbone = false;
++    c.options.fanoutFirst = false;
++    c.options.branches = false;
++    c.options.planeJoin = false;
++    c.resume = null;
++    c.checkpoints = null;
++    c.events = null;
++    c.others = null;
++    return c;
++  }
++
++  /** The kept copper of {@code r} and the second routing {@code then} as one result; {@code r} is not changed. */
++  static RoutingResult merged(Board given, RoutingResult r, Again again, RoutingResult then) {
++    int from = 0;
++    for (int w : r.polylines.keySet()) {
++      from = Math.max(from, w + 1);
++    }
++    for (int w : r.connections.keySet()) {
++      from = Math.max(from, w + 1);
++    }
++    final int off = from; // (added to the second routing's wire ids)
++    Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
++    Map<Integer, Integer> net = new LinkedHashMap<>();
++    Map<Integer, Integer> layer = new LinkedHashMap<>();
++    Map<Integer, List<List<double[]>>> drops = new LinkedHashMap<>();
++    Map<Integer, Double> caps = new LinkedHashMap<>();
++    Map<Integer, Double> widths = new LinkedHashMap<>();
++    Map<Integer, Integer> widthNet = new LinkedHashMap<>();
++    Map<Integer, int[]> ends = new LinkedHashMap<>();
++    Map<Integer, Connection> conns = new LinkedHashMap<>();
++    for (int w : again.wires()) {
++      put(r.polylines, lines, w, w);
++      put(r.wireNet, net, w, w);
++      put(r.wireLayer, layer, w, w);
++      put(r.teardrops, drops, w, w);
++      put(r.wireCap, caps, w, w);
++      put(r.wireWidth, widths, w, w);
++      put(r.widthNet, widthNet, w, w);
++      put(r.wirePads, ends, w, w);
++      Connection c = r.connections.get(w);
++      if (c != null) {
++        conns.put(w, c);
++        if (c.parent != null && r.connections.containsKey(c.parent)) {
++          conns.put(c.parent, r.connections.get(c.parent));
++        }
++      }
++    }
++    Set<List<Double>> had = new HashSet<>(); // (a bridge between two pads is made again, the same)
++    for (int w : lines.keySet()) {
++      had.add(ends(r, w));
++    }
++    for (int w : then.polylines.keySet()) {
++      if (!then.connections.containsKey(w) && had.contains(ends(then, w))) {
++        continue;
++      }
++      put(then.polylines, lines, w, w + off);
++      put(then.wireNet, net, w, w + off);
++      put(then.wireLayer, layer, w, w + off);
++      put(then.teardrops, drops, w, w + off);
++      put(then.wireCap, caps, w, w + off);
++      put(then.wireWidth, widths, w, w + off);
++      put(then.widthNet, widthNet, w, w + off);
++      put(then.wirePads, ends, w, w + off);
++    }
++    for (Connection c : then.connections.values()) {
++      conns.put(c.wireId + off, c.shifted(off));
++    }
++    Board board = then.board.shallowCopy();
++    board.obstacles = r.board.obstacles;
++    board.served = r.board.served;
++    board.pads = new ArrayList<>();
++    Set<Integer> there = new HashSet<>();
++    Set<Integer> known = byId(again.board().pads).keySet();
++    List<Pad> bridges = again.board().pads.stream().filter(p -> p.name.equals("bridge")).toList();
++    for (Pad p : then.board.pads) {
++      boolean twice = !known.contains(p.padId) && p.name.equals("bridge") && bridges.stream().anyMatch(q -> q.shape.equalsExact(p.shape, 1e-9));
++      if (p.padId != again.spare() && !twice) {
++        board.pads.add(p);
++        there.add(p.padId);
++      }
++    }
++    Map<Integer, Pad> vias = new LinkedHashMap<>();
++    Set<Integer> were = byId(r.board.pads).keySet();
++    for (Pad v : again.vias()) {
++      vias.put(v.padId, v);
++      if (!there.contains(v.padId) && were.contains(v.padId)) {
++        board.pads.add(v);
++      }
++    }
++    for (Pad v : then.vias) {
++      vias.putIfAbsent(v.padId, v);
++    }
++    List<Integer> unrouted = new ArrayList<>();
++    Set<Integer> joins = new HashSet<>(); // (a plane net's connection left open: the second routing has none)
++    for (int w : r.unrouted) {
++      Connection c = r.connections.get(w);
++      if (c != null && board.planeNets.contains(c.netId)) {
++        conns.put(w, c);
++        joins.add(w);
++        unrouted.add(w);
++      }
++    }
++    then.unrouted.forEach(w -> unrouted.add(w + off));
++    List<Drc.Violation> violations = new ArrayList<>(r.violations); // (LastCheck judges; those of the second are its own)
++    RoutingResult.Stats stats = r.stats.copy();
++    stats.routed = Math.max(0, r.stats.routed + r.unrouted.size() + r.stats.unreachable - unrouted.size() - then.stats.unreachable);
++    stats.unreachable = then.stats.unreachable;
++    stats.buriedPads = then.stats.buriedPads;
++    stats.completion = stats.connections == 0 ? 1.0 : (double) stats.routed / stats.connections;
++    stats.vias = vias.size();
++    stats.wires = 0;
++    stats.length = 0.0;
++    stats.wiresPerLayer.replaceAll((k, v) -> 0);
++    for (int w : lines.keySet()) {
++      stats.wiresPerLayer.merge(board.layers.get(layer.get(w)), 1, Integer::sum);
++      if (conns.containsKey(w)) {
++        stats.wires++;
++        stats.length += Relax.polylineLength(lines.get(w));
++      }
++    }
++    stats.copper = r.stats.copper + stats.length - r.stats.length;
++    stats.lengthRatio = stats.airwireLength != 0.0 ? stats.length / stats.airwireLength : Double.NaN;
++    stats.planeLeft = then.stats.planeLeft;
++    RoutingResult out =
++        new RoutingResult(board, r.layers, conns, lines, net, layer, violations, unrouted, new ArrayList<>(vias.values()), drops, stats);
++    out.kept = r.kept;
++    out.wireCap = caps;
++    out.wireWidth = widths;
++    out.widthNet = widthNet;
++    out.wirePads = ends;
++    out.why = new ArrayList<>();
++    for (Diagnosis.Open o : r.why) {
++      if (joins.contains(o.wire())) {
++        out.why.add(o);
++      }
++    }
++    then.why.forEach(o -> out.why.add(shifted(o, off)));
++    out.viaBlame = r.viaBlame;
++    out.pairs = r.pairs;
++    out.pairLaid = r.pairLaid;
++    out.lostPairs = r.lostPairs;
++    out.pairsFailed = r.pairsFailed;
++    out.pairsShort = r.pairsShort;
++    out.escapes = then.escapes;
++    out.stuck = then.stuck;
++    out.planes = Router.PLANES ? List.copyOf(Planes.count(given, board, lines, net, layer, caps)) : List.of();
++    return out;
++  }
++
++  /** What a trace of no connection is told by: its net, its layer, its two ends. */
++  private static List<Double> ends(RoutingResult r, int w) {
++    List<double[]> l = r.polylines.get(w);
++    double[] a = l.get(0);
++    double[] b = l.get(l.size() - 1);
++    return List.of((double) r.wireNet.get(w), (double) r.wireLayer.get(w), a[0], a[1], b[0], b[1]);
++  }
++
++  private static Diagnosis.Open shifted(Diagnosis.Open o, int off) {
++    List<Diagnosis.Tight> tight = new ArrayList<>();
++    for (Diagnosis.Tight t : o.tight()) {
++      tight.add(
++          new Diagnosis.Tight(
++              t.layer(), t.x(), t.y(), t.room(), t.need(), t.lost(), shifted(t.a(), off), shifted(t.b(), off), t.wires().stream().map(w -> w + off).toList()));
++    }
++    return new Diagnosis.Open(
++        o.planePad() ? o.wire() : o.wire() + off, o.net(), o.src(), o.dst(), o.cause(), List.copyOf(tight),
++        o.blockers().stream().map(b -> shifted(b, off)).toList(), o.far(), o.free(), o.note(), o.layer(), o.x(), o.y());
++  }
++
++  private static Diagnosis.Blocker shifted(Diagnosis.Blocker b, int off) {
++    return b == null || b.kind() != Diagnosis.Kind.WIRE ? b : new Diagnosis.Blocker(b.kind(), b.id() + off, b.net(), b.name());
++  }
++
++  private static <V> void put(Map<Integer, V> from, Map<Integer, V> to, int w, int as) {
++    V v = from.get(w);
++    if (v != null) {
++      to.put(as, v);
++    }
++  }
++
++  private static Map<Integer, Pad> byId(List<Pad> pads) {
++    Map<Integer, Pad> out = new LinkedHashMap<>();
++    for (Pad p : pads) {
++      out.put(p.padId, p);
++    }
++    return out;
++  }
++}
+diff -urN a/src/main/java/to/etc/rr/PairsFirst.java b/src/main/java/to/etc/rr/PairsFirst.java
+--- a/src/main/java/to/etc/rr/PairsFirst.java	2026-12-23 15:56:39.517147856 +0100
++++ b/src/main/java/to/etc/rr/PairsFirst.java	2026-12-23 15:56:39.507626355 +0100
+@@ -888,7 +888,7 @@
+     return b.toString();
+   }
+ 
+-  private static Router.Args copy(Router.Args a) {
++  static Router.Args copy(Router.Args a) {
+     Router.Args c = new Router.Args();
+     c.params = a.params;
+     c.options = a.options;
+diff -urN a/src/main/java/to/etc/rr/plan/Connection.java b/src/main/java/to/etc/rr/plan/Connection.java
+--- a/src/main/java/to/etc/rr/plan/Connection.java	2026-12-23 15:56:39.521113955 +0100
++++ b/src/main/java/to/etc/rr/plan/Connection.java	2026-12-23 15:56:39.507790018 +0100
+@@ -100,6 +100,25 @@
+     return c;
+   }
+ 
++  /** A copy with its wire id, and those of its pieces, its parent and what it is an escape of, {@code by} higher. */
++  public Connection shifted(int by) {
++    Connection c = new Connection(wireId + by, netId, src, dst);
++    c.airLen = airLen;
++    c.weight = weight;
++    c.layers = layers;
++    c.airwire = airwire;
++    c.demandGates = demandGates;
++    c.layer = layer;
++    c.fails = fails;
++    c.dead = dead;
++    c.pieces = java.util.Arrays.stream(pieces).map(p -> p + by).toArray();
++    c.sites = sites;
++    c.parent = parent == null ? null : Integer.valueOf(parent + by);
++    c.escapeOf = escapeOf == null ? null : Integer.valueOf(escapeOf + by);
++    c.plane = plane;
++    return c;
++  }
++
+   @Override
+   public String toString() {
+     return "Connection(" + wireId + ", net " + netId + ", " + src + " -> " + dst + ")";
+diff -urN a/src/main/java/to/etc/rr/plan/Fanout.java b/src/main/java/to/etc/rr/plan/Fanout.java
+--- a/src/main/java/to/etc/rr/plan/Fanout.java	2026-12-23 15:56:39.521743738 +0100
++++ b/src/main/java/to/etc/rr/plan/Fanout.java	2026-12-23 15:56:39.507803460 +0100
+@@ -652,7 +652,7 @@
+         }
+       }
+       for (Pad p : pads) {
+-        if (!reached.contains(p.padId)) {
++        if (!reached.contains(p.padId) && !board.served.contains(p.padId)) {
+           out.add(p);
+         }
+       }
+diff -urN a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+--- a/src/main/java/to/etc/rr/Router.java	2026-12-23 15:56:39.518070206 +0100
++++ b/src/main/java/to/etc/rr/Router.java	2026-12-23 15:56:39.507656355 +0100
+@@ -309,6 +309,8 @@
+     a.dropped.clear();
+     RoutingResult r = routeAll(board, a);
+     Options options = a.options != null ? a.options : new Options();
++    // T50, a trial: what is named in the way of the open connections gives way (GiveWay, -Dwe.giveWay)
++    r = GiveWay.apply(board, r, a);
+     // T35: the finished routing tidied, all of its copper at once (PeepholePass, -Dwe.tidy)
+     if (options.tidy && options.tidyPass && !r.stopped) {
+       r = PeepholePass.apply(board, r, options);
+diff -urN a/src/main/java/to/etc/rr/RoutingResult.java b/src/main/java/to/etc/rr/RoutingResult.java
+--- a/src/main/java/to/etc/rr/RoutingResult.java	2026-12-23 15:56:39.518841437 +0100
++++ b/src/main/java/to/etc/rr/RoutingResult.java	2026-12-23 15:56:39.507713886 +0100
+@@ -135,7 +135,18 @@
+   }
+ 
+   /** The numbers of a routing. */
+-  public static final class Stats {
++  public static final class Stats implements Cloneable {
++    /** A copy whose fields can be set without a change to this one. */
++    public Stats copy() {
++      try {
++        Stats s = (Stats) clone();
++        s.wiresPerLayer = new LinkedHashMap<>(wiresPerLayer);
++        return s;
++      } catch (CloneNotSupportedException e) {
++        throw new AssertionError(e);
++      }
++    }
++
+     public int connections;
+     public int routed;
+     public double completion;
+diff -urN a/src/main/java/to/etc/rr/Switches.java b/src/main/java/to/etc/rr/Switches.java
+--- a/src/main/java/to/etc/rr/Switches.java	2026-12-23 15:56:39.519561540 +0100
++++ b/src/main/java/to/etc/rr/Switches.java	2026-12-23 15:56:39.507732854 +0100
+@@ -26,7 +26,7 @@
+           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.endsAlways",
+           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
+           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
+-          "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
++          "we.giveWay", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
+           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
+           "we.inflateRoundOther", "we.inflateTangent", "we.layerDir", "we.layerDir.layers", "we.mitreLimit",
+           "we.neckShut", "we.neg.longFirst", "we.neg.stall", "we.negLog", "we.oldText", "we.padArcs",
+diff -urN a/src/test/java/to/etc/rr/GiveWayTest.java b/src/test/java/to/etc/rr/GiveWayTest.java
+--- a/src/test/java/to/etc/rr/GiveWayTest.java	1970-01-01 01:00:00.000000000 +0100
++++ b/src/test/java/to/etc/rr/GiveWayTest.java	2026-12-23 15:56:39.507604841 +0100
+@@ -0,0 +1,139 @@
++package to.etc.rr;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.ArrayList;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import org.junit.jupiter.api.Test;
++import to.etc.rr.board.Board;
++import to.etc.rr.board.Pad;
++import to.etc.rr.board.Pour;
++import to.etc.rr.board.Rules;
++import to.etc.rr.geom.Geo;
++import to.etc.rr.io.Design;
++import to.etc.rr.io.Dsn;
++import to.etc.rr.plan.Diagnosis;
++import to.etc.rr.plan.Options;
++import to.etc.rr.realize.LastCheck;
++
++/** T50 ({@code -Dwe.giveWay}): the router's own copper gives way to what is open at the end (before the routing is tidied). */
++class GiveWayTest {
++  private static final int A = 1;
++  private static final int GND = 2;
++
++  /**
++   * Two layers, B.Cu a plane of GND. A must pass from left to right through a gap of 1.38 mm between
++   * two walls; a pad of GND stands in the gap at its upper side, and the nearest place for its via is
++   * in the gap too, which it shuts. Outside the gap there is a place as well.
++   */
++  private static Board gap() {
++    Board b = Board.rectangle(30, 10, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
++    b.netNames = Map.of(A, "A", GND, "GND");
++    b.pads.add(Pad.rect(0, 2, 5, 1, 1, A, 0, "A1", Set.of(0)));
++    b.pads.add(Pad.rect(1, 28, 5, 1, 1, A, 0, "A2", Set.of(0)));
++    b.pads.add(Pad.rect(2, 15, 5.7, 0.6, 0.2, GND, 0, "G1", Set.of(0)));
++    b.addKeepout(List.of(new double[] {14, 0}, new double[] {16, 0}, new double[] {16, 4.62}, new double[] {14, 4.62}), null);
++    b.addKeepout(List.of(new double[] {14, 6}, new double[] {16, 6}, new double[] {16, 10}, new double[] {14, 10}), null);
++    b.pours = new ArrayList<>(List.of(new Pour(GND, 1, Geo.box(0.5, 0.5, 29.5, 9.5))));
++    b.planeNets = new LinkedHashSet<>(Set.of(GND));
++    b.powerLayers = new LinkedHashSet<>(Set.of(1));
++    return b;
++  }
++
++  private static Router.Args args() {
++    Options o = new Options();
++    o.portfolio = 2;
++    o.pairs = false;
++    return Router.args().options(o).workers(2);
++  }
++
++  @Test
++  void aPlaneViaGivesWay() {
++    Board b = gap();
++    RoutingResult r = Router.routeOnce(b, args());
++    assertEquals(1, GiveWay.signals(r), "open with the via in the gap");
++    assertTrue(
++        r.why.stream().flatMap(o -> o.blockers().stream()).anyMatch(x -> x.kind() == Diagnosis.Kind.PLANE_VIA), () -> "why: " + r.why);
++
++    assertSame(r, GiveWay.apply(b, r, args(), ""));
++    int vias = r.vias.size();
++    int lines = r.polylines.size();
++    RoutingResult t = GiveWay.apply(b, r, args(), "planes");
++    assertEquals(0, GiveWay.signals(t));
++    assertEquals(List.of(), t.unrouted);
++    assertEquals(List.of(), t.stats.planeLeft);
++    assertEquals(t.stats.connections, t.stats.routed);
++    assertEquals(List.of(), LastCheck.faults(b, t));
++    assertEquals(0, LastCheck.open(b, t).get(GND));
++    assertEquals(1, t.vias.stream().filter(v -> v.netId == GND).count());
++    assertEquals(t.vias.size(), t.stats.vias);
++    assertTrue(t.wireNet.containsValue(A));
++    // the routing it was made from is as it was
++    assertEquals(vias, r.vias.size());
++    assertEquals(lines, r.polylines.size());
++    assertEquals(1, GiveWay.signals(r));
++  }
++
++  /** The control: with nothing taken off, the kept board is joined as it was, line for line and via for via. */
++  @Test
++  void nothingTakenOffNothingChanges() throws Exception {
++    Design d = Dsn.readDsn("boards/pico-vga.dsn");
++    RoutingResult r = Router.routeOnce(d.board, args());
++    GiveWay.Again again = GiveWay.again(r, new GiveWay.Lifted(Set.of(), Set.of()));
++    RoutingResult t = GiveWay.merged(d.board, r, again, GiveWay.route(again, args()));
++    assertEquals(GiveWay.signals(r), GiveWay.signals(t));
++    assertEquals(r.stats.planeLeft, t.stats.planeLeft);
++    assertEquals(r.polylines.keySet(), t.polylines.keySet());
++    r.polylines.forEach((w, line) -> assertSame(line, t.polylines.get(w)));
++    assertEquals(r.vias.size(), t.vias.size());
++    assertEquals(r.stats.wires, t.stats.wires);
++    assertEquals(r.stats.wiresPerLayer, t.stats.wiresPerLayer);
++    assertEquals(LastCheck.open(d.board, r), LastCheck.open(d.board, t));
++  }
++
++  /**
++   * The control with dog-bones: a trace on the far layer joins its ball through the dog-bone's via,
++   * so nothing is left to route (ulx3s: 112 connections were asked for again).
++   */
++  @Test
++  void aDogboneKeptJoinsItsBall() {
++    Board b = to.etc.rr.plan.DogboneTest.bga(6, Set.of());
++    Router.Args a = args();
++    a.options.dogboneDepth = 3;
++    a.options.breakoutBack = false;
++    RoutingResult r = Router.routeOnce(b, a);
++    assertEquals(4, r.stats.dogbones);
++    assertEquals(List.of(), r.unrouted);
++    GiveWay.Again again = GiveWay.again(r, new GiveWay.Lifted(Set.of(), Set.of()));
++    RoutingResult then = GiveWay.route(again, a);
++    assertEquals(0, then.stats.connections, () -> "asked for again: " + then.connections);
++    RoutingResult t = GiveWay.merged(b, r, again, then);
++    assertEquals(r.vias.size(), t.vias.size());
++    assertEquals(r.polylines.keySet(), t.polylines.keySet());
++  }
++
++  /** A trace taken off that finds no way back is put back where it was. */
++  @Test
++  void whatFindsNoWayGoesBack() {
++    Board b = gap();
++    b.pads.removeIf(p -> p.netId == GND);
++    RoutingResult r = Router.routeOnce(b, args());
++    assertEquals(List.of(), r.unrouted);
++    int whole = r.connections.values().stream().filter(c -> c.parent == null).findFirst().orElseThrow().wireId;
++    GiveWay.Again again = GiveWay.again(r, new GiveWay.Lifted(Set.of(whole), Set.of()));
++    again.board().addKeepout(List.of(new double[] {14, 4}, new double[] {16, 4}, new double[] {16, 7}, new double[] {14, 7}), null);
++    RoutingResult t = GiveWay.merged(b, r, again, GiveWay.route(again, args()));
++    assertEquals(1, GiveWay.signals(t));
++    // (shut in or open: put back where the connection is there to stand for)
++    int back = GiveWay.putBack(b, r, t, Set.of(whole));
++    assertEquals(1, back);
++    assertEquals(0, GiveWay.signals(t));
++    assertSame(r.polylines.get(whole), t.polylines.get(whole));
++    assertEquals(List.of(), LastCheck.faults(b, t));
++  }
++}

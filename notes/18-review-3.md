@@ -828,3 +828,37 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     (`chatelet:rr-wide/runs-t49`): the guard found nothing to do. KiCad 16 and 20 open (one variant: not to be read against the baselines).
   - **Found on the way: T62.** That Glasgow has two pairs of vias with holes 0.230 and 0.239 mm apart where 0.25 is asked. `LastCheck` sees both in the result and had nothing new to report after the
     tidy pass: the routing made them.
+- **2026-12-23, 11:25: T50, the odds counted from stored runs (no run).** From each run's `why`: the signal connections open at the end, and where a plane via or a dog-bone stands in the way.
+  "All" is every tight gap on the way (cause CHANNEL) beside such a via; "refused" is a via that does not fit (cause VIA) with such a via among its blockers.
+
+  | Board, runs | Open signals | One named or beside a gap | All | Refused |
+  |---|---|---|---|---|
+  | The mainboard, `mbg-s1`, `-s2`, `-s3` | 33 | 9 | 3 | 3 |
+  | Glasgow, `glasgow-ot-s0` to `-s2` | 22 | 6 | 3 | 3 |
+  | ulx3s, `ulc-s0` to `-s4` | 14 | 3 (one run, one place) | 0 | 3 |
+  | CPArti, `cparti-c0` to `-c2` | 188 | 80 | 35 | 0 |
+
+  - **The mainboard**: "all" and "refused" together at most 1 to 3 a run of 10 to 12, and other things stand there too (traces in the gaps, routed vias, pads).
+  - **CPArti**: 27 of its 35 have a plane via at a gap (8, 9, 10 a run), all but one with traces in the gaps as well; the other 8 are gaps between two dog-bones of the lattice.
+  - **The mainboard's five seeds are three results**: `mbg-s1` and `-s4` are the same session byte for byte, `-s0` has the same connections open for the same reasons. "11, 11, 12, 11, 11" is three
+    draws, not five.
+  - **The gates' limit**: no tight gate on the way of any of these 257 connections holds 15 wires (the most on the ways listed is 7). Full gates exist (T45's count), but they do not show in what is
+    left at the end; whether they cost anything earlier is not measured.
+  - What the count does not see: a way the diagnosis did not choose, and what one via lifted does to the connections after it (T10's ceiling was from routing without any plane via).
+- **2026-12-23, 11:34 on: T50, the trial** (`GiveWay`, `-Dwe.giveWay=planes|wires|all`, off; the user: "Build the trial"). A plane via is a pad of the maps and cannot be taken out of them, and a routing
+  is only gone on from on the same maps. So: the finished routing kept as locked copper but for what is taken off (`PairsFirst.Copper`), the board routed once more, the two put together.
+  - **All open connections at once, traces and all: worse** (rp2040-devboard 7 to 12 or 13, rp2350-pico2-bb48 19 to 30). A trace taken off often finds no way back even to its own place: between kept traces
+    there is exactly the room the rule asks, which the maps call too little. So one open connection at a time, the plane vias first, and a trace that finds no way is put back as it was.
+  - **Faults of the trial that KiCad's count and a control (nothing taken off, nothing may change) found**: pads shut in by the kept copper not counted as open; a plane net's open join forgotten; the via
+    of a kept dog-bone left out of the copper that joins (ulx3s: 112 connections asked for again; `GiveWayTest`).
+  - **A fault of the router, mended, on by default**: two pads that locked copper joins were counted as unreachable when no new trace could leave them (`Context.decompose`; stm32h7: 16). The bench the same.
+  - **The bench** (KiCad): rp2040-devboard 7 to 5, both by plane vias; rp2040-devboard-locked 5, rp2350-pico2-bb48 19: nothing gained (stm32h7-hdmi-sodimm 2, by the router's count).
+  - **CPArti's control** (`runs-t50/cparti-c`, today's defaults, checkpoints in `ckpt-cparti`): 441 of 512, KiCad 62 open, 3898 s. The first trial from its checkpoints took 300 s a turn: `Diagnosis.Who` went
+    through every piece of fixed copper for every point; now by an index.
+    The same session and the same 63 causes as the control's; a turn 155 s where it was 300.
+  - **CPArti, the trials** (`runs-t50/cparti-planes`, `cparti-all`, from the control's checkpoints; one routing, one seed): **`planes` 0 of 26 tries kept, KiCad 62 open as the control's (the same session byte for
+    byte), 67 minutes more; `all` 1 of 45 kept (DAC_D4, four traces off), KiCad 61 open, 130 minutes more, two starved thermals more.** The odds had said 8 to 10 a run at most: a plane via named in the way is
+    seldom all that is in the way. With it off the connection still finds no way, or (`all`) another one is opened for it. **Not worth keeping by this**; Glasgow, the mainboard and other seeds are not tried.
+  - **Taken out** (the user, "Yes", 15:56 on; `notes/tried.md`, `archive/eval-2026-11-17/day23/giveWay.patch`). Kept of it: the pads kept copper joins no longer counted as unreachable (`Context.decompose`,
+    `ContextTest`), and the diagnosis by an index of the fixed copper.
+  - **The whole check on what is committed** (`runs/day23/check-t49b`): 469 tests, the twelve sessions the same, KiCad as recorded, the guard of T49 without a line in any log.

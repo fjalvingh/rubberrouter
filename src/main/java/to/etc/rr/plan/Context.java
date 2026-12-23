@@ -946,9 +946,26 @@ public final class Context {
         }
         reachable.addAll(more);
       }
-      for (int p : pads) {
-        if (!reachable.contains(p)) {
-          buried.add(p);
+      // (what kept copper joins among the pads no trace reaches is lost once, by its first pad; all of
+      // the net in one such piece: nothing is lost)
+      int[] piece = new int[pads.size()];
+      for (int k = 0; k < piece.length; k++) {
+        piece[k] = k;
+      }
+      if (wiredOf.containsKey(netId)) {
+        for (int[] t : touching) {
+          int x = root(piece, t[0]);
+          int y = root(piece, t[1]);
+          piece[Math.max(x, y)] = Math.min(x, y);
+        }
+      }
+      boolean whole = pads.size() > 1;
+      for (int k = 0; k < piece.length; k++) {
+        whole &= root(piece, k) == 0;
+      }
+      for (int k = 0; k < piece.length; k++) {
+        if (!whole && root(piece, k) == k && !reachable.contains(pads.get(k))) {
+          buried.add(pads.get(k));
         }
       }
       List<Integer> keep = new ArrayList<>();

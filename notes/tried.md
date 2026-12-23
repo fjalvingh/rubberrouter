@@ -189,3 +189,12 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   seeds, 23 open in all either way (255 over the variants against 279: the one place it gained, and not in what is
   kept). Taken out on the user's word. `day19/keptNoBone.patch` (`Context.doneByKept`, the `done` nets of
   `Dogbone.place` and `Breakout.place`, the test); `11-pairs.md` 2026-12-18 22:45, 2026-12-19 04:55 and 08:00.
+
+## The router's own vias give way at the end (T50, T10 in a narrow form; 2026-12-23)
+
+- **`-Dwe.giveWay=planes|wires|all`**: each connection still open at the end in turn, what its diagnosis names in its way
+  (plane vias first, then traces with their vias) taken off, all else kept as locked copper, that part routed again, kept
+  if fewer are open. rp2040-devboard KiCad 7 to 5 open, three other bench boards nothing; **CPArti, one routing: `planes` 0
+  of 26 tries, 62 open as without, 67 minutes; `all` 1 of 45, 61 open, 130 minutes.** The via named is seldom all that is in
+  the way. Glasgow and the mainboard (at most 1 to 3 a run by the count) not tried. Taken out on the user's word.
+  `day23/giveWay.patch` (`GiveWay`, its tests, the docs); `18-review-3.md` 2026-12-23 11:25 on.
