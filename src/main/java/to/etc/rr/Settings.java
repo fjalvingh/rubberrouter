@@ -20,8 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import to.etc.rr.board.Board;
-import to.etc.rr.board.Obstacle;
+import java.util.function.Consumer;
 import to.etc.rr.board.Rules;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
@@ -55,6 +54,12 @@ public final class Settings {
         "Fast, not thorough",
         "Leave out what costs most time for what it gains (fewer variants raced, a plainer "
             + "repair): quicker, and more connections may stay open. Off: the router does all it can",
+        "Speed");
+    d(
+        "heat",
+        "Variants routed at once",
+        "Each holds a routing of the whole board in memory: fewer when it runs out of memory. "
+            + "Never more than there are worker processes",
         "Speed");
     d(
         "drc_rounds",
@@ -98,11 +103,28 @@ public final class Settings {
     d("via_drill", "Via drill (mm)", "Hole diameter of a via", "Rules");
     d("edge_clearance", "Copper to board edge (mm)", "A DSN does not carry this rule", "Rules");
     d(
+        "pair_width",
+        "Differential pairs' trace width (mm)",
+        "For every pair of the board, in place of its net class's",
+        "Rules");
+    d(
+        "pair_gap",
+        "Differential pairs' gap (mm)",
+        "For every pair of the board, in place of its net class's; a gap that a custom rule sets "
+            + "inside a rule area stays",
+        "Rules");
+    d(
         "margin",
         "Safety margin (mm)",
         "Extra clearance routed with, so nothing sits exactly on a limit",
         "Rules");
     d("ignore_keepouts", "Ignore keepout areas", "Drop the DSN's keepouts", "Rules");
+    d(
+        "dsn_alone",
+        "Route without a board file that cannot be read",
+        "Where the KiCad board beside the DSN cannot be read, route by the DSN alone. Off: such a "
+            + "board is not routed, for its rules and copper would be missing",
+        "Rules");
     d("show_outlines", "Component outlines", "Draw the outline of every part", "View");
     d("show_names", "Component names", "Draw every part's reference", "View");
     d(
@@ -136,6 +158,12 @@ public final class Settings {
         "Before routing, the balls of a BGA from its third ring in, and those of a poured net in "
             + "any ring, get a via in a gap between the balls beside them, joined by a short "
             + "trace; their connections are routed from those vias",
+        "Routing");
+    d(
+        "breakout_bgas",
+        "Ways out of a BGA laid first",
+        "Before routing, each ball of a BGA's outer rows gets a short trace to past the outer row, "
+            + "between the balls outside it",
         "Routing");
     d(
         "slide_vias",
@@ -187,12 +215,15 @@ public final class Settings {
     AUTOMATIC.put(
         "edge_clearance",
         new Automatic("From the KiCad project beside the DSN, else the clearance", 0.5));
+    AUTOMATIC.put("pair_width", new Automatic("Use the pair's own", 0.2));
+    AUTOMATIC.put("pair_gap", new Automatic("Use the pair's own", 0.2));
   }
 
   public int workers = 0;
   public int portfolio = 0;
   public int seed = 0;
   public boolean fast = false;
+  public int heat = Router.HEAT;
   public int drcRounds = 8;
   public boolean useVias = true;
   public boolean globalSelection = true;
@@ -210,6 +241,9 @@ public final class Settings {
   public double viaDiameter = 0.0;
   public double viaDrill = 0.0;
   public double edgeClearance = 0.0;
+  public double pairWidth = 0.0;
+  public double pairGap = 0.0;
+  public boolean dsnAlone = false;
   public double margin = 0.001;
   public boolean ignoreKeepouts = false;
   public boolean slideVias = true;
@@ -217,6 +251,7 @@ public final class Settings {
   public boolean narrowToReach = true;
   public boolean fanoutToPlanes = true;
   public boolean dogboneBgas = true;
+  public boolean breakoutBgas = true;
   public boolean smoothCorners = true;
   public boolean showOutlines = true;
   public boolean showNames = true;
@@ -234,6 +269,7 @@ public final class Settings {
           "portfolio",
           "seed",
           "fast",
+          "heat",
           "drc_rounds",
           "use_vias",
           "global_selection",
@@ -251,13 +287,17 @@ public final class Settings {
           "via_diameter",
           "via_drill",
           "edge_clearance",
+          "pair_width",
+          "pair_gap",
           "margin",
           "ignore_keepouts",
+          "dsn_alone",
           "slide_vias",
           "untangle",
           "narrow_to_reach",
           "fanout_to_planes",
           "dogbone_bgas",
+          "breakout_bgas",
           "smooth_corners",
           "show_outlines",
           "show_names",
@@ -493,6 +533,8 @@ public final class Settings {
     o.teardropBreathing = teardropBreathing;
     o.portfolio = portfolio;
     o.fast = fast;
+    o.heat = heat;
+    o.breakout = breakoutBgas;
     return o;
   }
 
@@ -509,90 +551,41 @@ public final class Settings {
   /** What {@link #applyRules} gives: the clearances to check against, and notes for the user. */
   public record Applied(double clearance, double edge, List<String> notes) {}
 
-  public Applied applyRules(Design design) {
+  public Applied applyRules(Design design) throws IOException {
     return applyRules(design, null);
   }
 
-  /**
-   * Applies the rule overrides to {@code design.board} (in place) and adds the routing margin.
-   * Returns the clearance and edge clearance to <i>check</i> against (without the margin), and
-   * notes for the user.
-   */
-  public Applied applyRules(Design design, String dsnPath) {
-    Board board = design.board;
-    Rules rules = board.rules;
+  /** As {@link #applyRules(Design, String, Consumer)}, with the notes in what it returns. */
+  public Applied applyRules(Design design, String dsnPath) throws IOException {
     List<String> notes = new ArrayList<>();
-    Map<String, Detected> found = detectedRules(design, dsnPath);
-    if (ignoreKeepouts) {
-      List<Obstacle> kept = new ArrayList<>();
-      for (Obstacle o : board.obstacles) {
-        if (o.netId >= 0) {
-          kept.add(o);
-        }
-      }
-      notes.add(
-          "ignoring "
-              + (board.obstacles.size() - kept.size() + board.viaKeepouts.size())
-              + " keepout areas");
-      board.obstacles = kept;
-      board.viaKeepouts = new ArrayList<>();
-    }
-    if (traceWidth > 0) {
-      rules.traceWidth = traceWidth;
-    }
-    if (clearance > 0) {
-      rules.setClearance(clearance); // one for every net
-    }
-    if (viaDiameter > 0) {
-      rules.viaDiameter = viaDiameter;
-    }
-    if (viaDrill > 0) {
-      rules.viaDrill = viaDrill;
-    }
+    SetUp.Wanted want = applyRules(design, dsnPath, notes::add);
+    return new Applied(want.clearance(), want.edge(), notes);
+  }
+
+  /**
+   * Sets the rules of {@code design.board} (in place) as these settings say, by the way the command
+   * line does it ({@link SetUp}), saying what it does line by line. Returns the clearance and edge
+   * clearance to <i>check</i> against (without the margin).
+   */
+  public SetUp.Wanted applyRules(Design design, String dsnPath, Consumer<String> say) throws IOException {
     // Rules the board does not give and the settings do not set either: say what is used instead.
-    for (String text : undetected(found, this)) {
-      notes.add("WARNING: " + text);
+    for (String text : undetected(detectedRules(design, dsnPath), this)) {
+      say.accept("WARNING: " + text);
     }
-    if (!design.droppedWiring.isEmpty()) {
-      notes.add(design.droppedWiring);
-    }
-    if (!design.kicad.isEmpty()) {
-      notes.add(design.kicad);
-    }
-    for (String problem : design.kicadProblems) {
-      notes.add("WARNING: " + problem);
-    }
-    String grid = design.gridNote(margin);
-    if (grid != null) {
-      notes.add("WARNING: " + grid);
-    }
-    if (edgeClearance > 0) {
-      rules.edgeClearance = edgeClearance;
-    } else if (found.get("edge_clearance").value() != null) {
-      rules.edgeClearance = Math.max(found.get("edge_clearance").value(), rules.widestClearance());
-      notes.add(
-          "edge clearance "
-              + Num.g(rules.edgeClearance)
-              + " mm, "
-              + found.get("edge_clearance").text());
-    }
-    if (!board.planeNets.isEmpty()) {
-      Map<Integer, String> names = design.netNames();
-      List<String> planes = new ArrayList<>();
-      for (int n : board.planeNets) {
-        planes.add(names.get(n));
-      }
-      planes.sort(null);
-      notes.add(
-          board.planeNets.size()
-              + " nets have a copper plane and are not routed: "
-              + String.join(", ", planes));
-    }
-    double wantClearance = rules.clearance;
-    double wantEdge = rules.edgeClearanceOrDefault();
-    rules.addMargin(margin);
-    rules.edgeClearance = wantEdge + margin;
-    return new Applied(wantClearance, wantEdge, notes);
+    SetUp set = new SetUp();
+    set.window = true;
+    set.ignoreKeepouts = ignoreKeepouts;
+    set.traceWidth = traceWidth;
+    set.clearance = clearance;
+    set.viaDiameter = viaDiameter;
+    set.viaDrill = viaDrill;
+    set.pairWidth = pairWidth;
+    set.pairGap = pairGap;
+    set.edgeClearance = edgeClearance > 0 ? edgeClearance : null;
+    set.project = kicadProject(dsnPath);
+    set.margin = margin;
+    set.dsnAlone = dsnAlone;
+    return set.apply(design, say);
   }
 
   /** The rules settings can override. */

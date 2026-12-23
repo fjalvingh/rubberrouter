@@ -10,7 +10,7 @@
 # and findings on copper also where the board's project calls them a warning; "added" is what
 # the routed board has and the bare one has not, place by place. A place KiCad names several times is counted
 # once. Of the solder mask's bridges only those of a track or a via count: a board may have hundreds between its own
-# pads, and KiCad lists at most 199 of a kind, any of them (a kind that reached that is named). Ends with 1 when a board has
+# pads, and KiCad lists at most 199 of a kind, not the same ones every time: a kind that reached that is named, not counted. Ends with 1 when a board has
 # more open or more added than the reference says, or could not be checked; with 3 where there is no KiCad.
 set -u
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd); T=$ROOT/tools; REF=$T/bench-kicad.txt
@@ -52,7 +52,7 @@ for n in names:
         print(f'{n:24} NOT CHECKED (no session)'); bad = 1; continue
     try:
         (routed, full), (bare, _) = places(f'{k}/{n}/kicad/drc.json'), places(f'{k}/{n}-bare/drc.json')
-        added = collections.Counter(t for t, _ in routed - bare)
+        added = collections.Counter(t for t, _ in routed - bare if t not in full)
         o = int(re.search(r'(\d+) open in', open(f'{k}/{n}.txt').read()).group(1))
     except (OSError, AttributeError, KeyError, ValueError) as e:
         print(f'{n:24} NOT CHECKED ({type(e).__name__}: {e}; {k}/{n}.txt)'); bad = 1; continue
@@ -68,7 +68,7 @@ for n in names:
             was = f"(was {wo} open, added {' '.join(f'{t}={c}' for t, c in wa.items()) or 'none'})"
             say = 'WORSE ' + was if worse else 'better ' + was if less else 'as recorded'
             bad |= worse
-    limit = f"  (KiCad stopped counting at {LIMIT}, more may be there: {', '.join(sorted(full))})" if full else ''
+    limit = f"  (not counted, KiCad stops listing at {LIMIT}: {', '.join(sorted(full))})" if full else ''
     print(f'{n:24} {o:3} open, added by the routing: {a}  {say}{limit}')
 if record and not bad:
     with open(ref, 'w') as f:

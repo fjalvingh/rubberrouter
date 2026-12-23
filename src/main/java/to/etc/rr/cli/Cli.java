@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import org.locationtech.jts.geom.Geometry;
@@ -16,15 +15,14 @@ import to.etc.rr.Accel;
 import to.etc.rr.ProgressEstimate;
 import to.etc.rr.Router;
 import to.etc.rr.RoutingResult;
+import to.etc.rr.SetUp;
 import to.etc.rr.Version;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
-import to.etc.rr.board.Pair;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Check;
-import to.etc.rr.io.Kicad;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Dsn;
 import to.etc.rr.io.Ses;
@@ -769,191 +767,25 @@ public final class Cli {
   public static Prepared prepare(Args args, PrintStream out) throws IOException {
     checkSwitches();
     Design design = Dsn.readDsn(args.dsn, args.layers);
-    Rules rules = design.board.rules;
-    if (args.ignoreKeepouts) {
-      List<Obstacle> kept = new ArrayList<>();
-      for (Obstacle o : design.board.obstacles) {
-        if (o.netId >= 0) {
-          kept.add(o);
-        }
-      }
-      out.println(
-          "ignoring "
-              + (design.board.obstacles.size() - kept.size() + design.board.viaKeepouts.size())
-              + " keepout areas");
-      design.board.obstacles = kept;
-      design.board.viaKeepouts = new ArrayList<>();
-      design.board.planeTraceKeepouts = new ArrayList<>();
-      design.board.traceKeepouts = 0;
-    }
-    if (args.traceWidth != null && args.traceWidth != 0.0) {
-      rules.traceWidth = args.traceWidth;
-    }
-    if (args.clearance != null && args.clearance != 0.0) {
-      rules.setClearance(args.clearance); // one for every net
-    }
-    if (args.via != null) {
-      rules.viaDiameter = args.via[0];
-      rules.viaDrill = args.via[1];
-    }
-    if (args.pair != null) {
-      // (the size the pairs are to be made with, where the net class says another: a rule area's gap stays)
-      List<Pair> sized = new ArrayList<>();
-      for (Pair p : design.board.pairs) {
-        sized.add(new Pair(p.name(), p.p(), p.n(), args.pair[1], args.pair[0], p.skew(), p.areaGap()));
-      }
-      design.board.pairs = sized;
-    }
-    Map<String, Boolean> given = new LinkedHashMap<>();
-    given.put("trace_width", args.traceWidth != null && args.traceWidth != 0.0);
-    given.put("clearance", args.clearance != null && args.clearance != 0.0);
-    given.put("via_diameter", args.via != null);
-    given.put("via_drill", args.via != null);
-    List<String> missing = new ArrayList<>();
-    for (var e : design.defaulted.entrySet()) {
-      if (!given.get(e.getKey())) {
-        missing.add(e.getValue());
-      }
-    }
-    if (!missing.isEmpty()) {
-      out.println("not in the DSN, defaults used: " + String.join(", ", missing));
-    }
-    if (!design.droppedWiring.isEmpty()) {
-      out.println(design.droppedWiring);
-    }
-    if (!design.kicad.isEmpty()) {
-      out.println(design.kicad);
-    }
-    for (String problem : design.kicadProblems) {
-      out.println("WARNING: " + problem);
-    }
-    if (design.boardUnread != null && !args.dsnAlone) {
-      throw new to.etc.rr.board.BadInput(
-          design.boardUnread + ". Mend or remove that file, or route without it all the same (--dsn-alone)");
-    }
-    String grid = design.gridNote(args.margin);
-    if (grid != null) {
-      out.println("WARNING: " + grid);
-    }
-    out.println(
-        "rules: trace "
-            + Num.g(rules.traceWidth)
-            + " mm, clearance "
-            + clearances(design)
-            + " mm, via "
-            + rules.viasNote()
-            + " mm; "
-            + design.board.layers.size()
-            + " layers, "
-            + design.board.pads.size()
-            + " pads");
-    String paired = pairsNote(design.board.pairs);
-    if (!paired.isEmpty()) {
-      out.println(paired);
-    }
-    for (String tight : to.etc.rr.plan.PairFit.notes(design.board)) {
-      out.println(tight);
-    }
-    String pro =
-        args.kicadPro != null && !args.kicadPro.isEmpty()
-            ? args.kicadPro
-            : rsplitDot(args.dsn) + ".kicad_pro";
-    if (args.kicadPro != null && !args.kicadPro.isEmpty() && !Files.exists(Path.of(pro))) {
+    String pro = args.kicadPro != null && !args.kicadPro.isEmpty() ? args.kicadPro : null;
+    if (pro != null && !Files.exists(Path.of(pro))) {
       throw error("--kicad-pro: there is no file " + pro);
     }
-    if (args.edgeClearance != null) {
-      rules.edgeClearance = args.edgeClearance;
-    } else if (Files.exists(Path.of(pro))) {
-      Map<String, Double> project;
-      try {
-        project = Check.kicadProjectRules(pro);
-      } catch (RuntimeException e) { // (not what a project file holds)
-        throw new IOException(
-            Path.of(pro).getFileName() + " could not be read as a KiCad project (" + Kicad.said(e) + "); give the edge"
-                + " clearance with --edge-clearance to route without it");
-      }
-      rules.edgeClearance =
-          Kicad.SEVERITY && Kicad.ignored(pro, "copper_edge_clearance")
-              ? Kicad.IGNORED_EDGE // (the project ignores it: copper only stays on the board)
-              : Math.max(project.get("edge_clearance"), rules.widestClearance());
-      String stem = rsplitExt(pro);
-      double hole = project.getOrDefault("hole_clearance", 0.0);
-      out.println(
-          "from "
-              + Path.of(pro).getFileName()
-              + ": edge clearance "
-              + Num.g(rules.edgeClearance)
-              + " mm"
-              + (hole != 0.0 && !Files.exists(Path.of(stem + ".kicad_pcb"))
-                  ? " (hole clearance "
-                      + Num.g(hole)
-                      + " mm is not kept: a DSN has no drill sizes, and there is no "
-                      + Path.of(stem).getFileName()
-                      + ".kicad_pcb beside it)"
-                  : ""));
-    } else {
-      out.println(
-          "edge clearance "
-              + Num.g(rules.widestClearance())
-              + " mm (the DSN does not carry one; set it with --edge-clearance or --kicad-pro)");
-    }
-    // (as the router will take them: the pours on layers that carry traces sorted, plan.Pours)
-    java.util.Set<Integer> planeNets =
-        args.poursAsPlanes ? design.board.planeNets : to.etc.rr.plan.Pours.sort(design.board).board().planeNets;
-    if (!planeNets.isEmpty()) {
-      Map<Integer, String> names = design.netNames();
-      List<String> planes = new ArrayList<>();
-      for (int n : planeNets) {
-        planes.add(names.get(n));
-      }
-      planes.sort(null);
-      out.println(
-          planeNets.size()
-              + " nets have a copper plane and are not routed as traces: "
-              + String.join(", ", planes));
-    }
-    if (!design.board.powerLayers.isEmpty()) {
-      List<String> power = new ArrayList<>();
-      for (int i : design.board.powerLayers) {
-        power.add(design.board.layers.get(i));
-      }
-      out.println(
-          (power.size() == 1 ? "layer " : "layers ")
-              + String.join(", ", power)
-              + (args.routePowerLayers
-                  ? (power.size() == 1 ? " is a power plane" : " are power planes")
-                      + ", routed on all the same (--route-power-layers)"
-                  : (power.size() == 1 ? " is a power plane" : " are power planes")
-                      + ": vias pass, no trace is routed there"
-                      + " (--route-power-layers routes on them too)"));
-    }
-    if (!design.board.viaKeepouts.isEmpty()) {
-      int n = design.board.viaKeepouts.size();
-      out.println(
-          n + (n == 1 ? " area forbids" : " areas forbid") + " vias and lets traces through");
-    }
-    if (args.routePowerLayers && !design.board.planeTraceKeepouts.isEmpty()) {
-      // traces are routed on the power layers: the areas that keep traces out of them count
-      design.board.obstacles.addAll(design.board.planeTraceKeepouts);
-      design.board.traceKeepouts += design.board.planeTraceKeepouts.size();
-      design.board.planeTraceKeepouts = new ArrayList<>();
-    }
-    if (design.board.traceKeepouts > 0 || !design.board.planeTraceKeepouts.isEmpty()) {
-      int n = design.board.traceKeepouts;
-      int m = design.board.planeTraceKeepouts.size();
-      out.println(
-          (n + m)
-              + (n + m == 1 ? " area forbids" : " areas forbid")
-              + " traces and not vias: "
-              + (n > 0 ? n + " kept clear of by traces (fan-out vias may stand in it, routed vias not)" : "")
-              + (n > 0 && m > 0 ? ", " : "")
-              + (m > 0 ? m + " on power-plane layers, where no trace is routed, left out" : ""));
-    }
-    // Route slightly wider than the rules; report against the rules themselves.
-    double wantClearance = rules.clearance;
-    double wantEdge = rules.edgeClearanceOrDefault();
-    rules.addMargin(args.margin);
-    rules.edgeClearance = wantEdge + args.margin;
+    SetUp set = new SetUp();
+    set.ignoreKeepouts = args.ignoreKeepouts;
+    set.traceWidth = args.traceWidth != null ? args.traceWidth : 0.0;
+    set.clearance = args.clearance != null ? args.clearance : 0.0;
+    set.viaDiameter = args.via != null ? args.via[0] : 0.0;
+    set.viaDrill = args.via != null ? args.via[1] : 0.0;
+    set.pairWidth = args.pair != null ? args.pair[0] : 0.0;
+    set.pairGap = args.pair != null ? args.pair[1] : 0.0;
+    set.edgeClearance = args.edgeClearance;
+    set.project = pro != null ? pro : rsplitDot(args.dsn) + ".kicad_pro";
+    set.margin = args.margin;
+    set.dsnAlone = args.dsnAlone;
+    set.poursAsPlanes = args.poursAsPlanes;
+    set.routePowerLayers = args.routePowerLayers;
+    SetUp.Wanted want = set.apply(design, out::println);
     Options options = new Options();
     options.vias = !args.noVias;
     options.teardrops = !args.noTeardrops;
@@ -976,7 +808,7 @@ public final class Cli {
     if (args.dogboneDepth != null) {
       options.dogboneDepth = args.dogboneDepth;
     }
-    return new Prepared(design, wantClearance, wantEdge, options);
+    return new Prepared(design, want.clearance(), want.edge(), options);
   }
 
   /** Something in the way of an open connection or plane pad, in words. */
@@ -1222,83 +1054,6 @@ public final class Cli {
               + (way.isEmpty() ? "" : ". In the way: " + String.join("; ", way)));
     }
     return out;
-  }
-
-  /**
-   * "0.13", or "0.13 to 0.15" for the smallest and the largest of the values (those not known left
-   * out; "" if none is).
-   */
-  private static String span(List<Double> values) {
-    double low = Double.POSITIVE_INFINITY;
-    double high = Double.NEGATIVE_INFINITY;
-    for (double v : values) {
-      if (!Double.isNaN(v)) {
-        low = Math.min(low, v);
-        high = Math.max(high, v);
-      }
-    }
-    return low > high ? "" : low == high ? Num.g(low) : Num.g(low) + " to " + Num.g(high);
-  }
-
-  /**
-   * The line of the board's differential pairs ({@code board.Pair}) for where its rules are said:
-   * how many, and the gap, width and skew limit the input gives them ("" for a board without
-   * pairs).
-   */
-  public static String pairsNote(List<Pair> pairs) {
-    if (pairs.isEmpty()) {
-      return "";
-    }
-    List<Double> gaps = new ArrayList<>();
-    List<Double> widths = new ArrayList<>();
-    List<Double> skews = new ArrayList<>();
-    List<Double> inAreas = new ArrayList<>();
-    Set<String> areas = new TreeSet<>();
-    for (Pair p : pairs) {
-      gaps.add(p.gap());
-      widths.add(p.width());
-      skews.add(p.skew());
-      inAreas.addAll(p.areaGap().values());
-      areas.addAll(p.areaGap().keySet());
-    }
-    List<String> known = new ArrayList<>();
-    if (!span(gaps).isEmpty()) {
-      known.add(
-          "gap "
-              + span(gaps)
-              + " mm"
-              + (areas.isEmpty()
-                  ? ""
-                  : ", "
-                      + span(inAreas)
-                      + " mm in "
-                      + areas.size()
-                      + (areas.size() == 1 ? " rule area" : " rule areas")));
-    }
-    if (!span(widths).isEmpty()) {
-      known.add("width " + span(widths) + " mm");
-    }
-    if (!span(skews).isEmpty()) {
-      known.add("skew limit " + span(skews) + " mm");
-    }
-    int bare = 0;
-    for (Pair p : pairs) {
-      bare += p.skewDefault() ? 1 : 0;
-    }
-    if (bare > 0) {
-      known.add(
-          "WARNING: "
-              + (bare == pairs.size() ? "none has a" : bare + " have no")
-              + " skew limit in the input, the default "
-              + Num.g(Pair.DEFAULT_SKEW)
-              + " mm is taken");
-    }
-    return pairs.size()
-        + (pairs.size() == 1 ? " differential pair" : " differential pairs")
-        + (known.isEmpty() ? "" : " (" + String.join("; ", known) + ")")
-        + (to.etc.rr.plan.PairNets.ON
-            ? ": routed as pairs; reported on after the routing"
-            : ": not routed as pairs (-Dwe.pairs=false), each net by itself; reported on after the routing");
   }
 
   /**
@@ -1655,27 +1410,6 @@ public final class Cli {
       Notes.write(Path.of(args.notes), args.dsn, design, result, m, output, exit);
     }
     return new Outcome(exit, result, m, output);
-  }
-
-  /**
-   * The clearance as the rules line gives it: the default class's, and the others with the number
-   * of nets that keep each ("0.15 (0.2 for 34 nets)").
-   */
-  static String clearances(Design design) {
-    Rules rules = design.board.rules;
-    java.util.TreeMap<Double, Integer> others = new java.util.TreeMap<>();
-    for (double c : rules.netClearance.values()) {
-      others.merge(c, 1, Integer::sum);
-    }
-    StringBuilder out = new StringBuilder(Num.g(rules.clearance));
-    if (!others.isEmpty()) {
-      List<String> parts = new ArrayList<>();
-      for (var e : others.entrySet()) {
-        parts.add(Num.g(e.getKey()) + " for " + e.getValue() + (e.getValue() == 1 ? " net" : " nets"));
-      }
-      out.append(" (").append(String.join(", ", parts)).append(")");
-    }
-    return out.toString();
   }
 
   /** The path without its extension. */

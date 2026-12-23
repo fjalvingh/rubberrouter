@@ -763,3 +763,21 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - The perturbed baseline of the three new boards (`baselines/day23/perturb/perturb-three`, T46's jar): rp2040-devboard 94 (90 to 101) of 108,
     57 vias; the locked one 85 (83 to 88) of 95, 49; stm32h7-hdmi-sodimm 278 (276 to 278) of 278, 346; no violation in 27 runs.
   - kintex-pcie, seeds 0, 1, 2: 223 of 232, KiCad 23 open, no error, all three; variants 72, 73, 72.
+- **2026-12-23 09:45 to 10:15: T47, one set-up of the rules** (C20). `SetUp` holds what was in `Cli.prepare`; the command line and the window
+  (`Settings.applyRules`) both call it. What differed, found by comparing every field of the board, the rules and the options (`SetUpTest`):
+  - **the edge clearance the project ignores**: the command line kept the copper on the board (0.001 mm), the window kept the net clearance (0.15 on
+    rp2040-minimal); the window follows now.
+  - **`--ignore-keepouts`** left the areas that keep traces off the plane layers, and the count of trace keepouts, in the window.
+  - **a board or project file that cannot be read**: the window warned and routed on other rules; now it refuses as the command line does, and the window's
+    message is the input's, not a stack trace. The ways round it are settings (`dsn_alone`, the edge clearance).
+  - **not reachable from the window**: `--pair`, `--heat`, `--no-breakout`, `--dsn-alone`; settings now (`pair_width`, `pair_gap`, `heat`,
+    `breakout_bgas`, `dsn_alone`). The pairs' note, the tight pairs and the forbidden areas are said in the window too.
+  - The router's prices, seed and rounds the window gives are the defaults (tested).
+  - Seen by the way: a part's courtyard made of lines started at another corner at every reading (JTS's polygonizer goes by object identity);
+    given a fixed order in `Kicad.enclosed`.
+  - The window's self-test on pic-programmer and rp2040-minimal: the bench's sessions byte for byte.
+  - The whole check (`runs/night23/check-t47`): 449 tests, twelve sessions the same, the plugin's, KiCad's; passed.
+  - **KiCad's count of a kind that reaches 199 is chance**: the same ulx3s session gave 3 solder-mask findings of a trace or via, then 2. `tools/bench_kicad.sh` names such a kind and
+    counts it no more (the solder mask on ulx3s and lily58-pro).
+  - The perturbed baseline of the km11g boards with their KiCad files (`baselines/day23/perturb/perturb-km`): km11g-big 396 of 396 in all nine runs, 281 vias (272 to 303);
+    km11g-small 245 (244 to 257) of 257, 220 vias; no violation in 18 runs. buildbotics-controller, seed 0: 473 of 506, KiCad 33 open.

@@ -434,8 +434,8 @@ class IoTest {
     assertEquals(
         "3 differential pairs (WARNING: none has a skew limit in the input, the default 0.13 mm is"
             + " taken): routed as pairs; reported on after the routing",
-        to.etc.rr.cli.Cli.pairsNote(pairs));
-    assertEquals("", to.etc.rr.cli.Cli.pairsNote(List.of()));
+        to.etc.rr.SetUp.pairsNote(pairs));
+    assertEquals("", to.etc.rr.SetUp.pairsNote(List.of()));
   }
 
   /**
@@ -485,7 +485,7 @@ class IoTest {
         "9 differential pairs (gap 0.203 mm, 0.1 mm in 4 rule areas; width 0.205 mm; skew limit"
             + " 0.13 to 0.15 mm): routed as pairs; reported on after"
             + " the routing",
-        to.etc.rr.cli.Cli.pairsNote(pairs));
+        to.etc.rr.SetUp.pairsNote(pairs));
     assertTrue(
         design.kicad.contains(
             "what 9 differential pairs ask (gap, width, skew limit) from their net classes and 3"
@@ -1407,8 +1407,13 @@ class IoTest {
     said = Dsn.readDsn(dsn).kicadProblems;
     assertEquals(1, said.size(), "" + said);
     assertTrue(said.get(0).startsWith("odd.kicad_pro could not be read ("), said.get(0));
-    // the settings' notes carry it as a warning, and the command line refuses the project
-    List<String> notes = new to.etc.rr.Settings().applyRules(Dsn.readDsn(dsn), dsn).notes();
+    // the window and the command line warn of it and refuse the project, unless the edge clearance is given
+    List<String> notes = new ArrayList<>();
+    var refused = org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class, () -> new to.etc.rr.Settings().applyRules(Dsn.readDsn(dsn), dsn, notes::add));
+    assertTrue(refused.getMessage().contains("odd.kicad_pro could not be read as a KiCad project"), refused.getMessage());
+    to.etc.rr.Settings given = new to.etc.rr.Settings();
+    given.edgeClearance = 0.3;
+    assertEquals(0.3, given.applyRules(Dsn.readDsn(dsn), dsn).edge());
     assertTrue(notes.stream().anyMatch(n -> n.startsWith("WARNING: odd.kicad_pro could not be read (")), "" + notes);
     Ran ran = cli(dsn, "--quiet", "--workers", "1");
     assertEquals(6, ran.status(), ran.out() + ran.err());

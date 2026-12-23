@@ -61,7 +61,12 @@ installed program's `lib/` or jar, else in your configuration folder. The file i
 hand: a key it does not know is ignored, a missing one takes its default.
 
 The command line takes its own options and does not read the window's settings; the routing is the same for
-the same settings and seed, whichever way it is started.
+the same settings and seed, whichever way it is started: both set the board's rules up by the same code.
+
+!w A KiCad board or project file beside the DSN that is there **and cannot be read** stops the routing, as it
+!w does on the command line: the message names the file. Mend or remove it. To route without a board file that
+!w cannot be read, switch on **Route without a board file that cannot be read** in the Rules tab; in place of a
+!w project file that cannot be read, give the copper-to-edge clearance there.
 
 ## With a session file to bring back
 

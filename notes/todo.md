@@ -481,10 +481,8 @@ is mended.
   the default, `hist` and `viaApart` off** (`18-review-3.md`, 03:12): `paths`, `restore`, `hold`, `catchUp` together: the bench byte for byte, the mainboard
   five seeds KiCad 11.0 open for 11.2, a draw; the default (`restore`'s fault was never seen, a guard).
   `hist` (14 and 16 open for 11) and `viaApart` (loses ETH_TRD1) stay off. In the code, the tests and `docs/switches/`; **T46 is done**, next is T47.
-- **T47. One set-up of the rules for the window and the command line** (C20). `Cli.prepare` and
-  `Settings.applyRules` differ (the edge clearance where the project ignores it, `--ignore-keepouts`, an
-  unreadable project file; options the window cannot reach: `--no-breakout`, `--pair`, `--heat`). The plugin
-  routes in the window, every measurement is made through the command line.
+- **T47. One set-up of the rules for the window and the command line** (C20). **Done 2026-12-23**: `SetUp`, used by
+  both; `SetUpTest` compares the two field by field on every bench board (`notes/18-review-3.md`, 09:45).
 - **T48. Rule fidelity** (C5, C6, F1 to F6). **Found 2026-12-22 (T43)**: `A.NetClass == 'X'` did not hold for a net of the
   classes `X,Default` (mended the same day); a zone's hole is read as filled, and as a zone of its own (F3); zones on
   `F&B.Cu` lose their settings (F9). The FAULT lines of `KicadFixturesTest` hold the last two and C5. (1) A custom rule whose condition is not understood applied as the

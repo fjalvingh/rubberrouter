@@ -875,9 +875,13 @@ public final class Kicad {
       // (ends that miss each other by a hair still close the outline)
       Geometry noded = Geo.union(lines);
       poly.add(noded);
+      // (the polygonizer gives them in no fixed order, each from any of its corners)
+      List<Geometry> found = new ArrayList<>();
       for (Object o : poly.getPolygons()) {
-        areas.add((Geometry) o);
+        found.add(((Geometry) o).norm());
       }
+      Collections.sort(found);
+      areas.addAll(found);
     }
     if (areas.isEmpty()) {
       return null;

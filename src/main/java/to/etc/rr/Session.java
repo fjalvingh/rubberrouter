@@ -8,10 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
-import to.etc.rr.board.Rules;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Dsn;
-import to.etc.rr.util.Num;
 
 /**
  * Running the router for a front end: on its own thread, with live events and cancel.
@@ -82,25 +80,7 @@ public final class Session {
               "warning",
               status.warning()));
       Design design = Dsn.readDsn(dsnPath);
-      Settings.Applied applied = settings.applyRules(design, dsnPath);
-      Rules rules = design.board.rules;
-      List<String> notes = new ArrayList<>(applied.notes());
-      notes.add(
-          0,
-          "rules: trace "
-              + Num.g(rules.traceWidth)
-              + " mm, clearance "
-              + Num.g(applied.clearance())
-              + " mm, via "
-              + rules.viasNote()
-              + " mm; "
-              + design.board.layers.size()
-              + " layers, "
-              + design.board.pads.size()
-              + " pads");
-      for (String text : notes) {
-        events.accept(event("note", "text", text));
-      }
+      SetUp.Wanted want = settings.applyRules(design, dsnPath, text -> events.accept(event("note", "text", text)));
       events.accept(event("board", "design", design));
       RoutingResult result =
           Router.routeBoard(design.board, routerArgs(settings).events(events::accept).resume(resume).stop(stop));
@@ -115,11 +95,15 @@ public final class Session {
               "seconds",
               ProgressEstimate.now() - start,
               "want",
-              new double[] {applied.clearance(), applied.edge()}));
+              new double[] {want.clearance(), want.edge()}));
     } catch (Parallel.Stopped stopped) {
       // cancelled: nothing more to say
     } catch (Throwable error) { // report, never die silently
       if (stop.isSet()) {
+        return;
+      }
+      if (error instanceof to.etc.rr.board.BadInput || error instanceof java.io.IOException && error.getMessage() != null) {
+        events.accept(event("error", "text", error.getMessage(), "trace", "")); // (the input's fault: no trace of ours)
         return;
       }
       StringWriter trace = new StringWriter();
