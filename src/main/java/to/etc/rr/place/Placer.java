@@ -1,0 +1,852 @@
+package to.etc.rr.place;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
+import java.util.stream.IntStream;
+import org.locationtech.jts.geom.Envelope;
+import org.locationtech.jts.geom.Geometry;
+import to.etc.rr.geom.Geo;
+import to.etc.rr.io.KicadParts;
+import to.etc.rr.io.KicadParts.PadAt;
+import to.etc.rr.io.KicadParts.Part;
+
+/**
+ * Places parts by their signal nets: a first arrangement for a person to go on from, not a finished
+ * one (the user, 2026-12-24: not autonomous, not perfect; the larger parts and the nets other than
+ * the power nets are what counts).
+ *
+ * <p>All parts with a signal net are moved, turned by quarters and exchanged at random, at first
+ * freely and then less and less (simulated annealing), for the least length of the signal nets, half
+ * the box round each net's pads, while overlaps cost more and more. Round each part room is kept for
+ * the traces of its signal pins. Then each part, the largest first, takes the nearest place where it
+ * really fits. Parts on power nets only (decoupling capacitors) come last, each beside a chip's pin
+ * on its supply.
+ *
+ * <p>A part keeps its side. The result is the same every time: the random numbers are seeded, and of
+ * {@link #STARTS} arrangements the shortest is taken.
+ */
+public final class Placer {
+  /** A part and where its origin goes (DSN coordinates), with KiCad's angle. */
+  public record Placed(Part part, double x, double y, double rotation) {}
+
+  /** {@code length}: of the signal nets, mm, over the parts on the board. */
+  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length) {}
+
+  private static final int STARTS = 4;
+
+  /** mm: the side of a cell of the map of what is taken. */
+  private static final double CELL = 0.25;
+
+  /** mm: a part's body keeps this from the edge and from the parts that stay. */
+  private static final double EDGE = 0.5;
+
+  private static final double GAP = 0.25;
+
+  /** mm of room round a part for each of its signal pins, and the most of it. */
+  private static final double PIN_ROOM = 0.025;
+
+  private static final double MOST_ROOM = 5.0;
+
+  /**
+   * How much of the free area the parts take with their room: the room for each pin is made as large as
+   * that allows, up to {@link #WIDEST} times. (With no more than {@link #PIN_ROOM} km11g-small, a board
+   * with much free area, was placed a third shorter than its designer's, and 48 of its connections
+   * could not be routed.)
+   */
+  private static final double FULL = 0.7;
+
+  private static final double WIDEST = 12.0;
+
+  /** mm: origins are put on this grid. */
+  private static final double GRID = 0.1;
+
+  /** A part to place, its pads about the middle of its body, for each quarter turn. */
+  private static final class Block {
+    final Part part;
+    final int side;
+
+    /** Of the body's middle from the part's origin, for each turn. */
+    final double[][] middle = new double[4][];
+
+    /** {half width, half height} of the body, for each turn. */
+    final double[][] half = new double[4][];
+
+    /** {x0, y0, x1, y1} about the middle of the pads that are on the other side (too); null: none. */
+    final double[][] through = new double[4][];
+
+    /** [turn][pad]{x, y}, of the pads on signal nets. */
+    final double[][][] pad = new double[4][][];
+
+    final int[] net;
+
+    /** {@link #net}, each once, sorted. */
+    private final int[] distinct;
+
+    double room;
+
+    /** Degrees the part is turned by first, to stand at a quarter turn. */
+    final double straight;
+
+    Block(Part part, Map<String, Integer> nets) {
+      this.part = part;
+      this.side = part.back() ? 1 : 0;
+      List<PadAt> on = part.at().stream().filter(p -> nets.containsKey(p.net())).toList();
+      net = on.stream().mapToInt(p -> nets.get(p.net())).toArray();
+      distinct = Arrays.stream(net).distinct().sorted().toArray();
+      // (a part that stands askew is put straight: its box would be twice its size)
+      straight = -(part.rotation() - 90.0 * Math.round(part.rotation() / 90.0));
+      Envelope e = new Envelope(straight(part.body()).getEnvelopeInternal());
+      if (!part.yard()) {
+        e.expandBy(GAP);
+      }
+      Envelope t = new Envelope();
+      for (PadAt p : part.at()) {
+        Envelope box = straight(p.box()).getEnvelopeInternal();
+        if (p.on(side)) {
+          e.expandToInclude(box);
+        }
+        if (p.on(1 - side)) {
+          t.expandToInclude(box);
+        }
+      }
+      double mx = (e.getMinX() + e.getMaxX()) / 2.0;
+      double my = (e.getMinY() + e.getMaxY()) / 2.0;
+      for (int r = 0; r < 4; r++) {
+        middle[r] = turn(mx - part.x(), my - part.y(), r);
+        half[r] =
+            r % 2 == 0
+                ? new double[] {e.getWidth() / 2.0, e.getHeight() / 2.0}
+                : new double[] {e.getHeight() / 2.0, e.getWidth() / 2.0};
+        if (!t.isNull()) {
+          double[] a = turn(t.getMinX() - mx, t.getMinY() - my, r);
+          double[] b = turn(t.getMaxX() - mx, t.getMaxY() - my, r);
+          through[r] =
+              new double[] {Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])};
+        }
+        pad[r] = new double[on.size()][];
+        for (int i = 0; i < pad[r].length; i++) {
+          double[] at = about(on.get(i));
+          pad[r][i] = turn(at[0], at[1], r);
+        }
+      }
+    }
+
+    private Geometry straight(Geometry g) {
+      return straight == 0.0 ? g : Geo.rotate(g, straight, part.x(), part.y());
+    }
+
+    /** A pad's place about the middle of the body, unturned. */
+    double[] about(PadAt p) {
+      Geometry g = straight(Geo.point(p.x(), p.y()));
+      return new double[] {
+        g.getCoordinate().x - part.x() - middle[0][0], g.getCoordinate().y - part.y() - middle[0][1]
+      };
+    }
+
+    int[] distinct() {
+      return distinct;
+    }
+
+    double area() {
+      return 4.0 * half[0][0] * half[0][1];
+    }
+  }
+
+  /** What is taken, on one side of the board: the sum of the taken cells below and left of each corner. */
+  private static final class Taken {
+    final int[][] sum;
+    final double x0;
+    final double y0;
+
+    Taken(boolean[][] cell, double x0, double y0) {
+      this.x0 = x0;
+      this.y0 = y0;
+      sum = new int[cell.length + 1][cell[0].length + 1];
+      for (int i = 0; i < cell.length; i++) {
+        for (int j = 0; j < cell[0].length; j++) {
+          sum[i + 1][j + 1] = sum[i][j + 1] + sum[i + 1][j] - sum[i][j] + (cell[i][j] ? 1 : 0);
+        }
+      }
+    }
+
+    /** mm2 taken of a box; what lies past the map is taken. */
+    double in(double ax, double ay, double bx, double by) {
+      int i0 = (int) Math.floor((ax - x0) / CELL);
+      int j0 = (int) Math.floor((ay - y0) / CELL);
+      int i1 = (int) Math.ceil((bx - x0) / CELL);
+      int j1 = (int) Math.ceil((by - y0) / CELL);
+      int all = Math.max(0, i1 - i0) * Math.max(0, j1 - j0);
+      int a = Math.clamp(i0, 0, sum.length - 1);
+      int b = Math.clamp(i1, 0, sum.length - 1);
+      int c = Math.clamp(j0, 0, sum[0].length - 1);
+      int d = Math.clamp(j1, 0, sum[0].length - 1);
+      int inside = (b - a) * (d - c);
+      return (all - inside + sum[b][d] - sum[a][d] - sum[b][c] + sum[a][c]) * CELL * CELL;
+    }
+  }
+
+  private final KicadParts board;
+  private final Map<String, Integer> nets = new LinkedHashMap<>();
+  private final Taken[] taken = new Taken[2];
+
+  /** {@link #taken} and the room for the traces of the parts that stay. */
+  private final Taken[] roomy = new Taken[2];
+
+  private final List<Part> stay;
+
+  /** {@link #taken} without the distances kept from the edge and the parts that stay. */
+  private final Taken[] bare = new Taken[2];
+  private final double free;
+
+  /** Of the parts that stay: {x0, y0, x1, y1} of each net's pads; null: none. */
+  private final double[][] fixed;
+
+  private Placer(KicadParts board, List<Part> stay, List<Part> move) {
+    this.board = board;
+    this.stay = stay;
+    Map<String, Integer> count = new LinkedHashMap<>();
+    for (List<Part> l : List.of(stay, move)) {
+      for (Part p : l) {
+        for (PadAt a : p.at()) {
+          if (!a.net().isEmpty() && !board.power.contains(a.net())) {
+            count.merge(a.net(), 1, Integer::sum);
+          }
+        }
+      }
+    }
+    count.forEach((n, k) -> {
+      if (k > 1) {
+        nets.put(n, nets.size());
+      }
+    });
+    fixed = new double[nets.size()][];
+    for (Part p : stay) {
+      for (PadAt a : p.at()) {
+        Integer n = nets.get(a.net());
+        if (n != null) {
+          fixed[n] = with(fixed[n], a.x(), a.y());
+        }
+      }
+    }
+    Envelope e = board.outline.getEnvelopeInternal();
+    for (int side = 0; side < 2; side++) {
+      taken[side] = map(side, EDGE, p -> GAP);
+      bare[side] = map(side, 0.0, p -> 0.0);
+    }
+    double most = 0;
+    for (Taken m : taken) {
+      most = Math.max(most, e.getArea() - m.in(e.getMinX(), e.getMinY(), e.getMaxX(), e.getMaxY()));
+    }
+    free = most;
+  }
+
+  /** mm of room round a part for its traces, {@code scale} times {@link #PIN_ROOM} a signal pin. */
+  private double room(Part p, double scale) {
+    long pins = p.at().stream().filter(a -> nets.containsKey(a.net())).count();
+    return GAP + Math.min(MOST_ROOM, scale * PIN_ROOM * pins);
+  }
+
+  /** What the edge, the closed areas and the parts that stay take, each part with {@code gap} round it. */
+  private Taken map(int side, double edge, java.util.function.ToDoubleFunction<Part> gap) {
+    Envelope e = board.outline.getEnvelopeInternal();
+    int w = (int) Math.ceil(e.getWidth() / CELL);
+    int h = (int) Math.ceil(e.getHeight() / CELL);
+    boolean[][] cell = new boolean[w][h];
+    for (boolean[] c : cell) {
+      Arrays.fill(c, true);
+    }
+    mark(cell, e, board.outline.buffer(-edge), false);
+    for (Geometry g : board.closed.get(side)) {
+      mark(cell, e, g, true);
+    }
+    for (Part p : stay) {
+      if (p.body() != null && p.back() == (side == 1)) {
+        mark(cell, e, p.body().buffer(Math.max(gap.applyAsDouble(p), p.yard() ? 0.0 : GAP)), true);
+      }
+      for (PadAt a : p.at()) {
+        if (a.on(side)) {
+          mark(cell, e, a.box().buffer(GAP), true);
+        }
+      }
+    }
+    return new Taken(cell, e.getMinX(), e.getMinY());
+  }
+
+  private static void mark(boolean[][] cell, Envelope at, Geometry g, boolean as) {
+    if (g.isEmpty()) {
+      return;
+    }
+    var in = new org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator(g);
+    Envelope e = g.getEnvelopeInternal();
+    int i0 = Math.max(0, (int) ((e.getMinX() - at.getMinX()) / CELL));
+    int j0 = Math.max(0, (int) ((e.getMinY() - at.getMinY()) / CELL));
+    int i1 = Math.min(cell.length, (int) ((e.getMaxX() - at.getMinX()) / CELL) + 1);
+    int j1 = Math.min(cell[0].length, (int) ((e.getMaxY() - at.getMinY()) / CELL) + 1);
+    for (int i = i0; i < i1; i++) {
+      for (int j = j0; j < j1; j++) {
+        var c =
+            new org.locationtech.jts.geom.Coordinate(at.getMinX() + (i + 0.5) * CELL, at.getMinY() + (j + 0.5) * CELL);
+        if (in.locate(c) != org.locationtech.jts.geom.Location.EXTERIOR) {
+          cell[i][j] = as;
+        }
+      }
+    }
+  }
+
+  /** x, y turned counterclockwise by {@code r} quarters. */
+  private static double[] turn(double x, double y, int r) {
+    return switch (r) {
+      case 0 -> new double[] {x, y};
+      case 1 -> new double[] {-y, x};
+      case 2 -> new double[] {-x, -y};
+      default -> new double[] {y, -x};
+    };
+  }
+
+  private static double[] with(double[] box, double x, double y) {
+    if (box == null) {
+      return new double[] {x, y, x, y};
+    }
+    box[0] = Math.min(box[0], x);
+    box[1] = Math.min(box[1], y);
+    box[2] = Math.max(box[2], x);
+    box[3] = Math.max(box[3], y);
+    return box;
+  }
+
+  /** One arrangement of the blocks. */
+  private final class Arrangement {
+    final Block[] blocks;
+    final double[] x;
+    final double[] y;
+    final int[] r;
+
+    /** Not on the board (yet): it does not count. */
+    final boolean[] off;
+
+    /** [net]: the pads on it, as block and pad index by turns. */
+    final int[][] on;
+
+    final double[] length;
+
+    Arrangement(Block[] blocks) {
+      this.blocks = blocks;
+      x = new double[blocks.length];
+      y = new double[blocks.length];
+      r = new int[blocks.length];
+      off = new boolean[blocks.length];
+      List<List<Integer>> at = new ArrayList<>();
+      for (int i = 0; i < nets.size(); i++) {
+        at.add(new ArrayList<>());
+      }
+      for (int b = 0; b < blocks.length; b++) {
+        for (int p = 0; p < blocks[b].net.length; p++) {
+          at.get(blocks[b].net[p]).add(b);
+          at.get(blocks[b].net[p]).add(p);
+        }
+      }
+      on = at.stream().map(l -> l.stream().mapToInt(i -> i).toArray()).toArray(int[][]::new);
+      length = new double[on.length];
+    }
+
+    double lengthOf(int net) {
+      double x0 = Double.POSITIVE_INFINITY;
+      double y0 = Double.POSITIVE_INFINITY;
+      double x1 = Double.NEGATIVE_INFINITY;
+      double y1 = Double.NEGATIVE_INFINITY;
+      double[] f = fixed[net];
+      if (f != null) {
+        x0 = f[0];
+        y0 = f[1];
+        x1 = f[2];
+        y1 = f[3];
+      }
+      int[] pads = on[net];
+      for (int i = 0; i < pads.length; i += 2) {
+        int b = pads[i];
+        if (off[b]) {
+          continue;
+        }
+        double[] p = blocks[b].pad[r[b]][pads[i + 1]];
+        double px = x[b] + p[0];
+        double py = y[b] + p[1];
+        x0 = Math.min(x0, px);
+        y0 = Math.min(y0, py);
+        x1 = Math.max(x1, px);
+        y1 = Math.max(y1, py);
+      }
+      return x1 < x0 ? 0.0 : x1 - x0 + y1 - y0;
+    }
+
+    double total() {
+      double sum = 0;
+      for (int n = 0; n < on.length; n++) {
+        length[n] = lengthOf(n);
+        sum += length[n];
+      }
+      return sum;
+    }
+
+    /** The lengths of the nets of a block (and of another; -1: none) as they are now. */
+    double around(int a, int b) {
+      double sum = 0;
+      for (int n : blocks[a].distinct()) {
+        sum += lengthOf(n);
+      }
+      if (b >= 0) {
+        for (int n : blocks[b].distinct()) {
+          if (Arrays.binarySearch(blocks[a].distinct(), n) < 0) {
+            sum += lengthOf(n);
+          }
+        }
+      }
+      return sum;
+    }
+
+    /** mm2 of block {@code b} on what is taken, and on the other blocks, both with {@code room} of their own. */
+    double overlap(int b, double room, int skip) {
+      Block k = blocks[b];
+      double hw = k.half[r[b]][0];
+      double hh = k.half[r[b]][1];
+      double g = k.room * room;
+      Taken[] map = room > 0 ? roomy : taken;
+      double sum = map[k.side].in(x[b] - hw, y[b] - hh, x[b] + hw, y[b] + hh);
+      double[] t = k.through[r[b]];
+      if (t != null) {
+        sum += map[1 - k.side].in(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3]);
+      }
+      for (int c = 0; c < blocks.length; c++) {
+        if (c == b || c == skip || off[c]) {
+          continue;
+        }
+        Block o = blocks[c];
+        double far = Math.max(g, o.room * room);
+        double[] oh = o.half[r[c]];
+        if (o.side == k.side) {
+          sum += common(x[b] - hw, y[b] - hh, x[b] + hw, y[b] + hh, x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], far);
+        } else {
+          double[] ot = o.through[r[c]];
+          if (t != null) {
+            sum += common(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3], x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], GAP);
+          }
+          if (ot != null) {
+            sum += common(x[b] - hw, y[b] - hh, x[b] + hw, y[b] + hh, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP);
+          }
+        }
+      }
+      return sum;
+    }
+
+    /** Whether block {@code b} lies free: {@link #overlap} is nothing, told as soon as it is not. */
+    boolean free(int b, double room, Taken[] map) {
+      Block k = blocks[b];
+      double[] h = k.half[r[b]];
+      double ax = x[b] - h[0];
+      double ay = y[b] - h[1];
+      double bx = x[b] + h[0];
+      double by = y[b] + h[1];
+      if (map[k.side].in(ax, ay, bx, by) > 0) {
+        return false;
+      }
+      double[] t = k.through[r[b]];
+      if (t != null && map[1 - k.side].in(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3]) > 0) {
+        return false;
+      }
+      for (int c = 0; c < blocks.length; c++) {
+        if (c == b || off[c]) {
+          continue;
+        }
+        Block o = blocks[c];
+        double[] oh = o.half[r[c]];
+        double dx = Math.abs(x[c] - x[b]) - oh[0] - h[0];
+        double dy = Math.abs(y[c] - y[b]) - oh[1] - h[1];
+        double far = Math.max(Math.max(k.room, o.room) * room, GAP);
+        if (dx >= far || dy >= far) {
+          continue;
+        }
+        if (o.side == k.side) {
+          if (common(ax, ay, bx, by, x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], Math.max(k.room, o.room) * room) > 0) {
+            return false;
+          }
+          continue;
+        }
+        double[] ot = o.through[r[c]];
+        if (t != null
+            && common(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3], x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], GAP) > 0) {
+          return false;
+        }
+        if (ot != null && common(ax, ay, bx, by, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP) > 0) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    /** Puts block {@code b} with its middle near x, y, its origin on the grid. */
+    void put(int b, double px, double py, int turn) {
+      double[] m = blocks[b].middle[turn];
+      x[b] = Math.round((px - m[0]) / GRID) * GRID + m[0];
+      y[b] = Math.round((py - m[1]) / GRID) * GRID + m[1];
+      r[b] = turn;
+    }
+  }
+
+  private static double common(
+      double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy, double far) {
+    double w = Math.min(bx, dx) - Math.max(ax, cx) + far;
+    double h = Math.min(by, dy) - Math.max(ay, cy) + far;
+    return w > 1e-9 && h > 1e-9 ? w * h : 0.0;
+  }
+
+  /** mm: the length of the signal nets with every part where it is now. */
+  public static double lengthNow(KicadParts board) {
+    double sum = 0;
+    for (double[] f : new Placer(board, board.parts, List.of()).fixed) {
+      sum += f == null ? 0.0 : f[2] - f[0] + f[3] - f[1];
+    }
+    return sum;
+  }
+
+  /** Places the parts {@code set} says are to be placed. */
+  public static Result place(KicadParts board, InitialSet set) {
+    List<Part> stay = set.entries.stream().filter(e -> !e.why().place && e.why() != InitialSet.Why.LEFT).map(InitialSet.Entry::part).toList();
+    List<Part> move = set.toPlace();
+    Placer p = new Placer(board, stay, move);
+    List<Part> feed = new ArrayList<>();
+    List<Part> none = new ArrayList<>();
+    List<Block> blocks = new ArrayList<>();
+    for (Part part : move) {
+      Block b = new Block(part, p.nets);
+      if (b.net.length > 0) {
+        blocks.add(b);
+      } else if (part.at().stream().anyMatch(a -> board.power.contains(a.net()))) {
+        feed.add(part);
+      } else {
+        none.add(part);
+      }
+    }
+    // the largest first, by which the last step keeps their places
+    blocks.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
+    return p.run(blocks, feed, none);
+  }
+
+  private Result run(List<Block> signal, List<Part> feed, List<Part> none) {
+    List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets)).toList());
+    feeders.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
+    room(signal, feeders);
+    Block[] blocks = java.util.stream.Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
+    int n = signal.size();
+    Arrangement best =
+        IntStream.range(0, STARTS)
+            .parallel()
+            .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
+            .toList()
+            .stream()
+            .min(Comparator.comparingInt((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
+            .orElseThrow();
+    beside(best, n, none);
+    List<Placed> placed = new ArrayList<>();
+    List<Part> noRoom = new ArrayList<>();
+    for (int b = 0; b < blocks.length; b++) {
+      Part part = blocks[b].part;
+      if (best.off[b]) {
+        if (!none.contains(part)) {
+          noRoom.add(part);
+        }
+      } else {
+        double[] m = blocks[b].middle[best.r[b]];
+        placed.add(new Placed(part, best.x[b] - m[0], best.y[b] - m[1], part.rotation() + blocks[b].straight + 90.0 * best.r[b]));
+      }
+    }
+    return new Result(placed, noRoom, none, best.total());
+  }
+
+  private static int missing(Arrangement a, int n) {
+    int k = 0;
+    for (int b = 0; b < n; b++) {
+      k += a.off[b] ? 1 : 0;
+    }
+    return k;
+  }
+
+  /** Each block's room for its traces, made smaller where the board would be too full with it. */
+  private void room(List<Block> signal, List<Block> feeders) {
+    double scale = WIDEST;
+    for (int i = 0; i < 40; i++) {
+      double[] need = new double[2];
+      for (List<Block> l : List.of(signal, feeders)) {
+        for (Block b : l) {
+          b.room = room(b.part, scale);
+          need[b.side] += (2.0 * b.half[0][0] + b.room) * (2.0 * b.half[0][1] + b.room);
+        }
+      }
+      double s = scale;
+      double kept = 0;
+      for (Part p : stay) {
+        kept += p.body() == null ? 0.0 : p.body().buffer(room(p, s)).getArea() - p.body().getArea();
+      }
+      if (Math.max(need[0], need[1]) + kept <= FULL * free || i == 39) {
+        for (int side = 0; side < 2; side++) {
+          roomy[side] = map(side, EDGE, p -> room(p, s));
+        }
+        return;
+      }
+      scale *= 0.85;
+    }
+  }
+
+  private Arrangement anneal(Block[] blocks, int n, SplittableRandom random) {
+    Arrangement a = new Arrangement(blocks);
+    for (int b = n; b < blocks.length; b++) {
+      a.off[b] = true;
+    }
+    Envelope e = board.outline.getEnvelopeInternal();
+    for (int b = 0; b < n; b++) {
+      a.x[b] = e.getMinX() + random.nextDouble() * e.getWidth();
+      a.y[b] = e.getMinY() + random.nextDouble() * e.getHeight();
+      a.r[b] = random.nextInt(4);
+    }
+    if (n == 0) {
+      return a;
+    }
+    double size = Math.max(e.getWidth(), e.getHeight());
+    double each = a.total() / n;
+    int rounds = 120;
+    int moves = (int) Math.clamp(n * 60L, 3000L, 40000L);
+    for (int round = 0; round < rounds; round++) {
+      double at = (double) round / (rounds - 1);
+      double heat = 0.5 * each * Math.pow(0.0005, at);
+      double reach = size * Math.pow(0.004, at);
+      double price = 0.3 * Math.pow(100.0, at);
+      for (int m = 0; m < moves; m++) {
+        int b = random.nextInt(n);
+        int c = -1;
+        double bx = a.x[b];
+        double by = a.y[b];
+        int br = a.r[b];
+        double kind = random.nextDouble();
+        if (kind < 0.15 && n > 1) {
+          c = random.nextInt(n);
+          if (c == b) {
+            continue;
+          }
+        }
+        double before = a.around(b, c) + price * (a.overlap(b, 1.0, c) + (c < 0 ? 0 : a.overlap(c, 1.0, b)));
+        double cx = 0;
+        double cy = 0;
+        if (c >= 0) {
+          cx = a.x[c];
+          cy = a.y[c];
+          before += price * pair(a, b, c);
+          a.x[b] = cx;
+          a.y[b] = cy;
+          a.x[c] = bx;
+          a.y[c] = by;
+        } else {
+          if (kind < 0.4) {
+            a.r[b] = (br + 1 + random.nextInt(3)) % 4;
+          }
+          if (kind >= 0.3) {
+            a.x[b] = Math.clamp(bx + (2.0 * random.nextDouble() - 1.0) * reach, e.getMinX(), e.getMaxX());
+            a.y[b] = Math.clamp(by + (2.0 * random.nextDouble() - 1.0) * reach, e.getMinY(), e.getMaxY());
+          }
+        }
+        double after = a.around(b, c) + price * (a.overlap(b, 1.0, c) + (c < 0 ? 0 : a.overlap(c, 1.0, b) + pair(a, b, c)));
+        if (after > before && random.nextDouble() >= Math.exp((before - after) / heat)) {
+          a.x[b] = bx;
+          a.y[b] = by;
+          a.r[b] = br;
+          if (c >= 0) {
+            a.x[c] = cx;
+            a.y[c] = cy;
+          }
+        }
+      }
+    }
+    settle(a, n);
+    return a;
+  }
+
+  /** The overlap of two blocks, which {@link Arrangement#overlap} was told to skip. */
+  private static double pair(Arrangement a, int b, int c) {
+    Block k = a.blocks[b];
+    Block o = a.blocks[c];
+    if (k.side != o.side) {
+      return 0.0;
+    }
+    double[] h = k.half[a.r[b]];
+    double[] g = o.half[a.r[c]];
+    return common(
+        a.x[b] - h[0], a.y[b] - h[1], a.x[b] + h[0], a.y[b] + h[1], a.x[c] - g[0], a.y[c] - g[1], a.x[c] + g[0],
+        a.y[c] + g[1], Math.max(k.room, o.room));
+  }
+
+  /** Each block, the largest first, to the nearest place where it fits; then all of them shorter where they can. */
+  private void settle(Arrangement a, int n) {
+    for (int b = 0; b < n; b++) {
+      a.off[b] = true;
+    }
+    for (int b = 0; b < n; b++) {
+      double px = a.x[b];
+      double py = a.y[b];
+      a.off[b] = false;
+      if (!fit(a, b, px, py, null)) {
+        a.off[b] = true;
+      }
+    }
+    for (int pass = 0; pass < 6; pass++) {
+      for (int b = 0; b < n; b++) {
+        if (a.off[b]) {
+          continue;
+        }
+        double step = pass < 3 ? 1.0 : 0.3;
+        double bx = a.x[b];
+        double by = a.y[b];
+        int br = a.r[b];
+        double most = a.around(b, -1);
+        double[] to = {bx, by, br};
+        double slack = a.overlap(b, 1.0, -1);
+        for (int t = 0; t < 4; t++) {
+          for (int i = -3; i <= 3; i++) {
+            for (int j = -3; j <= 3; j++) {
+              a.put(b, bx + i * step, by + j * step, t);
+              double l = a.around(b, -1);
+              if (l < most - 1e-6 && a.overlap(b, 0.0, -1) == 0.0 && a.overlap(b, 1.0, -1) <= slack + 1e-9) {
+                most = l;
+                to = new double[] {a.x[b], a.y[b], t};
+              }
+            }
+          }
+        }
+        a.x[b] = to[0];
+        a.y[b] = to[1];
+        a.r[b] = (int) to[2];
+      }
+    }
+  }
+
+  /**
+   * Puts block {@code b} at the free place nearest px, py: with its room for traces, or less of it, within 10 mm, else
+   * without it, else with its body up to the edge and to the parts that stay. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
+   */
+  private boolean fit(Arrangement a, int b, double px, double py, double[][] pull) {
+    int was = a.r[b];
+    double size = Math.max(board.outline.getEnvelopeInternal().getWidth(), board.outline.getEnvelopeInternal().getHeight());
+    for (int pass = 0; pass < 4; pass++) {
+      double room = pass == 0 ? 1.0 : pass == 1 ? 0.4 : 0.0;
+      Taken[] map = pass == 0 ? roomy : pass < 3 ? taken : bare;
+      double step = 0.5;
+      double far = room > 0 ? Math.min(10.0, size) : size;
+      for (int ring = 0; ring * step <= far; ring++) {
+        double best = Double.POSITIVE_INFINITY;
+        double[] to = null;
+        for (int i = -ring; i <= ring; i++) {
+          for (int j = -ring; j <= ring; j += Math.abs(i) == ring ? 1 : 2 * ring) {
+            for (int t = 0; t < 4; t++) {
+              int turn = (was + t) % 4;
+              double ox = pull == null ? 0.0 : pull[turn][0];
+              double oy = pull == null ? 0.0 : pull[turn][1];
+              a.put(b, px + i * step - ox, py + j * step - oy, turn);
+              if (a.free(b, room, map)) {
+                double cost = a.around(b, -1) + (pull == null ? 0.0 : Math.hypot(i, j) * step);
+                if (cost < best - 1e-9) {
+                  best = cost;
+                  to = new double[] {a.x[b], a.y[b], turn};
+                }
+              }
+            }
+          }
+        }
+        if (to != null) {
+          a.x[b] = to[0];
+          a.y[b] = to[1];
+          a.r[b] = (int) to[2];
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The parts on power nets only, from {@code n} on: each beside a pin on its supply, of the part with the
+   * fewest such neighbours for its pins, one of its own schematic sheet first. A try, no more.
+   */
+  private void beside(Arrangement a, int n, List<Part> none) {
+    record Pin(String part, String sheet, String net, double x, double y) {}
+    List<Pin> pins = new ArrayList<>();
+    for (Part p : stay) {
+      if (p.at().size() > 2) {
+        for (PadAt q : p.at()) {
+          if (board.power.contains(q.net())) {
+            pins.add(new Pin(p.reference(), p.sheet(), q.net(), q.x(), q.y()));
+          }
+        }
+      }
+    }
+    for (int b = 0; b < n; b++) {
+      Part p = a.blocks[b].part;
+      if (!a.off[b] && p.at().size() > 2) {
+        for (PadAt q : p.at()) {
+          if (board.power.contains(q.net())) {
+            double[] at = a.blocks[b].about(q);
+            at = turn(at[0], at[1], a.r[b]);
+            pins.add(new Pin(p.reference(), p.sheet(), q.net(), a.x[b] + at[0], a.y[b] + at[1]));
+          }
+        }
+      }
+    }
+    Map<String, Integer> size = new HashMap<>();
+    Map<String, Integer> perPart = new HashMap<>();
+    for (Pin p : pins) {
+      size.merge(p.net, 1, Integer::sum);
+      perPart.merge(p.part + "\0" + p.net, 1, Integer::sum);
+    }
+    Map<String, Integer> served = new HashMap<>();
+    Map<Pin, Integer> used = new HashMap<>();
+    for (int b = n; b < a.blocks.length; b++) {
+      Part part = a.blocks[b].part;
+      // (the supply is the net with the fewest pins: the other is the ground)
+      PadAt pad =
+          part.at().stream()
+              .filter(q -> size.containsKey(q.net()))
+              .min(Comparator.comparingInt(q -> size.get(q.net())))
+              .orElse(null);
+      if (pad == null) {
+        none.add(part); // (its supply is on no part on the board)
+        continue;
+      }
+      Pin to =
+          pins.stream()
+              .filter(p -> p.net.equals(pad.net()))
+              .min(
+                  Comparator.comparingInt((Pin p) -> p.sheet.equals(part.sheet()) ? 0 : 1)
+                      .thenComparingInt(p -> served.containsKey(p.part + "\0" + p.net) ? 1 : 0)
+                      .thenComparingDouble(
+                          p -> {
+                            String k = p.part + "\0" + p.net;
+                            return (served.getOrDefault(k, 0) + 1.0) / perPart.get(k);
+                          })
+                      .thenComparingInt(p -> used.getOrDefault(p, 0)))
+              .orElseThrow();
+      double[] at = a.blocks[b].about(pad);
+      double[][] pull = new double[4][];
+      for (int t = 0; t < 4; t++) {
+        pull[t] = turn(at[0], at[1], t);
+      }
+      a.off[b] = false;
+      if (fit(a, b, to.x, to.y, pull)) {
+        served.merge(to.part + "\0" + to.net, 1, Integer::sum);
+        used.merge(to, 1, Integer::sum);
+      } else {
+        a.off[b] = true;
+      }
+    }
+  }
+}

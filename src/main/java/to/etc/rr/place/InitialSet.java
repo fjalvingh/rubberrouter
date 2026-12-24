@@ -23,6 +23,8 @@ public final class InitialSet {
     LOCKED(false),
     ON_BOARD(false),
     NO_PADS(false),
+    /** To be placed by the rule, but not among those asked for. */
+    LEFT(false),
     NAMED(true),
     OUTSIDE(true);
 
@@ -52,15 +54,14 @@ public final class InitialSet {
    * reference, {@code *} standing for any characters.
    */
   public static InitialSet of(KicadParts board, List<String> move) {
+    return of(board, move, List.of());
+  }
+
+  /** As {@link #of(KicadParts, List)}; of the parts to place only those {@code only} names (empty: all). */
+  public static InitialSet of(KicadParts board, List<String> move, List<String> only) {
     InitialSet out = new InitialSet();
-    List<Pattern> named = new ArrayList<>();
-    for (String m : move) {
-      Pattern p = Pattern.compile(Pattern.quote(m).replace("*", "\\E.*\\Q"));
-      if (board.parts.stream().noneMatch(x -> p.matcher(x.reference()).matches())) {
-        throw new BadInput("no part of the board is named " + m);
-      }
-      named.add(p);
-    }
+    List<Pattern> named = patterns(board, move);
+    List<Pattern> wanted = patterns(board, only);
     for (Part part : board.parts) {
       boolean asked = named.stream().anyMatch(p -> p.matcher(part.reference()).matches());
       Geometry body = part.body();
@@ -82,9 +83,24 @@ public final class InitialSet {
       } else {
         why = Why.OUTSIDE;
       }
+      if (why.place && !only.isEmpty() && wanted.stream().noneMatch(p -> p.matcher(part.reference()).matches())) {
+        why = body.intersects(board.outline) ? Why.ON_BOARD : Why.LEFT;
+      }
       out.entries.add(new Entry(part, why));
     }
     out.checkNames();
+    return out;
+  }
+
+  private static List<Pattern> patterns(KicadParts board, List<String> names) {
+    List<Pattern> out = new ArrayList<>();
+    for (String m : names) {
+      Pattern p = Pattern.compile(Pattern.quote(m).replace("*", "\\E.*\\Q"));
+      if (board.parts.stream().noneMatch(x -> p.matcher(x.reference()).matches())) {
+        throw new BadInput("no part of the board is named " + m);
+      }
+      out.add(p);
+    }
     return out;
   }
 

@@ -14,27 +14,29 @@ import to.etc.rr.cli.Cli;
 import to.etc.rr.io.KicadParts;
 import to.etc.rr.io.KicadParts.Part;
 
-/**
- * The command line of the placement mode, {@code rr --place}. So far it only tells which parts it
- * would place ({@code --list}).
- */
+/** The command line of the placement mode, {@code rr --place}. */
 public final class PlaceCli {
   private PlaceCli() {}
 
   private static final String USAGE =
-      "usage: rr --place --list [--move REF[,REF...]] BOARD.kicad_pcb\n"
+      "usage: rr --place [--list] [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb\n"
           + "\n"
-          + "  --list        tell which parts stay and which are to be placed; nothing is written\n"
+          + "Places the parts that lie wholly outside the board (Edge.Cuts), the larger ones first in\n"
+          + "importance, drawn together by their signal nets. A part that is locked or touches the board\n"
+          + "stays where it is. Writes a session file for KiCad: File, Import, Specctra Session.\n"
+          + "\n"
+          + "  --list        only tell which parts stay and which are to be placed; nothing is written\n"
           + "  --move REFS   place these too although they are on the board (R1,C* ...); a locked part stays\n"
-          + "\n"
-          + "A part stays where it is when it is locked or touches the board; one wholly outside the\n"
-          + "outline (Edge.Cuts) is to be placed.\n";
+          + "  --only REFS   of the parts to place, only these; the others are left where they are\n"
+          + "  -o OUT.ses    the session to write (default: BOARD-placed.ses beside the board)\n";
 
   /** Runs the command; returns its exit status (those of {@link Cli}). */
   public static int main(List<String> argv, PrintStream out, PrintStream err) {
     String board = null;
     boolean list = false;
+    String output = null;
     List<String> move = new ArrayList<>();
+    List<String> only = new ArrayList<>();
     for (int i = 0; i < argv.size(); i++) {
       String a = argv.get(i);
       if (a.equals("--help") || a.equals("-h")) {
@@ -42,12 +44,14 @@ public final class PlaceCli {
         return 0;
       } else if (a.equals("--list")) {
         list = true;
-      } else if (a.equals("--move") && i + 1 < argv.size()) {
+      } else if ((a.equals("--move") || a.equals("--only")) && i + 1 < argv.size()) {
         for (String m : argv.get(++i).split(",")) {
           if (!m.isBlank()) {
-            move.add(m.strip());
+            (a.equals("--move") ? move : only).add(m.strip());
           }
         }
+      } else if (a.equals("-o") && i + 1 < argv.size()) {
+        output = argv.get(++i);
       } else if (a.startsWith("-") || board != null) {
         return wrong(err, "cannot take the argument " + a);
       } else {
@@ -60,9 +64,6 @@ public final class PlaceCli {
     if (!board.endsWith(".kicad_pcb")) {
       return wrong(err, "the placement needs the board file (.kicad_pcb), not " + board);
     }
-    if (!list) {
-      return wrong(err, "placing is not built yet: --list tells which parts would be placed");
-    }
     try {
       Switches.check();
     } catch (BadInput e) {
@@ -70,7 +71,27 @@ public final class PlaceCli {
     }
     try {
       KicadParts parts = KicadParts.read(Path.of(board));
-      tell(parts, InitialSet.of(parts, move), out);
+      InitialSet set = InitialSet.of(parts, move, only);
+      tell(parts, set, out);
+      out.printf(Locale.ROOT, "signal nets now: %.0f mm (half the box round each net's pads, summed)%n", Placer.lengthNow(parts));
+      if (!list && !set.toPlace().isEmpty()) {
+        Placer.Result r = Placer.place(parts, set);
+        String to = output != null ? output : board.substring(0, board.length() - ".kicad_pcb".length()) + "-placed.ses";
+        PlacementSes.write(Path.of(to), Path.of(board).getFileName().toString(), r.placed());
+        line(out, "placed", r.placed().stream().map(Placer.Placed::part).toList());
+        if (!r.noRoom().isEmpty()) {
+          line(out, "not placed, no room found", r.noRoom());
+        }
+        if (!r.noNets().isEmpty()) {
+          line(out, "not placed, no net says where", r.noNets());
+        }
+        out.printf(Locale.ROOT, "signal nets placed: %.0f mm%n", r.length());
+        if (parts.wired) {
+          out.println("note: the board has tracks or vias; the placing does not look at them");
+        }
+        out.println("wrote " + to);
+        return r.noRoom().isEmpty() ? 0 : 1;
+      }
       return 0;
     } catch (IOException | RuntimeException | Error e) {
       return Cli.failed(e, err);
@@ -98,6 +119,9 @@ public final class PlaceCli {
     line(out, "stay, without pads", set.of(InitialSet.Why.NO_PADS));
     line(out, "to place, outside the board", set.of(InitialSet.Why.OUTSIDE));
     line(out, "to place, named", set.of(InitialSet.Why.NAMED));
+    if (!set.of(InitialSet.Why.LEFT).isEmpty()) {
+      line(out, "left outside, not named by --only", set.of(InitialSet.Why.LEFT));
+    }
     if (!set.overEdge.isEmpty()) {
       line(out, "note: stay, though partly past the edge", set.overEdge);
     }

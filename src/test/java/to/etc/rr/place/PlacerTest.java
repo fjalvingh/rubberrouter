@@ -1,0 +1,151 @@
+package to.etc.rr.place;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.locationtech.jts.geom.Geometry;
+import to.etc.rr.geom.Geo;
+import to.etc.rr.io.KicadParts;
+import to.etc.rr.io.KicadParts.Part;
+
+/** Where the placer puts parts, on small boards. */
+class PlacerTest {
+  @TempDir Path tmp;
+
+  private static String edge(double w, double h) {
+    return "(gr_rect (start 0 0) (end " + w + " " + h + ") (layer \"Edge.Cuts\"))\n";
+  }
+
+  /** A part of w x h with a pad left and right of its middle, 1 mm wide. */
+  private static String part(String ref, double x, double y, double turned, double w, double h, String a, String b, String side) {
+    String s = side + ".Cu";
+    return "(footprint \"P\" (layer \"" + s + "\") (at " + x + " " + y + " " + turned + ")"
+        + " (property \"Reference\" \"" + ref + "\")"
+        + " (fp_rect (start " + -w / 2 + " " + -h / 2 + ") (end " + w / 2 + " " + h / 2 + ") (layer \"" + side + ".CrtYd\"))"
+        + pad(1, -w / 2 + 0.6, turned, a, s) + pad(2, w / 2 - 0.6, turned, b, s) + ")\n";
+  }
+
+  private static String pad(int n, double u, double turned, String net, String layer) {
+    return " (pad \"" + n + "\" smd rect (at " + u + " 0 " + turned + ") (size 1 1) (layers \"" + layer + "\")"
+        + (net.isEmpty() ? "" : " (net \"" + net + "\")") + ")";
+  }
+
+  private Placer.Result place(String... items) throws Exception {
+    KicadParts b = read(items);
+    return Placer.place(b, InitialSet.of(b, List.of()));
+  }
+
+  private KicadParts read(String... items) throws Exception {
+    Path p = tmp.resolve("b.kicad_pcb");
+    Files.writeString(p, "(kicad_pcb (version 20241229)\n" + String.join("", items) + ")\n");
+    return KicadParts.read(p);
+  }
+
+  private static Geometry body(Placer.Placed p) {
+    Part q = p.part();
+    Geometry g = Geo.rotate(q.body(), p.rotation() - q.rotation(), q.x(), q.y());
+    return Geo.translate(g, p.x() - q.x(), p.y() - q.y());
+  }
+
+  @Test
+  void aPartGoesToTheOneItIsJoinedTo() throws Exception {
+    Placer.Result r =
+        place(
+            edge(100, 60),
+            part("J1", 90, 50, 0, 6, 4, "A", "B", "F"),
+            part("J2", 10, 10, 0, 6, 4, "C", "D", "F"),
+            part("R1", 200, 10, 0, 4, 2, "A", "B", "F"),
+            part("R2", 210, 10, 0, 4, 2, "C", "D", "F"));
+    assertEquals(2, r.placed().size());
+    for (Placer.Placed p : r.placed()) {
+      boolean first = p.part().reference().equals("R1");
+      assertTrue(Geo.hypot(p.x() - (first ? 90 : 10), p.y() + (first ? 50 : 10)) < 8, p.part().reference() + " at " + p.x() + ", " + p.y());
+    }
+  }
+
+  @Test
+  void partsLieOnTheBoardFreeOfEachOther() throws Exception {
+    List<String> items = new ArrayList<>(List.of(edge(40, 30), part("J1", 20, 15, 30, 10, 6, "N0", "N1", "F")));
+    for (int i = 0; i < 14; i++) {
+      // (some stand askew where they wait, some on the back)
+      items.add(part("U" + i, 100 + 10 * i, 0, i % 3 == 0 ? 45 : 0, 5 + i % 3, 3, "N" + i, "N" + (i + 1), i % 5 == 0 ? "B" : "F"));
+    }
+    KicadParts b = read(items.toArray(new String[0]));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(14, r.placed().size());
+    for (int i = 0; i < 14; i++) {
+      Placer.Placed p = r.placed().get(i);
+      Geometry g = body(p);
+      assertTrue(b.outline.covers(g), p.part().reference());
+      assertEquals(0.0, Math.abs(p.rotation() % 90.0), 1e-9);
+      if (!p.part().back()) {
+        assertFalse(g.intersects(b.parts.get(0).body()), p.part().reference() + " on J1");
+      }
+      for (Placer.Placed q : r.placed().subList(i + 1, 14)) {
+        assertFalse(p.part().back() == q.part().back() && g.intersects(body(q)), p.part().reference() + " on " + q.part().reference());
+      }
+    }
+    // the same again
+    assertEquals(r.placed(), Placer.place(b, InitialSet.of(b, List.of())).placed());
+  }
+
+  @Test
+  void theLengthToldIsThatOfTheNewPlaces() throws Exception {
+    Placer.Result r =
+        place(edge(50, 50), part("J1", 10, 10, 0, 6, 4, "A", "GND", "F"), part("R1", 200, 10, 45, 4, 2, "A", "GND", "F"));
+    Placer.Placed p = r.placed().get(0);
+    double a = Math.toRadians(p.rotation());
+    double x = p.x() - 1.4 * Math.cos(a);
+    double y = p.y() - 1.4 * Math.sin(a);
+    // (J1's pad 1 is at 7.6, -10; the ground does not count)
+    assertEquals(Math.abs(x - 7.6) + Math.abs(y + 10), r.length(), 1e-6);
+  }
+
+  @Test
+  void whatCannotBePlacedIsTold() throws Exception {
+    Placer.Result r =
+        place(
+            edge(20, 20),
+            part("J1", 10, 10, 0, 6, 4, "A", "GND", "F"),
+            part("U1", 200, 10, 0, 30, 4, "A", "GND", "F"),
+            part("U2", 250, 10, 0, 4, 2, "", "", "F"),
+            part("C1", 260, 10, 0, 4, 2, "GND", "GND", "F"));
+    assertEquals(List.of("U1"), r.noRoom().stream().map(Part::reference).toList());
+    // (U2 has no net; no part with a supply to feed is on the board for C1)
+    assertEquals(List.of("U2", "C1"), r.noNets().stream().map(Part::reference).toList());
+    assertTrue(r.placed().isEmpty());
+  }
+
+  @Test
+  void aCapacitorOfASupplyGoesBesideAChipOnIt() throws Exception {
+    String chip = part("U1", 30, 30, 0, 6, 4, "A", "GND", "F");
+    chip = chip.substring(0, chip.lastIndexOf(')')) + pad(3, 0, 0, "+3V3", "F.Cu") + ")\n";
+    // (five pads and more of a supply's name make a supply)
+    String[] more = new String[4];
+    for (int i = 0; i < 4; i++) {
+      more[i] = part("C" + (i + 2), 5 + 6 * i, 5, 0, 4, 2, "+3V3", "GND", "F");
+    }
+    Placer.Result r = place(edge(60, 60), chip, String.join("", more), part("C1", 200, 10, 0, 4, 2, "+3V3", "GND", "F"));
+    Placer.Placed p = r.placed().get(0);
+    assertTrue(Geo.hypot(p.x() - 30, p.y() + 30) < 6, p.x() + ", " + p.y());
+  }
+
+  @Test
+  void theSessionNamesOnlyThePlacedParts() throws Exception {
+    Placer.Result r =
+        place(edge(50, 50), part("J1", 10, 10, 0, 6, 4, "A", "B", "F"), part("R1", 200, 10, 0, 4, 2, "A", "B", "B"));
+    Path to = tmp.resolve("p.ses");
+    PlacementSes.write(to, "b", r.placed());
+    String ses = Files.readString(to);
+    assertTrue(ses.contains("(place \"R1\" "), ses);
+    assertTrue(ses.contains(" back "), ses);
+    assertFalse(ses.contains("J1"), ses);
+  }
+}

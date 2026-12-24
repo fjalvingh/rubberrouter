@@ -12,15 +12,22 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 2. **The first version requires a board outline** (Edge.Cuts), and refuses a board without one. Later a size may be given
    (`--board 100x80`; only locked parts then count as placed). A size rr finds itself is a project of its own.
 
+3. **It need not be autonomous nor perfect** (the user, 2026-12-24): "Decoupling caps can be a try but it is really [not]
+   important; more important are larger components, and components over nets other than the power nets." So: no marks for
+   capacitors, no reading of the schematic; the parts are placed by their signal nets, and capacitors last, beside a chip's
+   supply pin.
+
 Mine, not asked: a part **without pads** (a logo) is never placed, and stays wherever it is.
 
 ## The steps
 
 1. *Done:* the initial set (`io.KicadParts`, `place.InitialSet`, `place.PlaceCli`): `rr --place --list [--move R1,C*] BOARD.kicad_pcb`
    tells which parts stay and which are to be placed.
-2. *Next:* what belongs together. A decoupling capacitor is on 3V3 and GND: the nets do not say which chip it serves.
-3. The placing itself, and the session that carries it back.
-4. The measure: parts taken off the boards we have, placed again, routed with rr, and read against the designer's placement.
+2. *Built, a first version:* the placing (`place.Placer`) and the session that carries it back (`place.PlacementSes`):
+   `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
+3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48), pairs (the placer does not know them),
+   text on copper (not kept clear of). Then the plugin's button.
+4. The documentation (`docs/using/`), when the user has tried it.
 
 ## Journal
 
@@ -44,3 +51,64 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
 - On the boards as they are, none is.
 - The router is untouched by it: the suite 510 tests, all passing; the twelve bench boards the reference's sessions byte for byte; KiCad's
   check as recorded on all twelve (`runs/place-1`).
+
+### 2026-12-24: which chip a decoupling capacitor belongs to, told without positions (`tools/cap_hosts.py`)
+
+Fourteen finished boards (rp2040-devboard-locked is rp2040-devboard again; km11g-small and -big are kin). Taken: a capacitor between
+a ground net and a net X with chips on it. The designer's choice is taken to be the chip with the pad on X nearest to it. Equal
+capacitors (net, value, footprint) are interchangeable, so compared is how many each chip gets.
+
+- **On 164 the net has one chip** and decides by itself. (113 of them stand within 5 mm of it.)
+- **On 460 it has several**; 378 stand within 5 mm of one, the rest are bulk or belong elsewhere. Of the 378 right:
+
+| Boards | Capacitors | sheet, then pins | pins only | all to the largest chip |
+|---|---|---|---|---|
+| several sheets (Glasgow, mainboard, stm32h7, ulx3s) | 306 | 240 (78 %) | 190 (62 %) | 62 (20 %) |
+| one sheet (eight boards) | 72 | 54 (75 %) | 54 (75 %) | 38 (53 %) |
+| all | 378 | **294 (78 %)** | 244 (65 %) | 100 (26 %) |
+
+- Each chip gets one first, then by the number of its pads on X. The rule was fixed before the first run; only the counting was
+  corrected after it (equal capacitors were compared sheet by sheet: stm32h7's eight equal RAM chips gave 39 of 66, now 52).
+- **The misses:** small capacitors 81 % right, those of 2.2 uF and more 63 %. The large chip gets too few: the mainboard's FPGA U1 5
+  too few, its regulators U6 and U7 5 too many (a regulator's sheet holds the FPGA's capacitors; and a chip drawn on several
+  sheets has only one of them in the `.kicad_pcb`), Glasgow's U8 6 too few.
+- **26 of 203 chip supplies** that have a capacitor from the designer get none by the rule.
+- "Nearest" is itself not always what was meant: 57 of the 378 have a second chip less than 1 mm further (47 on stm32h7).
+- So: good enough to start a placement from, not to bind a capacitor to a chip for good. The placing may exchange equal capacitors.
+
+### 2026-12-24: the first placer (`place.Placer`)
+
+**How:** every part with a signal net is moved, turned by quarters and exchanged at random, less and less (simulated annealing, four
+seeded starts, the best taken: the same result every time), for the least half-perimeter of the signal nets, overlaps costing more
+and more. Then each part, the largest first, takes the nearest place where it fits. Power nets do not pull (grounds; and nets of five
+pads or more with a zone, a power pin or a supply's name). Parts on power nets only come last, each beside a supply pin. A part keeps its
+side. A part without any net that says where, or without room, is left and named.
+
+**Measured** on 14 finished boards: all parts but connectors, switches, holes, locked ones and those over the edge taken (`--move`) and placed
+again, the session imported by KiCad, the board checked by KiCad.
+
+- Every placed part is where the session says, turned and on its side; 80 locked tracks on rp2040-devboard-locked outlive the import.
+- The signal nets against the designer's: km11g-small 85 %, km11g-big 90, juno 75, pic-programmer 72, pico-vga 93, rp2040-devboard 84,
+  rp2040-minimal 95, rp2350 97, ulx3s 91, Glasgow 95, the mainboard 82, PocketBeagle 103.
+- New in KiCad's check: nothing on nine boards; on juno, pic-programmer and rp2350 one to three clearances to text on copper or a fiducial.
+  **lily58 (U1) and stm32h7 (U2, U4) have no room for one or two large parts**, which stay where they were, under the others.
+- 1 to 6 s a board, Glasgow (715 parts) and the mainboard (530) about 80 to 95 s on the busy machine.
+
+**Shorter is not better.** The first version kept 0.025 mm of room for each signal pin; km11g-small came out at 68 % of the designer's
+length, and rr left 48 of 258 connections open where the designer's placement has none. Two changes: the room grows until the parts
+take 70 % of the free area (`FULL`), and the parts that stay get it too (the chips stood against the edge connector). Open, one
+variant (`--portfolio 1`, `pairs.stop=false`):
+
+| Board | Designer's | Room by free area | and at the parts that stay, 50 % | 70 % |
+|---|---|---|---|---|
+| km11g-small | 0 of 245 | 32 of 270 | 5 of 257 | 5 of 259 |
+| juno-chorus | 0 of 297 | 0 | 1 of 297 | 0 of 299 |
+| rp2040-minimal | 0 of 79 | 1 of 81 | 0 of 82 | 0 of 80 |
+| pico-vga | (0 of 92, the bench) | - | 0 of 93 | 0 of 96 |
+| rp2350-pico2-bb48 | 23 of 152 | 32 to 39 | 41 of 157 | 41 of 157 |
+
+One run each: a direction, not a judgement. rp2040-devboard's routings were stopped or not awaited (over nine minutes; its USB pair could not
+be laid on the first version's placement). ulx3s, km11g-big, Glasgow and the mainboard have not been routed from a placement.
+
+The router is untouched: the suite 517 tests, all passing; the twelve bench boards the reference's sessions byte for byte; KiCad's check as
+recorded on all twelve (`runs/place-2`).

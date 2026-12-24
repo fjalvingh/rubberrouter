@@ -73,6 +73,17 @@ class InitialSetTest {
   }
 
   @Test
+  void onlySomeOfThePartsToPlace() throws Exception {
+    InitialSet s =
+        InitialSet.of(
+            KicadParts.read(file(EDGE, part("R1", 110, 110, ""), part("R2", 160, 110, ""), part("U1", 170, 110, ""))),
+            List.of(),
+            List.of("U*"));
+    assertEquals(List.of("U1"), refs(s.toPlace()));
+    assertEquals(List.of("R2"), refs(s.of(InitialSet.Why.LEFT)));
+  }
+
+  @Test
   void aNamedPartIsPlacedUnlessLocked() throws Exception {
     String[] board = {
       EDGE, part("C1", 110, 110, ""), part("C2", 110, 120, "(locked yes)"), part("R.1", 120, 110, "")
@@ -132,7 +143,7 @@ class InitialSetTest {
     String board = file(EDGE, part("R2", 160, 110, "")).toString();
     assertEquals(0, PlaceCli.main(List.of("--list", board), to, to));
     assertTrue(said.toString(StandardCharsets.UTF_8).contains("to place, outside the board: 1 (R2)"));
-    assertEquals(2, PlaceCli.main(List.of(board), to, to));
+    assertEquals(2, PlaceCli.main(List.of("--nothing", board), to, to));
     assertEquals(2, PlaceCli.main(List.of("--list", "x.dsn"), to, to));
     assertEquals(6, PlaceCli.main(List.of("--list", tmp.resolve("no.kicad_pcb").toString()), to, to));
   }

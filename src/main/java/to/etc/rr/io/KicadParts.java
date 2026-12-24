@@ -5,7 +5,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Polygon;
@@ -45,13 +51,42 @@ public final class KicadParts {
       double rotation,
       int pads,
       Geometry body,
-      boolean yard) {}
+      boolean yard,
+      List<PadAt> at) {}
+
+  /** A pad: its net ("" for none), its middle, the box round it, and whether it is on the front and on the back. */
+  public record PadAt(String net, double x, double y, Geometry box, boolean front, boolean back) {
+    /** Whether it is on side 0 (front) or 1 (back). */
+    public boolean on(int side) {
+      return side == 0 ? front : back;
+    }
+  }
 
   /** The parts, in the file's order. */
   public final List<Part> parts = new ArrayList<>();
 
   /** The board less its cutouts; several polygons where it is drawn in pieces. */
   public Geometry outline;
+
+  /**
+   * Nets that feed parts and do not say where they go: grounds, and those with {@link #FEW} pads or
+   * more that have a copper zone, a pin that takes or gives power, or a supply's name. (A smaller
+   * one, such as a regulator's switched output, does say it.)
+   */
+  public final Set<String> power = new LinkedHashSet<>();
+
+  /** Rule areas that keep parts out, front and back. */
+  public final List<List<Geometry>> closed = List.of(new ArrayList<>(), new ArrayList<>());
+
+  /** The board has tracks or vias. */
+  public boolean wired;
+
+  static final int FEW = 5;
+
+  private static final Pattern GROUND = Pattern.compile("(.*[/_])?[A-Z]*(GND|VSS)[A-Z0-9]*");
+
+  private static final Pattern SUPPLY =
+      Pattern.compile("(.*/)?([+-]\\d.*|\\d+V\\d*|VCC.*|VDD.*|VEE.*|VBUS.*|VBAT.*|VIN|VOUT|V\\d.*)");
 
   private KicadParts() {}
 
@@ -60,6 +95,8 @@ public final class KicadParts {
     String name = path.getFileName().toString();
     KicadParts out = new KicadParts();
     List<Geometry> edge = new ArrayList<>();
+    Map<String, Integer> count = new LinkedHashMap<>();
+    Set<String> feeds = new LinkedHashSet<>();
     try {
       List<Object> root = Dsn.parseSexpr(Dsn.readText(path));
       if (root.isEmpty() || !"kicad_pcb".equals(root.get(0))) {
@@ -69,7 +106,21 @@ public final class KicadParts {
       for (List<Object> item : Kicad.children(root, null)) {
         String kind = Dsn.str(item.get(0));
         if (kind.equals("footprint") || kind.equals("module")) {
-          out.parts.add(part(item, edge));
+          Part part = part(item, edge);
+          out.parts.add(part);
+          for (PadAt p : part.at()) {
+            count.merge(p.net(), 1, Integer::sum);
+          }
+          for (List<Object> pad : Kicad.children(item, "pad")) {
+            List<Object> type = Kicad.child(pad, "pintype");
+            if (type != null && Dsn.str(type.get(1)).startsWith("power_")) {
+              feeds.add(net(pad));
+            }
+          }
+        } else if (kind.equals("zone")) {
+          out.zone(item, board, feeds);
+        } else if (kind.equals("segment") || kind.equals("via") || kind.equals("arc")) {
+          out.wired = true;
         } else if (kind.startsWith("gr_") && Kicad.layers(item).contains("Edge.Cuts")) {
           add(edge, line(item, board, kind));
         }
@@ -78,6 +129,14 @@ public final class KicadParts {
       throw e;
     } catch (IllegalArgumentException | IndexOutOfBoundsException | ClassCastException | NullPointerException e) {
       throw new BadInput(name + " could not be read (" + Kicad.said(e) + ")");
+    }
+    count.remove("");
+    for (Map.Entry<String, Integer> e : count.entrySet()) {
+      String net = e.getKey().toUpperCase(Locale.ROOT);
+      if (GROUND.matcher(net).matches()
+          || (e.getValue() >= FEW && (feeds.contains(e.getKey()) || SUPPLY.matcher(net).matches()))) {
+        out.power.add(e.getKey());
+      }
     }
     if (edge.isEmpty()) {
       throw new BadInput(
@@ -90,6 +149,39 @@ public final class KicadParts {
           name + ": the board outline (the layer Edge.Cuts) does not close; KiCad's design rules check shows where");
     }
     return out;
+  }
+
+  /** A copper zone's net, or a rule area that keeps parts out. */
+  private void zone(List<Object> item, Kicad.Place board, Set<String> feeds) {
+    List<Object> keepout = Kicad.child(item, "keepout");
+    if (keepout == null) {
+      List<Object> attr = Kicad.child(item, "attr");
+      List<Object> name = Kicad.child(item, "net_name");
+      List<Object> net = name != null ? name : Kicad.child(item, "net");
+      if ((attr == null || Kicad.child(attr, "teardrop") == null) && net != null && net.size() > 1) {
+        feeds.add(Dsn.str(net.get(net.size() - 1)));
+      }
+      return;
+    }
+    List<Object> parts = Kicad.child(keepout, "footprints");
+    if (parts == null || !"not_allowed".equals(parts.get(1))) {
+      return;
+    }
+    List<String> on = Kicad.layers(item);
+    for (List<Object> poly : Kicad.children(item, "polygon")) {
+      Geometry g = line(poly, board, "gr_poly");
+      for (int side = 0; g != null && side < 2; side++) {
+        if (on.contains(side == 0 ? "F.Cu" : "B.Cu") || on.contains("*.Cu") || on.contains("F&B.Cu")) {
+          closed.get(side).add(Geo.buffer(g, 0));
+        }
+      }
+    }
+  }
+
+  /** A pad's net, {@code (net 5 "GND")} or {@code (net "GND")}; "" for none. */
+  private static String net(List<Object> pad) {
+    List<Object> net = Kicad.child(pad, "net");
+    return net == null || net.size() < 2 ? "" : Dsn.str(net.get(net.size() - 1));
   }
 
   private static void add(List<Geometry> to, Geometry g) {
@@ -123,10 +215,17 @@ public final class KicadParts {
     }
     List<Geometry> yard = new ArrayList<>();
     List<Geometry> drawn = new ArrayList<>();
+    List<PadAt> pads = new ArrayList<>();
     for (List<Object> x1 : Kicad.children(item, null)) {
       String kind = Dsn.str(x1.get(0));
       if (kind.equals("pad")) {
-        drawn.add(pad(x1, place));
+        Geometry box = pad(x1, place);
+        drawn.add(box);
+        boolean hole = x1.size() > 2 && Dsn.str(x1.get(2)).endsWith("thru_hole");
+        List<String> on = Kicad.layers(x1);
+        boolean both = hole || on.contains("*.Cu") || on.contains("F&B.Cu");
+        pads.add(
+            new PadAt(net(x1), box.getCentroid().getX(), box.getCentroid().getY(), box, both || on.contains("F.Cu"), both || on.contains("B.Cu")));
         continue;
       }
       if (!kind.startsWith("fp_") || kind.startsWith("fp_text")) {
@@ -160,7 +259,8 @@ public final class KicadParts {
         angle,
         Kicad.children(item, "pad").size(),
         body,
-        closed);
+        closed,
+        pads);
   }
 
   /** {@code (locked yes)}, or the bare word {@code locked} of KiCad 7 and before. */

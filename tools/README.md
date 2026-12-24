@@ -30,6 +30,7 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `starved.py RUNDIR/kicad BOARD` | KiCad's starved thermals by net, layer and pad kind, and what stands at each pad |
 | `grp.py BOARD.kicad_pcb NET`, `zoneclr.py`, `thermals.py` | A net's pad groups as KiCad joins them; the clearance the fill really keeps; pads in a fill by shape |
 | `ball.py BOARD.kicad_pcb REF PAD...` | What each pad is joined to directly |
+| `cap_hosts.py` | how well a rule without positions tells which chip a decoupling capacitor belongs to (`notes/19-placement.md`) |
 | `narrow_check.py` | Where a wide connection was narrowed, and by what right |
 
 ## A run's own figures
