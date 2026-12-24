@@ -171,8 +171,12 @@ branch to the next, and the pieces a trace was drawn in (a way out, the route, a
    straight piece joins it to each trace that ended on it, and to the pad. A via wholly inside a pad several times
    its size stays: that is a thermal pad's via, put there on purpose.
 4. **Traces are pulled straight.** Any stretch of a run, up to 25 mm long, is replaced by a straight piece where that
-   fits and is shorter. This also takes the kinks where two pieces of a trace met.
-5. **Corners are rounded**, as after the routing, and now also where the joints were.
+   fits and is shorter. This also takes the kinks where two pieces of a trace met. The piece runs on, past those
+   25 mm too, to where it touches what is in its way, so that it leads into the arc round it.
+5. **Corners are rounded**, as after the routing, and now also where the joints were, and the gentle ones (from 1.5
+   degrees) that are not a curve's own. A wide curve drawn in coarse steps is cut finer, so that it is written as an arc.
+   Where a turn between two straight pieces was drawn in several small arcs and pieces, one arc takes their place
+   if one fits.
 6. **No plane may come apart.** A straight trace can cut the fill of a plane or pour between two of its pads, which
    the board's rules do not show. The fill is estimated before and after; where a net has more connections open after,
    the runs that did it are found and put back as they were.

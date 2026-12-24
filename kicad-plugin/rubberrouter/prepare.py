@@ -9,7 +9,8 @@ names a place for the custom rules, such as a neck-down at a part's pins) is tak
 export, since the export writes every rule area as an area traces may not enter; the board file itself
 keeps them, and the router reads them from it for the rules that name them. Tracks and vias stay: the
 router keeps the locked ones and routes the rest afresh. Prints one line; exit status 0 if the DSN was
-written.
+written. KiCad's own teardrops are taken out too: the export writes each of them as a plane, and they are drawn
+again on the new traces.
 """
 import os
 import sys
@@ -28,6 +29,8 @@ def main():
     names = sorted(set(z.GetZoneName() or "(unnamed)" for z in scoping))
     for z in scoping:
         board.Remove(z)
+    for z in [z for z in board.Zones() if z.IsTeardropArea()]:
+        board.Remove(z)  # (KiCad exports each as a plane)
     ok = pcbnew.ExportSpecctraDSN(board, dsn)
     pads = sum(len(list(f.Pads())) for f in board.GetFootprints())
     print(

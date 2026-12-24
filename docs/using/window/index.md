@@ -81,6 +81,8 @@ program can too:
   it back later);
 - **Export SES** writes `board.ses` without asking for a name;
 - with `--notes`, bringing the routing back writes the notes on it too, as `rr --notes` does;
+- `--no-ses-teardrops` leaves the teardrops out of `board.ses`, `--ses-teardrops` writes them as short tracks, whatever
+  the setting *Write teardrops to the SES* says (which stays as it is);
 - closing the window with a routing not yet brought back asks whether to bring it back first, close without,
   or stay.
 

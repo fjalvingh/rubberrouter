@@ -77,6 +77,7 @@ public final class MainWindow {
 
   public final String settingsPath;
   public Settings settings;
+  private Boolean sesTeardrops; // (given by who opened the window; null: the setting)
   public String dsnPath;
 
   /**
@@ -706,6 +707,11 @@ public final class MainWindow {
     notesPath = path;
   }
 
+  /** Whether teardrops go to the session, whatever the setting says; the setting itself stays as it is. */
+  public void useSesTeardrops(boolean on) {
+    sesTeardrops = on;
+  }
+
   /** The board just opened: route it, unless the question whether to is answered no in time. */
   public void offerToRoute() {
     if (dsnPath == null || (job != null && job.running())) {
@@ -1209,7 +1215,7 @@ public final class MainWindow {
   public boolean exportSes(String path) {
     Check.Measured m;
     try {
-      Ses.writeSes(routedDesign, result, path, settings.teardropsInSes);
+      Ses.writeSes(routedDesign, result, path, sesTeardrops != null ? sesTeardrops : settings.teardropsInSes);
       m = Check.measure(routedDesign, path, want[0], want[1]);
     } catch (IOException | IllegalArgumentException error) {
       say("Could not write " + path + ": " + describe(error));

@@ -284,4 +284,76 @@ class PeepholeTest {
     assertEquals(0, got.get(0).open(), "the pour's pads are apart: " + r.said());
     assertClean(b, r);
   }
+
+  /**
+   * T70: a trace round a via, both straight parts far longer than a straight piece is looked for: they run on
+   * into the arc, with no corner left that is not a curve's.
+   */
+  @Test
+  void aLongTraceRunsStraightIntoTheArcRoundAVia() {
+    Board b = Board.rectangle(120, 60, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+    b.netNames = Map.of(1, "ONE", 2, "TWO");
+    b.pads.add(pad(0, 5, 10, 1));
+    b.pads.add(pad(1, 110, 13, 1));
+    b.pads.add(Pad.circle(2, 60, 30, 0.4, 2, "", BOTH, true));
+    Peephole.Result r = tidy(b, List.of(), Set.of(), trace(1, 0, 5, 10, 58, 31.3, 62.1, 31.7, 110, 13));
+    assertClean(b, r);
+    for (Peephole.Trace t : r.traces()) {
+      List<double[]> p = t.points();
+      for (int i = 1; i + 1 < p.size(); i++) {
+        double turn = Math.toDegrees(Math.abs(Math.atan2(p.get(i + 1)[1] - p.get(i)[1], p.get(i + 1)[0] - p.get(i)[0])
+            - Math.atan2(p.get(i)[1] - p.get(i - 1)[1], p.get(i)[0] - p.get(i - 1)[0])));
+        assertTrue(turn <= 6.5, "a corner of " + turn + " degrees at " + p.get(i)[0] + ", " + p.get(i)[1]);
+      }
+    }
+  }
+
+  private static double[] flat(double[]... parts) {
+    return java.util.Arrays.stream(parts).flatMapToDouble(java.util.Arrays::stream).toArray();
+  }
+
+  /** The arc round (cx, cy) from one point to the other, in four chords that lie outside it. */
+  private static double[] curve(double cx, double cy, double r, double x0, double y0, double x1, double y1) {
+    double from = Math.atan2(y0 - cy, x0 - cx);
+    double sweep = Math.IEEEremainder(Math.atan2(y1 - cy, x1 - cx) - from, 2.0 * Math.PI);
+    double[] out = new double[12];
+    out[0] = cx + r * Math.cos(from);
+    out[1] = cy + r * Math.sin(from);
+    for (int k = 0; k < 4; k++) {
+      double at = from + sweep * (k + 0.5) / 4;
+      out[2 * k + 2] = cx + r / Math.cos(sweep / 8) * Math.cos(at);
+      out[2 * k + 3] = cy + r / Math.cos(sweep / 8) * Math.sin(at);
+    }
+    out[10] = cx + r * Math.cos(from + sweep);
+    out[11] = cy + r * Math.sin(from + sweep);
+    return out;
+  }
+
+  /**
+   * T70: two traces beside each other round a via, each with a small arc and a short piece before the arc round
+   * the via (km11g-big's /I08_1 and /I06_1 at the via of /I28_1): each becomes two straight pieces and one arc.
+   */
+  @Test
+  void aTurnRoundAViaIsOneArc() {
+    Board b = Board.rectangle(40, 70, new Rules(0.25, 0.201), List.of("F.Cu", "B.Cu"));
+    b.netNames = Map.of(1, "ONE", 2, "TWO", 3, "VIA");
+    b.rules.margin = 0.001;
+    b.pads.add(pad(0, 30, 52, 1));
+    b.pads.add(pad(1, 15.750, 7.645, 1));
+    b.pads.add(pad(2, 28.508, 61.939, 2));
+    b.pads.add(pad(3, 10.670, 7.645, 2));
+    b.pads.add(Pad.circle(4, 13.1416, 33.0782, 0.4, 3, "", BOTH, true));
+    for (int i = 0; i < 20; i++) { // (no way on the other side of the via)
+      b.pads.add(Pad.circle(5 + i, 14.4 + 1.2 * i, 33.0782, 0.4, 3, "", BOTH, true));
+    }
+    Peephole.Result r = tidy(b, List.of(), Set.of(),
+        trace(1, 0, flat(new double[] {30, 52, 14.06, 36}, curve(12.8497, 33.1970, 0.4148, 12.4947, 33.4115, 12.4456, 33.2907),
+            curve(13.1416, 33.0782, 0.726, 12.4344, 33.2422, 12.4218, 32.9836), new double[] {15.750, 7.645})),
+        trace(2, 0, flat(new double[] {28.508, 61.939}, curve(12.4017, 33.3798, 0.3881, 12.0695, 33.5805, 12.0240, 33.4677),
+            curve(13.1416, 33.0782, 1.177, 11.9954, 33.3444, 11.9662, 33.1375), new double[] {10.670, 7.645})));
+    assertClean(b, r);
+    for (Peephole.Trace t : r.traces()) {
+      assertEquals(3, to.etc.rr.io.Arcs.count(t.points()), "net " + t.net());
+    }
+  }
 }

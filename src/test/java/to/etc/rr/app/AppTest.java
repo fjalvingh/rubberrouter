@@ -354,6 +354,19 @@ class AppTest {
       assertEquals(new Asked("Bring the routing back", 0, -1), asked.get(1));
       assertEquals(2, asked.size());
       assertTrue(Check.readSession(ses).wires().size() >= 3);
+      // (teardrops in the session or not, as who opened the window says, whatever the setting)
+      String other = tmp.resolve("other.ses").toString();
+      int[] wires = new int[2];
+      for (int i = 0; i < 2; i++) {
+        boolean on = i == 1;
+        Ui.onEdt(
+            () -> {
+              window.useSesTeardrops(on);
+              return window.exportSes(other);
+            });
+        wires[i] = Check.readSession(other).wires().size();
+      }
+      assertTrue(wires[0] < wires[1], wires[0] + " wires without teardrops, " + wires[1] + " with");
       assertTrue(Files.exists(notes), "the notes written with the routing brought back");
       com.google.gson.JsonObject read =
           com.google.gson.JsonParser.parseString(Files.readString(notes)).getAsJsonObject();

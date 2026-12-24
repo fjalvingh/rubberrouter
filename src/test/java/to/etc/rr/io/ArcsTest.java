@@ -200,4 +200,22 @@ class ArcsTest {
     assertEquals(91, back.size());
     assertTrue(back.get(45)[0] > 0.7 && back.get(45)[1] > 0.7);
   }
+
+  /** T70: a wide curve in coarse steps is no arc to the writer; cut finer it is, and stays between its chords and the true arc. */
+  @Test
+  void aWideCurveIsCutFiner() {
+    List<double[]> curve = cut(0.0, 0.0, 4.0, 20.0, 28.2, 6); // (corners 0.0034 mm off)
+    List<double[]> line = new ArrayList<>(curve);
+    line.add(0, beyond(curve, true, 5.0));
+    line.add(beyond(curve, false, 5.0));
+    assertTrue(Arcs.pieces(line).stream().noneMatch(Arcs.Piece::arc));
+    List<double[]> fine = Arcs.finer(line, 0.02);
+    assertEquals(1, Arcs.pieces(fine).stream().filter(Arcs.Piece::arc).count());
+    for (double[] q : fine) {
+      double d = Math.hypot(q[0], q[1]);
+      assertTrue(d >= 4.0 - 1e-9 && (d < 4.0011 || d > 5.0), "off by " + (d - 4.0));
+    }
+    assertEquals(null, Arcs.finer(line, 0.002), "more than is allowed");
+    assertEquals(null, Arcs.finer(fine, 0.02), "nothing left to cut");
+  }
 }

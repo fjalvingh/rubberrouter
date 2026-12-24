@@ -16,7 +16,7 @@ import java.util.List;
  * stand off more than {@link #MOST_OFF}, or whose radius is under {@link #LEAST_RADIUS} or over
  * {@link #MOST_RADIUS}, stays as it is drawn. An arc is given in pieces of at most a quarter turn.
  */
-final class Arcs {
+public final class Arcs {
   private Arcs() {}
 
   /** A corner of a curve turns at most this much (the drawing's step is 6 degrees). */
@@ -44,6 +44,9 @@ final class Arcs {
   /** An arc is written in pieces of at most this (an arc past a half turn is read the short way round). */
   static final double MOST_SPAN = Math.PI / 2.0;
 
+  /** mm: the most a chord of an arc read back lies off it. */
+  static final double READ_OFF = 2e-4;
+
   /** mm: two points nearer than this are one. */
   private static final double SAME = 1e-9;
 
@@ -62,6 +65,86 @@ final class Arcs {
 
   /** {@code line} as straight stretches and arcs, in order, each beginning where the one before ends. */
   static List<Piece> pieces(List<double[]> line) {
+    return pieces(line, MOST_OFF);
+  }
+
+  /**
+   * {@code line} with the curves whose corners stand off more than {@link #MOST_OFF}, and at most {@code
+   * most}, cut finer, so that they are written as arcs; null where it has none. The new corners lie
+   * between the old chords and the true arc: up to {@code most} nearer to what is inside the curve, which
+   * the caller must allow.
+   */
+  public static List<double[]> finer(List<double[]> line, double most) {
+    List<double[]> out = new ArrayList<>();
+    boolean any = false;
+    for (Piece p : pieces(line, most)) {
+      if (!p.arc()) {
+        p.path().forEach(q -> add(out, q));
+        continue;
+      }
+      double[] c = p.centre();
+      double r = dist(p.from(), c);
+      double a0 = Math.atan2(p.from()[1] - c[1], p.from()[0] - c[0]);
+      double sweep = Math.atan2(p.to()[1] - c[1], p.to()[0] - c[0]) - a0;
+      sweep -= 2.0 * Math.PI * Math.floor((sweep + Math.PI) / (2.0 * Math.PI));
+      // (as many corners as stand off a fifth of what the writer allows, no fewer than the drawing's step asks)
+      double step = Math.min(MOST_TURN * 0.9, 2.0 * Math.acos(r / (r + MOST_OFF / 5.0)));
+      int n = Math.max(2, (int) Math.ceil(Math.abs(sweep) / step));
+      double big = r / Math.cos(Math.abs(sweep) / n / 2.0);
+      add(out, p.from());
+      for (int k = 0; k < n; k++) {
+        double a = a0 + sweep * (k + 0.5) / n;
+        add(out, new double[] {c[0] + big * Math.cos(a), c[1] + big * Math.sin(a)});
+      }
+      add(out, p.to());
+      any = true;
+    }
+    return any && pieces(line, MOST_OFF).stream().filter(Piece::arc).count() < pieces(line, most).stream().filter(Piece::arc).count() ? out : null;
+  }
+
+  /**
+   * {@code line} with every arc it is written with drawn in chords whose corners stand off that arc by {@code off} at most:
+   * what is measured against it is then measured against what is written. The line itself where it has no arc.
+   */
+  public static List<double[]> exact(List<double[]> line, double off) {
+    List<Piece> pieces = pieces(line);
+    if (pieces.stream().noneMatch(Piece::arc)) {
+      return line;
+    }
+    List<double[]> out = new ArrayList<>();
+    for (Piece p : pieces) {
+      if (!p.arc()) {
+        p.path().forEach(q -> add(out, q));
+        continue;
+      }
+      double[] c = p.centre();
+      double r = dist(p.from(), c);
+      double a0 = Math.atan2(p.from()[1] - c[1], p.from()[0] - c[0]);
+      double sweep = Math.atan2(p.to()[1] - c[1], p.to()[0] - c[0]) - a0;
+      sweep -= 2.0 * Math.PI * Math.floor((sweep + Math.PI) / (2.0 * Math.PI));
+      int n = Math.max(2, (int) Math.ceil(Math.abs(sweep) / Math.min(MOST_TURN * 0.9, 2.0 * Math.acos(r / (r + off)))));
+      double big = r / Math.cos(Math.abs(sweep) / n / 2.0);
+      add(out, p.from());
+      for (int k = 0; k < n; k++) {
+        double a = a0 + sweep * (k + 0.5) / n;
+        add(out, new double[] {c[0] + big * Math.cos(a), c[1] + big * Math.sin(a)});
+      }
+      add(out, p.to());
+    }
+    return out;
+  }
+
+  /** The arcs {@code line} is written with: of each its centre and radius. */
+  public static List<double[]> circles(List<double[]> line) {
+    return pieces(line).stream().filter(Piece::arc).map(p -> new double[] {p.centre()[0], p.centre()[1], dist(p.from(), p.centre())}).toList();
+  }
+
+  /** How many straight pieces and arcs {@code line} is written as. */
+  public static int count(List<double[]> line) {
+    return pieces(line).stream().mapToInt(p -> p.arc() ? 1 : p.path().size() - 1).sum();
+  }
+
+  private static List<Piece> pieces(List<double[]> line, double most) {
     List<double[]> p = new ArrayList<>(line.size());
     for (double[] q : line) {
       if (p.isEmpty() || dist(p.get(p.size() - 1), q) > SAME) {
@@ -92,7 +175,7 @@ final class Arcs {
     cur.add(p.get(0));
     int i = 1;
     while (i <= m) {
-      Found f = i < m ? find(p, len, ux, uy, turn, m, i, cur.get(cur.size() - 1)) : null;
+      Found f = i < m ? find(p, len, ux, uy, turn, m, i, cur.get(cur.size() - 1), most) : null;
       if (f == null) {
         add(cur, p.get(i));
         i++;
@@ -134,7 +217,7 @@ final class Arcs {
 
   /** The arc whose first corner is point {@code a}, or null; {@code last} is where the line stands. */
   private static Found find(
-      List<double[]> p, double[] len, double[] ux, double[] uy, double[] turn, int m, int a, double[] last) {
+      List<double[]> p, double[] len, double[] ux, double[] uy, double[] turn, int m, int a, double[] last, double most) {
     double t = turn[a];
     double at = Math.abs(t);
     if (at < LEAST_TURN || at > MOST_TURN) {
@@ -154,7 +237,7 @@ final class Arcs {
     double h = c / 2.0;
     double r = h / Math.tan(at / 2.0);
     double big = h / Math.sin(at / 2.0); // (the circle the corners are on)
-    if (r < LEAST_RADIUS || r > MOST_RADIUS || big - r > MOST_OFF) {
+    if (r < LEAST_RADIUS || r > MOST_RADIUS || big - r > most) {
       return null;
     }
     double cx = 0.0;
@@ -221,7 +304,7 @@ final class Arcs {
 
   /**
    * The arc from {@code from} to {@code to} round {@code centre}, the short way round, as a line of
-   * chords of at most a degree with its corners on the arc: how a reader that has no arcs takes one.
+   * chords of at most a degree, no farther than {@link #READ_OFF} from the arc, with its corners on it: how a reader that has no arcs takes one.
    */
   static List<double[]> chords(double[] from, double[] to, double[] centre) {
     double r0 = dist(from, centre);
@@ -229,7 +312,8 @@ final class Arcs {
     double a0 = Math.atan2(from[1] - centre[1], from[0] - centre[0]);
     double sweep = Math.atan2(to[1] - centre[1], to[0] - centre[0]) - a0;
     sweep = sweep - 2.0 * Math.PI * Math.floor((sweep + Math.PI) / (2.0 * Math.PI)); // (-pi to pi)
-    int n = Math.max(1, (int) Math.ceil(Math.abs(sweep) / Math.toRadians(1.0)));
+    double step = Math.min(Math.toRadians(1.0), 2.0 * Math.acos(Math.max(0.0, 1.0 - READ_OFF / Math.max(r0, READ_OFF))));
+    int n = Math.max(1, (int) Math.ceil(Math.abs(sweep) / step));
     List<double[]> out = new ArrayList<>(n + 1);
     out.add(from);
     for (int k = 1; k < n; k++) {

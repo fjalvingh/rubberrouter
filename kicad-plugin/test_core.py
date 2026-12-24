@@ -29,7 +29,16 @@ class Commands(unittest.TestCase):
 
     def test_the_windows_command_takes_javas_options_only(self):
         cmd = core.window_command("java", "rr.jar", 4, "-Dwe.tidy=false --seed 3", "b.dsn", "b.ses")
-        self.assertEqual(["java", "-Xmx4g", "-Dwe.tidy=false", "-jar", "rr.jar", "--app", "b.dsn", "--ses", "b.ses"], cmd)
+        self.assertEqual(["java", "-Xmx4g", "-Dwe.tidy=false", "-jar", "rr.jar", "--app", "b.dsn", "--ses", "b.ses", "--ses-teardrops"], cmd)
+
+    def test_teardrops_are_tracks_only_where_asked(self):
+        for key, _ in core.TEARDROPS:
+            window = core.window_command("java", "rr.jar", 4, "", "b.dsn", "b.ses", None, key)
+            unseen = core.router_command("java", "rr.jar", 4, 6, "", "b.dsn", "b.ses", None, key)
+            self.assertEqual(key == "tracks", "--ses-teardrops" in window)
+            self.assertEqual(key != "tracks", "--no-ses-teardrops" in window)
+            self.assertEqual(key != "tracks", "--no-ses-teardrops" in unseen)
+        self.assertIn(core.DEFAULTS["teardrops"], dict(core.TEARDROPS))
 
 
 class Status(unittest.TestCase):
