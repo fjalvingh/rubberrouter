@@ -98,13 +98,63 @@ public final class Fanout {
    */
   public record Result(List<Pad> vias, List<Trace> traces, List<Pad> left, List<Diagnosis.Open> why) {}
 
-  /** Whether a plane of the pad's net reaches the pad on a layer it has copper on. */
+  /**
+   * Whether a plane of the pad's net reaches the pad: on a layer it has copper on, or by a via kept on
+   * the board that it meets, itself or by way of other kept copper of the net ({@link Obstacle#wired}) or of a pour round
+   * it alone.
+   */
   public static boolean covered(Board board, Pad pad) {
     double[] c = pad.centre();
     Point centre = Geo.point(c[0], c[1]);
     for (Pour p : board.pours) {
       if (p.net() == pad.netId && pad.on(p.layer()) && p.joins(pad) && p.outline().contains(centre)) {
         return true;
+      }
+    }
+    return keptToPlane(board, pad);
+  }
+
+  private static boolean keptToPlane(Board board, Pad pad) {
+    List<Obstacle> kept = new ArrayList<>();
+    for (Obstacle o : board.obstacles) {
+      if (o.wired && o.netId == pad.netId && pad.netId >= 0) {
+        kept.add(o);
+      }
+    }
+    if (kept.stream().noneMatch(o -> o.layers == null)) {
+      return false;
+    }
+    List<Obstacle> at = new ArrayList<>();
+    for (Obstacle o : kept) {
+      if ((o.layers == null || pad.layers == null || !disjoint(pad.layers, o.layers)) && o.shape.intersects(pad.shape)) {
+        at.add(o);
+      }
+    }
+    double[] c = pad.centre();
+    for (Pour p : board.loosePours) { // (a pour round this pad alone: what stands in it is joined to the pad)
+      if (p.net() == pad.netId && pad.on(p.layer()) && p.joins(pad) && p.outline().contains(Geo.point(c[0], c[1]))) {
+        for (Obstacle o : kept) {
+          if (o.layers == null && !at.contains(o) && p.outline().contains(o.shape.getCentroid())) {
+            at.add(o);
+          }
+        }
+      }
+    }
+    kept.removeAll(at);
+    for (int i = 0; i < at.size(); i++) {
+      Obstacle o = at.get(i);
+      if (o.layers == null) {
+        for (Pour p : board.pours) {
+          if (p.net() == pad.netId && p.outline().contains(o.shape.getCentroid())) {
+            return true;
+          }
+        }
+      }
+      for (Obstacle q : List.copyOf(kept)) {
+        if ((o.layers == null || q.layers == null || !disjoint(o.layers, q.layers)) && o.shape.intersects(q.shape)) {
+          at.add(q);
+          kept.remove(q);
+        }
       }
     }
     return false;

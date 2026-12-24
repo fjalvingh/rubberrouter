@@ -200,10 +200,26 @@ public final class Planes {
     if (pours.isEmpty()) {
       return out;
     }
+    if (sink == null) {
+      // (a pour round a single pad joins nothing by itself, but it is filled all the same: with a via in
+      // it, that pad is joined to the plane)
+      for (Pour p : given.loosePours) {
+        Map<Integer, List<Pour>> of = pours.get(p.net());
+        if (of != null) {
+          of.computeIfAbsent(p.layer(), k -> new ArrayList<>()).add(p);
+        }
+      }
+    }
     Rules rules = work.rules;
     java.util.Set<Integer> givenPads = new java.util.HashSet<>();
     for (Pad p : given.pads) {
       givenPads.add(p.padId);
+    }
+    Map<Obstacle, Integer> keptVias = new java.util.IdentityHashMap<>();
+    for (Obstacle o : work.obstacles) {
+      if (o.wired && o.layers == null) {
+        keptVias.put(o, keptVias.size());
+      }
     }
     Geometry inside = Geo.buffer(given.outline, -Math.max(0.0, rules.edgeClearanceOrDefault() - rules.margin));
     // the copper of each layer, by net: pads and vias, fixed copper, the traces
@@ -281,7 +297,9 @@ public final class Planes {
         for (Obstacle o : work.obstaclesOn(layer)) {
           if (o.netId == net) {
             own.add(o.shape);
-            ownNode.add(id.apply("fixed" + layer + "/" + k));
+            // (a via kept on the board is one piece of copper on all its layers)
+            Integer via = o.wired && o.layers == null ? keptVias.get(o) : null;
+            ownNode.add(id.apply(via != null ? "kept" + via : "fixed" + layer + "/" + k));
           }
           k++;
         }
