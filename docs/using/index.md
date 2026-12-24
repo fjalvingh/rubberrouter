@@ -114,6 +114,8 @@ What you get:
 - **Pairs that run over a split in the plane beside them**, [each with the place](pairs/index.md#over-a-split).
 - **The measurement**: every trace and via against other nets' copper, the keepouts and the board edge, the
   widths, anything off the board. A gap that breaks a rule is given with its two nets, its layer and its place.
+- **Traces narrower than their net's class**, for every net whose class is wider than the default: [each place, and what
+  it carries](#narrower-than-the-class).
 - **Remarks** on what the router did that you should know: a net drawn narrower near a small pad, traces
   necked inside a fine-pitch part, plane pads joined by a trace.
 
@@ -133,6 +135,26 @@ The exit status says how the run ended, for scripts:
 
 Status 1 with no session written comes from Java itself, which could not start the router (more memory asked for
 than there is, for example).
+
+<a id="narrower-than-the-class"></a>
+
+### Traces narrower than their class
+
+A net class's width is a default to KiCad, not a rule: its design rules check does not tell that a 2 mm supply
+is drawn 0.8 mm wide somewhere. The report does:
+
+```
+narrower than the net's class asks, where no copper of that width joins the same (...):
+  BUS_5V, 2 mm by its class: 0.8 mm wide for 5.6 mm, 3 milliohm, 2.03 A, on B.Cu at (257.03, -143.00), the only
+    way to F1-1; 0.8 mm wide for 2.2 mm, 1 milliohm, 2.03 A, on F.Cu at (259.97, -220.74), the only way to F1-1; ...
+```
+
+The current is the one that warms the stretch by 10 C on copper of 35 um (IPC-2221), not what the net carries: the
+router does not know that. Look at the stretches that many pads hang on first (they come first), and at those to
+a pad that carries much, a fuse or a regulator. The log says four of a net, the notes (`--notes`) all of them.
+
+!i Not told: a stretch with copper of full width beside it, a trace as wide as the pad it ends at, stretches under 0.3 mm,
+!i and the ways to the balls of a BGA, which have a line of their own.
 
 !w **Before you have a board made**, import the session into KiCad, refill the zones and run KiCad's design
 !w rules check. The router measures its own result, but KiCad's check is the one that counts.

@@ -24,9 +24,9 @@ Each is judged by runs on the old boards and the new.
 ### T66. A wide net takes the width of one small pad
 
 - **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
-  `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2). And the
-  narrowed runs are reported for nets that feed a ball grid only.
-- **Next:** the report first; then the three causes as a switch, off; the reviewer measures the result. Kin of T4 (the one via at F1) and T7.
+  `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2).
+- **Now:** the report is done (`plan.Thin`: every narrow run that matters, with place, resistance and current).
+- **Next:** the three causes as a switch, off; the reviewer measures the result. Kin of T4 (the one via at F1) and T7.
 - **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
 - **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
 

@@ -324,6 +324,21 @@ public final class Notes {
                   + " an unbroken plane (a custom rule, disallow track), or move the split"));
     }
 
+    // traces narrower than their net's class, one note a net with every run
+    for (List<to.etc.rr.plan.Thin.Run> runs : to.etc.rr.plan.Thin.byNet(Cli.thin(design, result)).values()) {
+      String net = result.board.netNames.getOrDefault(runs.get(0).net(), String.valueOf(runs.get(0).net()));
+      Map<String, Object> n =
+          note(
+              "remark",
+              "warning",
+              net,
+              List.of(),
+              net + ": narrower than its class at " + runs.size() + (runs.size() == 1 ? " place" : " places"),
+              to.etc.rr.plan.Thin.line(runs, design.board, Integer.MAX_VALUE) + ". Widen what carries much, or give it a pour");
+      n.put("id", "remark:thin:" + net + "::");
+      out.add(n);
+    }
+
     // remarks: each on one net, part or place, so that the window can go to it
     for (var e : new java.util.TreeMap<>(stats.narrowed).entrySet()) {
       String net = names.getOrDefault(e.getKey(), result.board.netNames.getOrDefault(e.getKey(), String.valueOf(e.getKey())));

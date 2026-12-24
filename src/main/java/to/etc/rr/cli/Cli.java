@@ -121,6 +121,11 @@ public final class Cli {
         + (names.size() > 12 ? " and " + (names.size() - 12) + " more" : "");
   }
 
+  /** The runs of a result's traces that are narrower than their net's class, where it matters. */
+  public static List<to.etc.rr.plan.Thin.Run> thin(Design design, RoutingResult result) {
+    return to.etc.rr.plan.Thin.of(design.board, to.etc.rr.plan.Thin.pieces(result, result.board), result.vias);
+  }
+
   /** The pairs of a result that run over the edge of a plane. */
   public static List<to.etc.rr.plan.Splits.Crossed> splits(Design design, RoutingResult result) {
     return to.etc.rr.plan.Splits.of(design.board, result.polylines, result.wireNet, result.wireLayer);
@@ -1350,6 +1355,13 @@ public final class Cli {
         for (var c : crossed) {
           out.println("    " + to.etc.rr.plan.Splits.said(c, design.board));
         }
+      }
+    }
+    List<to.etc.rr.plan.Thin.Run> thin = thin(design, result);
+    if (!thin.isEmpty()) {
+      out.println("  " + to.etc.rr.plan.Thin.heading() + ":");
+      for (String line : to.etc.rr.plan.Thin.lines(thin, design.board)) {
+        out.println("    " + line);
       }
     }
     if (!result.pairsShort.isEmpty()) {

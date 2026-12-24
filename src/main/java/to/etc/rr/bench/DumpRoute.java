@@ -302,6 +302,12 @@ public final class DumpRoute {
       splits.add(to.etc.rr.plan.Splits.said(c, o.design().board));
     }
     dump.put("pairs_over_splits", splits);
+    // where a net's traces are narrower than its class, every run (plan.Thin)
+    List<Object> thin = new ArrayList<>();
+    for (List<to.etc.rr.plan.Thin.Run> runs : to.etc.rr.plan.Thin.byNet(Cli.thin(o.design(), result)).values()) {
+      thin.add(to.etc.rr.plan.Thin.line(runs, o.design().board, Integer.MAX_VALUE));
+    }
+    dump.put("narrower_than_class", thin);
     dump.put("pairs_failed", result.pairsFailed);
     dump.put("pairs_short", result.pairsShort);
     dump.put("stopped", result.stopped);

@@ -1021,3 +1021,10 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
 - **2026-12-24, T17's queue on chatelet started anew as `lasttry-resume.sh`**, before any of its runs had begun: the same runs with checkpoints (every 5 rounds); started again after a
   stop, it leaves what is finished and goes on with the rest.
 - **2026-12-24, 14:03: the whole check of T65** (`runs/day24/check-t65`): 491 tests, the plugin, the twelve boards byte for byte, KiCad as recorded: all passed.
+- **2026-12-24, 14:07: T66, the report half** (nothing in the routing changes). New `plan.Thin`: for every net whose class is wider than the default, each run of trace narrower
+  than the class that joins what no copper of full width joins; those that end at a lone pad only where narrower than the pad (0.03 mm allowed), not the ways to balls, not under 0.3 mm.
+  In the log (four a net, those that several pads hang on first), all of them in the notes and the dump (`narrower_than_class`). Tried on stored results, the widths taken from
+  the session: `mbg-s0` 0.2 s. It names every place of the reviewer's list (`ev/pw_rr0`) but the ones they withdrew or that are as wide as the pad (`+5V` at U3, U5, and Q2 at 0.61):
+  `BUS_5V` 5.6 mm and 2.2 mm at 0.80 to F1-1, `BUS_5V_F` 0.81, `+3V3` at L3, C37 and C38 0.335, `MGTAVCC`, `MGTAVTT`. On `s0-goon` also `+5V` at Q2-1, -2 and -3 at 0.16, and `BUS_5V_F` 0.5 mm wide for 4.1 mm on B.Cu.
+  A first form looked at each run by itself (is it the only way?) and missed L3: two narrow ways side by side, each excused by the other. ulx3s and km11g-big: none.
+- **2026-12-24, 14:18: the whole check of T66's report** (`runs/day24/check-t66r`): 496 tests, the plugin, the twelve boards byte for byte, KiCad as recorded: all passed. In a run: pic-programmer names one place (VCC, 0.25 mm wide for 1.1 mm at JP1-1).
