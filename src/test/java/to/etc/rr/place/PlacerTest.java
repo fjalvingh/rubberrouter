@@ -101,7 +101,7 @@ class PlacerTest {
     // (one after the other, each at its nearest place, they do not all fit)
     KicadParts b =
         read(
-            edge(30, 24),
+            edge(30, 24.6),
             part("J1", 15, 12, 0, 3, 2, "N0", "N1", "F"),
             part("U0", 100, 0, 0, 15, 6, "N1", "N2", "F"),
             part("U1", 140, 0, 0, 18, 6, "N1", "N2", "F"),
@@ -135,6 +135,63 @@ class PlacerTest {
     Geometry g = body(r.placed().get(0));
     assertTrue(b.outline.buffer(0.02).covers(g));
     assertEquals(0.0, g.intersection(b.parts.get(0).body()).getArea(), 0.05);
+  }
+
+  /** The box round a placed part's pads. */
+  private static List<Geometry> pads(Placer.Placed p) {
+    Part q = p.part();
+    return q.at().stream()
+        .map(a -> Geo.translate(Geo.rotate(a.box(), p.rotation() - q.rotation(), q.x(), q.y()), p.x() - q.x(), p.y() - q.y()))
+        .toList();
+  }
+
+  @Test
+  void padsKeepClearOfCopperTextAndOfWhatAsksMore() throws Exception {
+    // text over the middle, and a fiducial that asks 2 mm, beside the part R1 is drawn to
+    String fiducial =
+        "(footprint \"F\" (layer \"F.Cu\") (at 14 6 0) (property \"Reference\" \"FID1\")"
+            + " (pad \"\" smd circle (at 0 0) (size 1 1) (layers \"F.Cu\") (clearance 2)))\n";
+    KicadParts b =
+        read(
+            edge(24, 12),
+            part("J1", 5, 6, 0, 6, 4, "A", "B", "F"),
+            "(gr_text \"RUBBER\" (at 5 10.5 0) (layer \"F.Cu\") (effects (font (size 1 1) (thickness 0.15))))\n",
+            fiducial,
+            part("R1", 200, 10, 0, 4, 2, "A", "B", "F"));
+    assertEquals(1, b.copper.get(0).size());
+    assertEquals(0, b.copper.get(1).size());
+    Placer.Placed p = Placer.place(b, InitialSet.of(b, List.of())).placed().get(0);
+    for (Geometry pad : pads(p)) {
+      assertTrue(pad.distance(b.copper.get(0).get(0)) >= 0.25 - 1e-6);
+      assertTrue(pad.distance(b.parts.get(1).at().get(0).box()) >= 2 - 1e-6);
+    }
+  }
+
+  @Test
+  void padsKeepTheProjectsClearance() throws Exception {
+    // (courtyards no larger than the pads: only the clearance keeps them apart)
+    Files.writeString(
+        tmp.resolve("b.kicad_pro"),
+        "{\"board\": {\"design_settings\": {\"rules\": {\"min_copper_edge_clearance\": 0.9}}},"
+            + " \"net_settings\": {\"classes\": [{\"name\": \"Default\", \"clearance\": 0.8}]}}");
+    List<String> items = new ArrayList<>(List.of(edge(13, 9)));
+    for (int i = 0; i < 6; i++) {
+      items.add(part("R" + i, 100 + 10 * i, 0, 0, 3.2, 1, "N" + i, "N" + (i + 1) % 6, "F"));
+    }
+    KicadParts b = read(items.toArray(new String[0]));
+    assertEquals(0.8, b.clearance);
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(6, r.placed().size());
+    for (Placer.Placed p : r.placed()) {
+      for (Geometry pad : pads(p)) {
+        assertTrue(b.outline.buffer(-0.9 + 0.01).covers(pad), p.part().reference() + " at the edge");
+        for (Placer.Placed q : r.placed()) {
+          for (Geometry other : p == q ? List.<Geometry>of() : pads(q)) {
+            assertTrue(pad.distance(other) >= 0.8 - 0.01, p.part().reference() + ", " + q.part().reference() + ": " + pad.distance(other));
+          }
+        }
+      }
+    }
   }
 
   @Test

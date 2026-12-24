@@ -25,8 +25,8 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
    tells which parts stay and which are to be placed.
 2. *Built, a first version:* the placing (`place.Placer`) and the session that carries it back (`place.PlacementSes`):
    `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
-3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48), pairs (the placer does not know them),
-   text on copper (not kept clear of). The plugin's button is there. Large parts without room: mended (below), but for one on stm32h7.
+3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48), pairs (the placer does not know them).
+   The plugin's button is there. Large parts without room, text on copper, the project's clearance: mended (below).
 4. The documentation (`docs/using/`), when the user has tried it.
 
 ## Journal
@@ -165,3 +165,18 @@ full; ten times the tries do not help. **A part named but without room stays whe
 KiCad has to say. For the rest nothing new on the boards whole and half, Glasgow (715 parts, 99 s) and the mainboard (530, 34 s) but the known text on
 copper and one fiducial. The boards without a part missing before are placed as before. Time: 1 to 12 s a
 board, stm32h7 whole 20 s (four at a time on the busy machine).
+
+### 2026-12-24, evening: text on copper, fiducials, and the project's clearance
+
+- **Text and drawings on copper** are read as the router reads them (`Kicad.text`, `Kicad.drawing`): the board's own as `KicadParts.copper`,
+  a part's as pads without a net. A part keeps off them; only where nothing else is free may its body lie on text, its pads never.
+- **A pad's own clearance** (a fiducial's, a mounting hole's; the pad's or its footprint's) is kept.
+- **The project's clearance** was not looked at: 0.25 mm was taken everywhere, and juno-chorus asks 0.635. Now the *Default* class's or the
+  board's minimum, at least 0.25 mm, and the board's rule for copper to edge, from the `.kicad_pro` beside the board (the plugin puts it there).
+  The other classes are not read, nor custom rules.
+- Up against the parts that stay the cells are too coarse (0.11 mm of overlap can hide between them): such a place is now confirmed by the shapes.
+
+KiCad's check of the boards whole and half, Glasgow and the mainboard: **nothing new on any**, but for lily58's U1, which has no room and lies
+where it was. (Before: text on juno and pic-programmer, a fiducial on rp2350.) stm32h7 whole now has all 85 parts, U2 too, 118 % of the
+designer's length; the least change turns such a full board, so no more is to be read in it. Without room on the half boards: as above. The 57 random boards:
+46 parts, where 37 before these rules (their pads lie 0.1 mm inside the courtyards, which now counts).

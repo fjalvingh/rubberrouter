@@ -55,7 +55,7 @@ public final class Placer {
   /** mm: the steps in which a place is looked for by the shapes as they are; and by how much shapes may touch. */
   private static final double FINE = 0.2;
 
-  private static final double HAIR = 0.01;
+  private static final double HAIR = 0.001;
 
   /** mm of room round a part for each of its signal pins, and the most of it. */
   private static final double PIN_ROOM = 0.025;
@@ -114,7 +114,8 @@ public final class Placer {
     /** Degrees the part is turned by first, to stand at a quarter turn. */
     final double straight;
 
-    Block(Part part, Map<String, Integer> nets) {
+    /** {@code apart}: mm between pads, half of which each keeps round its own. */
+    Block(Part part, Map<String, Integer> nets, double apart) {
       this.part = part;
       this.side = part.back() ? 1 : 0;
       List<PadAt> on = part.at().stream().filter(p -> nets.containsKey(p.net())).toList();
@@ -128,7 +129,8 @@ public final class Placer {
       }
       Envelope t = new Envelope();
       for (PadAt p : part.at()) {
-        Envelope box = straight(p.box()).getEnvelopeInternal();
+        Envelope box = new Envelope(straight(p.box()).getEnvelopeInternal());
+        box.expandBy(apart / 2.0);
         if (p.on(side)) {
           e.expandToInclude(box);
         }
@@ -235,11 +237,18 @@ public final class Placer {
 
   private final List<Part> stay;
 
-  /** {@link #taken} without the distances kept from the edge and the parts that stay. */
+  /** mm between the pads of two parts: {@link #GAP}, or more where the project asks it. */
+  private final double apart;
+
+  /** {@link #taken} with no more than the clearances kept from the edge and the parts that stay. */
   private final Taken[] bare = new Taken[2];
+
+  /** {@link #bare} without the text on copper, on which a body may lie. */
+  private final Taken[] hard = new Taken[2];
+
   private final double free;
 
-  /** [side]: the parts that stay, the closed areas and all past the edge, as they are; and the stays' pads with {@link #GAP}. */
+  /** [side]: the parts that stay, the closed areas and all past the edge, as they are; and what pads keep clear of: the stays' pads, the copper of no part and the edge, each with its clearance. */
   private final PreparedGeometry[] things = new PreparedGeometry[2];
 
   private final PreparedGeometry[] kept = new PreparedGeometry[2];
@@ -249,6 +258,7 @@ public final class Placer {
 
   private Placer(KicadParts board, List<Part> stay, List<Part> move) {
     this.board = board;
+    apart = Math.max(GAP, board.clearance);
     this.stay = stay;
     Map<String, Integer> count = new LinkedHashMap<>();
     for (List<Part> l : List.of(stay, move)) {
@@ -276,13 +286,15 @@ public final class Placer {
     }
     Envelope e = board.outline.getEnvelopeInternal();
     for (int side = 0; side < 2; side++) {
-      taken[side] = map(side, EDGE, p -> GAP);
-      bare[side] = map(side, 0.0, p -> 0.0);
+      taken[side] = map(side, EDGE, true, p -> GAP);
+      bare[side] = map(side, Math.max(GAP, board.edgeClearance), true, p -> 0.0);
+      hard[side] = map(side, 0.0, false, p -> 0.0);
       List<Geometry> all = new ArrayList<>(board.closed.get(side));
       List<Geometry> pads = new ArrayList<>();
       Envelope past = new Envelope(e);
       past.expandBy(2.0 * Math.max(e.getWidth(), e.getHeight()));
       all.add(Geo.F.toGeometry(past).difference(board.outline));
+      pads.add(Geo.F.toGeometry(past).difference(board.outline.buffer(-Math.max(GAP, board.edgeClearance))));
       for (Part p : stay) {
         if (p.body() != null && p.back() == (side == 1)) {
           all.add(p.yard() ? p.body() : p.body().buffer(GAP));
@@ -290,9 +302,12 @@ public final class Placer {
         for (PadAt a : p.at()) {
           if (a.on(side)) {
             all.add(a.box());
-            pads.add(a.box().buffer(GAP));
+            pads.add(a.box().buffer(Math.max(apart, a.clearance())));
           }
         }
+      }
+      for (Geometry g : board.copper.get(side)) {
+        pads.add(g.buffer(apart)); // (a body may lie on text where there is no other place, a pad may not)
       }
       things[side] = PreparedGeometryFactory.prepare(Geo.union(all));
       kept[side] = PreparedGeometryFactory.prepare(Geo.union(pads));
@@ -310,8 +325,8 @@ public final class Placer {
     return GAP + Math.min(MOST_ROOM, scale * PIN_ROOM * pins);
   }
 
-  /** What the edge, the closed areas and the parts that stay take, each part with {@code gap} round it. */
-  private Taken map(int side, double edge, java.util.function.ToDoubleFunction<Part> gap) {
+  /** What the edge, the closed areas, the {@code texts} on copper and the parts that stay take, each part with {@code gap} round it. */
+  private Taken map(int side, double edge, boolean texts, java.util.function.ToDoubleFunction<Part> gap) {
     Envelope e = board.outline.getEnvelopeInternal();
     int w = (int) Math.ceil(e.getWidth() / CELL);
     int h = (int) Math.ceil(e.getHeight() / CELL);
@@ -323,13 +338,16 @@ public final class Placer {
     for (Geometry g : board.closed.get(side)) {
       mark(cell, e, g, true);
     }
+    for (Geometry g : texts ? board.copper.get(side) : List.<Geometry>of()) {
+      mark(cell, e, g.buffer(apart / 2.0), true); // (the other half is round the pad that comes there)
+    }
     for (Part p : stay) {
       if (p.body() != null && p.back() == (side == 1)) {
         mark(cell, e, p.body().buffer(Math.max(gap.applyAsDouble(p), p.yard() ? 0.0 : GAP)), true);
       }
       for (PadAt a : p.at()) {
         if (a.on(side)) {
-          mark(cell, e, a.box().buffer(GAP), true);
+          mark(cell, e, a.box().buffer(Math.max(apart, a.clearance()) - apart / 2.0), true);
         }
       }
     }
@@ -531,7 +549,7 @@ public final class Placer {
       double[] h = k.half[r[b]];
       // (what the box may have in it beside the body, and a cell all round: more is surely on something)
       double spare = k.area() - k.part.body().getArea() + 4.0 * CELL * (h[0] + h[1]);
-      if (bare[k.side].in(x[b] - h[0], y[b] - h[1], x[b] + h[0], y[b] + h[1]) > spare + 2.0 * GAP * 4.0 * (h[0] + h[1])) {
+      if (hard[k.side].in(x[b] - h[0], y[b] - h[1], x[b] + h[0], y[b] + h[1]) > spare + 2.0 * GAP * 4.0 * (h[0] + h[1])) {
         return false;
       }
       for (int s = 0; s < 2; s++) {
@@ -554,7 +572,7 @@ public final class Placer {
         }
         for (int s = 0; s < 2; s++) {
           if (at(b, blocks[b].shape[r[b]][s]).intersects(at(c, blocks[c].shape[r[c]][s]))
-              || at(b, blocks[b].pads[r[b]][s]).isWithinDistance(at(c, blocks[c].pads[r[c]][s]), GAP - 2.0 * HAIR)
+              || at(b, blocks[b].pads[r[b]][s]).isWithinDistance(at(c, blocks[c].pads[r[c]][s]), apart - 2.0 * HAIR)
                   && !blocks[b].pads[r[b]][s].isEmpty()
                   && !blocks[c].pads[r[c]][s].isEmpty()) {
             return false;
@@ -625,7 +643,7 @@ public final class Placer {
     List<Part> none = new ArrayList<>();
     List<Block> blocks = new ArrayList<>();
     for (Part part : move) {
-      Block b = new Block(part, p.nets);
+      Block b = new Block(part, p.nets, p.apart);
       if (b.net.length > 0) {
         blocks.add(b);
       } else if (part.at().stream().anyMatch(a -> board.power.contains(a.net()))) {
@@ -640,7 +658,7 @@ public final class Placer {
   }
 
   private Result run(List<Block> signal, List<Part> feed, List<Part> none) {
-    List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets)).toList());
+    List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets, apart)).toList());
     feeders.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
     room(signal, feeders);
     Block[] blocks = java.util.stream.Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
@@ -697,7 +715,7 @@ public final class Placer {
       }
       if (Math.max(need[0], need[1]) + kept <= FULL * free || i == 39) {
         for (int side = 0; side < 2; side++) {
-          roomy[side] = map(side, EDGE, p -> room(p, s));
+          roomy[side] = map(side, EDGE, true, p -> room(p, s));
         }
         return;
       }
@@ -947,7 +965,8 @@ public final class Placer {
               double ox = pull == null ? 0.0 : pull[turn][0];
               double oy = pull == null ? 0.0 : pull[turn][1];
               a.put(b, px + i * step - ox, py + j * step - oy, turn);
-              if (a.free(b, room, map)) {
+              // (up against the others the cells are too coarse to tell)
+              if (a.free(b, room, map) && (pass < 3 || a.clearExactly(b))) {
                 double cost = a.around(b, -1) + (pull == null ? 0.0 : Math.hypot(i, j) * step);
                 if (cost < best - 1e-9) {
                   best = cost;
@@ -1021,7 +1040,7 @@ public final class Placer {
     record Pin(String part, String sheet, String net, double x, double y) {}
     List<Pin> pins = new ArrayList<>();
     for (Part p : stay) {
-      if (p.at().size() > 2) {
+      if (p.pads() > 2) {
         for (PadAt q : p.at()) {
           if (board.power.contains(q.net())) {
             pins.add(new Pin(p.reference(), p.sheet(), q.net(), q.x(), q.y()));
@@ -1031,7 +1050,7 @@ public final class Placer {
     }
     for (int b = 0; b < n; b++) {
       Part p = a.blocks[b].part;
-      if (!a.off[b] && p.at().size() > 2) {
+      if (!a.off[b] && p.pads() > 2) {
         for (PadAt q : p.at()) {
           if (board.power.contains(q.net())) {
             double[] at = a.blocks[b].about(q);

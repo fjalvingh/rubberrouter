@@ -169,6 +169,9 @@ plugin says which and why, and **Move the parts** moves the others. **Undo** tak
 !i The placing does not look at tracks and does not move them: place first, then route. Fill the zones again
 !i (**B**) afterwards, since the old fill does not know where the parts are now.
 
+Pads are kept apart, and off text on copper, by the clearance of the *Default* net class, but at least 0.25 mm; from
+the edge by the board's own rule. Both come from the project as last saved.
+
 Java, the jar and the memory are those of the routing's dialog.
 
 ## The notes

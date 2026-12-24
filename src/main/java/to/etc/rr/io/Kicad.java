@@ -988,7 +988,7 @@ public final class Kicad {
         : null;
   }
 
-  private static double localClearance(List<Object> item) {
+  static double localClearance(List<Object> item) {
     for (String name : new String[] {"clearance", "local_clearance"}) {
       List<Object> node = child(item, name);
       if (node != null && node.size() > 1) {
@@ -1213,7 +1213,7 @@ public final class Kicad {
     return out;
   }
 
-  private static void drawing(
+  static void drawing(
       List<Object> item, Place place, KicadBoard out, String kind, String ref, boolean tie) {
     List<String> names = layers(item);
     List<String> copper = new ArrayList<>();
@@ -1360,7 +1360,7 @@ public final class Kicad {
    * Text on a copper layer, as the box it fills (KiCad's stroke font is not modelled: a box a
    * little larger than the letters).
    */
-  private static void text(
+  static void text(
       List<Object> item, Place place, KicadBoard out, String kind, double fpAngle, String ref) {
     List<String> layers = new ArrayList<>();
     for (String l : layers(item)) {
