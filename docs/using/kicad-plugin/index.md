@@ -57,7 +57,8 @@ Press **RubberRouter**. The plugin asks what to route with:
 | Memory (GB) | the most memory the router may take. A large board with a BGA wants 8 or more |
 | Threads | how many cores the router may use |
 | More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs.stop=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
-| Fill the zones | refill every zone once the traces are in |
+| Teardrops | **KiCad's own**, as short tracks, or none: see [below](#teardrops) |
+| Fill the zones | refill every zone once the traces are in (always done with KiCad's own teardrops) |
 | Watch the routing in the router's window | on unless you untick it: see below |
 
 The plugin remembers your answers (`rubberrouter.json` in KiCad's settings folder). **Route** then:
@@ -74,7 +75,7 @@ else (no)
   :"Import the traces";
 endif
 :replace every unlocked track and via\nwith the router's;
-:fill the zones (if asked);
+:have KiCad draw its teardrops (if chosen)\nand fill the zones (if asked);
 :open the window of notes;
 stop
 ```
@@ -91,6 +92,24 @@ A few things worth knowing about those steps:
   lock them, and the router does the rest without a second connection between those pads.
 - **Everything else is replaced.** An import puts the router's tracks and vias in place of every track and via
   that is not locked.
+
+### Teardrops
+
+A Specctra session holds tracks and vias only, so the router can write a teardrop no other way than as a fan of
+short tracks. KiCad and its checks take those as they are, but anything that counts tracks or adds up the length of
+a net is misled by them. The plugin therefore leaves them out, and lets KiCad draw its own:
+
+- **KiCad's own** (unless you choose otherwise): the teardrops of all pads and vias are turned on and KiCad draws
+  them, by its own command *Fill All Zones*; so the zones are filled too. Where some pads of your board have
+  teardrops already and others not, the pads stay as you set them. Their shape is the one in *Board Setup*.
+- **As short tracks**: the router's own, in the tracks.
+- **None**.
+
+The last two turn KiCad's teardrops off on every pad and via. For the board in another program than KiCad, use
+[the command line](../reference/index.md) or the [window](../window/index.md): there the short tracks are still what
+you get, unless you turn them off.
+
+!i Undo takes the teardrops and the fill away first, as they are a step of their own.
 
 ### Watching it in the router's window
 

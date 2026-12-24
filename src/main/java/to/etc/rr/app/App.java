@@ -56,6 +56,7 @@ public final class App {
     List<String> files = new ArrayList<>();
     String ses = null;
     String notes = null;
+    Boolean sesTeardrops = null;
     for (int i = 0; i < argv.size(); i++) {
       String a = argv.get(i);
       if (a.equals("--ses") || a.equals("--notes")) {
@@ -68,6 +69,8 @@ public final class App {
         } else {
           notes = argv.get(++i);
         }
+      } else if (a.equals("--ses-teardrops") || a.equals("--no-ses-teardrops")) {
+        sesTeardrops = a.equals("--ses-teardrops");
       } else if (!a.startsWith("-")) {
         files.add(a);
       }
@@ -82,6 +85,7 @@ public final class App {
     }
     String sesPath = ses;
     String notesPath = notes;
+    Boolean teardrops = sesTeardrops;
     CountDownLatch closed = new CountDownLatch(1);
     SwingUtilities.invokeLater(
         () -> {
@@ -92,6 +96,9 @@ public final class App {
           }
           if (notesPath != null) {
             window.useNotes(notesPath);
+          }
+          if (teardrops != null) {
+            window.useSesTeardrops(teardrops);
           }
           window.show();
           if (!files.isEmpty() && window.open(files.get(0)) && sesPath != null) {

@@ -33,6 +33,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
 | [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
 | [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
+| [T71](#t71) | 2026-12-24 | KiCad's own teardrops, a choice in the plugin's dialog |
 
 ### T1
 
@@ -504,7 +505,19 @@ beside its layer. The routing is not touched: the bench byte for byte.
 - **Done when:** no such piece is left on the bench where there is room, KiCad finds nothing new, and the bench's reference is recorded anew.
 - **See:** `18-review-3.md` 2026-12-24, 15:05.
 
-**Done 2026-12-24:** `Peephole` (`touch`, `KINK`, `finer`), `io.Arcs.finer`; the bench's reference recorded anew. Pieces too short to see are left.
+**Done 2026-12-24:** `Peephole` (`touch`, `KINK`, `finer`), `io.Arcs.finer`; the bench's reference recorded anew. **Again the same day** (the user still saw segments): one arc for a turn drawn in several, `Peephole.gather`, `io.Arcs.exact`; bends over 3 degrees on the twelve boards 16 403 to 10 853.
+
+### T71
+
+- **What:** the session file holds tracks and vias only, so a teardrop is written as a fan of short tracks; tools that add up lengths or count tracks
+  are misled by them (the reviewer was).
+- **Now:** the router's window has "Write teardrops to the SES" (on), the command line `--no-ses-teardrops`; the plugin's own dialog shows neither.
+- **Tested 2026-12-24, clean:** the session without teardrops, then teardrops switched on for pads and vias, then KiCad's "Fill All Zones", which draws them.
+- **Next:** the plugin does that by itself after the import; a choice to be seen in the UI (KiCad's own, as tracks, none) brings the tracks back, for use with
+  other tools (the user, 2026-12-24). A board without zones is still to be tried; the undo step and the pads' own teardrop settings too.
+- **See:** `decisions.md` 2026-12-24.
+
+**Done 2026-12-24:** `plugin.py` (`teardrops_on`, `fill_all_zones`), `prepare.py`, the window's `--ses-teardrops` and `--no-ses-teardrops`; documented in `docs/using/kicad-plugin/`.
 
 ## Earlier notes of items still open
 

@@ -14,7 +14,8 @@ How a board is routed (`plugin.py` calls these in this order):
    told not to within a few seconds, and when the routing is done asks whether to bring it back; yes
    writes `board.ses` and the notes and closes the window. Or, without the window, the router runs
    unseen (`router_command`) and writes the same two files.
-4. The plugin imports the session into the board in the editor.
+4. The plugin imports the session into the board in the editor, and has KiCad draw its own teardrops
+   where that was chosen (`plugin.py`, `teardrops_on`).
 """
 import json
 import os
@@ -36,9 +37,14 @@ DEFAULTS = {
     "memory_gb": 4,  # the most memory the router may take (Java's -Xmx)
     "workers": 4,  # threads
     "options": "",  # more for the router: -D... and -X... go to Java, the rest to the router
+    "teardrops": "kicad",  # one of TEARDROPS
     "fill_zones": True,  # fill the zones after the traces are in
     "window": True,  # route in the router's own window, to watch it (the user, 2026-12-15: the default)
 }
+
+# Whose teardrops, as the dialog names them. A session file has tracks and vias only, so the router's own
+# teardrops come in as fans of short tracks, which mislead what counts tracks or adds up their lengths.
+TEARDROPS = (("kicad", "KiCad's own"), ("tracks", "As short tracks"), ("none", "None"))
 
 
 def settings_path():
@@ -58,6 +64,8 @@ def load_settings():
         with open(settings_path(), encoding="utf-8") as f:
             got = json.load(f)
         s.update({k: v for k, v in got.items() if k in DEFAULTS})
+        if s["teardrops"] not in dict(TEARDROPS):
+            s["teardrops"] = DEFAULTS["teardrops"]
     except (OSError, ValueError):
         pass
     return s
@@ -166,9 +174,11 @@ def split_options(text):
     return jvm, prog
 
 
-def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None):
+def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None, teardrops="tracks"):
     jvm, prog = split_options(options)
     more = ["--notes", notes] if notes else []
+    if teardrops != "tracks":
+        more.append("--no-ses-teardrops")
     return [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, dsn, "-o", ses, "--workers", str(int(workers)), *more, *prog]
 
 
@@ -277,13 +287,15 @@ def report_text(data):
     return "\n".join(out)
 
 
-def window_command(java, jar, memory_gb, options, dsn, ses, notes=None):
+def window_command(java, jar, memory_gb, options, dsn, ses, notes=None, teardrops="tracks"):
     """The router's window opened on the DSN, bringing the routing back to `ses` (and its notes to
     `notes`); the program options are the window's own settings, so only those for Java are passed."""
     jvm, _ = split_options(options)
     cmd = [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, "--app", dsn, "--ses", ses]
     if notes:
         cmd += ["--notes", notes]
+    # (whatever the window's own setting says, which is kept for boards opened without KiCad)
+    cmd.append("--ses-teardrops" if teardrops == "tracks" else "--no-ses-teardrops")
     return cmd
 
 

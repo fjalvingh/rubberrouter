@@ -16,6 +16,49 @@ from . import core
 from . import notes
 
 
+def _vias(board):
+    return [t for t in board.GetTracks() if t.GetClass() == "PCB_VIA"]
+
+
+def teardrops_on(board):
+    """Turns KiCad's teardrops on for every via, and for every pad unless some pad has them: then the board
+    has a choice of its own, which stays. KiCad draws them with its next command that changes the board."""
+    pads = list(board.GetPads())
+    if not any(p.GetTeardropsEnabled() for p in pads):
+        for p in pads:
+            p.SetTeardropsEnabled(True)
+    for v in _vias(board):
+        v.SetTeardropsEnabled(True)
+
+
+def teardrops_off(board):
+    for p in list(board.GetPads()) + _vias(board):
+        p.SetTeardropsEnabled(False)
+
+
+def _menu_item(menu, names):
+    for i in menu.GetMenuItems():
+        if i.GetItemLabelText().rstrip(".\u2026") in names:
+            return i
+        found = _menu_item(i.GetSubMenu(), names) if i.GetSubMenu() else None
+        if found:
+            return found
+    return None
+
+
+def fill_all_zones(frame):
+    """KiCad's own command "Fill All Zones" (Edit menu): it fills the zones and draws the teardrops, which
+    `pcbnew.ZONE_FILLER` does not."""
+    names = ("Fill All Zones", wx.GetTranslation("Fill All Zones"))
+    bar = frame.GetMenuBar() if frame else None
+    for menu, _ in bar.GetMenus() if bar else []:
+        item = _menu_item(menu, names)
+        if item:
+            item.GetMenu().ProcessEvent(wx.CommandEvent(wx.wxEVT_MENU, item.GetId()))
+            return
+    wx.MessageBox("Press B (Fill All Zones) to fill the zones and draw the teardrops.", "RubberRouter", wx.ICON_INFORMATION, frame)
+
+
 class SettingsDialog(wx.Dialog):
     """What to route with: Java, the router's jar, memory, threads, further options."""
 
@@ -59,6 +102,16 @@ class SettingsDialog(wx.Dialog):
         self.options.SetToolTip("For example: --heat 8 -Dwe.pairs.stop=false. -D and -X options go to Java, the rest to the router (rr --help)")
         grid.Add(self.options, 1, wx.EXPAND)
         grid.Add((0, 0))
+        grid.Add(wx.StaticText(self, label="Teardrops"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.teardrops = wx.Choice(self, choices=[label for _, label in core.TEARDROPS])
+        self.teardrops.SetSelection([key for key, _ in core.TEARDROPS].index(s["teardrops"]))
+        self.teardrops.SetToolTip(
+            "KiCad's own: KiCad draws them on the pads and vias once the traces are in; the zones are then always filled.\n"
+            "As short tracks: the router's, as fans of short tracks, which count as tracks and add to a net's length.\n"
+            "None: the pads' and vias' teardrops are turned off."
+        )
+        grid.Add(self.teardrops)
+        grid.Add((0, 0))
         self.fill = wx.CheckBox(self, label="Fill the zones after the traces are in")
         self.fill.SetValue(bool(s["fill_zones"]))
         self.window = wx.CheckBox(self, label="Watch the routing in the router's window")
@@ -93,6 +146,7 @@ class SettingsDialog(wx.Dialog):
             memory_gb=self.memory.GetValue(),
             workers=self.workers.GetValue(),
             options=self.options.GetValue().strip(),
+            teardrops=core.TEARDROPS[self.teardrops.GetSelection()][0],
             fill_zones=self.fill.GetValue(),
             window=self.window.GetValue(),
         )
@@ -268,18 +322,26 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             return
         core.stage_project(name, work)
         if s["window"]:
-            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes)
+            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes, s["teardrops"])
         else:
-            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes)
+            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes, s["teardrops"])
         steps = [("Export", core.prepare_command(python, pcb, dsn)), ("Routing", route)]
         with RunDialog(parent, steps, work, ses, s["window"]) as run:
             take = run.ShowModal() == wx.ID_OK
         if not take:
             return
+        old = [z for z in board.Zones() if z.IsTeardropArea()]
+        if s["teardrops"] != "kicad":
+            teardrops_off(board)
         if not pcbnew.ImportSpecctraSES(board, ses):
             wx.MessageBox("The traces could not be imported from " + ses, "RubberRouter", wx.ICON_ERROR, parent)
             return
-        if s["fill_zones"]:
+        if s["teardrops"] == "kicad":
+            teardrops_on(board)
+            wx.CallLater(200, fill_all_zones, parent)  # (KiCad's own command, once this one has ended)
+        elif old:
+            wx.CallLater(200, fill_all_zones, parent)  # (KiCad's own command takes the old ones away)
+        elif s["fill_zones"]:
             with wx.BusyInfo("RubberRouter: filling the zones ..."):
                 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         pcbnew.Refresh()

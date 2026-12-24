@@ -11,7 +11,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T72, T66, T67, T69, T71, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T72, T66, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
@@ -54,16 +54,6 @@ Each is judged by runs on the old boards and the new.
 - **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
 - **Next:** whole boards with it on: the mainboard, cparti, rp2350-pico2-bb48; then the default.
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
-
-### T71. KiCad's own teardrops in place of short tracks
-
-- **What:** the session file holds tracks and vias only, so a teardrop is written as a fan of short tracks; tools that add up lengths or count tracks
-  are misled by them (the reviewer was).
-- **Now:** the router's window has "Write teardrops to the SES" (on), the command line `--no-ses-teardrops`; the plugin's own dialog shows neither.
-- **Next:** first a test on a few boards: the session without teardrops, KiCad's own turned on after the import, KiCad's check against today's result.
-  If clean: the plugin does that by itself, and a choice to be seen in the UI (KiCad's own, as tracks, none) brings the tracks back, for use with other tools
-  (the user, 2026-12-24).
-- **See:** `decisions.md` 2026-12-24.
 
 ### T68. The laying of the pairs: chance and detours
 
