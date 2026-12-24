@@ -362,3 +362,5 @@ the day has the reasons and the measurements.
 - 2026-12-23, the test boards rounded off (the user, "Yes" twice): KiCad's check of the bench in `tools/check.sh`; rp2040-devboard and
   stm32h7-hdmi-sodimm from the wide set into the bench, and rp2040-devboard-locked (locked copper); the wide set (four boards) by a script and
   its results in the archive; five seeds of it and the perturbed baseline of the new boards on chatelet.
+- 2026-12-24, the findings on the mainboard (`mainboard-findings-1.md`): (1) the user, "Let's do both": the rule "Pairs on F.Cu" (`disallow track` on B.Cu for the pairs' class) goes into the omnibone board's own file, and the
+  router keeps to such rules; (2) "add the items as high prio": T65 to T69 come before T60.

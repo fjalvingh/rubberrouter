@@ -995,3 +995,20 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     /USB/VBUS laid with the coarse shapes, not with the fine. These are fits by a hair.
   - **The whole check, off and on** (`runs/day24/check-off`, `check-on`): 481 tests, 0 failed, both ways; the twelve sessions the reference's byte for byte both ways, KiCad as recorded. On, the five boards with something
     open got nothing (15, 7, 4, 3 and 2 connections asked for, 0.4 to 3.6 s). So no whole run has laid anything with it yet: putting a new trace into a finished result, with the tidying, is shown by `LastTryTest` only.
+- **2026-12-24 11:25: whole runs with `lastTry` on queued** (`chatelet:rr-t43/runs-lasttry`, `lasttry-whole.sh`, the jar of bc7fca3), after T63's set: the mainboard seeds 0 to 4, then Glasgow and CPArti seeds 0 to 2. The last
+  try moves nothing and logs what it laid, so each run is its own control: looked for are a new KiCad error and what it wins. The mainboard's five are also T63's runs with its switches off, with T62 in them.
+- **2026-12-24, 12:50 to 13:10: seven electrical findings on the mainboard** (`mainboard-findings-1.md`, by the session that works on that board; answers and evidence in it). No run made, nothing changed. Two faults found in the code:
+  `Router.branches` narrows every plane join of a net to its narrowest one (U1304-8's 0.35 mm pin gives the buck's inductor L3-2 0.335 mm on `+3V3`), and a pour with one pad of its net, or with other nets' pads in it, is no
+  target for a trace (U10-6 of `EXT_5V`, open in KiCad in `mbg-s0`; U10-5 is called unreachable though its pour joins it). The pairs' laying changes with small changes of the board (9, 8 and 7 of 9 on three versions).
+  A third case of the narrowing, found by the reviewer and confirmed by the geometry: `Router.ends` merges end areas less than a class width apart at the narrowest, so R27-1 (a divider resistor's 0.8 mm pad) makes `BUS_5V_F` 0.81 mm
+  between F1 and Q2, the board's whole current. No finding is disputed any more; the acceptance measures are in the file.
+- **2026-12-24, 13:00 to 13:15: a rule that keeps nets off a layer** (the user: "Let's do both", the rule into the omnibone board's own `.kicad_dru` and its support here; MF3). `(constraint disallow track)` is read
+  into `Rules.netClosed` (net -> layers); `Board.traces(layer, net)` asks it in the searches, the escapes, the pairs' ends and ports, and the tidy pass; `LastCheck` and `io.Check` find a trace that breaks it. Not kept to, and
+  said: one that holds only in places, and what else a rule forbids. No board of the bench or the wide set has such a rule. Tests: `ClosedLayerTest`.
+  The mainboard's pair stage with the rule, seed 0 (`runs/day24/fcu/s0`, 5:50): **8 of 9 on F.Cu alone**, no via, KiCad no error with the rule in its file. Open: PCIE_REFCLK, six rows inside U1: its balls got a dog-bone
+  to B.Cu, which leads nowhere (now left out, `Dogbone.leads`). The price is length: MPU_PCIE_RX 321 mm (64 in `mbg-s0`), ETH_TRD3 156 (72), ETH_TRD2 130 (92).
+  The second run, with `Dogbone.leads` (`s0b`, 5:36): the same eight pairs, the same lengths; PCIE_REFCLK open still, now walled in by plane vias alone (U1-F5, E7, G6, G7, E5). Against the reference routing (all nine on F.Cu):
+  its refclk runs down the column between the balls at x = 143.5 and 144.5 at 0.1 mm, and no via stands in that column above row G: the dog-bones of the plane balls beside it all stand in the next columns. The router puts its
+  plane vias without asking what a pair that cannot go down needs; `pairs.moveVias` moves the fan-out's vias only, not the dog-bones. MPU_PCIE_RX is 64.4 mm in the reference (321 here): one layer does not force the detour.
+  Here it goes round the Ethernet pairs by x = 28, where the reference passes beside the connector. Not yet done: the whole check of the change (`tools/check.sh`), after the reviewer's run.
+- **2026-12-24, 13:50: the whole check of the layer rule** (`runs/day24/check-fcu`): 487 tests, the plugin, the twelve bench boards byte for byte, KiCad as recorded: all passed.

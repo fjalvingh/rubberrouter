@@ -36,6 +36,7 @@ the board's minimum clearance.
 | `clearance`, `track_width` | item by item and place by place |
 | `edge_clearance`, `hole_clearance`, `hole_to_hole` | one value for the whole board: the most any rule may ask of a trace or via (the clearance to a via's hole and to a pad's are two values) |
 | `annular_width`, `hole_size`, `via_diameter` | each net's via is made at least that large |
+| `disallow track` | the nets it holds for get no trace on its layers; their vias and pads may be there |
 | `diff_pair_gap`, `skew` within pairs | for the [differential pairs](../pairs/index.md) |
 
 A condition may name rule areas, courtyards, net classes, net names, layers, the kind of copper, the pads of a
@@ -45,6 +46,19 @@ part (`memberOfFootprint`) and the nets of a pair (`inDiffPair`, `isCoupledDiffP
 may hold: the clearance is kept wherever the rest of the condition allows it, where it is the larger. So the
 result keeps to the rule, and may keep more room than it asks.
 
+**To keep nets on certain layers**, forbid their tracks on the others. Differential pairs that must run over an
+unbroken ground plane, on a board whose bottom layer faces a split supply plane:
+
+```
+(rule "Pairs on F.Cu"
+	(layer "B.Cu")
+	(condition "A.hasNetclass('DiffPair-100')")
+	(constraint disallow track))
+```
+
+KiCad's check holds the board to the same rule. Fewer layers are fewer ways: a pair or a net that finds none stays
+open.
+
 !w A rule for a part of the board that asks much of the edge or the holes is kept on the whole board, which can
 !w cost connections: the router warns of it ("the clearance to the board's edge is 3 mm on the whole board: the
 !w router has one value for it, and custom rule 'HV' asks that much for a part of it"). `--edge-clearance MM`
@@ -53,9 +67,10 @@ result keeps to the rule, and may keep more room than it asks.
 !w What the router does not keep to is named in a line starting `WARNING:`, and only KiCad's check of the
 !w result tells whether the board has it:
 !w 
-!w - every other constraint (`disallow`, `physical_clearance`, `creepage`, lengths and so on), with the rules that
+!w - every other constraint (`disallow` of anything but tracks, `physical_clearance`, `creepage`, lengths and so on), with the rules that
 !w   ask it. Constraints on the silkscreen, on texts and on where the parts stand are not named: no routing
 !w   changes them;
+!w - a `disallow track` that holds only in places (in a rule area, a courtyard);
 !w - a rule whose condition cannot be told, with what is made of it, and one whose condition is no condition at
 !w   all, which is not used (KiCad then uses none of the file's rules);
 !w - a greatest via size, hole or ring that the net's via is over;

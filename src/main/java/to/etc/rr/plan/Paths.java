@@ -871,7 +871,7 @@ public final class Paths {
     // started from was reached on
     Map<Integer, Reached> reached = new LinkedHashMap<>();
     for (Layer layer : ctx.layers) {
-      if (!ctx.board.traces(layer.index) || !layer.pmap.padEdges.containsKey(conn.src)) {
+      if (!ctx.board.traces(layer.index, conn.netId) || !layer.pmap.padEdges.containsKey(conn.src)) {
         continue;
       }
       Search.Found f;
@@ -947,8 +947,8 @@ public final class Paths {
       }
       reached = new LinkedHashMap<>();
       for (Layer layer : ctx.layers) {
-        if (!ctx.board.traces(layer.index)) {
-          continue; // a power plane: a via passes through it, no trace goes on from there
+        if (!ctx.board.traces(layer.index, conn.netId)) {
+          continue; // a power plane, or closed to the net: a via passes through it, no trace goes on from there
         }
         if (hop == changes && !layer.pmap.padEdges.containsKey(conn.dst)) {
           // the last change of layer: on a layer the pad is not on no route can end, and what a

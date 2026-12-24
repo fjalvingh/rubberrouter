@@ -79,6 +79,18 @@ public final class Rules {
   public java.util.Set<Integer> fixedWidth = new java.util.HashSet<>();
 
   /**
+   * Net -> the layers no trace of it may run on (a custom rule's {@code disallow track}); its pads and
+   * vias may be there. Nets not named here run on every layer that carries traces ({@link
+   * Board#traces(int, int)}).
+   */
+  public Map<Integer, java.util.Set<Integer>> netClosed = new LinkedHashMap<>();
+
+  /** Whether a rule keeps the traces of {@code net} off {@code layer}. */
+  public boolean closed(int net, int layer) {
+    return !netClosed.isEmpty() && netClosed.getOrDefault(net, java.util.Set.of()).contains(layer);
+  }
+
+  /**
    * Rules that hold only in places or for some items (a {@code .kicad_dru}, the neck-downs of fine
    * pitch parts); null: none. See {@link #local}.
    */
@@ -109,6 +121,7 @@ public final class Rules {
     r.netDrawn = new LinkedHashMap<>(netDrawn);
     r.netClass = new LinkedHashMap<>(netClass);
     r.fixedWidth = new java.util.HashSet<>(fixedWidth);
+    r.netClosed = new LinkedHashMap<>(netClosed);
     r.locals = locals == null ? null : locals.copy();
     return r;
   }

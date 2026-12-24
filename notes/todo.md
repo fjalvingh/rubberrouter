@@ -4,14 +4,14 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T65**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T70**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`).
+- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T65, T66, T67, T68, T69** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
@@ -20,6 +20,43 @@ What is still to be done, **in the order it will be done**: the first item is ne
 ## 1. In order
 
 Each is judged by runs on the old boards and the new.
+
+### T65. The reports: a stopped run, a pad's net, a pair over a split
+
+- **What:** three things a run does not say: that it stopped after the pairs, in the result line of `tools/run_board.sh` (MF7); the net of a
+  pad called unreachable (MF5); where a pair crosses the edge of the plane beside its layer (MF3, E9).
+- **Next:** build them; none changes the routing.
+- **See:** `mainboard-findings-1.md` D5, D7.
+
+### T66. A wide net takes the width of one small pad
+
+- **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
+  `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2). And the
+  narrowed runs are reported for nets that feed a ball grid only.
+- **Next:** the report first; then the three causes as a switch, off; the reviewer measures the result. Kin of T4 (the one via at F1) and T7.
+- **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
+- **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
+
+### T67. A way out for a pair that cannot change layer
+
+- **What:** with its pairs kept on F.Cu by a rule, the mainboard lays eight of nine: PCIE_REFCLK, six rows inside U1, is walled in by the
+  dog-bones of the plane balls beside it. The reference keeps one column between the balls free of vias.
+- **Next:** before the dog-bones are placed, keep a column free for such a pair.
+- **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer".
+
+### T68. The laying of the pairs: chance and detours
+
+- **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
+  far round (MPU_PCIE_RX five times the reference's length).
+- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only.
+- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24.
+
+### T69. A pour on a trace layer as a target
+
+- **What:** a pour with one pad of its net, or with other nets' pads in it, is no target for a trace; so U10-6 of EXT_5V stays open, and U10-5 is
+  called unreachable though its pour joins it (MF5). T5 names the same place.
+- **Next:** a switch, off: a pour that touches a pad may be joined for it. The fill is cut by what passes: judge by KiCad.
+- **See:** `mainboard-findings-1.md` D5.
 
 ### T60. Pairs that shut in the pins of a plain part
 
@@ -37,9 +74,8 @@ Each is judged by runs on the old boards and the new.
 - **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
   them "no room for a via site at this point of the triangle" (`topo.Sites`).
 - **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
-- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off,
-  not committed): on stored runs at most one connection more (the mainboard on four seeds of five), a pour never cut.
-- **Next:** whole runs with it on (the mainboard's seeds, Glasgow, ulx3s, CPArti), then the user's word on the default.
+- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off): on stored runs at most one connection more (the mainboard on four seeds of five), a pour never cut.
+- **Next:** whole runs with it on (queued on chatelet after T63's: the mainboard, Glasgow, CPArti), then the user's word on the default.
 - **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17".
 
 ### T4. Vias by current at plane pads
@@ -227,7 +263,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
   1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
-- **Now:** built, not committed; cm5io over six seeds a clear gain, most with `.vias`. The mainboard, five seeds, runs since
+- **Now:** built; cm5io over six seeds a clear gain, most with `.vias`. The mainboard, five seeds, runs since
   2026-12-24 09:50 (`chatelet:rr-t43/runs-mbown`).
 - **Next:** the mainboard over several seeds with `.vias`, before it can be the default; and some runs of it perturbed
   (`bench.Perturb`): its seeds all lay the pairs alike, so five seeds are one draw of the laying.

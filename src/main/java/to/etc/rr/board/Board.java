@@ -190,6 +190,11 @@ public final class Board {
     return !powerLayers.contains(layer);
   }
 
+  /** Whether traces of {@code net} may be routed on a layer: also not where a rule closes it to the net. */
+  public boolean traces(int layer, int net) {
+    return traces(layer) && !rules.closed(net, layer);
+  }
+
   public Pad pad(int padId) {
     Pad found = null;
     for (Pad p : pads) {

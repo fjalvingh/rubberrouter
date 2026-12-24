@@ -60,6 +60,9 @@ public final class Check {
     public Map<String, Set<Double>> widths = new LinkedHashMap<>();
 
     public List<String> wrongWidth = new ArrayList<>();
+
+    /** The nets with a trace on a layer a rule closes to them ({@code Rules.netClosed}), each once. */
+    public java.util.Set<String> closedLayer = new java.util.TreeSet<>();
     public int crossings = 0;
 
     /** Vias whose copper is in an area that forbids vias ({@code Board.viaKeepouts}). */
@@ -119,6 +122,7 @@ public final class Check {
           && trackToEdge >= requiredEdge - tol
           && trackToKeepout >= -tol
           && wrongWidth.isEmpty()
+          && closedLayer.isEmpty()
           && crossings == 0
           && viasInKeepout == 0
           && viaToVia >= requiredClearance - tol
@@ -149,6 +153,9 @@ public final class Check {
     }
     if (m.outside > 0) {
       out.append("; ").append(m.outside).append(m.outside == 1 ? " trace or via" : " traces or vias").append(" off the board");
+    }
+    if (!m.closedLayer.isEmpty()) {
+      out.append("; traces on a layer a rule closes to them: ").append(String.join(", ", m.closedLayer));
     }
     return out.toString();
   }
@@ -450,6 +457,9 @@ public final class Check {
       double width = w.width();
       int layer = layerIndex.getOrDefault(w.layer(), 0);
       out.widths.computeIfAbsent(net, k -> new LinkedHashSet<>()).add(Num.round(width, 6));
+      if (rules.closed(design.netIds.getOrDefault(net, -1), layer)) {
+        out.closedLayer.add(net);
+      }
       // narrowed to reach its pads: down to the rules' least
       double want =
           Math.min(
@@ -610,6 +620,9 @@ public final class Check {
       out.widths.computeIfAbsent(name, k -> new LinkedHashSet<>()).add(Num.round(width, 6));
       List<double[]> pts = w.points();
       boolean narrow = false;
+      if (rules.closed(id, layer)) {
+        out.closedLayer.add(name);
+      }
       for (int s = 0; s + 1 < pts.size(); s++) {
         LineString seg = Geo.line(pts.get(s), pts.get(s + 1));
         if (seg.getLength() == 0.0) {

@@ -951,7 +951,7 @@ public final class Peephole {
         continue;
       }
       for (int to = 0; to < board.layers.size(); to++) {
-        if (to == r.layer || board.powerLayers.contains(to) || !reaches(r.a, to) || !reaches(r.b, to)) {
+        if (to == r.layer || !board.traces(to, r.net) || !reaches(r.a, to) || !reaches(r.b, to)) {
           continue;
         }
         List<Pad> spare = new ArrayList<>();

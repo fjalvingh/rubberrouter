@@ -268,7 +268,7 @@ public final class Context {
     c.weight = 1.0 + 2.0 * (rules.extra(np.net()) + rules.clearanceExtra(np.net())) / rules.pitch();
     IntList on = new IntList();
     for (Layer l : layers) {
-      if (board.traces(l.index)
+      if (board.traces(l.index, np.net())
           && l.pmap.padEdges.containsKey(np.a())
           && l.pmap.padEdges.containsKey(np.b())) {
         on.add(l.index);
@@ -303,7 +303,7 @@ public final class Context {
       boolean shared = false;
       for (Layer l : layers) {
         shared |=
-            board.traces(l.index) && l.pmap.padEdges.containsKey(np.a()) && l.pmap.padEdges.containsKey(np.b());
+            board.traces(l.index, np.net()) && l.pmap.padEdges.containsKey(np.a()) && l.pmap.padEdges.containsKey(np.b());
       }
       if (shared) {
         out.put(nextWire++, np);
@@ -768,10 +768,10 @@ public final class Context {
    * reached. (A via the router put down for a ball, standing on a pad of its net on the far side
    * and between the stubs of its neighbours on the near one.)
    */
-  static boolean shutIn(Board board, List<Layer> layers, int pad) {
+  static boolean shutIn(Board board, List<Layer> layers, int pad, int net) {
     for (Layer layer : layers) {
       PlanarMap pmap = layer.pmap;
-      List<Integer> edges = board.traces(layer.index) ? pmap.padEdges.get(pad) : null;
+      List<Integer> edges = board.traces(layer.index, net) ? pmap.padEdges.get(pad) : null;
       if (edges == null) {
         continue;
       }
@@ -902,6 +902,14 @@ public final class Context {
       centre.put(p.padId, p.centre());
       byId.put(p.padId, p);
     }
+    if (!board.rules.netClosed.isEmpty()) { // (a pad only on layers closed to its net: no trace gets to it)
+      for (Pad p : board.pads) {
+        if (reachable.contains(p.padId) && board.rules.netClosed.containsKey(p.netId)
+            && layers.stream().noneMatch(l -> board.traces(l.index, p.netId) && l.pmap.padEdges.containsKey(p.padId))) {
+          reachable.remove(p.padId);
+        }
+      }
+    }
     List<NetPair> pairs = new ArrayList<>();
     List<Integer> buried = new ArrayList<>();
     Set<Integer> direct = Set.copyOf(reachable); // (the pads a trace reaches by itself)
@@ -1002,7 +1010,7 @@ public final class Context {
         Set<Integer> hidden = new HashSet<>();
         if (!near.isEmpty()) { // (it matters only where a group has more than one pad)
           for (int p : kept) {
-            if (!direct.contains(p) || shutIn(board, layers, p)) {
+            if (!direct.contains(p) || shutIn(board, layers, p, netId)) {
               hidden.add(p);
             }
           }

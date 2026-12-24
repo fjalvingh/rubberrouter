@@ -2145,9 +2145,11 @@ public final class Kicad {
         }
       }
     }
+    List<String> shut = kicad.dru == null ? List.of() : closed(design, l, kicad, on);
     l.prepare(reach(rules, l));
     rules.locals = l;
     List<String> out = new ArrayList<>();
+    out.addAll(shut);
     if (!used.isEmpty()) {
       out.add(used.size() + " custom rules for clearances and track widths (" + String.join(", ", used) + ")");
     }
@@ -2155,6 +2157,75 @@ public final class Kicad {
       out.add(n);
     }
     return String.join(", ", out);
+  }
+
+  /**
+   * The rules that forbid tracks ({@code disallow track}): the layers they close to a net's traces
+   * ({@link Rules#netClosed}). Kept where the rule holds for a net's traces wherever they are on the
+   * layer; one that holds only in places, or forbids more than tracks, is named as not kept to, as
+   * far as it is not. Returns what was taken, a line a rule.
+   */
+  private static List<String> closed(Design design, Locals l, KicadBoard kicad, java.util.function.Function<String, Integer> on) {
+    List<Dru.Rule> raw;
+    try {
+      raw = Dru.parse(kicad.dru);
+    } catch (RuntimeException e) {
+      return List.of(); // (said with the other rules)
+    }
+    List<String> out = new ArrayList<>();
+    Board board = design.board;
+    for (Dru.Rule r : raw) {
+      if (!r.flags().contains(NO_TRACKS) || r.severity().equals("ignore")) {
+        continue;
+      }
+      Locals.Cond cond;
+      try {
+        // (conditions on areas get no area of the routing's for this: they are seen here only as "perhaps")
+        cond = compile(Dru.parseCondition(r.condition()), named(design, kicad, on), kicad, on, board);
+      } catch (to.etc.rr.board.BadInput e) {
+        throw e;
+      } catch (IllegalArgumentException e) {
+        design.kicadProblems.add("custom rule '" + r.name() + "' (disallow) is not used: " + e.getMessage());
+        continue;
+      }
+      Set<Integer> layers = layersOf(r, l);
+      Set<Integer> nets = new TreeSet<>();
+      Set<String> names = new java.util.LinkedHashSet<>();
+      boolean partly = false;
+      for (int layer = 0; layer < board.layers.size(); layer++) {
+        if (layers != null && !layers.contains(layer)) {
+          continue;
+        }
+        for (int net : board.netNames.keySet()) {
+          int v = cond.eval(l, new Locals.Side(net, Locals.TRACK, layer, 0L, 0L, -1L), Locals.NONE);
+          if (v == 1) {
+            board.rules.netClosed.computeIfAbsent(net, k -> new TreeSet<>()).add(layer);
+            nets.add(net);
+            names.add(l.layerNames.get(layer));
+          } else if (v != 0) {
+            partly = true;
+          }
+        }
+      }
+      if (!nets.isEmpty()) {
+        out.add("no traces of " + nets.size() + (nets.size() == 1 ? " net" : " nets") + " on " + String.join(", ", names)
+            + " (custom rule '" + r.name() + "')");
+      }
+      if (partly) {
+        design.kicadProblems.add("custom rule '" + r.name()
+            + "' (disallow track) holds in places the router does not tell apart, and is not kept to there: check the result with KiCad");
+      } else if (nets.isEmpty()) {
+        design.kicadProblems.add("custom rule '" + r.name() + "' (disallow track) holds for no net of this board as the router reads it");
+      }
+    }
+    return out;
+  }
+
+  private static final String NO_TRACKS = Dru.DISALLOW + " track";
+
+  /** Whether all a rule's {@code disallow} forbids is tracks, which {@link #closed} takes. */
+  private static boolean tracksOnly(Dru.Rule r) {
+    return r.flags().stream().filter(f -> f.startsWith(Dru.DISALLOW + " ")).allMatch(NO_TRACKS::equals) && r.flags().contains(NO_TRACKS);
   }
 
   /** Rules' own view of the board's nets and layers, with no area or rule in it yet. */
@@ -2232,7 +2303,7 @@ public final class Kicad {
         continue;
       }
       for (String kind : r.constraints().keySet()) {
-        boolean pair = kind.equals("skew") && r.flags().contains(WITHIN);
+        boolean pair = kind.equals("skew") && r.flags().contains(WITHIN) || kind.equals(Dru.DISALLOW) && tracksOnly(r);
         if (!TAKEN.contains(kind) && !Limits.KINDS.contains(kind) && !NOT_ROUTING.contains(kind) && !pair) {
           by.computeIfAbsent(kind, k -> new ArrayList<>()).add("'" + r.name() + "'");
         }

@@ -44,12 +44,17 @@ public final class LastCheck {
   private static final int CHUNK = 24;
 
   /**
-   * One rule broken: "trace-copper", "trace-edge", "trace-trace", "via-copper" or "holes"; the two
+   * One rule broken: "trace-copper", "trace-edge", "trace-trace", "via-copper", "holes" or
+   * "trace-layer" (a trace on a layer a rule closes to its net: no gap); the two
    * nets ({@code b} -1: none) and traces (-1: no trace), the gap there is and the one asked, and where.
    */
   public record Fault(String kind, int layer, int a, int b, int wireA, int wireB, double gap, double need, double[] at) {
     /** Said with the names of {@code board}. */
     public String said(Board board) {
+      if (kind.equals("trace-layer")) {
+        return String.format(Locale.ROOT, "trace of %s on %s at (%.3f, %.3f), which a rule closes to it", board.netNames.getOrDefault(a, "no net"),
+            board.layers.get(layer), at[0], at[1]);
+      }
       return String.format(
           Locale.ROOT, "%s of %s%s on %s at (%.3f, %.3f): %.4f mm where %.4f is asked", kind, board.netNames.getOrDefault(a, "no net"),
           b < 0 ? "" : " and " + board.netNames.getOrDefault(b, "net " + b), board.layers.get(layer), at[0], at[1], gap, need);
@@ -209,6 +214,10 @@ public final class LastCheck {
     Spatial.Tree tree = new Spatial.Tree(lines);
     for (int i = 0; i < pieces.size(); i++) {
       Piece p = pieces.get(i);
+      if (rules.closed(p.net(), layer) && (i == 0 || pieces.get(i - 1).wire() != p.wire())) {
+        out.add(new Fault("trace-layer", layer, p.net(), -1, p.wire(), -1, 0.0, 0.0,
+            new double[] {p.line().getCoordinateN(0).x, p.line().getCoordinateN(0).y}));
+      }
       if (!fixed.copper().isEmpty()) {
         for (int c : fixed.tree().dwithin(p.line(), fixed.far() + p.half())) {
           Drc.Copper o = fixed.copper().get(c);

@@ -195,7 +195,7 @@ public final class PlaneStubs {
     List<Place> places = new ArrayList<>();
     int maps = 0;
     for (Layer layer : ctx.layers) {
-      if (!ctx.board.traces(layer.index) || !layer.pmap.padEdges.containsKey(pad.padId)) {
+      if (!ctx.board.traces(layer.index, pad.netId) || !layer.pmap.padEdges.containsKey(pad.padId)) {
         continue;
       }
       maps++;

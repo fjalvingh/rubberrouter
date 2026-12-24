@@ -32,6 +32,9 @@ import to.etc.rr.util.Num;
 public final class Dru {
   private Dru() {}
 
+  /** The constraint that forbids kinds of copper; what it forbids is in {@link Rule#flags}. */
+  static final String DISALLOW = "disallow";
+
   /**
    * One rule as written: its layers (null: every one), condition ("" for none) and constraints.
    * {@code flags}: the words a constraint has besides its values, each as {@code kind word} ({@code
@@ -115,6 +118,8 @@ public final class Dru {
                   && yl.size() == 1
                   && yl.get(0) instanceof String word) {
                 flags.add(kind + " " + word);
+              } else if (kind.equals(DISALLOW)) {
+                flags.add(kind + " " + Dsn.str(y)); // (what it forbids: bare words)
               }
             }
             constraints.put(kind, new Limits(v[0], v[1], v[2]));

@@ -403,7 +403,7 @@ public final class Diagnosis {
       Map<Blocker, Double> round = new LinkedHashMap<>(); // (-> how far from the pad)
       for (Layer l : ctx.layers) {
         PlanarMap m = l.pmap;
-        if (!ctx.board.traces(l.index) || !m.padEdges.containsKey(ends[0])) {
+        if (!ctx.board.traces(l.index, c.netId) || !m.padEdges.containsKey(ends[0])) {
           continue;
         }
         on.add(l.name);

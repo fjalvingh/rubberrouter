@@ -655,7 +655,8 @@ public final class PairNets {
               double ty = there[1] - here[1];
               double tl = Math.hypot(tx, ty);
               double[] toward = tl < 1e-9 ? new double[] {1, 0} : new double[] {tx / tl, ty / tl};
-              double[][] far = channelNow ? farRow(work, p, n, middle(two[1 - i][0], two[1 - i][1])) : null;
+              // (with no layer under the part open to the pair, a far-row end gets a port as any other)
+              double[][] far = channelNow && (rules.netClosed.isEmpty() || openBelow(work, p, n)) ? farRow(work, p, n, middle(two[1 - i][0], two[1 - i][1])) : null;
               Ported pt =
                   far != null
                       ? channelPort(work, pair, p, n, sigma, i == 1, there, other == null ? null : other.facing(), half, width, between, far, below, tryPads[1 - i])
@@ -784,6 +785,11 @@ public final class PairNets {
       rules.netWidth.put(net, 2.0 * half + width);
       rules.fixedWidth.add(net); // (two traces and their gap: no local rule narrows that)
       rules.netClearance.put(net, between);
+      Set<Integer> closed = new TreeSet<>(rules.netClosed.getOrDefault(pair.p(), Set.of()));
+      closed.addAll(rules.netClosed.getOrDefault(pair.n(), Set.of()));
+      if (!closed.isEmpty()) {
+        rules.netClosed.put(net, closed);
+      }
       rules.netVia.put(net, new double[] {2.0 * viaHalf + viaD, 2.0 * viaHalf + drill});
       String cls = rules.netClass.get(pair.p());
       if (cls != null) {
@@ -1124,6 +1130,9 @@ public final class PairNets {
     if (rules.netClass.containsKey(from)) {
       rules.netClass.put(to, rules.netClass.get(from));
     }
+    if (rules.netClosed.containsKey(from)) {
+      rules.netClosed.put(to, rules.netClosed.get(from));
+    }
     inLocals(rules, from, to);
   }
 
@@ -1200,7 +1209,7 @@ public final class PairNets {
       // farthest): thirteen pairs of one corner do not all leave it on one layer
       List<Integer> ls = new ArrayList<>();
       for (int l = board.layers.size() - 1; l >= 0; l--) {
-        if (!p.on(l) && !n.on(l) && board.traces(l)) {
+        if (!p.on(l) && !n.on(l) && open(board, p, n, l)) {
           ls.add(l);
         }
       }
@@ -1234,7 +1243,7 @@ public final class PairNets {
     Set<Integer> layers = shared(board, p, n);
     if (layers.isEmpty()) {
       for (int l = 0; l < board.layers.size(); l++) {
-        if (p.on(l) && board.traces(l)) {
+        if (p.on(l) && open(board, p, n, l)) {
           layers = Set.of(l);
           break;
         }
@@ -1514,7 +1523,7 @@ public final class PairNets {
     }
     List<Integer> ls = new ArrayList<>();
     for (int k = 0; k < board.layers.size(); k++) {
-      if (!p.on(k) && !n.on(k) && board.traces(k)) {
+      if (!p.on(k) && !n.on(k) && open(board, p, n, k)) {
         ls.add(k);
       }
     }
@@ -2081,11 +2090,26 @@ public final class PairNets {
     return out;
   }
 
+  /** Whether traces of both pads' nets may be routed on a layer. */
+  private static boolean open(Board board, Pad p, Pad n, int layer) {
+    return board.traces(layer, p.netId) && board.traces(layer, n.netId);
+  }
+
+  /** Whether some layer the pads are not on is open to both their nets (where a way under the part could lead). */
+  private static boolean openBelow(Board board, Pad p, Pad n) {
+    for (int l = 0; l < board.layers.size(); l++) {
+      if (!p.on(l) && !n.on(l) && open(board, p, n, l)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** The layers traces are routed on that both pads have. */
   private static Set<Integer> shared(Board board, Pad p, Pad n) {
     Set<Integer> out = new TreeSet<>();
     for (int i = 0; i < board.layers.size(); i++) {
-      if (p.on(i) && n.on(i) && board.traces(i)) {
+      if (p.on(i) && n.on(i) && open(board, p, n, i)) {
         out.add(i);
       }
     }
@@ -2788,7 +2812,7 @@ public final class PairNets {
       }
       int layer = -1;
       for (int l = 0; l < r.board.layers.size() && layer < 0; l++) {
-        if (a.on(l) && b.on(l) && r.board.traces(l)) {
+        if (a.on(l) && b.on(l) && r.board.traces(l, c.netId)) {
           layer = l;
         }
       }

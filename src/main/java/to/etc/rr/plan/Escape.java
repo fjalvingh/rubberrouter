@@ -333,7 +333,7 @@ public final class Escape {
     List<Place> places = new ArrayList<>();
     org.locationtech.jts.geom.Envelope box = region.getEnvelopeInternal();
     for (Layer layer : ctx.layers) {
-      if (!ctx.board.traces(layer.index) || !layer.pmap.padEdges.containsKey(end)) {
+      if (!ctx.board.traces(layer.index, c.netId) || !layer.pmap.padEdges.containsKey(end)) {
         continue;
       }
       Search.Found f =

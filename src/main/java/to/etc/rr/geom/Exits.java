@@ -235,7 +235,7 @@ public final class Exits {
                 Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer))));
       }
       for (Pad p : on) {
-        if (!shut.contains(p.padId) || p.netId < 0) {
+        if (!shut.contains(p.padId) || p.netId < 0 || !board.traces(layer, p.netId)) {
           continue;
         }
         double[] a = p.centre();

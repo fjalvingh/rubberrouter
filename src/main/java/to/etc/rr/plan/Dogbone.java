@@ -283,6 +283,22 @@ public final class Dogbone {
     return out;
   }
 
+  /**
+   * Whether a via at a ball on {@code layer} leads its net's traces anywhere: not where rules close every
+   * other layer to them ({@code Rules.netClosed}).
+   */
+  private static boolean leads(Board board, int layer, int net) {
+    if (!board.rules.netClosed.containsKey(net)) {
+      return true;
+    }
+    for (int l = 0; l < board.layers.size(); l++) {
+      if (l != layer && board.traces(l, net)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** A ball that wants a via, and the gaps where one may stand with their costs. */
   private record Want(Pad ball, int layer, boolean plane, int depth, List<int[]> gaps) {}
 
@@ -368,7 +384,7 @@ public final class Dogbone {
         boolean plane = board.planeNets.contains(ball.netId);
         if (ball.netId < 0
             || (plane ? Fanout.covered(board, ball) || !inner.containsKey(ball.netId)
-                : !routed.contains(ball.netId) || (ring < depth && !ball.boneAlways))) {
+                : !routed.contains(ball.netId) || (ring < depth && !ball.boneAlways) || !leads(board, layer, ball.netId))) {
           continue;
         }
         List<int[]> gaps = new ArrayList<>(); // (gap i, gap j: doubled), cost
