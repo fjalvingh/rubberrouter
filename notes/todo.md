@@ -52,7 +52,8 @@ Each is judged by runs on the old boards and the new.
 - **What:** neighbouring pins that stick 0.06 mm over the border of U10's two pours made the router leave both out; so U10-6 of EXT_5V stayed open, and
   U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
 - **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
-- **Next:** whole boards with it on: the mainboard, cparti, rp2350-pico2-bb48; then the default.
+- **Done:** the suite with it on; rp2350-pico2-bb48, better over nine perturbed runs.
+- **Next:** the mainboard and cparti whole with it on (chatelet, after T17 and T66); then the default.
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
 
 ### T68. The laying of the pairs: chance and detours
