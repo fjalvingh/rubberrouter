@@ -4,6 +4,27 @@
 to work. Worked on in its own checkout, `~/git/routing/rubberrouter-placement`, beside the router's work in the
 original one: so its decisions and its steps are kept in this file, not in `decisions.md` and `todo.md`, until it is merged.
 
+## Where it stands (2026-12-24, evening)
+
+**Paused, usable as it is.** The user, after the pairs: "For now this is OK; we lack sufficient testing capacity."
+
+- **Works:** `rr --place` and the plugin's button place parts by their signal nets, large ones first, with the project's clearance, clear of text on
+  copper, pairs known. KiCad finds nothing new on the eleven bench boards tried, the mainboard and Glasgow, but for lily58's U1 (no room).
+- **Not tried enough:** whole boards routed from a placement: only by the first version (five small ones and km11g-big); of the
+  present one only the pairs of four boards. The user has looked at one placement (km11g-big); no defects reported yet.
+- **Weak:** small dense boards (rp2350-pico2-bb48: 41 of 157 open against the designer's 23, first version). No rows, no groups to the eye.
+  Pairs only by `_P`/`_N` and `+`/`-`: `--place` has no `--pair-names`. Two parts of a pair without room together are both left off. Net classes other than
+  *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
+- **Upstream:** 51a79bf (the plugin's button), f8f9d1d (large parts), 28e3085 (text and clearance), 71ce723 (pairs) and the notes after them,
+  rebased on 456a252, go to the router's `main` and GitHub by a pull in the router's checkout, asked on 2026-12-24 (a push to it is
+  refused: its `main` is checked out there).
+- **Next, in this order:** the user tries the plugin on a board they know; whole boards routed from a placement, when there is a machine for it; the
+  documentation (step 4).
+
+**The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
+`java -Dwe.pairs.stop=false -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt PLACED.dsn --workers 3 --portfolio 4`. Not kept: the half boards, the
+random tight boards, the script that drove the plugin in KiCad's editor offscreen (`xvfb-run`, the mouse by `wx.UIActionSimulator`; KiCad ignores menu events sent by script).
+
 ## Decided (the user, 2026-12-24, "Yes" to both)
 
 1. **What is placed already is read from the KiCad board**, without a file of its own. In this order: a **locked** part
@@ -25,9 +46,10 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
    tells which parts stay and which are to be placed.
 2. *Built, a first version:* the placing (`place.Placer`) and the session that carries it back (`place.PlacementSes`):
    `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
-3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48).
-   The plugin's button is there. Large parts without room, text on copper, the project's clearance, pairs: done (below).
-4. The documentation (`docs/using/`), when the user has tried it.
+3. *Next:* the user tries it on a board. The plugin's button is there. Large parts without room, text on copper, the project's
+   clearance, pairs: done (below).
+4. The documentation, when the user has tried it: `--place` on the command line (`docs/using/`; the plugin's button is described),
+   and the package `place` on the architecture's page.
 
 ## Journal
 
