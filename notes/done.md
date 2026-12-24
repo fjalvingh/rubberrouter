@@ -32,6 +32,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T49](#t49) | 2026-12-23 | A rule check after the last two passes, and their plane guard |
 | [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
 | [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
+| [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
 
 ### T1
 
@@ -493,6 +494,17 @@ The gates' limit of 15 wires does not show in what is left open (no tight gate o
 The reports: a stopped run, a pad's net, a pair over a split (2026-12-24; `mainboard-findings-1.md` MF7, MF5, MF3; `18-review-3.md` 13:55). `tools/run_board.sh`
 says STOPPED in its result line; a pad no trace can reach is named with its net; `plan.Splits` says where a pair runs over the edge of the plane
 beside its layer. The routing is not touched: the bench byte for byte.
+
+### T70
+
+- **What:** where the tidy pass pulls a track straight, a piece of about 0.1 mm can stay between it and the arc it leads to, at an angle (/I08_1 of
+  km11g-big at the via of /I28_1; the user, 2026-12-24). And a wide gentle curve is written as short segments, not as an arc (/I06_1 beside it).
+- **Next:** first make sure of the cause (`Peephole.LEAST`, `SHARP`); then the straight piece drawn on to where it touches the arc, where that keeps the
+  clearance; and a wider tolerance for the arcs (`io.Arcs.MOST_OFF`), the clearance measured on the arc.
+- **Done when:** no such piece is left on the bench where there is room, KiCad finds nothing new, and the bench's reference is recorded anew.
+- **See:** `18-review-3.md` 2026-12-24, 15:05.
+
+**Done 2026-12-24:** `Peephole` (`touch`, `KINK`, `finer`), `io.Arcs.finer`; the bench's reference recorded anew. Pieces too short to see are left.
 
 ## Earlier notes of items still open
 

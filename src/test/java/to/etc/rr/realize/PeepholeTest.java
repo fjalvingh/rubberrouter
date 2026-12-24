@@ -284,4 +284,27 @@ class PeepholeTest {
     assertEquals(0, got.get(0).open(), "the pour's pads are apart: " + r.said());
     assertClean(b, r);
   }
+
+  /**
+   * T70: a trace round a via, both straight parts far longer than a straight piece is looked for: they run on
+   * into the arc, with no corner left that is not a curve's.
+   */
+  @Test
+  void aLongTraceRunsStraightIntoTheArcRoundAVia() {
+    Board b = Board.rectangle(120, 60, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+    b.netNames = Map.of(1, "ONE", 2, "TWO");
+    b.pads.add(pad(0, 5, 10, 1));
+    b.pads.add(pad(1, 110, 13, 1));
+    b.pads.add(Pad.circle(2, 60, 30, 0.4, 2, "", BOTH, true));
+    Peephole.Result r = tidy(b, List.of(), Set.of(), trace(1, 0, 5, 10, 58, 31.3, 62.1, 31.7, 110, 13));
+    assertClean(b, r);
+    for (Peephole.Trace t : r.traces()) {
+      List<double[]> p = t.points();
+      for (int i = 1; i + 1 < p.size(); i++) {
+        double turn = Math.toDegrees(Math.abs(Math.atan2(p.get(i + 1)[1] - p.get(i)[1], p.get(i + 1)[0] - p.get(i)[0])
+            - Math.atan2(p.get(i)[1] - p.get(i - 1)[1], p.get(i)[0] - p.get(i - 1)[0])));
+        assertTrue(turn <= 6.5, "a corner of " + turn + " degrees at " + p.get(i)[0] + ", " + p.get(i)[1]);
+      }
+    }
+  }
 }

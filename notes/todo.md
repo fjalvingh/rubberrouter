@@ -4,20 +4,30 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T72**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T73**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T66, T67, T69, T70, T71, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T72, T66, T67, T69, T71, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
 ## 1. In order
+
+### T72. Why a mainboard run costs half as much computing again
+
+- **What:** the same board and seed took 88 700 s of computing on 2026-12-23 and 138 300 s in T63's set on 2026-12-24; the tests take days, so this matters (the
+  user, 2026-12-24).
+- **Now:** the rounds are the same (63 and 64). To be told apart: five runs on 24 cores (two threads a core), the collector (8 GB in place of 16: twice the marking),
+  `we.check.local` on, T63's own switches.
+- **Next:** short runs that differ in one of these at a time, on chatelet with nothing beside them.
+- **Done when:** the share of each is known, and how the sets are run (how many at once, heap, heat) follows from it.
+- **See:** `18-review-3.md` 2026-12-24, 16:00.
 
 Each is judged by runs on the old boards and the new.
 
@@ -44,15 +54,6 @@ Each is judged by runs on the old boards and the new.
 - **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
 - **Next:** whole boards with it on: the mainboard, cparti, rp2350-pico2-bb48; then the default.
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
-
-### T70. A track runs straight into its arc
-
-- **What:** where the tidy pass pulls a track straight, a piece of about 0.1 mm can stay between it and the arc it leads to, at an angle (/I08_1 of
-  km11g-big at the via of /I28_1; the user, 2026-12-24). And a wide gentle curve is written as short segments, not as an arc (/I06_1 beside it).
-- **Next:** first make sure of the cause (`Peephole.LEAST`, `SHARP`); then the straight piece drawn on to where it touches the arc, where that keeps the
-  clearance; and a wider tolerance for the arcs (`io.Arcs.MOST_OFF`), the clearance measured on the arc.
-- **Done when:** no such piece is left on the bench where there is room, KiCad finds nothing new, and the bench's reference is recorded anew.
-- **See:** `18-review-3.md` 2026-12-24, 15:05.
 
 ### T71. KiCad's own teardrops in place of short tracks
 

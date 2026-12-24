@@ -2613,7 +2613,9 @@ class RouterTest {
     for (var e : result.polylines.entrySet()) {
       Geometry line = Geo.line(e.getValue());
       if (result.wireNet.get(e.getKey()) == 1) { // the trace keeps clear of the via
-        assertTrue(line.distance(via.shape) >= rules.width(1) / 2 + rules.clearance - 1e-6);
+        // (from the via's circle: the polygon drawn for it stands out from it by a little)
+        assertTrue(
+            line.distance(Geo.point(via.centre()[0], via.centre()[1])) - via.radius >= rules.width(1) / 2 + rules.clearance - 1e-6);
       } else {
         stub |= dist(e.getValue().get(e.getValue().size() - 1), via.centre()) < 1e-9;
       }

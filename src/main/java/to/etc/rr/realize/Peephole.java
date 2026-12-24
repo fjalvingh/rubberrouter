@@ -72,6 +72,9 @@ public final class Peephole {
   /** mm: the step along a run at which a straight piece may start or end (and at its corners). */
   static final double STEP = 0.25;
 
+  /** mm: how exactly the place is found where a straight piece touches what is in its way. */
+  static final double FINE = 1e-3;
+
   /** Segments: the most one piece of a run has in the index of what is drawn. */
   static final int CHUNK = 8;
 
@@ -1480,6 +1483,7 @@ public final class Peephole {
     int made = 0;
     int i = 0;
     int far = 0;
+    boolean pulled = false; // (the piece before ends where this one starts)
     while (i < at.length - 1) {
       // The farther a piece from here ends, the more it saves. The ends are tried from the farthest
       // (LOOK) down, ever closer together towards here, as far as one still saves; the first that
@@ -1514,9 +1518,43 @@ public final class Peephole {
       if (to > 0) {
         made++;
         build.add(pt[to]);
+        // T70: on to where it touches what is in its way, past LOOK too, and back to where it leaves
+        // it: short of those a small piece stayed at an angle between it and the arc round the obstacle
+        for (int step = 1; not < 0 && to + 1 < at.length; step *= 2) {
+          int k = Math.min(at.length - 1, to + step);
+          if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[k]), may)) {
+            to = k;
+          } else {
+            not = k;
+          }
+        }
+        while (not - to > 1) {
+          int mid = (to + not) / 2;
+          if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[mid]), may)) {
+            to = mid;
+          } else {
+            not = mid;
+          }
+        }
+        if (not > 0) {
+          double end = touch(r, line, at[to], at[not], pt[i], may);
+          if (end != at[to]) {
+            at[to] = end; // (the walk goes on from there)
+            pt[to] = Teardrop.pointAt(line, end);
+          }
+        }
+        build.set(build.size() - 1, pt[to]);
+        if (i > 0 && !pulled) {
+          double start = touch(r, line, at[i], at[i - 1], pt[to], may);
+          if (start != at[i]) {
+            build.set(build.size() - 2, Teardrop.pointAt(line, start));
+          }
+        }
+        pulled = true;
         i = to;
       } else {
         build.add(pt[i + 1]);
+        pulled = false;
         i++;
       }
     }
@@ -1528,6 +1566,23 @@ public final class Peephole {
     r.pts = out;
     enter(r);
     return made;
+  }
+
+  /**
+   * How far along {@code line} from {@code fits} towards {@code not} the end of a straight piece from
+   * {@code other} can go, to {@link #FINE}: it fits at {@code fits} and does not at {@code not}.
+   */
+  private double touch(Run r, List<double[]> line, double fits, double not, double[] other, Set<Run> may) {
+    while (Math.abs(not - fits) > FINE) {
+      double mid = (fits + not) / 2.0;
+      double[] q = Teardrop.pointAt(line, mid);
+      if (q != null && clear(r.net, r.layer, r.cap, List.of(q, other), may)) {
+        fits = mid;
+      } else {
+        not = mid;
+      }
+    }
+    return fits;
   }
 
   // ---- the end
@@ -1572,6 +1627,7 @@ public final class Peephole {
       }
     }
     soften();
+    finer();
     int sharp = corners();
     said.add((before - sharp) + " corners rounded, " + sharp + " left sharp" + (back == 0 ? "" : ", " + back + " runs as they were"));
   }
@@ -1598,8 +1654,11 @@ public final class Peephole {
     return n;
   }
 
-  /** Degrees: a corner that turns more than this and was left sharp is tried again by the pass's own measure. */
-  static final double SHARP = 30.0;
+  /**
+   * Degrees: a corner that turns more than this and was left as it is (the rounding leaves those under
+   * {@link Smooth#MIN_TURN} alone) is tried again by the pass's own measure, unless it is one of a curve's.
+   */
+  static final double KINK = 1.5;
 
   /** mm: the least of each run at a corner that an arc there must take to be worth drawing. */
   static final double ARC_LEAST = 0.05;
@@ -1628,8 +1687,8 @@ public final class Peephole {
         double lc = dist(b, c);
         List<double[]> arc = null;
         if (la > 1e-9 && lc > 1e-9) {
-          double cos = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / (la * lc);
-          if (Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, cos)))) > SHARP) {
+          double turn = turn(pts, i);
+          if (Math.toDegrees(Math.abs(turn)) > KINK && !alike(turn, turn(pts, i - 1)) && !alike(turn, turn(pts, i + 1))) {
             if (may == null) {
               may = mayOf(r);
             }
@@ -1639,7 +1698,7 @@ public final class Peephole {
                 break;
               }
               List<double[]> tried = Smooth.arc(a, b, c, d);
-              if (tried != null && tried.size() >= 2 && clear(r.net, r.layer, r.cap, tried, may)) {
+              if (tried != null && tried.size() >= 2 && clear(r.net, r.layer, r.cap, tried, may) && clear(r.net, r.layer, r.cap, inside(tried), may)) {
                 arc = tried;
                 break;
               }
@@ -1662,6 +1721,59 @@ public final class Peephole {
       }
     }
     return made;
+  }
+
+  /**
+   * The points in which the chords of {@code arc} touch the true arc, as a line: it lies inside the arc,
+   * as the arc lies inside the chords. (The session has the true arc, up to a thousandth nearer to what
+   * the corner goes round than the chords are.)
+   */
+  private static List<double[]> inside(List<double[]> arc) {
+    List<double[]> out = new ArrayList<>();
+    out.add(arc.get(0));
+    for (int i = 1; i + 2 < arc.size(); i++) {
+      out.add(new double[] {(arc.get(i)[0] + arc.get(i + 1)[0]) / 2.0, (arc.get(i)[1] + arc.get(i + 1)[1]) / 2.0});
+    }
+    out.add(arc.get(arc.size() - 1));
+    return out;
+  }
+
+  /** mm: a wide curve whose corners stand off its arc by up to this is cut finer, to be written as an arc. */
+  static final double WIDE = 0.02;
+
+  /** The wide curves cut finer where that fits ({@link to.etc.rr.io.Arcs#finer}). */
+  private void finer() {
+    for (Run r : new ArrayList<>(runs)) {
+      if (r.fixed || r.pts.size() < 4) {
+        continue;
+      }
+      List<double[]> fine = to.etc.rr.io.Arcs.finer(r.pts, WIDE);
+      if (fine != null && clear(r.net, r.layer, r.cap, fine, mayOf(r))) {
+        leave(r);
+        r.pts = fine;
+        enter(r);
+      }
+    }
+  }
+
+  /** How far {@code pts} turns at point {@code i}, in radians, counter-clockwise positive; 0 at its ends. */
+  private static double turn(List<double[]> pts, int i) {
+    if (i < 1 || i + 1 >= pts.size()) {
+      return 0.0;
+    }
+    double[] a = pts.get(i - 1);
+    double[] b = pts.get(i);
+    double[] c = pts.get(i + 1);
+    double ux = b[0] - a[0];
+    double uy = b[1] - a[1];
+    double vx = c[0] - b[0];
+    double vy = c[1] - b[1];
+    return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  }
+
+  /** Whether two corners side by side turn as those of one curve drawn in chords do. */
+  private static boolean alike(double turn, double beside) {
+    return turn * beside > 0.0 && Math.abs(turn) < 1.1 * Smooth.ARC_STEP && Math.abs(turn - beside) < 0.02 * Math.abs(turn);
   }
 
   /** The runs of its net that a new piece of {@code r} may touch: itself, those it meets at its ends and those on the pads and vias there. */
