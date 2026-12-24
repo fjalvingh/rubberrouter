@@ -102,6 +102,48 @@ public final class Arcs {
     return any && pieces(line, MOST_OFF).stream().filter(Piece::arc).count() < pieces(line, most).stream().filter(Piece::arc).count() ? out : null;
   }
 
+  /**
+   * {@code line} with every arc it is written with drawn in chords whose corners stand off that arc by {@code off} at most:
+   * what is measured against it is then measured against what is written. The line itself where it has no arc.
+   */
+  public static List<double[]> exact(List<double[]> line, double off) {
+    List<Piece> pieces = pieces(line);
+    if (pieces.stream().noneMatch(Piece::arc)) {
+      return line;
+    }
+    List<double[]> out = new ArrayList<>();
+    for (Piece p : pieces) {
+      if (!p.arc()) {
+        p.path().forEach(q -> add(out, q));
+        continue;
+      }
+      double[] c = p.centre();
+      double r = dist(p.from(), c);
+      double a0 = Math.atan2(p.from()[1] - c[1], p.from()[0] - c[0]);
+      double sweep = Math.atan2(p.to()[1] - c[1], p.to()[0] - c[0]) - a0;
+      sweep -= 2.0 * Math.PI * Math.floor((sweep + Math.PI) / (2.0 * Math.PI));
+      int n = Math.max(2, (int) Math.ceil(Math.abs(sweep) / Math.min(MOST_TURN * 0.9, 2.0 * Math.acos(r / (r + off)))));
+      double big = r / Math.cos(Math.abs(sweep) / n / 2.0);
+      add(out, p.from());
+      for (int k = 0; k < n; k++) {
+        double a = a0 + sweep * (k + 0.5) / n;
+        add(out, new double[] {c[0] + big * Math.cos(a), c[1] + big * Math.sin(a)});
+      }
+      add(out, p.to());
+    }
+    return out;
+  }
+
+  /** The arcs {@code line} is written with: of each its centre and radius. */
+  public static List<double[]> circles(List<double[]> line) {
+    return pieces(line).stream().filter(Piece::arc).map(p -> new double[] {p.centre()[0], p.centre()[1], dist(p.from(), p.centre())}).toList();
+  }
+
+  /** How many straight pieces and arcs {@code line} is written as. */
+  public static int count(List<double[]> line) {
+    return pieces(line).stream().mapToInt(p -> p.arc() ? 1 : p.path().size() - 1).sum();
+  }
+
   private static List<Piece> pieces(List<double[]> line, double most) {
     List<double[]> p = new ArrayList<>(line.size());
     for (double[] q : line) {

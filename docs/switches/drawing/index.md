@@ -175,6 +175,8 @@ branch to the next, and the pieces a trace was drawn in (a way out, the route, a
    25 mm too, to where it touches what is in its way, so that it leads into the arc round it.
 5. **Corners are rounded**, as after the routing, and now also where the joints were, and the gentle ones (from 1.5
    degrees) that are not a curve's own. A wide curve drawn in coarse steps is cut finer, so that it is written as an arc.
+   Where a turn between two straight pieces was drawn in several small arcs and pieces, one arc takes their place
+   if one fits.
 6. **No plane may come apart.** A straight trace can cut the fill of a plane or pour between two of its pads, which
    the board's rules do not show. The fill is estimated before and after; where a net has more connections open after,
    the runs that did it are found and put back as they were.

@@ -3,7 +3,7 @@
 juno-chorus 0 none
 km11g-big 0 none
 km11g-small 1 none
-lily58-pro 2 starved_thermal=2
+lily58-pro 2 starved_thermal=1
 pic-programmer 0 none
 pico-vga 0 starved_thermal=1
 rp2040-devboard-locked 5 none

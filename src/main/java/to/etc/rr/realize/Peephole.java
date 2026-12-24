@@ -649,7 +649,7 @@ public final class Peephole {
       for (Pad v : placed) {
         if (v.netId != net && p.line().getEnvelopeInternal().distance(v.shape.getEnvelopeInternal()) < rules.widestAny() + rules.mostViaClearance() + p.half()
             && p.line().distance(Geo.point(v.centre()[0], v.centre()[1]))
-                < Drc.need(rules, p.side(), Rules.side(v.netId, Locals.VIA, layer, rules.maskOf(v.shape, layer)), rules.viaClearance(v)) + p.half() + v.radius - TOL) {
+                < Drc.need(rules, p.side(), Rules.side(v.netId, Locals.VIA, layer, rules.maskOf(v.shape, layer)), rules.viaClearance(v)) + p.half() + v.radius - TOL - slip) {
           return false;
         }
       }
@@ -790,17 +790,17 @@ public final class Peephole {
     if (o.run().net == net) {
       return !may.contains(o.run()) && p.line().distance(o.line()) < p.half() + o.half();
     }
-    return p.line().distance(o.line()) < rules.pair(p.side(), o.side()) + p.half() + o.half() - TOL;
+    return p.line().distance(o.line()) < rules.pair(p.side(), o.side()) + p.half() + o.half() - TOL - slip;
   }
 
-  private static boolean near(Rules rules, Piece p, Drc.Copper o, int net) {
+  private boolean near(Rules rules, Piece p, Drc.Copper o, int net) {
     if (o.net() >= 0 && o.net() == net) {
       return false;
     }
     double d = o.pad() != null && o.pad().radius != null && rules.atRule
         ? p.line().distance(Geo.point(o.pad().centre()[0], o.pad().centre()[1])) - o.pad().radius
         : p.line().distance(o.shape());
-    return d < Drc.need(rules, p.side(), o.side(), o.own()) + p.half() - TOL;
+    return d < Drc.need(rules, p.side(), o.side(), o.own()) + p.half() - TOL - slip;
   }
 
   // ---- what leads nowhere
@@ -1627,6 +1627,20 @@ public final class Peephole {
       }
     }
     soften();
+    for (Run r : new ArrayList<>(runs)) { // (the curves as they will be written, not some way outside that)
+      if (!r.fixed && r.pts.size() >= 4) {
+        List<double[]> exact = to.etc.rr.io.Arcs.exact(r.pts, EXACT);
+        if (exact != r.pts) {
+          leave(r);
+          r.pts = exact;
+          enter(r);
+        }
+      }
+    }
+    List<Envelope> by = null; // (one arc can make the room for the one beside it: once more near what changed)
+    for (int pass = 0; pass < PASSES && (by == null || !by.isEmpty()); pass++) {
+      by = gather(by);
+    }
     finer();
     int sharp = corners();
     said.add((before - sharp) + " corners rounded, " + sharp + " left sharp" + (back == 0 ? "" : ", " + back + " runs as they were"));
@@ -1736,6 +1750,228 @@ public final class Peephole {
     }
     out.add(arc.get(arc.size() - 1));
     return out;
+  }
+
+  /** mm: a piece this long that is no chord of a curve is one of the two that a turn is drawn between. */
+  static final double LONG = 0.3;
+
+  /**
+   * What part of the safety margin beyond every clearance (Rules.margin) the one arc of a turn may take. Between two
+   * neighbours the chords of an arc, drawn a little outside it, are in the way where the arc itself is not; two
+   * such arcs side by side still keep the clearance.
+   */
+  static final double SLIP = 0.1;
+
+  /** mm: how far the chords of a curve may stand outside it where one curve is measured against another. */
+  static final double EXACT = 5e-5;
+
+  /** mm: what {@link #clear} lets a line come nearer than it asks: by {@link #SLIP} while that arc is tried, else 0. */
+  private double slip = 0.0;
+
+  /** Degrees: two pieces that turn by more than this are given no single arc: their lines meet too far off. */
+  static final double MOST_TURN = 150.0;
+
+  /**
+   * One arc for a turn drawn in several: small arcs and pieces between two longer straight ones, left
+   * where the pieces were pulled straight against a curve that was there. The two straight pieces are
+   * drawn on to where their lines meet, and the widest arc that fits is put there.
+   *
+   * @param by only turns near these are looked at; null for all.
+   * @return where an arc was put.
+   */
+  private List<Envelope> gather(List<Envelope> by) {
+    List<Envelope> made = new ArrayList<>();
+    for (Run r : new ArrayList<>(runs)) {
+      if (r.fixed || r.pts.size() < 4) {
+        continue;
+      }
+      Set<Run> may = null;
+      List<double[]> pts = new ArrayList<>(r.pts);
+      int mine = 0;
+      int from = -1; // (the straight piece before: from this point to the next)
+      for (int i = 0; i + 1 < pts.size(); i++) {
+        if (dist(pts.get(i), pts.get(i + 1)) < LONG || chord(pts, i)) {
+          continue;
+        }
+        if (from >= 0 && i - from >= 2) {
+          if (may == null) {
+            may = mayOf(r);
+          }
+          Envelope box = Geo.line(pts.subList(from + 1, i + 1)).getEnvelopeInternal();
+          box.expandBy(2.0 * (rules.widestAny() + widest));
+          List<double[]> arc = by == null || by.stream().anyMatch(box::intersects) ? oneArc(r, pts.subList(from, i + 2), may) : null;
+          if (arc != null) {
+            made.add(box);
+            pts.subList(from + 1, i + 1).clear();
+            pts.addAll(from + 1, arc);
+            i = from + arc.size();
+            mine++;
+          }
+        }
+        from = i;
+      }
+      if (mine > 0) {
+        leave(r);
+        r.pts = pts;
+        enter(r);
+      }
+    }
+    return made;
+  }
+
+  /** Whether the piece from point {@code i} is a chord of a curve: it turns alike at both ends. */
+  private static boolean chord(List<double[]> pts, int i) {
+    double a = turn(pts, i);
+    return Math.toDegrees(Math.abs(a)) > 0.05 && alike(a, turn(pts, i + 1));
+  }
+
+  /** The arc in place of all between the first and the last piece of {@code part}; null where none fits or it is no simpler. */
+  private List<double[]> oneArc(Run r, List<double[]> part, Set<Run> may) {
+    int n = part.size();
+    double[] a = part.get(0);
+    double[] b = part.get(1);
+    double[] c = part.get(n - 2);
+    double[] d = part.get(n - 1);
+    int had = to.etc.rr.io.Arcs.count(part);
+    if (had <= 3) {
+      return null;
+    }
+    double ux = b[0] - a[0];
+    double uy = b[1] - a[1];
+    double vx = d[0] - c[0];
+    double vy = d[1] - c[1];
+    double cross = ux * vy - uy * vx;
+    double turn = Math.toDegrees(Math.abs(Math.atan2(cross, ux * vx + uy * vy)));
+    if (turn < KINK || turn > MOST_TURN) {
+      return null;
+    }
+    double t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / cross;
+    double[] x = {a[0] + t * ux, a[1] + t * uy};
+    double back = ((d[0] - x[0]) * vx + (d[1] - x[1]) * vy) / Math.hypot(vx, vy);
+    double before = t * Math.hypot(ux, uy);
+    double most = Math.min(Math.min(before, back) * 0.98, 2.0 * Math.max(dist(x, b), dist(x, c)));
+    double was = length(part);
+    double not = 0.0;
+    double fits = 0.0;
+    for (double q = most; q >= ARC_LEAST && fits == 0.0; q *= 0.85) {
+      if (arcFits(r, a, x, d, q, was, may) != null) {
+        fits = q;
+      } else {
+        not = q;
+      }
+    }
+    if (fits == 0.0) {
+      return round(r, part, turn, was, had, may);
+    }
+    while (not - fits > FINE) {
+      double mid = (fits + not) / 2.0;
+      if (arcFits(r, a, x, d, mid, was, may) != null) {
+        fits = mid;
+      } else {
+        not = mid;
+      }
+    }
+    List<double[]> arc = arcFits(r, a, x, d, fits, was, may);
+    return to.etc.rr.io.Arcs.count(withEnds(a, arc, d)) < had ? arc : null;
+  }
+
+  /**
+   * The turn of {@code part} taken by one of the arcs it has, from the two far ends straight on to it. Between
+   * neighbours on both sides only this one may fit, which no search by steps finds.
+   */
+  private List<double[]> round(Run r, List<double[]> part, double turn, double was, int had, Set<Run> may) {
+    double[] a = part.get(0);
+    double[] d = part.get(part.size() - 1);
+    double way = Math.signum((part.get(1)[0] - a[0]) * (d[1] - a[1]) - (part.get(1)[1] - a[1]) * (d[0] - a[0]));
+    for (double[] o : to.etc.rr.io.Arcs.circles(part)) {
+      double[] p = tangent(a, o, way);
+      double[] q = tangent(d, o, -way);
+      if (p == null || q == null) {
+        continue;
+      }
+      // (where the two tangents meet: the corner this arc rounds)
+      double ux = p[0] - a[0];
+      double uy = p[1] - a[1];
+      double vx = d[0] - q[0];
+      double vy = d[1] - q[1];
+      double cross = ux * vy - uy * vx;
+      double now = Math.toDegrees(Math.atan2(cross, ux * vx + uy * vy)) * way;
+      if (now < KINK || Math.abs(now - turn) > KINK) {
+        continue;
+      }
+      double t = ((q[0] - a[0]) * vy - (q[1] - a[1]) * vx) / cross;
+      double[] x = {a[0] + t * ux, a[1] + t * uy};
+      List<double[]> arc = arcFits(r, a, x, d, dist(p, x), was, may);
+      if (arc != null && to.etc.rr.io.Arcs.count(withEnds(a, arc, d)) < had) {
+        return arc;
+      }
+    }
+    return null;
+  }
+
+  /** Where the line from {@code a} touches the circle {@code o} (centre, radius), which it leaves to its left for {@code way} 1. */
+  private static double[] tangent(double[] a, double[] o, double way) {
+    double dx = o[0] - a[0];
+    double dy = o[1] - a[1];
+    double far = Math.hypot(dx, dy);
+    if (far <= o[2]) {
+      return null;
+    }
+    double turned = Math.atan2(dy, dx) - way * Math.asin(o[2] / far);
+    double on = Math.sqrt(far * far - o[2] * o[2]);
+    return new double[] {a[0] + on * Math.cos(turned), a[1] + on * Math.sin(turned)};
+  }
+
+  private List<double[]> arcFits(Run r, double[] a, double[] x, double[] d, double q, double was, Set<Run> may) {
+    List<double[]> coarse = Smooth.arc(a, x, d, q);
+    if (coarse == null) {
+      return null;
+    }
+    List<double[]> arc = fine(coarse, x);
+    List<double[]> all = withEnds(a, arc, d);
+    if (length(all) > was + LEAST) {
+      return null;
+    }
+    slip = SLIP * rules.margin;
+    try {
+      return clear(r.net, r.layer, r.cap, arc, may) && clear(r.net, r.layer, r.cap, all, may) ? arc : null; // (the arc alone first: it is short)
+    } finally {
+      slip = 0.0;
+    }
+  }
+
+  /** The arc {@code arc} round the corner {@code x} in chords that stand off it by {@link #EXACT} at most. */
+  private static List<double[]> fine(List<double[]> arc, double[] x) {
+    double[] p = arc.get(0);
+    double[] q = arc.get(arc.size() - 1);
+    double ux = x[0] - p[0];
+    double uy = x[1] - p[1];
+    double vx = q[0] - x[0];
+    double vy = q[1] - x[1];
+    double turn = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    double radius = Math.hypot(ux, uy) / Math.tan(Math.abs(turn) / 2.0);
+    double by = Math.signum(turn) * radius / Math.hypot(ux, uy);
+    double cx = p[0] - uy * by;
+    double cy = p[1] + ux * by;
+    int n = Math.max(2, (int) Math.ceil(Math.abs(turn) / Math.min(Smooth.ARC_STEP, 2.0 * Math.acos(radius / (radius + EXACT)))));
+    double grown = radius / Math.cos(Math.abs(turn) / n / 2.0);
+    double from = Math.atan2(p[1] - cy, p[0] - cx);
+    List<double[]> out = new ArrayList<>(n + 2);
+    out.add(p);
+    for (int i = 0; i < n; i++) {
+      double at = from + turn * (i + 0.5) / n;
+      out.add(new double[] {cx + grown * Math.cos(at), cy + grown * Math.sin(at)});
+    }
+    out.add(q);
+    return out;
+  }
+
+  private static List<double[]> withEnds(double[] a, List<double[]> arc, double[] d) {
+    List<double[]> all = new ArrayList<>(arc.size() + 2);
+    all.add(a);
+    all.addAll(arc);
+    all.add(d);
+    return all;
   }
 
   /** mm: a wide curve whose corners stand off its arc by up to this is cut finer, to be written as an arc. */
