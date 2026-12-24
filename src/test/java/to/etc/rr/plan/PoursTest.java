@@ -191,7 +191,7 @@ class PoursTest {
     b.pads.add(Pad.rect(3, 5.5, 10, 0.5, 3, -1, 0, "U-3", Set.of(0)));
     b.pads.add(Pad.rect(4, 5, 9, 0.4, 0.4, -1, 0, "U-4", Set.of(0)));
     b.loosePours = new ArrayList<>(List.of(new Pour(ISLE, 0, Geo.box(4.9, 10.35, 5.1, 14))));
-    assertEquals(1, to.etc.rr.Router.routeBoard(b).stats.unreachable, "without the pour as copper");
+    assertEquals(Pours.JOIN ? 0 : 1, to.etc.rr.Router.routeBoard(b).stats.unreachable, "without the pour as copper (the switch off)");
     Board with = Pours.sort(b, true).board();
     to.etc.rr.RoutingResult r = to.etc.rr.Router.routeBoard(with);
     assertEquals(0, r.stats.unreachable);

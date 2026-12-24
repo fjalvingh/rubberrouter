@@ -1083,3 +1083,5 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   75 % on, seed 4 the parallel collector with 8 threads. T17 started 16:55.
 - **17:03: T70's second part checked** (`runs/day24/check-t70c`): 506 tests; the twelve boards the same routed and vias, the least gaps at the rule or over, KiCad as recorded (lily58-pro one starved thermal fewer, 1). Bends with no arc in them, all twelve: over 3 degrees 16 403 (before T70), 15 288 (its first part), 10 853; at tracks over
   2 mm 2 284, 1 889, 1 440; over 8 degrees 11 360, 11 253, 7 891. The pass on ulx3s 44.6 to 38.8 s, km11g-big 3.3 to 3.9 s. The reference recorded from that run.
+- **2026-12-24, after 17:10: T70 and T71 tried by the user in the editor**, by hand, with the plugin of `d31fcc0`: the teardrops work, the traces are clean.
+- **17:26: the suite with `we.pours.join` on**: 506 tests, 1 failed: `PoursTest.aWalledInPadIsRoutedThroughItsPour`, whose first half wants the pad unreachable without the switch. That is now asked only with it off; the class passes both ways. Whole boards still owed.
