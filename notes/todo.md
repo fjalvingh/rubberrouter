@@ -23,10 +23,11 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 - **What:** the same board and seed took 88 700 s of computing on 2026-12-23 and 138 300 s in T63's set on 2026-12-24; the tests take days, so this matters (the
   user, 2026-12-24).
-- **Now:** the rounds are the same (63 and 64). To be told apart: five runs on 24 cores (two threads a core), the collector (8 GB in place of 16: twice the marking),
-  `we.check.local` on, T63's own switches.
-- **Next:** short runs that differ in one of these at a time, on chatelet with nothing beside them.
-- **Done when:** the share of each is known, and how the sets are run (how many at once, heap, heat) follows from it.
+- **Now:** mostly the collector: Java's own choice marks the heap over and over on a board that fills it. The parallel collector hardly costs anything;
+  `tools/run_board.sh` uses it, the mainboard in 12 GB (the user, 2026-12-24). It saves computing, not the time of a run that has cores to spare.
+- **Next:** how many runs at once make a set quickest now; the rest of the difference, if any is left; the plugin and `bench.Perturb` (pauses in little memory
+  not measured).
+- **Done when:** how the sets are run (how many at once, heap, heat) follows from it.
 - **See:** `18-review-3.md` 2026-12-24, 16:00.
 
 Each is judged by runs on the old boards and the new.

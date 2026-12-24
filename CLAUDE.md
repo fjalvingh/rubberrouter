@@ -206,5 +206,6 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   The last lines of the log give routed/open with causes, the dog-bones, the plane pads not reached, the plane
   groups and the SES measure. `local state check on: ...` comes from `-Dwe.check.local` and is not an error. The
   measure that counts is KiCad's (`tools/kicad_check.sh OUTDIR SES [BOARD]`; `tools/run_board.sh JAR OUTDIR BOARD` does the run
+  (with the parallel collector, the mainboard in 12 GB: T72)
   and the check and writes the switches, the commit, time and memory beside them: `X=16g HEAT=8 WORKERS=8 tools/run_board.sh JAR
   runs/NAME omnibone-mainboard "-Dwe.check.local=true"`).

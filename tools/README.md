@@ -14,7 +14,7 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `bench.sh JAR OUTDIR [--record]` | The bench check: the twelve boards of `boards/` routed, each session's checksum against `bench-reference.sha256`; `--record` writes both references |
 | `bench_kicad.sh OUTDIR [--record]` | KiCad's check of what `bench.sh` left in OUTDIR: what the routing adds to the bare board's errors and what is open, against `bench-kicad.txt` |
 | `wide.sh fetch`, `wide.sh run JAR OUTDIR` | The wide set, four boards never tuned on: fetched from their pinned sources (`wide-boards.sha256`), routed and checked by KiCad |
-| `run_board.sh JAR OUTDIR BOARD ["PROPS"] [ARGS...]` | One board whole, then KiCad's check; the jar copied, the switches, commit, time and memory written beside the result. `X`, `HEAT`, `SEED`, `WORKERS` in the environment |
+| `run_board.sh JAR OUTDIR BOARD ["PROPS"] [ARGS...]` | One board whole, then KiCad's check; the jar copied, the switches, commit, time and memory written beside the result. `X`, `GC`, `HEAT`, `SEED`, `WORKERS` in the environment |
 | `pw.sh JAR OUTDIR [PAR] [ARGS...]` | The 109 small boards of PCBWorld-Bench, scored by the benchmark's own script (`PCBWORLD`: its checkout) |
 | `export_dsn.py SRC_DIR NAME OUT_DIR [--keep-locked] [--lock-nets FILE]` | A DSN of a KiCad board, unrouted, with the stripped board and its project file beside it; with `--keep-locked` its locked copper kept, with `--lock-nets` that of the nets named locked first |
 | `java -cp JAR to.etc.rr.bench.Perturb` | The perturbed set of the bench boards (`DEVELOPMENT.md`) |

@@ -2,7 +2,8 @@
 # usage: run_board.sh JAR OUTDIR BOARD ["PROPS"] [ROUTER ARGS...]
 #   BOARD: a board's name in boards-large/ or boards/, or the path of a .dsn
 #   PROPS: the -D switches of the run, in one argument ("-Dwe.check.local=true -Dwe.tidy=false")
-#   environment: X the heap (default 8g), HEAT the --heat (default: the router's), SEED the --seed (default: the
+#   environment: X the heap (default 8g, omnibone-mainboard 12g), GC the collector's options (default: the parallel one with
+#   8 threads, which on the mainboard takes 3 s for 100 s of routing where Java's own choice took 47; T72), HEAT the --heat (default: the router's), SEED the --seed (default: the
 #   router's), WORKERS (default 4), JAVA (default java)
 # Routes one board whole and has KiCad check the result. In OUTDIR, which is made: rr.jar (a copy: a rebuild
 # during the run does not replace it), props.txt (the switches and arguments), commit.txt (the commit of the
@@ -18,14 +19,16 @@ elif [ -f "$ROOT/boards/$B.dsn" ]; then DSN=$ROOT/boards/$B.dsn
 else echo "run_board.sh: no $B.dsn in boards-large/ or boards/" >&2; exit 2; fi
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/rr.jar"
 ARGS=(--workers "${WORKERS:-4}" --portfolio 8)
+[ "$B" = omnibone-mainboard ] && X=${X:-12g}
+case " $P" in *" -XX:+Use"*GC*) GC= ;; *) GC=${GC--XX:+UseParallelGC -XX:ParallelGCThreads=8} ;; esac # (PROPS may name a collector itself)
 [ -n "$HEAT" ] && ARGS+=(--heat "$HEAT")
 [ -n "$SEED" ] && ARGS+=(--seed "$SEED")
 ARGS+=("$@")
-echo "$P | ${ARGS[*]} | -Xmx${X:-8g}" > "$OUT/props.txt"
+echo "$P | ${ARGS[*]} | -Xmx${X:-8g} $GC" > "$OUT/props.txt"
 { git -C "$ROOT" log --oneline -1; git -C "$ROOT" status --porcelain --untracked-files=no | sed 's/^/  changed: /'; } > "$OUT/commit.txt" 2>/dev/null
 echo "$(date '+%F %T') $B start in $OUT"
 # shellcheck disable=SC2086
-/usr/bin/time -v -o "$OUT/time.txt" "${JAVA:-java}" $P "-Xmx${X:-8g}" -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=$OUT" "-Xlog:gc:file=$OUT/gc.log" \
+/usr/bin/time -v -o "$OUT/time.txt" "${JAVA:-java}" $P $GC "-Xmx${X:-8g}" -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=$OUT" "-Xlog:gc:file=$OUT/gc.log" \
   -cp "$OUT/rr.jar" to.etc.rr.bench.DumpRoute "$OUT/$B.json" "$DSN" -o "$OUT/$B.ses" "${ARGS[@]}" > "$OUT/$B.log" 2>&1 < /dev/null
 rc=$?
 PCB=${DSN%.dsn}.kicad_pcb
