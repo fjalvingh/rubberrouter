@@ -15,6 +15,7 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.prep.PreparedGeometry;
 import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
 import org.locationtech.jts.geom.util.AffineTransformation;
+import to.etc.rr.board.Pair;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.KicadParts;
 import to.etc.rr.io.KicadParts.PadAt;
@@ -30,7 +31,8 @@ import to.etc.rr.io.KicadParts.Part;
  * the box round each net's pads, while overlaps cost more and more. Round each part room is kept for
  * the traces of its signal pins. Then each part, the largest first, takes the nearest place where it
  * really fits. Parts on power nets only (decoupling capacitors) come last, each beside a chip's pin
- * on its supply.
+ * on its supply. The two equal parts on the nets of a differential pair are placed as one ({@link Twins});
+ * its ends are drawn to face each other, and other parts kept from before them.
  *
  * <p>A part keeps its side. The result is the same every time: the random numbers are seeded, and of
  * {@link #STARTS} arrangements the shortest is taken.
@@ -50,7 +52,7 @@ public final class Placer {
   /** mm: a part's body keeps this from the edge and from the parts that stay. */
   private static final double EDGE = 0.5;
 
-  private static final double GAP = 0.25;
+  static final double GAP = 0.25;
 
   /** mm: the steps in which a place is looked for by the shapes as they are; and by how much shapes may touch. */
   private static final double FINE = 0.2;
@@ -74,6 +76,16 @@ public final class Placer {
 
   /** How often a part without room may push others aside, in one arrangement. */
   private static final int PUSHES = 150;
+
+  /** mm a pair's end costs for each mm the other lies beside the way straight out of it; and for ends the wrong way round. */
+  private static final double ASIDE = 1.0;
+
+  private static final double TWIST = 3.0;
+
+  /** mm a mm2 of a part costs that lies in the way of a pair, within so many mm before the pads it leaves by. */
+  private static final double INFRONT = 2.0;
+
+  private static final double BEFORE = 2.5;
 
   /** mm: origins are put on this grid. */
   private static final double GRID = 0.1;
@@ -101,6 +113,14 @@ public final class Placer {
     /** [turn][pad]{x, y}, of the pads on signal nets. */
     final double[][][] pad = new double[4][][];
 
+    /** Two parts as one ({@link Twins}), and {@link #pad} with each in the other's place; null: a part by itself. */
+    final Twins twins;
+
+    final double[][][] exchanged;
+
+    /** The pads {@link #pad} is of. */
+    final List<PadAt> on;
+
     final int[] net;
 
     /** {@link #net}, each once, sorted. */
@@ -115,10 +135,12 @@ public final class Placer {
     final double straight;
 
     /** {@code apart}: mm between pads, half of which each keeps round its own. */
-    Block(Part part, Map<String, Integer> nets, double apart) {
+    Block(Part part, Map<String, Integer> nets, double apart, Twins twins) {
       this.part = part;
+      this.twins = twins;
+      exchanged = twins == null ? null : new double[4][][];
       this.side = part.back() ? 1 : 0;
-      List<PadAt> on = part.at().stream().filter(p -> nets.containsKey(p.net())).toList();
+      on = part.at().stream().filter(p -> nets.containsKey(p.net())).toList();
       net = on.stream().mapToInt(p -> nets.get(p.net())).toArray();
       distinct = Arrays.stream(net).distinct().sorted().toArray();
       // (a part that stands askew is put straight: its box would be twice its size)
@@ -166,6 +188,15 @@ public final class Placer {
         for (int i = 0; i < pad[r].length; i++) {
           double[] at = about(on.get(i));
           pad[r][i] = turn(at[0], at[1], r);
+        }
+        if (twins != null) {
+          double[] by = turn(twins.sx() * Math.cos(Math.toRadians(straight)) - twins.sy() * Math.sin(Math.toRadians(straight)),
+              twins.sx() * Math.sin(Math.toRadians(straight)) + twins.sy() * Math.cos(Math.toRadians(straight)), r);
+          exchanged[r] = new double[on.size()][];
+          for (int i = 0; i < pad[r].length; i++) {
+            int way = part.at().indexOf(on.get(i)) < twins.first().at().size() ? 1 : -1;
+            exchanged[r][i] = new double[] {pad[r][i][0] + way * by[0], pad[r][i][1] + way * by[1]};
+          }
         }
       }
     }
@@ -406,6 +437,20 @@ public final class Placer {
     /** Not on the board (yet): it does not count. */
     final boolean[] off;
 
+    /** Of twins: each lies in the other's place. */
+    final boolean[] other;
+
+    /** The pairs with two ends or more, and of each block those it is on. */
+    final List<List<End>> pairs;
+
+    final int[][] pairsOf;
+
+    /** Of each block, and last of the parts that stay, the room before the pads its pairs leave by. */
+    final List<List<Front>> fronts = new ArrayList<>();
+
+    /** Those of {@link #fronts} that have any. */
+    final int[] leaving;
+
     /** [net]: the pads on it, as block and pad index by turns. */
     final int[][] on;
 
@@ -417,6 +462,25 @@ public final class Placer {
       y = new double[blocks.length];
       r = new int[blocks.length];
       off = new boolean[blocks.length];
+      other = new boolean[blocks.length];
+      pairs = ends(blocks);
+      pairsOf = new int[blocks.length][];
+      for (int b = 0; b < blocks.length; b++) {
+        int k = b;
+        pairsOf[b] = IntStream.range(0, pairs.size()).filter(i -> pairs.get(i).stream().anyMatch(e -> e.block == k)).toArray();
+      }
+      for (int b = 0; b <= blocks.length; b++) {
+        fronts.add(new ArrayList<>());
+      }
+      for (int k = 0; k < pairs.size(); k++) {
+        for (End d : pairs.get(k)) {
+          Front f = front(blocks, d, k);
+          if (f != null) {
+            fronts.get(d.block < 0 ? blocks.length : d.block).add(f);
+          }
+        }
+      }
+      leaving = IntStream.rangeClosed(0, blocks.length).filter(b -> !fronts.get(b).isEmpty()).toArray();
       List<List<Integer>> at = new ArrayList<>();
       for (int i = 0; i < nets.size(); i++) {
         at.add(new ArrayList<>());
@@ -449,7 +513,7 @@ public final class Placer {
         if (off[b]) {
           continue;
         }
-        double[] p = blocks[b].pad[r[b]][pads[i + 1]];
+        double[] p = at(b, pads[i + 1]);
         double px = x[b] + p[0];
         double py = y[b] + p[1];
         x0 = Math.min(x0, px);
@@ -460,8 +524,123 @@ public final class Placer {
       return x1 < x0 ? 0.0 : x1 - x0 + y1 - y0;
     }
 
+    /** A pad of a block, about its middle. */
+    private double[] at(int b, int pad) {
+      return (other[b] ? blocks[b].exchanged : blocks[b].pad)[r[b]][pad];
+    }
+
+    /**
+     * What the ends of a pair cost for not facing each other: its two traces leave a part side by side, across
+     * the line from its P to its N pad and away from its middle, and arrive so, P and N the same way round.
+     */
+    double facing(int pair) {
+      List<End> l = pairs.get(pair);
+      int n = l.size();
+      // {x, y of the middle between P and N; the way from P to N; the way out of the part}
+      double[][] e = new double[n][];
+      for (int i = 0; i < n; i++) {
+        End d = l.get(i);
+        if (d.block >= 0 && off[d.block]) {
+          continue;
+        }
+        double bx = d.block < 0 ? d.x : x[d.block];
+        double by = d.block < 0 ? d.y : y[d.block];
+        double[] p = d.block < 0 ? d.p : at(d.block, d.pi);
+        double[] q = d.block < 0 ? d.n : at(d.block, d.ni);
+        double mx = (p[0] + q[0]) / 2.0;
+        double my = (p[1] + q[1]) / 2.0;
+        double w = Math.max(1e-9, Math.hypot(q[0] - p[0], q[1] - p[1]));
+        double o = Math.max(1e-9, Math.hypot(mx, my));
+        e[i] = new double[] {bx + mx, by + my, (q[0] - p[0]) / w, (q[1] - p[1]) / w, mx / o, my / o};
+      }
+      // (each end but the first joined to the nearest before it: seldom more than two)
+      double sum = 0;
+      boolean[] in = new boolean[n];
+      int first = 0;
+      while (first < n && e[first] == null) {
+        first++;
+      }
+      if (first == n) {
+        return 0.0;
+      }
+      in[first] = true;
+      while (true) {
+        double near = Double.POSITIVE_INFINITY;
+        int a = -1;
+        int b = -1;
+        for (int i = 0; i < n; i++) {
+          for (int j = 0; in[i] && j < n; j++) {
+            if (!in[j] && e[j] != null) {
+              double d = Math.hypot(e[i][0] - e[j][0], e[i][1] - e[j][1]);
+              if (d < near) {
+                near = d;
+                a = i;
+                b = j;
+              }
+            }
+          }
+        }
+        if (a < 0) {
+          return sum;
+        }
+        in[b] = true;
+        double dx = e[b][0] - e[a][0];
+        double dy = e[b][1] - e[a][1];
+        sum +=
+            ASIDE
+                    * (Math.abs(dx * e[a][2] + dy * e[a][3])
+                        + Math.abs(dx * e[b][2] + dy * e[b][3])
+                        + Math.max(0.0, -(dx * e[a][4] + dy * e[a][5]))
+                        + Math.max(0.0, dx * e[b][4] + dy * e[b][5]))
+                + TWIST * (1.0 - e[a][2] * e[b][2] - e[a][3] * e[b][3]);
+      }
+    }
+
+    /**
+     * What it costs that parts lie before the pads a pair leaves another by: those of this block before others',
+     * and others before its own. A part that is on the pair itself is what it goes to, and is not in its way.
+     */
+    double inFront(int b) {
+      double sum = 0;
+      for (int c : leaving) {
+        if (c != b && (c == blocks.length || !off[c])) {
+          sum += before(c, b);
+        }
+      }
+      for (int c = 0; !fronts.get(b).isEmpty() && c < blocks.length; c++) {
+        if (c != b && !off[c]) {
+          sum += before(b, c);
+        }
+      }
+      return INFRONT * sum;
+    }
+
+    /** mm2 of block b's box in the room before the pads of a. */
+    private double before(int a, int b) {
+      List<Front> l = fronts.get(a);
+      double sum = 0;
+      for (int i = 0; i < l.size(); i++) {
+        Front f = l.get(i);
+        if (f.side != blocks[b].side || Arrays.binarySearch(pairsOf[b], f.pair) >= 0) {
+          continue;
+        }
+        double ax = a == blocks.length ? 0 : x[a];
+        double ay = a == blocks.length ? 0 : y[a];
+        double[] q = f.box[a == blocks.length ? 0 : r[a]];
+        double[] h = blocks[b].half[r[b]];
+        sum += common(ax + q[0], ay + q[1], ax + q[2], ay + q[3], x[b] - h[0], y[b] - h[1], x[b] + h[0], y[b] + h[1], 0.0);
+      }
+      return sum;
+    }
+
     double total() {
       double sum = 0;
+      for (int b = 0; b < blocks.length; b++) {
+        sum += off[b] ? 0.0 : inFront(b) / 2.0;
+      }
+      for (int k = 0; k < pairs.size(); k++) {
+        sum += facing(k);
+      }
       for (int n = 0; n < on.length; n++) {
         length[n] = lengthOf(n);
         sum += length[n];
@@ -471,7 +650,7 @@ public final class Placer {
 
     /** The lengths of the nets of a block (and of another; -1: none) as they are now. */
     double around(int a, int b) {
-      double sum = 0;
+      double sum = inFront(a) + (b < 0 ? 0.0 : inFront(b));
       for (int n : blocks[a].distinct()) {
         sum += lengthOf(n);
       }
@@ -479,6 +658,16 @@ public final class Placer {
         for (int n : blocks[b].distinct()) {
           if (Arrays.binarySearch(blocks[a].distinct(), n) < 0) {
             sum += lengthOf(n);
+          }
+        }
+      }
+      for (int k : pairsOf[a]) {
+        sum += facing(k);
+      }
+      if (b >= 0) {
+        for (int k : pairsOf[b]) {
+          if (Arrays.binarySearch(pairsOf[a], k) < 0) {
+            sum += facing(k);
           }
         }
       }
@@ -618,6 +807,103 @@ public final class Placer {
     }
   }
 
+  /**
+   * One end of a pair: a part, or twins, with a pad on each of its nets. {@code block} -1: a part that stays, its
+   * middle at x, y and its pads {@code p}, {@code n} about that; else the pads are the block's {@code pi}, {@code ni}.
+   */
+  private record End(int block, int pi, int ni, double x, double y, double[] p, double[] n, double[] half, int side) {}
+
+  /** The room before the two pads of a pair, on one side of the board: [turn]{x0, y0, x1, y1} about the part's middle, or as it lies. */
+  private record Front(int pair, int side, double[][] box) {}
+
+  /** null: the pads lie too deep in their part (a ball array) for the pair to leave it on their own layer. */
+  private Front front(Block[] blocks, End d, int pair) {
+    double[] half;
+    double[] p = d.p;
+    double[] n = d.n;
+    int side;
+    if (d.block < 0) {
+      half = d.half;
+      side = d.side;
+    } else {
+      Block b = blocks[d.block];
+      half = b.half[0];
+      p = b.pad[0][d.pi];
+      n = b.pad[0][d.ni];
+      side = b.side;
+    }
+    double mx = (p[0] + n[0]) / 2.0;
+    double my = (p[1] + n[1]) / 2.0;
+    double wide = Math.max(Math.abs(p[0] - n[0]), Math.abs(p[1] - n[1])) / 2.0 + GAP;
+    double toX = half[0] - Math.abs(mx);
+    double toY = half[1] - Math.abs(my);
+    if (Math.min(toX, toY) > BEFORE) {
+      return null;
+    }
+    double[] box;
+    if (toX < toY) {
+      double s = mx < 0 ? -1.0 : 1.0;
+      box = new double[] {s * half[0], my - wide, s * (half[0] + BEFORE), my + wide};
+    } else {
+      double s = my < 0 ? -1.0 : 1.0;
+      box = new double[] {mx - wide, s * half[1], mx + wide, s * (half[1] + BEFORE)};
+    }
+    double[][] out = new double[4][];
+    for (int r = 0; r < 4; r++) {
+      double[] a = turn(box[0], box[1], r);
+      double[] b = turn(box[2], box[3], r);
+      out[r] = new double[] {Math.min(a[0], b[0]) + d.x, Math.min(a[1], b[1]) + d.y, Math.max(a[0], b[0]) + d.x, Math.max(a[1], b[1]) + d.y};
+    }
+    return new Front(pair, side, out);
+  }
+
+  /** The ends of each pair that has two or more. */
+  private List<List<End>> ends(Block[] blocks) {
+    Map<Integer, String> names = new LinkedHashMap<>();
+    nets.forEach((name, id) -> names.put(id, name));
+    List<List<End>> out = new ArrayList<>();
+    for (Pair k : Pair.named(names)) {
+      List<End> l = new ArrayList<>();
+      for (Part s : stay) {
+        int[] two = closest(s.at(), names.get(k.p()), names.get(k.n()));
+        if (two != null && s.body() != null) {
+          double mx = s.body().getEnvelopeInternal().centre().x;
+          double my = s.body().getEnvelopeInternal().centre().y;
+          PadAt p = s.at().get(two[0]);
+          PadAt n = s.at().get(two[1]);
+          l.add(new End(-1, 0, 0, mx, my, new double[] {p.x() - mx, p.y() - my}, new double[] {n.x() - mx, n.y() - my},
+                  new double[] {s.body().getEnvelopeInternal().getWidth() / 2.0, s.body().getEnvelopeInternal().getHeight() / 2.0}, s.back() ? 1 : 0));
+        }
+      }
+      for (int b = 0; b < blocks.length; b++) {
+        int[] two = closest(blocks[b].on, names.get(k.p()), names.get(k.n()));
+        if (two != null) {
+          l.add(new End(b, two[0], two[1], 0, 0, null, null, null, 0));
+        }
+      }
+      if (l.size() > 1) {
+        out.add(l);
+      }
+    }
+    return out;
+  }
+
+  /** The pads on these two nets nearest each other; null: not both are there. */
+  private static int[] closest(List<PadAt> pads, String p, String n) {
+    double near = Double.POSITIVE_INFINITY;
+    int[] out = null;
+    for (int i = 0; i < pads.size(); i++) {
+      for (int j = 0; pads.get(i).net().equals(p) && j < pads.size(); j++) {
+        double d = Math.hypot(pads.get(i).x() - pads.get(j).x(), pads.get(i).y() - pads.get(j).y());
+        if (pads.get(j).net().equals(n) && d < near) {
+          near = d;
+          out = new int[] {i, j};
+        }
+      }
+    }
+    return out;
+  }
+
   private static double common(
       double ax, double ay, double bx, double by, double cx, double cy, double dx, double dy, double far) {
     double w = Math.min(bx, dx) - Math.max(ax, cx) + far;
@@ -637,13 +923,18 @@ public final class Placer {
   /** Places the parts {@code set} says are to be placed. */
   public static Result place(KicadParts board, InitialSet set) {
     List<Part> stay = set.entries.stream().filter(e -> !e.why().place && e.why() != InitialSet.Why.LEFT).map(InitialSet.Entry::part).toList();
-    List<Part> move = set.toPlace();
+    List<Twins> twins = Twins.of(board, set.toPlace(), Math.max(GAP, board.clearance));
+    List<Part> move = new ArrayList<>(set.toPlace());
+    for (Twins t : twins) {
+      move.set(move.indexOf(t.first()), t.both());
+      move.remove(t.second());
+    }
     Placer p = new Placer(board, stay, move);
     List<Part> feed = new ArrayList<>();
     List<Part> none = new ArrayList<>();
     List<Block> blocks = new ArrayList<>();
     for (Part part : move) {
-      Block b = new Block(part, p.nets, p.apart);
+      Block b = new Block(part, p.nets, p.apart, twins.stream().filter(t -> t.both() == part).findFirst().orElse(null));
       if (b.net.length > 0) {
         blocks.add(b);
       } else if (part.at().stream().anyMatch(a -> board.power.contains(a.net()))) {
@@ -657,8 +948,29 @@ public final class Placer {
     return p.run(blocks, feed, none);
   }
 
+  /** mm: the length of the signal nets with these parts and those that stay. */
+  private double length(List<Placed> placed) {
+    double[][] box = new double[nets.size()][];
+    for (int n = 0; n < box.length; n++) {
+      box[n] = fixed[n] == null ? null : fixed[n].clone();
+    }
+    for (Placed p : placed) {
+      for (double[] pad : Twins.pads(p)) {
+        Integer n = nets.get(p.part().at().get((int) pad[2]).net());
+        if (n != null) {
+          box[n] = with(box[n], pad[0], pad[1]);
+        }
+      }
+    }
+    double sum = 0;
+    for (double[] b : box) {
+      sum += b == null ? 0.0 : b[2] - b[0] + b[3] - b[1];
+    }
+    return sum;
+  }
+
   private Result run(List<Block> signal, List<Part> feed, List<Part> none) {
-    List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets, apart)).toList());
+    List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets, apart, null)).toList());
     feeders.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
     room(signal, feeders);
     Block[] blocks = java.util.stream.Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
@@ -678,14 +990,15 @@ public final class Placer {
       Part part = blocks[b].part;
       if (best.off[b]) {
         if (!none.contains(part)) {
-          noRoom.add(part);
+          noRoom.addAll(blocks[b].twins == null ? List.of(part) : List.of(blocks[b].twins.first(), blocks[b].twins.second()));
         }
       } else {
         double[] m = blocks[b].middle[best.r[b]];
-        placed.add(new Placed(part, best.x[b] - m[0], best.y[b] - m[1], part.rotation() + blocks[b].straight + 90.0 * best.r[b]));
+        Placed p = new Placed(part, best.x[b] - m[0], best.y[b] - m[1], part.rotation() + blocks[b].straight + 90.0 * best.r[b]);
+        placed.addAll(blocks[b].twins == null ? List.of(p) : blocks[b].twins.places(p, best.other[b]));
       }
     }
-    return new Result(placed, noRoom, none, best.total());
+    return new Result(placed, noRoom, none, length(placed));
   }
 
   /** mm2 of the parts without a place: a large one missing is worse than some small ones. */
@@ -752,6 +1065,7 @@ public final class Placer {
         double bx = a.x[b];
         double by = a.y[b];
         int br = a.r[b];
+        boolean bo = a.other[b];
         double kind = random.nextDouble();
         if (kind < 0.15 && n > 1) {
           c = random.nextInt(n);
@@ -774,6 +1088,9 @@ public final class Placer {
           if (kind < 0.4) {
             a.r[b] = (br + 1 + random.nextInt(3)) % 4;
           }
+          if (a.blocks[b].twins != null && random.nextInt(4) == 0) {
+            a.other[b] = !bo;
+          }
           if (kind >= 0.3) {
             a.x[b] = Math.clamp(bx + (2.0 * random.nextDouble() - 1.0) * reach, e.getMinX(), e.getMaxX());
             a.y[b] = Math.clamp(by + (2.0 * random.nextDouble() - 1.0) * reach, e.getMinY(), e.getMaxY());
@@ -784,6 +1101,7 @@ public final class Placer {
           a.x[b] = bx;
           a.y[b] = by;
           a.r[b] = br;
+          a.other[b] = bo;
           if (c >= 0) {
             a.x[c] = cx;
             a.y[c] = cy;
@@ -829,6 +1147,13 @@ public final class Placer {
       for (int b = 0; b < n; b++) {
         if (a.off[b]) {
           continue;
+        }
+        if (a.blocks[b].twins != null) {
+          double was = a.around(b, -1);
+          a.other[b] = !a.other[b];
+          if (a.around(b, -1) >= was - 1e-6) {
+            a.other[b] = !a.other[b];
+          }
         }
         double step = pass < 3 ? 1.0 : 0.3;
         double bx = a.x[b];

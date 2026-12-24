@@ -25,8 +25,8 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
    tells which parts stay and which are to be placed.
 2. *Built, a first version:* the placing (`place.Placer`) and the session that carries it back (`place.PlacementSes`):
    `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
-3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48), pairs (the placer does not know them).
-   The plugin's button is there. Large parts without room, text on copper, the project's clearance: mended (below).
+3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48).
+   The plugin's button is there. Large parts without room, text on copper, the project's clearance, pairs: done (below).
 4. The documentation (`docs/using/`), when the user has tried it.
 
 ## Journal
@@ -180,3 +180,49 @@ KiCad's check of the boards whole and half, Glasgow and the mainboard: **nothing
 where it was. (Before: text on juno and pic-programmer, a fiducial on rp2350.) stm32h7 whole now has all 85 parts, U2 too, 118 % of the
 designer's length; the least change turns such a full board, so no more is to be read in it. Without room on the half boards: as above. The 57 random boards:
 46 parts, where 37 before these rules (their pads lie 0.1 mm inside the courtyards, which now counts).
+
+### 2026-12-24, evening: differential pairs
+
+The user: "Go straight on to the pairs for now, we can handle defects later." A pair is what the router takes for one (`Pair.named`; `--pair-names`
+is not known to `--place`). What was wrong, on the finished boards placed again: the two series resistors or capacitors of a pair lay 6 to 20 mm apart
+on average (the designers' 1 to 4; the mainboard's C13 and C14 35 mm), and other parts lay before the pads the pair leaves by. Now:
+
+- **The two equal parts on a pair's nets are placed as one** (`place.Twins`): two pads each, the same footprint, value and side; where a net has
+  several, first those whose other nets are a pair too, then the nearest numbers. Side by side, turned alike, and which is which is part of the search.
+- **The ends of a pair face each other** (`Arrangement.facing`): it costs 1 mm for each mm the other end lies beside the way straight out, and up to 6 mm
+  for P and N the wrong way round.
+- **The way out is kept free** (`Arrangement.inFront`): a part of another net in the 2.5 mm before the two pads costs 2 mm a mm2. Also for a pair
+  between two parts that stay. Not for pads more than 2.5 mm inside their part (a ball array).
+
+The pairs alone routed (`bench.RouteSome`, 4 variants, `pairs.stop=false`), on the designer's placement, on the last commit's and on the new one; laid as a pair / failed (the rest
+too short to be laid as a pair, a warning):
+
+| Board | Pairs | Designer's | before | twins only | and facing | and the way free (kept) |
+|---|---|---|---|---|---|---|
+| rp2040-devboard | 1 | 1 / 0 | 0 / 1 | 0 / 1 | 0 / 0 | 1 / 0 |
+| rp2040-minimal | 1 | 1 / 0 | 0 / 1 | 0 / 1 | 0 / 1 | 1 / 0 |
+| rp2350-pico2-bb48 | 2 | 0 / 1 | 0 / 2 | 1 / 0 | 1 / 0 | 1 / 1 |
+| ulx3s | 13 | 8 / 3 | 6 / 6 | 10 / 1 | 8 / 2 | 9 / 1 |
+| all | 17 | 10 / 4 | 6 / 10 | 11 / 3 | 9 / 3 | **12 / 2** |
+
+One placement and one run each: that the twins help is clear, the two costs rest on the two rp2040 boards. rp2040-devboard's pair is laid with 13.7 mm of skew.
+Only the pairs were routed; no board whole. The mainboard's and Glasgow's were not routed (the mainboard's baselines were stopped after a
+quarter of an hour: most of its pairs lie between parts that stay).
+
+How the pairs lie on the two large boards, not routed (P and N between the parts of a pair, as straight lines):
+
+| Board | | Designer's | before | now |
+|---|---|---|---|---|
+| the mainboard, 9 links | the two of a twin apart, on average | 2.0 mm | 20.0 | 1.0 |
+| | P and N differ in length, all together | 12 mm | 87 | 12 |
+| | P and N cross | 6 | 6 | 6 |
+| Glasgow, 43 links | the two of a twin apart, on average | 7.2 mm | 13.8 | 1.7 |
+| | P and N differ in length, all together | 52 mm | 179 | 29 |
+| | P and N cross | 15 | 16 | 13 |
+
+The mainboard 24.0 m of signal nets (80 % of the designer's), 49 s; Glasgow 7.9 m (95 %), 77 s, both on the busy machine. Nothing new in KiCad's check of either.
+
+The seven bench boards without pairs by these names are placed byte for byte as before. KiCad's check of the eleven bench boards whole: nothing new but lily58's U1
+(no room, as before). rr's signal length on the boards with pairs: 84, 95, 97, 91 % of the designers', as before.
+Twins without room are both left off, also where one of them alone would fit. Not done: a pair's length, the legs of three-pad parts (ESD arrays are just parts).
+The suite: 526 tests, all passing. The routing bench was not run: only `place/` changed.
