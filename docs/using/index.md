@@ -110,7 +110,8 @@ What you get:
 - **What is in the way, part by part**: the router's own traces and vias (which it could have put elsewhere),
   or the board's own pads, copper and edge (which only a change of the board moves). That second kind is a hint
   to move a part.
-- **Pads no trace can reach at all**, each with the reason.
+- **Pads no trace can reach at all**, each with its net and the reason.
+- **Pairs that run over a split in the plane beside them**, [each with the place](pairs/index.md#over-a-split).
 - **The measurement**: every trace and via against other nets' copper, the keepouts and the board edge, the
   widths, anything off the board. A gap that breaks a rule is given with its two nets, its layer and its place.
 - **Remarks** on what the router did that you should know: a net drawn narrower near a small pad, traces

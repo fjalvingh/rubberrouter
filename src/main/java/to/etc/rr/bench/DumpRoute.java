@@ -296,6 +296,12 @@ public final class DumpRoute {
       pairs.add(m);
     }
     dump.put("pairs", pairs);
+    // where a pair runs over the edge of the plane beside its layer (plan.Splits)
+    List<Object> splits = new ArrayList<>();
+    for (var c : Cli.splits(o.design(), result)) {
+      splits.add(to.etc.rr.plan.Splits.said(c, o.design().board));
+    }
+    dump.put("pairs_over_splits", splits);
     dump.put("pairs_failed", result.pairsFailed);
     dump.put("pairs_short", result.pairsShort);
     dump.put("stopped", result.stopped);

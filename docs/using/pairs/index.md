@@ -116,6 +116,25 @@ After the routing each pair has a line:
 - **coupled**: the share of its length at exactly its gap; **together**: within five gaps. A pair coupled less
   than about 80 % runs apart somewhere: worth a look.
 
+<a id="over-a-split"></a>
+
+### A pair over a split plane
+
+The return current of a pair runs in the plane beside its layer. Where that plane ends, or goes over from one
+net's copper to another's, the return current has no straight way: the pair radiates there and its impedance
+jumps. The router does not keep pairs from such places, but it says where they are:
+
+```
+1 pair runs over the edge of the plane beside its layer, where the return current has no straight way:
+  PCIE_MPU_TX: over the edge of a plane at 1 place: from +5V to +3V3 on PWR, on B.Cu at (149.78, -118.03)
+```
+
+`(P only)` or `(N only)` after a place: only that one of the two runs over it there. To keep the pairs off the
+layer, give the board a custom rule with [`disallow track`](../rules/index.md), or move the split.
+
+!i A plane is a power layer, or a layer that pours cover for more than half. The pours are taken as the board
+!i draws their outlines: the holes round vias, and a pour cut in two by traces, are not looked at.
+
 ## When a pair cannot be laid
 
 Sometimes a pair finds no way as a pair: its ends too close together, P and N that would cross, no room at

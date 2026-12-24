@@ -134,8 +134,8 @@ exactly on a limit.
 - Length and matched-length rules other than a pair's skew are not routed to; KiCad's check reports them.
 - **What no rule of the board asks, the router does not know**, and KiCad's check does not report it either:
   - traces run side by side at the least clearance, also where there is room for more (crosstalk);
-  - a pair or a fast net that changes layer gets no ground via beside it, and nothing tells that a trace runs
-    over a gap in the plane beneath it;
+  - a pair or a fast net that changes layer gets no ground via beside it, and a trace may run over a gap in the
+    plane beneath it. For a pair the report says where ([a split plane](../pairs/index.md#over-a-split)); for other nets nothing tells;
   - the order of the pads of a net (a terminated bus, a decoupling capacitor between its supply and the pin) is
     not kept: a net is joined the shortest way.
 

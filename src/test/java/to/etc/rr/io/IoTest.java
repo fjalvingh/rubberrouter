@@ -1564,6 +1564,8 @@ class IoTest {
     String note = to.etc.rr.cli.Cli.unreachableNote(List.of(0, 1, 2), board);
     assertTrue(note.contains("outside the board edge (a part not yet placed on the board?): C1-1"));
     assertTrue(note.contains("keepout: U1-1"));
+    board.netNames.put(0, "EXT_5V");
+    assertTrue(to.etc.rr.cli.Cli.unreachableNote(List.of(2), board).contains("U1-1 (EXT_5V)"));
   }
 
   /**

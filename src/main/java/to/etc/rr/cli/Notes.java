@@ -312,6 +312,17 @@ public final class Notes {
               r.pair().name() + (fine ? ": routed as a pair" : ": not as asked"),
               Cli.pairNote(r, result.board)));
     }
+    for (var c : Cli.splits(design, result)) {
+      out.add(
+          note(
+              "pair",
+              "warning",
+              c.pair().name(),
+              List.of(),
+              c.pair().name() + ": over the edge of a plane",
+              to.etc.rr.plan.Splits.said(c, result.board) + ". There its return current has no straight way: keep the pair on a layer beside"
+                  + " an unbroken plane (a custom rule, disallow track), or move the split"));
+    }
 
     // remarks: each on one net, part or place, so that the window can go to it
     for (var e : new java.util.TreeMap<>(stats.narrowed).entrySet()) {

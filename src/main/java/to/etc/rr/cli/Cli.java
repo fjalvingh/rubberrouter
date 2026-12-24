@@ -121,14 +121,19 @@ public final class Cli {
         + (names.size() > 12 ? " and " + (names.size() - 12) + " more" : "");
   }
 
-  /** What to tell the user about pads no trace can reach, by why. */
+  /** The pairs of a result that run over the edge of a plane. */
+  public static List<to.etc.rr.plan.Splits.Crossed> splits(Design design, RoutingResult result) {
+    return to.etc.rr.plan.Splits.of(design.board, result.polylines, result.wireNet, result.wireLayer);
+  }
+
+  /** What to tell the user about pads no trace can reach, by why; each with its net. */
   public static String unreachableNote(List<Integer> buried, Board board) {
     Map<Integer, Pad> pads = pads(board);
     Map<String, List<String>> groups = new LinkedHashMap<>();
     for (int p : buried) {
       groups
           .computeIfAbsent(whyBuried(board, pads.get(p)), k -> new ArrayList<>())
-          .add(pads.get(p).name);
+          .add(pads.get(p).name + (board.netNames.containsKey(pads.get(p).netId) ? " (" + board.netNames.get(pads.get(p).netId) + ")" : ""));
     }
     List<String> parts = new ArrayList<>();
     for (String why : WHY_BURIED.keySet()) {
@@ -1167,7 +1172,7 @@ public final class Cli {
   }
 
   /** What the command did: its exit status, the routing and the measure of the SES it wrote. */
-  public record Outcome(int status, RoutingResult result, Check.Measured measured, String ses) {}
+  public record Outcome(int status, RoutingResult result, Check.Measured measured, String ses, Design design) {}
 
   /** The command, as {@link #main} runs it, with what it made. */
   public static Outcome route(Args args, PrintStream out, PrintStream err) throws IOException {
@@ -1339,6 +1344,13 @@ public final class Cli {
       for (Pairs.Report r : result.pairs) {
         out.println("    " + pairNote(r, result.board));
       }
+      List<to.etc.rr.plan.Splits.Crossed> crossed = splits(design, result);
+      if (!crossed.isEmpty()) {
+        out.println("  " + to.etc.rr.plan.Splits.heading(crossed) + ":");
+        for (var c : crossed) {
+          out.println("    " + to.etc.rr.plan.Splits.said(c, design.board));
+        }
+      }
     }
     if (!result.pairsShort.isEmpty()) {
       int n = result.pairsShort.size();
@@ -1416,7 +1428,7 @@ public final class Cli {
     if (args.notes != null) {
       Notes.write(Path.of(args.notes), args.dsn, design, result, m, output, exit);
     }
-    return new Outcome(exit, result, m, output);
+    return new Outcome(exit, result, m, output, design);
   }
 
   /** The path without its extension. */

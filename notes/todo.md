@@ -11,7 +11,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T65, T66, T67, T68, T69** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T66, T67, T68, T69** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
@@ -20,13 +20,6 @@ What is still to be done, **in the order it will be done**: the first item is ne
 ## 1. In order
 
 Each is judged by runs on the old boards and the new.
-
-### T65. The reports: a stopped run, a pad's net, a pair over a split
-
-- **What:** three things a run does not say: that it stopped after the pairs, in the result line of `tools/run_board.sh` (MF7); the net of a
-  pad called unreachable (MF5); where a pair crosses the edge of the plane beside its layer (MF3, E9).
-- **Next:** build them; none changes the routing.
-- **See:** `mainboard-findings-1.md` D5, D7.
 
 ### T66. A wide net takes the width of one small pad
 

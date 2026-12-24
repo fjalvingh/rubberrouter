@@ -31,6 +31,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T48](#t48) | 2026-12-23 | Rule fidelity: the board's rules kept to where the reader dropped or misread them |
 | [T49](#t49) | 2026-12-23 | A rule check after the last two passes, and their plane guard |
 | [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
+| [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
 
 ### T1
 
@@ -486,6 +487,12 @@ them, not a gain. `notes/18-review-3.md` 2026-12-23 11:03.
 T10 in a narrow form (L1, C4): only for the connections still open at the end, what the diagnosis names in their way
 lifted, routed, and the plane vias placed again. Built as a trial (`we.giveWay`), measured, taken out: `notes/tried.md`.
 The gates' limit of 15 wires does not show in what is left open (no tight gate on an open way holds 15 wires).
+
+### T65
+
+The reports: a stopped run, a pad's net, a pair over a split (2026-12-24; `mainboard-findings-1.md` MF7, MF5, MF3; `18-review-3.md` 13:55). `tools/run_board.sh`
+says STOPPED in its result line; a pad no trace can reach is named with its net; `plan.Splits` says where a pair runs over the edge of the plane
+beside its layer. The routing is not touched: the bench byte for byte.
 
 ## Earlier notes of items still open
 

@@ -1012,3 +1012,12 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   plane vias without asking what a pair that cannot go down needs; `pairs.moveVias` moves the fan-out's vias only, not the dog-bones. MPU_PCIE_RX is 64.4 mm in the reference (321 here): one layer does not force the detour.
   Here it goes round the Ethernet pairs by x = 28, where the reference passes beside the connector. Not yet done: the whole check of the change (`tools/check.sh`), after the reviewer's run.
 - **2026-12-24, 13:50: the whole check of the layer rule** (`runs/day24/check-fcu`): 487 tests, the plugin, the twelve bench boards byte for byte, KiCad as recorded: all passed.
+- **2026-12-24, 13:55: T65, the reports** (nothing in the routing changes). `run_board.sh`'s result line says "STOPPED after the pairs (status 4)" (tried on the stored
+  `runs/day24/fcu/s0b`; `mbg-s0`'s line as it was). A pad no trace can reach is named with its net, "U10-6 (EXT_5V)". New `plan.Splits`: where a pair runs over the
+  edge of the plane beside its layer, by the pours' outlines, every 0.1 mm of the drawn traces; in the log, the notes and the dump (`pairs_over_splits`).
+  On stored results: `mbg-s0` five pairs (PCIE_MPU_TX, PCIE_REFCLK with N only, ETH_TRD0, TRD1, TRD3), the same five the reviewer counted (MF3); `s0-goon` five,
+  PCIE_MPU_TX_P three times and its N once, as R5 says; the pairs on F.Cu alone (`fcu/s0b`) none; ulx3s two (USB_FPGA_PULL_D with P only, USB_FTDI_D at the end of the plane);
+  km11g-big and stm32h7-hdmi-sodimm none. Not seen by it: a pour cut by traces, the holes round vias.
+- **2026-12-24, T17's queue on chatelet started anew as `lasttry-resume.sh`**, before any of its runs had begun: the same runs with checkpoints (every 5 rounds); started again after a
+  stop, it leaves what is finished and goes on with the rest.
+- **2026-12-24, 14:03: the whole check of T65** (`runs/day24/check-t65`): 491 tests, the plugin, the twelve boards byte for byte, KiCad as recorded: all passed.

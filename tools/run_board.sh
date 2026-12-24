@@ -35,7 +35,7 @@ import json, os, sys
 o, b, rc = sys.argv[1:]
 try:
     j = json.load(open(o + '/' + b + '.json')); st = j['stats']; r = st['race']
-    head = f"routed {st['routed']} / {st['connections']}, per variant {sum(x['open'] for x in r)} {[x['open'] for x in r]}, vias {st['vias']}, wall {j['wall']:.0f}s"
+    head = ('STOPPED after the pairs (status %s), ' % j.get('status') if j.get('stopped') else '') + f"routed {st['routed']} / {st['connections']}, per variant {sum(x['open'] for x in r)} {[x['open'] for x in r]}, vias {st['vias']}, wall {j['wall']:.0f}s"
 except Exception as e:
     head = f"no result ({e})"
 kicad = 'not checked by KiCad'
