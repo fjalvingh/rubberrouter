@@ -112,3 +112,10 @@ be laid on the first version's placement). ulx3s, km11g-big, Glasgow and the mai
 
 The router is untouched: the suite 517 tests, all passing; the twelve bench boards the reference's sessions byte for byte; KiCad's check as
 recorded on all twelve (`runs/place-2`).
+
+### 2026-12-24, 17:35: km11g-big from its connectors alone
+
+At the user's asking: on a copy, all but J1 to J5, the mounting holes and the logo put beside the board (54 parts), then `rr --place`
+(`runs/place-km11g-big`). All placed, no overlap or clearance error in KiCad, signal nets 7795 mm (the designer's 8544). Routed with the bench's
+settings: **396 of 396**, 288 vias, as measured clean (the designer's placement: 396 of 396, 274 vias). The user: "It looks ok for now."
+To the eye: no rows (the eight 74HCT165 scattered and turned), resistor networks away from their chips, the regulator away from its capacitors.
