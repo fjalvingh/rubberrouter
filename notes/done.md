@@ -35,6 +35,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
 | [T71](#t71) | 2026-12-24 | KiCad's own teardrops, a choice in the plugin's dialog |
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
+| [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
 
 ### T1
 
@@ -527,6 +528,14 @@ smallest, got the larger hole on a supply net (0.45/0.30 for 0.45/0.25), and too
 where the hole is exactly that of the class Default; the session names it 0.001 um larger there (`Ses.holeKept`), so an import by hand
 is right too, and the plugin sets the exact hole. Not seen before, for `tools/import_ses.py` always set the
 holes. `18-review-3.md` 2026-12-24, 19:14 to 19:20.
+
+### T77
+
+Done 2026-12-24 (`Planes.count`, `Fanout.keptToPlane`). The text as it stood:
+
+- **What:** a locked via was counted as a separate piece on each layer: planes told in pieces, a long trace to mend it, a second via at a pad that had one.
+- **Left:** a zone smaller than twice its pad is left out by the DSN reader (J1-39 and J1-40 of the board it was found on).
+- **See:** `18-review-3.md` 2026-12-24, 20:46 and 20:50.
 
 ## Earlier notes of items still open
 
