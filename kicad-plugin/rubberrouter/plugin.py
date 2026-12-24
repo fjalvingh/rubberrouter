@@ -383,6 +383,8 @@ class RubberRouterPlacePlugin(pcbnew.ActionPlugin):
             elif not pcbnew.SaveBoard(pcb, board, True):  # (the board as in the editor; the project not touched)
                 problem = "The board could not be written to " + work
             else:
+                if board.GetFileName():
+                    core.stage_project(board.GetFileName(), work)  # (for the clearance it asks)
                 try:
                     r = subprocess.run(core.place_command(java, jar, s["memory_gb"], pcb), capture_output=True, text=True,
                                        encoding="utf-8", errors="replace", timeout=120, **core.no_window())

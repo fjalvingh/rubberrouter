@@ -97,6 +97,167 @@ class PlacerTest {
   }
 
   @Test
+  void aPartWithoutRoomPushesOthersAside() throws Exception {
+    // (one after the other, each at its nearest place, they do not all fit)
+    KicadParts b =
+        read(
+            edge(30, 24.6),
+            part("J1", 15, 12, 0, 3, 2, "N0", "N1", "F"),
+            part("U0", 100, 0, 0, 15, 6, "N1", "N2", "F"),
+            part("U1", 140, 0, 0, 18, 6, "N1", "N2", "F"),
+            part("U2", 180, 0, 0, 24, 10, "N1", "N1", "F"));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(List.of(), r.noRoom());
+    for (Placer.Placed p : r.placed()) {
+      assertTrue(b.outline.buffer(1e-6).covers(body(p)), p.part().reference());
+      for (Placer.Placed q : r.placed()) {
+        assertTrue(p == q || body(p).intersection(body(q)).getArea() < 1e-6, p.part().reference() + " on " + q.part().reference());
+      }
+    }
+  }
+
+  @Test
+  void aPartFitsByItsOwnShapeNotByItsBox() throws Exception {
+    // U1 is an L that fits round J1 in the corner, and nowhere else
+    String s = "F.CrtYd";
+    double[][] at = {{0, 0}, {19, 0}, {19, 9}, {9, 9}, {9, 19}, {0, 19}};
+    StringBuilder l = new StringBuilder();
+    for (int i = 0; i < 6; i++) {
+      double[] e = at[(i + 1) % 6];
+      l.append(" (fp_line (start " + at[i][0] + " " + at[i][1] + ") (end " + e[0] + " " + e[1] + ") (layer \"" + s + "\"))");
+    }
+    String u =
+        "(footprint \"L\" (layer \"F.Cu\") (at 100 0 0) (property \"Reference\" \"U1\")" + l
+            + pad(1, 2, 0, "A", "F.Cu") + pad(2, 5, 0, "B", "F.Cu") + ")\n";
+    KicadParts b = read(edge(20, 20), part("J1", 15, 15, 0, 9, 9, "A", "B", "F"), u);
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(1, r.placed().size());
+    Geometry g = body(r.placed().get(0));
+    assertTrue(b.outline.buffer(0.02).covers(g));
+    assertEquals(0.0, g.intersection(b.parts.get(0).body()).getArea(), 0.05);
+  }
+
+  /** The box round a placed part's pads. */
+  private static List<Geometry> pads(Placer.Placed p) {
+    Part q = p.part();
+    return q.at().stream()
+        .map(a -> Geo.translate(Geo.rotate(a.box(), p.rotation() - q.rotation(), q.x(), q.y()), p.x() - q.x(), p.y() - q.y()))
+        .toList();
+  }
+
+  @Test
+  void padsKeepClearOfCopperTextAndOfWhatAsksMore() throws Exception {
+    // text over the middle, and a fiducial that asks 2 mm, beside the part R1 is drawn to
+    String fiducial =
+        "(footprint \"F\" (layer \"F.Cu\") (at 14 6 0) (property \"Reference\" \"FID1\")"
+            + " (pad \"\" smd circle (at 0 0) (size 1 1) (layers \"F.Cu\") (clearance 2)))\n";
+    KicadParts b =
+        read(
+            edge(24, 12),
+            part("J1", 5, 6, 0, 6, 4, "A", "B", "F"),
+            "(gr_text \"RUBBER\" (at 5 10.5 0) (layer \"F.Cu\") (effects (font (size 1 1) (thickness 0.15))))\n",
+            fiducial,
+            part("R1", 200, 10, 0, 4, 2, "A", "B", "F"));
+    assertEquals(1, b.copper.get(0).size());
+    assertEquals(0, b.copper.get(1).size());
+    Placer.Placed p = Placer.place(b, InitialSet.of(b, List.of())).placed().get(0);
+    for (Geometry pad : pads(p)) {
+      assertTrue(pad.distance(b.copper.get(0).get(0)) >= 0.25 - 1e-6);
+      assertTrue(pad.distance(b.parts.get(1).at().get(0).box()) >= 2 - 1e-6);
+    }
+  }
+
+  @Test
+  void padsKeepTheProjectsClearance() throws Exception {
+    // (courtyards no larger than the pads: only the clearance keeps them apart)
+    Files.writeString(
+        tmp.resolve("b.kicad_pro"),
+        "{\"board\": {\"design_settings\": {\"rules\": {\"min_copper_edge_clearance\": 0.9}}},"
+            + " \"net_settings\": {\"classes\": [{\"name\": \"Default\", \"clearance\": 0.8}]}}");
+    List<String> items = new ArrayList<>(List.of(edge(13, 9)));
+    for (int i = 0; i < 6; i++) {
+      items.add(part("R" + i, 100 + 10 * i, 0, 0, 3.2, 1, "N" + i, "N" + (i + 1) % 6, "F"));
+    }
+    KicadParts b = read(items.toArray(new String[0]));
+    assertEquals(0.8, b.clearance);
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(6, r.placed().size());
+    for (Placer.Placed p : r.placed()) {
+      for (Geometry pad : pads(p)) {
+        assertTrue(b.outline.buffer(-0.9 + 0.01).covers(pad), p.part().reference() + " at the edge");
+        for (Placer.Placed q : r.placed()) {
+          for (Geometry other : p == q ? List.<Geometry>of() : pads(q)) {
+            assertTrue(pad.distance(other) >= 0.8 - 0.01, p.part().reference() + ", " + q.part().reference() + ": " + pad.distance(other));
+          }
+        }
+      }
+    }
+  }
+
+  /** A part of 6 x 6 that stays, with these nets on pads down its right side, 1.2 mm apart. */
+  private static String side(String ref, double x, double y, double turned, String... nets) {
+    StringBuilder s =
+        new StringBuilder(
+            "(footprint \"S\" (layer \"F.Cu\") (at " + x + " " + y + " " + turned + ") (property \"Reference\" \"" + ref + "\")"
+                + " (fp_rect (start -3 -3) (end 3 3) (layer \"F.CrtYd\"))");
+    for (int i = 0; i < nets.length; i++) {
+      s.append(" (pad \"" + (i + 1) + "\" smd rect (at 2.4 " + 1.2 * (i - (nets.length - 1) / 2.0) + " " + turned + ") (size 0.8 0.8) (layers \"F.Cu\") (net \"" + nets[i] + "\"))");
+    }
+    return s + ")\n";
+  }
+
+  /** The middle of a placed part's pad on a net. */
+  private static double[] on(Placer.Placed p, String net) {
+    for (int i = 0; i < p.part().at().size(); i++) {
+      if (p.part().at().get(i).net().equals(net)) {
+        var c = pads(p).get(i).getCentroid();
+        return new double[] {c.getX(), c.getY()};
+      }
+    }
+    throw new IllegalArgumentException(net);
+  }
+
+  @Test
+  void theTwoPartsOfAPairLieSideBySide() throws Exception {
+    // (R2 has its pads the other way round, and waits turned; the pair comes to J2 with P and N as J1 has them)
+    KicadParts b =
+        read(
+            edge(60, 40),
+            side("J1", 8, 20, 0, "D_P", "D_N"),
+            side("J2", 52, 20, 180, "E_N", "E_P"),
+            part("R1", 200, 10, 0, 4, 2, "D_P", "E_P", "F"),
+            part("R2", 230, 30, 90, 4, 2, "E_N", "D_N", "F"));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(List.of("R1", "R2"), r.placed().stream().map(p -> p.part().reference()).sorted().toList());
+    Placer.Placed one = r.placed().stream().filter(p -> p.part().reference().equals("R1")).findFirst().orElseThrow();
+    Placer.Placed two = r.placed().stream().filter(p -> p.part().reference().equals("R2")).findFirst().orElseThrow();
+    assertTrue(body(one).intersection(body(two)).getArea() < 1e-6);
+    for (String s : List.of("D", "E")) {
+      double[] p = on(one, s + "_P");
+      double[] n = on(two, s + "_N");
+      assertEquals(2.1, Geo.hypot(p[0] - n[0], p[1] - n[1]), 0.01, s);
+      // J1 has P above N, and so has J2, turned half round: so do the two between them, and across the way
+      assertEquals(p[0], n[0], 1e-6, s);
+      assertEquals(b.parts.get(0).at().get(0).y() < b.parts.get(0).at().get(1).y(), p[1] < n[1], s);
+    }
+  }
+
+  @Test
+  void noPartLiesInTheWayOutOfAPair() throws Exception {
+    // R1 is drawn to the pad between P and N of J1
+    KicadParts b =
+        read(
+            edge(60, 40),
+            side("J1", 8, 20, 0, "D_P", "S", "D_N"),
+            side("J2", 40, 20, 180, "D_N", "D_P"),
+            part("R1", 200, 10, 0, 4, 2, "S", "T", "F"));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    Placer.Placed p = r.placed().get(0);
+    assertTrue(body(p).intersection(Geo.box(11.0, -21.2, 13.5, -18.8)).getArea() < 0.05, p.x() + ", " + p.y());
+    assertTrue(Geo.hypot(p.x() - 11, p.y() + 20) < 8, p.x() + ", " + p.y());
+  }
+
+  @Test
   void theLengthToldIsThatOfTheNewPlaces() throws Exception {
     Placer.Result r =
         place(edge(50, 50), part("J1", 10, 10, 0, 6, 4, "A", "GND", "F"), part("R1", 200, 10, 45, 4, 2, "A", "GND", "F"));

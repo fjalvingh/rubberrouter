@@ -31,6 +31,8 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `grp.py BOARD.kicad_pcb NET`, `zoneclr.py`, `thermals.py` | A net's pad groups as KiCad joins them; the clearance the fill really keeps; pads in a fill by shape |
 | `ball.py BOARD.kicad_pcb REF PAD...` | What each pad is joined to directly |
 | `cap_hosts.py` | how well a rule without positions tells which chip a decoupling capacitor belongs to (`notes/19-placement.md`) |
+| `place_check.py JAR OUTDIR BOARD.kicad_pcb` | `rr --place` tried on a finished board: its parts placed anew on a copy, imported and checked by KiCad against the board as it was |
+| `PairLook.java` | How a board's differential pairs lie, from the placement alone; writes the list of their nets for `bench.RouteSome` |
 | `narrow_check.py` | Where a wide connection was narrowed, and by what right |
 
 ## A run's own figures

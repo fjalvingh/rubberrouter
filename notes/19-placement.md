@@ -4,6 +4,27 @@
 to work. Worked on in its own checkout, `~/git/routing/rubberrouter-placement`, beside the router's work in the
 original one: so its decisions and its steps are kept in this file, not in `decisions.md` and `todo.md`, until it is merged.
 
+## Where it stands (2026-12-24, evening)
+
+**Paused, usable as it is.** The user, after the pairs: "For now this is OK; we lack sufficient testing capacity."
+
+- **Works:** `rr --place` and the plugin's button place parts by their signal nets, large ones first, with the project's clearance, clear of text on
+  copper, pairs known. KiCad finds nothing new on the eleven bench boards tried, the mainboard and Glasgow, but for lily58's U1 (no room).
+- **Not tried enough:** whole boards routed from a placement: only by the first version (five small ones and km11g-big); of the
+  present one only the pairs of four boards. The user has looked at one placement (km11g-big); no defects reported yet.
+- **Weak:** small dense boards (rp2350-pico2-bb48: 41 of 157 open against the designer's 23, first version). No rows, no groups to the eye.
+  Pairs only by `_P`/`_N` and `+`/`-`: `--place` has no `--pair-names`. Two parts of a pair without room together are both left off. Net classes other than
+  *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
+- **Upstream:** 51a79bf (the plugin's button), f8f9d1d (large parts), 28e3085 (text and clearance), 71ce723 (pairs) and the notes after them,
+  rebased on 456a252, go to the router's `main` and GitHub by a pull in the router's checkout, asked on 2026-12-24 (a push to it is
+  refused: its `main` is checked out there).
+- **Next, in this order:** the user tries the plugin on a board they know; whole boards routed from a placement, when there is a machine for it; the
+  documentation (step 4).
+
+**The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
+`java -Dwe.pairs.stop=false -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt PLACED.dsn --workers 3 --portfolio 4`. Not kept: the half boards, the
+random tight boards, the script that drove the plugin in KiCad's editor offscreen (`xvfb-run`, the mouse by `wx.UIActionSimulator`; KiCad ignores menu events sent by script).
+
 ## Decided (the user, 2026-12-24, "Yes" to both)
 
 1. **What is placed already is read from the KiCad board**, without a file of its own. In this order: a **locked** part
@@ -25,9 +46,10 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
    tells which parts stay and which are to be placed.
 2. *Built, a first version:* the placing (`place.Placer`) and the session that carries it back (`place.PlacementSes`):
    `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
-3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48), pairs (the placer does not know them),
-   text on copper (not kept clear of). Then the plugin's button.
-4. The documentation (`docs/using/`), when the user has tried it.
+3. *Next:* the user tries it on a board. The plugin's button is there. Large parts without room, text on copper, the project's
+   clearance, pairs: done (below).
+4. The documentation, when the user has tried it: `--place` on the command line (`docs/using/`; the plugin's button is described),
+   and the package `place` on the architecture's page.
 
 ## Journal
 
@@ -137,3 +159,92 @@ connectors: 54 parts moved, one undo puts all back, redo the same as placed; U1 
 button, whose window's class was changed, routed pic-programmer unseen and imported it. The move against KiCad's own import of the same
 session, half the parts of each of the twelve bench boards taken off: no part different on ten (114 of the placed parts on the back); the two rp2040-devboards
 are refused, for several parts named `REF**`. With tracks: all 80 as they were, locked or not. `test_core.py` 16 tests.
+
+### 2026-12-24, evening: large parts without room
+
+Asked of every part without room, on the boards whole (as before) and half (every other part put beside the board): is there a place at all?
+Two causes, both the placer's:
+
+- **One after the other, never looked at again.** stm32h7's U2 and U4 had over 5000 places each, and none once two to six larger parts were down.
+  Now a part without room takes the place where the least is in its way, and what was there looks for another; a part taken away before costs
+  more to take away again (`Placer.push`, 150 times at most; the arrangement with the least area missing is kept). Of the four starts the one
+  with the least area missing is taken, not the fewest parts.
+- **Boxes on a lattice of 0.25 mm, rounded outwards.** Designers keep courtyards apart nearly everywhere, but not their boxes (Glasgow: the boxes
+  of 91 parts of 781 overlap, the courtyards of 2). Where the boxes find nothing the shapes themselves are tried, in steps of 0.2 mm.
+
+| Without room | before | now |
+|---|---|---|
+| stm32h7 whole | U4 U2 | U2 |
+| stm32h7 half | U2 U5 U1 U8 | U8 |
+| juno half | RV5 | none |
+| rp2040-minimal half | J3 | none |
+| lily58 whole, half; ulx3s half | U1; 15 switches; J2 U9 | the same |
+| 57 small random boards, 60 to 85 % full | 45 parts | 37 parts |
+
+What is left on the half boards cannot be placed without an overlap: at the designer's own place each overlaps a courtyard or the edge (lily58's
+switches each other, ulx3s' U9 a logo and the edge, J2 the edge, one of stm32h7's four memories its capacitors). stm32h7's U2 whole is a real miss, on a board with both sides
+full; ten times the tries do not help. **A part named but without room stays where it was, under the others**: on stm32h7 and lily58 that is all
+KiCad has to say. For the rest nothing new on the boards whole and half, Glasgow (715 parts, 99 s) and the mainboard (530, 34 s) but the known text on
+copper and one fiducial. The boards without a part missing before are placed as before. Time: 1 to 12 s a
+board, stm32h7 whole 20 s (four at a time on the busy machine).
+
+### 2026-12-24, evening: text on copper, fiducials, and the project's clearance
+
+- **Text and drawings on copper** are read as the router reads them (`Kicad.text`, `Kicad.drawing`): the board's own as `KicadParts.copper`,
+  a part's as pads without a net. A part keeps off them; only where nothing else is free may its body lie on text, its pads never.
+- **A pad's own clearance** (a fiducial's, a mounting hole's; the pad's or its footprint's) is kept.
+- **The project's clearance** was not looked at: 0.25 mm was taken everywhere, and juno-chorus asks 0.635. Now the *Default* class's or the
+  board's minimum, at least 0.25 mm, and the board's rule for copper to edge, from the `.kicad_pro` beside the board (the plugin puts it there).
+  The other classes are not read, nor custom rules.
+- Up against the parts that stay the cells are too coarse (0.11 mm of overlap can hide between them): such a place is now confirmed by the shapes.
+
+KiCad's check of the boards whole and half, Glasgow and the mainboard: **nothing new on any**, but for lily58's U1, which has no room and lies
+where it was. (Before: text on juno and pic-programmer, a fiducial on rp2350.) stm32h7 whole now has all 85 parts, U2 too, 118 % of the
+designer's length; the least change turns such a full board, so no more is to be read in it. Without room on the half boards: as above. The 57 random boards:
+46 parts, where 37 before these rules (their pads lie 0.1 mm inside the courtyards, which now counts).
+
+### 2026-12-24, evening: differential pairs
+
+The user: "Go straight on to the pairs for now, we can handle defects later." A pair is what the router takes for one (`Pair.named`; `--pair-names`
+is not known to `--place`). What was wrong, on the finished boards placed again: the two series resistors or capacitors of a pair lay 6 to 20 mm apart
+on average (the designers' 1 to 4; the mainboard's C13 and C14 35 mm), and other parts lay before the pads the pair leaves by. Now:
+
+- **The two equal parts on a pair's nets are placed as one** (`place.Twins`): two pads each, the same footprint, value and side; where a net has
+  several, first those whose other nets are a pair too, then the nearest numbers. Side by side, turned alike, and which is which is part of the search.
+- **The ends of a pair face each other** (`Arrangement.facing`): it costs 1 mm for each mm the other end lies beside the way straight out, and up to 6 mm
+  for P and N the wrong way round.
+- **The way out is kept free** (`Arrangement.inFront`): a part of another net in the 2.5 mm before the two pads costs 2 mm a mm2. Also for a pair
+  between two parts that stay. Not for pads more than 2.5 mm inside their part (a ball array).
+
+The pairs alone routed (`bench.RouteSome`, 4 variants, `pairs.stop=false`), on the designer's placement, on the last commit's and on the new one; laid as a pair / failed (the rest
+too short to be laid as a pair, a warning):
+
+| Board | Pairs | Designer's | before | twins only | and facing | and the way free (kept) |
+|---|---|---|---|---|---|---|
+| rp2040-devboard | 1 | 1 / 0 | 0 / 1 | 0 / 1 | 0 / 0 | 1 / 0 |
+| rp2040-minimal | 1 | 1 / 0 | 0 / 1 | 0 / 1 | 0 / 1 | 1 / 0 |
+| rp2350-pico2-bb48 | 2 | 0 / 1 | 0 / 2 | 1 / 0 | 1 / 0 | 1 / 1 |
+| ulx3s | 13 | 8 / 3 | 6 / 6 | 10 / 1 | 8 / 2 | 9 / 1 |
+| all | 17 | 10 / 4 | 6 / 10 | 11 / 3 | 9 / 3 | **12 / 2** |
+
+One placement and one run each: that the twins help is clear, the two costs rest on the two rp2040 boards. rp2040-devboard's pair is laid with 13.7 mm of skew.
+Only the pairs were routed; no board whole. The mainboard's and Glasgow's were not routed (the mainboard's baselines were stopped after a
+quarter of an hour: most of its pairs lie between parts that stay).
+
+How the pairs lie on the two large boards, not routed (P and N between the parts of a pair, as straight lines):
+
+| Board | | Designer's | before | now |
+|---|---|---|---|---|
+| the mainboard, 9 links | the two of a twin apart, on average | 2.0 mm | 20.0 | 1.0 |
+| | P and N differ in length, all together | 12 mm | 87 | 12 |
+| | P and N cross | 6 | 6 | 6 |
+| Glasgow, 43 links | the two of a twin apart, on average | 7.2 mm | 13.8 | 1.7 |
+| | P and N differ in length, all together | 52 mm | 179 | 29 |
+| | P and N cross | 15 | 16 | 13 |
+
+The mainboard 24.0 m of signal nets (80 % of the designer's), 49 s; Glasgow 7.9 m (95 %), 77 s, both on the busy machine. Nothing new in KiCad's check of either.
+
+The seven bench boards without pairs by these names are placed byte for byte as before. KiCad's check of the eleven bench boards whole: nothing new but lily58's U1
+(no room, as before). rr's signal length on the boards with pairs: 84, 95, 97, 91 % of the designers', as before.
+Twins without room are both left off, also where one of them alone would fit. Not done: a pair's length, the legs of three-pad parts (ESD arrays are just parts).
+The suite: 526 tests, all passing. The routing bench was not run: only `place/` changed.

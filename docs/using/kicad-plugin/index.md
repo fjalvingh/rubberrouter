@@ -168,8 +168,15 @@ Power nets do not count: a part with nothing but power pins, such as a decouplin
 pin it may belong to, which is a guess. When all parts have a place they are moved at once; if some have none, the
 plugin says which and why, and **Move the parts** moves the others. **Undo** takes the whole placing back in one step.
 
+The two equal parts on a differential pair (its series resistors, its coupling capacitors) are put side by side, the
+parts of a pair are turned to face each other where they can, and other parts keep out of its way just before the pads.
+A pair is known by its names, `_P` and `_N` or `+` and `-` at the end, as [in the routing](../pairs/index.md).
+
 !i The placing does not look at tracks and does not move them: place first, then route. Fill the zones again
 !i (**B**) afterwards, since the old fill does not know where the parts are now.
+
+Pads are kept apart, and off text on copper, by the clearance of the *Default* net class, but at least 0.25 mm; from
+the edge by the board's own rule. Both come from the project as last saved.
 
 Java, the jar and the memory are those of the routing's dialog.
 

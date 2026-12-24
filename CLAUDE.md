@@ -24,6 +24,7 @@ name that package.** The KiCad plugin is in `kicad-plugin/` (a first version; tr
 | `README.md` | What it is, building, tests, benchmarks |
 | `archive/eval-2026-11-17/` | The scripts, patches and small result files of the runs the notes name, by the notes' paths (records; `archive/README.md`) |
 | `baselines/` | Not in git: the whole runs new runs are read against (`notes/state.md`), copied out of `build/` |
+| `notes/19-placement.md` | The placement mode (`rr --place`, package `place`, the plugin's placing button): its own decisions, state, steps and journal, worked on in the checkout `~/git/routing/rubberrouter-placement`. **Working there: read its "Where it stands" first** |
 | `tools/` | The tools that run and measure, kept working (`tools/README.md`); new runs go under `runs/` (not in git) |
 | `kicad-plugin/` | The KiCad plugin (first version, 2026-12-08; `notes/13-kicad-plugin.md`, T28): its package, `package.py` builds the manager's zip |
 
