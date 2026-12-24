@@ -196,6 +196,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.stubs.reach` | 3.0 | knob | [planes](planes/index.md#we-planes-stubs-reach) |
 | `we.planes.stubs.rounds` | 4 | knob | [planes](planes/index.md#we-planes-stubs-rounds) |
 | `we.planes.stubs.tries` | 8 | knob | [planes](planes/index.md#we-planes-stubs-tries) |
+| `we.pours.join` | off | candidate | [planes](planes/index.md#we-pours-join) |
 | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |

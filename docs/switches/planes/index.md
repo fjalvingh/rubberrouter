@@ -23,6 +23,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
+| `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -31,6 +32,21 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-stubs-near"></a>`we.planes.stubs.near` | 1.0 | knob | With `planes.stubs`: mm by the round; a violation of the drawing that names no stub (traces a stub pushed aside) is laid to every stub whose via stands this near a trace it names. |
 | <a id="we-planes-stubs-first"></a>`we.planes.stubs.first` | off | tool | With `planes.stubs`: `=FILE`, a file of pad names (`REF-PIN`, one a line); those pads get their via before the routing, as every pad does without the trial. For the pads whose room the traces took in an earlier run. |
 | <a id="we-planes-stubs-debug"></a>`we.planes.stubs.debug` | off | tool | With `planes.stubs`: each round's line (laid, without a place, given up, violations) on the error output as it happens, with the count of pads without a place by reason. |
+
+## <a id="we-pours-join"></a>A zone at a crowded pin: `pours.join`
+
+A chip that switches a supply often has a small zone at each of its power pins, drawn to carry the current away.
+The pins stand too close for a trace to leave them; the zone is their way out. But the router took a zone on a
+layer with traces for copper of its net only when nothing else was in it and it held two pads of its net. A
+neighbouring pin that stuck 0.06 mm over the zone's border was enough to leave the zone out, and the pin behind
+it was then "a pad no trace can reach", though KiCad's fill does reach it.
+
+With `-Dwe.pours.join=true` pads of other nets that only reach over the border are cut out of the zone with their
+clearance, as KiCad does when it fills it, and what is left at a pad of the zone's own net is that net's copper,
+also where it is one pad. Traces of the net may end anywhere on it, and those of other nets keep out. A zone with
+the centre of another net's pad in it is left to the fill, as before.
+
+!w The zone must be filled in KiCad after the routing for the connection to exist, as with every zone.
 
 ## <a id="we-planes-join"></a>Joining the groups: `planes.join`
 

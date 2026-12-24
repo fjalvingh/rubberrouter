@@ -42,6 +42,14 @@ import to.etc.rr.geom.Geo;
 public final class Pours {
   private Pours() {}
 
+  /**
+   * {@code -Dwe.pours.join=true}: more pours are islands, so that a pad too closely packed for a trace
+   * is joined by way of its pour. One with a single surface pad of its net in it (the DSN reader leaves
+   * those out, {@link Board#loosePours}), and one that other nets' pads only reach into over its
+   * border: those are cut out of it with their clearance ({@link #cut}), as the fill does.
+   */
+  static final boolean JOIN = Boolean.getBoolean("we.pours.join");
+
   /** The board as sorted, and what was done ("": nothing). */
   public record Sorted(Board board, String said, List<to.etc.rr.RoutingResult.Remark> remarks) {
     public Sorted(Board board, String said) {
@@ -50,6 +58,10 @@ public final class Pours {
   }
 
   public static Sorted sort(Board board) {
+    return sort(board, JOIN);
+  }
+
+  static Sorted sort(Board board, boolean join) {
     List<Pour> kept = new ArrayList<>();
     List<Pad> islands = new ArrayList<>();
     Map<String, Integer> floods = new TreeMap<>(); // net name -> floods dropped
@@ -69,6 +81,18 @@ public final class Pours {
       }
       String name = board.netNames.getOrDefault(pour.net(), "net " + pour.net());
       int kind = foreign(board, pour);
+      List<Polygon> cut = join && kind == SURFACE ? cut(board, pour) : List.of();
+      if (!cut.isEmpty()) {
+        for (Polygon part : cut) {
+          Pour left = pour.within(part);
+          kept.add(left);
+          isled.add(left);
+          islands.add(island(nextId++, pour, part, name));
+        }
+        isles.merge(name, 1, Integer::sum);
+        changed = true;
+        continue;
+      }
       if (kind == SURFACE) {
         floods.merge(name, 1, Integer::sum);
         changed = true;
@@ -83,10 +107,23 @@ public final class Pours {
       isled.add(pour);
       changed = true;
       for (Polygon part : Geo.polygons(pour.outline())) {
-        Pad island = new Pad(nextId++, pour.net(), part, "island of " + name, Set.of(pour.layer()));
-        Coordinate in = part.getInteriorPoint().getCoordinate();
-        island.anchor = new double[] {in.x, in.y}; // (inside it, where its pour holds it)
-        islands.add(island);
+        islands.add(island(nextId++, pour, part, name));
+      }
+    }
+    if (join) {
+      for (Pour pour : board.loosePours) {
+        if (!board.traces(pour.layer())) {
+          continue;
+        }
+        String name = board.netNames.getOrDefault(pour.net(), "net " + pour.net());
+        List<Polygon> parts = cut(board, pour);
+        for (Polygon part : parts) {
+          islands.add(island(nextId++, pour, part, name));
+        }
+        if (!parts.isEmpty()) {
+          isles.merge(name, 1, Integer::sum);
+          changed = true;
+        }
       }
     }
     if (!changed) {
@@ -153,6 +190,44 @@ public final class Pours {
                   + " it is routed as traces"));
     }
     return new Sorted(out, "pours on layers that carry traces: " + String.join("; ", said), List.copyOf(remarks));
+  }
+
+  /**
+   * The pieces of {@code pour} that hold a surface pad of its net, once the pads of other nets that
+   * reach into it over its border are cut out with their clearance. None where a pad of another net has
+   * its centre in it (a flood, or a plane round holes), or where nothing is left at a pad of its own.
+   */
+  static List<Polygon> cut(Board board, Pour pour) {
+    Geometry left = pour.outline();
+    for (Pad p : board.pads) {
+      if (p.netId == pour.net() || !p.on(pour.layer()) || !pour.outline().intersects(p.shape)) {
+        continue;
+      }
+      if (pour.outline().contains(Geo.point(p.centre()[0], p.centre()[1]))) {
+        return List.of();
+      }
+      double clear = Math.max(board.rules.clearance(pour.net()), board.rules.clearance(p.netId));
+      if (pour.fill() != null) {
+        clear = Math.max(clear, pour.fill().clearance());
+      }
+      left = left.difference(p.shape.buffer(clear));
+    }
+    List<Polygon> parts = new ArrayList<>();
+    for (Polygon part : Geo.polygons(left)) {
+      // (a piece without a pad is filled for nothing: KiCad takes it away)
+      if (own(board, pour.within(part)) > 0) {
+        parts.add(part);
+      }
+    }
+    return parts;
+  }
+
+  /** A piece of an island's outline as a pad of its net. */
+  private static Pad island(int id, Pour pour, Polygon part, String name) {
+    Pad island = new Pad(id, pour.net(), part, "island of " + name, Set.of(pour.layer()));
+    Coordinate in = part.getInteriorPoint().getCoordinate();
+    island.anchor = new double[] {in.x, in.y}; // (inside it, where its pour holds it)
+    return island;
   }
 
   /** What of other nets the outline of a pour holds ({@link #foreign}). */

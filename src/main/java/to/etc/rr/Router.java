@@ -375,7 +375,7 @@ public final class Router {
     }
     String poured = "";
     List<RoutingResult.Remark> remarks = new ArrayList<>(); // (the report's remarks one by one: stats.remarks)
-    if (options.sortPours && !board.pours.isEmpty()) {
+    if (options.sortPours && (!board.pours.isEmpty() || !board.loosePours.isEmpty())) {
       to.etc.rr.plan.Pours.Sorted sorted = to.etc.rr.plan.Pours.sort(board);
       board = sorted.board();
       poured = sorted.said();

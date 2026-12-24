@@ -40,7 +40,7 @@ public final class Switches {
           "we.pairs.tune.round", "we.pairs.turn", "we.pairs.turnNeeded", "we.pairs.turnSide",
           "we.pairs.viaAhead", "we.pairs.wayOn", "we.pairs.wrap", "we.peephole.say", "we.placeLog",
           "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.join", "we.planes.joinNear",
-          "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.offPads", "we.planes.spokeTraces",
+          "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
           "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.replan.more",
           "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",

@@ -4,14 +4,14 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T70**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T72**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T66, T67, T68, T69** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T66, T67, T69, T70, T71, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
@@ -37,19 +37,39 @@ Each is judged by runs on the old boards and the new.
 - **Next:** before the dog-bones are placed, keep a column free for such a pair.
 - **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer".
 
+### T69. A pour on a trace layer as a target
+
+- **What:** neighbouring pins that stick 0.06 mm over the border of U10's two pours made the router leave both out; so U10-6 of EXT_5V stayed open, and
+  U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
+- **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
+- **Next:** whole boards with it on: the mainboard, cparti, rp2350-pico2-bb48; then the default.
+- **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
+
+### T70. A track runs straight into its arc
+
+- **What:** where the tidy pass pulls a track straight, a piece of about 0.1 mm can stay between it and the arc it leads to, at an angle (/I08_1 of
+  km11g-big at the via of /I28_1; the user, 2026-12-24). And a wide gentle curve is written as short segments, not as an arc (/I06_1 beside it).
+- **Next:** first make sure of the cause (`Peephole.LEAST`, `SHARP`); then the straight piece drawn on to where it touches the arc, where that keeps the
+  clearance; and a wider tolerance for the arcs (`io.Arcs.MOST_OFF`), the clearance measured on the arc.
+- **Done when:** no such piece is left on the bench where there is room, KiCad finds nothing new, and the bench's reference is recorded anew.
+- **See:** `18-review-3.md` 2026-12-24, 15:05.
+
+### T71. KiCad's own teardrops in place of short tracks
+
+- **What:** the session file holds tracks and vias only, so a teardrop is written as a fan of short tracks; tools that add up lengths or count tracks
+  are misled by them (the reviewer was).
+- **Now:** the router's window has "Write teardrops to the SES" (on), the command line `--no-ses-teardrops`; the plugin's own dialog shows neither.
+- **Next:** first a test on a few boards: the session without teardrops, KiCad's own turned on after the import, KiCad's check against today's result.
+  If clean: the plugin does that by itself, and a choice to be seen in the UI (KiCad's own, as tracks, none) brings the tracks back, for use with other tools
+  (the user, 2026-12-24).
+- **See:** `decisions.md` 2026-12-24.
+
 ### T68. The laying of the pairs: chance and detours
 
 - **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
   far round (MPU_PCIE_RX five times the reference's length).
 - **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only.
 - **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24.
-
-### T69. A pour on a trace layer as a target
-
-- **What:** a pour with one pad of its net, or with other nets' pads in it, is no target for a trace; so U10-6 of EXT_5V stays open, and U10-5 is
-  called unreachable though its pour joins it (MF5). T5 names the same place.
-- **Next:** a switch, off: a pour that touches a pad may be joined for it. The fill is cut by what passes: judge by KiCad.
-- **See:** `mainboard-findings-1.md` D5.
 
 ### T60. Pairs that shut in the pins of a plain part
 

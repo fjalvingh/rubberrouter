@@ -364,3 +364,5 @@ the day has the reasons and the measurements.
   its results in the archive; five seeds of it and the perturbed baseline of the new boards on chatelet.
 - 2026-12-24, the findings on the mainboard (`mainboard-findings-1.md`): (1) the user, "Let's do both": the rule "Pairs on F.Cu" (`disallow track` on B.Cu for the pairs' class) goes into the omnibone board's own file, and the
   router keeps to such rules; (2) "add the items as high prio": T65 to T69 come before T60.
+- 2026-12-24, teardrops (T71): KiCad's own in place of the fans of short tracks, tested first; the tracks stay as a choice that is visible in the UI, "so that when rr is used with other tools than Kicad it can be
+  re-enabled" (the user). The arcs' last bit (T70) and this come after T69 and before T68 (the user).
