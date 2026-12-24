@@ -1860,6 +1860,10 @@ public final class Kicad {
         board.pours.set(k, new Pour(pour.net(), pour.layer(), left, zone.fill()));
       }
     }
+    board.loosePours.replaceAll(pour -> { // (how it is filled, for a pour of a single pad as well)
+      Zone zone = zoneOf(pour, design, kicad, on);
+      return zone != null && zone.fill() != null ? new Pour(pour.net(), pour.layer(), pour.outline(), zone.fill()) : pour;
+    });
     // A pour whose fill has rounded corners has no copper in the corners of its outline
     // (plan.Fanout).
     for (int k = 0; k < board.pours.size(); k++) {

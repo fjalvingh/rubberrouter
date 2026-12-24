@@ -194,8 +194,9 @@ public final class Pours {
 
   /**
    * The pieces of {@code pour} that hold a surface pad of its net, once the pads of other nets that
-   * reach into it over its border are cut out with their clearance. None where a pad of another net has
-   * its centre in it (a flood, or a plane round holes), or where nothing is left at a pad of its own.
+   * reach into it over its border are cut out with their clearance, and with them what that leaves
+   * narrower than the zone's least width. None where a pad of another net has its centre in it (a
+   * flood, or a plane round holes), or where nothing is left at a pad of its own.
    */
   static List<Polygon> cut(Board board, Pour pour) {
     Geometry left = pour.outline();
@@ -211,6 +212,11 @@ public final class Pours {
         clear = Math.max(clear, pour.fill().clearance());
       }
       left = left.difference(p.shape.buffer(clear));
+    }
+    // (where what is left is narrower than the zone's least width there is no copper in the fill)
+    double least = pour.fill() != null ? pour.fill().least() : 0.0;
+    if (least > 0.0 && left != pour.outline()) {
+      left = Geo.intersection(left, Geo.buffer(Geo.buffer(left, -least / 2.0), least / 2.0));
     }
     List<Polygon> parts = new ArrayList<>();
     for (Polygon part : Geo.polygons(left)) {
