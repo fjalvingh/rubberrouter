@@ -97,6 +97,47 @@ class PlacerTest {
   }
 
   @Test
+  void aPartWithoutRoomPushesOthersAside() throws Exception {
+    // (one after the other, each at its nearest place, they do not all fit)
+    KicadParts b =
+        read(
+            edge(30, 24),
+            part("J1", 15, 12, 0, 3, 2, "N0", "N1", "F"),
+            part("U0", 100, 0, 0, 15, 6, "N1", "N2", "F"),
+            part("U1", 140, 0, 0, 18, 6, "N1", "N2", "F"),
+            part("U2", 180, 0, 0, 24, 10, "N1", "N1", "F"));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(List.of(), r.noRoom());
+    for (Placer.Placed p : r.placed()) {
+      assertTrue(b.outline.buffer(1e-6).covers(body(p)), p.part().reference());
+      for (Placer.Placed q : r.placed()) {
+        assertTrue(p == q || body(p).intersection(body(q)).getArea() < 1e-6, p.part().reference() + " on " + q.part().reference());
+      }
+    }
+  }
+
+  @Test
+  void aPartFitsByItsOwnShapeNotByItsBox() throws Exception {
+    // U1 is an L that fits round J1 in the corner, and nowhere else
+    String s = "F.CrtYd";
+    double[][] at = {{0, 0}, {19, 0}, {19, 9}, {9, 9}, {9, 19}, {0, 19}};
+    StringBuilder l = new StringBuilder();
+    for (int i = 0; i < 6; i++) {
+      double[] e = at[(i + 1) % 6];
+      l.append(" (fp_line (start " + at[i][0] + " " + at[i][1] + ") (end " + e[0] + " " + e[1] + ") (layer \"" + s + "\"))");
+    }
+    String u =
+        "(footprint \"L\" (layer \"F.Cu\") (at 100 0 0) (property \"Reference\" \"U1\")" + l
+            + pad(1, 2, 0, "A", "F.Cu") + pad(2, 5, 0, "B", "F.Cu") + ")\n";
+    KicadParts b = read(edge(20, 20), part("J1", 15, 15, 0, 9, 9, "A", "B", "F"), u);
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(1, r.placed().size());
+    Geometry g = body(r.placed().get(0));
+    assertTrue(b.outline.buffer(0.02).covers(g));
+    assertEquals(0.0, g.intersection(b.parts.get(0).body()).getArea(), 0.05);
+  }
+
+  @Test
   void theLengthToldIsThatOfTheNewPlaces() throws Exception {
     Placer.Result r =
         place(edge(50, 50), part("J1", 10, 10, 0, 6, 4, "A", "GND", "F"), part("R1", 200, 10, 45, 4, 2, "A", "GND", "F"));

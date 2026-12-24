@@ -8,9 +8,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.TreeSet;
 import java.util.stream.IntStream;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.prep.PreparedGeometry;
+import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
+import org.locationtech.jts.geom.util.AffineTransformation;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.KicadParts;
 import to.etc.rr.io.KicadParts.PadAt;
@@ -48,6 +52,11 @@ public final class Placer {
 
   private static final double GAP = 0.25;
 
+  /** mm: the steps in which a place is looked for by the shapes as they are; and by how much shapes may touch. */
+  private static final double FINE = 0.2;
+
+  private static final double HAIR = 0.01;
+
   /** mm of room round a part for each of its signal pins, and the most of it. */
   private static final double PIN_ROOM = 0.025;
 
@@ -62,6 +71,9 @@ public final class Placer {
   private static final double FULL = 0.7;
 
   private static final double WIDEST = 12.0;
+
+  /** How often a part without room may push others aside, in one arrangement. */
+  private static final int PUSHES = 150;
 
   /** mm: origins are put on this grid. */
   private static final double GRID = 0.1;
@@ -80,6 +92,12 @@ public final class Placer {
     /** {x0, y0, x1, y1} about the middle of the pads that are on the other side (too); null: none. */
     final double[][] through = new double[4][];
 
+    /** [turn][side]: body and pads as they are, about the middle, a hair smaller; what may lie on no other part. */
+    final Geometry[][] shape = new Geometry[4][2];
+
+    /** [turn][side]: the pads alone, for their distance to other pads. */
+    final Geometry[][] pads = new Geometry[4][2];
+
     /** [turn][pad]{x, y}, of the pads on signal nets. */
     final double[][][] pad = new double[4][][];
 
@@ -89,6 +107,9 @@ public final class Placer {
     private final int[] distinct;
 
     double room;
+
+    /** {x, y, turn} of every place, in steps of {@link #FINE}, where it lies free of all that stays; null: not looked for yet. */
+    private List<double[]> places;
 
     /** Degrees the part is turned by first, to stand at a quarter turn. */
     final double straight;
@@ -117,6 +138,16 @@ public final class Placer {
       }
       double mx = (e.getMinX() + e.getMaxX()) / 2.0;
       double my = (e.getMinY() + e.getMaxY()) / 2.0;
+      Geometry body = part.yard() ? straight(part.body()) : straight(part.body()).buffer(GAP);
+      for (int s = 0; s < 2; s++) {
+        int at = s;
+        Geometry p = Geo.union(part.at().stream().filter(a -> a.on(at)).map(a -> straight(a.box())).toList());
+        Geometry all = s == side ? Geo.union(List.of(body, p)) : p;
+        for (int r = 0; r < 4; r++) {
+          pads[r][s] = about(p.buffer(-HAIR), mx, my, r);
+          shape[r][s] = about(all.buffer(-HAIR), mx, my, r);
+        }
+      }
       for (int r = 0; r < 4; r++) {
         middle[r] = turn(mx - part.x(), my - part.y(), r);
         half[r] =
@@ -135,6 +166,10 @@ public final class Placer {
           pad[r][i] = turn(at[0], at[1], r);
         }
       }
+    }
+
+    private static Geometry about(Geometry g, double mx, double my, int r) {
+      return AffineTransformation.translationInstance(-mx, -my).rotate(r * Math.PI / 2.0).transform(g);
     }
 
     private Geometry straight(Geometry g) {
@@ -204,6 +239,11 @@ public final class Placer {
   private final Taken[] bare = new Taken[2];
   private final double free;
 
+  /** [side]: the parts that stay, the closed areas and all past the edge, as they are; and the stays' pads with {@link #GAP}. */
+  private final PreparedGeometry[] things = new PreparedGeometry[2];
+
+  private final PreparedGeometry[] kept = new PreparedGeometry[2];
+
   /** Of the parts that stay: {x0, y0, x1, y1} of each net's pads; null: none. */
   private final double[][] fixed;
 
@@ -238,6 +278,24 @@ public final class Placer {
     for (int side = 0; side < 2; side++) {
       taken[side] = map(side, EDGE, p -> GAP);
       bare[side] = map(side, 0.0, p -> 0.0);
+      List<Geometry> all = new ArrayList<>(board.closed.get(side));
+      List<Geometry> pads = new ArrayList<>();
+      Envelope past = new Envelope(e);
+      past.expandBy(2.0 * Math.max(e.getWidth(), e.getHeight()));
+      all.add(Geo.F.toGeometry(past).difference(board.outline));
+      for (Part p : stay) {
+        if (p.body() != null && p.back() == (side == 1)) {
+          all.add(p.yard() ? p.body() : p.body().buffer(GAP));
+        }
+        for (PadAt a : p.at()) {
+          if (a.on(side)) {
+            all.add(a.box());
+            pads.add(a.box().buffer(GAP));
+          }
+        }
+      }
+      things[side] = PreparedGeometryFactory.prepare(Geo.union(all));
+      kept[side] = PreparedGeometryFactory.prepare(Geo.union(pads));
     }
     double most = 0;
     for (Taken m : taken) {
@@ -445,47 +503,92 @@ public final class Placer {
 
     /** Whether block {@code b} lies free: {@link #overlap} is nothing, told as soon as it is not. */
     boolean free(int b, double room, Taken[] map) {
-      Block k = blocks[b];
-      double[] h = k.half[r[b]];
-      double ax = x[b] - h[0];
-      double ay = y[b] - h[1];
-      double bx = x[b] + h[0];
-      double by = y[b] + h[1];
-      if (map[k.side].in(ax, ay, bx, by) > 0) {
-        return false;
-      }
-      double[] t = k.through[r[b]];
-      if (t != null && map[1 - k.side].in(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3]) > 0) {
+      if (!clear(b, map)) {
         return false;
       }
       for (int c = 0; c < blocks.length; c++) {
-        if (c == b || off[c]) {
-          continue;
-        }
-        Block o = blocks[c];
-        double[] oh = o.half[r[c]];
-        double dx = Math.abs(x[c] - x[b]) - oh[0] - h[0];
-        double dy = Math.abs(y[c] - y[b]) - oh[1] - h[1];
-        double far = Math.max(Math.max(k.room, o.room) * room, GAP);
-        if (dx >= far || dy >= far) {
-          continue;
-        }
-        if (o.side == k.side) {
-          if (common(ax, ay, bx, by, x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], Math.max(k.room, o.room) * room) > 0) {
-            return false;
-          }
-          continue;
-        }
-        double[] ot = o.through[r[c]];
-        if (t != null
-            && common(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3], x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], GAP) > 0) {
-          return false;
-        }
-        if (ot != null && common(ax, ay, bx, by, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP) > 0) {
+        if (c != b && !off[c] && meet(b, c, room)) {
           return false;
         }
       }
       return true;
+    }
+
+    /** Whether block {@code b} lies on nothing that is taken. */
+    boolean clear(int b, Taken[] map) {
+      Block k = blocks[b];
+      double[] h = k.half[r[b]];
+      if (map[k.side].in(x[b] - h[0], y[b] - h[1], x[b] + h[0], y[b] + h[1]) > 0) {
+        return false;
+      }
+      double[] t = k.through[r[b]];
+      return t == null || map[1 - k.side].in(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3]) == 0;
+    }
+
+    /** Whether block {@code b} lies free of all that stays, by the shapes as they are and not their boxes. */
+    boolean clearExactly(int b) {
+      Block k = blocks[b];
+      double[] h = k.half[r[b]];
+      // (what the box may have in it beside the body, and a cell all round: more is surely on something)
+      double spare = k.area() - k.part.body().getArea() + 4.0 * CELL * (h[0] + h[1]);
+      if (bare[k.side].in(x[b] - h[0], y[b] - h[1], x[b] + h[0], y[b] + h[1]) > spare + 2.0 * GAP * 4.0 * (h[0] + h[1])) {
+        return false;
+      }
+      for (int s = 0; s < 2; s++) {
+        if (things[s].intersects(at(b, k.shape[r[b]][s])) || kept[s].intersects(at(b, k.pads[r[b]][s]))) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    private Geometry at(int b, Geometry g) {
+      return AffineTransformation.translationInstance(x[b], y[b]).transform(g);
+    }
+
+    /** Whether block {@code b} lies free of the other blocks, by the shapes as they are. */
+    boolean freeOfOthers(int b) {
+      for (int c = 0; c < blocks.length; c++) {
+        if (c == b || off[c] || !meet(b, c, 0.0)) {
+          continue;
+        }
+        for (int s = 0; s < 2; s++) {
+          if (at(b, blocks[b].shape[r[b]][s]).intersects(at(c, blocks[c].shape[r[c]][s]))
+              || at(b, blocks[b].pads[r[b]][s]).isWithinDistance(at(c, blocks[c].pads[r[c]][s]), GAP - 2.0 * HAIR)
+                  && !blocks[b].pads[r[b]][s].isEmpty()
+                  && !blocks[c].pads[r[c]][s].isEmpty()) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    /** Whether two blocks, each with {@code room} of its own, are in each other's way. */
+    boolean meet(int b, int c, double room) {
+      Block k = blocks[b];
+      Block o = blocks[c];
+      double[] h = k.half[r[b]];
+      double[] oh = o.half[r[c]];
+      double dx = Math.abs(x[c] - x[b]) - oh[0] - h[0];
+      double dy = Math.abs(y[c] - y[b]) - oh[1] - h[1];
+      double own = Math.max(k.room, o.room) * room;
+      double far = Math.max(own, GAP);
+      if (dx >= far || dy >= far) {
+        return false;
+      }
+      double ax = x[b] - h[0];
+      double ay = y[b] - h[1];
+      double bx = x[b] + h[0];
+      double by = y[b] + h[1];
+      if (o.side == k.side) {
+        return common(ax, ay, bx, by, x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], own) > 0;
+      }
+      double[] t = k.through[r[b]];
+      double[] ot = o.through[r[c]];
+      return t != null
+              && common(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3], x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], GAP) > 0
+          || ot != null && common(ax, ay, bx, by, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP) > 0;
     }
 
     /** Puts block {@code b} with its middle near x, y, its origin on the grid. */
@@ -548,7 +651,7 @@ public final class Placer {
             .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
             .toList()
             .stream()
-            .min(Comparator.comparingInt((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
+            .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
             .orElseThrow();
     beside(best, n, none);
     List<Placed> placed = new ArrayList<>();
@@ -567,12 +670,13 @@ public final class Placer {
     return new Result(placed, noRoom, none, best.total());
   }
 
-  private static int missing(Arrangement a, int n) {
-    int k = 0;
+  /** mm2 of the parts without a place: a large one missing is worse than some small ones. */
+  private static double missing(Arrangement a, int n) {
+    double sum = 0;
     for (int b = 0; b < n; b++) {
-      k += a.off[b] ? 1 : 0;
+      sum += a.off[b] ? a.blocks[b].area() : 0.0;
     }
-    return k;
+    return sum;
   }
 
   /** Each block's room for its traces, made smaller where the board would be too full with it. */
@@ -692,14 +796,17 @@ public final class Placer {
     for (int b = 0; b < n; b++) {
       a.off[b] = true;
     }
+    double[] wx = Arrays.copyOf(a.x, n);
+    double[] wy = Arrays.copyOf(a.y, n);
+    TreeSet<Integer> left = new TreeSet<>();
     for (int b = 0; b < n; b++) {
-      double px = a.x[b];
-      double py = a.y[b];
       a.off[b] = false;
-      if (!fit(a, b, px, py, null)) {
+      if (!fit(a, b, wx[b], wy[b], null)) {
         a.off[b] = true;
+        left.add(b);
       }
     }
+    push(a, left, wx, wy);
     for (int pass = 0; pass < 6; pass++) {
       for (int b = 0; b < n; b++) {
         if (a.off[b]) {
@@ -732,8 +839,95 @@ public final class Placer {
   }
 
   /**
+   * Finds places for the blocks {@code left} without one by taking others away: each, the largest first, takes the
+   * place where the least is in its way, and what was there looks for another. A block taken away before costs
+   * more to take away again. Kept is the arrangement with the least missing.
+   */
+  private void push(Arrangement a, TreeSet<Integer> left, double[] wx, double[] wy) {
+    int n = wx.length;
+    int[] times = new int[n];
+    double least = missing(a, n);
+    double[] kx = Arrays.copyOf(a.x, n);
+    double[] ky = Arrays.copyOf(a.y, n);
+    int[] kr = Arrays.copyOf(a.r, n);
+    boolean[] kept = Arrays.copyOf(a.off, n);
+    for (int turn = 0; turn < PUSHES && least > 0 && !left.isEmpty(); turn++) {
+      int b = left.pollFirst();
+      a.off[b] = false;
+      if (!fit(a, b, wx[b], wy[b], null)) {
+        List<Integer> away = cheapest(a, b, wx[b], wy[b], times);
+        if (away == null) {
+          a.off[b] = true; // (no place for it on this board, whatever is taken away)
+          continue;
+        }
+        for (int c : away) {
+          a.off[c] = true;
+          times[c]++;
+          left.add(c);
+        }
+      }
+      double now = missing(a, n);
+      if (now < least - 1e-9) {
+        least = now;
+        System.arraycopy(a.x, 0, kx, 0, n);
+        System.arraycopy(a.y, 0, ky, 0, n);
+        System.arraycopy(a.r, 0, kr, 0, n);
+        System.arraycopy(a.off, 0, kept, 0, n);
+      }
+    }
+    System.arraycopy(kx, 0, a.x, 0, n);
+    System.arraycopy(ky, 0, a.y, 0, n);
+    System.arraycopy(kr, 0, a.r, 0, n);
+    System.arraycopy(kept, 0, a.off, 0, n);
+    // (those that were waiting for their turn when this was the best)
+    for (int b = 0; b < n; b++) {
+      if (a.off[b]) {
+        a.off[b] = false;
+        a.off[b] = !fit(a, b, wx[b], wy[b], null);
+      }
+    }
+  }
+
+  /** Puts block {@code b} where the blocks in its way cost least, and returns them; null: what stays leaves it no place. */
+  private List<Integer> cheapest(Arrangement a, int b, double px, double py, int[] times) {
+    Envelope e = board.outline.getEnvelopeInternal();
+    double size = Math.max(e.getWidth(), e.getHeight());
+    double best = Double.POSITIVE_INFINITY;
+    double[] to = null;
+    for (double[] at : places(b, a)) {
+      a.x[b] = at[0];
+      a.y[b] = at[1];
+      a.r[b] = (int) at[2];
+      // (at most a tenth of its own area for a place at the far end of the board)
+      double cost = 0.1 * a.blocks[b].area() * Math.hypot(at[0] - px, at[1] - py) / size;
+      for (int c = 0; c < times.length && cost < best; c++) {
+        if (c != b && !a.off[c] && a.meet(b, c, 0.0)) {
+          cost += a.blocks[c].area() * (1.0 + times[c]);
+        }
+      }
+      if (cost < best) {
+        best = cost;
+        to = at;
+      }
+    }
+    if (to == null) {
+      return null;
+    }
+    a.x[b] = to[0];
+    a.y[b] = to[1];
+    a.r[b] = (int) to[2];
+    List<Integer> away = new ArrayList<>();
+    for (int c = 0; c < times.length; c++) {
+      if (c != b && !a.off[c] && a.meet(b, c, 0.0)) {
+        away.add(c);
+      }
+    }
+    return away;
+  }
+
+  /**
    * Puts block {@code b} at the free place nearest px, py: with its room for traces, or less of it, within 10 mm, else
-   * without it, else with its body up to the edge and to the parts that stay. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
+   * without it, else with its body up to the edge and to the parts that stay, else by the shapes as they are. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
    */
   private boolean fit(Arrangement a, int b, double px, double py, double[][] pull) {
     int was = a.r[b];
@@ -771,7 +965,52 @@ public final class Placer {
         }
       }
     }
-    return false;
+    double near = Double.POSITIVE_INFINITY;
+    double[] to = null;
+    for (double[] at : places(b, a)) {
+      int turn = (int) at[2];
+      double d = Math.hypot(at[0] - px + (pull == null ? 0.0 : pull[turn][0]), at[1] - py + (pull == null ? 0.0 : pull[turn][1]));
+      if (d < near) {
+        a.x[b] = at[0];
+        a.y[b] = at[1];
+        a.r[b] = turn;
+        if (a.freeOfOthers(b)) {
+          near = d;
+          to = at;
+        }
+      }
+    }
+    if (to == null) {
+      return false;
+    }
+    a.x[b] = to[0];
+    a.y[b] = to[1];
+    a.r[b] = (int) to[2];
+    return true;
+  }
+
+  /** {@link Block#places} of a block, which do not depend on the other blocks: looked for once, for all arrangements. */
+  private List<double[]> places(int b, Arrangement a) {
+    Block k = a.blocks[b];
+    synchronized (k) {
+      if (k.places == null) {
+        Arrangement alone = new Arrangement(new Block[] {k});
+        Envelope e = board.outline.getEnvelopeInternal();
+        List<double[]> l = new ArrayList<>();
+        for (double x = e.getMinX(); x <= e.getMaxX(); x += FINE) {
+          for (double y = e.getMinY(); y <= e.getMaxY(); y += FINE) {
+            for (int t = 0; t < 4; t++) {
+              alone.put(0, x, y, t);
+              if (alone.clearExactly(0)) {
+                l.add(new double[] {alone.x[0], alone.y[0], t});
+              }
+            }
+          }
+        }
+        k.places = l;
+      }
+      return k.places;
+    }
   }
 
   /**

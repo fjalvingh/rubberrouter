@@ -26,7 +26,7 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
 2. *Built, a first version:* the placing (`place.Placer`) and the session that carries it back (`place.PlacementSes`):
    `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
 3. *Next:* the user tries it on a board. Known to be weak: a small dense board (rp2350-pico2-bb48), pairs (the placer does not know them),
-   text on copper (not kept clear of). Then the plugin's button.
+   text on copper (not kept clear of). The plugin's button is there. Large parts without room: mended (below), but for one on stm32h7.
 4. The documentation (`docs/using/`), when the user has tried it.
 
 ## Journal
@@ -137,3 +137,31 @@ connectors: 54 parts moved, one undo puts all back, redo the same as placed; U1 
 button, whose window's class was changed, routed pic-programmer unseen and imported it. The move against KiCad's own import of the same
 session, half the parts of each of the twelve bench boards taken off: no part different on ten (114 of the placed parts on the back); the two rp2040-devboards
 are refused, for several parts named `REF**`. With tracks: all 80 as they were, locked or not. `test_core.py` 16 tests.
+
+### 2026-12-24, evening: large parts without room
+
+Asked of every part without room, on the boards whole (as before) and half (every other part put beside the board): is there a place at all?
+Two causes, both the placer's:
+
+- **One after the other, never looked at again.** stm32h7's U2 and U4 had over 5000 places each, and none once two to six larger parts were down.
+  Now a part without room takes the place where the least is in its way, and what was there looks for another; a part taken away before costs
+  more to take away again (`Placer.push`, 150 times at most; the arrangement with the least area missing is kept). Of the four starts the one
+  with the least area missing is taken, not the fewest parts.
+- **Boxes on a lattice of 0.25 mm, rounded outwards.** Designers keep courtyards apart nearly everywhere, but not their boxes (Glasgow: the boxes
+  of 91 parts of 781 overlap, the courtyards of 2). Where the boxes find nothing the shapes themselves are tried, in steps of 0.2 mm.
+
+| Without room | before | now |
+|---|---|---|
+| stm32h7 whole | U4 U2 | U2 |
+| stm32h7 half | U2 U5 U1 U8 | U8 |
+| juno half | RV5 | none |
+| rp2040-minimal half | J3 | none |
+| lily58 whole, half; ulx3s half | U1; 15 switches; J2 U9 | the same |
+| 57 small random boards, 60 to 85 % full | 45 parts | 37 parts |
+
+What is left on the half boards cannot be placed without an overlap: at the designer's own place each overlaps a courtyard or the edge (lily58's
+switches each other, ulx3s' U9 a logo and the edge, J2 the edge, one of stm32h7's four memories its capacitors). stm32h7's U2 whole is a real miss, on a board with both sides
+full; ten times the tries do not help. **A part named but without room stays where it was, under the others**: on stm32h7 and lily58 that is all
+KiCad has to say. For the rest nothing new on the boards whole and half, Glasgow (715 parts, 99 s) and the mainboard (530, 34 s) but the known text on
+copper and one fiducial. The boards without a part missing before are placed as before. Time: 1 to 12 s a
+board, stm32h7 whole 20 s (four at a time on the busy machine).
