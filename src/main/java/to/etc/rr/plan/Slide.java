@@ -190,7 +190,7 @@ public final class Slide {
     for (int other : going) {
       double[] c = was.get(other);
       int its = site.get(other).net;
-      double copper = (rules.viaDiameter(net) + rules.viaDiameter(its)) / 2.0 + rules.widestAny() + 0.02;
+      double copper = (rules.viaDiameter(net) + rules.viaDiameter(its)) / 2.0 + rules.viaKeeps(net, its) + 0.02;
       double holes =
           Context.HOLES_MOVED
               ? Legal.holesApart(rules, rules.viaDiameter(net), rules.viaDrill(net), rules.viaDiameter(its), rules.viaDrill(its))

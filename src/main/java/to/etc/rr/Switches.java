@@ -29,7 +29,7 @@ public final class Switches {
           "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
           "we.inflateRoundOther", "we.inflateTangent", "we.layerDir", "we.layerDir.layers", "we.mitreLimit",
-          "we.neckShut", "we.neg.longFirst", "we.neg.stall", "we.negLog", "we.oldText", "we.padArcs",
+          "we.neckShut", "we.neg.longFirst", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
           "we.pairs.channel", "we.pairs.check", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit",
           "we.pairs.first", "we.pairs.joinNear", "we.pairs.keepExits", "we.pairs.leaveWays",

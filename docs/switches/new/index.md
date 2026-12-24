@@ -14,6 +14,13 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-23
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.ownClearance`](../routing/index.md#we-ownclearance) | off | candidate | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class. |
+| [`we.ownClearance.vias`](../routing/index.md#we-ownclearance-vias) | off | candidate | Two routed vias keep the clearance their two nets ask, not the largest of any net class. |
+
 ## 2026-12-21
 
 | Switch | Default | Status | What it does |

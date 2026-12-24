@@ -19,6 +19,8 @@ that a later change can be measured against them again.
 | <a id="we-neg-longfirst"></a>`we.neg.longFirst` | off | out | The main negotiation reroutes the longer connections first. PocketBeagle 172 open over three seeds against 153. |
 | `we.holesApart` | on | default | A via's hole keeps the hole-to-hole distance from the holes of other nets' vias, where their rings are so narrow that the copper's clearance does not ([see below](#we-holesapart)). |
 | `we.holesMoved` | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does ([see below](#we-holesmoved)). |
+| `we.ownClearance` | off | candidate | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
+| `we.ownClearance.vias` | off | candidate | Two routed vias keep the clearance their two nets ask, not the largest of any net class ([see below](#we-ownclearance)). |
 | <a id="we-t9-ownvias"></a>`we.t9.ownVias` | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). `plan.Context`. |
 | `we.pairs` | on | default | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
@@ -214,6 +216,27 @@ enough the routing is the same byte for byte. `-Dwe.holesMoved=false` gives the 
 
 Since 2026-12-23 the step that slides a via along to straighten its traces looks at the holes as well when it
 decides whether the via must go back; it had looked at the copper only (two of Glasgow's holes 0.239 mm apart).
+
+## <a id="we-ownclearance"></a>One strict net class and everyone's vias: `ownClearance`
+
+A net class may ask far more room than the rest of the board: on one of the test boards four nets of a
+power-over-Ethernet part ask 1 mm where the others ask 0.13. That holds between those four nets and all other
+copper. The router works out beforehand where a via may stand, one map for every net whose via has the same size,
+and draws it for the strictest class, so on that board the vias of *all* nets are kept 1 mm from all fixed copper: they may
+stand on 68 % of the board where by their own clearances it is 81 %. The strip between a card connector's pins and a
+differential pair, wide enough for vias, has no place left for one. The copper's distance to the board's
+edge is taken the same way: 1 mm there, where the project asks 0.01.
+
+With `ownClearance` each class has a map of its own, drawn for its own clearance. What a strict net asks still
+holds: its copper is that much larger in every map, and its own vias have the map of 1 mm. The edge keeps what the
+project asks, and at least the board's ordinary clearance.
+
+<a id="we-ownclearance-vias"></a>**`ownClearance.vias`** does the same between two routed vias: they keep the larger of their two
+nets' clearances (or what the hole clearance or a custom rule asks, if that is more), not the largest of any class.
+
+On a board whose classes all ask about the same, neither changes much.
+
+!i Both are off: they are being measured (2026-12-23).
 
 ## <a id="we-pairs"></a>Differential pairs as pairs: `pairs`
 

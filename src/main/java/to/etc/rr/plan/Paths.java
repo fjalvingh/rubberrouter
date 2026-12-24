@@ -400,7 +400,16 @@ public final class Paths {
    * order of x.
    */
   static double[][] taken(Context ctx, List<double[]> struck) {
+    return taken(ctx, struck, -1);
+  }
+
+  /**
+   * The same for a via of {@code net} (-1: of any): with {@code Rules.OWN_CLEARANCE_VIAS} the third
+   * row says by how much less than the largest clearance of any class it keeps from each.
+   */
+  static double[][] taken(Context ctx, List<double[]> struck, int net) {
     List<double[]> pts = new ArrayList<>();
+    boolean own = to.etc.rr.board.Rules.OWN_CLEARANCE_VIAS && net >= 0 && !X_VIA_APART;
     if (X_VIA_APART) {
       // {x, y, by how much its radius is less than the largest via's}: a via of a net whose via is
       // the default's stands nearer to another than the wide via of a pair may.
@@ -416,6 +425,23 @@ public final class Paths {
           double[] c = p.centre();
           // (a via whose size is not known as a circle: taken for the largest, as before)
           pts.add(new double[] {c[0], c[1], p.radius == null ? 0.0 : Math.max(0.0, largest / 2.0 - p.radius)});
+        }
+      }
+      for (double[] s : struck) {
+        pts.add(new double[] {s[0], s[1], 0.0});
+      }
+    } else if (own) {
+      Rules rules = ctx.board.rules;
+      double widest = rules.widestAny();
+      for (Site s : ctx.layers.get(0).pmap.sites.values()) {
+        if (s.active()) {
+          pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, widest - rules.viaPair(net, s.net))});
+        }
+      }
+      for (Pad p : ctx.board.pads) {
+        if (p.isVia) {
+          double[] c = p.centre();
+          pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, p.netId))});
         }
       }
       for (double[] s : struck) {
@@ -438,7 +464,7 @@ public final class Paths {
     sorted.sort((a, b) -> Double.compare(a[0], b[0])); // (stable)
     double[] tx = new double[sorted.size()];
     double[] ty = new double[sorted.size()];
-    double[] less = X_VIA_APART ? new double[sorted.size()] : null;
+    double[] less = X_VIA_APART || own ? new double[sorted.size()] : null;
     for (int i = 0; i < tx.length; i++) {
       tx[i] = sorted.get(i)[0];
       ty[i] = sorted.get(i)[1];
@@ -872,7 +898,7 @@ public final class Paths {
     }
     List<Map<Integer, Reached>> hops = new ArrayList<>();
     hops.add(reached);
-    double[][] taken = maxVias > 0 ? taken(ctx, how.struck) : null;
+    double[][] taken = maxVias > 0 ? taken(ctx, how.struck, conn.netId) : null;
     // (layer, pad of the net) -> the least cost at which a search has been at it there
     Map<Long, Double> had = new HashMap<>();
     for (int hop = 1; hop <= changes; hop++) {

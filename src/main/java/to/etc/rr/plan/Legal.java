@@ -61,21 +61,27 @@ public final class Legal {
     return HOLES_APART && holes > (diameter + otherDiameter) / 2.0 + rules.baseClearance() + 1e-9 ? holes : 0.0;
   }
 
+  /** The same, for a net of any class. */
+  public Legal(Context ctx, double diameter, double own, double drill) {
+    this(ctx, diameter, own, drill, ctx.board.rules.widestClearance());
+  }
+
   /**
    * For a via {@code diameter} across with a {@code drill} hole that asks {@code own} beyond the
-   * clearance ({@code Rules.viaClearance(net)}): a class's own via has a region of its own.
+   * clearance ({@code Rules.viaClearance(net)}): a class's own via has a region of its own. {@code
+   * clearance}: the largest of the nets the region is for.
    */
-  public Legal(Context ctx, double diameter, double own, double drill) {
+  public Legal(Context ctx, double diameter, double own, double drill, double clearance) {
     Rules rules = ctx.board.rules;
     // (A via that asks more than the base clearance of fixed copper keeps that much more off it.
-    // The region is one for every net of a via size, so it is drawn for the via that asks the
-    // most: a via of the strictest class, beside copper that asks no more than the base.)
+    // The region is drawn for a via of the clearance given, beside copper that asks no more than the
+    // base: what asks more is that much larger in the map already.)
     double strictest = own > 0 ? own + rules.margin : 0.0;
     double margin =
         diameter / 2.0 / Math.cos(Math.PI / 16.0)
             - rules.baseWidth() / 2.0
             + 0.01
-            + Math.max(rules.widestClearance(), strictest)
+            + Math.max(clearance, strictest)
             - rules.baseClearance()
             + rules.mapShift(); // (T18: the free space of the map is that much larger)
     for (Layer layer : ctx.layers) {

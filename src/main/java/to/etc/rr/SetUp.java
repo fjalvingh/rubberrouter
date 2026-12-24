@@ -63,6 +63,11 @@ public final class SetUp {
   /** The clearances to check the routing against: the rules' own, without the margin. */
   public record Wanted(double clearance, double edge) {}
 
+  /** What copper keeps from the board's edge where the project asks less ({@link Rules#OWN_CLEARANCE}). */
+  private static double least(Rules rules) {
+    return Rules.OWN_CLEARANCE ? rules.clearance : rules.widestClearance();
+  }
+
   /**
    * Sets the rules of {@code design.board} (in place), saying what it does line by line.
    *
@@ -175,7 +180,7 @@ public final class SetUp {
       rules.edgeClearance =
           ignored
               ? Kicad.IGNORED_EDGE // (the project ignores it: copper only stays on the board)
-              : Math.max(Kicad.edge(design, read.get("edge_clearance"), say), rules.widestClearance());
+              : Math.max(Kicad.edge(design, read.get("edge_clearance"), say), least(rules));
       String stem = stem(project);
       double hole = read.getOrDefault("hole_clearance", 0.0);
       say.accept(
@@ -192,7 +197,7 @@ public final class SetUp {
                       + ".kicad_pcb beside it)"
                   : ""));
     } else if (design.limits != null && design.limits.hasEdge()) {
-      rules.edgeClearance = Math.max(Kicad.edge(design, 0.0, say), rules.widestClearance());
+      rules.edgeClearance = Math.max(Kicad.edge(design, 0.0, say), least(rules));
       say.accept("edge clearance " + Num.g(rules.edgeClearance) + " mm");
     } else {
       say.accept(
