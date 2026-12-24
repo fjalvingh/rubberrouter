@@ -137,7 +137,10 @@ After the import the plugin opens a window with what the router said about its r
   narrower than its class, or drawn narrower next to small pads (check that the narrow stretch carries its
   current); the traces inside a fine-pitch part necked down; a power net's balls joined from outside their
   array; a pour left to the fill; plane pads joined to their plane by a trace; vias added where a wide trace
-  changes layer; ways out and dog-bones laid at a ball array.
+  changes layer; ways out and dog-bones laid at a ball array; a custom rule the router does not keep to, or a
+  file beside the board it could not read (check those with KiCad).
+
+Where there is nothing to look at, the window says so.
 
 ![The notes of a small board: two connections left open where the via they need does not fit, one of them ticked off as done.](notes-window.png)
 

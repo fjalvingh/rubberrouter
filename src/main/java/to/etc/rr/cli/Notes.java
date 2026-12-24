@@ -422,6 +422,13 @@ public final class Notes {
         out.add(note("remark", "info", "", List.of(), first(line), line));
       }
     }
+    // what the files beside the board ask that the routing did without: a file that could not be read,
+    // a custom rule not kept to
+    for (String problem : new java.util.LinkedHashSet<>(design.kicadProblems)) {
+      Map<String, Object> n = note("remark", "warning", "", List.of(), first(problem), problem);
+      n.put("id", "remark:files:" + problem);
+      out.add(n);
+    }
     // (an id once only: a second note with the same, two of the router's own pads of one name say, numbered)
     Map<String, Integer> seen = new java.util.HashMap<>();
     for (Map<String, Object> n : out) {

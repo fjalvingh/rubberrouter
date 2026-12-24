@@ -241,6 +241,18 @@ KINDS = [  # (kind, the group's name in the window), in the window's order
 ]
 
 
+def nothing_text(data):
+    """What the window says where the router left no notes: (title, text)."""
+    s = data.get("summary", {})
+    if s.get("exit") == 0:
+        return (
+            "Nothing to look at",
+            "Every connection is routed, the result measured clean, and the router has nothing to remark on. "
+            "KiCad's own check (DRC) has the last word.",
+        )
+    return ("No notes", s.get("said") or "The router left no notes on this routing.")
+
+
 def report_text(data):
     """The notes as plain text, for a file beside the board."""
     s = data.get("summary", {})

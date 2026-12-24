@@ -277,8 +277,9 @@ class NotesFrame(wx.Frame):
     def selected(self):
         n = self.current()
         if not n:
-            self.title.SetLabel("")
-            self.text.SetValue("")
+            title, text = ("", "") if self.notes() else core.nothing_text(self.data)
+            self.title.SetLabel(title)
+            self.text.SetValue(text)
             self.where.SetLabel("")
             self.showb.Disable()
             self.doneb.Disable()

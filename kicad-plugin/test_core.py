@@ -76,6 +76,10 @@ class Files(unittest.TestCase):
         self.assertEqual(("b.kicad_pcb", {}, "é"), (got["board"], got["done"], got["notes"][0]["title"]))
         self.assertIn("Open connections (1, 0 done)", core.report_text(got))
 
+    def test_a_routing_without_notes_is_told(self):
+        self.assertEqual("Nothing to look at", core.nothing_text({"summary": {"exit": 0}, "notes": []})[0])
+        self.assertEqual(("No notes", "Some are open."), core.nothing_text({"summary": {"exit": 1, "said": "Some are open."}}))
+
     def test_notes_that_are_none_are_not_kept(self):
         for text in ("", "[]", '{"notes": 3}'):
             self.assertIsNone(core.keep_notes(self.path("n.json", text), self.path("b.kicad_pcb")))

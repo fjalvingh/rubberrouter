@@ -489,6 +489,9 @@ class LocalRulesTest {
     List<com.google.gson.JsonObject> remarks = new java.util.ArrayList<>();
     read.forEach(x -> remarks.add(x.getAsJsonObject()));
     remarks.removeIf(x -> !x.get("kind").getAsString().equals("remark"));
+    // (what the files ask and the router does without is a remark too, a warning)
+    assertEquals(design.kicadProblems.size(), remarks.stream().filter(x -> x.get("severity").getAsString().equals("warning")).count());
+    remarks.removeIf(x -> x.get("severity").getAsString().equals("warning"));
     assertEquals(1, remarks.size(), read::toString);
     com.google.gson.JsonObject r = remarks.get(0);
     String net = design.board.netNames.get(e.net());
