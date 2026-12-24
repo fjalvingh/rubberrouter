@@ -39,7 +39,7 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
 - **The session import moves parts**: a `(placement (component IMAGE (place REF X Y front|back ROT)))` moved, turned and flipped
   the three parts named, and left the others. So a SES carries a placement back. **It moves a locked part too**: only the parts rr
   placed may be named. A part sent to the back at 45 degrees is at -135 in KiCad: the convention is to be matched in step 3.
-  *Not tried:* what a session with only a placement does to tracks on the board (the test board has none).
+  A session with only a placement still takes every track and via that is not locked off the board (tried later the same day).
 - Three board files of sixteen have any locked part, so "not locked" cannot mean "to be placed".
 - In `io.Dsn` the pads are made at their final places while reading, and a net counts as a plane net by the pads its pour
   touches: both are to be done again after parts have moved.
@@ -119,3 +119,21 @@ At the user's asking: on a copy, all but J1 to J5, the mounting holes and the lo
 (`runs/place-km11g-big`). All placed, no overlap or clearance error in KiCad, signal nets 7795 mm (the designer's 8544). Routed with the bench's
 settings: **396 of 396**, 288 vias, as measured clean (the designer's placement: 396 of 396, 274 vias). The user: "It looks ok for now."
 To the eye: no rows (the eight 74HCT165 scattered and turned), resistor networks away from their chips, the regulator away from its capacitors.
+
+### 2026-12-24, evening: a placing button in the KiCad plugin
+
+The user: "we need to extend the kicad plugin to allow placement. That makes it a lot easier for manual testing." A third button,
+**RubberRouter place parts** (`plugin.py`, `RubberRouterPlacePlugin`; the commands and the session's reading in `core.py`):
+
+- It asks: the parts outside the board (what `rr --place --list` names), or those selected in the editor (`--move` and `--only`). It runs
+  `rr --place` on a copy of the board as it is in the editor; no DSN, so no Python of its own.
+- **It moves the parts itself and does not import the session.** KiCad's import takes every track and via that is not locked off the
+  board, also for a session with a placement only (80 tracks of which 40 locked: 40 left; the earlier trial had all 80 locked).
+  `rr --place` now says so where the board has tracks.
+- Not done: the zones are not filled again after the move (the dialog says to press B).
+
+Tried in KiCad 10.0.9's editor itself, offscreen, with settings and plugin folder of its own, the buttons pressed by mouse. km11g-big from its
+connectors: 54 parts moved, one undo puts all back, redo the same as placed; U1 selected by a drag of the mouse: only U1 moved. The routing
+button, whose window's class was changed, routed pic-programmer unseen and imported it. The move against KiCad's own import of the same
+session, half the parts of each of the twelve bench boards taken off: no part different on ten (114 of the placed parts on the back); the two rp2040-devboards
+are refused, for several parts named `REF**`. With tracks: all 80 as they were, locked or not. `test_core.py` 16 tests.

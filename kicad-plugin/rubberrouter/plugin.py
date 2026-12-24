@@ -1,9 +1,10 @@
-"""The RubberRouter plugin inside KiCad's PCB editor: a button and a menu entry (Tools > External
-Plugins) that route the board in the editor with RubberRouter and bring the traces back.
+"""The RubberRouter plugin inside KiCad's PCB editor: buttons and menu entries (Tools > External
+Plugins) that route the board in the editor with RubberRouter and bring the traces back, that place its
+parts, and that show the notes of the last routing.
 
 The work outside the editor is in `core.py`; here are the two dialogs: the settings before a routing
 (`SettingsDialog`), and the routing itself with the router's own report as it runs (`RunDialog`), from
-which the traces are imported into the board.
+which the traces are imported into the board; and for the placing `PlaceDialog` and `PlaceRunDialog`.
 """
 import os
 import subprocess
@@ -157,8 +158,10 @@ class RunDialog(wx.Dialog):
     """Runs the steps (title, command) one after the other in `work`, showing what they print, and ends
     with the router's verdict; its result is ID_OK where the traces are to be imported."""
 
+    TITLE, LAST, BUSY, TAKE = "RubberRouter: routing", "Routing", "Routing ...", "Import the traces"
+
     def __init__(self, parent, steps, work, ses, window=False):
-        super().__init__(parent, title="RubberRouter: routing", size=(900, 560), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        super().__init__(parent, title=self.TITLE, size=(900, 560), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.steps, self.work, self.ses, self.window = steps, work, ses, window
         self.proc = None
         self.stopped = False
@@ -172,10 +175,10 @@ class RunDialog(wx.Dialog):
             self,
             label="Routing in the router's window; when it asks, bring the routing back (or close the window to leave the board as it is)."
             if window
-            else "Routing ...",
+            else self.BUSY,
         )
         self.stop = wx.Button(self, label="Stop")
-        self.take = wx.Button(self, wx.ID_OK, label="Import the traces")
+        self.take = wx.Button(self, wx.ID_OK, label=self.TAKE)
         self.take.Disable()
         self.close = wx.Button(self, wx.ID_CANCEL, label="Close")
         self.close.Disable()
@@ -220,10 +223,10 @@ class RunDialog(wx.Dialog):
             for line in self.proc.stdout:
                 self.say(line.rstrip("\n"))
             rc = self.proc.wait()
-            if rc != 0 and title != "Routing":
+            if rc != 0 and title != self.LAST:
                 wx.CallAfter(self.finished, title, rc)
                 return
-        wx.CallAfter(self.finished, "Routing", rc)
+        wx.CallAfter(self.finished, self.LAST, rc)
 
     def flush(self, _=None):
         with self.lock:
@@ -239,7 +242,7 @@ class RunDialog(wx.Dialog):
         self.close.Enable()
         if self.stopped:
             self.status.SetLabel("Stopped. Nothing was changed on the board.")
-        elif title != "Routing" or rc is None:
+        elif title != self.LAST or rc is None:
             self.status.SetLabel("%s failed (exit status %s); nothing was changed. Log: %s" % (title, rc, os.path.join(self.work, "rubberrouter.log")))
         elif self.window:
             if os.path.isfile(self.ses):
@@ -253,12 +256,15 @@ class RunDialog(wx.Dialog):
                 return
             self.status.SetLabel("The router's window was closed without bringing the routing back; nothing was changed.")
         else:
-            self.status.SetLabel("Router: %s (exit status %d)." % (core.said(rc, os.path.isfile(self.ses)), rc))
-            if rc in core.WITH_RESULT and os.path.isfile(self.ses):
-                self.take.Enable()
-                if rc == 3:
-                    self.take.SetLabel("Import anyway")
+            self.verdict(rc)
         self.Layout()
+
+    def verdict(self, rc):
+        self.status.SetLabel("Router: %s (exit status %d)." % (core.said(rc, os.path.isfile(self.ses)), rc))
+        if rc in core.WITH_RESULT and os.path.isfile(self.ses):
+            self.take.Enable()
+            if rc == 3:
+                self.take.SetLabel("Import anyway")
 
     def on_stop(self, _):
         self.stopped = True
@@ -270,6 +276,128 @@ class RunDialog(wx.Dialog):
             event.Skip()
         else:
             self.on_stop(None)  # (closed while running: stop first; the dialog closes when the step ends)
+
+
+class PlaceDialog(wx.Dialog):
+    """Which parts to place: those outside the board, or those selected in the editor."""
+
+    def __init__(self, parent, outside, selected, unnamed):
+        super().__init__(parent, title="RubberRouter: place parts")
+        self.outside = wx.RadioButton(self, label="The parts outside the board (%d)" % len(outside), style=wx.RB_GROUP)
+        self.selected = wx.RadioButton(self, label="The selected parts, wherever they are (%d)" % len(selected))
+        self.outside.Enable(bool(outside))
+        self.selected.Enable(bool(selected))
+        (self.selected if selected else self.outside).SetValue(True)
+        box = wx.BoxSizer(wx.VERTICAL)
+        for button, names in ((self.outside, outside), (self.selected, selected)):
+            box.Add(button, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+            if names:
+                some = " ".join(names[:40]) + (" ..." if len(names) > 40 else "")
+                text = wx.StaticText(self, label=some)
+                text.Wrap(520)
+                box.Add(text, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        note = (
+            "The parts are drawn together by their signal nets, with room for traces: a first arrangement to go\n"
+            "on from. All other parts stay where they are, and so does a locked part, selected or not. Tracks\n"
+            "are not looked at and not moved; fill the zones again (B) afterwards. Undo takes the placing back."
+        )
+        if unnamed:
+            note += "\n\nLeft out of the selection, for a reference the router cannot be given: " + " ".join(unnamed)
+        box.Add(wx.StaticText(self, label=note), 0, wx.ALL, 10)
+        box.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
+        self.FindWindowById(wx.ID_OK).SetLabel("Place")
+        self.SetSizerAndFit(box)
+
+
+class PlaceRunDialog(RunDialog):
+    """Runs the placing. Where every part was placed it closes by itself, to move them at once."""
+
+    TITLE, LAST, BUSY, TAKE = "RubberRouter: placing", "Placing", "Placing ...", "Move the parts"
+
+    def verdict(self, rc):
+        placed = core.placements(self.ses) if rc in (0, 1) and os.path.isfile(self.ses) else []
+        left = core.not_placed(self.out.GetValue())
+        if not placed:
+            self.status.SetLabel("No part was placed (exit status %d): see above." % rc)
+        elif left:
+            self.status.SetLabel("%d parts placed; %s" % (len(placed), "; ".join(left)))
+            self.take.Enable()
+        else:
+            self.take.Enable()
+            self.EndModal(wx.ID_OK)
+
+
+def move_parts(board, places):
+    """Moves the parts to where the router put them; returns how many. A locked one is never moved."""
+    parts = {str(f.GetReference()): f for f in board.GetFootprints() if not f.IsLocked()}
+    n = 0
+    for ref, x, y, angle in places:
+        f = parts.get(ref)
+        if f:
+            f.SetPosition(pcbnew.VECTOR2I_MM(x, y))
+            f.SetOrientationDegrees(angle)
+            n += 1
+    return n
+
+
+class RubberRouterPlacePlugin(pcbnew.ActionPlugin):
+    def defaults(self):
+        self.name = "RubberRouter place parts"
+        self.category = "Placement"
+        self.description = "Place the parts that lie outside the board, or the selected ones, by their signal nets"
+        self.show_toolbar_button = True
+        self.icon_file_name = os.path.join(core.HERE, "place_24x24.png")
+
+    def Run(self):
+        board = pcbnew.GetBoard()
+        parent = wx.FindWindowByName("PcbFrame")
+        title = "RubberRouter: place parts"
+        s = core.load_settings()
+        work = core.work_dir()
+        pcb = os.path.join(work, "board.kicad_pcb")
+        ses = os.path.join(work, "board.ses")
+        chosen = [str(f.GetReference()) for f in board.GetFootprints() if f.IsSelected() and not f.IsLocked() and f.GetPadCount()]
+        selected = sorted(r for r in chosen if core.can_be_named(r))
+        unnamed = sorted(r or "(none)" for r in chosen if not core.can_be_named(r))
+        with wx.BusyInfo("RubberRouter: looking at the board ..."):
+            java = core.find_java(s["java"])
+            major = core.java_major(java) if java else 0
+            jar = core.find_jar(s["jar"])
+            problem = None
+            if major < core.JAVA_NEEDED:
+                problem = "The router needs Java %d or later, found: %s. Name it in the dialog of the routing (the RubberRouter button)." % (
+                    core.JAVA_NEEDED, "%s, Java %s" % (java, major or "?") if java else "none")
+            elif not jar:
+                problem = "No router jar: name it in the dialog of the routing (the RubberRouter button)."
+            elif not pcbnew.SaveBoard(pcb, board, True):  # (the board as in the editor; the project not touched)
+                problem = "The board could not be written to " + work
+            else:
+                try:
+                    r = subprocess.run(core.place_command(java, jar, s["memory_gb"], pcb), capture_output=True, text=True,
+                                       encoding="utf-8", errors="replace", timeout=120, **core.no_window())
+                    if r.returncode != 0:
+                        problem = (r.stderr or r.stdout).strip()[-1000:] or "The router ended with exit status %d." % r.returncode
+                except (OSError, subprocess.SubprocessError) as e:
+                    problem = str(e)
+        if problem:
+            wx.MessageBox(problem, title, wx.ICON_ERROR, parent)
+            return
+        outside = core.to_place(r.stdout)
+        if not outside and not selected:
+            wx.MessageBox(
+                "There is nothing to place. Put the parts to place beside the board, wholly outside its outline, or select them.",
+                title, wx.ICON_INFORMATION, parent)
+            return
+        with PlaceDialog(parent, outside, selected, unnamed) as dlg:
+            if dlg.ShowModal() != wx.ID_OK:
+                return
+            only = selected if dlg.selected.GetValue() else ()
+        steps = [(PlaceRunDialog.LAST, core.place_command(java, jar, s["memory_gb"], pcb, ses, only))]
+        with PlaceRunDialog(parent, steps, work, ses) as run:
+            if run.ShowModal() != wx.ID_OK:
+                return
+        move_parts(board, core.placements(ses))
+        pcbnew.Refresh()
 
 
 class RubberRouterPlugin(pcbnew.ActionPlugin):

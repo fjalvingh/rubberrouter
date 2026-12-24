@@ -87,7 +87,8 @@ public final class PlaceCli {
         }
         out.printf(Locale.ROOT, "signal nets placed: %.0f mm%n", r.length());
         if (parts.wired) {
-          out.println("note: the board has tracks or vias; the placing does not look at them");
+          out.println("note: the board has tracks or vias. The placing does not look at them, and KiCad's import of the session"
+                  + " removes those that are not locked");
         }
         out.println("wrote " + to);
         return r.noRoom().isEmpty() ? 0 : 1;

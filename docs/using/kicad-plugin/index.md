@@ -5,11 +5,13 @@ menu:
 # The KiCad plugin
 
 The plugin routes the board that is open in KiCad's PCB editor and brings the traces back into it, without a
-file dialog in sight. It adds two buttons to the editor's toolbar, also under **Tools → External Plugins**:
+file dialog in sight. It can also place parts. It adds three buttons to the editor's toolbar, also under
+**Tools → External Plugins**:
 
-![RubberRouter on the toolbar: the orange trace routes the board, the checklist opens the notes of the last routing.](buttons.png)
+![RubberRouter on the toolbar: the trace routes the board, the chip places parts, the checklist opens the notes of the last routing.](buttons.png)
 
 - **RubberRouter** routes the board.
+- **RubberRouter place parts** puts the parts that lie beside the board, or those you selected, [on it](#placing-parts).
 - **RubberRouter notes** opens the notes of the last routing again: what is left open, what to check.
 
 It needs Java 25 or later; the router itself comes with it.
@@ -32,7 +34,7 @@ Take `rubberrouter-kicad-0.1.0.zip` from [the releases page](https://github.com/
 python3 kicad-plugin/package.py        # writes build/kicad-plugin/rubberrouter-kicad-0.1.0.zip
 ```
 
-Then in KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip. The two buttons
+Then in KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip. The three buttons
 appear in the PCB editor (if they do not, **Tools → External Plugins → Refresh Plugins**, or start the editor
 again).
 
@@ -143,6 +145,32 @@ Untick the window and the router runs in the background, its report scrolling by
 - the result breaks a rule: the button reads **Import anyway**. Look at what the report says first;
 - a differential pair not laid as asked: import, and see [differential pairs](../pairs/index.md#when-a-pair-cannot-be-laid).
 
+## Placing parts
+
+!w New (2026-12-24), and a first version: it gives an arrangement to go on from, not a finished one.
+
+Press **RubberRouter place parts** on a board of which some parts have their place (the connectors, the mounting
+holes) and the others not. The board needs its outline. The plugin asks which parts to place:
+
+![The placing's dialog: the parts outside the board, or the ones selected in the editor.](place-dialog.png)
+
+- **The parts outside the board**: every part that lies wholly outside the outline.
+- **The selected parts, wherever they are**: only those, also when they lie on the board already. This is the
+  choice offered first when something is selected.
+
+All other parts stay where they are. **A locked part is never moved**, selected or not. A part keeps the side of
+the board it is on.
+
+The parts are drawn together by their signal nets, the large ones first, with room left between them for traces.
+Power nets do not count: a part with nothing but power pins, such as a decoupling capacitor, goes beside a supply
+pin it may belong to, which is a guess. When all parts have a place they are moved at once; if some have none, the
+plugin says which and why, and **Move the parts** moves the others. **Undo** takes the whole placing back in one step.
+
+!i The placing does not look at tracks and does not move them: place first, then route. Fill the zones again
+!i (**B**) afterwards, since the old fill does not know where the parts are now.
+
+Java, the jar and the memory are those of the routing's dialog.
+
 ## The notes
 
 After the import the plugin opens a window with what the router said about its result, one note each:
@@ -182,6 +210,7 @@ over.
 - **"Save the board first"**: the router reads the project file and the custom rules beside the board, so a
   board that was never saved cannot be routed.
 - **"No java found"** or **"... is Java 21"**: name a Java 25 in the dialog, or set `JAVA_HOME`.
+- **"several parts are named REF\*\*"**: a part to be placed needs a reference of its own.
 - **"No Python that can load a KiCad board"**: the export runs in a Python of its own that can `import pcbnew`;
   the plugin looks beside KiCad's own program first, then on the path.
 - **The router ran out of memory**: give it more in the dialog, or fewer variants at once (`--heat 2` in **More

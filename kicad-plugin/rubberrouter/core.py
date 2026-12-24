@@ -182,6 +182,53 @@ def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None,
     return [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, dsn, "-o", ses, "--workers", str(int(workers)), *more, *prog]
 
 
+# ---- placing parts ----
+#
+# The router reads the board copy itself (`rr --place`; no DSN, so no Python of its own is needed) and
+# writes a session that names the parts it placed. The plugin moves those parts in the editor by it, and
+# does not import the session: KiCad's import takes every track and via that is not locked off the board.
+
+
+def place_command(java, jar, memory_gb, pcb, ses=None, only=()):
+    """The command that places the parts outside the board, or just those `only` names, wherever they are;
+    without `ses` it only tells which."""
+    cmd = [java, "-Xmx%dg" % int(memory_gb), "-jar", jar, "--place"]
+    if only:
+        cmd += ["--move", ",".join(only), "--only", ",".join(only)]
+    return cmd + (["-o", ses] if ses else ["--list"]) + [pcb]
+
+
+def can_be_named(ref):
+    """Whether a part's reference can be given to the router: "," and "*" have a meaning of their own there."""
+    return bool(ref) and not re.search(r"[,*]", ref) and ref == ref.strip()
+
+
+def to_place(text):
+    """The parts `rr --place` says it would place (what it prints with --list)."""
+    out = []
+    for m in re.finditer(r"^to place, (?:outside the board|named): \d+ \((.*)\)$", text, re.M):
+        out += m.group(1).split(" ")
+    return out
+
+
+def not_placed(text):
+    """The lines in which `rr --place` names parts it could not place."""
+    return [line for line in text.splitlines() if line.startswith("not placed, ")]
+
+
+def placements(ses):
+    """What a session of `rr --place` says: [(reference, x mm, y mm, KiCad's angle)], y down as in KiCad.
+    (A part keeps its side; on the back a Specctra angle is half a turn from KiCad's.)"""
+    out = []
+    with open(ses, encoding="utf-8") as f:
+        for line in f:
+            m = re.match(r'\s*\(place "([^"]+)" (-?\d+) (-?\d+) (front|back) (\S+)\)\s*$', line)
+            if m:
+                turn = float(m.group(5)) - (180.0 if m.group(4) == "back" else 0.0)
+                out.append((m.group(1), int(m.group(2)) / 1e4, -int(m.group(3)) / 1e4, turn % 360.0))
+    return out
+
+
 # ---- the notes on a routing, kept beside the board ----
 #
 # The router writes its notes on the result (`--notes`, JSON: a summary and one note each, with an id

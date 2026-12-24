@@ -41,6 +41,31 @@ class Commands(unittest.TestCase):
         self.assertIn(core.DEFAULTS["teardrops"], dict(core.TEARDROPS))
 
 
+class Placing(unittest.TestCase):
+    def test_the_command_to_place(self):
+        start = ["java", "-Xmx4g", "-jar", "rr.jar", "--place"]
+        self.assertEqual(start + ["--list", "b.kicad_pcb"], core.place_command("java", "rr.jar", 4, "b.kicad_pcb"))
+        self.assertEqual(start + ["-o", "b.ses", "b.kicad_pcb"], core.place_command("java", "rr.jar", 4, "b.kicad_pcb", "b.ses"))
+        self.assertEqual(
+            start + ["--move", "U1,R2", "--only", "U1,R2", "-o", "b.ses", "b.kicad_pcb"],
+            core.place_command("java", "rr.jar", 4, "b.kicad_pcb", "b.ses", ["U1", "R2"]))
+
+    def test_what_the_router_says_of_the_parts(self):
+        text = "stay, on the board: 1 (J1)\nto place, outside the board: 2 (U1 R2)\nto place, named: 0\nplaced: 1 (U1)\nnot placed, no room found: 1 (R2)\n"
+        self.assertEqual(["U1", "R2"], core.to_place(text))
+        self.assertEqual(["not placed, no room found: 1 (R2)"], core.not_placed(text))
+        self.assertEqual([], core.to_place("to place, outside the board: 0\n"))
+
+    def test_the_lines_read_are_those_the_router_writes(self):
+        with open(os.path.join(HERE, "..", "src", "main", "java", "to", "etc", "rr", "place", "PlaceCli.java"), encoding="utf-8") as f:
+            java = f.read()
+        for what in ("to place, outside the board", "to place, named", "not placed, no room found", "not placed, no net says where"):
+            self.assertIn('"%s"' % what, java)
+
+    def test_references_the_router_can_be_given(self):
+        self.assertEqual([True, True, False, False, False], [core.can_be_named(r) for r in ("U1", "R 1", "G***", "R1,R2", "")])
+
+
 class Status(unittest.TestCase):
     def test_every_status_of_the_router_is_told(self):
         with open(os.path.join(HERE, "..", "src", "main", "java", "to", "etc", "rr", "cli", "Notes.java"), encoding="utf-8") as f:
@@ -75,6 +100,11 @@ class Files(unittest.TestCase):
         os.mkdir(self.path("work"))
         self.assertEqual([".kicad_pro"], core.stage_project(board, self.path("work")))
         self.assertEqual(["board.kicad_pro"], os.listdir(self.path("work")))
+
+    def test_the_places_in_a_session(self):
+        ses = self.path("p.ses", '(session "b"\n  (placement\n    (component "R_0402"\n      (place "R1" 1000000 -205000 front 90)\n    )\n'
+                        '    (component "C"\n      (place "C1" -5000 30000 back 225)\n    )\n  )\n)\n')
+        self.assertEqual([("R1", 100.0, 20.5, 90.0), ("C1", -0.5, -3.0, 45.0)], core.placements(ses))
 
     def test_the_notes_of_a_new_routing_start_undone(self):
         board = self.path("b.kicad_pcb")
