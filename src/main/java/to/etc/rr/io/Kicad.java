@@ -738,7 +738,7 @@ public final class Kicad {
   // -- the s-expression ---------------------------------------------------------------
 
   /** The first list after the head of {@code node} named {@code name} (null for no node). */
-  private static List<Object> child(List<Object> node, String name) {
+  static List<Object> child(List<Object> node, String name) {
     if (node == null) {
       return null;
     }
@@ -751,7 +751,7 @@ public final class Kicad {
   }
 
   /** The lists after the head of {@code node} named {@code name} (all of them for null). */
-  private static List<List<Object>> children(List<Object> node, String name) {
+  static List<List<Object>> children(List<Object> node, String name) {
     List<List<Object>> out = new ArrayList<>();
     if (node == null) {
       return out;
@@ -765,7 +765,7 @@ public final class Kicad {
   }
 
   /** {@code [float(v) for v in node[1:1 + n]] if node else []}. */
-  private static List<Double> numbers(List<Object> node, int n) {
+  static List<Double> numbers(List<Object> node, int n) {
     List<Double> out = new ArrayList<>();
     if (node == null || node.isEmpty()) {
       return out;
@@ -776,7 +776,7 @@ public final class Kicad {
     return out;
   }
 
-  private static List<String> layers(List<Object> item) {
+  static List<String> layers(List<Object> item) {
     List<Object> one = child(item, "layer");
     if (one != null) {
       return List.of(Dsn.str(one.get(1)));
@@ -806,7 +806,7 @@ public final class Kicad {
    * {@code angle} degrees and moved to x y. A part on the back is stored in the file already
    * turned over.
    */
-  private static Place place(double x, double y, double angle) {
+  static Place place(double x, double y, double angle) {
     double a = Math.toRadians(angle);
     double c = Math.cos(a);
     double s = Math.sin(a);
@@ -887,7 +887,7 @@ public final class Kicad {
    * The outline of a drawn line, rectangle, circle, arc or polygon as drawn (its centre line, or a
    * closed shape), placed by {@code place}; null if it is none of those.
    */
-  private static Geometry outline(List<Object> item, Place place, String kind) {
+  static Geometry outline(List<Object> item, Place place, String kind) {
     String name = kind.length() > 3 ? kind.substring(3) : "";
     switch (name) {
       case "line" -> {
@@ -1173,7 +1173,7 @@ public final class Kicad {
   }
 
   /** Points along the circle through three points, from start to end through mid. */
-  private static List<double[]> arc(double[] start, double[] mid, double[] end) {
+  static List<double[]> arc(double[] start, double[] mid, double[] end) {
     double ax = start[0];
     double ay = start[1];
     double bx = mid[0];
@@ -1249,7 +1249,7 @@ public final class Kicad {
   }
 
   /** The node's two numbers as a point, placed by {@code place}; null for no node. */
-  private static double[] pt(List<Object> node, Place place) {
+  static double[] pt(List<Object> node, Place place) {
     if (node == null || node.isEmpty()) {
       return null;
     }

@@ -3,11 +3,13 @@ package to.etc.rr;
 import java.util.List;
 import to.etc.rr.app.App;
 import to.etc.rr.cli.Cli;
+import to.etc.rr.place.PlaceCli;
 
 /**
  * Entry point: with no arguments, with {@code
  * --app} (and perhaps a board to open) or with {@code --self-test}, the desktop application
- * ({@link App}); otherwise the command line ({@link Cli}).
+ * ({@link App}); with {@code --place} first, the placement mode ({@link PlaceCli}); otherwise the
+ * command line ({@link Cli}).
  */
 public final class Main {
   private Main() {}
@@ -17,6 +19,9 @@ public final class Main {
       List<String> argv = List.of(args);
       boolean app = !argv.isEmpty() && argv.get(0).equals("--app");
       System.exit(App.main(app ? argv.subList(1, argv.size()) : argv));
+    }
+    if (args[0].equals("--place")) {
+      System.exit(PlaceCli.main(List.of(args).subList(1, args.length), System.out, System.err));
     }
     System.exit(Cli.main(args));
   }
