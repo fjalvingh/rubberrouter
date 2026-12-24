@@ -106,6 +106,17 @@ class Files(unittest.TestCase):
                         '    (component "C"\n      (place "C1" -5000 30000 back 225)\n    )\n  )\n)\n')
         self.assertEqual([("R1", 100.0, 20.5, 90.0), ("C1", -0.5, -3.0, 45.0)], core.placements(ses))
 
+    def test_the_drills_of_a_sessions_vias(self):
+        ses = self.path("v.ses", '(session "b"\n (routes\n  (resolution um 10)\n  (library_out\n   (padstack "Via[0-3]_450:250_um"\n   ))\n'
+                        '  (network_out (net "GND"\n   (via "Via[0-3]_450:250_um" 1539399 -1659734)\n'
+                        '   (via "Via[0-3]_450:300.001_um" 1200000 -30005)\n   (via Via[0-1]_600:300_um -50 40)))))\n')
+        drills = core.via_drills(ses)
+        self.assertEqual(3, len(drills))
+        self.assertEqual(0.25, core.drill_at(drills, 153.9399, 165.9734))
+        self.assertEqual(0.3, core.drill_at(drills, 120.0, 3.0005))  # (the same diameter, another drill)
+        self.assertEqual(0.3, core.drill_at(drills, -0.005, -0.004))
+        self.assertIsNone(core.drill_at(drills, 153.95, 165.9734))
+
     def test_the_notes_of_a_new_routing_start_undone(self):
         board = self.path("b.kicad_pcb")
         routed = self.path("n.json", json.dumps({"notes": [{"id": "x", "kind": "open", "title": "é"}], "done": {"x": {}}}))

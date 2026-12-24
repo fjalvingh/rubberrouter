@@ -1093,3 +1093,30 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
 - **2026-12-24, 18:35: T72, the mainboard after 1 h 40 min** (T17's three, 12 GB, heat 4, three at once; seconds of the router / marking / the collector's workers): seed 0, G1 as it is 19 706 / 7 790 / 1 470 (47 for 100 of the router's); seed 3, G1 marking from 75 % 19 619 / 79 / 1 612 (9); seed 4, the parallel collector with 8 threads
   19 729 / 0 / 502 (3). The router got equally far in each: with cores to spare the collector costs no time, only computing. T66's three take 12 GB and the parallel collector.
 - **18:40: `tools/run_board.sh` with the parallel collector** (8 threads; `GC` overrides, or a collector named in PROPS), the mainboard in 12 GB (the user). pic-programmer the same session either way, the reference's.
+- **2026-12-24, 19:06: T68, where the detours come from** (`runs/day24/fcu`; the pairs' stage alone, seed 0, pairs on F.Cu, the board with 0.10 mm necks). The price on the other nets' lines (`we.pairs.others`), one run each:
+
+  | price | pairs laid | MPU_PCIE_RX | ETH_TRD3 | ETH_TRD2 | lines crossed |
+  |---|---|---|---|---|---|
+  | 10 (`t67`, stored) | 8 of 9 | 326 mm | 182 | 140 | 66 |
+  | 3 (`others3`) | 7 | 64 | 107 | 112 | 59 |
+  | 0 (`others0`) | 5 | 43 | 71 | 86 | 42 |
+
+  The board's own routing: 64, 78, 95 mm. The price makes the detours. MPU_PCIE_RX's way round crosses 22 lines, the board's own way 17 lines, 21 times: the long way does not even save crossings. A lower price laid fewer pairs (one run each: chance is not ruled out), and 0 lost on the
+  whole mainboard on 2026-12-13 (28.8 open for 18.0). So not a lower price for all, but perhaps a second laying of a pair that came out far longer than it need be.
+- **19:06: T67, the mainboard whole with nine pairs on F.Cu** (`t67-09`: 0.09 mm in the neck areas, heat 4, 8 workers, 4:09): all nine laid, none with a via, skew 0; **KiCad no error, 22 open** (`mbg-s*`: 11, with six pairs partly on B.Cu); the pairs 839 mm a net together. 12 of the 22 are at J1603, 11 "walled in": ETH_TRD3 runs
+  between its two rows of pads, and pads 21, 25, 41, 45, 57, 61, 63, 67 are open though nothing stands before their outer side in the drawing. Not understood yet; a small version (the pairs locked, the 29 nets of J1603) is running (`fcu/j1603`). KiCad's check was run by hand: `run_board.sh` was edited while the run was
+  using it, and bash reads a script as it goes.
+- **2026-12-24, 19:14: J1603's shut-in pins** (T67; `fcu/j1603`, the nine pairs locked and the 29 nets of J1603, 7:52): the same twelve open, so it is no matter of chance. No fault in the search: each shut-in pin stands beside a ground pin whose plane via is 0.05 mm (`Fanout.GAP`) from its pad on the outer side, and past it a trace of at most
+  0.235 mm fits by exact geometry (0.2 needed, and the map's margins); nearly every pin that did get out has 0.245 or more. The inner side, their usual way, is taken by ETH_TRD3. With the vias 0.1 mm further out: 0.28.
+- **19:14: five findings from a first run through the plugin on another board** (from the session that works on it; `runs/day24/hpbone`). **Confirmed: 44 vias of 0.45/0.25 in the session are 0.45/0.30 in KiCad**, a ring of 0.075 where 0.1 is asked. KiCad's import leaves a via's drill unset, and it then takes its net class's; a ball's via
+  is the board's smallest whatever its class. `tools/import_ses.py` sets the drills from the padstack's name, so none of our checks showed it; the plugin does not. The others, not looked into: a pad 14 mm from its plane joined over 280 mm with no remark; 17 open in the notes where KiCad has 14; wide nets narrowed at small pads (T66 again); a
+  ball that stays open keeps its dog-bone's via.
+- **19:16: T73, the holes of the vias after the plugin's import** (the user: yes). The plugin gives every via whose drill KiCad left unset the one the session names at its place (`core.via_drills`, `plugin.set_drills`). 419 of that board's 862 were unset, all of 0.45; 44 of them came out wrong. Through the real plugin in the editor, offscreen:
+  annular_width 44 to 0, 419 vias of 0.45/0.25. The other findings are T74 to T76, and T66 (a second case: EXT_F and +5V_EXT at that board's U5).
+- **19:18: the same for an import by hand** (the user asked). KiCad leaves a hole unset only where it is exactly the class Default's: named 250.001 um it is kept, 249.999 breaks the least drill, 250 gives the 44 errors. The session now names it so for a default via on a net whose class has another hole (`Ses.holeKept`; no ring or drill error in KiCad). Imported by hand,
+  the drill file lists 0.250 twice; the plugin sets 0.25 exactly.
+- **2026-12-24, 19:22: J1603 in small, the plane vias further from their pads** (`Fanout.GAP`, `fcu/j1603/gaps.sh`, two variants each): 0.05 mm (as it is) 61 of 77 routed, 11 open at J1603; 0.10 mm 68 of 76, 3; 0.15 mm 73 of 80, 5. Every plane pad has its via or stub in all three. The pins shut in were that: past a via at 0.05 mm no trace fits. At 0.10 a via
+  is also far enough from its pad for some solder mask (E5, T4).
+- **2026-12-24, 19:36: T68, `we.pairs.shorten` on the mainboard's pairs** (`fcu/t68/on`, seed 0, as `t67`): 8 of 9 as without; ETH_TRD3 182 to 78 mm (the board's own way: 78), 22 lines crossed to 20. MPU_PCIE_RX 326 to 323: locked, another pair stands in the short way; by the drawing MPU_PCIE_CLK, whose bend near C13 leaves no gap beside the row of
+  capacitors there. MPU_PCIE_CLK by itself does not move (59.6). ETH_TRD0 94 to 77 refused, 2 lines crossed to 10. 979 s for eleven layings of one pair each, too much: 1500 s in all where 332.
+- **19:40: the whole check of T73**: the suite 522 tests, the plugin's, the twelve boards byte for byte and KiCad as recorded (no board of the bench has a default via on a net of another hole).

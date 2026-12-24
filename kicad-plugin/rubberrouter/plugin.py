@@ -327,6 +327,17 @@ class PlaceRunDialog(RunDialog):
             self.EndModal(wx.ID_OK)
 
 
+def set_drills(board, ses):
+    """Gives each imported via the drill the router wrote for it (`core.via_drills`)."""
+    drills = core.via_drills(ses)
+    for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            p = t.GetPosition()
+            drill = core.drill_at(drills, pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
+            if drill and t.GetDrill() != pcbnew.FromMM(drill):
+                t.SetDrill(pcbnew.FromMM(drill))
+
+
 def move_parts(board, places):
     """Moves the parts to where the router put them; returns how many. A locked one is never moved."""
     parts = {str(f.GetReference()): f for f in board.GetFootprints() if not f.IsLocked()}
@@ -464,6 +475,7 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
         if not pcbnew.ImportSpecctraSES(board, ses):
             wx.MessageBox("The traces could not be imported from " + ses, "RubberRouter", wx.ICON_ERROR, parent)
             return
+        set_drills(board, ses)
         if s["teardrops"] == "kicad":
             teardrops_on(board)
             wx.CallLater(200, fill_all_zones, parent)  # (KiCad's own command, once this one has ended)

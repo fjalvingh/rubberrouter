@@ -94,6 +94,8 @@ A few things worth knowing about those steps:
   lock them, and the router does the rest without a second connection between those pads.
 - **Everything else is replaced.** An import puts the router's tracks and vias in place of every track and via
   that is not locked.
+- **Each via gets the hole the router gave it.** KiCad's own import would leave some of them to the net's
+  class; the plugin sets them exactly.
 
 ### Teardrops
 

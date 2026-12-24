@@ -7,7 +7,7 @@ pcb, ses = sys.argv[1:3]
 assert os.path.exists(os.path.splitext(pcb)[0] + '.kicad_pro'), 'no .kicad_pro beside the board'
 drills = {}   # diameter in um -> drill in um
 for d, h in re.findall(r'\(padstack\s+"?[^"\s]*_(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)_um"?', open(ses).read()):
-    drills[round(float(d))] = float(h)
+    drills[round(float(d))] = round(float(h), 2)   # (the name may give 0.001 um more: io/Ses.holeKept)
 b = pcbnew.LoadBoard(pcb)
 def key(t):
     ends = sorted([(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)])

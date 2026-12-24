@@ -10,6 +10,7 @@
 # tree), time.txt (time and memory), gc.log, NAME.log, NAME.json (the dump), NAME.ses, kicad_check.out and kicad/
 # (tools/kicad_check.sh, where the board has its .kicad_pcb), result.txt (the line printed at the end).
 # A heap dump goes to OUTDIR on out-of-memory. Never give it a time limit: a run that takes longer is to be told.
+{ # (read whole before it starts: an edit of this file during a run does not reach the run)
 T=$(dirname "$(readlink -f "$0")"); ROOT=$(readlink -f "$T/..")
 [ $# -ge 3 ] || { sed -n 2,6p "$0"; exit 2; }
 JAR=$(readlink -f "$1"); OUT=$2; B=$3; P=${4:-}; shift 3; [ $# -gt 0 ] && shift
@@ -56,3 +57,4 @@ PY
 grep -E "^STOPPED|-> VIOLATIONS|variant [0-9]+ of [0-9]+ failed" "$OUT/$B.log" | cut -c1-200
 echo "$(date '+%F %T') $B done"
 exit $rc
+}

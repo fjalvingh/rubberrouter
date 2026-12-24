@@ -71,6 +71,37 @@ class ClassViaTest {
     assertTrue(m.ok(), m::toString);
   }
 
+  /**
+   * T73: a default via on a net of another class (a ball's via is the board's smallest) is written
+   * with a hole a nanometre larger: at exactly the default hole KiCad's import gives it its class's.
+   */
+  @Test
+  void aDefaultViaOnANetOfAClassWithAnotherHoleKeepsItsHoleInKicad() throws Exception {
+    Path dsn = tmp.resolve("vias.dsn");
+    Files.writeString(dsn, VIAS_DSN, StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dsn.toString());
+    int b = design.netIds.get("B");
+    RoutingResult result = Router.routeBoard(design.board);
+    int changed = 0;
+    for (Pad v : result.vias()) {
+      if (v.netId == b) {
+        v.radius = 0.3;
+        v.drill = 0.3;
+        changed++;
+      }
+    }
+    assertTrue(changed > 0);
+    Path ses = tmp.resolve("small.ses");
+    Ses.writeSes(design, result, ses.toString());
+    String text = Files.readString(ses);
+    assertTrue(text.contains("(padstack \"Via[0-1]_600:300.001_um\""), text);
+    for (Check.Via v : Check.readSession(ses.toString()).vias()) {
+      assertEquals(0.6, v.diameter(), 1e-9);
+      assertEquals(v.net().equals("B") ? 0.300001 : 0.3, v.drill(), 1e-9, v.net());
+    }
+    assertEquals("Via", Ses.holeKept("Via"), "a name that tells no hole");
+  }
+
   @Test
   void aViaOfAnotherSizeAsksWhatTheHoleClearanceAsksBeyondItsRing() {
     Rules rules = new Rules(0.2, 0.15);

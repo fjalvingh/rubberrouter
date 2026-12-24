@@ -237,6 +237,30 @@ def placements(ses):
 # that the window of notes can be opened again in a later session.
 
 
+def via_drills(ses):
+    """The drill (mm) of each via of the session, by its place: {(x, y) in whole um of the board: drill}.
+    KiCad's import leaves a via's drill unset, and it then takes that of its net's class: a small via of a net
+    whose class has a larger one (under a ball grid) would get the larger hole, and too narrow a ring. The
+    router's name for such a via gives its hole 0.001 um more, which KiCad does keep; here it is the hole meant."""
+    with open(ses, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    per_um = float((re.search(r"\(resolution\s+um\s+(\d+)", text) or [0, 10])[1])
+    out = {}
+    for hole, x, y in re.findall(r'\(via\s+"?[^"\s()]*_[\d.]+:([\d.]+)_um"?\s+(-?[\d.]+)\s+(-?[\d.]+)', text):
+        out[(round(float(x) / per_um), round(-float(y) / per_um))] = round(float(hole), 2) / 1000.0
+    return out
+
+
+def drill_at(drills, x_mm, y_mm):
+    """The drill of the via at that place of the board (`via_drills`), or None: a um either way is the same place."""
+    x, y = round(x_mm * 1000), round(y_mm * 1000)
+    for dx in (0, -1, 1):
+        for dy in (0, -1, 1):
+            if (x + dx, y + dy) in drills:
+                return drills[(x + dx, y + dy)]
+    return None
+
+
 def notes_path(board_file):
     """Where the notes of a board are kept: beside its file."""
     return os.path.splitext(board_file)[0] + ".rubberrouter-notes.json"

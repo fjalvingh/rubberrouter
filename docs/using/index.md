@@ -78,6 +78,10 @@ reference](reference/index.md).
 2. Route: `rr board.dsn`, or **Open DSN…** and **Route** in [the window](window/index.md).
 3. In KiCad: **File → Import → Specctra Session…**, refill the zones (**B**) and run the design rules check.
 
+!i The drill file may list the same hole twice, 0.250 mm and 0.250 mm. KiCad's import gives a via with exactly the
+!i hole of the class `Default` the hole of its own net's class instead, so for a net whose class has another one the
+!i session names a hole a millionth of a millimetre larger. [The plugin](kicad-plugin/index.md) sets the exact hole.
+
 ## Reading the result
 
 When the routing is done the router measures the session it wrote against the rules, and says so. A run on a

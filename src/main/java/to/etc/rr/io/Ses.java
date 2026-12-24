@@ -224,6 +224,22 @@ public final class Ses {
       java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
 
   /**
+   * T73: the default via's padstack for a net whose class has another hole: the same name with the hole
+   * 0.001 um larger. KiCad's import takes a via's hole from the name, but where that is exactly the hole
+   * of the class Default it leaves the via's own unset, and the hole is then that of its net's class: a
+   * ball's via, 0.45/0.25, on a net of 0.6/0.3 vias became 0.45/0.3, its ring too narrow. A hole a
+   * nanometre larger is kept. The name as it is where it tells no hole.
+   */
+  public static String holeKept(String padstack) {
+    java.util.regex.Matcher m = CLASS_VIA.matcher(padstack);
+    if (!m.find()) {
+      return padstack;
+    }
+    String more = new java.math.BigDecimal(m.group(2)).add(new java.math.BigDecimal("0.001")).toPlainString();
+    return padstack.substring(0, m.start(2)) + more + padstack.substring(m.end(2));
+  }
+
+  /**
    * T40 ({@code -Dwe.ses.arcs}, the default since 2026-12-22; {@code =false} writes chords only): a
    * curve of a trace is written as arcs ({@code qarc}, a quarter turn at most each) where the drawing
    * holds it as chords ({@link Arcs}). The routing and the drawing are the same; only the session differs.
@@ -294,7 +310,13 @@ public final class Ses {
       String own = design.netViaPadstack.get(via.netId);
       double d = board.rules.viaDiameter(via.netId);
       if (own == null || via.drill > 0.0 || (via.radius != null && Math.abs(2.0 * via.radius - d) > 1e-9)) {
-        continue; // (the default via)
+        // (the default via; on a net whose class has another hole, under a name of its own)
+        String kept = Math.abs(board.rules.viaDrill(via.netId) - board.rules.viaDrill) > 1e-9 ? holeKept(viaName) : viaName;
+        if (!kept.equals(viaName)) {
+          viaOf.put(via, kept);
+          classVias.put(kept, board.rules.viaDiameter);
+        }
+        continue;
       }
       double drill = board.rules.viaDrill(via.netId);
       java.util.regex.Matcher m = CLASS_VIA.matcher(own);

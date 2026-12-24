@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T73**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T77**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
@@ -13,7 +13,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T72, T66, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63 |
+| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -231,6 +231,20 @@ Open, but the agreed order does not name them.
 
 - **Now:** done for the vias the router puts down by itself.
 - **Next:** the routing's own vias still keep out of such an area, copper included.
+
+### T74. A long way round to a plane is said
+
+- **What:** a pad that stops short of its plane may be joined over hundreds of mm of trace, and nothing says so. A remark: how long, what resistance, how far the plane is.
+- **See:** `18-review-3.md` 2026-12-24, 19:14 (a first run on another board, `runs/day24/hpbone`; T74 to T76).
+
+### T75. More connections open in the notes than in KiCad
+
+- **What:** the notes tell 17 open where KiCad has 14: pads of plane nets that are joined after all. Perhaps the extra joins of `planes.join`.
+- **Next:** find out why the three are told; a connection KiCad sees joined is not one to tell as open.
+
+### T76. The via of a ball that stays open
+
+- **What:** a ball walled in keeps its dog-bone's via, which joins nothing and cuts the planes. Take it out at the end, or say before the run that the ball cannot get out.
 
 ### T35. The board tidied when drawn: what is left
 

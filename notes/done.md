@@ -34,6 +34,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
 | [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
 | [T71](#t71) | 2026-12-24 | KiCad's own teardrops, a choice in the plugin's dialog |
+| [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
 
 ### T1
 
@@ -518,6 +519,14 @@ beside its layer. The routing is not touched: the bench byte for byte.
 - **See:** `decisions.md` 2026-12-24.
 
 **Done 2026-12-24:** `plugin.py` (`teardrops_on`, `fill_all_zones`), `prepare.py`, the window's `--ses-teardrops` and `--no-ses-teardrops`; documented in `docs/using/kicad-plugin/`.
+
+### T73
+
+KiCad's import leaves the hole of a via of the default size to its net's class: a ball's via, always the board's
+smallest, got the larger hole on a supply net (0.45/0.30 for 0.45/0.25), and too narrow a ring. KiCad does so
+where the hole is exactly that of the class Default; the session names it 0.001 um larger there (`Ses.holeKept`), so an import by hand
+is right too, and the plugin sets the exact hole. Not seen before, for `tools/import_ses.py` always set the
+holes. `18-review-3.md` 2026-12-24, 19:14 to 19:20.
 
 ## Earlier notes of items still open
 
