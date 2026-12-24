@@ -965,3 +965,33 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     So nothing to choose from there, and the score was not run on them. Glasgow with one variant: the same laying (`before-s2`, `t62-s2`) ends 18 and 22 open in KiCad; the two runs of 22 pairs 24 and 28, the
     four of 23 pairs 14 to 22: one variant each, no more than a hint.
   - **What it says of our measuring**: seeds do not vary the pairs' laying on the mainboard. Five seeds of a change that alters the laying are five draws of the routing after it and one draw of the laying.
+- **2026-12-23 22:30 to 2026-12-24 10:00: T17, one more try for what is open, at the very end** (`runs/day23/t17`; tools in `archive/eval-2026-11-17/day23/t17`). The finished
+  copper is held fixed, a new map is built round it, and only the open connections are asked for (`Ripup.fill`, drawn by `Router.realize`); KiCad checks before and after.
+  - **More tries for a via do not help**: 300 instead of 8 won one connection over 22 stored runs.
+  - **By the router itself**, one variant with all copper locked (`go.sh`), KiCad open: the mainboard seed 0 11 to 11, Glasgow (one variant, `t62-s1`) 14 to 13, CPArti `c1` 60 to 58; no new kind of error. On
+    the mainboard that run laid the planes' vias anew (1891 vias before, 2593 after), so it does not show what the last try alone would do.
+  - **Only the open connections added** (`Fill.java`), ten stored runs, KiCad open before and after:
+
+    | Run | Before | After | Laid |
+    |---|---|---|---|
+    | the mainboard `mbg-s0`, `-s1`, `-s4` (one case: the same copper added) | 11 | 10 | /mpu/SD_CLK |
+    | the mainboard `mbg-s2` | 12 | 11 | /mpu/SD_3V3 |
+    | the mainboard `mbg-s3` | 11 | 11 | /power/EN_EXT, but its trace cuts the pour of /power/EXT_IN, which opens at U10.5 |
+    | Glasgow, one variant, `t62-s1`, `before-s2` | 14, 18 | 13, 18 | /USB/VBUS, none |
+    | CPArti `c0`, `c1`, `c2` | 61, 60, 63 | 61, 59, 63 | none, Net-(BTN1-Pad2), none |
+
+    No new KiCad error. (The first time /mpu/SD_CLK stood 0.1991 mm from a via where 0.2 is asked: the tool drew vias as polygons inside their circle. Drawn round it, the five
+    cases that laid something, one of each kind, lay the same and the error is gone.)
+  - **So**: at most one connection a run: of the eight different cases four gain one, `mbg-s3` gains none net, three lay nothing. A pass of it needs a guard for the pours, as `LastCheck` has. Not built.
+- **2026-12-24 09:50: T63, the mainboard started** (`chatelet:rr-t43/runs-mbown`, `mbown.sh`): `ownClearance` with `.vias`, seeds 0 to 4, five at once at heat 4 under 8 GB heaps, against T46's
+  `four-s0` to `-s4` (KiCad 11 open on each). They decide whether it does the mainboard no harm. The jar has T62 as well, which those runs do not: a loss would need a run with the switches off first.
+- **2026-12-24 10:00 on: T17, the last try built** (the user: yes; `-Dwe.lastTry`, off; `LastTry`, `bench.LastTryRun` does it to a stored session; not committed). After the tidy pass, before the spoke
+  traces: the finished copper held, a new map round it, `Ripup.fill` on the open connections of routed nets (not the planes', not the pairs'), then `LastCheck`: what breaks a rule or parts a pour is taken off and the
+  rest tried without it. The nets that got a trace are tidied and given teardrops (`PeepholePass.only`).
+  - **On the stored runs** (`runs/day24/lasttry`, the traces there not tidied): KiCad as the trial's table above in all eight cases; at `mbg-s3` the guard takes /power/EN_EXT off again, /power/EXT_IN stays whole, 11 open.
+    No new KiCad error. 13 to 46 s a board, five at once.
+  - **How the held copper is drawn decides it.** With the copper the pairs' stage keeps (`PairsFirst.Copper`: a shape a segment, vias of 16 corners round the circle) the mainboard's map took 92 s, and /mpu/SD_CLK did not fit:
+    those corners stand out 8 um on a via of 0.8 mm. A shape a trace (parted where the rule areas change) made it 45 s and changed nothing else; vias of 32 corners (2 um) let /mpu/SD_CLK in. Glasgow's `before-s2` went the other way:
+    /USB/VBUS laid with the coarse shapes, not with the fine. These are fits by a hair.
+  - **The whole check, off and on** (`runs/day24/check-off`, `check-on`): 481 tests, 0 failed, both ways; the twelve sessions the reference's byte for byte both ways, KiCad as recorded. On, the five boards with something
+    open got nothing (15, 7, 4, 3 and 2 connections asked for, 0.4 to 3.6 s). So no whole run has laid anything with it yet: putting a new trace into a finished result, with the tidying, is shown by `LastTryTest` only.

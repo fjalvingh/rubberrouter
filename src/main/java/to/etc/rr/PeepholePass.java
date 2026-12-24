@@ -46,6 +46,45 @@ public final class PeepholePass {
     return guarded(given, r, (leave, hops) -> tidied(given, r, options, leave, hops));
   }
 
+  /**
+   * The pass on the nets {@code nets} only, after it was made on the whole routing ({@link LastTry}: they have
+   * traces it has not seen). What was said of the other nets' vias on pads stands.
+   */
+  static RoutingResult only(Board given, RoutingResult r, Options options, Set<Integer> nets) {
+    Set<Integer> others = new HashSet<>(r.wireNet.values());
+    for (Pad v : r.vias) {
+      others.add(v.netId);
+    }
+    others.removeAll(nets);
+    Set<String> names = new HashSet<>();
+    nets.forEach(n -> names.add(r.board.netNames.getOrDefault(n, "net " + n)));
+    List<RoutingResult.Remark> said = r.stats.remarks;
+    r.stats.remarks = List.of();
+    r.stats.viasOnPads = "";
+    RoutingResult res =
+        guarded(
+            given,
+            r,
+            (leave, hops) -> {
+              Set<Integer> not = new HashSet<>(others);
+              not.addAll(leave);
+              return tidied(given, r, options, not, hops);
+            });
+    List<RoutingResult.Remark> all = new ArrayList<>();
+    for (RoutingResult.Remark m : said) {
+      if (!m.topic().equals("viaOnPad") || !names.contains(m.net())) {
+        all.add(m);
+      }
+    }
+    for (RoutingResult.Remark m : res.stats.remarks) {
+      if (names.contains(m.net())) {
+        all.add(m);
+      }
+    }
+    res.stats.remarks = List.copyOf(all);
+    return res;
+  }
+
   /** One pass: the nets to leave as they are, and whether a run may be laid on another layer. */
   interface Pass {
     RoutingResult make(Set<Integer> leave, boolean hops);

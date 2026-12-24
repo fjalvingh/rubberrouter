@@ -274,19 +274,24 @@ public final class RoutingResult implements Ses.Routed {
       Map<Integer, List<List<double[]>>> teardrops) {
     RoutingResult r =
         new RoutingResult(board, layers, connections, polylines, wireNet, wireLayer, violations, unrouted, vias, teardrops, stats);
-    r.kept = kept;
-    r.why = why;
-    r.viaBlame = viaBlame;
-    r.pairs = pairs;
-    r.lostPairs = lostPairs;
-    r.pairLaid = pairLaid;
-    r.pairsFailed = pairsFailed;
-    r.pairsShort = pairsShort;
-    r.stopped = stopped;
-    r.planes = planes;
-    r.escapes = escapes;
-    r.stuck = stuck;
+    r.takeFrom(this);
     return r;
+  }
+
+  /** What {@code r} has beside its copper and its open connections: the reports, and the routing to go on from. */
+  void takeFrom(RoutingResult r) {
+    kept = r.kept;
+    why = r.why;
+    viaBlame = r.viaBlame;
+    pairs = r.pairs;
+    lostPairs = r.lostPairs;
+    pairLaid = r.pairLaid;
+    pairsFailed = r.pairsFailed;
+    pairsShort = r.pairsShort;
+    stopped = r.stopped;
+    planes = r.planes;
+    escapes = r.escapes;
+    stuck = r.stuck;
   }
 
   /**

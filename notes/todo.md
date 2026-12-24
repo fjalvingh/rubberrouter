@@ -37,7 +37,10 @@ Each is judged by runs on the old boards and the new.
 - **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
   them "no room for a via site at this point of the triangle" (`topo.Sites`).
 - **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
-- **See:** `tried.md`, viareach.
+- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off,
+  not committed): on stored runs at most one connection more (the mainboard on four seeds of five), a pour never cut.
+- **Next:** whole runs with it on (the mainboard's seeds, Glasgow, ulx3s, CPArti), then the user's word on the default.
+- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17".
 
 ### T4. Vias by current at plane pads
 
@@ -224,7 +227,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
   1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
-- **Now:** built, not committed; cm5io over six seeds a clear gain, most with `.vias`.
+- **Now:** built, not committed; cm5io over six seeds a clear gain, most with `.vias`. The mainboard, five seeds, runs since
+  2026-12-24 09:50 (`chatelet:rr-t43/runs-mbown`).
 - **Next:** the mainboard over several seeds with `.vias`, before it can be the default; and some runs of it perturbed
   (`bench.Perturb`): its seeds all lay the pairs alike, so five seeds are one draw of the laying.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63".

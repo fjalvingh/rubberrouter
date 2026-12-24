@@ -17,6 +17,7 @@ import to.etc.rr.board.Pair;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Dsn;
+import to.etc.rr.io.Ses;
 import to.etc.rr.plan.Diagnosis;
 import to.etc.rr.plan.Options;
 import to.etc.rr.plan.OtherLines;
@@ -911,7 +912,7 @@ public final class PairsFirst {
 
   /** The copper of the laid pairs in stage 1's result: its traces (as they are written) and vias. */
   record Copper(
-      RoutingResult from,
+      Ses.Routed from,
       List<Integer> wires,
       List<Pad> vias) {
 
@@ -984,14 +985,14 @@ public final class PairsFirst {
       // lead net, whose rules only stage 1's board has; stage 2's would draw it at the class width)
       for (int w : wires) {
         boolean first = true;
-        for (Run run : runs(from, from.board.rules, w)) {
+        for (Run run : runs(from, from.board().rules, w)) {
           int id = next++;
           lines.put(id, new ArrayList<>(run.points()));
-          wireNet.put(id, from.wireNet.get(w));
-          wireLayer.put(id, from.wireLayer.get(w));
+          wireNet.put(id, from.wireNet().get(w));
+          wireLayer.put(id, from.wireLayer().get(w));
           widths.put(id, run.width());
           if (first) {
-            copyIf(from.teardrops, drops, w, id);
+            copyIf(from.teardrops(), drops, w, id);
             first = false;
           }
         }
@@ -1035,12 +1036,12 @@ public final class PairsFirst {
     List<Obstacle> obstacles(Rules rules) {
       List<Obstacle> out = new ArrayList<>();
       for (int w : wires) {
-        int net = from.wireNet.get(w);
-        int layer = from.wireLayer.getOrDefault(w, 0);
-        for (Run run : runs(from, from.board.rules, w)) { // (stage 1's rules: they know its lead nets)
+        int net = from.wireNet().get(w);
+        int layer = from.wireLayer().getOrDefault(w, 0);
+        for (Run run : runs(from, from.board().rules, w)) { // (stage 1's rules: they know its lead nets)
           out.addAll(trace(run, net, layer));
         }
-        for (List<double[]> poly : from.teardrops.getOrDefault(w, List.of())) {
+        for (List<double[]> poly : from.teardrops().getOrDefault(w, List.of())) {
           if (poly.size() >= 3) {
             add(out, Geo.buffer(Geo.polygon(poly), 0), net, Set.of(layer));
           }
@@ -1095,13 +1096,13 @@ public final class PairsFirst {
   record Run(List<double[]> points, double width) {}
 
   /** The runs of {@code wire} at the widths {@code io.Ses} writes it at (as its writeSes). */
-  static List<Run> runs(RoutingResult result, Rules rules, int wire) {
-    int net = result.wireNet.get(wire);
-    int index = result.wireLayer.getOrDefault(wire, 0);
-    List<double[]> line = result.polylines.get(wire);
-    double cap = result.wireCap.getOrDefault(wire, Double.POSITIVE_INFINITY);
-    Double own = result.wireWidth.get(wire);
-    int as = result.widthNet.getOrDefault(wire, net);
+  static List<Run> runs(Ses.Routed result, Rules rules, int wire) {
+    int net = result.wireNet().get(wire);
+    int index = result.wireLayer().getOrDefault(wire, 0);
+    List<double[]> line = result.polylines().get(wire);
+    double cap = result.wireCap().getOrDefault(wire, Double.POSITIVE_INFINITY);
+    Double own = result.wireWidth().get(wire);
+    int as = result.widthNet().getOrDefault(wire, net);
     List<Run> out = new ArrayList<>();
     if (own != null) {
       out.add(new Run(line, own));

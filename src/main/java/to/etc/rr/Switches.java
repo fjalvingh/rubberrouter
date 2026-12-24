@@ -28,7 +28,7 @@ public final class Switches {
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
-          "we.inflateRoundOther", "we.inflateTangent", "we.layerDir", "we.layerDir.layers", "we.mitreLimit",
+          "we.inflateRoundOther", "we.inflateTangent", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mitreLimit",
           "we.neckShut", "we.neg.longFirst", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
           "we.pairs.channel", "we.pairs.check", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit",

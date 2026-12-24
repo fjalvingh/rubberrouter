@@ -27,6 +27,7 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | `we.cutBones.whole` | on | default | A way out whose routes join it only at its ball (a trace straight onto the ball) is left out: none of it leads anywhere (mainboard PCIE_MPU_TX_P at U1-B8, 1.5 mm dangling). |
 | `we.tidy` | on | default | The finished board is tidied. Round the balls of a ball grid: a way out or dog-bone of a connected ball that nothing uses is left out, as is a dog-bone's via used on one layer only; a trace that turns back at the end of a way out is pulled straight. Then all of the board, a small place at a time: ends that lead nowhere and vias that join nothing go, a stretch between two vias is laid on the layer of its ends where it fits there, vias are moved off the pads of their own net, traces are pulled straight and their corners rounded. Default since 2026-12-18; `=false` to go back. [Explained below](#we-tidy). |
 | <a id="we-tidy-pass"></a>`we.tidy.pass` | on | knob | With `we.tidy`: `=false` leaves out the last pass over all of the board, and keeps what is tidied round the balls while the routing is drawn. To tell the two apart. |
+| `we.lastTry` | off | candidate | When the board is finished and tidied, each connection still open is tried once more round the copper as it is drawn; nothing moves for it. [Explained below](#we-lasttry). |
 | `we.ses.arcs` | on | default | The curves of the traces are written to the session as arcs, a quarter turn at most each, where the drawing holds them as short straight pieces. The routing is the same. Default since 2026-12-22; `=false` writes straight pieces only ([see below](#we-ses-arcs)). |
 | <a id="we-t1-withdraw"></a>`we.t1.withdraw` | off | out | A wire that a repair round made worse loses the repair's discs, for good. Drawings a fifth cleaner and the mainboard over three seeds 293 per variant against 317, but decided: "its effect seems to be marginal" (the user, 2026-11-25). |
 | <a id="we-t1-withdrawlast"></a>`we.t1.withdrawLast` | off | out | With `t1.withdraw`: only the discs the last round added are taken back. |
@@ -198,6 +199,24 @@ the routing kept free for a way out stays free of other nets.
 !i On ulx3s, three runs: the same connections open, no via left that joins nothing, 6 or 7 of 22 vias moved off
 !i their pad (the others are dog-bone vias under a capacitor on the back, with no free place near), and one thermal
 !i relief more that KiCad reports as starved, at a pad whose own traces the pass laid anew.
+
+### <a id="we-lasttry"></a>One more try round the finished copper: `lastTry`
+
+**The problem.** While it routes, the router does not know where a trace will lie, only which gaps it goes through
+and how many traces a gap can take. A connection that finds no gap with room stays open. When the traces are
+drawn and tidied, there may be room after all: a via has moved, a trace was pulled straight.
+
+**What it does.** With `-Dwe.lastTry=true` all the copper of the finished board is held where it is, as a locked trace
+is. A new map is made round it, and each connection still open is laid if it fits, the shortest first. Nothing that
+was there moves. Then the board is checked: a new trace that breaks a rule, or that cuts a zone
+so that a pad of it loses its connection, is taken off again and the others are tried without it. The
+new traces are tidied and get their teardrops as the others did. The nets of planes and of differential pairs are left
+alone.
+
+**What to expect.** Little, and cheaply. On finished routings of three hard boards it lays one connection more on about
+half of them and none on the others; on the smaller test boards none. It takes seconds, under a minute on the largest.
+
+!i It is off: it is being measured (2026-12-24).
 
 ### <a id="we-ses-arcs"></a>Curves written as arcs: `ses.arcs` (the default)
 

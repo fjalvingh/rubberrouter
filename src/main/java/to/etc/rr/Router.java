@@ -315,6 +315,10 @@ public final class Router {
     } else if (!r.stopped) {
       PeepholePass.warn(r, PeepholePass.onPads(r));
     }
+    // T17: what is open, tried once more round the finished copper (LastTry, -Dwe.lastTry)
+    if (LastTry.ON) {
+      r = LastTry.apply(board, r, a, options);
+    }
     // T38: a pad short of spokes gets traces into its fill (SpokeTraces, -Dwe.planes.spokeTraces)
     if (SpokeTraces.ON && !r.stopped) {
       r = SpokeTraces.apply(board, r);

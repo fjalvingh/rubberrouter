@@ -648,6 +648,12 @@ public final class Context {
     if (copper.isEmpty()) {
       return false;
     }
+    Map<Integer, Integer> groups = keptGroups(board, netId, copper);
+    return groups.size() >= 2 && Set.copyOf(groups.values()).size() == 1;
+  }
+
+  /** The pads of net {@code netId} -> a number for the piece of copper each is on: their own, touching, and {@code copper}. */
+  public static Map<Integer, Integer> keptGroups(Board board, int netId, List<Obstacle> copper) {
     Map<Integer, Pad> byId = new HashMap<>();
     for (Pad p : board.pads) {
       byId.put(p.padId, p);
@@ -657,9 +663,6 @@ public final class Context {
       if (p.netId == netId && p.terminal()) {
         ps.add(p);
       }
-    }
-    if (ps.size() < 2) {
-      return false;
     }
     List<Pad> stands = new ArrayList<>();
     for (Pad p : ps) {
@@ -676,12 +679,11 @@ public final class Context {
       int b = root(group, t[1]);
       group[Math.max(a, b)] = Math.min(a, b);
     }
+    Map<Integer, Integer> out = new LinkedHashMap<>();
     for (int i = 0; i < group.length; i++) {
-      if (root(group, i) != 0) {
-        return false;
-      }
+      out.put(ps.get(i).padId, root(group, i));
     }
-    return true;
+    return out;
   }
 
   /**
