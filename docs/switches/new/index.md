@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.ends.own`](../widths/index.md#we-ends-own) | off | candidate | Each pad narrows the wide trace that ends on it for itself; no other pad of its net does. |
 | [`we.lastTry`](../drawing/index.md#we-lasttry) | off | candidate | When the board is finished and tidied, each connection still open is tried once more round the copper as it is drawn. |
 
 ## 2026-12-23

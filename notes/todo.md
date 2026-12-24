@@ -25,8 +25,8 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
   `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2).
-- **Now:** the report is done (`plan.Thin`: every narrow run that matters, with place, resistance and current).
-- **Next:** the three causes as a switch, off; the reviewer measures the result. Kin of T4 (the one via at F1) and T7.
+- **Now:** the report is done (`plan.Thin`); the width is built (`we.ends.own`, off): each pad an end area of its own width.
+- **Next:** five whole mainboards with it on; then the reviewer measures the result. Kin of T4 (the one via at F1) and T7.
 - **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
 - **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
 

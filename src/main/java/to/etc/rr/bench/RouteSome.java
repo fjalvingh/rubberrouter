@@ -66,6 +66,9 @@ public final class RouteSome {
     Ses.writeSes(p.design(), r, ses, true);
     System.out.println(r.stats.routed + "/" + r.stats.connections + " routed, " + r.stats.vias + " vias, dog-bones: " + r.stats.dogboned + ", necked: " + r.stats.necked + ", " + r.stats.timeTotal + " s");
     System.out.println("branched: " + r.stats.branched);
+    for (var runs : to.etc.rr.plan.Thin.byNet(Cli.thin(p.design(), r)).values()) {
+      System.out.println("  narrower than its class: " + to.etc.rr.plan.Thin.line(runs, board, Integer.MAX_VALUE));
+    }
     for (Router.Raced x : r.stats.race) {
       System.out.println("  variant " + x.variant() + ": open " + x.key().open() + ", violations " + x.key().violations() + ", vias " + x.key().vias());
     }

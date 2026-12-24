@@ -395,7 +395,7 @@ public final class Router {
       necked = n.said();
       remarks.addAll(n.remarks());
       if (options.ends) {
-        Necked e = ends(board);
+        Necked e = ENDS_OWN ? endsOwn(board, workers, a.maps) : ends(board);
         board = e.board();
         endsNarrowed = e.ends();
         necked = necked.isEmpty() ? e.said() : e.said().isEmpty() ? necked : necked + "; " + e.said();
@@ -451,7 +451,7 @@ public final class Router {
     // the plane pads that got none: a trace each to a via of its net that stands in the plane
     List<Context.NetPair> branches = List.of();
     if (options.branches && !whyFirst.isEmpty()) {
-      Branched b = branches(board, whyFirst, toHave);
+      Branched b = branches(board, whyFirst, toHave, ENDS_OWN);
       board = b.board();
       branches = b.pairs();
     }
@@ -1592,11 +1592,11 @@ public final class Router {
    * nets as routed ({@code Board.branchNets}); the input is not changed.
    */
   public static Branched branches(Board board, List<Diagnosis.Open> left) {
-    return branches(board, left, Set.of());
+    return branches(board, left, Set.of(), ENDS_OWN);
   }
 
   /** As {@link #branches(Board, List)}; the pads {@code toHave} count as in their plane too (they are to get a via). */
-  static Branched branches(Board board, List<Diagnosis.Open> left, Set<Integer> toHave) {
+  static Branched branches(Board board, List<Diagnosis.Open> left, Set<Integer> toHave, boolean ownEnds) {
     Rules rules = board.rules;
     Map<Integer, Pad> byId = new HashMap<>();
     Map<Integer, List<Pad>> standing = new LinkedHashMap<>();
@@ -1619,6 +1619,7 @@ public final class Router {
     List<Context.NetPair> pairs = new ArrayList<>();
     Map<Integer, List<Geometry>> zones = new LinkedHashMap<>();
     Map<Integer, Double> least = new LinkedHashMap<>();
+    Map<Integer, Map<OwnEnd, List<Geometry>>> own = new LinkedHashMap<>(); // (with ENDS_OWN: per net, each width's areas)
     for (Diagnosis.Open o : left) {
       Pad pad = byId.get(o.src());
       if (pad == null || !o.planePad() || !pad.terminal()) {
@@ -1643,6 +1644,11 @@ public final class Router {
       org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
       zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(endZone(board, pad, width));
       zones.get(pad.netId).add(best.isVia ? Geo.buffer(best.shape, width) : endZone(board, best, width));
+      if (ownEnds) {
+        for (Pad p : List.of(pad, best)) {
+          own(board, p, width, byId, own.computeIfAbsent(pad.netId, k -> new LinkedHashMap<>()));
+        }
+      }
       least.merge(pad.netId, endWidth(board, pad, Math.min(Math.min(box.getWidth(), box.getHeight()), rules.viaDiameter(pad.netId))), Math::min);
       if (!best.isVia) {
         org.locationtech.jts.geom.Envelope other = best.shape.getEnvelopeInternal();
@@ -1660,6 +1666,18 @@ public final class Router {
       for (var e : zones.entrySet()) {
         int n = e.getKey();
         double to = least.get(n);
+        if (ownEnds && l.areas.size() + own.get(n).size() <= 63) {
+          for (var w : own.get(n).entrySet()) {
+            int bit =
+                l.area(
+                    "branches of " + board.netNames.getOrDefault(n, "net " + n) + " at " + Num.g(w.getKey().width()),
+                    org.locationtech.jts.operation.union.UnaryUnionOp.union(w.getValue()),
+                    w.getKey().on().isEmpty() ? null : w.getKey().on());
+            l.ends.put(bit, new Locals.End(Set.of(n), w.getKey().width()));
+            any = true;
+          }
+          continue;
+        }
         if (l.areas.size() >= 63 || rules.width(n) < ENDS * to) {
           continue;
         }
@@ -1678,6 +1696,38 @@ public final class Router {
       }
     }
     return new Branched(out, pairs);
+  }
+
+  /**
+   * T66 ({@code -Dwe.ends.own=true} on): a pad narrows the wide trace that ends on it, and no other pad of its net
+   * does. Without it {@link #ends} gives pads whose areas nearly touch the narrowest one's width (a fuse
+   * the width of the divider's resistor beside it), and {@link #branches} gives every join of a plane net that of the net's
+   * narrowest one, wherever on the board that is, and no more than its via's diameter all along.
+   */
+  static final boolean ENDS_OWN = "true".equals(System.getProperty("we.ends.own"));
+
+  /** The width of a trace's end and the layers it holds on (none: every layer). */
+  private record OwnEnd(double width, Set<Integer> on) {}
+
+  /**
+   * Adds the area in which a join {@code width} wide of {@code p}, a pad or a via, is narrower for it: at a pad as {@link
+   * #ends} has it, on its layers; at a via its diameter, as near as the round end of the wide trace would stand out of it.
+   */
+  private static void own(Board board, Pad p, double width, Map<Integer, Pad> byId, Map<OwnEnd, List<Geometry>> into) {
+    org.locationtech.jts.geom.Envelope box = p.shape.getEnvelopeInternal();
+    double side = Math.min(box.getWidth(), box.getHeight());
+    double to = endWidth(board, p, side);
+    if (to >= width - 1e-9 || width < ENDS * to && !squeezed(board, p, side, width)) {
+      return;
+    }
+    if (!p.isVia) {
+      Double row = rows(board, board.pads.stream().filter(q -> q.netId == p.netId).map(q -> q.padId).toList(), byId, width).get(p.padId);
+      if (row != null && width < ENDS * row && !(pinched(board, p) > 1e-9)) {
+        return; // (a pin of a row, which the trace may lie across: as ends)
+      }
+    }
+    into.computeIfAbsent(new OwnEnd(to, p.layers == null || p.isVia ? Set.of() : Set.copyOf(p.layers)), k -> new ArrayList<>())
+        .add(p.isVia ? Geo.buffer(p.shape, width / 2.0 + 0.01) : endZone(board, p, width));
   }
 
   /** How much wider than the pads it ends on a trace must be for {@link #ends} to narrow it there. */
@@ -1954,6 +2004,103 @@ public final class Router {
    * where no net needs it.
    */
   public static Necked ends(Board board) {
+    return ends(board, n -> false);
+  }
+
+  /**
+   * {@link #ends} with {@link #ENDS_OWN}: a net's pads each narrow it for themselves, if it can be joined so. In a tight
+   * place it was the narrowest pad's width all round that let a net through (EXT_IN of the mainboard among its small
+   * parts); so each net it makes a difference to is laid alone on the empty board both ways, and has its pads'
+   * own widths only where no more of it is open then.
+   */
+  static Necked endsOwn(Board board, Integer workers, MapBuilder maps) {
+    Necked merged = ends(board, n -> false);
+    Necked own = ends(board, n -> true);
+    Set<Integer> differ = new java.util.TreeSet<>();
+    for (List<EndNarrowed> of : List.of(merged.ends(), own.ends())) {
+      for (EndNarrowed e : of) {
+        differ.add(e.net());
+      }
+    }
+    differ.removeIf(n -> widthsOf(merged, n).equals(widthsOf(own, n)));
+    if (differ.isEmpty()) {
+      return merged;
+    }
+    Map<Integer, Integer> had = openAlone(merged.board(), differ, workers, maps);
+    Map<Integer, Integer> has = openAlone(own.board(), differ, workers, maps);
+    Set<Integer> better = new HashSet<>();
+    for (int n : differ) {
+      if (has.get(n) <= had.get(n)) {
+        better.add(n);
+      }
+    }
+    return better.isEmpty() ? merged : better.size() == differ.size() ? own : ends(board, better::contains);
+  }
+
+  /** The width each pad of a net has its end area at. */
+  private static Map<Integer, Double> widthsOf(Necked n, int net) {
+    Map<Integer, Double> out = new java.util.TreeMap<>();
+    for (EndNarrowed e : n.ends()) {
+      if (e.net() == net) {
+        for (int p : e.pads()) {
+          out.merge(p, e.to(), Math::min);
+        }
+      }
+    }
+    return out;
+  }
+
+  /** How many connections of each net are open (with those of pads no trace reaches) when it is laid alone on the empty board. */
+  private static Map<Integer, Integer> openAlone(Board board, Set<Integer> nets, Integer workers, MapBuilder maps) {
+    List<Layer> layers = layers(board, workers, maps);
+    Context.Decomposed d = Context.decompose(board, layers);
+    List<Context.NetPair> pairs = new ArrayList<>();
+    for (Context.NetPair p : d.pairs()) {
+      if (nets.contains(p.net())) {
+        pairs.add(p);
+      }
+    }
+    Map<Integer, Integer> out = new HashMap<>();
+    for (int n : nets) {
+      out.put(n, 0);
+    }
+    for (int p : d.buried()) {
+      Pad q = board.pad(p);
+      if (q != null && nets.contains(q.netId)) {
+        out.merge(q.netId, 1, Integer::sum);
+      }
+    }
+    if (pairs.isEmpty()) {
+      return out;
+    }
+    Context ctx =
+        new Context(board, layers, pairs, CostParams.forMap(layers.get(0).pmap, Map.of()), new Options(), 0, workers, null, null);
+    for (int n : nets) {
+      Set<Integer> others = new HashSet<>();
+      List<Integer> of = new ArrayList<>();
+      for (var e : ctx.conns.entrySet()) {
+        if (e.getValue().parent == null) {
+          if (e.getValue().netId == n) {
+            of.add(e.getKey());
+          } else {
+            others.add(e.getKey());
+          }
+        }
+      }
+      Ripup.fill(ctx, others);
+      for (int w : of) {
+        if (ctx.unrouted.contains(w)) {
+          out.merge(n, 1, Integer::sum);
+        } else {
+          ctx.rip(w);
+        }
+      }
+    }
+    return out;
+  }
+
+  /** As {@link #ends(Board)}; the pads of the nets {@code ownOf} takes each narrow their net for themselves ({@link #ENDS_OWN}). */
+  static Necked ends(Board board, java.util.function.IntPredicate ownOf) {
     Rules rules = board.rules;
     if (rules.minWidth == 0.0 || (rules.locals == null && !ENDS_ALWAYS)) {
       return new Necked(board, "");
@@ -2010,7 +2157,7 @@ public final class Router {
         padOf.computeIfAbsent(on, k -> new ArrayList<>()).add(id);
       }
       for (var e : zones.entrySet()) {
-        // the areas that touch or nearly do (closer than the trace is wide) are one, at the
+        // (without ENDS_OWN) the areas that touch or nearly do (closer than the trace is wide) are one, at the
         // narrowest of their ends; one apart from the others has its own width (C54-1 of EXT_5V is
         // not as narrow as U10-6, 10 mm away)
         List<Geometry> zs = e.getValue();
@@ -2023,7 +2170,9 @@ public final class Router {
         }
         for (int i = 0; i < k; i++) {
           for (int j = i + 1; j < k; j++) {
-            if (zs.get(i).getEnvelopeInternal().distance(zs.get(j).getEnvelopeInternal()) < width
+            if (ownOf.test(n)
+                ? es.get(i).equals(es.get(j)) && ps.get(i).equals(ps.get(j)) // (one area for all of a width, however far apart)
+                : zs.get(i).getEnvelopeInternal().distance(zs.get(j).getEnvelopeInternal()) < width
                 && zs.get(i).distance(zs.get(j)) < width) {
               int ri = find(root, i);
               int rj = find(root, j);
