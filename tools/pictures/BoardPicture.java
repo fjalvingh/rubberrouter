@@ -28,6 +28,11 @@ import to.etc.rr.io.Dsn;
  * that part of the board, mm in the DSN's coordinates (y up); PART: only the surroundings of the pads of that
  * part (its reference), MARGIN mm round them (default 2).
  *
+ * <p>{@code --zones} as the first argument draws the zones as well, each layer's with that layer and in its
+ * colour, faint: the zone's outline inside the board, open round every pad, trace and via of another net by the
+ * board's clearance. About what the fill will be, to show where a trace or a via ends in a zone's copper; the pads
+ * of the zone's own net are drawn joined all round, without their thermal spokes.
+ *
  * <p>Small, since a page loads it whole: one path for all traces of one layer and width, a unit of 0.01 mm
  * and whole numbers only, each point given by its distance from the one before, round things as a line of no
  * length with round ends, and no titles ({@code viz.Svg}, the router's own picture, has those).
@@ -45,11 +50,18 @@ public final class BoardPicture {
   private final Envelope view;
   private final StringBuilder out = new StringBuilder();
 
+  /** Whether the zones are drawn ({@code --zones}). */
+  private boolean zones;
+
   private BoardPicture(Envelope view) {
     this.view = view;
   }
 
   public static void main(String[] a) throws Exception {
+    boolean zones = a.length > 0 && a[0].equals("--zones");
+    if (zones) {
+      a = Arrays.copyOfRange(a, 1, a.length);
+    }
     Board board = Dsn.readDsn(a[0]).board;
     Check.Session session = Check.readSession(a[1]);
     int width = a.length > 3 ? Integer.parseInt(a[3]) : 1400;
@@ -66,7 +78,9 @@ public final class BoardPicture {
       }
       view.expandBy(a.length > 5 ? Double.parseDouble(a[5]) : 2.0);
     }
-    String svg = new BoardPicture(view).draw(board, session, width);
+    BoardPicture picture = new BoardPicture(view);
+    picture.zones = zones;
+    String svg = picture.draw(board, session, width);
     Files.writeString(Path.of(a[2]), svg, StandardCharsets.UTF_8);
     System.out.printf(
         Locale.ROOT, "%s: %d kB, x %.1f to %.1f, y %.1f to %.1f mm, %d vias on the board%n",
@@ -93,8 +107,12 @@ public final class BoardPicture {
     }
     path("fill=\"#3a1717\" stroke=\"#a03535\" stroke-width=\"8\"", d);
 
-    // the traces, the bottom first and the top last; all of one layer and width in one path
     int last = board.layers.size() - 1;
+    // the zones under everything, the bottom's first: the traces of every layer stay as clear as without them
+    for (int layer = last; zones && layer >= 0; layer--) {
+      zones(board, session, layer, layer == 0 ? TOP : layer == last ? BOTTOM : INNER[(layer - 1) % INNER.length], w, h);
+    }
+    // the traces, the bottom first and the top last; all of one layer and width in one path
     for (int layer = last; layer >= 0; layer--) {
       String colour = layer == 0 ? TOP : layer == last ? BOTTOM : INNER[(layer - 1) % INNER.length];
       Map<Long, StringBuilder> byWidth = new TreeMap<>();
@@ -137,6 +155,89 @@ public final class BoardPicture {
     dots(VIA, round);
     dots("#121212", holes);
     return out.append("</svg>\n").toString();
+  }
+
+  /**
+   * The zones of one layer, faint in the layer's colour: each net's outlines inside the board, through a mask that
+   * is black where a pad, a trace or a via of another net stands, grown by the board's clearance. The painting does
+   * the cutting; nothing is computed but the outline inside the board.
+   */
+  private void zones(Board board, Check.Session session, int layer, String colour, long w, long h) {
+    java.util.Set<Integer> nets = new java.util.TreeSet<>();
+    for (to.etc.rr.board.Pour p : board.pours) {
+      if (p.layer() == layer) {
+        nets.add(p.net());
+      }
+    }
+    long gap = units(2 * board.rules.clearance);
+    for (int net : nets) {
+      String name = board.netNames.get(net);
+      StringBuilder area = new StringBuilder();
+      for (to.etc.rr.board.Pour p : board.pours) {
+        if (p.layer() != layer || p.net() != net) {
+          continue;
+        }
+        org.locationtech.jts.geom.Geometry in = p.outline().intersection(board.outline);
+        for (int i = 0; i < in.getNumGeometries(); i++) {
+          if (in.getGeometryN(i) instanceof Polygon part && seen(part.getEnvelopeInternal())) {
+            ring(area, part.getExteriorRing());
+            for (int k = 0; k < part.getNumInteriorRing(); k++) {
+              ring(area, part.getInteriorRingN(k));
+            }
+          }
+        }
+      }
+      if (area.isEmpty()) {
+        continue;
+      }
+      // what of other nets stands on this layer: the traces by their width, the pads, the vias
+      Map<Long, StringBuilder> lines = new TreeMap<>();
+      Map<Long, long[]> ends = new TreeMap<>();
+      for (Check.Wire x : session.wires()) {
+        if (!x.layer().equals(board.layers.get(layer)) || x.net().equals(name)) {
+          continue;
+        }
+        Envelope e = new Envelope();
+        for (double[] q : x.points()) {
+          e.expandToInclude(q[0], q[1]);
+        }
+        e.expandBy(x.width() + board.rules.clearance);
+        if (seen(e)) {
+          long t = units(x.width()) + gap;
+          StringBuilder to = lines.computeIfAbsent(t, k -> new StringBuilder());
+          ends.put(t, x.centre() == null ? line(to, x.points(), ends.get(t)) : arc(to, x.points(), x.centre(), ends.get(t)));
+        }
+      }
+      StringBuilder shapes = new StringBuilder();
+      Map<Long, StringBuilder> round = new TreeMap<>();
+      for (Pad p : board.pads) {
+        if (p.netId == net || !p.on(layer) || !seen(p.shape.getEnvelopeInternal())) {
+          continue;
+        }
+        double r = radius(p.shape);
+        if (r > 0) {
+          dot(round, 2 * r + 2 * board.rules.clearance, p.shape.getEnvelopeInternal().centre().x, p.shape.getEnvelopeInternal().centre().y);
+        } else {
+          ring(shapes, p.shape.getExteriorRing());
+        }
+      }
+      for (Check.Via v : session.vias()) {
+        double size = v.diameter() > 0 ? v.diameter() : board.rules.viaDiameter;
+        if (!v.net().equals(name) && seen(new Envelope(v.x() - size, v.x() + size, v.y() - size, v.y() + size))) {
+          dot(round, size + 2 * board.rules.clearance, v.x(), v.y());
+        }
+      }
+      String id = "z" + layer + "n" + net;
+      out.append("<mask id=\"").append(id).append("\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"").append(w).append("\" height=\"").append(h)
+          .append("\"><rect width=\"").append(w).append("\" height=\"").append(h).append("\" fill=\"#fff\"/>\n");
+      out.append("<g fill=\"none\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n");
+      lines.forEach((t, d) -> path("stroke-width=\"" + t + "\"", d));
+      round.forEach((t, d) -> path("stroke-width=\"" + t + "\"", d));
+      out.append("</g>\n");
+      path("fill=\"#000\" stroke=\"#000\" stroke-linejoin=\"round\" stroke-width=\"" + gap + "\"", shapes);
+      out.append("</mask>\n");
+      path("fill=\"" + colour + "\" fill-rule=\"evenodd\" opacity=\".22\" mask=\"url(#" + id + ")\"", area);
+    }
   }
 
   /** The pads of the bottom only ({@code below}), or all others: the round ones by their size, the rest as they are. */
