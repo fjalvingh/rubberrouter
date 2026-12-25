@@ -1335,3 +1335,11 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   placement of before 2026-12-24) is the user's to decide first.
 - **18:31: cparti with `we.ends.shared` on and off started on chatelet**, seeds 0, 1 and 2, one run at a time in 8 GB beside the queue (`chatelet:rr-t78/cparti.sh`, `cparti/on-s*`, `off-s*`, the jar `rr-h.jar`, heat 4; checkpoints, the script
   started again goes on). It decides whether sharing costs connections on cparti (8 end areas to 6), by KiCad's count over the three seeds; six runs of about an hour.
+- **18:50: MF13 decided: the benchmark mainboard stays as it is** (`decisions.md`). The reviewer is told; a board of its own it routes itself. A scratch export of the omnibone board of c5f8aad, made before the user's word was clear
+  (`runs/day25/mf13`), is deleted; nothing in `boards-large/` was touched. MF9 to MF12 and MF14 to MF16 are not answered yet.
+- **19:00: the second findings answered** (the user: "Do 1, then 2"), in the reviewer's file (the table and D9 to D16). From the log of the run the reviewed board comes from (`chatelet:rr-t43/runs-lasttry/mb-s0`): of the nine
+  open connections six say "it has room by the count of the gaps, but its trace broke a rule there", short by 0.012 to 0.064 mm (Q-S5-7 twice, G-S6-8, DBG6: spacing 0.3385 to 0.3389 where 0.351; SB15 0.2909 where 0.316; EN_EXT 0.2374
+  where 0.301 with pad U10-5, then laid by the last try and taken off for parting EXT_IN's pour); two have no room between vias at J1603. New items T80 (MF9), T81 (MF10), T82 (MF16's holes: `tools/import_ses.py` sets a hole only where
+  the import left none, and KiCad now carries the marked one); MF11 is T69's "also", MF12 T68's, MF14 T79's measure, MF15 T58 and T26. No place set for the new ones.
+- **19:00: T78 into `main`** (the user: "Yes", to committing it on `t78`, merging the day's `main` into it and bringing it in once the check passes; not pushed). The code is 42599bd, the merge with the placement's work 9df7676. `tools/check.sh`
+  on the combined version (`runs/t78/check-merged`): 552 tests, 0 failed, the plugin's tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded. The notes written after it change no code.

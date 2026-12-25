@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T80**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T83**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
+- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git).
 
 | Group | Items, in order |
 |---|---|
 | [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76, T79 |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76, T79 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -61,7 +61,8 @@ Each is judged by runs on the old boards and the new.
 - **Next:** the mainboard and cparti whole with it on (chatelet, after T17); then the default.
   Small: a pour drawn with a strip narrower than its own least width, nothing cut from it, still counts as one piece (`Pours.cut`; R7).
 - **Also (the user, 2026-12-25):** a trace that ends on such a zone overlaps it over the trace's full width. Test place: EXT_5V's zone at U10 and the 2 mm trace
-  to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5).
+  to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5). MF11 of the second findings; under way as a pass on the
+  finished board (the user, 2026-12-25).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
 
 ### T68. The laying of the pairs: chance and detours
@@ -72,7 +73,7 @@ Each is judged by runs on the old boards and the new.
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it comes in from chosen so that its
   leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed (their suggestion): each pair laid once more by itself, the others standing, without its necks and from any side, kept if it is better; the lengths tuned
   after that. Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying at the end leaves pairs alone. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`; `18-review-3.md` 2026-12-25, T7's findings 26 and 27).
-- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24.
+- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24. The narrow pairs are MF12 of the second findings (74 mm at 0.1 mm, the reference 35).
 
 ### T60. Pairs that shut in the pins of a plain part
 
@@ -185,6 +186,30 @@ The order from before the review. Where these fall among group 1 is not set.
 
 Open, but the agreed order does not name them.
 
+### T80. Open connections that had a way, and pins left with nothing
+
+- **What:** on the mainboard reviewed (seed 0, 8 open) six of nine open connections had a way by the count of the gaps and lost it in the drawing, the trace 0.012 to 0.064 mm nearer its
+  neighbour than asked; two of them are gates left floating, between pads 0.7 to 5.7 mm apart (MF9). Copper of a failed try stays on the board (43 mm of DBG6), and the report does not
+  set apart an open connection that leaves a pin with nothing joined at all.
+- **Next:** the report line first (cheap). Then why the drawing loses a hundredth where the neighbour could move (kin of T9), and the dead copper the tidying does not see.
+- **Done when:** none open shorter than 6 mm on a whole mainboard (the reviewer's interim measure).
+- **See:** `runs/day25/findings-2/mainboard-findings-2.md` MF9, D9.
+
+### T81. A supply's main path: few changes of layer, and its end on the pad
+
+- **What:** the 5 V feed of the mainboard reviewed changes layer five times, the last four to pass a few thin traces, and ends in the thin inner strip 26 mm from the finger it feeds:
+  117 mV at 3.4 A where the reference has 52 (MF10). No net is laid before another for its width, and a plane counts as ideal wherever it is entered.
+- **Next:** not looked into. Both answers change the routing: whole runs.
+- **Done when:** the feed has at most two changes of layer and ends on a finger or beside one; fingers to F1 27 mOhm or less at 2.0 mm, the strip counted as a grid (`planeres.py`).
+- **See:** `mainboard-findings-2.md` MF10, D10.
+
+### T82. Small things of the second findings
+
+- **What:** the mark on a via's hole (0.001 um more, T73) reaches the board through `tools/import_ses.py`, which sets a hole only where the import left none: 65 holes of 0.250001 mm,
+  two drill tools (MF16). For the user: whether a decoupling capacitor's branch may be long (C1510 on 10 mm of thin track: right by width).
+- **Next:** the import takes the mark off.
+- **See:** `mainboard-findings-2.md` MF16, D16.
+
 ### T2. A cleanup pass
 
 - **What:** straighten traces that meander, and take out vias a trace no longer needs. Kin of T26.
@@ -249,7 +274,8 @@ Open, but the agreed order does not name them.
 
 - **What:** a pad's via to its plane stands 0.05 mm from the pad (`Fanout.GAP`), which leaves no solder mask between them (E5, left over from T4; the vias T4 adds
   keep 0.1 mm).
-- **Next:** the gap from the board's mask rules; it moves vias before the routing, so it is judged by runs.
+- **Next:** the gap from the board's mask rules; it moves vias before the routing, so it is judged by runs. And which stage set a +1V0 via 0.14 mm into the pad of ball U1-L11.
+- **Done when:** `via_in_pad.py` (the reviewer's, `runs/day25/findings-2`) counts 2 or fewer vias over a pad's edge and none at a ball of U1; 13 on the board reviewed (MF14).
 
 ### T35. The board tidied when drawn: what is left
 

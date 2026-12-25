@@ -392,3 +392,7 @@ the day has the reasons and the measurements.
   "Make T4 default and commit".
 - 2026-12-25, **`ends.own` taken out, T66 closed**. The user: "If the problem of the too narrow traces is already solved by T66 then definitely take it out." (T16 is what solves it, on
   six mainboards; T66 is what is taken out.)
+- 2026-12-25, **the benchmark mainboard stays as it is** (MF13 of the reviewer's second findings: the "Pairs on F.Cu" rule in its rule file, or today's omnibone board as a second board). The user: "I do not want to replace the
+  existing mainboard; everything gets judged by it. The one currently under omnibone stands by itself, and is not a reference." And: "Leave everything as is. If the reviewer wants to review its new board with the new router it needs to
+  route it by itself, that is not our task here." So `boards-large/omnibone-mainboard.*` is not changed, no rule is added to it, and the omnibone board of today is no board of ours. (The question had been put to the user as a
+  replacement, which the reviewer had not asked; a request of another session is put in its own words.)
