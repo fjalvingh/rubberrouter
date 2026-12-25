@@ -14,7 +14,6 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
-| <a id="we-ends-own"></a>`we.ends.own` | off | candidate | Each pad narrows the wide trace that ends on it for itself; no other pad of the net does ([below](#each-pad-its-own-width-endsown)). |
 | <a id="we-endsleast"></a>`we.endsLeast` | on | default | Such an end may be as narrow as the board's least width, not only down to the board's own trace width (PCBWorld 0071: every trace 2 mm, a pad of 1.9 mm). |
 | <a id="we-neckshut"></a>`we.neckShut` | on | default | Where a part's pads cannot be reached at the default width, the nets that end inside its courtyard are narrowed there: halfway to the board's least width if that reaches them, else to it (PCBWorld 0024). `Router.neckShut`. |
 | <a id="we-ringapart"></a>`we.ringApart` | off | out | With `neckShut`: the pads of one net on such a part are each joined from outside it, not to each other (0024's ring of four ground bars). The pairs change, the routes still run bar to bar. Not solved. |
@@ -30,21 +29,6 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 wider than the pad, the cap stands out of the pad on both sides, and a trace that passes the pad at its
 clearance from the *pad* is too near the *cap*. `Router.ends` narrows the trace near the pad to the pad's width.
 `endsAlways` does that on every board; `endsLeast` lets the end go below the board's normal trace width.
-
-### Each pad its own width: `ends.own`
-
-Where two pads of a net stand near each other, `Router.ends` takes their two areas as one, at the width of the
-narrower pad. "Near" grows with the trace: on a 2 mm supply a fuse's pad of 1.26 mm got the 0.81 mm of a
-divider's resistor 4 mm beside it, and the whole board's current went through that. The joins of a plane net were
-worse: every one of them had the width of the net's narrowest pad, wherever on the board that is (a
-regulator's output on the mainboard 0.335 mm wide, for a pin 95 mm away), and at most its via's diameter.
-
-With `-Dwe.ends.own=true` each pad narrows the trace for itself, and a via only right beside it. In a tight place
-the common narrow width can be what lets a net through at all, so each net it makes a difference to is laid
-alone on the empty board both ways first, and keeps the common width if more of it is open with its own.
-
-On the mainboard's power nets routed alone: the fuse's feed from 7.3 mm at 0.8 mm wide to 1.4 mm (what is left is at its
-via), the fuse's other side at the fuse's own width, the regulator's output at its class's 0.6 mm. Whole boards are still to be run.
 
 ### Wide again where there is room: `widen`
 

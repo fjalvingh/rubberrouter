@@ -25,7 +25,6 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.ends.own`](../widths/index.md#we-ends-own) | off | candidate | Each pad narrows the wide trace that ends on it for itself; no other pad of its net does. |
 | [`we.pours.join`](../planes/index.md#we-pours-join) | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. |
 | [`we.lastTry`](../drawing/index.md#we-lasttry) | off | candidate | When the board is finished and tidied, each connection still open is tried once more round the copper as it is drawn. |
 
