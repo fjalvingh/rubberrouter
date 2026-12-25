@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T77**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T78**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
@@ -80,9 +80,9 @@ Each is judged by runs on the old boards and the new.
 - **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
   them "no room for a via site at this point of the triangle" (`topo.Sites`).
 - **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
-- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off): on stored runs at most one connection more (the mainboard on four seeds of five), a pour never cut.
-- **Next:** whole runs with it on (queued on chatelet after T63's: the mainboard, Glasgow, CPArti), then the user's word on the default.
-- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17".
+- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off): on three whole mainboards two or three connections more a run, KiCad no error, a pour never cut.
+- **Next:** seeds 1 and 2, Glasgow and CPArti (last in chatelet's queue), the suite with it on, then the user's word on the default.
+- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17"; 2026-12-24 21:39.
 
 ### T4. Vias by current at plane pads
 
@@ -283,11 +283,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
   1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
-- **Now:** built; cm5io over six seeds a clear gain, most with `.vias`. The mainboard, five seeds, runs since
-  2026-12-24 09:50 (`chatelet:rr-t43/runs-mbown`).
-- **Next:** the mainboard over several seeds with `.vias`, before it can be the default; and some runs of it perturbed
-  (`bench.Perturb`): its seeds all lay the pairs alike, so five seeds are one draw of the laying.
-- **See:** `notes/18-review-3.md` 2026-12-23, "T63".
+- **Now:** built; cm5io over six seeds a clear gain, most with `.vias`. The mainboard with `.vias`,
+  three seeds: a loss (3 to 4 more open), and it is this switch, not T62.
+- **Next:** why the mainboard loses by it; not a default as it is.
+- **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 21:39.
 
 ## 4. Lower
 

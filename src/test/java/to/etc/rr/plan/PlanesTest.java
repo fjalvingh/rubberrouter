@@ -69,6 +69,44 @@ class PlanesTest {
   }
 
   /**
+   * T77: a via kept on the board joins the pour on the front to the plane under it, as it does in the
+   * CAD tool; and the pad it stands beside, joined to it by a kept trace, needs no via of its own.
+   */
+  @Test
+  void aKeptViaJoinsAPourToThePlaneUnderIt() {
+    Board b = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+    b.netNames = Map.of(PLANE, "PLANE");
+    b.pads.add(Pad.rect(0, 5, 10, 1, 1, PLANE, 0, "A", Set.of(0)));
+    b.pads.add(Pad.rect(1, 25, 10, 1, 1, PLANE, 0, "B", null));
+    b.pads.add(Pad.rect(2, 15, 10, 1, 1, PLANE, 0, "C", Set.of(0)));
+    // a small pour round A on the front; the plane on the back
+    b.pours = new ArrayList<>(List.of(new Pour(PLANE, 0, Geo.box(3, 8, 8, 12)), new Pour(PLANE, 1, Geo.box(1, 1, 29, 19))));
+    b.planeNets = new LinkedHashSet<>(Set.of(PLANE));
+    Pad c = b.pads.get(2);
+    assertEquals(3, Planes.count(b, b, Map.of(), Map.of(), Map.of(), Map.of()).get(0).groups());
+    assertEquals(false, Fanout.covered(b, c));
+
+    b.obstacles.add(kept(Geo.buffer(Geo.point(7, 10), 0.3), null)); // (a via in the small pour)
+    // (the DSN reader sets a pour of a single pad apart: it is filled all the same)
+    b.loosePours = new ArrayList<>(List.of(b.pours.get(0)));
+    b.pours.remove(0);
+    assertEquals(2, Planes.count(b, b, Map.of(), Map.of(), Map.of(), Map.of()).get(0).groups());
+    b.obstacles.add(kept(Geo.buffer(Geo.line(List.of(new double[] {15, 10}, new double[] {17, 10})), 0.1), Set.of(0)));
+    assertEquals(false, Fanout.covered(b, c), "a kept trace by itself leads to no plane");
+    b.obstacles.add(kept(Geo.buffer(Geo.point(17, 10), 0.3), null));
+    assertTrue(Fanout.covered(b, c), "its kept trace ends at a kept via in the plane");
+    Planes.Count joined = Planes.count(b, b, Map.of(), Map.of(), Map.of(), Map.of()).get(0);
+    assertEquals(1, joined.groups(), "cut off: " + joined.cut());
+    assertEquals(List.of(), Fanout.lonely(b));
+  }
+
+  private static to.etc.rr.board.Obstacle kept(org.locationtech.jts.geom.Geometry g, Set<Integer> layers) {
+    to.etc.rr.board.Obstacle o = new to.etc.rr.board.Obstacle((org.locationtech.jts.geom.Polygon) g, PLANE, layers);
+    o.wired = true;
+    return o;
+  }
+
+  /**
    * A gap in a wall of traces narrower than the fill's least width is no copper: the wall cuts
    * although the fill's outline would pass.
    */

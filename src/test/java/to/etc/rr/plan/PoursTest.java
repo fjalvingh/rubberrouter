@@ -180,6 +180,25 @@ class PoursTest {
     assertTrue(s.said().contains("1 left to the fill (other nets' pads in them; routed as if not there): FLOOD"), s.said());
   }
 
+  /**
+   * What two pads over the border leave between them, narrower than the zone's least width, is no
+   * copper in the fill: the pour is two pieces, not one.
+   */
+  @Test
+  void aNeckNarrowerThanTheZonesLeastWidthIsNoCopper() {
+    for (double least : new double[] {0.1, 0.25}) {
+      Board b = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu"));
+      b.netNames = Map.of(ISLE, "ISLE", OTHER, "OTHER");
+      b.pads.add(Pad.rect(0, 5, 10, 1, 1, ISLE, 0, "A", Set.of(0)));
+      b.pads.add(Pad.rect(1, 15, 10, 1, 1, ISLE, 0, "B", Set.of(0)));
+      // (the pour 8 to 12 high; between the two pads 0.55 is free, less 0.2 of clearance a side: 0.15)
+      b.pads.add(Pad.rect(2, 10, 12, 1, 3.45, OTHER, 0, "O1", Set.of(0)));
+      b.pads.add(Pad.rect(3, 10, 8, 1, 3.45, OTHER, 0, "O2", Set.of(0)));
+      Pour pour = new Pour(ISLE, 0, Geo.box(3, 8.1, 17, 11.9), new Pour.Fill(0.0, least, 0.0, 0.0, Pour.Join.SOLID));
+      assertEquals(least < 0.15 ? 1 : 2, Pours.cut(b, pour).size(), "least width " + least);
+    }
+  }
+
   /** A pad walled in by its neighbours, closer than a trace needs: routed by way of its pour. */
   @Test
   void aWalledInPadIsRoutedThroughItsPour() {

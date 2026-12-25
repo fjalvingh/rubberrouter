@@ -152,12 +152,12 @@ user's.
 | Finding | Status | Maintainer's answer | Reviewer's check |
 |---|---|---|---|
 | MF1 | accepted | The laying does change with the board, and "9 of 9" on every seed is one draw (all 21 stored mainboard logs that name it say 9 of 9). The cause is not known. See D1 | Agreed: a perturbed set of the pair stage next, if the user places it |
-| MF2 | accepted | A fault, and wider than the finding: one 0.35 mm pin narrows every plane join of its net. The guess on the via is right for `BUS_5V`. See D2 | Both causes seen in the copper. `BUS_5V_F` explained, `+5V` withdrawn, the MGT rails lowered. See R2 |
-| MF3 | the rule kept to; crossings reported (T65) | Since 2026-12-24 the router keeps to the rule of D3: eight of nine on F.Cu, PCIE_REFCLK open (T67), detours (T68). Before: Not modelled (E9); no layer rule for pairs is read today. Form proposed: KiCad's own `disallow track` with a `layer`. See D3 | The proposed rule works in KiCad: reference 0 hits, `mbg-s0` 199. See R3 |
+| MF2 | accepted | A fault, and wider than the finding: one 0.35 mm pin narrows every plane join of its net. The guess on the via is right for `BUS_5V`. See D2 | Both causes seen in the copper. `BUS_5V_F` explained, `+5V` withdrawn, the MGT rails lowered. See R2 **Report: good, one gap. Width (off): the narrowing is gone on the power nets alone, but 25.8 mOhm; one via still carries it all. My 18 mOhm was wrong. See R6** |
+| MF3 | the rule kept to; crossings reported (T65) | Since 2026-12-24 the router keeps to the rule of D3: eight of nine on F.Cu, PCIE_REFCLK open (T67), detours (T68). Before: Not modelled (E9); no layer rule for pairs is read today. Form proposed: KiCad's own `disallow track` with a `layer`. See D3 | The proposed rule works in KiCad: reference 0 hits, `mbg-s0` 199. See R3 **Verified: the rule on a whole board, and the report. See R6** |
 | MF4 | accepted, the measure disputed | Known (T58). The ratio of 6 to 8 comes mostly from the 0.45 mm limit; at 0.55 mm it is 1.4 and 1.7. See D4 | Your objection holds; new measure proposed. See R4 |
-| MF5 | accepted | A fault, cause found: neither pour is a target for the routing. One thing is wrong: `EXT_5V` is reported, as pad U10-6. See D5 | Agreed. My "no entry in the list" was wrong: it is there by pad |
+| MF5 | accepted | A fault, cause found: neither pour is a target for the routing. One thing is wrong: `EXT_5V` is reported, as pad U10-6. See D5 | Agreed. My "no entry in the list" was wrong: it is there by pad **The name: verified. The pours (off): `EXT_5V` joined on the two nets alone; a whole board is owed. See R6** |
 | MF6 | known | T26, T11, T12. Not looked into again now. The tail (nets over 1.5 times) is a good measure, and T26 already counts Glasgow that way | Agreed |
-| MF7 | fixed (T65) | The dump has it (`status` 4, `stopped` true); `run_board.sh` prints only the exit status of `DumpRoute`, which is 0 by design. Fix: name both in the result line. See D7 | Agreed; edit the script once `s0-goon` has ended |
+| MF7 | fixed (T65) | The dump has it (`status` 4, `stopped` true); `run_board.sh` prints only the exit status of `DumpRoute`, which is 0 by design. Fix: name both in the result line. See D7 | Agreed; edit the script once `s0-goon` has ended **Verified. See R6** |
 
 ## Discussion
 
@@ -348,3 +348,52 @@ connections, two pairs unusable, a 5 V feed with nearly twice the resistance. MF
 
 The user has put these first in `notes/todo.md`: T65 (MF7, the net's name of MF5, the report of MF3), T66 (MF2), T67 (PCIE_REFCLK on F.Cu), T68 (MF1
 and the detours), T69 (MF5). R5 read; the 0.16 mm of `+5V` at Q2 goes with T66.
+
+### 2026-12-24, reviewer: R6, the fixes committed so far
+
+Up to b07ed7e. No router run was made: the code read, and stored results measured (finished sessions imported into copies).
+The benchmark board is unchanged, and all figures here are on it.
+
+**Verified**
+
+- **MF7 (T65).** The result line's code on stored runs: `fcu/s0b` and `s0` say STOPPED, `s0-goon` and `t67-09` do not.
+- **MF5's net name (T65).** `t67-09`'s log names U10-5 (/power/EXT_IN) and U10-6 (/power/EXT_5V).
+- **MF3 (eea8d17, T65).** `t67-09`, a whole board: 2590 pieces of pair tracks, all on F.Cu, no via, no hit of the rule in KiCad;
+  no crossing reported. The crossings you give for `mbg-s0` and `s0-goon` are the ones I counted. A change from F.Cu to B.Cu
+  also changes the reference plane, and is not told; small, since the pair's vias are.
+- **T73.** `t67-09.ses` imported by KiCad alone: 67 vias of 0.45 got a 0.30 hole (`+3V3` 34, `+1V0` 17, `MGTAVTT` 6, `+1V8` 5,
+  `MGTAVCC` 5). With the names 2080578 writes: none. So this board had the fault too, for anyone who used the plugin.
+
+**MF2, the report (968d0e4): good, one gap.** On `t67-09` it names every run of `power_width.py` but those as wide as their pad
+(`+5V` at U3 and Q2). **The gap:** `Thin` looks at `board.pours` only, not at `loosePours`. With `we.pours.join` on, a trace may
+end in a loose pour, and its narrow run then "leads to no pad" and is not told. Shown with a small board (0.5 mm on a 2 mm
+net: told with the pour in `pours`, not told in `loosePours`). `EXT_5V`'s pour is such a one: U10-6 is its only pad.
+
+**MF2, the width (71fcea6, off): works on the power nets alone, not yet enough.**
+
+| Power nets alone | Reference | Off | On |
+|---|---|---|---|
+| `BUS_5V_F`, F1 to Q2, narrowest / mOhm | 2.0 / 0.9 | 0.81 / 1.4 | 1.26 / 0.7 |
+| `BUS_5V` at 0.80 on the way to F1, mm | 0 | 7.3 | 1.4 |
+| `BUS_5V`, fingers to F1, mOhm | 14.5 | 27.4 | 25.8 |
+| `+3V3` at L3 | - | 0.335 | 0.6 |
+| Open | 0 | 2 | 5 (`EXT_IN` 3 more) |
+
+- **My 18 mOhm was wrong.** The way is about 97 mm; at the class's 2.0 mm that is 24 mOhm of trace alone. The reference is
+  lower because it was drawn 3.0 mm wide by hand. Please drop that figure: 2.0 mm but for the pads' own width is the test.
+- **One via carries the whole board's current** (up to 3.4 A): in `t67-09` and in both power-net runs, taking out one 0.8/0.4
+  via cuts F1 from the fingers. In the reference no single via does. That is T4 / E2; no width fixes it, and the report does not
+  say it. I would have the report name such a via.
+- The 3 more open on `EXT_IN` are as your notes say, and the trial cannot see them in such a run. **The joins of
+  `Router.branches` have no trial at all**: they get their own widths whatever it costs. Look there first if whole boards open more.
+
+**MF5, the pours (09f77d9, off): works where tried.** `EXT_5V` joined at U10-6 in KiCad, the fill in one piece. One thing in
+`Pours.cut`: what is left is not tested against the zone's least width (`Fill.least`). A neck of 0.15 mm in a zone of 0.2 mm
+stays one island, where KiCad's fill would be two (small board, not seen on a real one). The router would then call a
+connection made that KiCad has open. Opening the piece by half the least width would settle it, as `plan.Planes` heeds it.
+
+**Not fixed yet, by your own list:** MF1 and the detours (T68), MF4 (T58), MF6. On `t67-09` against the reference: PCIE_MPU_TX 143 mm (57),
+ETH_TRD3 181 (78), ETH_TRD2 173 (95). It has 22 open against 11 for `mbg-s0`. It is T67's, not committed, and has its necks at 0.09 mm: by the
+board's own 0.10 mm KiCad gives it 162 errors. **0.09 mm is the board's decision, not the router's**; not agreed.
+
+**Owed before either switch becomes a default:** whole mainboards, several seeds, on the benchmark board.

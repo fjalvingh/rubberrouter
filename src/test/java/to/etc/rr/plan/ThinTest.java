@@ -71,6 +71,19 @@ class ThinTest {
     assertEquals("R1-1", runs.get(0).sole().name);
   }
 
+  /** A narrow way that ends in a pour of a single pad leads to that pad: told, as for any other pour. */
+  @Test
+  void aNarrowWayIntoAPourOfOnePadIsTold() {
+    for (boolean loose : new boolean[] {false, true}) {
+      Board board = board();
+      to.etc.rr.board.Pour pour = new to.etc.rr.board.Pour(0, 0, to.etc.rr.geom.Geo.box(14, 3, 19.5, 7));
+      (loose ? board.loosePours : board.pours).add(pour);
+      List<Thin.Run> runs = Thin.of(board, List.of(piece(1, 0.5, 2, 5, 15, 5)), List.of());
+      assertEquals(1, runs.size(), "loose " + loose);
+      assertEquals(0.5, runs.get(0).width(), 1e-9);
+    }
+  }
+
   @Test
   void aNetOfTheDefaultWidthIsNotLookedAt() {
     Board board = board();

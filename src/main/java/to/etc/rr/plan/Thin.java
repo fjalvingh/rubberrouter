@@ -140,10 +140,13 @@ public final class Thin {
       }
       List<Pour> pours = new ArrayList<>();
       List<IndexedPointInAreaLocator> within = new ArrayList<>();
-      for (Pour p : board.pours) {
-        if (p.net() == net && !p.outline().isEmpty()) {
-          pours.add(p);
-          within.add(new IndexedPointInAreaLocator(p.outline()));
+      // (those of a single pad too: the CAD tool fills them, and with we.pours.join a trace may end in one)
+      for (List<Pour> from : List.of(board.pours, board.loosePours)) {
+        for (Pour p : from) {
+          if (p.net() == net && !p.outline().isEmpty()) {
+            pours.add(p);
+            within.add(new IndexedPointInAreaLocator(p.outline()));
+          }
         }
       }
       int first = pads.size();
