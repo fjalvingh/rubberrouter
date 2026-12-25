@@ -61,7 +61,8 @@ public final class LastCheck {
     }
   }
 
-  private record Piece(int wire, int net, LineString line, double half, Locals.Side side) {}
+  /** A stretch of a trace of one width and one set of areas. */
+  public record Piece(int wire, int net, LineString line, double half, Locals.Side side) {}
 
   /** What is broken in {@code r}, a routing of {@code given} (the board as read), layer by layer. */
   public static List<Fault> faults(Board given, Ses.Routed r) {
@@ -86,7 +87,7 @@ public final class LastCheck {
   }
 
   /** {@code given} with the rules the routing has and its vias as pads, after the board's own. */
-  private static Board board(Board given, Ses.Routed r) {
+  public static Board board(Board given, Ses.Routed r) {
     Board board = given.shallowCopy();
     board.rules = r.board().rules;
     board.pads = new ArrayList<>(given.pads);
@@ -152,6 +153,13 @@ public final class LastCheck {
         out.add(f);
       }
     }
+    return out;
+  }
+
+  /** The trace {@code w} of {@code r} on {@code layer} as it is written, its teardrops' fill too, in pieces of one width and one set of areas. */
+  public static List<Piece> pieces(Rules rules, Ses.Routed r, int w, int layer) {
+    List<Piece> out = new ArrayList<>();
+    pieces(rules, r, w, layer, r.polylines().get(w), out);
     return out;
   }
 
@@ -254,7 +262,8 @@ public final class LastCheck {
     return o.obstacle() != null && o.net() < 0 && !o.obstacle().copper && o.own() <= 0.0;
   }
 
-  private static double to(Geometry g, Drc.Copper o) {
+  /** The distance of {@code g} from a pad, a via or other fixed copper. */
+  public static double to(Geometry g, Drc.Copper o) {
     if (o.pad() != null && o.pad().radius != null) { // (round, as the CAD tool measures it)
       return Math.max(0.0, g.distance(Geo.point(o.pad().centre()[0], o.pad().centre()[1])) - o.pad().radius);
     }

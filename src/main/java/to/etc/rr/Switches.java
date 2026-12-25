@@ -55,7 +55,7 @@ public final class Switches {
           "we.t9.ownVias", "we.t9.redraw", "we.t9.redraw.net", "we.t9.redraw.out", "we.t9.repBlk",
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.viaPitches",
-          "we.viaWideEnd", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold", "we.x.paths",
+          "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold", "we.x.paths",
           "we.x.restore", "we.x.viaApart");
 
   /** Those that were taken out: still in the documentation, read by nothing. */

@@ -2768,13 +2768,19 @@ class RouterTest {
     assertTrue(result.unrouted.isEmpty());
     assertEquals(1, result.stats.fanout);
     assertEquals(List.of(), result.stats.planeLeft);
-    assertEquals(1, result.wireCap.size());
-    int stub = result.wireCap.keySet().iterator().next();
-    assertEquals(0, result.wireNet.get(stub));
-    assertEquals(0.3, result.wireCap.get(stub), 1e-9);
-    Geometry copper = Geo.buffer(Geo.line(result.polylines.get(stub)), 0.15);
-    for (Pad other : List.of(board.pads.get(0), board.pads.get(2))) {
-      assertTrue(copper.distance(other.shape) >= board.rules.clearance - 1e-6);
+    if (!Widen.ON) {
+      assertEquals(1, result.wireCap.size());
+      int stub = result.wireCap.keySet().iterator().next();
+      assertEquals(0, result.wireNet.get(stub));
+      assertEquals(0.3, result.wireCap.get(stub), 1e-9);
+    }
+    for (int w : result.polylines.keySet()) { // (the stub, in pieces of their own widths where it is widened)
+      if (result.wireNet.get(w) == 0) {
+        Geometry copper = Geo.buffer(Geo.line(result.polylines.get(w)), result.wireWidth.getOrDefault(w, result.wireCap.getOrDefault(w, 1.0)) / 2.0);
+        for (Pad other : List.of(board.pads.get(0), board.pads.get(2))) {
+          assertTrue(copper.distance(other.shape) >= board.rules.clearance - 1e-6);
+        }
+      }
     }
     Design design = design("stub", board);
     design.netIds.put("N0", 0);
@@ -2782,7 +2788,11 @@ class RouterTest {
     Ses.writeSes(design, result, out);
     Check.Measured m = Check.measure(design, out);
     assertTrue(m.ok());
-    assertEquals(Set.of(0.3), m.widths.get("N0"));
+    if (Widen.ON) {
+      assertTrue(m.widths.get("N0").stream().allMatch(w -> w >= 0.3 - 1e-9 && w <= 1.0 + 1e-9), m.widths::toString);
+    } else {
+      assertEquals(Set.of(0.3), m.widths.get("N0"));
+    }
   }
 
   /**

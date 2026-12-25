@@ -268,6 +268,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.replay` | off | tool | [drawing](drawing/index.md#the-replay) |
 | `we.t9.settleLegal` | `rip` | out | [routing](routing/index.md#we-t9-settlelegal) |
 | `we.viaWideEnd` | on | default | [widths](widths/index.md#we-viawideend) |
+| `we.widen` | on | default | [widths](widths/index.md#we-widen) |
 | `we.wideNarrow` | 0 | knob | [widths](widths/index.md#we-widenarrow) |
 | `we.x.catchUp` | on | default | [routing](routing/index.md#we-x-catchup) |
 | `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |

@@ -472,7 +472,11 @@ class LocalRulesTest {
     while (m.find()) {
       widths.add(m.group(1));
     }
-    assertEquals(java.util.Set.of("10000", "2000", "4000"), widths, text); // 0.1 um units
+    if (Widen.ON) { // (wider again where nothing is near: never over the class's, never under what the end had)
+      assertTrue(widths.containsAll(java.util.Set.of("10000", "2000")) && widths.stream().allMatch(w -> w.equals("2000") || Integer.parseInt(w) >= 4000 && Integer.parseInt(w) <= 10000), widths::toString);
+    } else {
+      assertEquals(java.util.Set.of("10000", "2000", "4000"), widths, text); // 0.1 um units
+    }
     Check.Measured measured = Check.measure(design, ses.toString());
     assertTrue(measured.ok(), measured::toString);
     // what it did, net by net, and the note on it names the net and its pads (for the plugin's window)

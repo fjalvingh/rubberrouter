@@ -56,8 +56,10 @@ a rule of the board says so:
   them, but not for one the board's minimum width allows, the traces of the nets that have a pad inside its
   courtyard (the part's own, or a capacitor's under it) are **necked down** in there. A trace of another net
   keeps its width there, so no trace narrows, passes through and widens again.
-- **At a small pad.** A trace is no wider than the pad it ends on while it is near it (a 2 mm supply trace on a
-  0.6 mm resistor pad), as a designer necks the last stretch down. Where a pad stands at exactly its class's
+- **At a small pad.** While the board is being routed, a trace is no wider than the pad it ends on while it is near it
+  (a 2 mm supply trace on a 0.6 mm resistor pad), as a designer necks the last stretch down. When the board is finished
+  it gets its full width back, or as much of it as there is room for; only a branch to a small part (a resistor of
+  100 ohm or more, a capacitor under 4.7 uF, a test point) stays narrow ([how](../../switches/widths/index.md#wide-again-where-there-is-room-widen)). Where a pad stands at exactly its class's
   clearance from its neighbours (a fine-pitch pin), the end is a little narrower still, by the routing margin.
 - **A plane pad joined by a trace** ([planes](../planes/index.md)) is no wider than that pad near it.
 

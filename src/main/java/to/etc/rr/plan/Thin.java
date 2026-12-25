@@ -109,6 +109,54 @@ public final class Thin {
     return out;
   }
 
+  /**
+   * How wide each narrow piece need be at most for what hangs on it (T16, the user's definition of T7), by its wire and its
+   * place in {@link #pieces}: 0 where it is the way to parts that draw little and nothing else (it may stay as it is),
+   * the pad's width where to one ball of an area array; the others are not told (the class's width). A piece that lies
+   * within a pad or a via goes with the one next to it.
+   */
+  public static Map<Integer, Map<Integer, Double>> enough(Board board, List<Piece> pieces, List<Pad> vias) {
+    Map<Integer, List<Piece>> byNet = new TreeMap<>();
+    Map<Piece, Integer> place = new java.util.IdentityHashMap<>();
+    int wire = Integer.MIN_VALUE;
+    int k = 0;
+    for (Piece p : pieces) {
+      k = p.wire() == wire ? k + 1 : 0;
+      wire = p.wire();
+      place.put(p, k);
+      if (board.rules.width(p.net()) > board.rules.traceWidth + SLACK) {
+        byNet.computeIfAbsent(p.net(), x -> new ArrayList<>()).add(p);
+      }
+    }
+    Map<Integer, Draws> draws = Draws.of(board);
+    Map<Integer, Map<Integer, Double>> out = new TreeMap<>();
+    for (var e : byNet.entrySet()) {
+      Net net = new Net(board, e.getKey(), e.getValue(), vias, Set.of());
+      for (int from = 0; from < net.ends.length; ) { // (wire by wire)
+        int to = from + 1;
+        while (to < net.ends.length && net.pieces.get(to).wire() == net.pieces.get(from).wire()) {
+          to++;
+        }
+        double[] most = new double[to - from];
+        for (int i = from; i < to; i++) {
+          most[i - from] = !net.thin(i) ? Double.POSITIVE_INFINITY : net.inOne(net.ends[i][0], net.ends[i][1]) ? Double.NaN : net.enough(i, draws);
+        }
+        for (int i = 1; i < most.length; i++) {
+          most[i] = Double.isNaN(most[i]) ? most[i - 1] : most[i];
+        }
+        for (int i = most.length - 1; i >= 0; i--) {
+          most[i] = !Double.isNaN(most[i]) ? most[i] : i + 1 < most.length ? most[i + 1] : 0.0; // (wholly in its pad: it is wide there)
+          if (most[i] < Double.POSITIVE_INFINITY) {
+            Piece p = net.pieces.get(from + i);
+            out.computeIfAbsent(p.wire(), x -> new TreeMap<>()).put(place.get(p), most[i]);
+          }
+        }
+        from = to;
+      }
+    }
+    return out;
+  }
+
   /** One net's copper: its nodes the joints of its traces, its pads and vias, and its pours. */
   private static final class Net {
     final double asked;
@@ -201,6 +249,33 @@ public final class Thin {
         }
       }
       wide = joined(i -> !thin(i));
+    }
+
+    /** {@link Thin#enough} for the piece {@code i}. */
+    double enough(int i, Map<Integer, Draws> draws) {
+      int[] group = joined(k -> k != i);
+      int a = root(group, ends[i][0]);
+      int b = root(group, ends[i][1]);
+      if (a == b) {
+        return Double.POSITIVE_INFINITY; // (a second way round)
+      }
+      double most = Double.POSITIVE_INFINITY;
+      for (int side : new int[] {a, b}) {
+        List<Pad> at = new ArrayList<>();
+        for (int k = 0; k < pads.size(); k++) {
+          if (!pads.get(k).isVia && root(group, k) == side) {
+            at.add(pads.get(k));
+          }
+        }
+        Draws d = at.isEmpty() ? Draws.MUCH : Draws.most(at, draws); // (no pad: an end the connection was not made from, or copper not known here)
+        if (d == Draws.LITTLE) {
+          return 0.0;
+        }
+        if (d == Draws.BALL && at.size() == 1) {
+          most = Math.min(most, narrow(at.get(0)));
+        }
+      }
+      return most;
     }
 
     private static boolean meet(Pad p, Pad q) {

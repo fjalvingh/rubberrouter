@@ -63,7 +63,9 @@ public final class LastTryRun {
     List<Pad> vias = new ArrayList<>();
     for (Check.Via v : ses.vias()) {
       Pad p = Pad.circle(id++, v.x(), v.y(), v.diameter() / 2.0, netOf.get(v.net()), "", null, true);
-      p.drill = v.drill();
+      if (Math.abs(v.drill() - board.rules.viaDrill(p.netId)) > 1e-6) { // (its class's own: not said, or it is written as the default via)
+        p.drill = v.drill();
+      }
       p.clearance = board.rules.viaClearance(p);
       vias.add(p);
     }

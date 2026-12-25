@@ -19,6 +19,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 | <a id="we-neckshut"></a>`we.neckShut` | on | default | Where a part's pads cannot be reached at the default width, the nets that end inside its courtyard are narrowed there: halfway to the board's least width if that reaches them, else to it (PCBWorld 0024). `Router.neckShut`. |
 | <a id="we-ringapart"></a>`we.ringApart` | off | out | With `neckShut`: the pads of one net on such a part are each joined from outside it, not to each other (0024's ring of four ground bars). The pairs change, the routes still run bar to bar. Not solved. |
 | <a id="we-viawideend"></a>`we.viaWideEnd` | on | default | A via keeps other nets' traces as far off as the trace of its net that ends on it needs, where that trace is wider than the via (PCBWorld 0099: a 2.06 mm trace on a 0.889 mm via). `topo.Sites.keepOff`. |
+| <a id="we-widen"></a>`we.widen` | on | default | When the board is finished, the narrowed traces of the wide nets are made as wide as there is room for ([below](#wide-again-where-there-is-room-widen)). |
 | `we.wideNarrow` | 0 | knob | K > 0: a trace wider than the board's base trace pays K times the highest price of an over-full gate for each gate that a base trace fits and it does not. K = 1 is the candidate (PCBWorld 0044; the perturbed bench routes the same). `topo.Search`. |
 
 ## The ends of a wide trace
@@ -44,6 +45,30 @@ alone on the empty board both ways first, and keeps the common width if more of 
 
 On the mainboard's power nets routed alone: the fuse's feed from 7.3 mm at 0.8 mm wide to 1.4 mm (what is left is at its
 via), the fuse's other side at the fuse's own width, the regulator's output at its class's 0.6 mm. Whole boards are still to be run.
+
+### Wide again where there is room: `widen`
+
+The narrowing at a pad is decided before the routing, when nobody knows what will come to lie there. While the routing
+is on it is needed: what passes the pad must not count on room that the wide end takes. When the board is finished it
+mostly is not: beside a fuse's pad there may be nothing at all, and the whole board's current goes through a
+neck for no reason.
+
+So the narrowed traces of the wide nets are looked at once more when all copper lies (`-Dwe.widen=false` leaves them
+as they were routed). Each quarter
+of a millimetre gets the class's width, or as much of it as the other nets' copper, the board's edge and the rules there
+leave. Nothing moves, so no connection can be lost by it. Three things are not made wide:
+
+- a branch to nothing but parts that draw little (a resistor of 100 ohm or more, a capacitor under 4.7 uF, a test
+  point), as their references and values tell. A part whose value cannot be read counts as one that draws much;
+- a branch to one ball of a BGA gets the ball's width, not more. Any other pin of a chip gets the class's width: one
+  pin of a power switch may carry all of its net's current;
+- the pairs, whose width is their impedance.
+
+The result is checked as a whole. A trace that breaks a rule or parts a plane is left as it was.
+
+On six finished mainboards KiCad reports no error and no more open connections than before, and both pads of the fuse at the
+power input are reached at the full 2 mm, where it was 0.8 mm. The bench boards route the same; hardly any of them has a
+wide net with a narrowed end.
 
 **On a via** (middle). At a via the trace keeps its width, because `plan.Stitch` sets more vias beside it where
 it changes layer. So it is the via that keeps other traces off, as far as the wide trace needs (the dashed

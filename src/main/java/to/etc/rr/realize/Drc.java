@@ -110,7 +110,7 @@ public final class Drc {
    * Copper of a layer: its shape and net, what it asks of its own beyond the rules ({@link
    * Rules#apart}: 0, nothing) and what it is to them.
    */
-  record Copper(Geometry shape, int net, double own, Locals.Side side, Pad pad, Obstacle obstacle) {}
+  public record Copper(Geometry shape, int net, double own, Locals.Side side, Pad pad, Obstacle obstacle) {}
 
   /**
    * A layer's copper with its index and reach, made once for a run of checks of one layer while the

@@ -323,6 +323,10 @@ public final class Router {
     if (SpokeTraces.ON && !r.stopped) {
       r = SpokeTraces.apply(board, r);
     }
+    // T16: the wide nets' narrowed ends made as wide as there is room for (Widen, -Dwe.widen); the last, so that it sees all the copper
+    if (Widen.ON && !r.stopped) {
+      r = Widen.apply(board, r);
+    }
     r.stats.dropped = List.copyOf(a.dropped);
     return r;
   }
