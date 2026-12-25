@@ -1372,6 +1372,85 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   router makes the join. D9 to D16 agreed; its note on T79's measure: `via_in_pad.py` counts a via whose ring crosses the pad's outline, so a plane via 0.05 mm from its pad always counts, and with the gap at half the ring or more it would not.
 - **20:40: `we.pours.overlap` committed and into `main`** (the user: "yes"), off, not pushed.
 
+- **20:55: T69, `we.pours.join` on the mainboard, seeds 0, 3, 4** (`chatelet:rr-t43/runs-pours/mb-s*`, the jar of 09f77d9 with T69's fix, 4:17 to 4:29 h; the sessions and logs here in `runs/day25/t69/join/sN`). **A draw on the whole board, worse at the chip it was made for.**
+  KiCad no error, **14, 13, 12 open**; the baseline (`runs-lasttry`) 8, 12, 10, but that had the last try on and these had not. With the last try done to the finished sessions (`join/sN/lt`, `lt.sh`, `bench.LastTryRun`): **12, 12, 8 against 8, 12, 10** (32 to 30 together).
+  Both zones are kept as copper in all three ("2 kept as their nets' copper: /power/EXT_5V, /power/EXT_IN").
+  **At U10** (KiCad's pieces after the last try; without: `runs/day25/t4/v7/mbsN`):
+
+  | Seed | Without | With `pours.join` |
+  |---|---|---|
+  | 0 | EN_EXT 1 (U10-1) | EXT_IN 3 (four pieces: R24-1 R43-1; J3-1 U10-5; R41-1; C52-1), OVLO_EXT 2 |
+  | 3 | EN_EXT 1, EXT_5V 1 (U10-6 cut off from Q3) | EXT_IN 3 (the same four pieces), EXT_PRESENT 1 (U10-3) |
+  | 4 | EN_EXT 1, EXT_5V 1 (U10-6) | OVLO_EXT 1 (U10-2) |
+
+  So it does what it was for: U10-6 is joined to EXT_5V in all three, where KiCad's fill left it cut off in two of three (and joined by a sliver in the third, MF11). But in two of three the input side falls apart: C52-1, 0.42 mm from the
+  corner of EXT_IN's zone, does not reach it ("no room in 12 gaps on its way, 12 too narrow for its trace with nothing in it, the first between pad C52-2 and pad R41-2"; in the way "the plane via of C52-2"), nor R41-1. Without the switch
+  the net was whole: its trace ran from C52-1 through that corner and on through the zone's area, narrowed. The last try takes OVLO_EXT off again on seeds 0 and 4: it parts the zones.
+  **The nets at the chip alone** (`bench.RouteSome`, 9 nets, and the 14 with a pad within 9 mm, seeds 0 and 3; scratch): one connection open either way, EN_EXT to U10-1 without the switch (its trace 0.237 mm from pad U10-5 where
+  0.301 is asked), EXT_PRESENT to U10-3 with it ("no way but across other traces"). So the corner is one connection short by itself, and the loss of EXT_IN shows only on the whole board; no cause yet.
+  **The join the router lays is full width:** the last passes replayed on the three sessions without and with `we.pours.overlap` (`join/sN/before`, `after`; `join.sh`): no rule 5 fault before, and the pass adds nothing; KiCad 14, 13, 12 both ways.
+- **20:57: T78, CPArti whole with `we.ends.shared`, seed 0** (`chatelet:rr-t78/cparti/on-s0`, `off-s0`, the jar `rr-h.jar`): on 439 of 513, the eight variants 553 together, KiCad 65 open, 5013 s; off 441 of 512, 543, KiCad 62 open, 3677 s. KiCad's errors
+  the same but for the pairs' skew (65 and 68) and the starved thermals (26 and 19); hole_clearance 4 both ways. One seed, and the run with it on had the queue's three mainboards beside it, the other not: the times say nothing. Seeds 1 and 2 go on.
+- **21:05: the reviewer's R10 on the three `we.pours.join` boards** (second findings): the join of EXT_5V verified on seeds 0, 3 and 4, 21.4 mOhm each by `dcres.py` (the reference 20.8). EXT_IN in four pieces on seeds 0 and 3 as measured here, the gaps
+  2.65 to 4.16 mm: not laid, nothing lost in the drawing. What it breaks: with R41-1 off the input the chip's enable has no top and it never turns on, so the external supply is dead on those two boards; no over-voltage cut-off (R43-1),
+  EXT_PRESENT stays low (R24-1), no input capacitor (C52-1). "Worse for the board than the touch was"; agreed that the switch is no default as it is. Its remark: R41, R43 and R24 are 365 kOhm divider tops carrying microamps, on one net
+  with J3 and U10-5, so the board cannot give them a narrower class; the log's reason is "too narrow for its trace" at the class's 2.0 mm.
+- **21:25: the reviewer's findings on today's omnibone board** (`~/rr-omnibone/day25/review/today-findings-1.md`, TF1 to TF5; routed by the reviewer itself with main 8e0003d, seed 0, 2 h 36 min; **not the benchmark, nothing of it is compared with
+  the baselines**: the user, `decisions.md`). 24 open of 2346 by KiCad, no error; the log: 1218 of 1245, of the 25 open 14 "no way at all, even across other traces", 3 that lost their way in the drawing; "at J1603: 12 connections open, 11 walled in";
+  eight of nine pairs, PCIE_REFCLK walled in at U1 as on the benchmark with the rule (T67); MPU_PCIE_RX 313.5 mm; "main vias: 0 vias added beside 3". Answered in its file (the table, D17 to D21), on the log and the to-do list only, no code looked
+  into: TF1 accepted (T83, new: a plane via that closes a neighbour pad's way out), TF2 known (T67; the exit status 0 is `bench.DumpRoute`'s, `rr` gives 4), TF3 known and the warning accepted (T68's first step), TF4 accepted (with T81), TF5 known
+  (T79, T58, T26) and two small ones to T80. The places in the order are the user's.
+- **21:40: T4, the main-vias pass skipped every pad's own plane via inside a run (TF4; the reviewer's R1 pointed at its two lines).** On the reviewer's run the pass said "0 vias added beside 3 ... +3V3 0 of 1, BUS_5V 0" and left the feed on one via
+  where it enters its strip on PWR, at (259.166, 223.000), with open board round it. The cause: `Stitch.stitch` takes only vias with `boneOf < 0`, right while the board is drawn (a pad's own via, the dog-bone's or the plane via the fan-out
+  gave it, is left alone then), but `MainVias` calls the same code, and the way of a main path into its plane is most often exactly such a via. **T4 was judged on replays** (`bench.WidenRun` on finished sessions, the six mainboards of
+  `runs/day25/t4/v7`), and a via read from a session has no such mark: there the pass saw them all. So the replays showed what the pass should do, and a run did less.
+  Shown small (scratch; `bench.RouteSome` of BUS_5V and BUS_5V_F on the reviewer's board, with the plane pads' vias): in the run "0 vias added beside 2 ... BUS_5V 0"; the pass done again to that finished session adds 2 at the strip's entry and 2
+  at each of two fingers. A debug jar: the via is in `Thin.main` with its 2.0 mm trace as carrying all the net's current, and never reaches the loop. **Mended** (`../rr-t69b`, not committed): with the main paths given the mark is not asked.
+  The same small run then: "21 vias added beside 27 (22 of 27 as many as their width asks, the rest have no room): +1V0 0 of 1, +3V3 0, +5V 9 of 13, BUS_5V 12"; the strip's entry 4 vias within 2.5 mm where 2, each finger 3 where 1, the
+  socket's +5V pins 3 where 2; the session measures clean. `MainViasTest.aPadsOwnViaCountsToo` fails without it.
+- **21:50: the fix to the main-vias pass, the whole check** (`runs/t69/check-bone`): 557 tests, 0 failed, the plugin, the bench's twelve boards byte for byte the reference, KiCad's part as recorded. No bench board has a wide net's main path on a pad's own via, so
+  the bench could not have shown the fault either.
+- **21:56: T69, why EXT_IN falls apart with `we.pours.join`: an island's ways out are judged from its middle** (the user: "Agreed, start on those"). Not the widths: the net's end area is the same with the switch on and off (one area for R41-1, R24-1,
+  R43-1, C52-1 and U10-5, 2.0 to 0.285, routed at 0.5; scratch `EndsLook`), and the trace is 0.5 mm at C52-1 and at the zone's corner both ways. The cause is `geom.Exits.exitWindows`: a pad's edge is a wall when no straight stub from the pad's
+  anchor to that edge keeps clear of foreign copper, at the width the net has **at the anchor**. Right for a pad; the island's anchor is its inner point, 8 mm north of U10 and outside the end area, so the stub is 2.0 mm wide and 8 mm long, and
+  every edge of the island beside U10's pins is a wall. A trace can come in only higher up; in the small run (`bench.RouteSome`, the 14 nets with a pad within 9 mm of U10) C52-1 is joined to the island by way of R43-1, R24-1, two vias and
+  25 mm round the west, ending on the anchor at (243.20, 46.90); on the whole board that way is taken by others and the net stays in four pieces.
+  **Tried** (`../rr-t69b`, not committed, behind the switch): a pad that is an island (`Pad.island`) has its edges judged where the trace comes in, by a stub of four half-widths at the width of that place. The same small run, seeds 0 and 3: C52-1 goes
+  straight into the zone's corner, (240.25, 54.70) to (241.31, 53.45), R41-1 and R24-1 on the front without a via, **EXT_IN whole**; the session measures clean. But two connections open where one: EN_EXT to U10-1 ("narrowed after a rule was broken
+  there, between pad C52-1 and pad U10-1") as without the switch, and EXT_PRESENT to U10-3 ("no way but across other traces") as with it.
+  **What is left is not a fault but the switch's own cost:** with both zones hard copper, the lane west of EXT_5V's zone (0.42 mm between R43-2 and the zone's border) is shut, by which EXT_PRESENT reached U10-3 without the switch, and three traces
+  (EN_EXT, OVLO_EXT, EXT_PRESENT) are left the one lane between C52-1 and R43-2, 1.3 mm wide where they need 1.4. KiCad's fill gives way to a trace through a zone's outline; the island does not. Also seen: a trace that ends on an island is still
+  drawn on to its anchor through the zone, 2 mm wide beyond the end area.
+- **21:58: T18, the perturbed bench with `we.atRule.gates` on, read** (`chatelet:rr-t18/perturb-gates`, 12 boards x 9, ended 16:05, 10022 s; no violation, every check ok; `tools/psum.py` against the stored baselines, open summed over the nine runs,
+  the summary and six boards' runs here in `runs/day25/t18`):
+
+  | Board | Baseline | Without | With |
+  |---|---|---|---|
+  | juno-chorus, km11g-big, km11g-small, pic-programmer, pico-vga, rp2040-minimal | `day22/perturb/nine`, `day23/perturb/perturb-km` | 0 | 0 |
+  | lily58-pro | `day22/perturb/nine` | 18 | 18 |
+  | rp2040-devboard-locked | `day23/perturb/perturb-three` | 54 | 56 |
+  | rp2040-devboard | the same | 68 | 71 |
+  | stm32h7-hdmi-sodimm | the same | 3 | 5 |
+  | rp2350-pico2-bb48 | `day24/perturb/rp2350` | 171 | 155 |
+  | ulx3s | `chatelet:rr-wide/perturb-ulx` | 62 | 97 |
+
+  Seven boards the same, three a little worse (2, 3 and 2 over nine runs), rp2350-pico2-bb48 better by 16, ulx3s worse by 35. **The last two are no verdict:** their baselines are of older code and another count of connections (ulx3s 491 then, 497
+  today), which is why their nine runs with the switch off at today's jar were owed from the start. Those eighteen runs are what T18 still needs (about an hour and a half on chatelet, two at once at 6 GB; not beside tonight's runs, which fill it).
+
+- **21:43: CPArti with `we.pours.join`, three seeds** (chatelet's queue, `rr-t43`): KiCad 64, 66 and 65 open, no new kind of error. Without it the nearest figure is 62, one seed of another jar (`rr-t78/cparti`, the off side of `ends.shared`): no gain there, and no more can be said of it.
+- **22:02: the comparison session's two commits into `main`** (the user: "Yes, merge please"): 143c5ff (lily58-pro's least via ring 0.05 mm, its bench reference anew) and 662a40a (the documentation's comparison page and its tools), a fast-forward from 908012b, not pushed. Checked first in a worktree of its own (`runs/day25/check-merge-comparison`): 556 tests, the plugin, the twelve boards byte for byte, KiCad as recorded, the docs check OK. The header of `tools/bench-reference.sha256` says "Recorded at commit 793ac66", which holds for no line as a whole; the lines themselves are right.
+- **22:10: three report lines and the import tool's mark** (the user: "Agreed, start on those"; `../rr-t69b`, not committed):
+  - **A pair laid a long way round** (`Cli.pairLong`, T68's first step, TF3): its line ends "WARNING, a long way round: 313.5 mm between pads 37.7 mm apart, 8.3 times" when the longer of its nets is three times the shortest tree over
+    that net's pads or more, and at least 10 mm longer. Tried on finished runs by a scratch tool: the reviewer's run gives that one line (its other eight pairs 1.0 to 1.6 times); eight benchmark mainboards of `baselines/day18` none, the
+    worst 1.71 (MPU_PCIE_RX); ulx3s none (USB_FTDI_D 80.7 over 42.8; /usb/FPD is 2.5 mm over 0.5, five times, kept quiet by the 10 mm); the two Pico boards 1.05 and 1.45. `PairLongTest`.
+  - **Pins left with nothing joined** (`Cli.aloneNotes`, MF9's "if the report could say which open ones leave a pin with no other connection at all"): one line after the open connections. A pin counts as joined by a routed connection
+    of its net, by touching a pad of its net, or by the board's kept tracks (`Context.keptGroups`); nets with a plane are left out. The small run at U10: "1 pin of an open connection has nothing joined to it (floating; look at these
+    first): /power/EN_EXT: U10-1", with `we.pours.join` U10-1 and U10-3. `AloneNotesTest`.
+  - **The main-vias line** says "where a main path goes into its plane or changes layer" (`Stitch`'s own line, while the board is drawn, is as it was).
+  - **T82:** `tools/import_ses.py` takes the session's mark off a via's hole (a hole 1 nm over a whole micrometre gets that micrometre). `runs/day25/t69/mbs0` through `tools/kicad_check.sh` again (`../rr-t69b/runs/t82/mbs0`): the 65 holes
+    of 0.250001 mm are 0.25, 1569 vias of 0.45/0.25 in one tool; KiCad's counts, the 8 open and the pairs' line as before.
+  - The documentation: the pair's warning on `docs/using/pairs/`, the pins' line on `docs/using/`; `tools/docs-check.sh` OK. **The whole check, 22:27** (`../rr-t69b/runs/t69/check-rep`, with the main-vias fix and the trial for `pours.join` in it): 559 tests, 0 failed, the plugin, the bench's twelve boards byte for byte, KiCad's part as recorded (so the import tool's change moves no count there).
+
 ## 2026-12-25: lily58-pro's ring rule
 
 - **Found by the comparison with Freerouting** (`tools/compare.sh`, on the laptop): KiCad gave its lily58-pro 149 `annular_width` errors, one a via. Every net class of the board asks for a via of

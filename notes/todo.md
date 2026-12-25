@@ -50,7 +50,7 @@ Each is judged by runs on the old boards and the new.
   dog-bones of the plane balls beside it. The reference keeps one column between the balls free of vias.
 - **Next:** before the dog-bones are placed, keep a column free for such a pair (built, `../rr-t67`); then two traces through a lane that fits
   them exactly, the pair's leads at U1 (T18): the margin between them shuts it. With `--margin 0` the pair is laid; how to do it is for the user to say.
-- **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer".
+- **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer". The same on the reviewer's own board (`today-findings-1.md` TF2, D18).
 
 ### T69. A pour on a trace layer as a target
 
@@ -58,7 +58,11 @@ Each is judged by runs on the old boards and the new.
   U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
 - **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
 - **Done:** the suite with it on; rp2350-pico2-bb48, better over nine perturbed runs.
-- **Next:** the mainboard and cparti whole with it on (chatelet, after T17); then the default.
+- **Next:** the mainboard is run (seeds 0, 3, 4): a draw on the whole board (32 open to 30 with the last try), U10-6 joined in all three, but EXT_IN in four pieces at C52 in two of three. Not a default as it is.
+  **The cause is found** (2026-12-25, 21:56): a zone's edges are judged as ways out by a stub from its middle at the width there (`geom.Exits.exitWindows`), 2 mm wide and 8 mm long for this one, so every edge beside the chip is a wall.
+  Tried (`Pad.island`, behind the switch): the edge judged where the trace comes in; at the chip alone EXT_IN is whole, without a via. Left, and the switch's own cost: with both zones hard copper three
+  signal traces share one lane of 1.3 mm where they need 1.4, so one or two stay open there. To judge it: whole mainboards with the trial (chatelet). Also to do: a trace that ends on a zone stops at its edge instead of running on to
+  the zone's middle. cparti with the switch on: 64, 66, 65 open, no gain.
   Small: a pour drawn with a strip narrower than its own least width, nothing cut from it, still counts as one piece (`Pours.cut`; R7).
 - **Also (the user, 2026-12-25):** a trace that ends on such a zone overlaps it over the trace's full width. Test place: EXT_5V's zone at U10 and the 2 mm trace
   to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5). MF11 of the second findings. **Built: `we.pours.overlap`** (off, a candidate; `PourEnds`,
@@ -69,7 +73,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
   far round (MPU_PCIE_RX five times the reference's length).
-- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only.
+- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. The warning for a pair three times as long as its pads are apart is built (`Cli.pairLong`, 2026-12-25; TF3, D19): 313.5 mm between pads 37.7 mm apart, 8.3 times; no benchmark run has one over 1.71. And what a pair's way closes for others: one laid through the inside of a socket, one that fences the module's area (TF1).
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it comes in from chosen so that its
   leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed (their suggestion): each pair laid once more by itself, the others standing, without its necks and from any side, kept if it is better; the lengths tuned
   after that. Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying at the end leaves pairs alone. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`; `18-review-3.md` 2026-12-25, T7's findings 26 and 27).
@@ -193,7 +197,7 @@ Open, but the agreed order does not name them.
   set apart an open connection that leaves a pin with nothing joined at all.
 - **Next:** the report line first (cheap). Then why the drawing loses a hundredth where the neighbour could move (kin of T9), and the dead copper the tidying does not see.
 - **Done when:** none open shorter than 6 mm on a whole mainboard (the reviewer's interim measure).
-- **See:** `runs/day25/findings-2/mainboard-findings-2.md` MF9, D9.
+- **See:** `runs/day25/findings-2/mainboard-findings-2.md` MF9, D9. Also of the drawing and the tidying, from the reviewer's own board (`today-findings-1.md` TF5, D21): four ends that only touch a pad (under 0.1 mm of a 0.2 mm trace), two dog-bone vias left with nothing on them.
 
 ### T81. A supply's main path: few changes of layer, and its end on the pad
 
@@ -201,14 +205,22 @@ Open, but the agreed order does not name them.
   117 mV at 3.4 A where the reference has 52 (MF10). No net is laid before another for its width, and a plane counts as ideal wherever it is entered.
 - **Next:** not looked into. Both answers change the routing: whole runs.
 - **Done when:** the feed has at most two changes of layer and ends on a finger or beside one; fingers to F1 27 mOhm or less at 2.0 mm, the strip counted as a grid (`planeres.py`).
-- **See:** `mainboard-findings-2.md` MF10, D10.
+- **See:** `mainboard-findings-2.md` MF10, D10. Also the vias into the plane (`today-findings-1.md` TF4, D20): the feed joined its strip by one via because `MainVias` passed over a pad's own plane via inside a run (mended 2026-12-25; its report now says "goes into its plane or changes layer"), and several pads of a wide net share one plane via (the fan-out's).
 
 ### T82. Small things of the second findings
 
 - **What:** the mark on a via's hole (0.001 um more, T73) reaches the board through `tools/import_ses.py`, which sets a hole only where the import left none: 65 holes of 0.250001 mm,
   two drill tools (MF16). For the user: whether a decoupling capacitor's branch may be long (C1510 on 10 mm of thin track: right by width).
-- **Next:** the import takes the mark off.
+- **Now:** the import takes the mark off (2026-12-25): on a finished mainboard the 65 holes are 0.25 mm, KiCad's result the same. Left: the question.
 - **See:** `mainboard-findings-2.md` MF16, D16.
+
+### T83. A plane via that closes a neighbour pad's way out
+
+- **What:** on today's omnibone board (the reviewer's own run, not the benchmark) twelve connections are open at the module socket J1603, eleven "walled in": the plane vias of its ground
+  pins stand 0.18 mm from the ends of the signal pads beside them, and a pair runs through the inside of the socket (TF1). The fan-out places a plane pad's via where the rules let it and
+  does not ask what the neighbouring pad has left; the report names two of the vias, not the row.
+- **Next:** not looked into. A measure first: after the fan-out, the pads of other nets with no way out left on any layer they have.
+- **See:** `~/rr-omnibone/day25/review/today-findings-1.md` TF1, D17.
 
 ### T2. A cleanup pass
 
@@ -236,6 +248,9 @@ Open, but the agreed order does not name them.
 
 - **What:** gates of several wires at the rule; 0086; the perturbed bench and the mainboard for `-Dwe.atRule` (off;
   a passage exactly the rule, ulx3s 462 to 463 of 463 when tried).
+- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed). The suite with it on, the bench with it off the same; the perturbed bench with it on is read (2026-12-25, 21:58): seven boards the same, three 2 to 3 connections
+  worse over nine runs, rp2350-pico2-bb48 16 better, ulx3s 35 worse, the last two against baselines of older code.
+- **Next:** ulx3s and rp2350-pico2-bb48, nine perturbed runs each with it off at today's jar (an hour and a half on chatelet); then the verdict, and the mainboard only if that is a yes.
 
 ### T20. Unexplained: ulx3s takes 30 to 45 min once its ball gaps are open
 
