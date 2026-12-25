@@ -396,3 +396,5 @@ the day has the reasons and the measurements.
   existing mainboard; everything gets judged by it. The one currently under omnibone stands by itself, and is not a reference." And: "Leave everything as is. If the reviewer wants to review its new board with the new router it needs to
   route it by itself, that is not our task here." So `boards-large/omnibone-mainboard.*` is not changed, no rule is added to it, and the omnibone board of today is no board of ours. (The question had been put to the user as a
   replacement, which the reviewer had not asked; a request of another session is put in its own words.)
+- 2026-12-25, **lily58-pro's least via ring is 0.05 mm** (the user, "Yes"; set through pcbnew): the 0.1 in our copy is not in the designer's KiCad 5 file, whose own
+  vias have 0.05. The bench's reference recorded anew for it.

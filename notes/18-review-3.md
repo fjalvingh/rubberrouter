@@ -1371,3 +1371,13 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   `dcres.py` (the reference 20.8; on `v7/mbs0` no resistance, the two not joined to it); KiCad's counts type for type as before, 8 open. `four3` and `far` not measured by it. Owed still: a board laid with `we.pours.join` on, where the
   router makes the join. D9 to D16 agreed; its note on T79's measure: `via_in_pad.py` counts a via whose ring crosses the pad's outline, so a plane via 0.05 mm from its pad always counts, and with the gap at half the ring or more it would not.
 - **20:40: `we.pours.overlap` committed and into `main`** (the user: "yes"), off, not pushed.
+
+## 2026-12-25: lily58-pro's ring rule
+
+- **Found by the comparison with Freerouting** (`tools/compare.sh`, on the laptop): KiCad gave its lily58-pro 149 `annular_width` errors, one a via. Every net class of the board asks for a via of
+  0.4/0.3 mm, a ring of 0.05, and `min_via_annular_width` was 0.1. The designer's file (KiCad 5.1.6, `Pro/PCB/Lily58_Pro.kicad_pcb`) has no ring rule, and 149 vias, all 0.4/0.3; so the 0.1 came with
+  the conversion, almost certainly KiCad 10's default (not checked in its source). No fault of a program: Freerouting takes the via the DSN names, this router reads the ring and made its vias 0.5/0.3.
+  Of the bench and the wide set no other board's class via breaks its own ring rule.
+- **Set to 0.05** through pcbnew on a copy: one value of the `.kicad_pro` changed, the `.kicad_pcb` byte for byte the same. Routed once (793ac66): 317 of 319 as before, vias 61 to 64, now of 0.4/0.3;
+  KiCad 2 open as before, no ring error, starved thermals 2.
+- **The bench's reference recorded anew** (`tools/bench.sh --record`, 793ac66): of the twelve boards only lily58-pro's session changed, and in KiCad's part only its starved thermals (1 to 2).

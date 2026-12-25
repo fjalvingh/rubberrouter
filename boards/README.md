@@ -44,7 +44,12 @@ lily58-pro and juno-chorus, makes the `.kicad_pro` from the rules the board file
 vias were removed and the DSN exported by `tools/export_dsn.py`. The rules are the designers' own: where the
 source has a `.kicad_pro` it is that file, unchanged but for its name. Nothing else was changed, but that
 ulx3s has the hole
-clearance its designer meant, 0.2 mm (`../notes/boards.md`), and `rp2040-devboard-locked` keeps the copper of the nets D+, D-, XIN, XOUT, QSPI_SCLK and QSPI_SD3, locked
+clearance its designer meant, 0.2 mm (`../notes/boards.md`), that lily58-pro has a least ring of 0.05 mm at its vias, and `rp2040-devboard-locked` keeps the copper of the nets D+, D-, XIN, XOUT, QSPI_SCLK and QSPI_SD3, locked
 (`tools/export_dsn.py --lock-nets`). The files were renamed to the board's name here.
+
+**A converted board can carry rules nobody chose.** KiCad 5 and before had fewer rules, and KiCad 10 fills in its own
+defaults for the rest. In lily58-pro that was a least ring of 0.1 mm, where its designer's vias, 0.4 mm with a hole of 0.3,
+have 0.05: every via the board asks for broke it, and the router made them larger. It was set to 0.05 through pcbnew (2026-12-25).
+Not looked at yet: whether the hole and edge clearances of pico-vga, lily58-pro and juno-chorus are such defaults too.
 
 Thanks to their authors for publishing them.

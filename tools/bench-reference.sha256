@@ -1,5 +1,5 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit 8ae6a18 with uncommitted changes of the source.
+# Recorded at commit 793ac66.
 44bda9e015cf07522965b4db2e416c01dad42057b71ffe762cf1ff782c34164b  ulx3s.ses
 413a4b23390f0b196105075880ebc464b065c93fd4345c67daad75edc4981d1a  km11g-big.ses
 c2ecbd7878bb988e349185393a69026b49e566db796bbb98bd2503e2df22c23d  stm32h7-hdmi-sodimm.ses
@@ -8,7 +8,7 @@ cb1b60b25c8c3c42d6cf33561547c7f115b1859378f97258004c502010198176  rp2350-pico2-b
 4ccd51880022a3df6fd692035bb43b87a6fa63d390c1f5e9acbd6352043af3c0  rp2040-devboard.ses
 62ebd3423f4069019420a93fff7d8f34309a3fc7309779c4e1ac55f11ab61866  rp2040-devboard-locked.ses
 9273569bd6f2b3368aac5349866069f242865a3a525e2264a2dd752bc036a1aa  rp2040-minimal.ses
-a4073f1a0c5b4cf7a5f411dd7e160b8743918745b9cdeaa68036d8f227b895ce  lily58-pro.ses
+4bdea1530712355fa19b79475836de45659d16ba212a4f9ee63d230244227036  lily58-pro.ses
 d6e3ec1fccce08354e1e32f0a9af0e92e08e78cae823aac4130cf83ddb9ce9d6  juno-chorus.ses
 232f05a024e2f068f17f73a053d7bbeb04a1198c67d5f02e4600be076e756b81  pico-vga.ses
 597676ea1316afa3c117e90261938dbe37442af92dbcb907436c47ab0eb3506b  pic-programmer.ses

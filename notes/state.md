@@ -20,7 +20,7 @@ defaults before any fix), T44 (the safety net), T45 (the quick wins), then the l
 lily58-pro, rp2350-pico2-bb48 beside km11g-small, ulx3s, km11g-big; `boards/README.md`, `DEVELOPMENT.md`). **The bench's reference is
 `tools/bench-reference.sha256`, checked by `tools/bench.sh JAR OUTDIR`** (the run in `day22/bench/nine2`; the three boards that stayed are byte for
 byte as `day22/bench/arcsdef`). Both boards with a USB pair stop after the pairs at the defaults, so the bench gives them
-`-Dwe.pairs.stop=false`. **Twelve boards since 2026-12-23** (rp2040-devboard, rp2040-devboard-locked, stm32h7-hdmi-sodimm more; the km11g boards with their KiCad files), KiCad's part of the reference in `tools/bench-kicad.txt`; the perturbed runs of those five are `chatelet:rr-wide/perturb-three` and `perturb-km`. **The perturbed baseline of the nine is `day22/perturb/nine`** (2026-12-22; 81 runs with `-Dwe.pairs.stop=false`, the jar beside it; the table
+`-Dwe.pairs.stop=false`. **Twelve boards since 2026-12-23** (rp2040-devboard, rp2040-devboard-locked, stm32h7-hdmi-sodimm more; the km11g boards with their KiCad files), KiCad's part of the reference in `tools/bench-kicad.txt`; the perturbed runs of those five are `chatelet:rr-wide/perturb-three` and `perturb-km`. **The perturbed baseline of the nine is `day22/perturb/nine`** (not for lily58-pro since 2026-12-25: its vias are 0.4 mm now, not 0.5; 2026-12-22; 81 runs with `-Dwe.pairs.stop=false`, the jar beside it; the table
 in `notes/18-review-3.md` 16:20); the perturbed sets named below are of the old boards. What follows is the state before it.
 
 The common boards route fully first; the mainboard is the next phase and must not get worse (`decisions.md`).
