@@ -1506,6 +1506,13 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   two are not `PlaneStubs`' (a trial, off) but the pads "with no place for a via ... joined to their plane by a trace", a connection from the ball to the plane via of U1-M6 (`Router`, "branched"). Its refusal "no via may stand there" is
   `Context`'s, where the place of the via the plan asks for is outside the map or not legal for the net. **Next:** in a whole run each way, what place that is and what stands on it: one print at that refusal, ten minutes a run.
 
+- **23:42: T84, the zones in the pictures, begun** (the user, on drawing the fill as an option and the comparison's four pictures again: "Yes, let's do that"). `BoardPicture --zones`: a zone's outline inside the board as one path a net
+  and layer, behind a mask that is black where another net's traces (their width and twice the clearance), pads and vias stand. rp2040-devboard from the bench's session: the nine spoke traces end in visible copper, the ground pads sit
+  in it, every other net has its gap; 78 kB against 43. Not finished and not committed: `todo.md` T84.
+
+- **23:46: T18, the second traced run** (`runs/day25/t18/dbg/ulx3s-false.log`, the base run with the switch off): the two balls are joined, as in the set. One whole run each way is the case to work on: with the switch on U1-P9 and U1-P10
+  open, with it off joined, the same margin and the same jar.
+
 ## 2026-12-25: lily58-pro's ring rule
 
 - **Found by the comparison with Freerouting** (`tools/compare.sh`, on the laptop): KiCad gave its lily58-pro 149 `annular_width` errors, one a via. Every net class of the board asks for a via of
