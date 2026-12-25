@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.locationtech.jts.algorithm.RobustLineIntersector;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
@@ -14,6 +15,7 @@ import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.prep.PreparedGeometry;
 import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
+import org.locationtech.jts.index.strtree.STRtree;
 import to.etc.rr.geom.Geo;
 
 /**
@@ -71,12 +73,95 @@ public final class Locals {
     /** The shape shrunk by {@link Locals#reach}: what is near a point in it is surely in the area. */
     public Geometry coreShape;
 
+    /**
+     * The segments of the outline (two points each), to be asked by where they are ({@link #crossings}); null where the
+     * outline is not of lines only.
+     */
+    private final STRtree edges;
+
     public Area(String name, Geometry shape, Set<Integer> layers) {
       this.name = name;
       this.shape = shape;
       // (in layer order whenever it is walked, as Pad.layers)
       this.layers = layers == null ? null : java.util.Collections.unmodifiableSet(new java.util.TreeSet<>(layers));
       this.exact = PreparedGeometryFactory.prepare(shape);
+      this.edges = edges(shape);
+    }
+
+    private static STRtree edges(Geometry shape) {
+      Geometry outline;
+      try {
+        outline = shape.getBoundary();
+      } catch (IllegalArgumentException e) {
+        return null; // (a mixed collection has none)
+      }
+      STRtree tree = new STRtree();
+      for (int i = 0; i < outline.getNumGeometries(); i++) {
+        if (!(outline.getGeometryN(i) instanceof LineString ring)) {
+          return null;
+        }
+        Coordinate[] c = ring.getCoordinates();
+        for (int k = 0; k + 1 < c.length; k++) {
+          if (!c[k].equals2D(c[k + 1])) {
+            tree.insert(new Envelope(c[k], c[k + 1]), new Coordinate[] {c[k], c[k + 1]});
+          }
+        }
+      }
+      tree.build(); // (here, not at the first question: the workers ask at the same time)
+      return tree;
+    }
+
+    /**
+     * The points inside the segment from {@code p} to {@code q} where it meets the outline: the points the overlay of the
+     * segment and the whole outline gives ({@link #meets}), in its order, but for the segment's own ends, found among
+     * the outline's segments near it only. (An end on the outline is no place to cut, and most segments asked have one
+     * there: they were cut at that edge before.) Null where the segment runs along the outline, which is left to the
+     * overlay.
+     */
+    List<Coordinate> crossings(Coordinate p, Coordinate q) {
+      if (edges == null) {
+        return null;
+      }
+      if (p.equals2D(q)) {
+        // (a point is cut nowhere. A line cut by several areas at the same place has the place as often, and each
+        // such doubled point on an edge was a segment along it)
+        return List.of();
+      }
+      List<?> near = edges.query(new Envelope(p, q));
+      if (near.isEmpty()) {
+        return List.of();
+      }
+      RobustLineIntersector li = new RobustLineIntersector();
+      List<Coordinate> out = new ArrayList<>();
+      for (Object o : near) {
+        Coordinate[] e = (Coordinate[]) o;
+        li.computeIntersection(p, q, e[0], e[1]);
+        if (!li.hasIntersection()) {
+          continue;
+        }
+        if (li.getIntersectionNum() != 1) {
+          return null;
+        }
+        Coordinate c = new Coordinate(li.getIntersection(0));
+        boolean had = c.equals2D(p) || c.equals2D(q); // (an end on the outline, or a crossing that comes to the end exactly)
+        for (Coordinate x : out) {
+          had |= x.equals2D(c); // (a corner of the outline is on two of its segments; so two crossings beside it can be)
+        }
+        if (!had) {
+          out.add(c);
+        }
+      }
+      out.sort(null);
+      return out;
+    }
+
+    /** The points where the segment meets the outline, by the overlay of the two: none where it does not cross the edge. */
+    Coordinate[] meets(Coordinate p, Coordinate q) {
+      LineString seg = Geo.F.createLineString(new Coordinate[] {p, q});
+      if (!exact.intersects(seg) || exact.containsProperly(seg)) {
+        return new Coordinate[0];
+      }
+      return seg.intersection(shape.getBoundary()).getCoordinates();
     }
 
     public boolean on(int layer) {
@@ -526,12 +611,12 @@ public final class Locals {
         if (!a.haloBox.intersects(box)) {
           continue;
         }
-        LineString seg = Geo.line(p, q);
-        if (!a.exact.intersects(seg) || a.exact.containsProperly(seg)) {
-          continue;
-        }
-        Geometry hit = seg.intersection(a.shape.getBoundary());
-        for (Coordinate c : hit.getCoordinates()) {
+        // (the overlay goes through the whole outline for every segment: at an area with a long outline, a ring round
+        // a chip, that was a third of a run's time)
+        Coordinate from = new Coordinate(p[0], p[1]);
+        Coordinate to = new Coordinate(q[0], q[1]);
+        List<Coordinate> quick = a.crossings(from, to);
+        for (Coordinate c : quick != null ? quick.toArray(new Coordinate[0]) : a.meets(from, to)) {
           double t = Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1])
               ? (c.x - p[0]) / (q[0] - p[0])
               : (c.y - p[1]) / (q[1] - p[1]);

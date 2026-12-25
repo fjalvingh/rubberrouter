@@ -396,6 +396,8 @@ public final class Router {
     }
     String necked = "";
     List<EndNarrowed> endsNarrowed = List.of();
+    String endsSaid = "";
+    Map<Integer, Double> toNeck = Map.of(); // (ENDS_TO_NECK: the pads left to their part's neck, each with the width of its end)
     String branched = "";
     if (options.narrow) {
       Necked n = neck(board);
@@ -403,9 +405,11 @@ public final class Router {
       necked = n.said();
       remarks.addAll(n.remarks());
       if (options.ends) {
-        Necked e = ends(board);
+        toNeck = ENDS_TO_NECK ? leftToNeck(board) : Map.of();
+        Necked e = ends(board, ENDS_SHARED, toNeck.keySet(), null);
         board = e.board();
         endsNarrowed = e.ends();
+        endsSaid = e.said();
         necked = necked.isEmpty() ? e.said() : e.said().isEmpty() ? necked : necked + "; " + e.said();
       }
     }
@@ -494,6 +498,21 @@ public final class Router {
         d = Context.decompose(board, layers);
         necked = necked.isEmpty() ? n.said() : necked + "; " + n.said();
         remarks.addAll(n.remarks());
+      }
+    }
+    // (ENDS_TO_NECK) the pads left to their part's neck that no neck narrows enough: their end areas after all
+    Set<Integer> back = toNeck.isEmpty() ? Set.of() : notNecked(board, toNeck);
+    if (!back.isEmpty()) {
+      Necked e = ends(board, ENDS_SHARED, Set.of(), back);
+      if (!e.said().isEmpty()) {
+        board = e.board();
+        layers = layers(board, workers, a.maps);
+        d = Context.decompose(board, layers);
+        List<EndNarrowed> all = new ArrayList<>(endsNarrowed);
+        all.addAll(e.ends());
+        endsNarrowed = List.copyOf(all);
+        String said = endsSaid(all);
+        necked = endsSaid.isEmpty() ? (necked.isEmpty() ? said : necked + "; " + said) : necked.replace(endsSaid, said);
       }
     }
     Map<Integer, Double> narrowed = new LinkedHashMap<>();
@@ -1886,7 +1905,10 @@ public final class Router {
       return parts.get(0);
     }
     Geometry zone = org.locationtech.jts.operation.union.UnaryUnionOp.union(parts);
-    // along the rows of those parts
+    // along the rows of those parts. (A pad is near the area so far when it is near one of the pieces the area is made
+    // of, and only those of the round before can be new to it: measured against the whole area each round, a ring
+    // round a chip of 56 pins took seconds a net.)
+    List<Geometry> last = parts;
     boolean more = !comps.isEmpty();
     while (more) {
       more = false;
@@ -1895,12 +1917,17 @@ public final class Router {
         if (taken.contains(q.padId) || !comps.contains(partOf.get(q.padId))) {
           continue;
         }
-        if (zone.getEnvelopeInternal().distance(q.shape.getEnvelopeInternal()) < keep && q.shape.distance(zone) < keep) {
-          add.add(Geo.buffer(q.shape, keep));
-          taken.add(q.padId);
+        org.locationtech.jts.geom.Envelope at = q.shape.getEnvelopeInternal();
+        for (Geometry g : last) {
+          if (g.getEnvelopeInternal().distance(at) < keep && q.shape.distance(g) < keep) {
+            add.add(Geo.buffer(q.shape, keep));
+            taken.add(q.padId);
+            break;
+          }
         }
       }
       if (!add.isEmpty()) {
+        last = List.copyOf(add);
         add.add(zone);
         zone = org.locationtech.jts.operation.union.UnaryUnionOp.union(add);
         more = true;
@@ -1962,6 +1989,150 @@ public final class Router {
    * where no net needs it.
    */
   public static Necked ends(Board board) {
+    return ends(board, ENDS_SHARED, ENDS_TO_NECK ? leftToNeck(board).keySet() : Set.of(), null);
+  }
+
+  /**
+   * T78 ({@code -Dwe.ends.shared=true} on): nets whose end areas are nearly the same share one. {@link #endZone} runs
+   * an area on along the row of pins its pad stands in, so at a chip with fine pins every net of the chip gets the whole
+   * ring round the chip, each its own (43 on top of each other at an upright RP2040), and every trace and pad there is
+   * cut by each of them. With it an area that lies for {@link #SAME} of both in one made before it, of the same width
+   * and layers, is not made: its net is added to that one, whose shape becomes the two together.
+   */
+  static final boolean ENDS_SHARED = "true".equals(System.getProperty("we.ends.shared"));
+
+  /** The part of the larger of two end areas that must lie in the other for the two to be one ({@link #ENDS_SHARED}). */
+  static final double SAME = 0.9;
+
+  /**
+   * T78 ({@code -Dwe.ends.toNeck=true} on): a part most of whose pads are only pinched is left to its neck. A pad as wide
+   * as the trace, with its neighbours at the clearance exactly, gets an end area a few hundredths narrower than the
+   * trace; then no pad of the part counts as shut in, and {@link #neckShut} does not neck the part inside its courtyard,
+   * which gives more: the nets are narrow under the part too, where their vias stand (two rp2040-devboards with the chip
+   * upright: 12 and 13 connections open with the neck, 13 and 15 with the end areas). With it the pads of a part with a
+   * courtyard, {@link #NECK_SHARE} of whose pads are such, get no end area ({@link #leftToNeck}); those that no neck
+   * narrows enough after all get theirs then ({@link #notNecked}).
+   */
+  static final boolean ENDS_TO_NECK = "true".equals(System.getProperty("we.ends.toNeck"));
+
+  /** The share of a part's pads that must be only pinched for the part to be left to its neck ({@link #ENDS_TO_NECK}). */
+  static final double NECK_SHARE = 0.5;
+
+  /**
+   * The pads that are as wide as their net's trace or wider and that the copper beside them leaves less than that
+   * ({@link #endWidth}), of the parts that have a courtyard and {@link #NECK_SHARE} of whose pads with a net are such:
+   * pad -> the width of its end. For {@link #ENDS_TO_NECK}.
+   */
+  static Map<Integer, Double> leftToNeck(Board board) {
+    Rules rules = board.rules;
+    if (rules.minWidth == 0.0 || rules.locals == null || rules.locals.courtyards.isEmpty()) {
+      return Map.of();
+    }
+    Map<Integer, Pad> byId = new HashMap<>();
+    for (Pad p : board.pads) {
+      byId.put(p.padId, p);
+    }
+    // (every pad with a net, those of the plane nets and of the nets this run leaves alone too: it is the part that is
+    // judged, the same in every stage)
+    Map<Integer, Double> only = new HashMap<>();
+    for (Pad p : board.pads) {
+      if (p.netId < 0 || p.isVia || p.boneOf >= 0) {
+        continue;
+      }
+      double width = rules.width(p.netId);
+      double near = width + 2.0 * (rules.widestAny() + rules.margin);
+      org.locationtech.jts.geom.Envelope box = p.shape.getEnvelopeInternal();
+      double side = Math.min(box.getWidth(), box.getHeight());
+      if (side >= near || side < width - 1e-9) {
+        continue; // (too large to be pinched, or narrower than the trace: an end area whatever stands beside it)
+      }
+      double end = endWidth(board, p, side);
+      if (end < width - 1e-9) {
+        only.put(p.padId, end);
+      }
+    }
+    Map<Integer, Double> out = new LinkedHashMap<>();
+    for (Component c : board.components) {
+      Geometry[] yard = rules.locals.courtyards.get(c.reference);
+      if (yard == null || (yard[0] == null && yard[1] == null)) {
+        continue;
+      }
+      int pads = 0;
+      List<Integer> such = new ArrayList<>();
+      for (int id : c.pads) {
+        Pad p = byId.get(id);
+        if (p == null || p.isVia || p.netId < 0) {
+          continue;
+        }
+        pads++;
+        if (only.containsKey(id)) {
+          such.add(id);
+        }
+      }
+      if (!such.isEmpty() && such.size() >= NECK_SHARE * pads) {
+        for (int id : such) {
+          out.put(id, only.get(id));
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Of the pads {@link #leftToNeck} left out, those no area of the rules gives their net a trace as narrow as their end
+   * needs: no part's neck holds the pad, or it is wider than that.
+   */
+  static Set<Integer> notNecked(Board board, Map<Integer, Double> left) {
+    Locals l = board.rules.locals;
+    Map<Integer, Pad> byId = new HashMap<>();
+    for (Pad p : board.pads) {
+      byId.put(p.padId, p);
+    }
+    Set<Integer> out = new java.util.TreeSet<>();
+    for (var e : left.entrySet()) {
+      Pad p = byId.get(e.getKey());
+      if (p == null) {
+        continue;
+      }
+      boolean necked = false;
+      if (l != null) {
+        for (var x : l.ends.entrySet()) {
+          Locals.Area a = l.areas.get(x.getKey());
+          if (x.getValue().nets().contains(p.netId)
+              && x.getValue().width() <= e.getValue() + 1e-9
+              && (a.layers == null || p.layers == null || a.layers.containsAll(p.layers))
+              && a.shape.covers(p.shape)) {
+            necked = true;
+            break;
+          }
+        }
+      }
+      if (!necked) {
+        out.add(e.getKey());
+      }
+    }
+    return out;
+  }
+
+  /** What is said of the nets given end areas ({@link #ENDS_SAID}). */
+  private static String endsSaid(List<EndNarrowed> ends) {
+    Set<Integer> named = new HashSet<>();
+    for (EndNarrowed e : ends) {
+      named.add(e.net());
+    }
+    return named.size() + (named.size() == 1 ? " net ends" : " nets end") + ENDS_SAID;
+  }
+
+  /** As {@link #ends(Board)}; {@code shared}: as {@link #ENDS_SHARED} has it. */
+  static Necked ends(Board board, boolean shared) {
+    return ends(board, shared, Set.of(), null);
+  }
+
+  /**
+   * As {@link #ends(Board)}; {@code shared}: as {@link #ENDS_SHARED} has it; no area is made for the pads {@code skip},
+   * nor, where {@code only} is given, for any pad not in it.
+   */
+  static Necked ends(Board board, boolean shared, Set<Integer> skip, Set<Integer> only) {
     Rules rules = board.rules;
     if (rules.minWidth == 0.0 || (rules.locals == null && !ENDS_ALWAYS)) {
       return new Necked(board, "");
@@ -1982,6 +2153,7 @@ public final class Router {
     Locals l = had.copy();
     int done = 0;
     List<EndNarrowed> said = new ArrayList<>();
+    Set<Integer> mine = new java.util.TreeSet<>(); // (the areas made here: only these take another net)
     for (int n : wide) {
       double width = rules.width(n);
       // per set of layers: the pads of the net narrower than its trace, and the narrowest
@@ -1993,7 +2165,7 @@ public final class Router {
       Map<Integer, Double> rowSide = rows(board, nets.get(n), byId, width);
       for (int id : nets.get(n)) {
         Pad p = byId.get(id);
-        if (p == null || p.isVia || p.boneOf >= 0) {
+        if (p == null || p.isVia || p.boneOf >= 0 || skip.contains(id) || (only != null && !only.contains(id))) {
           continue;
         }
         org.locationtech.jts.geom.Envelope box = p.shape.getEnvelopeInternal();
@@ -2063,8 +2235,19 @@ public final class Router {
             continue; // (not worth an area: the trace is hardly wider than the pads, and can leave them)
           }
           Geometry shape = parts.size() == 1 ? parts.get(0) : org.locationtech.jts.operation.union.UnaryUnionOp.union(parts);
-          int bit = l.area("ends of " + board.netNames.getOrDefault(n, "net " + n), shape, e.getKey().isEmpty() ? null : e.getKey());
-          l.ends.put(bit, new Locals.End(Set.of(n), to));
+          Set<Integer> on = e.getKey().isEmpty() ? null : e.getKey();
+          int same = shared ? sameEnd(l, mine, n, shape, on, to) : -1;
+          if (same >= 0) {
+            Locals.Area a = l.areas.get(same);
+            Set<Integer> all = new java.util.TreeSet<>(l.ends.get(same).nets());
+            all.add(n);
+            l.areas.set(same, new Locals.Area(a.name, Geo.union(List.of(a.shape, shape)), a.layers));
+            l.ends.put(same, new Locals.End(all, to));
+          } else {
+            int bit = l.area("ends of " + board.netNames.getOrDefault(n, "net " + n), shape, on);
+            l.ends.put(bit, new Locals.End(Set.of(n), to));
+            mine.add(bit);
+          }
           said.add(new EndNarrowed(n, width, to, List.copyOf(at)));
           done++;
         }
@@ -2084,6 +2267,31 @@ public final class Router {
       }
     }
     return new Necked(out, named.size() + (named.size() == 1 ? " net ends" : " nets end") + ENDS_SAID, List.copyOf(said));
+  }
+
+  /**
+   * The end area among {@code mine} that another net's, {@code shape}, is one with ({@link #ENDS_SHARED}): of the same
+   * width and layers, and what the two have in common is {@link #SAME} of the larger; -1 for none. The first such, in the
+   * order the areas were made.
+   */
+  private static int sameEnd(Locals l, Set<Integer> mine, int net, Geometry shape, Set<Integer> on, double to) {
+    org.locationtech.jts.geom.Envelope box = shape.getEnvelopeInternal();
+    double area = shape.getArea();
+    for (int bit : mine) {
+      Locals.Area a = l.areas.get(bit);
+      Locals.End end = l.ends.get(bit);
+      if (Math.abs(end.width() - to) > 1e-9
+          || end.nets().contains(net) // (a net's own areas are apart on purpose: each has its width)
+          || !java.util.Objects.equals(a.layers, on == null ? null : new java.util.TreeSet<>(on))
+          || !a.shape.getEnvelopeInternal().intersects(box)) {
+        continue;
+      }
+      double most = Math.max(area, a.shape.getArea());
+      if (Geo.intersection(a.shape, shape).getArea() > SAME * most) {
+        return bit;
+      }
+    }
+    return -1;
   }
 
   /**
