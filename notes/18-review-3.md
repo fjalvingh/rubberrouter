@@ -1239,3 +1239,13 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   -90 degrees and nothing else is not done with one variant in 50 s (26 s as it was). `Router.ends` measures a pad by its upright box, so the turned 0.2 mm pins are left out and the upright ones taken: 43 areas of about 1570 points each, on top of
   each other, and the time goes into cutting by them (`Locals.split`, `Locals.overlay`). With `--no-ends` 24 s. T78.
 - **`we.planes.mainVias` the default** (the user). No new reference: replayed on the bench's twelve finished boards it adds nothing. Only the tests the change touches were run again.
+- **15:18: `we.ends.own` taken out** (T66 closed; the user). The code is as before 71fcea6 there: 537 tests, 0 failed, six bench boards (pic-programmer, pico-vga, rp2040-minimal, lily58-pro, juno-chorus,
+  km11g-small) byte for byte the reference; the other six not run.
+- **15:18: T78 tried** (scratch copy, `runs/day25/t78`, `-Dwe.ends.shared=true`): a net whose end area is the same as one there already to 90 % (same width, same layers) is added to that one. rp2040-devboard with U1 upright: 43 areas to 1.
+  Turned board, one variant 60 s (not done in 50 s without), eight variants 115 s, 86 of 99, KiCad 13 open; with `--no-ends` 74 s, 88 of 100, 12 open. The placed board, eight variants: 170 s, 84 of 98, 14 open (stopped after
+  56 minutes without); with `--no-ends` 52 s, 88 of 101, 13 open (the placement session's run). One seed each, and the times with other runs beside them. The pair D: not laid as a pair on the placed board either way.
+  KiCad's errors (courtyards, two hole clearances) are the same with and without the areas: from the placing.
+- **15:20: where things stand, for going on after a restart.** Next is **T78** (the user). Its trial is `runs/day25/keep/wt-t78.patch` against d7bad57 (it has T66's removal in it, committed since); results in `runs/day25/t78`.
+  - On chatelet, running by themselves: T18's perturbed set (`rr-t18/perturb-gates`, 82 of 108; the end file is `rr-t18/PERTURB-END`; then its line in the run list goes, and ulx3s and rp2350-pico2-bb48 need nine runs with it off) and the queue
+    `rr-t43/queue.sh` (T69's mainboards in `runs-pours`, then cparti, then `runs-gap`); after a stop of the machine: `nohup setsid bash queue.sh > queue.out 2>&1 < /dev/null &` in `rr-t43`.
+  - Not committed: T18 (`../rr-t18`), the fix of T69 (`../rr-t69`), T67 with T68 and the neck; all four as patches in `runs/day25/keep` (`wt-refclk.patch` is T67, T68, the neck and T18 together, against 793ac66).

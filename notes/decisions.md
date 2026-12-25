@@ -390,3 +390,5 @@ the day has the reasons and the measurements.
   (the bench's reference of the one board whose session differs).
 - 2026-12-25, **`planes.mainVias` is the default** (T4; `=false` turns it off). Asked with six finished mainboards (17 main paths through too few vias to 1, no more open, no error), the user:
   "Make T4 default and commit".
+- 2026-12-25, **`ends.own` taken out, T66 closed**. The user: "If the problem of the too narrow traces is already solved by T66 then definitely take it out." (T16 is what solves it, on
+  six mainboards; T66 is what is taken out.)

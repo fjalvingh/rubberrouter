@@ -198,3 +198,11 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   of 26 tries, 62 open as without, 67 minutes; `all` 1 of 45, 61 open, 130 minutes.** The via named is seldom all that is in
   the way. Glasgow and the mainboard (at most 1 to 3 a run by the count) not tried. Taken out on the user's word.
   `day23/giveWay.patch` (`GiveWay`, its tests, the docs); `18-review-3.md` 2026-12-23 11:25 on.
+
+## Each pad an end area of its own width (T66; 2026-12-25)
+
+- **`-Dwe.ends.own`**: a small pad no longer narrowed the way to its wide neighbours, nor every plane join of its net; a net that would have more open
+  so kept the common width. Three whole mainboards: the main paths narrower than their room 50 to 32, where `we.widen` (T16) makes them 0 after the
+  routing; 35 open in KiCad against 30; the fingers to F1 25.8 mOhm where 29.9, with T16 and T4 27.0. What speaks for it: it keeps the room during the
+  routing, `we.widen` takes what is left; no board has shown that need. Taken out on the user's word. Commit 71fcea6 has it whole, `runs/day25/t66/endsOwn.patch`
+  against 50f5012; `18-review-3.md` 2026-12-25.

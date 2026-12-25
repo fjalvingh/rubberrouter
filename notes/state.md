@@ -12,6 +12,8 @@ KiCad's count of open connections with the zones filled.
 
 ## The phase
 
+**Next, since 2026-12-25 (the user): T78**, the end areas at an upright fine-pitch chip (`todo.md`); then T67, T69, T68. T16 and T4 are done and the default, T66 closed that day.
+
 **Since 2026-12-22 the order of work is review 3's** (`review-3.md`, section 5; `todo.md`; the user,
 `decisions.md`): T42 (the basics into git), T43 (the boards for the testing gap, each measured at today's
 defaults before any fix), T44 (the safety net), T45 (the quick wins), then the larger issues from T46 on. **T44 is done (2026-12-22): `tools/check.sh` checks a change whole.** **T48 is done (2026-12-23)**: the reader keeps to the custom rules' edge, hole and via constraints, to zone holes and to locked arcs; the bench's reference recorded anew (three boards, their traces into the fill). **The bench's boards are changed (2026-12-22, T43): nine boards, six of them new** (pic-programmer, pico-vga, rp2040-minimal, juno-chorus,

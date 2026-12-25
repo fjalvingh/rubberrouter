@@ -34,6 +34,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T49](#t49) | 2026-12-23 | A rule check after the last two passes, and their plane guard |
 | [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
 | [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
+| [T66](#t66) | 2026-12-25 | A wide net takes the width of one small pad: answered by T16; `we.ends.own` taken out |
 | [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
 | [T71](#t71) | 2026-12-24 | KiCad's own teardrops, a choice in the plugin's dialog |
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
@@ -499,6 +500,16 @@ The gates' limit of 15 wires does not show in what is left open (no tight gate o
 The reports: a stopped run, a pad's net, a pair over a split (2026-12-24; `mainboard-findings-1.md` MF7, MF5, MF3; `18-review-3.md` 13:55). `tools/run_board.sh`
 says STOPPED in its result line; a pad no trace can reach is named with its net; `plan.Splits` says where a pair runs over the edge of the plane
 beside its layer. The routing is not touched: the bench byte for byte.
+
+### T66
+
+- **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
+  `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2).
+- **Now:** the report is done (`plan.Thin`); the width is built (`we.ends.own`, off): each pad an end area of its own width.
+- **Measured (2026-12-25):** three mainboards with it on: a third of the narrow main paths mended, where T16's pass mends all of them; 35 open against 30.
+- **Closed 2026-12-25:** `we.ends.own` taken out (the user), `tried.md`; T16 and T4 do what it was for.
+- **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
+- **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
 
 ### T70
 

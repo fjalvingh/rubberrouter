@@ -11,13 +11,22 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T72, T66, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76, T78, T79 |
+| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76, T79 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
 ## 1. In order
+
+### T78. End areas at an upright fine-pitch chip make the router crawl
+
+- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same large shape: rp2040-devboard with U1 turned upright takes
+  over 50 s for one variant instead of 26, placed by `--place` it was stopped after 56 minutes. A turned pad is measured by its upright box, so the bench's board does not show it.
+- **Now:** tried on a scratch copy: nets whose areas are nearly the same share one. 43 areas to 1; both boards finish (2 to 3 minutes), but slower than `--no-ends` and one connection more open.
+- **Next (the first of the list since 2026-12-25, the user):** a switch of it with tests and docs, from the trial's patch (`runs/day25/keep/wt-t78.patch`, `we.ends.shared`); why it is slower than `--no-ends`; the bench with it on, and
+  perturbed runs of the boards that change. A pad measured by its own width after that.
+- **See:** `18-review-3.md` 2026-12-25; found by the placement session, its `finding.md` named there.
 
 ### T72. Why a mainboard run costs half as much computing again
 
@@ -31,16 +40,6 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **See:** `18-review-3.md` 2026-12-24, 16:00.
 
 Each is judged by runs on the old boards and the new.
-
-### T66. A wide net takes the width of one small pad
-
-- **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
-  `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2).
-- **Now:** the report is done (`plan.Thin`); the width is built (`we.ends.own`, off): each pad an end area of its own width.
-- **Measured (2026-12-25):** three mainboards with it on: a third of the narrow main paths mended, where T16's pass mends all of them; 35 open against 30.
-- **Next:** the user: take `we.ends.own` out, and close it (T16 does what it was for)?
-- **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
-- **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
 
 ### T67. A way out for a pair that cannot change layer
 
@@ -56,7 +55,7 @@ Each is judged by runs on the old boards and the new.
   U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
 - **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
 - **Done:** the suite with it on; rp2350-pico2-bb48, better over nine perturbed runs.
-- **Next:** the mainboard and cparti whole with it on (chatelet, after T17 and T66); then the default.
+- **Next:** the mainboard and cparti whole with it on (chatelet, after T17); then the default.
   Small: a pour drawn with a strip narrower than its own least width, nothing cut from it, still counts as one piece (`Pours.cut`; R7).
 - **Also (the user, 2026-12-25):** a trace that ends on such a zone overlaps it over the trace's full width. Test place: EXT_5V's zone at U10 and the 2 mm trace
   to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5).
@@ -242,13 +241,6 @@ Open, but the agreed order does not name them.
 ### T76. The via of a ball that stays open
 
 - **What:** a ball walled in keeps its dog-bone's via, which joins nothing and cuts the planes. Take it out at the end, or say before the run that the ball cannot get out.
-
-### T78. End areas at an upright fine-pitch chip make the router crawl
-
-- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same large shape: rp2040-devboard with U1 turned upright takes
-  over 50 s for one variant instead of 26, placed by `--place` it was stopped after 56 minutes. A turned pad is measured by its upright box, so the bench's board does not show it.
-- **Next:** nets whose areas are the same row share one, or a simpler shape; a pad measured by its own width.
-- **See:** `18-review-3.md` 2026-12-25; found by the placement session, its `finding.md` named there.
 
 ### T79. The gap between a plane via and its pad
 
