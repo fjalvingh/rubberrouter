@@ -331,6 +331,10 @@ public final class Router {
     if (MainVias.ON && options.stitch && !r.stopped) {
       r = MainVias.apply(board, r);
     }
+    // T69: a trace that meets a pour of its net by a touch goes on into it (PourEnds; -Dwe.pours.overlap=true)
+    if (PourEnds.ON && !r.stopped) {
+      r = PourEnds.apply(board, r);
+    }
     r.stats.dropped = List.copyOf(a.dropped);
     return r;
   }
