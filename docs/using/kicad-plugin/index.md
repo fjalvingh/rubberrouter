@@ -170,7 +170,11 @@ plugin says which and why, and **Move the parts** moves the others. **Undo** tak
 
 The two equal parts on a differential pair (its series resistors, its coupling capacitors) are put side by side, the
 parts of a pair are turned to face each other where they can, and other parts keep out of its way just before the pads.
-A pair is known by its names, `_P` and `_N` or `+` and `-` at the end, as [in the routing](../pairs/index.md).
+A pair is known by its names, `_P` and `_N` or `+` and `-` at the end, as [in the routing](../pairs/index.md). Where the
+board has others that only KiCad takes for a pair (`USB_DP` and `USB_DN`, but also `GP0` and `GN0` of plain I/O pins), the
+dialog lists them, and **More differential pairs, by name** takes the ones that are: whole names with `*` and `?`,
+separated by commas, such as `*SRX*,CLK_P0`. The plugin keeps what you typed for the next time. It is for the placing only: for the routing, give them
+to the router ([which nets are pairs](../pairs/index.md#which-nets-are-pairs)).
 
 !i The placing does not look at tracks and does not move them: place first, then route. Fill the zones again
 !i (**B**) afterwards, since the old fill does not know where the parts are now.

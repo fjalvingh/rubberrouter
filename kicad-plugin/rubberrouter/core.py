@@ -36,6 +36,7 @@ DEFAULTS = {
     "jar": "",  # the router's jar; empty: the newest in the plugin's own jar folder
     "memory_gb": 4,  # the most memory the router may take (Java's -Xmx)
     "workers": 4,  # threads
+    "pair_names": "",  # the placing: pairs only KiCad knows by their names, taken as pairs too (--pair-names)
     "options": "",  # more for the router: -D... and -X... go to Java, the rest to the router
     "teardrops": "kicad",  # one of TEARDROPS
     "fill_zones": True,  # fill the zones after the traces are in
@@ -189,12 +190,14 @@ def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None,
 # does not import the session: KiCad's import takes every track and via that is not locked off the board.
 
 
-def place_command(java, jar, memory_gb, pcb, ses=None, only=()):
+def place_command(java, jar, memory_gb, pcb, ses=None, only=(), pair_names=""):
     """The command that places the parts outside the board, or just those `only` names, wherever they are;
-    without `ses` it only tells which."""
+    without `ses` it only tells which. `pair_names`: nets to take as pairs that only KiCad takes for one."""
     cmd = [java, "-Xmx%dg" % int(memory_gb), "-jar", jar, "--place"]
     if only:
         cmd += ["--move", ",".join(only), "--only", ",".join(only)]
+    if pair_names:
+        cmd += ["--pair-names", pair_names]
     return cmd + (["-o", ses] if ses else ["--list"]) + [pcb]
 
 
@@ -209,6 +212,14 @@ def to_place(text):
     for m in re.finditer(r"^to place, (?:outside the board|named): \d+ \((.*)\)$", text, re.M):
         out += m.group(1).split(" ")
     return out
+
+
+def loose_pairs(text):
+    """The pairs of nets that KiCad takes for differential pairs by their names and `rr --place` does not:
+    "SRXP00 and SRXN00, ..."; "" for none."""
+    m = re.search(r"^\d+ pairs? of nets (?:is a differential pair|are differential pairs) to KiCad by the names alone, "
+                  r"and not placed as (?:one|such): (.*?)(?: \(--pair-names names those that are\))?$", text, re.M)
+    return m.group(1) if m else ""
 
 
 def not_placed(text):

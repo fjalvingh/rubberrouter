@@ -19,7 +19,7 @@ public final class PlaceCli {
   private PlaceCli() {}
 
   private static final String USAGE =
-      "usage: rr --place [--list] [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb\n"
+      "usage: rr --place [--list] [--move REFS] [--only REFS] [--pair-names NAMES] [-o OUT.ses] BOARD.kicad_pcb\n"
           + "\n"
           + "Places the parts that lie wholly outside the board (Edge.Cuts), the larger ones first in\n"
           + "importance, drawn together by their signal nets. A part that is locked or touches the board\n"
@@ -28,6 +28,10 @@ public final class PlaceCli {
           + "  --list        only tell which parts stay and which are to be placed; nothing is written\n"
           + "  --move REFS   place these too although they are on the board (R1,C* ...); a locked part stays\n"
           + "  --only REFS   of the parts to place, only these; the others are left where they are\n"
+          + "  --pair-names NAMES\n"
+          + "                take as differential pairs nets that KiCad pairs by name and the router does not:\n"
+          + "                '*SRX*,CLK_P0' (whole names, a sheet's /path/ too, with * and ?, separated by\n"
+          + "                commas; one net of a pair is enough), as for the routing\n"
           + "  -o OUT.ses    the session to write (default: BOARD-placed.ses beside the board)\n";
 
   /** Runs the command; returns its exit status (those of {@link Cli}). */
@@ -35,6 +39,7 @@ public final class PlaceCli {
     String board = null;
     boolean list = false;
     String output = null;
+    String pairNames = "";
     List<String> move = new ArrayList<>();
     List<String> only = new ArrayList<>();
     for (int i = 0; i < argv.size(); i++) {
@@ -50,6 +55,8 @@ public final class PlaceCli {
             (a.equals("--move") ? move : only).add(m.strip());
           }
         }
+      } else if (a.equals("--pair-names") && i + 1 < argv.size()) {
+        pairNames = argv.get(++i);
       } else if (a.equals("-o") && i + 1 < argv.size()) {
         output = argv.get(++i);
       } else if (a.startsWith("-") || board != null) {
@@ -73,9 +80,11 @@ public final class PlaceCli {
       KicadParts parts = KicadParts.read(Path.of(board));
       InitialSet set = InitialSet.of(parts, move, only);
       tell(parts, set, out);
+      Pairs pairs = Pairs.of(parts, pairNames);
+      pairs.told(list).forEach(out::println);
       out.printf(Locale.ROOT, "signal nets now: %.0f mm (half the box round each net's pads, summed)%n", Placer.lengthNow(parts));
       if (!list && !set.toPlace().isEmpty()) {
-        Placer.Result r = Placer.place(parts, set);
+        Placer.Result r = Placer.place(parts, set, pairs);
         String to = output != null ? output : board.substring(0, board.length() - ".kicad_pcb".length()) + "-placed.ses";
         PlacementSes.write(Path.of(to), Path.of(board).getFileName().toString(), r.placed());
         line(out, "placed", r.placed().stream().map(Placer.Placed::part).toList());

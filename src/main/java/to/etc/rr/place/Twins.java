@@ -5,12 +5,12 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
-import to.etc.rr.board.Pair;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.KicadParts;
 import to.etc.rr.io.KicadParts.PadAt;
@@ -39,22 +39,21 @@ record Twins(Part both, Part first, Part second, double dx, double dy, double tu
   private static final double GRID = 0.1;
 
   /** The twins among the parts to place, each part in one of them at most; {@code apart}: mm between pads. */
-  static List<Twins> of(KicadParts board, List<Part> move, double apart) {
+  static List<Twins> of(KicadParts board, List<Part> move, double apart, Pairs known) {
     Map<String, List<Part>> on = new LinkedHashMap<>();
-    Map<Integer, String> names = new LinkedHashMap<>();
-    Set<String> seen = new HashSet<>();
+    Set<String> nets = new LinkedHashSet<>();
     for (Part p : board.parts) {
       for (PadAt a : p.at()) {
-        if (!a.net().isEmpty() && seen.add(a.net())) {
-          names.put(names.size(), a.net());
+        if (!a.net().isEmpty()) {
+          nets.add(a.net());
         }
       }
     }
     Map<String, String> partner = new HashMap<>();
-    List<Pair> pairs = Pair.named(names);
-    for (Pair k : pairs) {
-      partner.put(names.get(k.p()), names.get(k.n()));
-      partner.put(names.get(k.n()), names.get(k.p()));
+    List<Pairs.Two> pairs = known.among(nets);
+    for (Pairs.Two k : pairs) {
+      partner.put(k.p(), k.n());
+      partner.put(k.n(), k.p());
     }
     for (Part p : move) {
       List<PadAt> pads = pads(p);
@@ -64,9 +63,9 @@ record Twins(Part both, Part first, Part second, double dx, double dy, double tu
     }
     List<Twins> out = new ArrayList<>();
     Set<Part> used = new HashSet<>();
-    for (Pair k : pairs) {
-      String p = names.get(k.p());
-      String n = names.get(k.n());
+    for (Pairs.Two k : pairs) {
+      String p = k.p();
+      String n = k.n();
       if (board.power.contains(p) || board.power.contains(n)) {
         continue;
       }

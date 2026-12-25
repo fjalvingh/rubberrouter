@@ -50,6 +50,19 @@ class Placing(unittest.TestCase):
             start + ["--move", "U1,R2", "--only", "U1,R2", "-o", "b.ses", "b.kicad_pcb"],
             core.place_command("java", "rr.jar", 4, "b.kicad_pcb", "b.ses", ["U1", "R2"]))
 
+        self.assertEqual(
+            start + ["--pair-names", "SRX*,CLK_P0", "-o", "b.ses", "b.kicad_pcb"],
+            core.place_command("java", "rr.jar", 4, "b.kicad_pcb", "b.ses", (), "SRX*,CLK_P0"))
+
+    def test_the_pairs_only_kicad_knows(self):
+        head = "board: 1 x 1 mm\n"
+        tail = " (--pair-names names those that are)\nsignal nets now: 1 mm\n"
+        self.assertEqual("DP0 and DN0", core.loose_pairs(
+            head + "1 pair of nets is a differential pair to KiCad by the names alone, and not placed as one: DP0 and DN0" + tail))
+        self.assertEqual("DP0 and DN0, A(P) and A(N)", core.loose_pairs(
+            head + "2 pairs of nets are differential pairs to KiCad by the names alone, and not placed as such: DP0 and DN0, A(P) and A(N)" + tail))
+        self.assertEqual("", core.loose_pairs(head))
+
     def test_what_the_router_says_of_the_parts(self):
         text = "stay, on the board: 1 (J1)\nto place, outside the board: 2 (U1 R2)\nto place, named: 0\nplaced: 1 (U1)\nnot placed, no room found: 1 (R2)\n"
         self.assertEqual(["U1", "R2"], core.to_place(text))

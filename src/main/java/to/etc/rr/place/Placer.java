@@ -15,7 +15,6 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.prep.PreparedGeometry;
 import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
 import org.locationtech.jts.geom.util.AffineTransformation;
-import to.etc.rr.board.Pair;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.KicadParts;
 import to.etc.rr.io.KicadParts.PadAt;
@@ -284,11 +283,14 @@ public final class Placer {
 
   private final PreparedGeometry[] kept = new PreparedGeometry[2];
 
+  private final Pairs pairs;
+
   /** Of the parts that stay: {x0, y0, x1, y1} of each net's pads; null: none. */
   private final double[][] fixed;
 
-  private Placer(KicadParts board, List<Part> stay, List<Part> move) {
+  private Placer(KicadParts board, List<Part> stay, List<Part> move, Pairs pairs) {
     this.board = board;
+    this.pairs = pairs;
     apart = Math.max(GAP, board.clearance);
     this.stay = stay;
     Map<String, Integer> count = new LinkedHashMap<>();
@@ -859,13 +861,11 @@ public final class Placer {
 
   /** The ends of each pair that has two or more. */
   private List<List<End>> ends(Block[] blocks) {
-    Map<Integer, String> names = new LinkedHashMap<>();
-    nets.forEach((name, id) -> names.put(id, name));
     List<List<End>> out = new ArrayList<>();
-    for (Pair k : Pair.named(names)) {
+    for (Pairs.Two k : pairs.among(nets.keySet())) {
       List<End> l = new ArrayList<>();
       for (Part s : stay) {
-        int[] two = closest(s.at(), names.get(k.p()), names.get(k.n()));
+        int[] two = closest(s.at(), k.p(), k.n());
         if (two != null && s.body() != null) {
           double mx = s.body().getEnvelopeInternal().centre().x;
           double my = s.body().getEnvelopeInternal().centre().y;
@@ -876,7 +876,7 @@ public final class Placer {
         }
       }
       for (int b = 0; b < blocks.length; b++) {
-        int[] two = closest(blocks[b].on, names.get(k.p()), names.get(k.n()));
+        int[] two = closest(blocks[b].on, k.p(), k.n());
         if (two != null) {
           l.add(new End(b, two[0], two[1], 0, 0, null, null, null, 0));
         }
@@ -914,7 +914,7 @@ public final class Placer {
   /** mm: the length of the signal nets with every part where it is now. */
   public static double lengthNow(KicadParts board) {
     double sum = 0;
-    for (double[] f : new Placer(board, board.parts, List.of()).fixed) {
+    for (double[] f : new Placer(board, board.parts, List.of(), Pairs.KNOWN).fixed) {
       sum += f == null ? 0.0 : f[2] - f[0] + f[3] - f[1];
     }
     return sum;
@@ -922,14 +922,19 @@ public final class Placer {
 
   /** Places the parts {@code set} says are to be placed. */
   public static Result place(KicadParts board, InitialSet set) {
+    return place(board, set, Pairs.KNOWN);
+  }
+
+  /** Places them, with these differential pairs. */
+  public static Result place(KicadParts board, InitialSet set, Pairs pairs) {
     List<Part> stay = set.entries.stream().filter(e -> !e.why().place && e.why() != InitialSet.Why.LEFT).map(InitialSet.Entry::part).toList();
-    List<Twins> twins = Twins.of(board, set.toPlace(), Math.max(GAP, board.clearance));
+    List<Twins> twins = Twins.of(board, set.toPlace(), Math.max(GAP, board.clearance), pairs);
     List<Part> move = new ArrayList<>(set.toPlace());
     for (Twins t : twins) {
       move.set(move.indexOf(t.first()), t.both());
       move.remove(t.second());
     }
-    Placer p = new Placer(board, stay, move);
+    Placer p = new Placer(board, stay, move, pairs);
     List<Part> feed = new ArrayList<>();
     List<Part> none = new ArrayList<>();
     List<Block> blocks = new ArrayList<>();

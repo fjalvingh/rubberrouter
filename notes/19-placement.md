@@ -4,7 +4,7 @@
 to work. Worked on in its own checkout, `~/git/routing/rubberrouter-placement`, beside the router's work in the
 original one: so its decisions and its steps are kept in this file, not in `decisions.md` and `todo.md`, until it is merged.
 
-## Where it stands (2026-12-24, evening)
+## Where it stands (2026-12-25)
 
 **Paused, usable as it is.** The user, after the pairs: "For now this is OK; we lack sufficient testing capacity."
 
@@ -13,11 +13,9 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 - **Not tried enough:** whole boards routed from a placement: only by the first version (five small ones and km11g-big); of the
   present one only the pairs of four boards. The user has looked at one placement (km11g-big); no defects reported yet.
 - **Weak:** small dense boards (rp2350-pico2-bb48: 41 of 157 open against the designer's 23, first version). No rows, no groups to the eye.
-  Pairs only by `_P`/`_N` and `+`/`-`: `--place` has no `--pair-names`. Two parts of a pair without room together are both left off. Net classes other than
+  Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
-- **Upstream:** 51a79bf (the plugin's button), f8f9d1d (large parts), 28e3085 (text and clearance), 71ce723 (pairs) and the notes after them,
-  rebased on 456a252, go to the router's `main` and GitHub by a pull in the router's checkout, asked on 2026-12-24 (a push to it is
-  refused: its `main` is checked out there).
+- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing (2026-12-25) is committed here only, and waits for a pull in the router's checkout.
 - **Next, in this order:** the user tries the plugin on a board they know; whole boards routed from a placement, when there is a machine for it; the
   documentation (step 4).
 
@@ -248,3 +246,25 @@ The seven bench boards without pairs by these names are placed byte for byte as 
 (no room, as before). rr's signal length on the boards with pairs: 84, 95, 97, 91 % of the designers', as before.
 Twins without room are both left off, also where one of them alone would fit. Not done: a pair's length, the legs of three-pad parts (ESD arrays are just parts).
 The suite: 526 tests, all passing. The routing bench was not run: only `place/` changed.
+
+### 2026-12-25: `--pair-names` for the placing
+
+The user: "yes, add --pair-names to rr --place and the plugin". Finding C6 (review 3) was settled for the routing only (T48): a pair such as `USB_DP`/`USB_DN`, one to
+KiCad and not to the router, was placed as two loose nets and nothing said so.
+
+- **`rr --place --pair-names NAMES`**: as for the routing, by the same code (`io.PairNames`, taken out of `SetUp` and `Dsn`; `place.Pairs`). The pairs passed over are told
+  in one line, with `--list` all of them. Supplies are left out: the placing takes no supply for a pair's net.
+- **The plugin's placing dialog** lists those pairs where the board has any, with a field for the names (kept as `pair_names` in the plugin's settings; the routing does not use it).
+- **It is the whole name that has to fit**, for the routing too: ulx3s has `/serdes/SRXP00`, so `*SRX*` and not `SRX*`. Now in the help and the documentation.
+
+ulx3s, all `R*`, `C*` and `U*` placed anew (160 parts): the two coupling capacitors of its four such pairs with capacitors (`*SRX*,*STXP11`) lie
+
+| | C63, C64 | C65, C66 | C69, C70 | C71, C72 |
+|---|---|---|---|---|
+| the designer's | 1.5 mm | 1.5 | 1.5 | 1.5 |
+| without the option | 3.1 | 5.3 | 2.8 | 7.0 |
+| named | 1.5 | 1.5 | 1.5 | 1.5 |
+
+The signal nets 6690 mm for 6775. One placement each, not routed, no check by KiCad. Without the option the placements of rp2040-devboard, rp2040-minimal,
+rp2350-pico2-bb48 and ulx3s are byte for byte those of the version before.
+The suite: 528 tests, all passing. The routing bench: the twelve boards the same as the reference. The plugin was not clicked through in the editor.

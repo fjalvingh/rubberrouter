@@ -242,6 +242,45 @@ class PlacerTest {
     }
   }
 
+  /** The nets that only KiCad takes for a pair are one when they are named, and told of when not. */
+  @Test
+  void pairsByKicadsNamesAreTakenWhenNamed() throws Exception {
+    KicadParts b =
+        read(
+            edge(60, 40),
+            side("J1", 8, 20, 0, "DP0", "S", "DN0"),
+            side("J2", 52, 20, 180, "EN0", "T", "EP0"),
+            part("R1", 200, 10, 0, 4, 2, "DP0", "EP0", "F"),
+            part("R2", 230, 30, 90, 4, 2, "EN0", "DN0", "F"));
+    InitialSet set = InitialSet.of(b, List.of());
+    double gap = Math.max(Placer.GAP, b.clearance);
+    Pairs none = Pairs.of(b, "");
+    assertEquals(0, Twins.of(b, set.toPlace(), gap, none).size());
+    assertEquals(
+        List.of("2 pairs of nets are differential pairs to KiCad by the names alone, and not placed as such: DP0 and DN0, EP0 and EN0"
+                + " (--pair-names names those that are)"),
+        none.told(false));
+    Pairs some = Pairs.of(b, "dn?, CLK*");
+    assertEquals(1, Twins.of(b, set.toPlace(), gap, some).size());
+    assertEquals(
+        List.of(
+            "pairs, named: 1 (DP0 and DN0)",
+            "note: no two signal nets that KiCad pairs by name, and the router does not already, are named CLK*",
+            "1 pair of nets is a differential pair to KiCad by the names alone, and not placed as one: EP0 and EN0 (--pair-names names those that are)"),
+        some.told(false));
+    Placer.Result r = Placer.place(b, set, Pairs.of(b, "DP0,E*"));
+    double[] p = null;
+    double[] n = null;
+    for (Placer.Placed q : r.placed()) {
+      if (q.part().reference().equals("R1")) {
+        p = on(q, "DP0");
+      } else {
+        n = on(q, "DN0");
+      }
+    }
+    assertEquals(2.1, Geo.hypot(p[0] - n[0], p[1] - n[1]), 0.01);
+  }
+
   @Test
   void noPartLiesInTheWayOutOfAPair() throws Exception {
     // R1 is drawn to the pad between P and N of J1

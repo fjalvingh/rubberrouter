@@ -909,16 +909,7 @@ public final class Dsn {
     board.netNames = design.netNames();
     // Differential pairs, by the names of their nets; their rules come from the KiCad project.
     board.pairs = Pair.named(board.netNames);
-    Set<Integer> paired = new HashSet<>();
-    for (Pair p : board.pairs) {
-      paired.add(p.p());
-      paired.add(p.n());
-    }
-    for (Pair p : Pair.kicads(board.netNames)) {
-      if (!paired.contains(p.p()) && !paired.contains(p.n())) {
-        design.unpaired.add(p);
-      }
-    }
+    design.unpaired.addAll(PairNames.others(board.netNames, board.pairs));
     for (NetClass c : classes) {
       if (truthy(c.width()) && Math.abs(c.width() - width) > 1e-9) {
         for (Object name : c.cls().subList(Math.min(2, c.cls().size()), c.cls().size())) {
