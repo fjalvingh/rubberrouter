@@ -9,6 +9,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | Item | Done | What |
 |---|---|---|
 | [T1](#t1) | 2026-12-22 | Results that do not jump between runs |
+| [T4](#t4) | 2026-12-25 | As many vias as its width asks where a main path enters a plane: `we.planes.mainVias`, the default |
 | [T8](#t8) | 2026-12-13 | Differential pairs routed as pairs; the default since 2026-12-16 (what was parked: `todo.md`) |
 | [T13](#t13) | 2026-12-22 | A real second BGA board; the boards still lacking were T43 |
 | [T14](#t14) | 2026-12-22 | `RouteSome` and the KiCad count as bench tools; part of T42 |
@@ -553,7 +554,22 @@ vias a trace no longer needs. See what `Slide` and `redundant` do first. Kin of 
 **T3. Later: `Stitch`'s count by equal copper cross-section**: trace width x thickness against pi x drill x
 plating, from the stackup.
 
-### T4 (open)
+### T4
+
+- **What:** a pad of a wide class joined to its plane by as many vias as its width asks (E2). Today every plane
+  pad gets one via: a regulator's output stands on the same via as a pull-up. The class's width or the pad's size
+  is the proxy at hand.
+- **With it:** a plane via stands 0.05 mm from its pad (`Fanout.GAP`), which leaves no solder mask between them;
+  take the gap from the rules (E5).
+- **Test board:** the mainboard only. buildbotics-controller has no wide class (0.25 mm all of it, the power in pours): nothing there asks for more vias.
+- **Now:** built, off: `we.planes.mainVias` (`MainVias`, in `../rr-t4`): after `we.widen`, on main paths only, 0.1 mm from the net's pads. Six finished mainboards: 17 places with one via became 1
+  (no room), KiCad no error more, the planes in as many pieces.
+  The suite passes with it on, the bench is byte for byte with it off.
+- **Done 2026-12-25:** the default (the user). Left over: the gap of the other plane vias (E5), T79.
+- **Agreed (the user, 2026-12-25):** a main path enters and leaves a plane through as many vias as it gets at its other changes of layer. Test places: BUS_5V's
+  strip to F1 (one via, C77's), J1's three fingers, L3 to the +3V3 plane (one via of 0.3 mm drill for the whole rail). See `18-review-3.md` 2026-12-25, T7's findings 3 and 6.
+
+Earlier:
 
 **T4. A stitching pass for planes**: a pad of a wide class joined to its plane by as many vias as its width
 asks. **Raised 2026-12-22 (review 3, E2; step 5 of the order, after T50 and T17)**: every plane pad gets one

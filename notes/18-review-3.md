@@ -1221,3 +1221,21 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - `narrow_check.py` mended twice: it stopped on a via that no trace ends at, and did not count a via in a trace's round end or beside its middle (C77 with three vias was still called a fault). T16's six boards read again with it: the same counts as before.
   - Not checked yet: what the extra vias do to the other planes (each makes a hole in GND), the solder mask between a via and a pad (0.05 mm kept, E5).
 - **14:35: `we.widen` the default** (the user). The bench's reference anew for pic-programmer only: with the default turned round its session is byte for byte that of the runs with the switch on. The other eleven have nothing to widen, so theirs stand. A whole check started for this was stopped (the user: it had been made).
+- **14:45: T4 in the router behind a switch, `we.planes.mainVias` (off)** (`../rr-t4`, uncommitted): `MainVias`, after `Widen`; `bench.WidenRun BOARD.dsn RUN.ses OUT.ses vias` does both to
+  a finished session. Beyond the trial made earlier today: places in the middle of the traces that go on from the via are tried too (L3 of mb-s0 has its second via so: its trace bends, and the rays from the
+  via missed it), 0.1 mm from the net's own pads where 0.05 (solder mask between), and an added via that breaks a rule or parts a plane is taken out (`LastCheck`).
+  The six finished mainboards (`runs/day25/t4/v6`, after T16's pass): 33, 25, 31, 28, 29, 26 vias more; `narrow_check`'s rule 4 faults 17 to 1 (J1603-77 of `far`: no room); KiCad no
+  error more, open 8, 11, 10, 11, 11, 13 as before. GND's fill 0.04 % smaller and one piece, PWR's pieces as many as before, on all six.
+  **It acts on the mainboard only**: replayed on the twelve bench boards and on one finished session each of seven, kintex-pcie, buildbotics-controller, cm5io, cparti and glasgow
+  (`runs/day25/t4/others`) it adds nothing. The six have no net class wider than its via (0.09 to 0.4 mm; the power is in pours), so nothing there asks for it: they say that it does no harm, not that it helps.
+- **15:00: T4 counted too few of the vias that were there.** The suite with the switch on: 540 tests, one failed (`StitchTest`: a change of layer that had its four got three more). Mended: the vias of the net that stand
+  in the same copper count, also those the pass has just added at the via next to it; and none is added with the stitching off. After it 541 tests, 0 failed with the switch on; the bench with it off byte for byte the reference on all twelve (run
+  before the mend, which only touches what the switch turns on). The six mainboards anew (`runs/day25/t4/v7`; the figures above, 33 to 25 vias, are the faulty pass's): **20, 20, 26, 22, 24, 22 vias more**, rule 4's faults 17 to 1 as
+  before, KiCad no error, open 8, 11, 10, 11, 11, 13, GND in one piece and PWR in as many as before.
+- **15:00: T66's three mainboards (`we.ends.own`, `chatelet:rr-t43/runs-endsown`, seeds 0, 3, 4): no gain.** KiCad 13, 11, 15 open, no error; the baseline (`runs-lasttry`) 8, 12, 10, but that had the last try on and
+  these had not. With the last try done to the finished sessions (`runs/day25/t66`): **11, 11, 13 against 8, 12, 10** (35 to 30 together). Main paths too narrow (`narrow_check` rule 2): 16, 18, 16 without it, 11, 11, 10 with it;
+  T16's pass makes them 0, 0, 0 without it. So what T66 was for is done by T16, and it does not route better.
+- **15:00: from the placement session: one end area per net at an upright fine-pitch chip makes the router crawl** (`../rubberrouter-placement/runs/place-8/devboard-slow/finding.md`): rp2040-devboard with U1 turned from -135 to
+  -90 degrees and nothing else is not done with one variant in 50 s (26 s as it was). `Router.ends` measures a pad by its upright box, so the turned 0.2 mm pins are left out and the upright ones taken: 43 areas of about 1570 points each, on top of
+  each other, and the time goes into cutting by them (`Locals.split`, `Locals.overlay`). With `--no-ends` 24 s. T78.
+- **`we.planes.mainVias` the default** (the user). No new reference: replayed on the bench's twelve finished boards it adds nothing. Only the tests the change touches were run again.

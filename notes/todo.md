@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T78**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T80**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T72, T66, T4, T67, T69, T68** (high priority: the user, 2026-12-24; T4 since 2026-12-25), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T72, T66, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76 |
+| [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76, T78, T79 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -37,22 +37,10 @@ Each is judged by runs on the old boards and the new.
 - **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
   `Router.ends` merges a wide pad's end area with a small neighbour's, and a join is no wider than its via (MF2).
 - **Now:** the report is done (`plan.Thin`); the width is built (`we.ends.own`, off): each pad an end area of its own width.
-- **Next:** five whole mainboards with it on; then the reviewer measures the result. Kin of T4 (the one via at F1) and T7.
+- **Measured (2026-12-25):** three mainboards with it on: a third of the narrow main paths mended, where T16's pass mends all of them; 35 open against 30.
+- **Next:** the user: take `we.ends.own` out, and close it (T16 does what it was for)?
 - **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
 - **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
-
-### T4. Vias by current at plane pads
-
-- **What:** a pad of a wide class joined to its plane by as many vias as its width asks (E2). Today every plane
-  pad gets one via: a regulator's output stands on the same via as a pull-up. The class's width or the pad's size
-  is the proxy at hand.
-- **With it:** a plane via stands 0.05 mm from its pad (`Fanout.GAP`), which leaves no solder mask between them;
-  take the gap from the rules (E5).
-- **Test board:** buildbotics-controller, the high-current board of the wide set.
-- **Now:** a trial as a last step after `we.widen` (`../rr-t4`): on six finished mainboards 17 places with one via became 2, KiCad no error. Not in the router yet.
-- **Next:** into the router behind a switch, tests, the bench; what it does to the other planes; the gap to the pad (E5).
-- **Agreed (the user, 2026-12-25):** a main path enters and leaves a plane through as many vias as it gets at its other changes of layer. Test places: BUS_5V's
-  strip to F1 (one via, C77's), J1's three fingers, L3 to the +3V3 plane (one via of 0.3 mm drill for the whole rail). See `18-review-3.md` 2026-12-25, T7's findings 3 and 6.
 
 ### T67. A way out for a pair that cannot change layer
 
@@ -162,7 +150,7 @@ The order from before the review. Where these fall among group 1 is not set.
   mainboard's MPU_3V3). The condition (the user): "the result needs to be electrically safe", the definition
   agreed on first.
 - **Now:** the definition is agreed (`decisions.md` 2026-12-25) and `tools/narrow_check.py` judges a board by it: every fault the user named on the mainboard is found, no place they called fine is.
-- **Next:** the faults go to T66, T4, T69 and T68 (T16 is done), each measured by the check. Then the narrowing along the way, for branches only.
+- **Next:** the faults go to T69 and T68 (T16 and T4 are done), each measured by the check. Then the narrowing along the way, for branches only.
 - **See:** `17-necking.md`; the principles so far in `decisions.md` (2026-12-15).
 
 ### T9. The drawing
@@ -254,6 +242,19 @@ Open, but the agreed order does not name them.
 ### T76. The via of a ball that stays open
 
 - **What:** a ball walled in keeps its dog-bone's via, which joins nothing and cuts the planes. Take it out at the end, or say before the run that the ball cannot get out.
+
+### T78. End areas at an upright fine-pitch chip make the router crawl
+
+- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same large shape: rp2040-devboard with U1 turned upright takes
+  over 50 s for one variant instead of 26, placed by `--place` it was stopped after 56 minutes. A turned pad is measured by its upright box, so the bench's board does not show it.
+- **Next:** nets whose areas are the same row share one, or a simpler shape; a pad measured by its own width.
+- **See:** `18-review-3.md` 2026-12-25; found by the placement session, its `finding.md` named there.
+
+### T79. The gap between a plane via and its pad
+
+- **What:** a pad's via to its plane stands 0.05 mm from the pad (`Fanout.GAP`), which leaves no solder mask between them (E5, left over from T4; the vias T4 adds
+  keep 0.1 mm).
+- **Next:** the gap from the board's mask rules; it moves vias before the routing, so it is judged by runs.
 
 ### T35. The board tidied when drawn: what is left
 

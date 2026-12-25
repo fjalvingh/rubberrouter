@@ -388,3 +388,5 @@ the day has the reasons and the measurements.
 - 2026-12-25, **no check that has been made already**: the whole check was started once more after the default was turned round; the user: "we just ran tests that
   decided T16 was ok. Why check again?" What the switch-on runs have shown is not run again for the flip; only what the flip itself changes is
   (the bench's reference of the one board whose session differs).
+- 2026-12-25, **`planes.mainVias` is the default** (T4; `=false` turns it off). Asked with six finished mainboards (17 main paths through too few vias to 1, no more open, no error), the user:
+  "Make T4 default and commit".
