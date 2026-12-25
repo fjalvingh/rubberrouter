@@ -11,10 +11,10 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T72, T66, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T4, T51, T52, T53, T54, T55, T56, T57, T58 |
-| [2. After those, or in between](#2-after-those-or-in-between) | T7 (paused), T9, T26, T45 |
+| [1. In order](#1-in-order) | **T72, T66, T4, T67, T69, T68** (high priority: the user, 2026-12-24; T4 since 2026-12-25), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76 |
-| [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34, T16 |
+| [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
 ## 1. In order
@@ -41,11 +41,25 @@ Each is judged by runs on the old boards and the new.
 - **Done when:** the acceptance of MF2 (R2) holds, and no more is open over several seeds.
 - **See:** `mainboard-findings-1.md` D2, R2, D8, R5.
 
+### T4. Vias by current at plane pads
+
+- **What:** a pad of a wide class joined to its plane by as many vias as its width asks (E2). Today every plane
+  pad gets one via: a regulator's output stands on the same via as a pull-up. The class's width or the pad's size
+  is the proxy at hand.
+- **With it:** a plane via stands 0.05 mm from its pad (`Fanout.GAP`), which leaves no solder mask between them;
+  take the gap from the rules (E5).
+- **Test board:** buildbotics-controller, the high-current board of the wide set.
+- **Now:** a trial as a last step after `we.widen` (`../rr-t4`): on six finished mainboards 17 places with one via became 2, KiCad no error. Not in the router yet.
+- **Next:** into the router behind a switch, tests, the bench; what it does to the other planes; the gap to the pad (E5).
+- **Agreed (the user, 2026-12-25):** a main path enters and leaves a plane through as many vias as it gets at its other changes of layer. Test places: BUS_5V's
+  strip to F1 (one via, C77's), J1's three fingers, L3 to the +3V3 plane (one via of 0.3 mm drill for the whole rail). See `18-review-3.md` 2026-12-25, T7's findings 3 and 6.
+
 ### T67. A way out for a pair that cannot change layer
 
 - **What:** with its pairs kept on F.Cu by a rule, the mainboard lays eight of nine: PCIE_REFCLK, six rows inside U1, is walled in by the
   dog-bones of the plane balls beside it. The reference keeps one column between the balls free of vias.
-- **Next:** before the dog-bones are placed, keep a column free for such a pair.
+- **Next:** before the dog-bones are placed, keep a column free for such a pair (built, `../rr-t67`); then two traces through a lane that fits
+  them exactly, the pair's leads at U1 (T18): the margin between them shuts it. With `--margin 0` the pair is laid; how to do it is for the user to say.
 - **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer".
 
 ### T69. A pour on a trace layer as a target
@@ -55,6 +69,9 @@ Each is judged by runs on the old boards and the new.
 - **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
 - **Done:** the suite with it on; rp2350-pico2-bb48, better over nine perturbed runs.
 - **Next:** the mainboard and cparti whole with it on (chatelet, after T17 and T66); then the default.
+  Small: a pour drawn with a strip narrower than its own least width, nothing cut from it, still counts as one piece (`Pours.cut`; R7).
+- **Also (the user, 2026-12-25):** a trace that ends on such a zone overlaps it over the trace's full width. Test place: EXT_5V's zone at U10 and the 2 mm trace
+  to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
 
 ### T68. The laying of the pairs: chance and detours
@@ -62,6 +79,9 @@ Each is judged by runs on the old boards and the new.
 - **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
   far round (MPU_PCIE_RX five times the reference's length).
 - **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only.
+- **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it comes in from chosen so that its
+  leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed (their suggestion): each pair laid once more by itself, the others standing, without its necks and from any side, kept if it is better; the lengths tuned
+  after that. Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying at the end leaves pairs alone. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`; `18-review-3.md` 2026-12-25, T7's findings 26 and 27).
 - **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24.
 
 ### T60. Pairs that shut in the pins of a plain part
@@ -83,15 +103,6 @@ Each is judged by runs on the old boards and the new.
 - **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off): on three whole mainboards two or three connections more a run, KiCad no error, a pour never cut.
 - **Next:** seeds 1 and 2, Glasgow and CPArti (last in chatelet's queue), the suite with it on, then the user's word on the default.
 - **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17"; 2026-12-24 21:39.
-
-### T4. Vias by current at plane pads
-
-- **What:** a pad of a wide class joined to its plane by as many vias as its width asks (E2). Today every plane
-  pad gets one via: a regulator's output stands on the same via as a pull-up. The class's width or the pad's size
-  is the proxy at hand.
-- **With it:** a plane via stands 0.05 mm from its pad (`Fanout.GAP`), which leaves no solder mask between them;
-  take the gap from the rules (E5).
-- **Test board:** buildbotics-controller, the high-current board of the wide set.
 
 ### T51. Meanders low and many
 
@@ -150,10 +161,8 @@ The order from before the review. Where these fall among group 1 is not set.
 - **What:** a connection to one component necked along its way where its class's width does not fit (the
   mainboard's MPU_3V3). The condition (the user): "the result needs to be electrically safe", the definition
   agreed on first.
-- **Now: paused** (2026-12-15) while the user looks at the mainboard's narrow runs. Narrow *ends* are done.
-  `tools/narrow_check.py` finds about three quarters of the narrow runs allowed by the draft definition.
-- **Next:** the definition; then check J2-2 beyond the level shifters' pin 1 (fed through those stubs, or a fault
-  of the tool's graph).
+- **Now:** the definition is agreed (`decisions.md` 2026-12-25) and `tools/narrow_check.py` judges a board by it: every fault the user named on the mainboard is found, no place they called fine is.
+- **Next:** the faults go to T66, T4, T69 and T68 (T16 is done), each measured by the check. Then the narrowing along the way, for branches only.
 - **See:** `17-necking.md`; the principles so far in `decisions.md` (2026-12-15).
 
 ### T9. The drawing
@@ -349,10 +358,6 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Next:** the user tries it in the editor (the first try was routed in the window, which then wrote no notes; it
   does now).
 - **See:** `13-kicad-plugin.md`; `decisions.md` 2026-12-15.
-
-### T16. Only if needed: an end not narrowed where nothing is near
-
-- **What:** test the trace's real shape leaving the pad against the pads beside it (220eda2 done right).
 
 ## 5. Parked
 

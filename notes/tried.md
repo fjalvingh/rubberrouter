@@ -52,7 +52,7 @@ are in `notes/`; "plan 2.x" is `improvement-plan-1.md`, removed on 2026-12-03 (g
 - **The ways out on the far layer**: in the tree, off (`--breakout-back`); lose on the mainboard (KiCad 36 against
   33 open, 375 against 328 per variant).
 - **An end narrowed only where another net's copper is near** (220eda2, reverted): a 2 mm trace leaving a small pad
-  at an angle cuts the corner of the pad beside it. Done right only if a needless narrowing shows (T16).
+  at an angle cuts the corner of the pad beside it. Done another way since 2026-12-25: `we.widen`, after the routing (T16).
 - **Ways out drawn back where they fence the room in front of the next parts**: PocketBeagle walled 13 -> 1, but
   every variant worse over three seeds. `night/bo-only.patch` (`notes/07-night-2026-11-22.md`).
 - **Pairs routed coupled, a first stage** (two nets side by side through the same gaps): on the 18 pair nets 6 of 9

@@ -33,7 +33,7 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `cap_hosts.py` | how well a rule without positions tells which chip a decoupling capacitor belongs to (`notes/19-placement.md`) |
 | `place_check.py JAR OUTDIR BOARD.kicad_pcb` | `rr --place` tried on a finished board: its parts placed anew on a copy, imported and checked by KiCad against the board as it was |
 | `PairLook.java` | How a board's differential pairs lie, from the placement alone; writes the list of their nets for `bench.RouteSome` |
-| `narrow_check.py` | Where a wide connection was narrowed, and by what right |
+| `narrow_check.py BOARD.kicad_pcb` | Whether the copper of the wide nets is as wide as it has to be, by the user's definition (T7; `notes/decisions.md` 2026-12-25): narrow main paths, the vias into a plane, a trace's overlap with a zone, narrow pairs. Three seconds a mainboard; `--all` lists what is right too |
 
 ## A run's own figures
 

@@ -12,6 +12,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T8](#t8) | 2026-12-13 | Differential pairs routed as pairs; the default since 2026-12-16 (what was parked: `todo.md`) |
 | [T13](#t13) | 2026-12-22 | A real second BGA board; the boards still lacking were T43 |
 | [T14](#t14) | 2026-12-22 | `RouteSome` and the KiCad count as bench tools; part of T42 |
+| [T16](#t16) | 2026-12-25 | A wide trace keeps its width up to the pad: `we.widen`, the default |
 | [T22](#t22) | 2026-12-03 | The check and a pad's or class's own clearance under the default's |
 | [T27](#t27) | 2026-12-13 | Copper of a footprint between two pads of different nets that is no declared net tie |
 | [T28](#t28) | 2026-12-22 | The KiCad plugin (loose ends: T61) |
@@ -661,7 +662,15 @@ May be part of the mainboard's length ratio of 1.25.
 
 **T15. Later: junction replan**: lift every connection with a piece on a via, delete the via, plan them as a group.
 
-### T16 (open)
+### T16
+
+- **What:** an end is narrowed to its pad's narrow side though nothing is near: F1's pads are 1.25 x 1.75 mm, the 2.0 mm trace meets the 1.75 side with
+  nothing in its way, and T66 gives it 1.26. Full width up to the pad; narrower only where something nearby leaves no room (the user, 2026-12-25).
+- **Now:** built as a pass after the routing (`we.widen`, off, `../rr-t16`): on six finished mainboards no main path is narrower than its room allows, KiCad no error and no more open.
+- **Next:** the user decides on the default (suite and bench done, off and on).
+- **See:** `18-review-3.md` 2026-12-25, T7's finding 1; `decisions.md` 2026-12-25.
+
+Earlier:
 
 **T16. Only if needed: an end not narrowed where nothing is near** (220eda2 done right): test the trace's real
 shape leaving the pad against the pads beside it.

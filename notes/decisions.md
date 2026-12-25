@@ -64,7 +64,7 @@ the day has the reasons and the measurements.
 - **Every signal ball of a ball-grid part leaves its footprint** (2026-11-21, T6). The ways out are for finishing
   open connections by hand, not for the count (2026-11-23): on by default, `--no-breakout` per board, not adaptive.
 - **A power net's balls of an array are each joined from outside it** (2026-11-22, option (a)).
-- **An end is narrowed only where something is near only if a needless narrowing shows** (2026-11-23, T16).
+- **An end is narrowed only where something is near only if a needless narrowing shows** (2026-11-23, T16). It showed (T7); since 2026-12-25 `we.widen` gives the width back.
 - **Withdrawal stays off** (2026-11-25): "its effect seems to be marginal"; the work goes to the drawing itself.
 - **On by default** (2026-11-29): `severity`, `bridge`, early exact at 5 um. **Off**: `exact`, `exitEdge`, round
   corners.
@@ -366,3 +366,25 @@ the day has the reasons and the measurements.
   router keeps to such rules; (2) "add the items as high prio": T65 to T69 come before T60.
 - 2026-12-24, teardrops (T71): KiCad's own in place of the fans of short tracks, tested first; the tracks stay as a choice that is visible in the UI, "so that when rr is used with other tools than Kicad it can be
   re-enabled" (the user). The arcs' last bit (T70) and this come after T69 and before T68 (the user).
+- 2026-12-25: **T18, a gap that is exactly the rule for several traces**: not a smaller margin ("reducing the margin to whatever non-zero value will not help because that will always overflow the width") but the gap counted
+  by the rule itself, "for n traces, not just 2" (`we.atRule.gates`, built, off until judged).
+- 2026-12-25: **T7, from the mainboard's narrowed traces, finding 1 (fuse F1)**, the user: "Yes, agreed" to three rules: (1) a branch that feeds only a resistor like R27 (10k, a divider to ground) may always be narrow; (2) on a main path a
+  trace keeps its full width up to the pad, and narrows only where something nearby leaves no room; (3) a small part on the net never sets the width of the path past it. T16 moves up to right after T66.
+- 2026-12-25, T7, finding 2 (EXT_IN at C52, R24, R43: 0.5 mm of 2, a second way round), the user: "seems to be fine".
+- 2026-12-25, T7, finding 3 (BUS_5V leaves its plane for fuse F1 through one via, C77's): "Yes, that is a pretty large fault." Rule 4: a main path enters and leaves a plane through as many vias as it gets at its other changes of layer. The piece to C77 itself is fine.
+- 2026-12-25, T7, finding 5 (EXT_5V's zone and the trace to Q3 touch at a corner): the piece to C54 is fine; rule 5, the user "yes": a trace that carries a zone's current overlaps the zone over the trace's full width. It goes into T69.
+- 2026-12-25, T7, findings 6 and 7, the user: L3's output to +3V3 (0.335 mm at the pad, 0.6 mm on, one via for the whole rail) a large fault: "yes"; the narrow ends at C57 and R35 (feedback) fine: "yes". **T4 moves up to right after T16** ("yes to moving T4").
+- 2026-12-25, T7, findings 8 to 25 (a short narrow end to one small part or one pin, about as wide as its pad: C1727, C56, R1305, U1304-8, C1604, C1614, pin 1 of the twelve level shifters), the user: "look fine".
+- 2026-12-25, T7, findings 26 and 27 (ETH_TRD1 and TRD0 at the jack J1601), the user: "Yes, agreed": rule 6, a pair keeps its full width and spacing right up to its pads, and narrows only where there is no room, both traces over the same stretch; and the side a pair comes in from is chosen so that its leads are short and make no loop.
+  Both go into T68. Their addition: "perhaps pairs might also be helped by a 'cleanup' pass before the router starts work on the rest".
+- 2026-12-25, T7, a1 (the six +5V pins of J1603 on one via, by 0.19 mm of copper), the user: "yes, that is a fault too": copper that feeds several pins of a part is a main path, not a stub to one pin, inside the part's courtyard as well (rules 2 and 4 hold for it).
+- 2026-12-25, **T7's definition agreed** (the user: "yes"). A trace may be narrower than its class: (1) only on a branch to one pin or one small part, then about as narrow as that pad; copper that feeds several pins of a part is a main path, inside its courtyard too; (2) a main path keeps its full width up to the pad, narrower only where
+  something nearby leaves no room; (3) a small part never sets the width of the path past it; (4) into and out of a plane a main path gets as many vias as at its other changes of layer; (5) at a zone a trace overlaps it over the trace's full width; (6) a pair keeps its full width and spacing up to its pads, narrower only where there is no
+  room, both traces over the same stretch. `tools/narrow_check.py` is rewritten to it.
+- 2026-12-25, T7: the definition is not eased for the supply pins of small chips, though the designer's own board feeds them by 0.3 mm. The user: "It is better to be safe than sorry", and what is a small chip? "MOSFETs can be quite small yet carry a large amount of current." The size of a part says nothing about its current.
+- 2026-12-25, **`widen` is the default** (T16; `=false` turns it off). Asked, with six finished mainboards on which every main path that was narrower than its
+  room was mended, KiCad without an error and no more open, "Shall I make `we.widen` the default and commit T16 to `main`, without pushing?", the user: "Yes,
+  make it default, then commit."
+- 2026-12-25, **no check that has been made already**: the whole check was started once more after the default was turned round; the user: "we just ran tests that
+  decided T16 was ok. Why check again?" What the switch-on runs have shown is not run again for the flip; only what the flip itself changes is
+  (the bench's reference of the one board whose session differs).
