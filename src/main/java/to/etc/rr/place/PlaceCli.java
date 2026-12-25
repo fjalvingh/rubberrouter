@@ -95,6 +95,9 @@ public final class PlaceCli {
           line(out, "not placed, no net says where", r.noNets());
         }
         out.printf(Locale.ROOT, "signal nets placed: %.0f mm%n", r.length());
+        if (r.crowded()) {
+          out.println(crowded(r.full()));
+        }
         if (parts.wired) {
           out.println("note: the board has tracks or vias. The placing does not look at them, and KiCad's import of the session"
                   + " removes those that are not locked");
@@ -106,6 +109,16 @@ public final class PlaceCli {
     } catch (IOException | RuntimeException | Error e) {
       return Cli.failed(e, err);
     }
+  }
+
+  /** What is said of a board too full for the room the placing wants ({@link Placer.Result#crowded}). */
+  static String crowded(double full) {
+    return String.format(
+        Locale.ROOT,
+        "note: the board is full: with little room for their traces the parts need %s of the free area, and the placing aims at"
+            + " %.0f %%. Take this placement as a start only: it may not route as well as one made by hand",
+        full > 9.99 ? "more than 999 %" : String.format(Locale.ROOT, "%.0f %%", 100.0 * full),
+        100.0 * Placer.aimed());
   }
 
   private static int wrong(PrintStream err, String message) {

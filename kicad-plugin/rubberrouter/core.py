@@ -227,6 +227,12 @@ def not_placed(text):
     return [line for line in text.splitlines() if line.startswith("not placed, ")]
 
 
+def board_full(text):
+    """What `rr --place` says of a board too full for the room it wants: its line without "note: "; "" when it is not."""
+    m = re.search(r"^note: (the board is full: .*)$", text, re.M)
+    return m.group(1) if m else ""
+
+
 def placements(ses):
     """What a session of `rr --place` says: [(reference, x mm, y mm, KiCad's angle)], y down as in KiCad.
     (A part keeps its side; on the back a Specctra angle is half a turn from KiCad's.)"""

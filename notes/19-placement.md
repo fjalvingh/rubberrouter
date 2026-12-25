@@ -13,15 +13,22 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 - **Routed whole from a placement (2026-12-25, one run each):** four of eight small boards completely, as from the designer's; km11g-small 4 open for 1,
   rp2350-pico2-bb48 31 for 19, rp2040-devboard 13 for 7 (with `--no-ends`: the router crawls otherwise, a finding sent to it). lily58 not usable (U1 without room).
   The larger boards not routed from the present version. The user has looked at one placement (km11g-big); no defects reported yet.
-- **Weak:** small dense boards (above). No rows, no groups to the eye.
+- **Boards made as small as could be are not the target** (the user, 2026-12-25; "Decided", 4). The placing says "the board is full" when even little
+  room for traces takes more than 70 % of the free area (rp2350-pico2-bb48 139 %, stm32h7 99 %, rp2040-devboard 77 %; eleven other boards not), and the plugin
+  then waits for **Move the parts**.
+- **Weak:** such boards. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
 - **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing (2026-12-25) is committed here only, and waits for a pull in the router's checkout.
-- **Next, in this order:** the user tries the plugin on a board they know; what makes the dense boards worse; the
-  documentation (step 4).
+- **Tried on rp2350-pico2-bb48, not built (2026-12-25):** no signal part on the back under a chip, and 3 mm free round it: 23.2 open over five
+  arrangements where 29.8 (the designer's 19). It can act on packed boards only, which are not the target; the patch is `archive/place-rp2350/trial-switches.patch`.
+- **Not committed:** the note of a full board (`Placer.Result.full`, `PlaceCli`, the plugin, its page in `docs/`), `archive/place-rp2350`, this file.
+- **Next, in this order:** the user tries the plugin on a board they know; km11g-small's 4 open for 1 (first whether it is more than the spread between runs);
+  the documentation (step 4).
 
 **The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
-`java -Dwe.pairs.stop=false -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt PLACED.dsn --workers 3 --portfolio 4`. Not kept: the half boards, the
+`java -Dwe.pairs.stop=false -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt PLACED.dsn --workers 3 --portfolio 4`. A placement routed whole and
+checked by KiCad: `runs/place-8/one.sh`, `archive/place-rp2350/route.sh`. Not kept: the half boards, the
 random tight boards, the script that drove the plugin in KiCad's editor offscreen (`xvfb-run`, the mouse by `wx.UIActionSimulator`; KiCad ignores menu events sent by script).
 
 ## Decided (the user, 2026-12-24, "Yes" to both)
@@ -36,6 +43,11 @@ random tight boards, the script that drove the plugin in KiCad's editor offscree
    important; more important are larger components, and components over nets other than the power nets." So: no marks for
    capacitors, no reading of the schematic; the parts are placed by their signal nets, and capacitors last, beside a chip's
    supply pin.
+
+4. **A board made as small as its parts allow is not the target** (the user, 2026-12-25, on rp2350-pico2-bb48 and rp2040-devboard routing worse from
+   a placement than from their designers'): "That probably means that these boards are made to be the smallest possible. That might be too hard a
+   target for a placement mechanism." So: the placing tells when a board is that full ("Yes, write it down and build the warning"), a change of the
+   placer is judged on the boards with room, and the packed ones are a stress case only, not tuned for.
 
 Mine, not asked: a part **without pads** (a logo) is never placed, and stays wherever it is.
 
@@ -292,3 +304,63 @@ the day's bench and `tools/bench-kicad.txt`.
   in them. A fault of the router and not of the placement: the designer's board with only U1 turned does it too. Written up with the evidence in
   `runs/place-8/devboard-slow/finding.md`, its path sent to the router session. The figures with `--no-ends` are not quite like for like: the designer's
   were routed without it. The USB pair is not laid as a pair from the placement (2 pads not reached); the designer's is.
+
+### 2026-12-25, 15:10: rp2350-pico2-bb48, why it has more open
+
+Compared with the designer's placement (`runs/place-rp2350/compare-placements.py`): 15 connections open at U3 (the RP2350, a QFN of 80 pins) for 6. U1 is 1.6 mm from it
+(the designer's 4.0), Q1 1.3 (3.0), and R20, R25 and R26 lie on the back under it, where the designer has only capacitors. Straight lines cross 334 times for 289.
+
+Tried on a copy of the placer with switches (`runs/place-rp2350`: `trial-switches.patch`, `rr2.jar`; not in the source, not in git), routed as in the entry before, one run each:
+
+| Placement | Switches | Open in KiCad | Signal nets, of the designer's |
+|---|---|---|---|
+| the designer's | | 19 (16 to 20 in nine perturbed runs) | 100 % |
+| as it is | | 31 | 97 |
+| 90 % full for 70 | `pl.full=0.9` | 35 | 98 |
+| 3 mm free round the chip | `pl.chip=3` | 30 | 100 |
+| no signal part under the chip | `pl.under=true` | 26 | 98 |
+| the last two | `pl.under=true`, `pl.chip=3` | **21** | 99 |
+
+- **The room for traces** is made smaller until parts and room take 70 % of the free area (`FULL`). Here the parts alone take 81 %, and the room goes to nothing (a factor of 0.02;
+  rp2040-devboard 0.55; the six others 4.5 to 12). It looked like the cause, but 90 % gave no better a result.
+- **Twelve more, 15:20 to 15:50**: as it is, `under` and both, each from four other random starts (`pl.seed` 1 to 4): `base-s*`, `under-s*`, `both-s*`; with the runs
+  above five arrangements each. **Decided by** the mean of what is open in KiCad. All twelve ended (they outlived a restart of the session):
+
+| Placement | Open in KiCad, seeds 0 to 4 | Mean |
+|---|---|---|
+| the designer's | 16 to 20 in nine perturbed runs | 19 |
+| as it is | 31, 29, 27, 36, 26 | 29.8 |
+| no signal part under the chip | 26, 27, 29, 26, 27 | 27.0 |
+| and 3 mm free round it | 21, 26, 22, 22, 25 | **23.2** |
+
+- **Read:** the two together are clearly better here (no run of them above 26, none as it is below 26); `under` alone is within the spread, `chip` alone was one run (30).
+- **Whether it reaches the other boards** (`archive/place-rp2350/chips.py`: what lies under and within 3 mm of every part of 30 pads or more, the designer's and the placer's):
+  rp2040-devboard has nothing under U1 in either, and its designer has 11 parts within 3 mm of U1, capacitors against its courtyard, where the placer has 14, the nearest
+  at 1.2 mm: 3 mm free is not what the designer did. km11g-small has no part on the back and no chip above 20 pads. The four boards that route completely have nothing under a chip.
+  On a board with room a chip of 60 signal pins has 5 mm of room already.
+- **Not built** (mine, after "Decided" 4 of the same hour): it acts on packed boards only. The patch, the results and the scripts are in `archive/place-rp2350`.
+- The switches take a chip to be a part of 30 signal pins or more with a courtyard, not named EXT or J: for the trial only, to be done properly if it is built.
+
+### 2026-12-25, 16:00: the note of a full board
+
+The user, on the three boards that route worse: these are made as small as could be, and that may be too hard a target ("Decided", 4). The placer has the measure: it makes the
+room for traces smaller until parts and room take 70 % of the free area (`FULL`). **`Placer.Result.full`** is that share with the room at its least (`PIN_ROOM`, 0.025 mm a
+signal pin; the room of the parts that stay counted, so it depends on which parts are moved), and `crowded()` is more than 70 % of it, by whole per cents. `rr --place` then
+prints `note: the board is full: with little room for their traces the parts need N % of the free area, and the placing aims at 70 %. Take this placement as a start only: ...`
+(exit status as before); the plugin does not move the parts by itself then, and says "the board is full: see the note above" (`core.board_full`).
+
+Fourteen boards placed anew by `tools/place_check.py` (which prints the note now; `runs/place-full`):
+
+| Full | Boards |
+|---|---|
+| 139 % | rp2350-pico2-bb48 (31 open for the designer's 19) |
+| 99 % | stm32h7-hdmi-sodimm (not routed from a placement) |
+| 77 % | rp2040-devboard (13 for 7) |
+| 70 %, no note | PocketBeagle (26 parts taken; the first version said "need 70 %, aims at 70 %": hence the whole per cents) |
+| below, no note | juno-chorus, km11g-big, km11g-small, lily58-pro, pic-programmer, pico-vga, rp2040-minimal, ulx3s, Glasgow, the mainboard |
+
+- lily58-pro has no note and no room for U1: one large part without a place is another matter than a full board, and is told as before.
+- The placements are the same: the eight sessions of `runs/place-8` byte for byte. The suite 532 tests, all passing; the plugin's 18; `tools/docs-check.sh` OK.
+  The bench was not run: the router's code is untouched.
+- The plugin's part was not tried inside KiCad's editor.
+

@@ -179,6 +179,13 @@ to the router ([which nets are pairs](../pairs/index.md#which-nets-are-pairs)).
 !i The placing does not look at tracks and does not move them: place first, then route. Fill the zones again
 !i (**B**) afterwards, since the old fill does not know where the parts are now.
 
+!w **A board made as small as its parts allow is more than the placing can do well.** It wants room for traces round
+!w every part, and aims at parts and room together taking 70 % of the free area. Where even a little room takes
+!w more, it says "the board is full" with the figure, and the parts are not moved by themselves: read the note, then
+!w press **Move the parts**. Take such a placement as a start only. Two boards of that kind routed with 31 and 13
+!w connections open where their designers' placements had 19 and 7; four boards with room routed completely, as
+!w from their designers'.
+
 Pads are kept apart, and off text on copper, by the clearance of the *Default* net class, but at least 0.25 mm; from
 the edge by the board's own rule. Both come from the project as last saved.
 

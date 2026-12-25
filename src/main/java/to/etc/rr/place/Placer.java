@@ -40,8 +40,26 @@ public final class Placer {
   /** A part and where its origin goes (DSN coordinates), with KiCad's angle. */
   public record Placed(Part part, double x, double y, double rotation) {}
 
-  /** {@code length}: of the signal nets, mm, over the parts on the board. */
-  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length) {}
+  /**
+   * {@code length}: of the signal nets, mm, over the parts on the board. {@code full}: how much of the free area
+   * the parts need with little room for their traces ({@link #PIN_ROOM} a signal pin), 1 for all of it.
+   */
+  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length, double full) {
+    /**
+     * Whether the board is too full for the room the placing wants: even the little room took more than the
+     * share of the free area it aims at. Such a placement is a start only. (rp2350-pico2-bb48 and rp2040-devboard,
+     * boards made as small as could be, routed with 31 and 13 connections open where the designer's had 19 and 7.)
+     * By whole per cents, as it is told.
+     */
+    public boolean crowded() {
+      return Math.round(100.0 * full) > Math.round(100.0 * FULL);
+    }
+  }
+
+  /** The share of the free area the parts may take with their room: {@link Result#crowded} is told against it. */
+  public static double aimed() {
+    return FULL;
+  }
 
   private static final int STARTS = 4;
 
@@ -1003,7 +1021,7 @@ public final class Placer {
         placed.addAll(blocks[b].twins == null ? List.of(p) : blocks[b].twins.places(p, best.other[b]));
       }
     }
-    return new Result(placed, noRoom, none, length(placed));
+    return new Result(placed, noRoom, none, length(placed), full);
   }
 
   /** mm2 of the parts without a place: a large one missing is worse than some small ones. */
@@ -1015,23 +1033,16 @@ public final class Placer {
     return sum;
   }
 
+  /** How full the board is ({@link Result#full}). */
+  private double full;
+
   /** Each block's room for its traces, made smaller where the board would be too full with it. */
   private void room(List<Block> signal, List<Block> feeders) {
+    full = free > 0 ? needed(signal, feeders, 1.0) / free : Double.POSITIVE_INFINITY;
     double scale = WIDEST;
     for (int i = 0; i < 40; i++) {
-      double[] need = new double[2];
-      for (List<Block> l : List.of(signal, feeders)) {
-        for (Block b : l) {
-          b.room = room(b.part, scale);
-          need[b.side] += (2.0 * b.half[0][0] + b.room) * (2.0 * b.half[0][1] + b.room);
-        }
-      }
       double s = scale;
-      double kept = 0;
-      for (Part p : stay) {
-        kept += p.body() == null ? 0.0 : p.body().buffer(room(p, s)).getArea() - p.body().getArea();
-      }
-      if (Math.max(need[0], need[1]) + kept <= FULL * free || i == 39) {
+      if (needed(signal, feeders, s) <= FULL * free || i == 39) {
         for (int side = 0; side < 2; side++) {
           roomy[side] = map(side, EDGE, true, p -> room(p, s));
         }
@@ -1039,6 +1050,25 @@ public final class Placer {
       }
       scale *= 0.85;
     }
+  }
+
+  /**
+   * mm2 the blocks and the room of the parts that stay take, the fuller side of the two, with the room at
+   * {@code scale}; each block's room is set to it.
+   */
+  private double needed(List<Block> signal, List<Block> feeders, double scale) {
+    double[] need = new double[2];
+    for (List<Block> l : List.of(signal, feeders)) {
+      for (Block b : l) {
+        b.room = room(b.part, scale);
+        need[b.side] += (2.0 * b.half[0][0] + b.room) * (2.0 * b.half[0][1] + b.room);
+      }
+    }
+    double kept = 0;
+    for (Part p : stay) {
+      kept += p.body() == null ? 0.0 : p.body().buffer(room(p, scale)).getArea() - p.body().getArea();
+    }
+    return Math.max(need[0], need[1]) + kept;
   }
 
   private Arrangement anneal(Block[] blocks, int n, SplittableRandom random) {

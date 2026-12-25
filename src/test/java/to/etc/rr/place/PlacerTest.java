@@ -309,6 +309,21 @@ class PlacerTest {
   }
 
   @Test
+  void aBoardTooFullForRoomIsTold() throws Exception {
+    // two parts of 6 x 4 with their least room on 30 x 30, and then on 9 x 11 beside a connector
+    Placer.Result wide = place(edge(30, 30), part("J1", 4, 15, 90, 6, 4, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
+    assertEquals(2, wide.placed().size());
+    assertFalse(wide.crowded(), "full " + wide.full());
+    assertTrue(wide.full() > 0.05 && wide.full() < 0.2, "full " + wide.full());
+    Placer.Result tight = place(edge(9, 11), part("J1", 2, 5.5, 90, 6, 3, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
+    assertTrue(tight.crowded() && tight.full() < 1.0, "full " + tight.full());
+    // (told by whole per cents: "70 %" is never said to be more than the 70 % aimed at)
+    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704).crowded());
+    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706).crowded());
+    assertTrue(PlaceCli.crowded(0.934).startsWith("note: the board is full: with little room for their traces the parts need 93 % of the free area, and the placing aims at 70 %."));
+  }
+
+  @Test
   void whatCannotBePlacedIsTold() throws Exception {
     Placer.Result r =
         place(

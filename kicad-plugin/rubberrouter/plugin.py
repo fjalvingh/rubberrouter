@@ -327,17 +327,18 @@ class PlaceDialog(wx.Dialog):
 
 
 class PlaceRunDialog(RunDialog):
-    """Runs the placing. Where every part was placed it closes by itself, to move them at once."""
+    """Runs the placing. Where every part was placed, and the board is not too full, it closes by itself, to move them at once."""
 
     TITLE, LAST, BUSY, TAKE = "RubberRouter: placing", "Placing", "Placing ...", "Move the parts"
 
     def verdict(self, rc):
         placed = core.placements(self.ses) if rc in (0, 1) and os.path.isfile(self.ses) else []
         left = core.not_placed(self.out.GetValue())
+        full = core.board_full(self.out.GetValue())
         if not placed:
             self.status.SetLabel("No part was placed (exit status %d): see above." % rc)
-        elif left:
-            self.status.SetLabel("%d parts placed; %s" % (len(placed), "; ".join(left)))
+        elif left or full:
+            self.status.SetLabel("%d parts placed; %s" % (len(placed), "; ".join(left + (["the board is full: see the note above"] if full else []))))
             self.take.Enable()
         else:
             self.take.Enable()
