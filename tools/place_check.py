@@ -45,6 +45,6 @@ for z in list(b.Zones()):
     if z.GetIsRuleArea() and not (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias() or z.GetDoNotAllowPads()): b.Remove(z)
 pcbnew.ExportSpecctraDSN(b,d+'/placed/'+n+'.dsn')
 said=re.search(r'signal nets placed: (\d+)',r.stdout)[1]
-left=re.findall(r'not placed[^\n]{0,120}',r.stdout)
+left=re.findall(r'not placed[^\n]{0,120}|note: the board is full[^\n]{0,100}',r.stdout)
 print(f'{n}: {len(refs)} taken, {len(want)} placed, designer {now} mm, rr {said} mm (read back {back}), {100*int(said)//int(now)} %, {r.stderr.split(chr(10))[-2]}, import {ok} misplaced {bad}\n    new in KiCad: {c} {ex} {left}',flush=True)
 os._exit(0)

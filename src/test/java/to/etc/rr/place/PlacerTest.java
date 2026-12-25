@@ -37,6 +37,18 @@ class PlacerTest {
         + (net.isEmpty() ? "" : " (net \"" + net + "\")") + ")";
   }
 
+  /** A chip of 10 x 10 on the front: 32 pads in two rows on the nets N0 to N15, and four pads of its supply. */
+  private static String chip(String ref, double x, double y) {
+    StringBuilder s = new StringBuilder("(footprint \"Q\" (layer \"F.Cu\") (at " + x + " " + y + ") (property \"Reference\" \"" + ref + "\")"
+        + " (fp_rect (start -5 -5) (end 5 5) (layer \"F.CrtYd\"))");
+    for (int i = 0; i < 36; i++) {
+      double u = i < 32 ? -3.75 + 0.5 * (i % 16) : -3.0 + 2.0 * (i - 32);
+      double v = i < 16 ? -1.0 : i < 32 ? 1.0 : 3.5;
+      s.append(" (pad \"" + (i + 1) + "\" smd rect (at " + u + " " + v + ") (size 0.25 0.25) (layers \"F.Cu\") (net \"" + (i < 32 ? "N" + i % 16 : "+3V3") + "\"))");
+    }
+    return s + ")\n";
+  }
+
   private Placer.Result place(String... items) throws Exception {
     KicadParts b = read(items);
     return Placer.place(b, InitialSet.of(b, List.of()));
@@ -242,6 +254,45 @@ class PlacerTest {
     }
   }
 
+  /** The nets that only KiCad takes for a pair are one when they are named, and told of when not. */
+  @Test
+  void pairsByKicadsNamesAreTakenWhenNamed() throws Exception {
+    KicadParts b =
+        read(
+            edge(60, 40),
+            side("J1", 8, 20, 0, "DP0", "S", "DN0"),
+            side("J2", 52, 20, 180, "EN0", "T", "EP0"),
+            part("R1", 200, 10, 0, 4, 2, "DP0", "EP0", "F"),
+            part("R2", 230, 30, 90, 4, 2, "EN0", "DN0", "F"));
+    InitialSet set = InitialSet.of(b, List.of());
+    double gap = Math.max(Placer.GAP, b.clearance);
+    Pairs none = Pairs.of(b, "");
+    assertEquals(0, Twins.of(b, set.toPlace(), gap, none).size());
+    assertEquals(
+        List.of("2 pairs of nets are differential pairs to KiCad by the names alone, and not placed as such: DP0 and DN0, EP0 and EN0"
+                + " (--pair-names names those that are)"),
+        none.told(false));
+    Pairs some = Pairs.of(b, "dn?, CLK*");
+    assertEquals(1, Twins.of(b, set.toPlace(), gap, some).size());
+    assertEquals(
+        List.of(
+            "pairs, named: 1 (DP0 and DN0)",
+            "note: no two signal nets that KiCad pairs by name, and the router does not already, are named CLK*",
+            "1 pair of nets is a differential pair to KiCad by the names alone, and not placed as one: EP0 and EN0 (--pair-names names those that are)"),
+        some.told(false));
+    Placer.Result r = Placer.place(b, set, Pairs.of(b, "DP0,E*"));
+    double[] p = null;
+    double[] n = null;
+    for (Placer.Placed q : r.placed()) {
+      if (q.part().reference().equals("R1")) {
+        p = on(q, "DP0");
+      } else {
+        n = on(q, "DN0");
+      }
+    }
+    assertEquals(2.1, Geo.hypot(p[0] - n[0], p[1] - n[1]), 0.01);
+  }
+
   @Test
   void noPartLiesInTheWayOutOfAPair() throws Exception {
     // R1 is drawn to the pad between P and N of J1
@@ -267,6 +318,68 @@ class PlacerTest {
     double y = p.y() - 1.4 * Math.sin(a);
     // (J1's pad 1 is at 7.6, -10; the ground does not count)
     assertEquals(Math.abs(x - 7.6) + Math.abs(y + 10), r.length(), 1e-6);
+  }
+
+  @Test
+  void aSignalPartKeepsOutFromUnderAChip() throws Exception {
+    // R1 and C1 are on the back; R1 is drawn to pads in the middle of U1, C1 goes to a pin of U1's supply
+    for (boolean stays : new boolean[] {true, false}) {
+      KicadParts b =
+          read(
+              edge(40, 40),
+              chip("U1", stays ? 20 : 300, 20),
+              part("J1", 20, 36, 0, 6, 3, "N0", "N1", "F"),
+              part("R1", 210, 10, 0, 2, 1, "N5", "N6", "B"),
+              part("C1", 220, 10, 0, 2, 1, "+3V3", "GND", "B"));
+      Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+      assertEquals(stays ? 2 : 3, r.placed().size(), "stays " + stays);
+      Geometry chip = null;
+      Geometry signal = null;
+      Geometry capacitor = null;
+      for (Part p : b.parts) {
+        chip = p.reference().equals("U1") ? p.body() : chip;
+      }
+      for (Placer.Placed p : r.placed()) {
+        switch (p.part().reference()) {
+          case "U1" -> chip = body(p);
+          case "R1" -> signal = body(p);
+          default -> capacitor = body(p);
+        }
+      }
+      assertFalse(signal.intersects(chip), "stays " + stays + ": R1 at " + signal.getCentroid() + ", U1 at " + chip.getCentroid());
+      assertTrue(signal.distance(chip) < 8, "stays " + stays + ": R1 at " + signal.getCentroid());
+      assertTrue(capacitor.intersects(chip), "stays " + stays + ": C1 at " + capacitor.getCentroid() + ", U1 at " + chip.getCentroid());
+    }
+  }
+
+  @Test
+  void aChipKeepsRoomOnAFullBoard() throws Exception {
+    // the ten parts on the back leave no room for traces to share out (by its pins U1 would get a quarter of a mm):
+    // it keeps 3 mm from R0, which is drawn to it, to a cell of the map
+    List<String> items = new ArrayList<>(List.of(edge(32, 16), chip("U1", 8, 8), part("R0", 200, 10, 0, 6, 4, "N0", "N8", "F")));
+    for (int i = 0; i < 10; i++) {
+      items.add(part("R" + (i + 1), 200 + 10 * i, 30, 0, 6, 4, "M" + i, "M" + (i + 1) % 10, "B"));
+    }
+    KicadParts b = read(items.toArray(String[]::new));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    Placer.Placed p = r.placed().stream().filter(q -> q.part().reference().equals("R0")).findFirst().orElseThrow();
+    double d = body(p).distance(b.parts.get(0).body());
+    assertTrue(d > 2.5 && d < 5, "R0 at " + d + " mm");
+  }
+
+  @Test
+  void aBoardTooFullForRoomIsTold() throws Exception {
+    // two parts of 6 x 4 with their least room on 30 x 30, and then on 9 x 11 beside a connector
+    Placer.Result wide = place(edge(30, 30), part("J1", 4, 15, 90, 6, 4, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
+    assertEquals(2, wide.placed().size());
+    assertFalse(wide.crowded(), "full " + wide.full());
+    assertTrue(wide.full() > 0.05 && wide.full() < 0.2, "full " + wide.full());
+    Placer.Result tight = place(edge(9, 11), part("J1", 2, 5.5, 90, 6, 3, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
+    assertTrue(tight.crowded() && tight.full() < 1.0, "full " + tight.full());
+    // (told by whole per cents: "70 %" is never said to be more than the 70 % aimed at)
+    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704).crowded());
+    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706).crowded());
+    assertTrue(PlaceCli.crowded(0.934).startsWith("note: the board is full: with little room for their traces the parts need 93 % of the free area, and the placing aims at 70 %."));
   }
 
   @Test

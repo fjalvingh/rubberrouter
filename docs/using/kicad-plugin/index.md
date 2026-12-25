@@ -165,15 +165,29 @@ the board it is on.
 
 The parts are drawn together by their signal nets, the large ones first, with room left between them for traces.
 Power nets do not count: a part with nothing but power pins, such as a decoupling capacitor, goes beside a supply
-pin it may belong to, which is a guess. When all parts have a place they are moved at once; if some have none, the
+pin it may belong to, which is a guess. **A chip**, which is a part with thirty or more signal pins, all on its own
+side of the board, gets 3 mm free round it also on a full board, and parts with signal nets keep out from under it on
+the other side, where its traces come down by vias: both only while there is another place for the parts, and a
+capacitor of its supply may lie under it. When all parts have a place they are moved at once; if some have none, the
 plugin says which and why, and **Move the parts** moves the others. **Undo** takes the whole placing back in one step.
 
 The two equal parts on a differential pair (its series resistors, its coupling capacitors) are put side by side, the
 parts of a pair are turned to face each other where they can, and other parts keep out of its way just before the pads.
-A pair is known by its names, `_P` and `_N` or `+` and `-` at the end, as [in the routing](../pairs/index.md).
+A pair is known by its names, `_P` and `_N` or `+` and `-` at the end, as [in the routing](../pairs/index.md). Where the
+board has others that only KiCad takes for a pair (`USB_DP` and `USB_DN`, but also `GP0` and `GN0` of plain I/O pins), the
+dialog lists them, and **More differential pairs, by name** takes the ones that are: whole names with `*` and `?`,
+separated by commas, such as `*SRX*,CLK_P0`. The plugin keeps what you typed for the next time. It is for the placing only: for the routing, give them
+to the router ([which nets are pairs](../pairs/index.md#which-nets-are-pairs)).
 
 !i The placing does not look at tracks and does not move them: place first, then route. Fill the zones again
 !i (**B**) afterwards, since the old fill does not know where the parts are now.
+
+!w **A board made as small as its parts allow is more than the placing can do well.** It wants room for traces round
+!w every part, and aims at parts and room together taking 70 % of the free area. Where even a little room takes
+!w more, it says "the board is full" with the figure, and the parts are not moved by themselves: read the note, then
+!w press **Move the parts**. Take such a placement as a start only. Two boards of that kind routed with 31 and 13
+!w connections open where their designers' placements had 19 and 7; four boards with room routed completely, as
+!w from their designers'.
 
 Pads are kept apart, and off text on copper, by the clearance of the *Default* net class, but at least 0.25 mm; from
 the edge by the board's own rule. Both come from the project as last saved.
