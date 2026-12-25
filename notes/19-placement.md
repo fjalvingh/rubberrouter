@@ -10,13 +10,14 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 
 - **Works:** `rr --place` and the plugin's button place parts by their signal nets, large ones first, with the project's clearance, clear of text on
   copper, pairs known. KiCad finds nothing new on the eleven bench boards tried, the mainboard and Glasgow, but for lily58's U1 (no room).
-- **Not tried enough:** whole boards routed from a placement: only by the first version (five small ones and km11g-big); of the
-  present one only the pairs of four boards. The user has looked at one placement (km11g-big); no defects reported yet.
-- **Weak:** small dense boards (rp2350-pico2-bb48: 41 of 157 open against the designer's 23, first version). No rows, no groups to the eye.
+- **Routed whole from a placement (2026-12-25, one run each):** four of eight small boards completely, as from the designer's; km11g-small 4 open for 1,
+  rp2350-pico2-bb48 31 for 19, rp2040-devboard 13 for 7 (with `--no-ends`: the router crawls otherwise, a finding sent to it). lily58 not usable (U1 without room).
+  The larger boards not routed from the present version. The user has looked at one placement (km11g-big); no defects reported yet.
+- **Weak:** small dense boards (above). No rows, no groups to the eye.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
 - **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing (2026-12-25) is committed here only, and waits for a pull in the router's checkout.
-- **Next, in this order:** the user tries the plugin on a board they know; whole boards routed from a placement, when there is a machine for it; the
+- **Next, in this order:** the user tries the plugin on a board they know; what makes the dense boards worse; the
   documentation (step 4).
 
 **The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
@@ -268,3 +269,26 @@ ulx3s, all `R*`, `C*` and `U*` placed anew (160 parts): the two coupling capacit
 The signal nets 6690 mm for 6775. One placement each, not routed, no check by KiCad. Without the option the placements of rp2040-devboard, rp2040-minimal,
 rp2350-pico2-bb48 and ulx3s are byte for byte those of the version before.
 The suite: 528 tests, all passing. The routing bench: the twelve boards the same as the reference. The plugin was not clicked through in the editor.
+
+### 2026-12-25, afternoon: eight small boards routed whole from a placement
+
+The present version (cc49b61), all parts but connectors, switches, holes, locked ones and those over the edge placed anew (`tools/place_check.py`), routed with the bench's
+settings and `pairs.stop=false`, checked by KiCad (`runs/place-8`, not in git; `one.sh` there does a board). One run each: only large differences count. The designer's from
+the day's bench and `tools/bench-kicad.txt`.
+
+| Board | Open in KiCad, designer's | placed | Vias, designer's | placed | Seconds, designer's | placed |
+|---|---|---|---|---|---|---|
+| pic-programmer | 0 | 0 | 0 | 0 | 9 | 8 |
+| pico-vga | 0 | 0 | 64 | 64 | 13 | 14 |
+| juno-chorus | 0 | 0 | 7 | 0 | 18 | 10 |
+| rp2040-minimal | 0 | 0 | 24 | 48 | 34 | 23 |
+| km11g-small | 1 | 4 (all GND) | 220 | 273 | 96 | 376 |
+| rp2350-pico2-bb48 | 19 | 31 | 114 | 120 | 453 | 480 |
+| rp2040-devboard | 7 | 13 with `--no-ends` | 65 | 57 | 53 | 52 with `--no-ends`; stopped after 56 minutes without |
+| lily58-pro | 2 | 23, not usable | 61 | 129 | 44 | 123 |
+
+- **lily58-pro:** U1 has no room and stays where it was, under other parts: shorts before the routing begins.
+- **rp2040-devboard:** the placer turns U1 from -135 to -90 degrees, and the router then gives each of 43 nets its own large area round the pins and crawls
+  in them. A fault of the router and not of the placement: the designer's board with only U1 turned does it too. Written up with the evidence in
+  `runs/place-8/devboard-slow/finding.md`, its path sent to the router session. The figures with `--no-ends` are not quite like for like: the designer's
+  were routed without it. The USB pair is not laid as a pair from the placement (2 pads not reached); the designer's is.
