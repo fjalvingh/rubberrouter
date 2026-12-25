@@ -398,3 +398,5 @@ the day has the reasons and the measurements.
   replacement, which the reviewer had not asked; a request of another session is put in its own words.)
 - 2026-12-25, **lily58-pro's least via ring is 0.05 mm** (the user, "Yes"; set through pcbnew): the 0.1 in our copy is not in the designer's KiCad 5 file, whose own
   vias have 0.05. The bench's reference recorded anew for it.
+- 2026-12-25, **a comparison with Freerouting in the documentation** (the user asked for it: run time, open connections, trace length, vias and what else is useful): the one page that
+  names another program; the rule that comments and the other pages do not stays.

@@ -1381,3 +1381,15 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
 - **Set to 0.05** through pcbnew on a copy: one value of the `.kicad_pro` changed, the `.kicad_pcb` byte for byte the same. Routed once (793ac66): 317 of 319 as before, vias 61 to 64, now of 0.4/0.3;
   KiCad 2 open as before, no ring error, starved thermals 2.
 - **The bench's reference recorded anew** (`tools/bench.sh --record`, 793ac66): of the twelve boards only lily58-pro's session changed, and in KiCad's part only its starved thermals (1 to 2).
+
+## 2026-12-25: compared with Freerouting
+
+- **The page: `docs/comparison/`** (the user asked for it). Ten bench boards (not rp2040-devboard-locked, not ulx3s), one run each, by `tools/compare.sh` on a laptop (i7-10875H), one program at a time on
+  cores 0-3, 8 GB of heap; `rr` at 793ac66, Freerouting 2.6.0 with the limits of the board's project (`fr`) and at its defaults (`frd`). lily58-pro with its corrected ring rule. Results and tables:
+  `runs/freerouting/cite/` (`bench.json`, `ring.json`; not in git); every figure is on the page.
+- **Over the ten, `rr` / `fr`:** open in KiCad 31 / 165 of 2955, on nets without a zone 30 / 109 (devboard 7 / 16, pico2 19 / 93, lily58-pro 2 / 0, stm32h7 2 / 0); time 23 / 90 minutes; errors 0 on every board /
+  on four (stm32h7's custom widths 199+, pico2 27, 26 of them at the fiducials' own clearance, lily58-pro 10 at the mounting holes, pic-programmer 3 at copper text).
+- **To learn from:** Freerouting completes the signals of lily58-pro and stm32h7 (there without knowing the widths) where `rr` leaves 2 each; km11g-big takes it 2 minutes and `rr` 7 (8.8 GB against 2.1);
+  its traces are shorter on lily58-pro by 8 %, on pico-vga by 3 % (nets both complete, no zone).
+- **Freerouting narrows whole traces** to the least width it is given: 7 to 42 % of the length on seven boards, 287 mm of juno-chorus' supply nets at 0.25 mm for 1.5.
+- **Owed:** five boards more, `rr` and `fr`: ulx3s and the wide set's four (never tuned on, so the fairer half); the queue goes on on the laptop (`runs/freerouting/all.sh`).

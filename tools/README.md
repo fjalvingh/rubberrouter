@@ -17,6 +17,8 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `run_board.sh JAR OUTDIR BOARD ["PROPS"] [ARGS...]` | One board whole, then KiCad's check; the jar copied, the switches, commit, time and memory written beside the result. `X`, `GC`, `HEAT`, `SEED`, `WORKERS` in the environment |
 | `pw.sh JAR OUTDIR [PAR] [ARGS...]` | The 109 small boards of PCBWorld-Bench, scored by the benchmark's own script (`PCBWORLD`: its checkout) |
 | `export_dsn.py SRC_DIR NAME OUT_DIR [--keep-locked] [--lock-nets FILE]` | A DSN of a KiCad board, unrouted, with the stripped board and its project file beside it; with `--keep-locked` its locked copper kept, with `--lock-nets` that of the nets named locked first |
+| `compare.sh RR.jar FREEROUTING.jar OUTDIR BOARD.dsn...` | The boards routed by this router and by Freerouting on the same cores, both judged by KiCad (`docs/comparison/`); goes on where it was stopped. Times count only on a machine that does nothing else |
+| `compare_table.py OUTDIR [--json FILE]`, `compare_table.py --page FILE.json...` | What `compare.sh` left, measured; and the tables of `docs/comparison/` from it |
 | `java -cp JAR to.etc.rr.bench.Perturb` | The perturbed set of the bench boards (`DEVELOPMENT.md`) |
 | `java -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt BOARD.dsn` | Only the nets named in a file, on a real board |
 
