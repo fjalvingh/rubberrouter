@@ -1337,9 +1337,37 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   started again goes on). It decides whether sharing costs connections on cparti (8 end areas to 6), by KiCad's count over the three seeds; six runs of about an hour.
 - **18:50: MF13 decided: the benchmark mainboard stays as it is** (`decisions.md`). The reviewer is told; a board of its own it routes itself. A scratch export of the omnibone board of c5f8aad, made before the user's word was clear
   (`runs/day25/mf13`), is deleted; nothing in `boards-large/` was touched. MF9 to MF12 and MF14 to MF16 are not answered yet.
-- **19:00: the second findings answered** (the user: "Do 1, then 2"), in the reviewer's file (the table and D9 to D16). From the log of the run the reviewed board comes from (`chatelet:rr-t43/runs-lasttry/mb-s0`): of the nine
+- **18:50: the second findings answered** (the user: "Do 1, then 2"), in the reviewer's file (the table and D9 to D16). From the log of the run the reviewed board comes from (`chatelet:rr-t43/runs-lasttry/mb-s0`): of the nine
   open connections six say "it has room by the count of the gaps, but its trace broke a rule there", short by 0.012 to 0.064 mm (Q-S5-7 twice, G-S6-8, DBG6: spacing 0.3385 to 0.3389 where 0.351; SB15 0.2909 where 0.316; EN_EXT 0.2374
   where 0.301 with pad U10-5, then laid by the last try and taken off for parting EXT_IN's pour); two have no room between vias at J1603. New items T80 (MF9), T81 (MF10), T82 (MF16's holes: `tools/import_ses.py` sets a hole only where
   the import left none, and KiCad now carries the marked one); MF11 is T69's "also", MF12 T68's, MF14 T79's measure, MF15 T58 and T26. No place set for the new ones.
-- **19:00: T78 into `main`** (the user: "Yes", to committing it on `t78`, merging the day's `main` into it and bringing it in once the check passes; not pushed). The code is 42599bd, the merge with the placement's work 9df7676. `tools/check.sh`
+- **18:50: T78 into `main`** (the user: "Yes", to committing it on `t78`, merging the day's `main` into it and bringing it in once the check passes; not pushed). The code is 42599bd, the merge with the placement's work 9df7676. `tools/check.sh`
   on the combined version (`runs/t78/check-merged`): 552 tests, 0 failed, the plugin's tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded. The notes written after it change no code.
+- **19:05: T69's "also", MF11: `we.pours.overlap` (off), a trace that only touches a zone of its net goes on into it** (the user: "Do 1, then 2"; worktree `../rr-t69b`, branch `t69-overlap`, not committed). `PourEnds`, the last
+  pass on a finished board, after `MainVias`: for every pour on a layer with traces (`pours` and `loosePours`) an estimate of its fill (the outline inside the edge clearance, less the no-fill areas, less other nets' pads, vias, fixed
+  copper and traces with the larger of the zone's and the two classes' clearance, opened by the zone's least width); where the traces of its net have only pieces in common with a part of the fill that are smaller across than the trace
+  is wide (the box's diagonal under the width less 0.05 mm: `narrow_check`'s rule 5), and no trace of the net overlaps that part well, a straight piece of the trace's width from the trace's line to the nearest place where that width lies
+  wholly in the fill; three quarters and half the width where it has no room, nothing narrower than what is in common already; `LastCheck` as in the other passes. `bench.WidenRun BOARD.dsn RUN.ses OUT.ses vias pours` replays it.
+  **The place on the mainboard:** the 2 mm trace from Q3 ends at (240.774, 63.230) and goes on at 0.5 mm to C54-1; EXT_5V's zone has its corner at (241.4, 62.7), so only the round end of the trace is in it. The router did not lay it there:
+  to it U10-6 is open, and KiCad's fill makes the join.
+  **The six finished mainboards** (`runs/day25/t69/NAME`, from `runs/day25/t16/NAME/was.ses`, beside `runs/day25/t4/v7/NAME`; `replay.sh`):
+
+  | Board | The pass | Rule 5 faults | KiCad open, errors |
+  |---|---|---|---|
+  | `mbs0` | 0.30 mm in common; 2.55 mm of trace 2.0 mm wide added | 1 to 0 | 8 and 8, none |
+  | `mbs3` | nothing to do | 0 | 11 and 11, none |
+  | `mbs4` | nothing to do | 0 | 10 and 10, none |
+  | `four3` | 0.17 mm; 2.63 mm at 2.0 | 1 to 0 | 11 and 11, none |
+  | `four4` | nothing to do | 0 | 11 and 11, none |
+  | `far` | 0.13 mm; 2.65 mm at 2.0 | 1 to 0 | 13 and 13, none |
+
+  KiCad's report line for line that of before but for one track more where a piece was added; the other rules' faults as they were (rule 6: 18, 18, 18, 19, 19, 10; rule 4: 1 on `far`).
+  **Other boards** (`runs/day25/t69/others`, `bench`): of one finished session each of buildbotics-controller, cm5io, cparti, glasgow, kintex-pcie and seven only cm5io gets a piece (GND on F.Cu, 0.07 mm in common, 0.11 mm at 0.13); of the
+  bench's twelve rp2350-pico2-bb48 one (/GPIO23's zone on In1.Cu, 0.04 mm in common, 0.16 mm at 0.13), and lily58-pro a line: a GND trace 0.50 mm wide has 0.44 mm in common with its pour and is left so (first it got a piece 0.05 mm
+  long at half its width, taken for a trace's width from the tracks that fill its teardrop; mended: the trace's own width, and no piece narrower than what is in common). Four tests (`PourEndsTest`).
+  **The whole check** (`runs/t69/check`, `suite-on.txt`): `tools/check.sh` with the switch off 556 tests, 0 failed, the plugin's tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded; the suite with
+  `-Dwe.pours.overlap=true` 556 tests, 0 failed. `tools/docs-check.sh` OK; the sketch is `docs/switches/planes/sw-pours-overlap.svg`. The reviewer has `runs/day25/t69/mbs0` to check (D11 of the second findings).
+- **19:35: the reviewer verified MF11 on `runs/day25/t69/mbs0`** (R9 of the second findings): one track more and nothing else differs, the eight zones' fills the same in area and pieces; EXT_5V from U10-6 to Q3's four pins 21.2 mOhm by its
+  `dcres.py` (the reference 20.8; on `v7/mbs0` no resistance, the two not joined to it); KiCad's counts type for type as before, 8 open. `four3` and `far` not measured by it. Owed still: a board laid with `we.pours.join` on, where the
+  router makes the join. D9 to D16 agreed; its note on T79's measure: `via_in_pad.py` counts a via whose ring crosses the pad's outline, so a plane via 0.05 mm from its pad always counts, and with the gap at half the ring or more it would not.
+- **20:40: `we.pours.overlap` committed and into `main`** (the user: "yes"), off, not pushed.

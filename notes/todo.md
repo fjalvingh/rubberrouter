@@ -61,8 +61,8 @@ Each is judged by runs on the old boards and the new.
 - **Next:** the mainboard and cparti whole with it on (chatelet, after T17); then the default.
   Small: a pour drawn with a strip narrower than its own least width, nothing cut from it, still counts as one piece (`Pours.cut`; R7).
 - **Also (the user, 2026-12-25):** a trace that ends on such a zone overlaps it over the trace's full width. Test place: EXT_5V's zone at U10 and the 2 mm trace
-  to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5). MF11 of the second findings; under way as a pass on the
-  finished board (the user, 2026-12-25).
+  to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5). MF11 of the second findings. **Built: `we.pours.overlap`** (off, a candidate; `PourEnds`,
+  worktree `../rr-t69b`): on six finished mainboards the three touches mended, KiCad the same; for the reviewer to check, then the user's word on the default.
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
 
 ### T68. The laying of the pairs: chance and detours
