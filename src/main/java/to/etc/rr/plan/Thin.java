@@ -157,6 +157,46 @@ public final class Thin {
     return out;
   }
 
+  /**
+   * The vias that a main path of a wide net goes through (T4), each with the traces (wires) of it that leave it: those
+   * that are not only the way to parts that draw little or to one ball of an area array ({@link #enough}). True where
+   * all of the net's current goes through that trace: it is the way to a part the current passes ({@link Draws#ALL}).
+   */
+  public static Map<Integer, Map<Integer, Boolean>> main(Board board, List<Piece> pieces, List<Pad> vias) {
+    Map<Integer, List<Piece>> byNet = new TreeMap<>();
+    for (Piece p : pieces) {
+      if (board.rules.width(p.net()) > board.rules.traceWidth + SLACK) {
+        byNet.computeIfAbsent(p.net(), x -> new ArrayList<>()).add(p);
+      }
+    }
+    Map<Integer, Draws> draws = Draws.of(board);
+    Map<Integer, Map<Integer, Boolean>> out = new TreeMap<>();
+    for (var e : byNet.entrySet()) {
+      if (vias.stream().noneMatch(v -> v.netId == e.getKey())) {
+        continue;
+      }
+      Net net = new Net(board, e.getKey(), e.getValue(), vias, Set.of());
+      Map<Integer, Set<Integer>> on = new java.util.HashMap<>(); // (a joint -> the vias it lies on)
+      for (int[] f : net.fixed) {
+        if (f[0] >= net.pads.size() && f[1] < net.pads.size() && net.pads.get(f[1]).isVia) {
+          on.computeIfAbsent(f[0], x -> new TreeSet<>()).add(f[1]);
+        }
+      }
+      for (int i = 0; i < net.ends.length; i++) { // (the pieces that leave a via: one within it says nothing of where it goes)
+        Set<Integer> a = on.getOrDefault(net.ends[i][0], Set.of());
+        Set<Integer> b = on.getOrDefault(net.ends[i][1], Set.of());
+        for (int s = 0; s < 2; s++) {
+          for (int v : s == 0 ? a : b) {
+            if (!(s == 0 ? b : a).contains(v) && net.enough(i, draws) == Double.POSITIVE_INFINITY) {
+              out.computeIfAbsent(net.pads.get(v).padId, x -> new TreeMap<>()).merge(net.pieces.get(i).wire(), net.all(i, draws), Boolean::logicalOr);
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   /** One net's copper: its nodes the joints of its traces, its pads and vias, and its pours. */
   private static final class Net {
     final double asked;
@@ -276,6 +316,25 @@ public final class Thin {
         }
       }
       return most;
+    }
+
+    /** Whether the piece {@code i} is the only way to a part that all of the net's current goes through (on the side with fewer pads). */
+    boolean all(int i, Map<Integer, Draws> draws) {
+      int[] group = joined(k -> k != i);
+      int a = root(group, ends[i][0]);
+      int b = root(group, ends[i][1]);
+      if (a == b) {
+        return false;
+      }
+      List<Pad> at = new ArrayList<>();
+      List<Pad> to = new ArrayList<>();
+      for (int k = 0; k < pads.size(); k++) {
+        int g = root(group, k);
+        if (!pads.get(k).isVia && (g == a || g == b)) {
+          (g == a ? at : to).add(pads.get(k));
+        }
+      }
+      return Draws.most(at.size() <= to.size() ? at : to, draws) == Draws.ALL;
     }
 
     private static boolean meet(Pad p, Pad q) {

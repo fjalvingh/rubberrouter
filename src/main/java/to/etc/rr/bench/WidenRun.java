@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import to.etc.rr.LastTry;
+import to.etc.rr.MainVias;
 import to.etc.rr.Widen;
 import to.etc.rr.Router;
 import to.etc.rr.board.Board;
@@ -20,7 +21,7 @@ import to.etc.rr.io.Ses;
 
 /**
  * The wide nets' narrowed traces widened ({@link Widen}) on a board already routed, to try it without routing: {@code
- * WidenRun board.dsn run.ses out.ses}. The tracks that fill the teardrops are traces in a session and are taken as such.
+ * WidenRun board.dsn run.ses out.ses [vias]}; with a fourth argument {@link MainVias} after it. The tracks that fill the teardrops are traces in a session and are taken as such.
  */
 public final class WidenRun {
   private WidenRun() {}
@@ -68,6 +69,9 @@ public final class WidenRun {
     long t0 = System.nanoTime();
     LastTry.Drawn is = Widen.widened(design.board, was);
     System.out.printf(java.util.Locale.ROOT, "%d traces, %d after; %.1f s%n", lines.size(), is.polylines().size(), (System.nanoTime() - t0) / 1e9);
+    if (a.length > 3) { // (T4 as well)
+      is = MainVias.added(design.board, is);
+    }
     Ses.writeSes(design, is, a[2]);
   }
 }

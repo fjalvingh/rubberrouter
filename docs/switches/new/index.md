@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.planes.mainVias`](../planes/index.md#we-planes-mainvias) | on | default | When the board is finished, a main path that goes into a plane gets as many vias as its width asks. |
 | [`we.widen`](../widths/index.md#we-widen) | on | default | When the board is finished, the narrowed traces of the wide nets are made as wide as there is room for. |
 
 ## 2026-12-24

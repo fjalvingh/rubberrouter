@@ -20,8 +20,10 @@ public enum Draws {
   LITTLE,
   /** What one ball of an area array draws: such a part spreads its current over many. */
   BALL,
-  /** Perhaps all that the net carries. */
-  MUCH;
+  /** Much, as far as is known. */
+  MUCH,
+  /** All that the net carries: a part the current goes through (a fuse, a coil, a bead, a shunt). */
+  ALL;
 
   /** Ohm: a resistor of at least this draws little. */
   static final double OHMS = 100.0;
@@ -70,8 +72,9 @@ public enum Draws {
     }
     return switch (prefix) {
       case "TP", "NT" -> LITTLE;
-      case "R", "RN" -> ohms(v) >= OHMS ? LITTLE : MUCH; // (a value it cannot read: MUCH)
+      case "R", "RN" -> ohms(v) >= OHMS ? LITTLE : ohms(v) < OHMS ? ALL : MUCH; // (a value it cannot read: MUCH)
       case "C" -> microfarads(v) < MICROFARADS ? LITTLE : MUCH;
+      case "F", "L", "FB" -> ALL;
       default -> MUCH;
     };
   }

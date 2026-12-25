@@ -327,6 +327,10 @@ public final class Router {
     if (Widen.ON && !r.stopped) {
       r = Widen.apply(board, r);
     }
+    // T4: more vias where a main path goes into a plane or changes layer (MainVias; -Dwe.planes.mainVias=false: not)
+    if (MainVias.ON && options.stitch && !r.stopped) {
+      r = MainVias.apply(board, r);
+    }
     r.stats.dropped = List.copyOf(a.dropped);
     return r;
   }

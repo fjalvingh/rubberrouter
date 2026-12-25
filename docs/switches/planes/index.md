@@ -21,6 +21,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-joinrounds"></a>`we.planes.joinRounds` | 6 | knob | With `planes.join`: rounds of counting and placing, at most. They go on while a join between two groups is left to try. |
 | <a id="we-planes-joinrescue"></a>`we.planes.joinRescue` | on | knob | With `planes.join`: a join for which no way had room is given one by `Ripup.rescue` (what of the router's own is in its way goes out, the join goes in, they are put back where they fit), kept only if the board then draws clean and nothing is open that was not. |
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
+| <a id="we-planes-mainvias"></a>`we.planes.mainVias` | on | default | When the board is finished, a main path that goes into a plane or changes layer gets as many vias as its width asks ([below](#more-vias-where-a-main-path-enters-a-plane-planesmainvias)). |
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
@@ -162,6 +163,30 @@ It does not read a rule that asks for another number of spokes.
 !i most of the rest are capacitors under the ball grids, where the routing's own copper leaves no room. No trace laid
 !i gave a sliver, a dangling track or a clearance error. CPArti, the traces added to five finished runs: 51, 54, 50,
 !i 45, 47 to 25, 27, 29, 25, 26, every trace counted. It takes about 5 s on ulx3s, 8 s on CPArti, 20 s on Glasgow.
+
+## More vias where a main path enters a plane: `planes.mainVias`
+
+One via carries about what a trace as wide as itself does. Where a wide trace changes layer the router puts more vias
+beside the one it has, while it draws the board. At that moment the ends of the wide traces are still narrow, so
+where one goes down to its plane there is often no copper to put them in: a regulator's whole output, or the
+feed of the board's fuse, went into the plane by a single via.
+
+By default (since 2026-12-25; `-Dwe.planes.mainVias=false` turns it off) they are asked for again when the board is finished and
+[the ends are wide](../widths/index.md#we-widen):
+
+- as many as the trace's width asks (a 2 mm trace with vias of 0.8 mm: three), four at most;
+- at least two where all of a net's current goes into the plane: at a fuse, a coil, a bead or a resistor under 100 ohm, also
+  where the trace is no wider than its via;
+- none more on a branch to parts that draw little (a resistor of 100 ohm or more, a capacitor under 4.7 uF, a test point)
+  or to one ball of a BGA;
+- beside the via or further on along the trace, which has its plane under it there too; never closer than 0.1 mm to a
+  pad of the net, so that solder does not run off into it.
+
+Nothing moves. Where there is no room the path keeps what it has. A via that breaks a rule or parts another net's plane is
+taken out again.
+
+On six finished mainboards 17 main paths went into a plane by one via; with it one does, where there is no room. 20 to 26
+vias more a board, no error in KiCad and no more open, the ground plane in one piece.
 
 ## <a id="we-planes-stubs"></a>Plane vias laid when the signals are routed: `planes.stubs` (a trial, off)
 
