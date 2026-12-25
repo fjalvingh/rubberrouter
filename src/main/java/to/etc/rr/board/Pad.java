@@ -66,6 +66,9 @@ public final class Pad {
   /** Where traces join it, if not its centroid (which a bent custom pad's is not on). */
   public double[] anchor;
 
+  /** A piece of a pour on a layer with traces, kept as its net's copper ({@code plan.Pours}): a trace may end anywhere on it. */
+  public boolean island;
+
   /**
    * A ball of an area array with a dog-bone ({@code plan.Dogbone}): the pad id of its via, which
    * stands for it in its net's connections; -1 for none. Also a pad of a plane net joined to its
@@ -115,6 +118,7 @@ public final class Pad {
     p.join = join;
     p.fanout = fanout;
     p.anchor = anchor == null ? null : anchor.clone();
+    p.island = island;
     p.boned = boned;
     p.boneAlways = boneAlways;
     p.boneOf = boneOf;

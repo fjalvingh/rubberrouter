@@ -111,6 +111,9 @@ What you get:
 - **How much is routed**, by layer, with the vias and how much longer the traces are than straight lines.
 - **Every connection left open, and why**: no room in a gap on its way (and between what), traces across its
   way, no way at all, a via that does not fit, a trace that broke a rule, no copper of its plane within reach.
+- **Pins left with nothing joined to them**, in one line: `1 pin of an open connection has nothing joined to
+  it (floating; look at these first): /power/EN_EXT: U10-1`. Most open connections part a net in two pieces
+  that each still hold several pins; these leave a pin on its own, which is the kind that makes an input float.
 - **What is in the way, part by part**: the router's own traces and vias (which it could have put elsewhere),
   or the board's own pads, copper and edge (which only a change of the board moves). That second kind is a hint
   to move a part.

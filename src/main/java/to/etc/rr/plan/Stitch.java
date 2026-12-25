@@ -83,7 +83,8 @@ public final class Stitch {
     Map<Integer, java.util.Set<Integer>> whole = new HashMap<>(); // via -> the layers of the traces that carry all of its net's current
     Map<Integer, List<Pad>> viasOf = new HashMap<>();
     for (Pad v : vias) {
-      if (v.boneOf < 0 && v.radius != null && (main == null || main.containsKey(v.padId))) {
+      // (while the board is drawn a pad's own via is left alone; on the main paths it counts as any other: the path into a plane is most often one)
+      if ((main != null || v.boneOf < 0) && v.radius != null && (main == null || main.containsKey(v.padId))) {
         viasOf.computeIfAbsent(v.netId, k -> new ArrayList<>()).add(v);
       }
     }
@@ -295,7 +296,7 @@ public final class Stitch {
         added.size()
             + " vias added beside "
             + joints
-            + " where a trace wider than its via changes layer ("
+            + (main != null ? " where a main path goes into its plane or changes layer (" : " where a trace wider than its via changes layer (")
             + (full == joints ? "all as many as their width asks" : full + " of " + joints + " as many as their width asks, the rest have no room")
             + (capped == 0 ? "" : "; but " + capped + " by their width ask more than the " + MOST + " vias the router places at one: add the rest by hand")
             + "): "

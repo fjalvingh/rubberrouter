@@ -1,6 +1,7 @@
 # usage: import_ses.py board.kicad_pcb session.ses   (imports in place; the board must be a copy)
 # KiCad 10 imports every via with drill 0: each gets the drill its padstack's name gives
-# (Via[0-3]_600:300_um: 0.3 mm), matched by the via's diameter; 0.25 mm where no name gives one.
+# (Via[0-3]_600:300_um: 0.3 mm), matched by the via's diameter; 0.25 mm where no name gives one. A hole the
+# session marked with 0.001 um more, for the import to keep it, gets its exact size.
 # Copper locked on the board stays: where the import took a locked track, arc or via away, it is put back.
 import pcbnew, os, re, sys
 pcb, ses = sys.argv[1:3]
@@ -30,6 +31,8 @@ for t in b.GetTracks():
         if t.GetDrill() <= 0:
             d = round(pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)) * 1000)
             t.SetDrill(pcbnew.FromMM(drills.get(d, 250.0) / 1000.0))
+        if t.GetDrill() % 1000 == 1:   # (the session's mark, a hole 0.001 um larger so that the import keeps it: io/Ses.holeKept)
+            t.SetDrill(t.GetDrill() - 1)
         key = (round(pcbnew.ToMM(t.GetWidth(pcbnew.F_Cu)), 3), round(pcbnew.ToMM(t.GetDrill()), 3))
         sizes[key] = sizes.get(key, 0) + 1
     else: tracks += 1

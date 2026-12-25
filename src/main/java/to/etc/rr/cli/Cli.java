@@ -1124,7 +1124,71 @@ public final class Cli {
         r.p().length() + r.n().length() > 0
             ? "; coupled " + Math.round(100 * r.share()) + " %, together " + Math.round(100 * r.togetherShare()) + " %"
             : "";
-    return r.pair().name() + ": " + (r.how().isEmpty() ? "" : r.how() + "; ") + sides[0] + "; " + sides[1] + "; " + skew + coupled;
+    return r.pair().name() + ": " + (r.how().isEmpty() ? "" : r.how() + "; ") + sides[0] + "; " + sides[1] + "; " + skew + coupled + pairLong(r, board);
+  }
+
+  /** How many times the way between its pads a pair's net is long before its line says so ({@link #pairLong}). */
+  static final double PAIR_LONG = 3.0;
+
+  /** mm: and by how much it is longer at least (a short pair that fans out of a chip is no detour). */
+  static final double PAIR_LONG_MORE = 10.0;
+
+  /**
+   * The warning in a pair's line when it was laid a long way round: the longer of its two nets is {@link #PAIR_LONG}
+   * times the shortest tree over that net's pads or more. Such a pair is in one piece, coupled and within its skew,
+   * and nothing else says that it is several times the loss and the delay it need be. "" otherwise.
+   */
+  static String pairLong(Pairs.Report r, Board board) {
+    if (!r.routed()) {
+      return "";
+    }
+    double worst = 0.0;
+    double is = 0.0;
+    double need = 0.0;
+    for (Pairs.Half h : new Pairs.Half[] {r.p(), r.n()}) {
+      double tree = apart(board, h.net());
+      if (tree > 1e-9 && h.length() - tree >= PAIR_LONG_MORE && h.length() / tree > worst) {
+        worst = h.length() / tree;
+        is = h.length();
+        need = tree;
+      }
+    }
+    return worst >= PAIR_LONG ? "; WARNING, a long way round: " + fixed(is, 1) + " mm between pads " + fixed(need, 1) + " mm apart, " + fixed(worst, 1) + " times" : "";
+  }
+
+  /** mm: the shortest tree over the middles of a net's pads (the vias and the islands of its pours are no pads). */
+  static double apart(Board board, int net) {
+    List<double[]> at = new ArrayList<>();
+    for (Pad p : board.pads) {
+      if (p.netId == net && !p.isVia && p.boneOf < 0 && !p.island) {
+        at.add(p.centre());
+      }
+    }
+    int k = at.size();
+    if (k < 2) {
+      return 0.0;
+    }
+    double[] far = new double[k];
+    boolean[] in = new boolean[k];
+    java.util.Arrays.fill(far, Double.POSITIVE_INFINITY);
+    far[0] = 0.0;
+    double sum = 0.0;
+    for (int step = 0; step < k; step++) {
+      int best = -1;
+      for (int i = 0; i < k; i++) {
+        if (!in[i] && (best < 0 || far[i] < far[best])) {
+          best = i;
+        }
+      }
+      in[best] = true;
+      sum += far[best];
+      for (int i = 0; i < k; i++) {
+        if (!in[i]) {
+          far[i] = Math.min(far[i], Math.hypot(at.get(i)[0] - at.get(best)[0], at.get(i)[1] - at.get(best)[1]));
+        }
+      }
+    }
+    return sum;
   }
 
   /**
@@ -1164,6 +1228,88 @@ public final class Cli {
   }
 
   /** A connection's end by name: a dog-bone's via by its ball's. */
+  /**
+   * The pins an open connection leaves with nothing joined to them, in a line: the worst kind of open connection, for
+   * such a pin floats, where another open connection only parts a net in two pieces that each still hold several
+   * pins. A pin counts as joined when a routed connection of its net ends on it, when its copper touches another
+   * pad of its net, or when the board's own kept traces lead from it to one; a net with a plane is left out (its
+   * pads are joined through the plane, and those that are not have a line of their own).
+   */
+  public static List<String> aloneNotes(RoutingResult result) {
+    Board board = result.board;
+    Map<Integer, Pad> pads = pads(board);
+    Map<Integer, List<Integer>> open = new TreeMap<>(); // net -> its open connections
+    for (int wire : result.unrouted) {
+      Connection c = result.connections.get(wire);
+      if (c != null && !board.planeNets.contains(c.netId)) {
+        open.computeIfAbsent(c.netId, k -> new ArrayList<>()).add(wire);
+      }
+    }
+    java.util.Set<Integer> not = java.util.Set.copyOf(result.unrouted);
+    List<String> nets = new ArrayList<>();
+    int count = 0;
+    for (var e : open.entrySet()) {
+      int net = e.getKey();
+      List<Obstacle> copper = new ArrayList<>();
+      for (Obstacle o : board.obstacles) {
+        if (o.wired && o.netId == net) {
+          copper.add(o);
+        }
+      }
+      // the pads of the net by the piece of copper each is on before the routing, then joined by what was routed
+      Map<Integer, Integer> piece = new LinkedHashMap<>(to.etc.rr.plan.Context.keptGroups(board, net, copper));
+      boolean known = true;
+      for (Connection c : result.connections.values()) {
+        if (c.netId != net) {
+          continue;
+        }
+        if (!piece.containsKey(c.src) || !piece.containsKey(c.dst)) {
+          known = false; // (an end that is no pad of the board's: nothing is said of this net)
+          break;
+        }
+        if (!not.contains(c.wireId)) {
+          int a = piece.get(c.src);
+          int b = piece.get(c.dst);
+          piece.replaceAll((k, v) -> v == Math.max(a, b) ? Math.min(a, b) : v);
+        }
+      }
+      if (!known) {
+        continue;
+      }
+      Map<Integer, Integer> pins = new java.util.HashMap<>(); // piece -> the pins on it (a zone's copper counts as many)
+      for (var q : piece.entrySet()) {
+        Pad p = pads.get(q.getKey());
+        if (p != null && (p.island || !p.isVia || p.boneOf >= 0)) {
+          pins.merge(q.getValue(), p.island ? 2 : 1, Integer::sum);
+        }
+      }
+      List<String> alone = new ArrayList<>();
+      for (int wire : e.getValue()) {
+        Connection c = result.connections.get(wire);
+        for (int end : new int[] {c.src, c.dst}) {
+          String name = end(pads, end);
+          if (pins.getOrDefault(piece.get(end), 0) == 1 && !alone.contains(name)) {
+            alone.add(name);
+          }
+        }
+      }
+      if (!alone.isEmpty()) {
+        count += alone.size();
+        nets.add(board.netNames.getOrDefault(net, String.valueOf(net)) + ": " + String.join(", ", alone));
+      }
+    }
+    if (count == 0) {
+      return List.of();
+    }
+    return List.of(
+        count
+            + (count == 1 ? " pin of an open connection has" : " pins of open connections have")
+            + " nothing joined to "
+            + (count == 1 ? "it" : "them")
+            + " (floating; look at these first): "
+            + String.join("; ", nets));
+  }
+
   static String end(Map<Integer, Pad> pads, int pad) {
     Pad p = pads.get(pad);
     if (p == null) {
@@ -1281,6 +1427,9 @@ public final class Cli {
               + " -> "
               + end(pads, conn.dst)
               + (whyOf.containsKey(wire) ? ": " + whyNote(whyOf.get(wire), result.board) : ""));
+    }
+    for (String line : aloneNotes(result)) {
+      out.println("  " + line);
     }
     for (String line : escapeNotes(result)) {
       out.println("  " + line);

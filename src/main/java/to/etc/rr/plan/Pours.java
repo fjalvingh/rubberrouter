@@ -233,6 +233,7 @@ public final class Pours {
     Pad island = new Pad(id, pour.net(), part, "island of " + name, Set.of(pour.layer()));
     Coordinate in = part.getInteriorPoint().getCoordinate();
     island.anchor = new double[] {in.x, in.y}; // (inside it, where its pour holds it)
+    island.island = true;
     return island;
   }
 

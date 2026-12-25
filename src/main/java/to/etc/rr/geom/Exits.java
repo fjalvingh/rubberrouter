@@ -397,6 +397,9 @@ public final class Exits {
   /** T18 experiment ({@code -Dwe.exitEdge}): the exit windows keep the board edge too. */
   static final boolean EXIT_EDGE = Boolean.getBoolean("we.exitEdge");
 
+  /** T69 trial: with {@code -Dwe.pours.join}, the ways out of an island are judged where the trace comes in, not along a stub from its middle. */
+  static final boolean ISLE = Boolean.getBoolean("we.pours.join");
+
   public static Windows exitWindows(Board board, int layer, PlanarMap pmap) {
     Rules rules = board.rules;
     Map<Integer, Pad> pads = new LinkedHashMap<>();
@@ -466,14 +469,26 @@ public final class Exits {
           pmap.padAnchor.containsKey(pad.padId) ? pmap.padAnchor.get(pad.padId) : pad.centre();
       for (int s = 0; s < SAMPLES; s++) {
         double f = fractions[s];
-        LineString line = Geo.line(c, new double[] {ux + f * (vx - ux), uy + f * (vy - uy)});
+        double[] q = {ux + f * (vx - ux), uy + f * (vy - uy)};
+        LineString line = Geo.line(c, q);
+        double halfHere = half[n];
+        Locals.Side stubHere = stub[n];
+        if (ISLE && pad.island) {
+          // (an island is copper all over: what counts is the trace where it comes in, at the width it has there)
+          long at = rules.maskAt(q[0], q[1], layer);
+          halfHere = rules.widthIn(pad.netId, layer, at) / 2.0;
+          stubHere = Rules.track(pad.netId, layer, at);
+          double d = Geo.hypot(q[0] - c[0], q[1] - c[1]);
+          double in = Math.min(d, 4.0 * halfHere);
+          line = Geo.line(new double[] {q[0] + (c[0] - q[0]) * in / Math.max(d, 1e-9), q[1] + (c[1] - q[1]) * in / Math.max(d, 1e-9)}, q);
+        }
         int i = n * SAMPLES + s;
         for (int ci : tree.dwithin(line, reachAll)) {
           Copper cu = copper.get(ci);
           if (cu.padId() == pad.padId || (cu.net() >= 0 && cu.net() == pad.netId)) {
             continue;
           }
-          if (line.distance(cu.shape()) < Drc.need(rules, stub[n], cu.side(), cu.own()) + half[n] - SLACK) {
+          if (line.distance(cu.shape()) < Drc.need(rules, stubHere, cu.side(), cu.own()) + halfHere - SLACK) {
             legal[i] = false;
             if (pad.facing != null && Boolean.getBoolean("we.pairs.debug")) {
               Pad by = cu.padId() >= 0 ? pads.get(cu.padId()) : null;

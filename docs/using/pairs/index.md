@@ -116,6 +116,10 @@ After the routing each pair has a line:
 - **the skew**, against its limit;
 - **coupled**: the share of its length at exactly its gap; **together**: within five gaps. A pair coupled less
   than about 80 % runs apart somewhere: worth a look.
+- **`WARNING, a long way round`**, when the pair is three times as long as the shortest way between its pads,
+  or more, and at least 10 mm longer: `313.5 mm between pads 37.7 mm apart, 8.3 times`. Such a pair is whole,
+  coupled and within its skew, so nothing else in its line shows that it has several times the loss and the
+  delay it need have. Look at where it runs; most often something stands in its straight way.
 
 <a id="over-a-split"></a>
 
