@@ -15,7 +15,6 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.prep.PreparedGeometry;
 import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
 import org.locationtech.jts.geom.util.AffineTransformation;
-import to.etc.rr.board.Pair;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.io.KicadParts;
 import to.etc.rr.io.KicadParts.PadAt;
@@ -41,8 +40,26 @@ public final class Placer {
   /** A part and where its origin goes (DSN coordinates), with KiCad's angle. */
   public record Placed(Part part, double x, double y, double rotation) {}
 
-  /** {@code length}: of the signal nets, mm, over the parts on the board. */
-  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length) {}
+  /**
+   * {@code length}: of the signal nets, mm, over the parts on the board. {@code full}: how much of the free area
+   * the parts need with little room for their traces ({@link #PIN_ROOM} a signal pin), 1 for all of it.
+   */
+  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length, double full) {
+    /**
+     * Whether the board is too full for the room the placing wants: even the little room took more than the
+     * share of the free area it aims at. Such a placement is a start only. (rp2350-pico2-bb48 and rp2040-devboard,
+     * boards made as small as could be, routed with 31 and 13 connections open where the designer's had 19 and 7.)
+     * By whole per cents, as it is told.
+     */
+    public boolean crowded() {
+      return Math.round(100.0 * full) > Math.round(100.0 * FULL);
+    }
+  }
+
+  /** The share of the free area the parts may take with their room: {@link Result#crowded} is told against it. */
+  public static double aimed() {
+    return FULL;
+  }
 
   private static final int STARTS = 4;
 
@@ -73,6 +90,20 @@ public final class Placer {
   private static final double FULL = 0.7;
 
   private static final double WIDEST = 12.0;
+
+  /**
+   * A chip is a part with so many pins on signal nets or more, all of them on its own side of the board. Its traces
+   * leave it on all sides and by vias under it. So it keeps {@link #CHIP_ROOM} mm free round it however full the board
+   * is, and no part with a signal net lies under it on the other side, where there is another place: a capacitor of
+   * its supply may. (Connections open after routing: ulx3s, three arrangements, 27.7 where 51.7, the designer's 6;
+   * rp2350-pico2-bb48, five, 23.2 where 29.8, the designer's 19.)
+   */
+  private static final int CHIP_PINS = 30;
+
+  private static final double CHIP_ROOM = 3.0;
+
+  /** Whether chips are told from other parts; not where that costs a part its place ({@link #run}). */
+  private boolean chips = true;
 
   /** How often a part without room may push others aside, in one arrangement. */
   private static final int PUSHES = 150;
@@ -123,6 +154,9 @@ public final class Placer {
 
     final int[] net;
 
+    /** Whether it is a chip ({@link #CHIP_PINS}). */
+    final boolean chip;
+
     /** {@link #net}, each once, sorted. */
     private final int[] distinct;
 
@@ -142,6 +176,7 @@ public final class Placer {
       this.side = part.back() ? 1 : 0;
       on = part.at().stream().filter(p -> nets.containsKey(p.net())).toList();
       net = on.stream().mapToInt(p -> nets.get(p.net())).toArray();
+      chip = chip(part, nets);
       distinct = Arrays.stream(net).distinct().sorted().toArray();
       // (a part that stands askew is put straight: its box would be twice its size)
       straight = -(part.rotation() - 90.0 * Math.round(part.rotation() / 90.0));
@@ -266,6 +301,11 @@ public final class Placer {
   /** {@link #taken} and the room for the traces of the parts that stay. */
   private final Taken[] roomy = new Taken[2];
 
+  /** {@link #taken} and {@link #roomy} for a part with signal nets: also what lies under a chip that stays, on the other side. */
+  private final Taken[] takenSignal = new Taken[2];
+
+  private final Taken[] roomySignal = new Taken[2];
+
   private final List<Part> stay;
 
   /** mm between the pads of two parts: {@link #GAP}, or more where the project asks it. */
@@ -284,11 +324,14 @@ public final class Placer {
 
   private final PreparedGeometry[] kept = new PreparedGeometry[2];
 
+  private final Pairs pairs;
+
   /** Of the parts that stay: {x0, y0, x1, y1} of each net's pads; null: none. */
   private final double[][] fixed;
 
-  private Placer(KicadParts board, List<Part> stay, List<Part> move) {
+  private Placer(KicadParts board, List<Part> stay, List<Part> move, Pairs pairs) {
     this.board = board;
+    this.pairs = pairs;
     apart = Math.max(GAP, board.clearance);
     this.stay = stay;
     Map<String, Integer> count = new LinkedHashMap<>();
@@ -317,9 +360,10 @@ public final class Placer {
     }
     Envelope e = board.outline.getEnvelopeInternal();
     for (int side = 0; side < 2; side++) {
-      taken[side] = map(side, EDGE, true, p -> GAP);
-      bare[side] = map(side, Math.max(GAP, board.edgeClearance), true, p -> 0.0);
-      hard[side] = map(side, 0.0, false, p -> 0.0);
+      taken[side] = map(side, EDGE, true, p -> GAP, false);
+      takenSignal[side] = map(side, EDGE, true, p -> GAP, true);
+      bare[side] = map(side, Math.max(GAP, board.edgeClearance), true, p -> 0.0, false);
+      hard[side] = map(side, 0.0, false, p -> 0.0, false);
       List<Geometry> all = new ArrayList<>(board.closed.get(side));
       List<Geometry> pads = new ArrayList<>();
       Envelope past = new Envelope(e);
@@ -350,14 +394,36 @@ public final class Placer {
     free = most;
   }
 
-  /** mm of room round a part for its traces, {@code scale} times {@link #PIN_ROOM} a signal pin. */
+  /** mm of room round a part for its traces, {@code scale} times {@link #PIN_ROOM} a signal pin; a chip {@link #CHIP_ROOM} at least. */
   private double room(Part p, double scale) {
+    double room = pinRoom(p, scale);
+    return chips && chip(p, nets) ? Math.max(room, CHIP_ROOM) : room;
+  }
+
+  private double pinRoom(Part p, double scale) {
     long pins = p.at().stream().filter(a -> nets.containsKey(a.net())).count();
     return GAP + Math.min(MOST_ROOM, scale * PIN_ROOM * pins);
   }
 
-  /** What the edge, the closed areas, the {@code texts} on copper and the parts that stay take, each part with {@code gap} round it. */
-  private Taken map(int side, double edge, boolean texts, java.util.function.ToDoubleFunction<Part> gap) {
+  /** Whether a part is a chip ({@link #CHIP_PINS}). */
+  private static boolean chip(Part p, Map<String, Integer> nets) {
+    int pins = 0;
+    for (PadAt a : p.at()) {
+      if (nets.containsKey(a.net())) {
+        if (a.on(p.back() ? 0 : 1)) {
+          return false;
+        }
+        pins++;
+      }
+    }
+    return pins >= CHIP_PINS;
+  }
+
+  /**
+   * What the edge, the closed areas, the {@code texts} on copper and the parts that stay take, each part with {@code gap} round it;
+   * with {@code under} also the bodies of the chips on the other side.
+   */
+  private Taken map(int side, double edge, boolean texts, java.util.function.ToDoubleFunction<Part> gap, boolean under) {
     Envelope e = board.outline.getEnvelopeInternal();
     int w = (int) Math.ceil(e.getWidth() / CELL);
     int h = (int) Math.ceil(e.getHeight() / CELL);
@@ -373,6 +439,9 @@ public final class Placer {
       mark(cell, e, g.buffer(apart / 2.0), true); // (the other half is round the pad that comes there)
     }
     for (Part p : stay) {
+      if (under && p.body() != null && p.back() != (side == 1) && chip(p, nets)) {
+        mark(cell, e, p.body(), true);
+      }
       if (p.body() != null && p.back() == (side == 1)) {
         mark(cell, e, p.body().buffer(Math.max(gap.applyAsDouble(p), p.yard() ? 0.0 : GAP)), true);
       }
@@ -680,7 +749,7 @@ public final class Placer {
       double hw = k.half[r[b]][0];
       double hh = k.half[r[b]][1];
       double g = k.room * room;
-      Taken[] map = room > 0 ? roomy : taken;
+      Taken[] map = room > 0 ? roomySignal : taken;
       double sum = map[k.side].in(x[b] - hw, y[b] - hh, x[b] + hw, y[b] + hh);
       double[] t = k.through[r[b]];
       if (t != null) {
@@ -703,9 +772,22 @@ public final class Placer {
           if (ot != null) {
             sum += common(x[b] - hw, y[b] - hh, x[b] + hw, y[b] + hh, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP);
           }
+          sum += room > 0 ? under(b, c) : 0.0;
         }
       }
       return sum;
+    }
+
+    /** mm2 that one of two blocks lies under the other, a chip, on the other side of the board, both with signal nets. */
+    double under(int b, int c) {
+      Block k = blocks[b];
+      Block o = blocks[c];
+      if (!chips || k.side == o.side || !(k.chip || o.chip) || k.net.length == 0 || o.net.length == 0) {
+        return 0.0;
+      }
+      double[] h = k.half[r[b]];
+      double[] oh = o.half[r[c]];
+      return common(x[b] - h[0], y[b] - h[1], x[b] + h[0], y[b] + h[1], x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], 0.0);
     }
 
     /** Whether block {@code b} lies free: {@link #overlap} is nothing, told as soon as it is not. */
@@ -771,7 +853,7 @@ public final class Placer {
       return true;
     }
 
-    /** Whether two blocks, each with {@code room} of its own, are in each other's way. */
+    /** Whether two blocks, each with {@code room} of its own, are in each other's way; with room also one under the other, a chip ({@link #under}). */
     boolean meet(int b, int c, double room) {
       Block k = blocks[b];
       Block o = blocks[c];
@@ -795,7 +877,8 @@ public final class Placer {
       double[] ot = o.through[r[c]];
       return t != null
               && common(x[b] + t[0], y[b] + t[1], x[b] + t[2], y[b] + t[3], x[c] - oh[0], y[c] - oh[1], x[c] + oh[0], y[c] + oh[1], GAP) > 0
-          || ot != null && common(ax, ay, bx, by, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP) > 0;
+          || ot != null && common(ax, ay, bx, by, x[c] + ot[0], y[c] + ot[1], x[c] + ot[2], y[c] + ot[3], GAP) > 0
+          || room > 0 && under(b, c) > 0;
     }
 
     /** Puts block {@code b} with its middle near x, y, its origin on the grid. */
@@ -859,13 +942,11 @@ public final class Placer {
 
   /** The ends of each pair that has two or more. */
   private List<List<End>> ends(Block[] blocks) {
-    Map<Integer, String> names = new LinkedHashMap<>();
-    nets.forEach((name, id) -> names.put(id, name));
     List<List<End>> out = new ArrayList<>();
-    for (Pair k : Pair.named(names)) {
+    for (Pairs.Two k : pairs.among(nets.keySet())) {
       List<End> l = new ArrayList<>();
       for (Part s : stay) {
-        int[] two = closest(s.at(), names.get(k.p()), names.get(k.n()));
+        int[] two = closest(s.at(), k.p(), k.n());
         if (two != null && s.body() != null) {
           double mx = s.body().getEnvelopeInternal().centre().x;
           double my = s.body().getEnvelopeInternal().centre().y;
@@ -876,7 +957,7 @@ public final class Placer {
         }
       }
       for (int b = 0; b < blocks.length; b++) {
-        int[] two = closest(blocks[b].on, names.get(k.p()), names.get(k.n()));
+        int[] two = closest(blocks[b].on, k.p(), k.n());
         if (two != null) {
           l.add(new End(b, two[0], two[1], 0, 0, null, null, null, 0));
         }
@@ -914,7 +995,7 @@ public final class Placer {
   /** mm: the length of the signal nets with every part where it is now. */
   public static double lengthNow(KicadParts board) {
     double sum = 0;
-    for (double[] f : new Placer(board, board.parts, List.of()).fixed) {
+    for (double[] f : new Placer(board, board.parts, List.of(), Pairs.KNOWN).fixed) {
       sum += f == null ? 0.0 : f[2] - f[0] + f[3] - f[1];
     }
     return sum;
@@ -922,14 +1003,19 @@ public final class Placer {
 
   /** Places the parts {@code set} says are to be placed. */
   public static Result place(KicadParts board, InitialSet set) {
+    return place(board, set, Pairs.KNOWN);
+  }
+
+  /** Places them, with these differential pairs. */
+  public static Result place(KicadParts board, InitialSet set, Pairs pairs) {
     List<Part> stay = set.entries.stream().filter(e -> !e.why().place && e.why() != InitialSet.Why.LEFT).map(InitialSet.Entry::part).toList();
-    List<Twins> twins = Twins.of(board, set.toPlace(), Math.max(GAP, board.clearance));
+    List<Twins> twins = Twins.of(board, set.toPlace(), Math.max(GAP, board.clearance), pairs);
     List<Part> move = new ArrayList<>(set.toPlace());
     for (Twins t : twins) {
       move.set(move.indexOf(t.first()), t.both());
       move.remove(t.second());
     }
-    Placer p = new Placer(board, stay, move);
+    Placer p = new Placer(board, stay, move, pairs);
     List<Part> feed = new ArrayList<>();
     List<Part> none = new ArrayList<>();
     List<Block> blocks = new ArrayList<>();
@@ -972,17 +1058,20 @@ public final class Placer {
   private Result run(List<Block> signal, List<Part> feed, List<Part> none) {
     List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets, apart, null)).toList());
     feeders.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
-    room(signal, feeders);
     Block[] blocks = java.util.stream.Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
     int n = signal.size();
-    Arrangement best =
-        IntStream.range(0, STARTS)
-            .parallel()
-            .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
-            .toList()
-            .stream()
-            .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
-            .orElseThrow();
+    Arrangement best = arranged(signal, feeders, blocks);
+    if (missing(best, n) > 0) {
+      // (the chips' room and what is kept from under them may cost a part its place on a full board: then without)
+      chips = false;
+      Arrangement plain = arranged(signal, feeders, blocks);
+      if (missing(plain, n) < missing(best, n)) {
+        best = plain;
+      } else {
+        chips = true;
+        room(signal, feeders);
+      }
+    }
     beside(best, n, none);
     List<Placed> placed = new ArrayList<>();
     List<Part> noRoom = new ArrayList<>();
@@ -998,7 +1087,20 @@ public final class Placer {
         placed.addAll(blocks[b].twins == null ? List.of(p) : blocks[b].twins.places(p, best.other[b]));
       }
     }
-    return new Result(placed, noRoom, none, length(placed));
+    return new Result(placed, noRoom, none, length(placed), full);
+  }
+
+  /** The best arrangement of the signal blocks from {@link #STARTS} starts, with the room for traces the board has. */
+  private Arrangement arranged(List<Block> signal, List<Block> feeders, Block[] blocks) {
+    room(signal, feeders);
+    int n = signal.size();
+    return IntStream.range(0, STARTS)
+        .parallel()
+        .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
+        .toList()
+        .stream()
+        .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
+        .orElseThrow();
   }
 
   /** mm2 of the parts without a place: a large one missing is worse than some small ones. */
@@ -1010,30 +1112,43 @@ public final class Placer {
     return sum;
   }
 
+  /** How full the board is ({@link Result#full}). */
+  private double full;
+
   /** Each block's room for its traces, made smaller where the board would be too full with it. */
   private void room(List<Block> signal, List<Block> feeders) {
+    full = free > 0 ? needed(signal, feeders, 1.0, false) / free : Double.POSITIVE_INFINITY;
     double scale = WIDEST;
     for (int i = 0; i < 40; i++) {
-      double[] need = new double[2];
-      for (List<Block> l : List.of(signal, feeders)) {
-        for (Block b : l) {
-          b.room = room(b.part, scale);
-          need[b.side] += (2.0 * b.half[0][0] + b.room) * (2.0 * b.half[0][1] + b.room);
-        }
-      }
       double s = scale;
-      double kept = 0;
-      for (Part p : stay) {
-        kept += p.body() == null ? 0.0 : p.body().buffer(room(p, s)).getArea() - p.body().getArea();
-      }
-      if (Math.max(need[0], need[1]) + kept <= FULL * free || i == 39) {
+      if (needed(signal, feeders, s, true) <= FULL * free || i == 39) {
         for (int side = 0; side < 2; side++) {
-          roomy[side] = map(side, EDGE, true, p -> room(p, s));
+          roomy[side] = map(side, EDGE, true, p -> room(p, s), false);
+          roomySignal[side] = chips ? map(side, EDGE, true, p -> room(p, s), true) : roomy[side];
         }
         return;
       }
       scale *= 0.85;
     }
+  }
+
+  /**
+   * mm2 the blocks and the room of the parts that stay take, the fuller side of the two, with the room at
+   * {@code scale}, {@code chips}: and that of a chip not below {@link #CHIP_ROOM}; each block's room is set to it.
+   */
+  private double needed(List<Block> signal, List<Block> feeders, double scale, boolean chips) {
+    double[] need = new double[2];
+    for (List<Block> l : List.of(signal, feeders)) {
+      for (Block b : l) {
+        b.room = chips ? room(b.part, scale) : pinRoom(b.part, scale);
+        need[b.side] += (2.0 * b.half[0][0] + b.room) * (2.0 * b.half[0][1] + b.room);
+      }
+    }
+    double kept = 0;
+    for (Part p : stay) {
+      kept += p.body() == null ? 0.0 : p.body().buffer(chips ? room(p, scale) : pinRoom(p, scale)).getArea() - p.body().getArea();
+    }
+    return Math.max(need[0], need[1]) + kept;
   }
 
   private Arrangement anneal(Block[] blocks, int n, SplittableRandom random) {
@@ -1118,7 +1233,7 @@ public final class Placer {
     Block k = a.blocks[b];
     Block o = a.blocks[c];
     if (k.side != o.side) {
-      return 0.0;
+      return a.under(b, c);
     }
     double[] h = k.half[a.r[b]];
     double[] g = o.half[a.r[c]];
@@ -1269,15 +1384,16 @@ public final class Placer {
   }
 
   /**
-   * Puts block {@code b} at the free place nearest px, py: with its room for traces, or less of it, within 10 mm, else
-   * without it, else with its body up to the edge and to the parts that stay, else by the shapes as they are. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
+   * Puts block {@code b} at the free place nearest px, py: with its room for traces, or less of it, within 10 mm
+   * (and then not under a chip), else without it, else with its body up to the edge and to the parts that stay, else by the shapes as they are. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
    */
   private boolean fit(Arrangement a, int b, double px, double py, double[][] pull) {
     int was = a.r[b];
     double size = Math.max(board.outline.getEnvelopeInternal().getWidth(), board.outline.getEnvelopeInternal().getHeight());
     for (int pass = 0; pass < 4; pass++) {
       double room = pass == 0 ? 1.0 : pass == 1 ? 0.4 : 0.0;
-      Taken[] map = pass == 0 ? roomy : pass < 3 ? taken : bare;
+      // (a part with signal nets keeps out from under a chip while it has its room, a capacitor need not)
+      Taken[] map = pass == 0 ? (pull == null ? roomySignal : roomy) : pass == 1 && pull == null && chips ? takenSignal : pass < 3 ? taken : bare;
       double step = 0.5;
       double far = room > 0 ? Math.min(10.0, size) : size;
       for (int ring = 0; ring * step <= far; ring++) {

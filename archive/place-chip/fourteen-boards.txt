@@ -1,0 +1,27 @@
+before glasgow: 715 taken, 715 placed, designer 8255 mm, rr 7890 mm (read back 7890), 95 %, 161.36 s 1061444 kB, import True misplaced 0
+before juno-chorus: 158 taken, 158 placed, designer 3031 mm, rr 2147 mm (read back 2147), 70 %, 6.78 s 677064 kB, import True misplaced 0
+before km11g-big: 54 taken, 54 placed, designer 8544 mm, rr 7750 mm (read back 7750), 90 %, 5.46 s 646868 kB, import True misplaced 0
+before km11g-small: 56 taken, 56 placed, designer 4371 mm, rr 3727 mm (read back 3727), 85 %, 1.62 s 650240 kB, import True misplaced 0
+before lily58-pro: 32 taken, 31 placed, designer 2779 mm, rr 3747 mm (read back 4257), 134 %, 2.70 s 888776 kB, import True misplaced 0
+before omnibone-mainboard: 530 taken, 530 placed, designer 29720 mm, rr 23949 mm (read back 23949), 80 %, 49.74 s 1072724 kB, import True misplaced 0
+before pico-vga: 56 taken, 56 placed, designer 1100 mm, rr 1024 mm (read back 1024), 93 %, 3.62 s 445736 kB, import True misplaced 0
+before pic-programmer: 52 taken, 52 placed, designer 1054 mm, rr 734 mm (read back 734), 69 %, 3.46 s 620556 kB, import True misplaced 0
+before pocketbeagle: 26 taken, 26 placed, designer 2187 mm, rr 2258 mm (read back 2258), 103 %, 3.65 s 472072 kB, import True misplaced 0
+before 15:32:28: Font 'FOT-Yuruka Std UB' not found; substituting 'Noto Sans Regular'.
+before rp2040-minimal: 26 taken, 26 placed, designer 1109 mm, rr 1064 mm (read back 1064), 95 %, 3.11 s 323964 kB, import True misplaced 0
+before rp2350-pico2-bb48: 59 taken, 59 placed, designer 1631 mm, rr 1593 mm (read back 1593), 97 %, 6.68 s 526144 kB, import True misplaced 0
+before stm32h7-hdmi-sodimm: 85 taken, 85 placed, designer 2571 mm, rr 3038 mm (read back 3038), 118 %, 16.97 s 1001988 kB, import True misplaced 0
+before ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 6771 mm (read back 6771), 91 %, 7.52 s 831244 kB, import True misplaced 0
+rules, no fallback glasgow: 715 taken, 715 placed, designer 8255 mm, rr 9045 mm (read back 9045), 109 %, 65.37 s 1049280 kB, import True misplaced 0
+rules, no fallback juno-chorus: 158 taken, 158 placed, designer 3031 mm, rr 2147 mm (read back 2147), 70 %, 7.41 s 712408 kB, import True misplaced 0
+rules, no fallback km11g-big: 54 taken, 54 placed, designer 8544 mm, rr 7750 mm (read back 7750), 90 %, 3.24 s 668452 kB, import True misplaced 0
+rules, no fallback km11g-small: 56 taken, 56 placed, designer 4371 mm, rr 3727 mm (read back 3727), 85 %, 4.66 s 648756 kB, import True misplaced 0
+rules, no fallback lily58-pro: 32 taken, 31 placed, designer 2779 mm, rr 3747 mm (read back 4257), 134 %, 2.58 s 895128 kB, import True misplaced 0
+rules, no fallback omnibone-mainboard: 530 taken, 530 placed, designer 29720 mm, rr 24019 mm (read back 24019), 80 %, 24.54 s 1114176 kB, import True misplaced 0
+rules, no fallback pico-vga: 56 taken, 56 placed, designer 1100 mm, rr 1024 mm (read back 1024), 93 %, 4.01 s 511816 kB, import True misplaced 0
+rules, no fallback pic-programmer: 52 taken, 52 placed, designer 1054 mm, rr 734 mm (read back 734), 69 %, 4.76 s 584288 kB, import True misplaced 0
+rules, no fallback pocketbeagle: 26 taken, 26 placed, designer 2187 mm, rr 2307 mm (read back 2307), 105 %, 4.93 s 522096 kB, import True misplaced 0
+rules, no fallback 15:58:55: Font 'FOT-Yuruka Std UB' not found; substituting 'Noto Sans Regular'.
+rules, no fallback rp2040-minimal: 26 taken, 26 placed, designer 1109 mm, rr 1064 mm (read back 1064), 95 %, 2.85 s 350644 kB, import True misplaced 0
+rules, no fallback stm32h7-hdmi-sodimm: 85 taken, 84 placed, designer 2571 mm, rr 2742 mm (read back 2846), 106 %, 20.61 s 929564 kB, import True misplaced 0
+rules, no fallback ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7184 mm (read back 7184), 97 %, 7.59 s 855484 kB, import True misplaced 0

@@ -279,9 +279,10 @@ class RunDialog(wx.Dialog):
 
 
 class PlaceDialog(wx.Dialog):
-    """Which parts to place: those outside the board, or those selected in the editor."""
+    """Which parts to place: those outside the board, or those selected in the editor; and, where KiCad takes
+    more nets for differential pairs than the router does (`loose`), which of those are pairs."""
 
-    def __init__(self, parent, outside, selected, unnamed):
+    def __init__(self, parent, outside, selected, unnamed, loose="", pair_names=""):
         super().__init__(parent, title="RubberRouter: place parts")
         self.outside = wx.RadioButton(self, label="The parts outside the board (%d)" % len(outside), style=wx.RB_GROUP)
         self.selected = wx.RadioButton(self, label="The selected parts, wherever they are (%d)" % len(selected))
@@ -296,6 +297,18 @@ class PlaceDialog(wx.Dialog):
                 text = wx.StaticText(self, label=some)
                 text.Wrap(520)
                 box.Add(text, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+        self.pairs = None
+        if loose:
+            text = wx.StaticText(
+                self, label="Pairs to KiCad by their names, and not to the router: " + (loose if len(loose) <= 500 else loose[:500] + " ..."))
+            text.Wrap(520)
+            box.Add(text, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+            row = wx.BoxSizer(wx.HORIZONTAL)
+            row.Add(wx.StaticText(self, label="More differential pairs, by name"), 0, wx.ALIGN_CENTER_VERTICAL)
+            self.pairs = wx.TextCtrl(self, value=pair_names)
+            self.pairs.SetToolTip("Those of them to place as pairs: whole names, as above, with * and ?, separated by commas,\nsuch as *SRX*,CLK_P0; one net of a pair is enough")
+            row.Add(self.pairs, 1, wx.LEFT, 6)
+            box.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
         note = (
             "The parts are drawn together by their signal nets, with room for traces: a first arrangement to go\n"
             "on from. All other parts stay where they are, and so does a locked part, selected or not. Tracks\n"
@@ -308,19 +321,24 @@ class PlaceDialog(wx.Dialog):
         self.FindWindowById(wx.ID_OK).SetLabel("Place")
         self.SetSizerAndFit(box)
 
+    def pair_names(self):
+        """The pairs named; None: not asked, there being none to name."""
+        return self.pairs.GetValue().strip() if self.pairs else None
+
 
 class PlaceRunDialog(RunDialog):
-    """Runs the placing. Where every part was placed it closes by itself, to move them at once."""
+    """Runs the placing. Where every part was placed, and the board is not too full, it closes by itself, to move them at once."""
 
     TITLE, LAST, BUSY, TAKE = "RubberRouter: placing", "Placing", "Placing ...", "Move the parts"
 
     def verdict(self, rc):
         placed = core.placements(self.ses) if rc in (0, 1) and os.path.isfile(self.ses) else []
         left = core.not_placed(self.out.GetValue())
+        full = core.board_full(self.out.GetValue())
         if not placed:
             self.status.SetLabel("No part was placed (exit status %d): see above." % rc)
-        elif left:
-            self.status.SetLabel("%d parts placed; %s" % (len(placed), "; ".join(left)))
+        elif left or full:
+            self.status.SetLabel("%d parts placed; %s" % (len(placed), "; ".join(left + (["the board is full: see the note above"] if full else []))))
             self.take.Enable()
         else:
             self.take.Enable()
@@ -401,11 +419,15 @@ class RubberRouterPlacePlugin(pcbnew.ActionPlugin):
                 "There is nothing to place. Put the parts to place beside the board, wholly outside its outline, or select them.",
                 title, wx.ICON_INFORMATION, parent)
             return
-        with PlaceDialog(parent, outside, selected, unnamed) as dlg:
+        with PlaceDialog(parent, outside, selected, unnamed, core.loose_pairs(r.stdout), s["pair_names"]) as dlg:
             if dlg.ShowModal() != wx.ID_OK:
                 return
             only = selected if dlg.selected.GetValue() else ()
-        steps = [(PlaceRunDialog.LAST, core.place_command(java, jar, s["memory_gb"], pcb, ses, only))]
+            named = dlg.pair_names()
+        if named is not None and named != s["pair_names"]:
+            s["pair_names"] = named
+            core.save_settings(s)
+        steps = [(PlaceRunDialog.LAST, core.place_command(java, jar, s["memory_gb"], pcb, ses, only, named or ""))]
         with PlaceRunDialog(parent, steps, work, ses) as run:
             if run.ShowModal() != wx.ID_OK:
                 return

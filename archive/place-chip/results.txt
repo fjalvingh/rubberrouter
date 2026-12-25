@@ -1,0 +1,12 @@
+devboard-before-s0; 88/101 connections routed (F.Cu: 137, B.Cu: 30; 57 vias), length ratio 1.149, 35.1s; 13 open in 11 nets; 37.06 s wall, 1885272 kB
+devboard-before-s1; 84/99 connections routed (F.Cu: 128, B.Cu: 33; 53 vias), length ratio 1.182, 43.5s; 14 open in 14 nets; 45.40 s wall, 2273548 kB
+devboard-before-s2; 88/103 connections routed (F.Cu: 135, B.Cu: 38; 59 vias), length ratio 1.266, 23.1s; 14 open in 14 nets; 24.50 s wall, 2099760 kB
+devboard-now-s0; 87/100 connections routed (F.Cu: 126, B.Cu: 27; 54 vias), length ratio 1.136, 44.9s; 13 open in 11 nets; 46.59 s wall, 1985980 kB
+devboard-now-s1; 92/101 connections routed (F.Cu: 141, B.Cu: 45; 67 vias), length ratio 1.228, 66.3s; 9 open in 8 nets; 69.19 s wall, 2226988 kB
+devboard-now-s2; 91/100 connections routed (F.Cu: 134, B.Cu: 32; 55 vias), length ratio 1.180, 67.5s; 9 open in 9 nets; 69.58 s wall, 2222400 kB
+ulx3s-before-s0; 491/545 connections routed (F.Cu: 604, In1.Cu: 65, In2.Cu: 84, B.Cu: 380; 471 vias), lengt; 48 open in 40 nets; 1389.38 s wall, 3310588 kB
+ulx3s-before-s1; 468/527 connections routed (F.Cu: 606, In1.Cu: 70, In2.Cu: 68, B.Cu: 382; 464 vias), lengt; 53 open in 49 nets; 1225.65 s wall, 2792228 kB
+ulx3s-before-s2; 473/533 connections routed (F.Cu: 582, In1.Cu: 72, In2.Cu: 70, B.Cu: 380; 488 vias), lengt; 54 open in 47 nets; 872.79 s wall, 2592872 kB
+ulx3s-now-s0; 508/531 connections routed (F.Cu: 638, In1.Cu: 86, In2.Cu: 73, B.Cu: 397; 555 vias), lengt; 25 open in 22 nets; 1181.43 s wall, 3641884 kB
+ulx3s-now-s1; 505/547 connections routed (F.Cu: 620, In1.Cu: 95, In2.Cu: 63, B.Cu: 400; 530 vias), lengt; 31 open in 24 nets; 1491.43 s wall, 5661556 kB
+ulx3s-now-s2; 503/539 connections routed (F.Cu: 611, In1.Cu: 85, In2.Cu: 69, B.Cu: 400; 539 vias), lengt; 27 open in 21 nets; 1103.31 s wall, 5372948 kB

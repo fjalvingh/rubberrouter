@@ -16,6 +16,7 @@ import to.etc.rr.board.Rules;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Kicad;
+import to.etc.rr.io.PairNames;
 import to.etc.rr.util.Num;
 
 /**
@@ -285,50 +286,21 @@ public final class SetUp {
    * and the router does not ("" for none).
    */
   private String pairsByName(Design design) {
-    List<Pair> left = new ArrayList<>(design.unpaired);
-    List<String> none = new ArrayList<>();
-    List<Pair> taken = new ArrayList<>();
-    for (String pattern : pairNames.split(",")) {
-      String p = pattern.strip();
-      if (p.isEmpty()) {
-        continue;
-      }
-      Map<Integer, String> names = design.board.netNames;
-      List<Pair> fit = new ArrayList<>();
-      for (Pair pair : left) {
-        if (to.etc.rr.io.Dru.matches(p, names.get(pair.p())) || to.etc.rr.io.Dru.matches(p, names.get(pair.n()))) {
-          fit.add(pair);
-        }
-      }
-      if (fit.isEmpty()) {
-        none.add(p);
-      }
-      left.removeAll(fit);
-      taken.addAll(fit);
-    }
-    if (!taken.isEmpty()) {
+    Map<Integer, String> names = design.board.netNames;
+    PairNames chosen = PairNames.of(pairNames, design.unpaired, names);
+    if (!chosen.taken().isEmpty()) {
       List<Pair> all = new ArrayList<>(design.board.pairs);
-      all.addAll(taken);
+      all.addAll(chosen.taken());
       design.board.pairs = all;
-      design.unpaired = left;
+      design.unpaired = new ArrayList<>(chosen.left());
     }
-    for (String p : none) {
+    for (String p : chosen.none()) {
       design.kicadProblems.add("no two nets that KiCad pairs by name, and the router does not already, are named " + p);
     }
-    if (left.isEmpty()) {
-      return "";
-    }
-    List<String> names = new ArrayList<>();
-    for (Pair p : left.subList(0, Math.min(left.size(), 8))) {
-      names.add(design.board.netNames.get(p.p()) + " and " + design.board.netNames.get(p.n()));
-    }
-    return left.size()
-        + (left.size() == 1 ? " pair of nets is a differential pair" : " pairs of nets are differential pairs")
-        + " to KiCad by the names alone, and not routed as "
-        + (left.size() == 1 ? "one: " : "such: ")
-        + String.join(", ", names)
-        + (left.size() > names.size() ? " and " + (left.size() - names.size()) + " more" : "")
-        + (window ? " (Settings, Rules, names those that are)" : " (--pair-names names those that are)");
+    String line = chosen.leftLine(names, "routed", 8);
+    return line.isEmpty()
+        ? ""
+        : line + (window ? " (Settings, Rules, names those that are)" : " (--pair-names names those that are)");
   }
 
   private static String stem(String path) {

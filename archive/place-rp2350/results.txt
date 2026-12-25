@@ -1,0 +1,16 @@
+full9; 111/146 connections routed (F.Cu: 152, In1.Cu: 22, In2.Cu: 19, B.Cu: 83; 122 vias), length; 35 open in 32 nets; 245.55 s wall, 4093528 kB
+both; 128/148 connections routed (F.Cu: 166, In1.Cu: 28, In2.Cu: 22, B.Cu: 91; 128 vias), length; 21 open in 19 nets; 283.52 s wall, 4450148 kB
+under; 126/152 connections routed (F.Cu: 166, In1.Cu: 26, In2.Cu: 24, B.Cu: 88; 122 vias), length; 26 open in 22 nets; 399.55 s wall, 4408392 kB
+chip3; 124/154 connections routed (F.Cu: 162, In1.Cu: 26, In2.Cu: 25, B.Cu: 93; 130 vias), length; 30 open in 27 nets; 469.74 s wall, 5071396 kB
+both-s2; 136/155 connections routed (F.Cu: 176, In1.Cu: 33, In2.Cu: 25, B.Cu: 96; 137 vias), length; 22 open in 19 nets; 374.00 s wall, 5031452 kB
+under-s1; 119/145 connections routed (F.Cu: 163, In1.Cu: 24, In2.Cu: 14, B.Cu: 83; 122 vias), length; 27 open in 25 nets; 408.44 s wall, 4675528 kB
+under-s2; 126/154 connections routed (F.Cu: 165, In1.Cu: 20, In2.Cu: 20, B.Cu: 96; 129 vias), length; 29 open in 23 nets; 418.67 s wall, 4631340 kB
+base-s1; 129/156 connections routed (F.Cu: 163, In1.Cu: 27, In2.Cu: 23, B.Cu: 95; 128 vias), length; 29 open in 27 nets; 430.33 s wall, 5146584 kB
+both-s1; 131/156 connections routed (F.Cu: 161, In1.Cu: 28, In2.Cu: 29, B.Cu: 96; 124 vias), length; 26 open in 23 nets; 496.22 s wall, 5118452 kB
+base-s2; 127/153 connections routed (F.Cu: 165, In1.Cu: 28, In2.Cu: 23, B.Cu: 87; 120 vias), length; 27 open in 26 nets; 501.44 s wall, 4537392 kB
+under-s3; 127/152 connections routed (F.Cu: 165, In1.Cu: 28, In2.Cu: 25, B.Cu: 97; 130 vias), length; 26 open in 23 nets; 305.77 s wall, 4985700 kB
+both-s4; 131/156 connections routed (F.Cu: 171, In1.Cu: 33, In2.Cu: 30, B.Cu: 92; 131 vias), length; 25 open in 23 nets; 317.68 s wall, 5117084 kB
+both-s3; 130/149 connections routed (F.Cu: 169, In1.Cu: 25, In2.Cu: 21, B.Cu: 93; 131 vias), length; 22 open in 20 nets; 420.33 s wall, 4512112 kB
+base-s3; 121/156 connections routed (F.Cu: 163, In1.Cu: 23, In2.Cu: 23, B.Cu: 97; 126 vias), length; 36 open in 33 nets; 488.75 s wall, 4979008 kB
+base-s4; 127/153 connections routed (F.Cu: 162, In1.Cu: 28, In2.Cu: 21, B.Cu: 97; 121 vias), length; 26 open in 24 nets; 470.50 s wall, 4509692 kB
+under-s4; 120/146 connections routed (F.Cu: 159, In1.Cu: 21, In2.Cu: 22, B.Cu: 96; 124 vias), length; 27 open in 23 nets; 443.47 s wall, 4692288 kB

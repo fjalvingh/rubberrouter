@@ -50,17 +50,34 @@ class Placing(unittest.TestCase):
             start + ["--move", "U1,R2", "--only", "U1,R2", "-o", "b.ses", "b.kicad_pcb"],
             core.place_command("java", "rr.jar", 4, "b.kicad_pcb", "b.ses", ["U1", "R2"]))
 
+        self.assertEqual(
+            start + ["--pair-names", "SRX*,CLK_P0", "-o", "b.ses", "b.kicad_pcb"],
+            core.place_command("java", "rr.jar", 4, "b.kicad_pcb", "b.ses", (), "SRX*,CLK_P0"))
+
+    def test_the_pairs_only_kicad_knows(self):
+        head = "board: 1 x 1 mm\n"
+        tail = " (--pair-names names those that are)\nsignal nets now: 1 mm\n"
+        self.assertEqual("DP0 and DN0", core.loose_pairs(
+            head + "1 pair of nets is a differential pair to KiCad by the names alone, and not placed as one: DP0 and DN0" + tail))
+        self.assertEqual("DP0 and DN0, A(P) and A(N)", core.loose_pairs(
+            head + "2 pairs of nets are differential pairs to KiCad by the names alone, and not placed as such: DP0 and DN0, A(P) and A(N)" + tail))
+        self.assertEqual("", core.loose_pairs(head))
+
     def test_what_the_router_says_of_the_parts(self):
         text = "stay, on the board: 1 (J1)\nto place, outside the board: 2 (U1 R2)\nto place, named: 0\nplaced: 1 (U1)\nnot placed, no room found: 1 (R2)\n"
         self.assertEqual(["U1", "R2"], core.to_place(text))
         self.assertEqual(["not placed, no room found: 1 (R2)"], core.not_placed(text))
         self.assertEqual([], core.to_place("to place, outside the board: 0\n"))
+        full = "the board is full: with little room for their traces the parts need 93 % of the free area, and the placing aims at 70 %. Take it as a start only"
+        self.assertEqual(full, core.board_full(text + "signal nets placed: 12 mm\nnote: " + full + "\nwrote b.ses\n"))
+        self.assertEqual("", core.board_full(text))
 
     def test_the_lines_read_are_those_the_router_writes(self):
         with open(os.path.join(HERE, "..", "src", "main", "java", "to", "etc", "rr", "place", "PlaceCli.java"), encoding="utf-8") as f:
             java = f.read()
         for what in ("to place, outside the board", "to place, named", "not placed, no room found", "not placed, no net says where"):
             self.assertIn('"%s"' % what, java)
+        self.assertIn('"note: the board is full: ', java)
 
     def test_references_the_router_can_be_given(self):
         self.assertEqual([True, True, False, False, False], [core.can_be_named(r) for r in ("U1", "R 1", "G***", "R1,R2", "")])

@@ -1,0 +1,85 @@
+--- src/main/java/to/etc/rr/place/Placer.java	2026-12-25 13:31:04.860645461 +0100
++++ REPO/runs/place-rp2350/src/to/etc/rr/place/Placer.java	2026-12-25 15:19:57.271359399 +0100
+@@ -69,7 +69,11 @@
+    * with much free area, was placed a third shorter than its designer's, and 48 of its connections
+    * could not be routed.)
+    */
+-  private static final double FULL = 0.7;
++  private static final double FULL = Double.parseDouble(System.getProperty("pl.full", "0.7"));
++  static final double CHIP = Double.parseDouble(System.getProperty("pl.chip", "0"));
++  static final boolean UNDER = Boolean.getBoolean("pl.under");
++  private final Taken[] roomyS = new Taken[2], takenS = new Taken[2];
++  private boolean chip(Part p) { return p.at().stream().filter(a -> nets.containsKey(a.net())).count() >= 30 && p.yard() && !p.reference().startsWith("EXT") && !p.reference().startsWith("J"); }
+ 
+   private static final double WIDEST = 12.0;
+ 
+@@ -355,9 +359,12 @@
+   /** mm of room round a part for its traces, {@code scale} times {@link #PIN_ROOM} a signal pin. */
+   private double room(Part p, double scale) {
+     long pins = p.at().stream().filter(a -> nets.containsKey(a.net())).count();
+-    return GAP + Math.min(MOST_ROOM, scale * PIN_ROOM * pins);
++    double r = GAP + Math.min(MOST_ROOM, scale * PIN_ROOM * pins);
++    return CHIP > 0 && chip(p) ? Math.max(r, CHIP) : r;
+   }
+ 
++  private boolean under;
++
+   /** What the edge, the closed areas, the {@code texts} on copper and the parts that stay take, each part with {@code gap} round it. */
+   private Taken map(int side, double edge, boolean texts, java.util.function.ToDoubleFunction<Part> gap) {
+     Envelope e = board.outline.getEnvelopeInternal();
+@@ -375,6 +382,9 @@
+       mark(cell, e, g.buffer(apart / 2.0), true); // (the other half is round the pad that comes there)
+     }
+     for (Part p : stay) {
++      if (under && p.body() != null && p.back() != (side == 1) && chip(p)) {
++        mark(cell, e, p.body(), true);
++      }
+       if (p.body() != null && p.back() == (side == 1)) {
+         mark(cell, e, p.body().buffer(Math.max(gap.applyAsDouble(p), p.yard() ? 0.0 : GAP)), true);
+       }
+@@ -682,7 +692,7 @@
+       double hw = k.half[r[b]][0];
+       double hh = k.half[r[b]][1];
+       double g = k.room * room;
+-      Taken[] map = room > 0 ? roomy : taken;
++      Taken[] map = room > 0 ? roomyS : taken;
+       double sum = map[k.side].in(x[b] - hw, y[b] - hh, x[b] + hw, y[b] + hh);
+       double[] t = k.through[r[b]];
+       if (t != null) {
+@@ -983,7 +993,7 @@
+     Arrangement best =
+         IntStream.range(0, STARTS)
+             .parallel()
+-            .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
++            .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + 1000L * Long.getLong("pl.seed", 0L) + s)))
+             .toList()
+             .stream()
+             .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
+@@ -1032,8 +1042,18 @@
+         kept += p.body() == null ? 0.0 : p.body().buffer(room(p, s)).getArea() - p.body().getArea();
+       }
+       if (Math.max(need[0], need[1]) + kept <= FULL * free || i == 39) {
++        System.err.printf("PL scale %.2f full %.2f%n", s, (Math.max(need[0], need[1]) + kept) / free);
++        for (Part p : stay) if (chip(p)) System.err.printf("PL chip %s room %.2f%n", p.reference(), room(p, s));
+         for (int side = 0; side < 2; side++) {
+           roomy[side] = map(side, EDGE, true, p -> room(p, s));
++          roomyS[side] = roomy[side];
++          takenS[side] = taken[side];
++          if (UNDER) {
++            under = true;
++            roomyS[side] = map(side, EDGE, true, p -> room(p, s));
++            takenS[side] = map(side, EDGE, true, p -> GAP);
++            under = false;
++          }
+         }
+         return;
+       }
+@@ -1282,7 +1302,7 @@
+     double size = Math.max(board.outline.getEnvelopeInternal().getWidth(), board.outline.getEnvelopeInternal().getHeight());
+     for (int pass = 0; pass < 4; pass++) {
+       double room = pass == 0 ? 1.0 : pass == 1 ? 0.4 : 0.0;
+-      Taken[] map = pass == 0 ? roomy : pass < 3 ? taken : bare;
++      Taken[] map = pass == 0 ? (pull == null ? roomyS : roomy) : pass == 1 && pull == null ? takenS : pass < 3 ? taken : bare;
+       double step = 0.5;
+       double far = room > 0 ? Math.min(10.0, size) : size;
+       for (int ring = 0; ring * step <= far; ring++) {

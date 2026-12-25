@@ -29,7 +29,8 @@ plain I/O pins, or the supplies `+15` and `-15`. The router does not route those
 ```
 
 `--pair-names 'SRX*,CLK_P0'` takes the ones that are pairs (in the window **Settings, Rules, More differential
-pairs, by name**): names with `*` and `?`, separated by commas; one that fits either net takes the two.
+pairs, by name**): names with `*` and `?`, separated by commas; one that fits either net takes the two. It is the
+whole name that has to fit, a sheet's path included: `*SRX*` for `/serdes/SRXP00`.
 
 With the KiCad files beside the DSN, the pair's sizes come from the board:
 
