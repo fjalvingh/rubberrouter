@@ -21,12 +21,15 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 ### T78. End areas at an upright fine-pitch chip make the router crawl
 
-- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same large shape: rp2040-devboard with U1 turned upright takes
-  over 50 s for one variant instead of 26, placed by `--place` it was stopped after 56 minutes. A turned pad is measured by its upright box, so the bench's board does not show it.
-- **Now:** tried on a scratch copy: nets whose areas are nearly the same share one. 43 areas to 1; both boards finish (2 to 3 minutes), but slower than `--no-ends` and one connection more open.
-- **Next (the first of the list since 2026-12-25, the user):** a switch of it with tests and docs, from the trial's patch (`runs/day25/keep/wt-t78.patch`, `we.ends.shared`); why it is slower than `--no-ends`; the bench with it on, and
-  perturbed runs of the boards that change. A pad measured by its own width after that.
-- **See:** `18-review-3.md` 2026-12-25; found by the placement session, its `finding.md` named there.
+- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same ring round the chip: rp2040-devboard with U1 turned upright
+  did not finish. A turned pad is measured by its upright box, so the bench's board, whose U1 stands at 45 degrees, has no end areas and does not show it.
+- **Now:** two switches, both off and candidates (worktree `../rr-t78`, branch `t78`, not committed), and the cutting of traces by an area's outline, which took the time, mended for every
+  board (the bench byte for byte). `we.ends.shared`: nets whose areas are nearly the same share one; a draw in connections on the turned and the placed board and on seven, seven to fifteen
+  times quicker on the first two. `we.ends.toNeck`: a part half or more of whose pads are only pinched gets no end areas, the neck inside its courtyard does it; two connections a run on
+  the placed board, a draw on the turned one, nothing changed on the other 23 boards (the mainboard among them). A pad measured by its own width was tried and taken out (`tried.md`).
+- **Next:** for the user: whether to commit. Before `ends.shared` can be the default: cparti (8 areas to 6) and the mainboard (29 to 17) with it on. `ends.toNeck` needs no more runs
+  (it touches no other board here); whether it becomes the default is the user's. And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
+- **See:** `18-review-3.md` 2026-12-25, 16:45 to 18:30; `docs/switches/widths`.
 
 ### T72. Why a mainboard run costs half as much computing again
 

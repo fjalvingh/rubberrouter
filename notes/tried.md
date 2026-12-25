@@ -206,3 +206,11 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   routing; 35 open in KiCad against 30; the fingers to F1 25.8 mOhm where 29.9, with T16 and T4 27.0. What speaks for it: it keeps the room during the
   routing, `we.widen` takes what is left; no board has shown that need. Taken out on the user's word. Commit 71fcea6 has it whole, `runs/day25/t66/endsOwn.patch`
   against 50f5012; `18-review-3.md` 2026-12-25.
+
+## A turned pad measured across itself (T78's second step; 2026-12-25)
+
+- **`-Dwe.ends.turned`**: when the ends are narrowed, a pad that stands at an angle counted as wide as it is across, not as its upright box (a 0.2 mm pin at 45 degrees is 0.78 mm by its box and gets no
+  end area). Of the boards here it touches only the two rp2040-devboards, whose U1 then gets one shared end area for 43 nets at 0.185 mm. Nine perturbed runs each, with `we.ends.shared`: rp2040-devboard 7 open to 9
+  (none better, seven worse), rp2040-devboard-locked 6 to 8 (nine of nine worse). Why: with the ends at 0.185 mm no pad of U1 counts as shut in, so `neckShut` no longer necks everything inside the courtyard
+  to 0.16 mm, and the room under the chip is lost. Never committed; `runs/t78/keep/t78-with-turned.patch` in the worktree `rr-t78` (the whole of T78 with it, against 15dcd23); the runs `runs/t78/chatelet/dev-off`,
+  `dev-turned`; `18-review-3.md` 2026-12-25, 17:35.

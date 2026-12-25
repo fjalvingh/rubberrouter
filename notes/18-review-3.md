@@ -1249,3 +1249,89 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
   - On chatelet, running by themselves: T18's perturbed set (`rr-t18/perturb-gates`, 82 of 108; the end file is `rr-t18/PERTURB-END`; then its line in the run list goes, and ulx3s and rp2350-pico2-bb48 need nine runs with it off) and the queue
     `rr-t43/queue.sh` (T69's mainboards in `runs-pours`, then cparti, then `runs-gap`); after a stop of the machine: `nohup setsid bash queue.sh > queue.out 2>&1 < /dev/null &` in `rr-t43`.
   - Not committed: T18 (`../rr-t18`), the fix of T69 (`../rr-t69`), T67 with T68 and the neck; all four as patches in `runs/day25/keep` (`wt-refclk.patch` is T67, T68, the neck and T18 together, against 793ac66).
+- **16:45: T78, `we.ends.shared` built, and why the trial was slower than `--no-ends`** (worktree `../rr-t78`, branch `t78`; runs in `rr-t78/runs/t78`, the jar `rr-e.jar`).
+  - **The switch** (off): in `Router.ends` an area that lies for 90 % of the larger in one made before it by this call, same width and layers, is not made; its net is added to that one, whose shape becomes the
+    two together (the trial kept the first net's shape). `EndsSharedTest`. What it joins: turned rp2040-devboard 43 areas to 1, lily58-pro 2 to 1, seven 7 to 3, cparti 8 to 6, the mainboard 29 to 17 (of all its areas 43 to 31);
+    the other eleven bench boards, glasgow, pocketbeagle, ulx3s, buildbotics-controller, cm5io, kintex-pcie have no end area.
+  - **Where the time went** (flight recordings of one variant of the turned board, `p1`): with one shared area 3933 samples against 2110 with `--no-ends`; 956 of them in one line of `Locals.split`, the overlay of each
+    trace segment with the area's whole outline (1562 points), called from `Drc.pieces`; 233 in `Router.ends`, 160 of those in `endZone`'s distance of each pin to the whole area so far, each round.
+  - **Mended, for speed only**: `Locals.Area.crossings` finds the cuts among the outline's segments near the trace (an index of them, made with the area); a segment's own end on the outline and a doubled point are no cut; only a
+    segment that runs along the outline still goes to the overlay. `AreaCrossingsTest`: the overlay's points exactly on 60 000 random segments and their pieces. `endZone` measures a pin against the pieces the round before
+    added. The end areas of 23 boards (bench, large, wide, cparti, the turned one) are the same shapes before and after, shared and not (`ends-c-*.txt`, `ends-d-*.txt`). `split` 968 samples to 3. **The bench with the switch off:
+    all twelve byte for byte the reference** (`bench-off.txt`). The suite: 544 tests, with the switch off and with it on, failed only `SwitchesTest` for the row not yet written; it passes since.
+  - **The turned board, one variant** (final jar, `p4`): shared 21 s, 86 of 99, the session byte for byte that of before the speed changes; one area a net 192 s, 84 of 102 (before the mend not done in 12 minutes). What the
+    43 areas still cost is the cutting of every pad by each (`Locals.parts` 41 % of the samples) and of the drawn traces: that comes with 43 areas, and is not mended.
+  - **Perturbed, nine runs a set** (`perturb/`, KiCad's count by `kc.sh`, `ksum.sh`; a run's time with four at once, the unshared sets with nine at once):
+
+    | Board | End areas | KiCad open, median (range), sum | Router's open, median | A run |
+    |---|---|---|---|---|
+    | turned | one a net (the default) | 13 (11 to 14), 116 | 13 | 535 to 1088 s |
+    | turned | shared | 13 (11 to 13), 114 | 13 | 55 to 156 s |
+    | turned | `--no-ends` | 12 (12 to 15), 117 | 12 | 40 to 71 s |
+    | placed | one a net (the default) | 15 (13 to 15), 130 | 15 | 240 to 1609 s |
+    | placed | shared | 15 (14 to 17), 135 | 15 | 49 to 147 s |
+    | placed | `--no-ends` | 13 (12 to 13), 115 | 13 | 40 to 56 s |
+    | lily58-pro | off and on | the nine sessions byte for byte the same; the plain one is the bench's reference | 2 | 34 to 59 s |
+
+    KiCad's errors are the same in every run of a board: courtyards that overlap, and J1's own pads at its holes. No violation in any run.
+  - **So:** against an area a net sharing is a draw in connections (run by run, KiCad: the turned board 3 fewer open, 3 the same, 3 more; the placed one 3 fewer, 1 the same, 5 more; 249 open against 246 over the eighteen) and
+    takes the time back, seven to fifteen times. **With the switch on the bench's reference holds for all twelve.** Owed before it can be the default: seven, cparti and the mainboard with it on.
+  - **What the placed board's two more than `--no-ends` are** (not the switch's: an area a net has them too): the 43 nets end at 0.185 mm in the ring (`ends`: pin 0.2, pinched by 0.001). Without the end areas U1's pads count as shut in and
+    `neckShut` necks everything inside its courtyard to 0.16 mm, also under the chip between the pins and the middle pad, where the vias stand; with them no pad is shut in and no neck is made. The open ones name gaps at U1-57, the middle pad.
+    **That is what measuring a turned pad by its own width (T78's second step) will bring to the bench's rp2040-devboard**, whose U1 stands at 45 degrees and is necked today: to be judged there.
+  - **Found on the side: `endZone`'s "beside the pad" falls by rounding where a row's gap is the trace's width exactly** (`q.shape.distance(pad.shape) < width`; 0.2 mm pins at 0.4 mm, trace 0.2): on a test board six of eight
+    pins got only their own pad's surroundings and two the whole row. The turned board's 43 all got the ring. Not mended; `EndsSharedTest` stands at 0.38 mm for it.
+- **17:35: T78's second step tried and taken out: `we.ends.turned`, a turned pad measured across itself** (`MinimumDiameter` of a pad that is not round and is a hundredth or more narrower than its box). With `we.ends.shared`,
+  it changes the end areas of the two rp2040-devboards only (43 nets in one area at 0.185 mm; lily58-pro, glasgow, buildbotics-controller and kintex-pcie have turned pads and no area for them). Nine perturbed runs a board
+  on chatelet, two at a time in 2 GB, at the defaults and with both switches (`runs/t78/chatelet/dev-off`, `dev-turned`, fetched from `chatelet:rr-t78/perturb`; the jar `rr-f.jar`):
+
+  | Board | Open at the defaults, median (range) | With `ends.turned` and `ends.shared` | Run by run: fewer open / same / more |
+  |---|---|---|---|
+  | rp2040-devboard | 7 (7 to 9) | 9 (7 to 11) | 0 / 2 / 7 |
+  | rp2040-devboard-locked | 6 (5 to 7) | 8 (7 to 12) | 0 / 0 / 9 |
+
+  No violation. **A no after eighteen runs, none better.** It is the placed board's difference again: the end areas at 0.185 mm take the place of the neck inside U1's courtyard at 0.16 mm. Taken out of the worktree (`tried.md`; the patch
+  `runs/t78/keep/t78-with-turned.patch`); the worktree's `Router.class` is the one of `rr-e.jar` again, the jar all of the first step was measured with.
+  **What it says beyond the switch:** at a chip whose pins are only pinched (as wide as the trace, the neighbours at the clearance exactly), the neck inside the courtyard routes more than the end areas do, upright too
+  (the turned board 12 open against 13, the placed one 13 against 15, KiCad). An end area for a pad that is only pinched and stands in a part `neckShut` would neck may be the wrong one of the two. Not tried: on the
+  mainboard the pinched ends were what joined 18 of 20 plane pads where 14 (2026-11-22).
+- **18:00: T78, `we.ends.toNeck` (off): a part most of whose pads are only pinched is left to the neck inside its courtyard** (the user, "Yes", to trying it as a switch of its own). `Router.leftToNeck`: the pads as wide as their trace or wider that
+  the copper beside them leaves less than that (`endWidth`), of the parts with a courtyard half or more of whose pads with a net are such (`NECK_SHARE`); `ends` makes no area for them, `neckShut` then finds them shut in and necks the part. After it
+  `notNecked`: a pad no area of its net covers at its end's width or less gets its end area after all. The part is judged by all its pads, those of the plane nets and of the nets a stage leaves alone too: the first version went by the nets the run
+  routes, and in the pairs' first stage (two nets) judged U1 by two pads of 56.
+  **What it touches** (`EndsDump`, 25 boards: the bench's twelve, glasgow, the mainboard, pocketbeagle, ulx3s, the wide set's six, cparti, the turned and the placed devboard; `runs/t78/ends-g-false.txt`, `ends-h-true.txt`): the two devboards with the chip
+  upright only, 43 areas to none. On the mainboard two of 29 end areas are of pads only pinched (J1603, NT1), no part reaches the half: its routing cannot change.
+  Nine perturbed runs a board, four at a time (`runs/t78/perturb/turned-toneck2`, `placed-toneck2`, the jar `rr-h.jar`), KiCad's count beside the sets of 16:45:
+
+  | Board | End areas | KiCad open, sorted | Sum | A run |
+  |---|---|---|---|---|
+  | turned | one a net (the default) | 11 12 12 13 13 13 14 14 14 | 116 | 535 to 1088 s |
+  | turned | shared | 11 12 13 13 13 13 13 13 13 | 114 | 55 to 156 s |
+  | turned | `--no-ends` | 12 12 12 12 12 13 14 15 15 | 117 | 40 to 71 s |
+  | turned | `ends.toNeck` | 12 12 13 13 13 13 14 14 15 | 119 | 44 to 75 s |
+  | placed | one a net (the default) | 13 13 14 15 15 15 15 15 15 | 130 | 240 to 1609 s |
+  | placed | shared | 14 14 14 14 15 15 16 16 17 | 135 | 49 to 147 s |
+  | placed | `--no-ends` | 12 12 13 13 13 13 13 13 13 | 115 | 40 to 56 s |
+  | placed | `ends.toNeck` | 12 12 13 13 13 13 13 13 13 | 115 | 50 to 75 s (the merge's check beside it) |
+
+  No violation; KiCad's errors the footprints' own, the same in every set. **The placed board: all nine sessions byte for byte those of `--no-ends`, two connections fewer open a run than with end areas. The turned board: a draw whichever way**
+  (114 to 119 over nine); its sessions are not those of `--no-ends`, because in the pairs' first stage no neck comes (no pad shut in there) and the pair's pads get their end areas back. So what was written at 17:35, that the neck routes more on the
+  upright boards "too", holds for the placed one and not for the turned one. The crawl is gone with this switch alone on these boards (no area is left), without `ends.shared`; `ends.shared` is what answers it where the pads are narrower than the trace.
+  Three tests (`EndsToNeckTest`). The whole check on the final code and the suite with both switches on: see the next entry.
+- **18:10: the placement mode's five commits merged into `main`** (556b8c7 to a31eafb; the user: "OK to merge after the test passes"; the merge is 8e0003d, not pushed). What touches the router's own code is 556b8c7, the reading of the
+  pair names out of `SetUp` and `io.Dsn` into `io.PairNames`. `tools/check.sh` on the merged version: 541 tests, the plugin's, the bench byte for byte the reference on all twelve, KiCad's part as recorded (`runs/day25/check-merge-placement`).
+- **18:30: T78, seven with `we.ends.shared`, and the whole check of the final code.** seven (7 end areas, 3 when shared), nine perturbed runs each way on chatelet, two at a time in 8 GB, `-Dwe.pairs.stop=false`
+  (`runs/t78/chatelet/seven-on`, `seven-off`, the jar `rr-e.jar`), KiCad's count of every session against `baselines/wide/boards/seven.kicad_pcb`:
+
+  | | Routed, median (range) of 138 | KiCad open: base, g1.425, g1.575, h0.95, h1.05, m0.0011, m0.0012, m8e-4, m9e-4 | Sum | A run |
+  |---|---|---|---|---|
+  | off | 132 (130 to 133) | 4 8 7 5 6 6 6 6 6 | 54 | 320 to 558 s |
+  | on | 132 (132 to 134) | 6 6 4 6 5 6 6 4 4 | 47 | 422 to 566 s |
+
+  Five runs fewer open, two the same, two more; no violation, no KiCad error. No loss, and not a gain that nine runs prove.
+  **The final code** (both switches, the quick `split`, `endZone`; `runs/t78/check-final`, `suite-both.txt`): `tools/check.sh` with the switches off 548 tests, 0 failed, the plugin's tests, the bench's twelve boards byte for byte the
+  reference, KiCad's part as recorded; the suite with `-Dwe.ends.shared=true -Dwe.ends.toNeck=true` 548 tests, 0 failed. `tools/docs-check.sh` OK.
+- **18:20: the reviewer's second findings on the mainboard** (`runs/day25/findings-2/mainboard-findings-2.md`, on `runs/day25/t4/v7/mbs0`; MF9 to MF16). Read, not answered yet: MF13 (the benchmark has no "Pairs on F.Cu" rule and the
+  placement of before 2026-12-24) is the user's to decide first.
+- **18:31: cparti with `we.ends.shared` on and off started on chatelet**, seeds 0, 1 and 2, one run at a time in 8 GB beside the queue (`chatelet:rr-t78/cparti.sh`, `cparti/on-s*`, `off-s*`, the jar `rr-h.jar`, heat 4; checkpoints, the script
+  started again goes on). It decides whether sharing costs connections on cparti (8 end areas to 6), by KiCad's count over the three seeds; six runs of about an hour.
