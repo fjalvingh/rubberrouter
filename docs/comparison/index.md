@@ -52,7 +52,7 @@ fills the zone round the traces, and the fill can fall apart into islands. A pad
 reported it done. On five boards that is all Freerouting leaves open. Such a connection
 often needs only a via or a short trace by hand; an open signal can need much more.
 
-![rp2040-devboard, a two-layer board with a microcontroller, routed by RubberRouter: 7 connections open.](rp2040-devboard-rr.svg)
+![rp2040-devboard, a two-layer board with a microcontroller, routed by RubberRouter: 7 connections open. The nine short stubs that end in nothing, at ground pads, are no leftovers: each is a trace into the ground zone, which is not drawn, at a pad the zone's fill would join by too few spokes.](rp2040-devboard-rr.svg)
 
 ![The same board routed by Freerouting: 36 connections open, 16 of them signals. Many of its vias go down to the ground zone, which is not drawn.](rp2040-devboard-fr.svg)
 
