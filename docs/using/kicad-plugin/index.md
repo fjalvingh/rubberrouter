@@ -165,7 +165,10 @@ the board it is on.
 
 The parts are drawn together by their signal nets, the large ones first, with room left between them for traces.
 Power nets do not count: a part with nothing but power pins, such as a decoupling capacitor, goes beside a supply
-pin it may belong to, which is a guess. When all parts have a place they are moved at once; if some have none, the
+pin it may belong to, which is a guess. **A chip**, which is a part with thirty or more signal pins, all on its own
+side of the board, gets 3 mm free round it also on a full board, and parts with signal nets keep out from under it on
+the other side, where its traces come down by vias: both only while there is another place for the parts, and a
+capacitor of its supply may lie under it. When all parts have a place they are moved at once; if some have none, the
 plugin says which and why, and **Move the parts** moves the others. **Undo** takes the whole placing back in one step.
 
 The two equal parts on a differential pair (its series resistors, its coupling capacitors) are put side by side, the

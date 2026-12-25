@@ -1,0 +1,12 @@
+before-s0 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 6771 mm (read back 6771), 91 %, 9.04 s 851836 kB, import True misplaced 0
+before-s1 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 6793 mm (read back 6793), 92 %, 10.19 s 834824 kB, import True misplaced 0
+before-s2 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 6760 mm (read back 6760), 91 %, 10.27 s 840924 kB, import True misplaced 0
+now-s0 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7184 mm (read back 7184), 97 %, 9.06 s 838012 kB, import True misplaced 0
+now-s1 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7338 mm (read back 7338), 99 %, 10.20 s 843468 kB, import True misplaced 0
+now-s2 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7290 mm (read back 7290), 98 %, 9.11 s 830556 kB, import True misplaced 0
+before-s0 rp2040-devboard: 31 taken, 31 placed, designer 826 mm, rr 698 mm (read back 698), 84 %, 3.71 s 425676 kB, import True misplaced 0
+before-s1 rp2040-devboard: 31 taken, 31 placed, designer 826 mm, rr 698 mm (read back 698), 84 %, 4.41 s 471968 kB, import True misplaced 0
+before-s2 rp2040-devboard: 31 taken, 31 placed, designer 826 mm, rr 702 mm (read back 702), 84 %, 3.30 s 439460 kB, import True misplaced 0
+now-s0 rp2040-devboard: 31 taken, 31 placed, designer 826 mm, rr 705 mm (read back 705), 85 %, 2.22 s 475252 kB, import True misplaced 0
+now-s1 rp2040-devboard: 31 taken, 31 placed, designer 826 mm, rr 705 mm (read back 705), 85 %, 3.62 s 495028 kB, import True misplaced 0
+now-s2 rp2040-devboard: 31 taken, 31 placed, designer 826 mm, rr 706 mm (read back 706), 85 %, 3.42 s 433064 kB, import True misplaced 0

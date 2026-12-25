@@ -10,25 +10,28 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 
 - **Works:** `rr --place` and the plugin's button place parts by their signal nets, large ones first, with the project's clearance, clear of text on
   copper, pairs known. KiCad finds nothing new on the eleven bench boards tried, the mainboard and Glasgow, but for lily58's U1 (no room).
-- **Routed whole from a placement (2026-12-25, one run each):** four of eight small boards completely, as from the designer's; km11g-small 4 open for 1,
-  rp2350-pico2-bb48 31 for 19, rp2040-devboard 13 for 7 (with `--no-ends`: the router crawls otherwise, a finding sent to it). lily58 not usable (U1 without room).
-  The larger boards not routed from the present version. The user has looked at one placement (km11g-big); no defects reported yet.
+- **Routed whole from a placement (2026-12-25):** four of eight small boards completely, as from the designer's. Open in KiCad, the designer's first:
+  km11g-small 1, 4 (one run); rp2040-devboard 7, 10.3 (three arrangements, with `--no-ends`: the router crawls otherwise, a finding sent to it); rp2350-pico2-bb48 19, 23.2
+  (five); **ulx3s 6, 27.7** (three). lily58 not usable (U1 without room). Glasgow, the mainboard, PocketBeagle and stm32h7 not routed from the present version.
+  The user has looked at one placement (km11g-big); no defects reported yet.
 - **Boards made as small as could be are not the target** (the user, 2026-12-25; "Decided", 4). The placing says "the board is full" when even little
   room for traces takes more than 70 % of the free area (rp2350-pico2-bb48 139 %, stm32h7 99 %, rp2040-devboard 77 %; eleven other boards not), and the plugin
   then waits for **Move the parts**.
-- **Weak:** such boards. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
+- **Weak:** such boards. **ulx3s, which has room: 27.7 open for the designer's 6**, not looked at. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
-- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing (2026-12-25) is committed here only, and waits for a pull in the router's checkout.
-- **Tried on rp2350-pico2-bb48, not built (2026-12-25):** no signal part on the back under a chip, and 3 mm free round it: 23.2 open over five
-  arrangements where 29.8 (the designer's 19). It can act on packed boards only, which are not the target; the patch is `archive/place-rp2350/trial-switches.patch`.
-- **Not committed:** the note of a full board (`Placer.Result.full`, `PlaceCli`, the plugin, its page in `docs/`), `archive/place-rp2350`, this file.
-- **Next, in this order:** the user tries the plugin on a board they know; km11g-small's 4 open for 1 (first whether it is more than the spread between runs);
-  the documentation (step 4).
+- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are committed here only, not pushed, and wait for a pull in the router's checkout.
+- **A chip has its own rules (built 2026-12-25, the user: "let's at least finish the two changes that do better as we do know that"):** a part with 30 pins
+  or more on signal nets, all on its own side, keeps 3 mm free round it however full the board, and parts with signal nets keep out from under it on the other
+  side while they have room elsewhere (a capacitor may lie there). Where that costs a part its place the board is placed without (stm32h7). Open in KiCad, before
+  and with: rp2350-pico2-bb48 29.8 and 23.2 (five arrangements), **ulx3s 51.7 and 27.7**, rp2040-devboard 13.7 and 10.3 (three each); seven boards without such a
+  chip, or with nothing near it, keep their placement, the four that route completely among them. There is no switch for it.
+- **Next, in this order:** the user tries the plugin on a board they know; why ulx3s has 27.7 open for 6, and km11g-small's 4 for 1 (first whether that
+  is more than the spread between runs); the documentation (step 4).
 
 **The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
 `java -Dwe.pairs.stop=false -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt PLACED.dsn --workers 3 --portfolio 4`. A placement routed whole and
-checked by KiCad: `runs/place-8/one.sh`, `archive/place-rp2350/route.sh`. Not kept: the half boards, the
+checked by KiCad: `runs/place-8/one.sh`, `archive/place-chip/route.sh`; another random start of the placer: `archive/place-chip/seed.patch` (`-Dpl.seed=N`, not in the source). Not kept: the half boards, the
 random tight boards, the script that drove the plugin in KiCad's editor offscreen (`xvfb-run`, the mouse by `wx.UIActionSimulator`; KiCad ignores menu events sent by script).
 
 ## Decided (the user, 2026-12-24, "Yes" to both)
@@ -364,3 +367,74 @@ Fourteen boards placed anew by `tools/place_check.py` (which prints the note now
   The bench was not run: the router's code is untouched.
 - The plugin's part was not tried inside KiCad's editor.
 
+### 2026-12-25, 16:10 to 17:50: a chip's room, and nothing under it
+
+The user, after the twelve routings of rp2350-pico2-bb48 (the entry of 15:10): "let's at least finish the two changes that do better as we do know that." Built in `Placer`,
+without switches:
+
+- **A chip** (`CHIP_PINS`, `Placer.chip`) is a part with 30 pads or more on signal nets, all of them on its own side. Not by its name, as the trial had it: a pin header
+  or an edge connector has pads on both sides, and is none; a connector soldered on one side with so many signal pins is one.
+- **3 mm free round it** (`CHIP_ROOM`): a chip's room for traces is 3 mm at least, where the room of the other parts goes to nothing on a full board. As all room it holds in
+  the first pass of `fit`, 0.4 of it in the second, and not after; a chip that stays has it in the first pass only. `Result.full`, the figure of the note of a full board, is
+  counted without it and has not changed.
+- **Nothing with a signal net under it, on the other side** (`Arrangement.under`): counted as overlap while the blocks are drawn together and in `meet`, and for a chip that
+  stays in the maps `roomySignal` and `takenSignal`. It holds in the first two passes of `fit`, so a part with no other place still gets one. A power-only part (a
+  capacitor) is not kept away: under a chip is where a designer puts it.
+- **Where it costs a part its place**, the board is arranged again without both, and the arrangement with less missing is kept (`run`, `chips`): stm32h7 lost U2 with the
+  rules (84 of 85 placed, 57 new findings in KiCad), and has all 85 again, the session byte for byte that of before.
+
+**Tests:** `aSignalPartKeepsOutFromUnderAChip` (a chip that stays and one that is placed; a capacitor does lie under it) and `aChipKeepsRoomOnAFullBoard`; both fail with
+the placer of b274496. Nothing tests the falling back but stm32h7. The suite 534 tests, all passing; the plugin's 18; `tools/docs-check.sh` OK. The bench not run: the router is untouched.
+
+**rp2350-pico2-bb48:** the session is byte for byte the trial's `both` (its U3 is locked, and its only chip), so the 23.2 open over five arrangements stand.
+
+**Fourteen boards placed anew** (`tools/place_check.py`; `runs/place-full` before, `runs/place-chip` with the rules, `runs/place-chip2` with the falling back; the lines in
+`archive/place-chip/fourteen-boards.txt`). The same placement: juno-chorus, km11g-big, km11g-small, lily58-pro, pico-vga, pic-programmer, rp2040-minimal. KiCad finds nothing
+new on any (lily58's U1 as before). Changed:
+
+| Board | Signal nets, mm before | with | Of the designer's, before | with |
+|---|---|---|---|---|
+| Glasgow | 7890 | 9045 | 95 % | 109 |
+| the mainboard | 23949 | 24019 | 80 | 80 |
+| PocketBeagle | 2258 | 2307 | 103 | 105 |
+| rp2040-devboard | 698 | 705 | 84 | 85 |
+| rp2350-pico2-bb48 | 1593 | 1619 | 97 | 99 |
+| ulx3s | 6771 | 7184 | 91 | 97 |
+| stm32h7 | 3038 | 3038 (fallen back; 2742 with U2 lost) | 118 | 118 |
+
+What lies at the chips (`archive/place-rp2350/chips.py`), the designer's, before, with:
+
+| Chip | Parts other than capacitors under it | Parts within 3 mm on its side |
+|---|---|---|
+| Glasgow U8 | 5, 24, 8 | 5, 11, 4 |
+| Glasgow U7 | 5, 16, 3 | 27, 18, 8 |
+| Glasgow U2 | 4, 1, 1 | 23, 38, 4 |
+| ulx3s U1 | 0, 25, 2 | |
+| ulx3s U2 | 13, 10, 1 | |
+| ulx3s U9 | 5, 6, 5 | |
+| the mainboard U1 | 4, 2, 0 | |
+| PocketBeagle U1 | 5, 5, 5 (test points that stay) | 16, 14, 12 |
+| rp2040-devboard U1 | 0, 0, 0 | 11, 14, 4 |
+
+- **Under a chip** the placements come near the designers' (ulx3s U1: 25 parts to 2, the designer's none). **3 mm free is not what designers do**: they stand capacitors
+  against a chip (Glasgow U7 has 27 parts within 3 mm, the placer now 8). What is left under a chip with the rules got there in the last passes, or stays.
+
+**Routed, 17:06 to 17:46** (`runs/place-chip/route-*`, `archive/place-chip`: `route.sh`, `results.txt`, `placements.txt`): ulx3s and rp2040-devboard, the two changed boards
+that route in minutes, each from three arrangements of the placer before (b274496) and with the rules, the bench's settings with `pairs.stop=false`, ulx3s `--portfolio 1`,
+rp2040-devboard `--no-ends`, four at a time, checked by KiCad. The arrangements are other random starts, by a property patched into copies of both jars
+(`archive/place-chip/seed.patch`, `-Dpl.seed` 0 to 2; start 0 gives the sessions of these two boards as they were, byte for byte, with both jars). **Decided before:** whether the rules harm a board
+that is not packed, by the mean of what is open in KiCad.
+
+| Board | The designer's | Before: open in KiCad, starts 0 to 2 | Mean | With the rules | Mean |
+|---|---|---|---|---|---|
+| ulx3s | 6 | 48, 53, 54 | 51.7 | 25, 31, 27 | **27.7** |
+| rp2040-devboard | 7 | 13, 14, 14 | 13.7 | 13, 9, 9 | **10.3** |
+
+- **ulx3s is no packed board** (no note of a full board), and has the largest gain: no run with the rules above 31, none before below 48. Vias 471, 464, 488
+  before and 555, 530, 539 with; signal nets 6771, 6793, 6760 mm and 7184, 7338, 7290 (the designer's 7382); 15 to 25 minutes a run with four going, where the
+  designer's takes 7. KiCad's shorts (4) and clearances (8) are the same in all six and not the routing's (the placing adds none to the designer's board); starved thermals 7 to 15.
+- **rp2040-devboard:** 13.7 to 10.3; start 0 the same 13. Vias 57, 53, 59 and 54, 67, 55.
+- **Which of the two rules does it was not parted here**: on rp2350-pico2-bb48 each alone did little (27.0 and one run of 30 for 29.8) and both 23.2.
+- **So "it acts on packed boards only" (15:10) was wrong**: it acts wherever a chip has parts on the other side, and ulx3s' ECP5 is the plainest case. And ulx3s from a
+  placement is far from its designer's (27.7 for 6), which was not known: the larger boards had not been routed from a placement.
+- **Not routed:** Glasgow (its signal nets 95 % to 109 % of the designer's), the mainboard, PocketBeagle: hours each.

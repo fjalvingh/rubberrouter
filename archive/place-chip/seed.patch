@@ -1,0 +1,11 @@
+--- src/main/java/to/etc/rr/place/Placer.java	2026-12-25 16:02:52.326390269 +0100
++++ to/etc/rr/place/Placer.java	2026-12-25 17:01:45.074039981 +0100
+@@ -1095,7 +1095,7 @@
+     int n = signal.size();
+     return IntStream.range(0, STARTS)
+         .parallel()
+-        .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
++        .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + 1000L * Long.getLong("pl.seed", 0L) + s)))
+         .toList()
+         .stream()
+         .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
