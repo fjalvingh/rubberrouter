@@ -400,3 +400,6 @@ the day has the reasons and the measurements.
   vias have 0.05. The bench's reference recorded anew for it.
 - 2026-12-25, **a comparison with Freerouting in the documentation** (the user asked for it: run time, open connections, trace length, vias and what else is useful): the one page that
   names another program; the rule that comments and the other pages do not stays.
+- 2026-12-25, **a solution that should work and does not is looked into before it is taken out** (the user, on `we.atRule.gates`, which gained on one bench board and lost on four): "If we test a solution which theoretically should do
+  well and it proves not to work we must find out why, just taking it out without knowing why it failed can easily throw out good solutions that fail for another issue or a bug." A "no" from a set of runs ends the runs, not the
+  question: an entry in `tried.md` says what made it lose, shown on a case, or that the cause was looked for and what was ruled out.

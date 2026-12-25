@@ -250,7 +250,9 @@ Open, but the agreed order does not name them.
   a passage exactly the rule, ulx3s 462 to 463 of 463 when tried).
 - **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed). The suite with it on, the bench with it off the same; the perturbed bench with it on is read (2026-12-25, 21:58): seven boards the same, three 2 to 3 connections
   worse over nine runs, rp2350-pico2-bb48 16 better, ulx3s 35 worse, the last two against baselines of older code.
-- **Next:** ulx3s and rp2350-pico2-bb48, nine perturbed runs each with it off at today's jar (an hour and a half on chatelet); then the verdict, and the mainboard only if that is a yes.
+  Those two run with it off at the same jar (23:10): rp2350-pico2-bb48 171 open to 155 (better in 7 of 9), ulx3s 71 to 97 (worse in 6 of 9).
+- **Next:** why it loses, before anything is taken out (the user, 2026-12-25; `decisions.md`). Found so far: 16 of ulx3s' 26 are the plane stubs of two +3V3 balls (U1-P9, U1-P10), which fail in 3 of 9 runs without the switch and in
+  8 of 9 with it; the mechanism is not known yet (`18-review-3.md` 2026-12-25, 23:26). Then the same reading of the three boards that lose 2 or 3.
 
 ### T20. Unexplained: ulx3s takes 30 to 45 min once its ball gaps are open
 

@@ -1451,6 +1451,61 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
     of 0.250001 mm are 0.25, 1569 vias of 0.45/0.25 in one tool; KiCad's counts, the 8 open and the pairs' line as before.
   - The documentation: the pair's warning on `docs/using/pairs/`, the pins' line on `docs/using/`; `tools/docs-check.sh` OK. **The whole check, 22:27** (`../rr-t69b/runs/t69/check-rep`, with the main-vias fix and the trial for `pours.join` in it): 559 tests, 0 failed, the plugin, the bench's twelve boards byte for byte, KiCad's part as recorded (so the import tool's change moves no count there).
 
+- **22:35: committed and in `main`** (the user: "And you can commit"): 0a80d62 (the main-vias fix, the two report lines, the wording, the import tool, the trial behind `we.pours.join`) and the notes; `main` not pushed. The reviewer has the commit.
+- **22:42: T18's off side started on pere** (the user: "We still have more than an hour. What can we check here?"; `runs/day25/t18/perturb-off`, the jar of T18 copied from chatelet, `-Dwe.pairs.stop=false` as the on side, `--jobs 5 --heap 6g`,
+  18 runs, about 35 minutes). **It decides** whether `we.atRule.gates` gains or loses on ulx3s and rp2350-pico2-bb48, by the connections left open summed over the nine perturbed runs, the same jar on both sides. The on side: rp2350-pico2-bb48
+  155, ulx3s 97.
+
+- **22:48: `main` pushed** (the user: "Push."): 15dcd23 to f6c2d77 on GitHub. The site is the user's to rebuild.
+- **22:50: two mainboards with `we.pours.join` and the trial, checkpointed** (the user: "Can we not start the mainboard checkpointed so they can be restarted tomorrow?"; `runs/day25/isle`, `go.sh 0 3`, the jar of main 0a80d62; the switches,
+  heat 4, 12 GB and the collector as `chatelet:rr-t43/runs-pours/mb-s*`). They start when T18's set ends (it holds 30 GB of pere's 33; `go.sh` waits for its pid) and stop with the machine. **To go on:** from the repository's root,
+  `nohup setsid bash runs/day25/isle/go.sh 0 3 > runs/day25/isle/go.out 2>&1 < /dev/null &`. Seed 4 has no room on pere beside them; chatelet has 18 GB available tonight beside its four runs, too little for a fifth.
+  **They decide** whether the trial keeps EXT_IN whole on the whole board and what it costs: KiCad's open against `runs-pours` (14, 13, 12; 12, 12, 8 with the last try), the pieces of EXT_IN, EN_EXT, OVLO_EXT and EXT_PRESENT at U10. They
+  also show the main-vias fix in a run from the start (the "main vias" line, `narrow_check`'s rule 4).
+
+- **23:10: T18's off side is in** (`runs/day25/t18/perturb-off`, 18 runs in 28 minutes, every check ok; the same jar both sides, `Perturb --compare` and `tools/psum.py`):
+
+  | Board | Open over nine runs, off | On | On routed more / the same / fewer | Median open, off | On |
+  |---|---|---|---|---|---|
+  | rp2350-pico2-bb48 | 171 | 155 | 7 / 2 / 0 | 19 (17 to 20) | 17 (16 to 19) |
+  | ulx3s | 71 | 97 | 1 / 2 / 6 | 8 (5 to 11) | 10 (9 to 14) |
+
+  With the ten boards of 21:58 (seven the same, three 2, 3 and 2 worse): **`we.atRule.gates` gains on one board and loses on four**, 16 connections better and 33 worse over the twelve boards' 108 runs. ulx3s, the largest board of the
+  bench, is worse in six of nine. Not a default; no mainboard is owed for it. Why ulx3s loses (more passes at exactly the rule let more through a gate, and the last ones then find none) is not looked into.
+- **23:10: the two mainboards started** (`runs/day25/isle/mb-s0`, `mb-s3`) when the set ended. **Seed 3 stopped after a minute:** the omnibone session has a whole run of its own board on pere since 22:44 (12 GB, in the run list), and three would be 36 GB where 33 is allowed. Seed 0 runs; seeds 3 and 4 are to start where there is room (`go.sh 0 3` starts 3 fresh and takes 0 on from its checkpoint).
+
+- **23:26: T18, why ulx3s loses with `we.atRule.gates`** (the user, 23:17: "we must find out why", `decisions.md`). From the eighteen runs' own files (`runs/day25/t18/perturb-off`, `perturb-gates`):
+  - **Most of the loss is one place.** The two +3V3 balls U1-P9 and U1-P10, deep in the FPGA's array, have no room for a plane via and are joined to their plane by a trace to a new via ("plane pads with no place for a via",
+    `plan.PlaneStubs`). Each failure is three open connections. With the switch off they stay open in 3 of the 9 runs (the margins 0.0008, 0.0009 and 0.0011; not the base, not 0.0012), with it on in 8 of 9: 9 open against 25, **16 of
+    the 26**. The run says "its way has room, but the via it needs does not fit (no via may stand there)", beside the plane vias of U1-P8, U1-U8, U1-U7 and the dog-bone of U1-T5. So the place is on a knife's edge without the switch
+    too, and the switch tips it.
+  - **The other 10** are spread: FPDI_CEC to U1-A18 4 times to 8 ("between the way out of U1-B18 and fixed copper of FPDI_D0-"), the rest one or two a connection either way. By cause over the nine runs: no room in a gap 22 to 33, via
+    does not fit 15 to 33 (16 of those the two balls), walled in 18 and 18, a broken rule 2 and 2. **Not the cause:** traces counted into a gate that then break a rule when drawn (that count does not rise).
+  - **Not reproduced small:** +3V3 alone, the four supply nets, and the sixteen nets with a ball within 4.5 mm of U1-P9 (`bench.RouteSome` with the fan-out) join both balls with the switch off and on. It needs the signals' traces.
+  - **The change read again:** every gate's capacity, a wide net's weight and its share are counted with the pitch less the margin, alike; a via's room (`Kernel.viaPoints`, `rooms`) still with the whole pitch, as the drawing keeps it.
+    No place found where the one is loosened and the other not.
+  - **Running:** ulx3s whole, the base run, with the switch on and then off and `-Dwe.planes.stubs.debug=true` (`runs/day25/t18/dbg`), for what each try of those two stubs says.
+
+- **23:30: pere is free for use, and the memory allowed is written in the run list** (the user: "We should store info on how much mem is available for use in runs.md too, so when I tell somewhere how much can be used others will get that
+  info too."; "When I say free for use I mean all memory and cpu available can be used, until a given time."). `~/RUNS.md` has a section with a row a machine and what "free for use" means. **Seed 3 started again** beside seed 0
+  (`runs/day25/isle/mb-s3`, by `tools/run_board.sh` with the same arguments, since `go.sh` holds its lock for seed 0; tomorrow `go.sh 0 3` takes both on).
+
+- **23:33: both machines are shut down at about 0:00** (the user: "I will have to shut it down around 0:00 today, both chatelet and pere. The laptop (cite) I will leave running"). Nothing of mine is stopped by hand: every run under way
+  writes checkpoints. **To go on when they are back:**
+  - pere, from the repository's root: `nohup setsid bash runs/day25/isle/go.sh 0 3 > runs/day25/isle/go.out 2>&1 < /dev/null &` (the two mainboards with `we.pours.join` and the trial; 24 GB, so within 33 only with nothing else of 12 GB
+    beside them).
+  - chatelet, in `~/git/routing/rr-t43`: `nohup setsid bash queue.sh > queue.out 2>&1 < /dev/null &` (the three mainboards with `we.planes.viaGap=0.1`, then the last try's rest).
+  - chatelet, in `~/git/routing/rr-t78`: `nohup setsid bash cparti.sh > cparti.out 2>&1 < /dev/null &` (CPArti with `we.ends.shared` on and off, seeds 1 and 2).
+  - Seed 4 of the `pours.join` set is not started: it goes after chatelet's queue, or on pere when it is free for use again. cite runs the comparison session's timed runs: nothing beside them.
+
+- **23:38: the short loose traces in the comparison page's picture of rp2040-devboard** (the user: "It shows what looks like leftover traces (small ones) in several places"). They are the spoke traces (`planes.spokeTraces`, a default):
+  the run says "spoke traces: 15 pads short of spokes on a layer; 9 traces laid at 9 pads, 12.1 mm", and the nine pieces of GND of 0.99 to 1.70 mm in the run's file (12.1 mm together) are at the places of the picture's stubs: three square
+  pads of the pin rows, the two round test pads, four pads at the regulator and the flash. Each goes from a ground pad into the ground zone, which the picture does not draw. Not leftovers. The caption says so now (`docs/comparison/index.md`,
+  not committed; `tools/docs-check.sh` OK). Better still would be a picture that draws the zone, or these traces in another shade.
+- **23:40: T18, the traced run** (`runs/day25/t18/dbg/ulx3s-true.log`, the base run with the switch on, 9 minutes): the two balls are open as in the set, so the case is reproduced by one whole run. `-Dwe.planes.stubs.debug` printed nothing: these
+  two are not `PlaneStubs`' (a trial, off) but the pads "with no place for a via ... joined to their plane by a trace", a connection from the ball to the plane via of U1-M6 (`Router`, "branched"). Its refusal "no via may stand there" is
+  `Context`'s, where the place of the via the plan asks for is outside the map or not legal for the net. **Next:** in a whole run each way, what place that is and what stands on it: one print at that refusal, ten minutes a run.
+
 ## 2026-12-25: lily58-pro's ring rule
 
 - **Found by the comparison with Freerouting** (`tools/compare.sh`, on the laptop): KiCad gave its lily58-pro 149 `annular_width` errors, one a via. Every net class of the board asks for a via of
