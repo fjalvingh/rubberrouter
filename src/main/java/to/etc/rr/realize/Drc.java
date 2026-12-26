@@ -477,7 +477,8 @@ public final class Drc {
           }
           for (int ci : cand) {
             Copper cu = copper.get(ci);
-            if (Spatial.apart(p.line(), cu.shape(), reachCopper) || !p.line().isWithinDistance(cu.shape(), reachCopper)) {
+            int near = Spatial.near(p.line(), cu.shape(), reachCopper);
+            if (near < 0 || (near == 0 && !p.line().isWithinDistance(cu.shape(), reachCopper))) {
               continue;
             }
             int net = cu.net();
@@ -550,9 +551,11 @@ public final class Drc {
             }
           }
           for (long kb : cand) {
-            if (kb == ka
-                || Spatial.apart(a.line(), byKey.get(kb).line(), reach)
-                || !a.line().isWithinDistance(byKey.get(kb).line(), reach)) {
+            if (kb == ka) {
+              continue;
+            }
+            int near = Spatial.near(a.line(), byKey.get(kb).line(), reach);
+            if (near < 0 || (near == 0 && !a.line().isWithinDistance(byKey.get(kb).line(), reach))) {
               continue;
             }
             pairs.add(new long[] {Math.min(ka, kb), Math.max(ka, kb)});

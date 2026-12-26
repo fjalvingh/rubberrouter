@@ -1,6 +1,7 @@
 package to.etc.rr.geom;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -59,6 +60,72 @@ class SpatialTest {
     assertTrue(Spatial.apart(a, Geo.line(List.of(new double[] {1, 0.5}, new double[] {3, 0.5})), 0.4999));
     assertFalse(Spatial.apart(a, Geo.box(1, -1, 2, 1), 0.0)); // crosses the rectangle
     assertFalse(Spatial.apart(Geo.line(List.of(new double[] {1.2, 0}, new double[] {1.8, 0.1})), Geo.box(1, -1, 2, 1), 0.0)); // inside it
+  }
+
+  /**
+   * A polygon is measured by its outline, not by its bounding rectangle: a line past the corner of a round pad's
+   * rectangle is ruled out, a line inside the polygon or inside a hole of it never is, and what is ruled out JTS
+   * calls farther, for round, square and holed shapes.
+   */
+  @Test
+  void apartOfAPolygonGoesByItsOutline() {
+    Geometry disc = Geo.buffer(Geo.point(0, 0), 1.0);
+    // past the corner of the disc's rectangle: 0.34 from the circle, inside the rectangle grown by 0.1
+    LineString corner = Geo.line(List.of(new double[] {0.9, 1.05}, new double[] {1.05, 0.9}));
+    assertFalse(corner.isWithinDistance(disc, 0.1));
+    assertTrue(Spatial.apart(corner, disc, 0.1));
+    assertFalse(Spatial.apart(corner, disc, 0.4));
+    // wholly inside, far from the outline: the distance is 0
+    assertFalse(Spatial.apart(Geo.line(List.of(new double[] {-0.1, 0}, new double[] {0.1, 0.05})), disc, 0.01));
+    // inside a hole, far from the outer ring: nothing is said (the hole's ring decides)
+    Geometry ring = Geo.buffer(Geo.point(0, 0), 5.0).difference(Geo.buffer(Geo.point(0, 0), 4.0));
+    LineString inHole = Geo.line(List.of(new double[] {-3.9, 0}, new double[] {-3.8, 0.1}));
+    assertTrue(inHole.isWithinDistance(ring, 0.3));
+    assertFalse(Spatial.apart(inHole, ring, 0.3));
+    Random r = new Random(20261226L);
+    int ruledOut = 0;
+    int byRectangle = 0;
+    int within = 0;
+    int unknown = 0;
+    for (int n = 0; n < 30000; n++) {
+      LineString a = line(r, 10.0, 2 + r.nextInt(12), 1.5);
+      double cx = r.nextDouble() * 10.0;
+      double cy = r.nextDouble() * 10.0;
+      double size = 0.1 + r.nextDouble() * 2.0;
+      Geometry b =
+          switch (r.nextInt(4)) {
+            case 0 -> Geo.box(cx - size, cy - size / 3.0, cx + size, cy + size / 3.0);
+            case 1 -> Geo.buffer(Geo.point(cx, cy), size + 0.5).difference(Geo.buffer(Geo.point(cx, cy), size));
+            case 2 -> Geo.buffer(Geo.line(List.of(new double[] {cx, cy}, new double[] {cx + size, cy + size})), 0.2);
+            default -> Geo.buffer(Geo.point(cx, cy), size);
+          };
+      double d = r.nextInt(10) == 0 ? 0.0 : r.nextDouble() * 0.6;
+      int near = Spatial.near(a, b, d);
+      assertEquals(near < 0, Spatial.apart(a, b, d));
+      if (near > 0) {
+        within++;
+        assertTrue(a.isWithinDistance(b, d), "called within " + d + ", but farther: " + a + " " + b);
+      } else if (near == 0) {
+        unknown++;
+      }
+      if (Spatial.apart(a, b, d)) {
+        ruledOut++;
+        assertFalse(a.isWithinDistance(b, d), "ruled out, but within " + d + ": " + a + " " + b);
+        if (a.isWithinDistance(b.getEnvelope(), d)) {
+          byRectangle++;
+        }
+      } else if (b instanceof org.locationtech.jts.geom.Polygon p && p.getNumInteriorRing() == 0) {
+        assertTrue(a.distance(b) <= d + 1e-6, "not ruled out at " + a.distance(b) + " > " + d + ": " + a + " " + b);
+      }
+    }
+    assertTrue(ruledOut > 10000, "the test rules something out: " + ruledOut);
+    assertTrue(byRectangle > 500, "and something the rectangle would not: " + byRectangle);
+    assertTrue(within > 1000, "the test calls something within: " + within);
+    assertTrue(unknown < within, "little is left to JTS: " + unknown + " against " + within);
+    // wholly inside a polygon without holes: within; inside one with holes: not known
+    assertEquals(1, Spatial.near(Geo.line(List.of(new double[] {-0.1, 0}, new double[] {0.1, 0.05})), disc, 0.01));
+    assertEquals(0, Spatial.near(inHole, ring, 0.3));
+    assertEquals(0, Spatial.near(Geo.line(List.of(new double[] {-4.5, 0}, new double[] {-4.4, 0.1})), ring, 0.01));
   }
 
   /** The index gives the same with the lines ruled out as the plain test of every candidate. */
