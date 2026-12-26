@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T83**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T85**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git).
+- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF5 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
 | [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T2, T5, T6, T11, T18, T20, T21, T24, T25, T35, T61, T62, T63, T74, T75, T76, T79 |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -23,13 +23,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 - **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same ring round the chip: rp2040-devboard with U1 turned upright
   did not finish. A turned pad is measured by its upright box, so the bench's board, whose U1 stands at 45 degrees, has no end areas and does not show it.
-- **Now:** two switches, both off and candidates (worktree `../rr-t78`, branch `t78`, not committed), and the cutting of traces by an area's outline, which took the time, mended for every
-  board (the bench byte for byte). `we.ends.shared`: nets whose areas are nearly the same share one; a draw in connections on the turned and the placed board and on seven, seven to fifteen
-  times quicker on the first two. `we.ends.toNeck`: a part half or more of whose pads are only pinched gets no end areas, the neck inside its courtyard does it; two connections a run on
-  the placed board, a draw on the turned one, nothing changed on the other 23 boards (the mainboard among them). A pad measured by its own width was tried and taken out (`tried.md`).
-- **Next:** for the user: whether to commit. Before `ends.shared` can be the default: cparti (8 areas to 6) and the mainboard (29 to 17) with it on. `ends.toNeck` needs no more runs
-  (it touches no other board here); whether it becomes the default is the user's. And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
-- **See:** `18-review-3.md` 2026-12-25, 16:45 to 18:30; `docs/switches/widths`.
+- **Now:** in `main` since 2026-12-25, two switches, both off: `we.ends.shared` (nets whose areas are nearly the same share one) and `we.ends.toNeck` (a part most of whose pads are
+  only pinched gets no end areas, the neck inside its courtyard does it). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
+  its own width was tried and taken out (`tried.md`).
+- **Next:** `ends.shared`: cparti with it on and off (chatelet, `rr-t78/cparti.sh`: seeds 0 and 1 are in, seed 2 runs) and the mainboard with it on; then the user's word on the default.
+  `ends.toNeck`: nothing more to run, the user's word. And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
+- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's seed 1); `docs/switches/widths`.
 
 ### T72. Why a mainboard run costs half as much computing again
 
@@ -48,36 +47,39 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** with its pairs kept on F.Cu by a rule, the mainboard lays eight of nine: PCIE_REFCLK, six rows inside U1, is walled in by the
   dog-bones of the plane balls beside it. The reference keeps one column between the balls free of vias.
-- **Next:** before the dog-bones are placed, keep a column free for such a pair (built, `../rr-t67`); then two traces through a lane that fits
-  them exactly, the pair's leads at U1 (T18): the margin between them shuts it. With `--margin 0` the pair is laid; how to do it is for the user to say.
-- **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer". The same on the reviewer's own board (`today-findings-1.md` TF2, D18).
+- **Now:** two things built, neither committed. A column kept free for such a pair before the dog-bones are placed (`../rr-t67`). And `we.planes.viaGap=MM` (`../rr-gap`, branch
+  `t67-gap`): a plane pad's via at least that far from its pad; at 0.1 mm it gains nothing on the bench as a general distance. On three benchmark mainboards two of three have clearly
+  fewer open, but /mpu/ETH_TRD1 ends far outside its skew limit in all three: not a default as it is.
+- **Next:** why ETH_TRD1's skew breaks with `viaGap=0.1` (`chatelet:rr-t43/runs-gap`); if that is mended it belongs at rows of pins only (kin of T79). Then two traces through a lane that fits them exactly, the pair's leads at U1 (T18): the margin between them shuts it. With `--margin 0` the pair is laid; how to do
+  it is for the user to say.
+- **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer", 19:49 to 20:45 (`viaGap`), and 2026-12-25 13:07; `20-days-from-2026-12-26.md` (the three mainboards). The same on the reviewer's own board (`today-findings-1.md` TF2, D18).
 
 ### T69. A pour on a trace layer as a target
 
 - **What:** neighbouring pins that stick 0.06 mm over the border of U10's two pours made the router leave both out; so U10-6 of EXT_5V stayed open, and
   U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
-- **Now:** built (`we.pours.join`, off): such pads are cut out of the pour with their clearance, what is left is copper to end on. EXT_5V joined in KiCad.
-- **Done:** the suite with it on; rp2350-pico2-bb48, better over nine perturbed runs.
-- **Next:** the mainboard is run (seeds 0, 3, 4): a draw on the whole board (32 open to 30 with the last try), U10-6 joined in all three, but EXT_IN in four pieces at C52 in two of three. Not a default as it is.
-  **The cause is found** (2026-12-25, 21:56): a zone's edges are judged as ways out by a stub from its middle at the width there (`geom.Exits.exitWindows`), 2 mm wide and 8 mm long for this one, so every edge beside the chip is a wall.
-  Tried (`Pad.island`, behind the switch): the edge judged where the trace comes in; at the chip alone EXT_IN is whole, without a via. Left, and the switch's own cost: with both zones hard copper three
-  signal traces share one lane of 1.3 mm where they need 1.4, so one or two stay open there. To judge it: whole mainboards with the trial (chatelet). Also to do: a trace that ends on a zone stops at its edge instead of running on to
-  the zone's middle. cparti with the switch on: 64, 66, 65 open, no gain.
-  Small: a pour drawn with a strip narrower than its own least width, nothing cut from it, still counts as one piece (`Pours.cut`; R7).
-- **Also (the user, 2026-12-25):** a trace that ends on such a zone overlaps it over the trace's full width. Test place: EXT_5V's zone at U10 and the 2 mm trace
-  to Q3, which touch at a corner, some 0.3 mm of copper, and nothing reports it (`18-review-3.md` 2026-12-25, T7's finding 5). MF11 of the second findings. **Built: `we.pours.overlap`** (off, a candidate; `PourEnds`,
-  worktree `../rr-t69b`): on six finished mainboards the three touches mended, KiCad the same; for the reviewer to check, then the user's word on the default.
-- **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20.
+- **Now:** `we.pours.join` (off, in `main`): such pads are cut out of the pour with their clearance, what is left is copper to end on. On the mainboard a draw and not a default as
+  it is: U10-6 is joined, but EXT_IN falls apart at C52 in two of three runs. The cause is found (a zone's edges are judged as ways out by a stub from its middle) and a trial behind
+  the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (off, in `main`, MF11): a trace that only touches a zone of
+  its net gets a piece of its own width into it; verified by the reviewer.
+- **Next:** whole mainboards with `pours.join` and the trial (pere, `runs/day25/isle`: seeds 0 and 3 under way, seed 4 owed), read against `chatelet:rr-t43/runs-pours`. A trace that
+  ends on a zone stops at its edge instead of running on to the zone's middle. The user's word on `pours.overlap` as the default (then the bench's reference for rp2350-pico2-bb48).
+  A pour drawn with a strip narrower than its least width counts as two pieces: mended in `../rr-t69`, not committed, the suite and the bench owed (R7).
+- **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
 
 ### T68. The laying of the pairs: chance and detours
 
 - **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
-  far round (MPU_PCIE_RX five times the reference's length).
-- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. The warning for a pair three times as long as its pads are apart is built (`Cli.pairLong`, 2026-12-25; TF3, D19): 313.5 mm between pads 37.7 mm apart, 8.3 times; no benchmark run has one over 1.71. And what a pair's way closes for others: one laid through the inside of a socket, one that fences the module's area (TF1).
-- **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it comes in from chosen so that its
-  leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed (their suggestion): each pair laid once more by itself, the others standing, without its necks and from any side, kept if it is better; the lengths tuned
-  after that. Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying at the end leaves pairs alone. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`; `18-review-3.md` 2026-12-25, T7's findings 26 and 27).
-- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24. The narrow pairs are MF12 of the second findings (74 mm at 0.1 mm, the reference 35).
+  far round (MPU_PCIE_RX five times the reference's length). Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying leaves pairs alone.
+- **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (`../rr-t68`, not committed): a long pair is laid again
+  with the pairs in its way; on the mainboard's pairs alone the longest come back to about the reference's length. One laying is one draw: it is judged on perturbed runs.
+- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. What a pair's way closes for
+  others: one laid through the inside of a socket, one that fences the module's area (TF1).
+- **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it
+  comes in from chosen so that its leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed: each pair laid once more by itself, the others
+  standing, without its necks and from any side, kept if it is better; the lengths tuned after that. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`).
+- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24, 19:52 to 21:09, and 2026-12-25 (T7's findings 26 and 27; `pairLong`). The narrow pairs are MF12 of
+  the second findings.
 
 ### T60. Pairs that shut in the pins of a plain part
 
@@ -256,13 +258,14 @@ Open, but the agreed order does not name them.
 
 ### T18. Exact against the rule: what is left
 
-- **What:** gates of several wires at the rule; 0086; the perturbed bench and the mainboard for `-Dwe.atRule` (off;
-  a passage exactly the rule, ulx3s 462 to 463 of 463 when tried).
-- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed). The suite with it on, the bench with it off the same; the perturbed bench with it on is read (2026-12-25, 21:58): seven boards the same, three 2 to 3 connections
-  worse over nine runs, rp2350-pico2-bb48 16 better, ulx3s 35 worse, the last two against baselines of older code.
-  Those two run with it off at the same jar (23:10): rp2350-pico2-bb48 171 open to 155 (better in 7 of 9), ulx3s 71 to 97 (worse in 6 of 9).
-- **Next:** why it loses, before anything is taken out (the user, 2026-12-25; `decisions.md`). Found so far: 16 of ulx3s' 26 are the plane stubs of two +3V3 balls (U1-P9, U1-P10), which fail in 3 of 9 runs without the switch and in
-  8 of 9 with it; the mechanism is not known yet (`18-review-3.md` 2026-12-25, 23:26). Then the same reading of the three boards that lose 2 or 3.
+- **What:** gates of several wires at the rule; 0086; the perturbed bench and the mainboard for `-Dwe.atRule`.
+- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): on the perturbed bench it gains on one board and loses on four, ulx3s the most. Why, before anything is taken
+  out (the user, 2026-12-25; `decisions.md`): **the larger part is found (2026-12-26).** Most of ulx3s' loss is two supply balls whose plans go to via points where no via may stand:
+  the search judges a point by a grid of 0.25 mm, placing judges it exactly. That is a weakness of the search without the switch too. `we.viaPoints.exact` is built for it (off, the
+  same worktree, with its test): a cell an outline passes through is asked point by point.
+- **Next:** ulx3s with `viaPoints.exact` (running), the bench with it off, its documentation; then the perturbed bench with it alone and with `atRule.gates`. Then the three boards
+  that lose 2 or 3 with the gates. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
+- **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md`; `runs/day26/t18`, `runs/day26/exact`, `runs/day26/placelog`.
 
 ### T20. Unexplained: ulx3s takes 30 to 45 min once its ball gaps are open
 
@@ -301,6 +304,7 @@ Open, but the agreed order does not name them.
 
 - **What:** a pad's via to its plane stands 0.05 mm from the pad (`Fanout.GAP`), which leaves no solder mask between them (E5, left over from T4; the vias T4 adds
   keep 0.1 mm).
+- **Now:** the distance is a switch, `we.planes.viaGap` (T67, `../rr-gap`, not committed): at 0.1 mm no gain on the bench; on three mainboards fewer open but a pair's skew broken (T67).
 - **Next:** the gap from the board's mask rules; it moves vias before the routing, so it is judged by runs. And which stage set a +1V0 via 0.14 mm into the pad of ball U1-L11.
 - **Done when:** `via_in_pad.py` (the reviewer's, `runs/day25/findings-2`) counts 2 or fewer vias over a pad's edge and none at a ball of U1; 13 on the board reviewed (MF14).
 
@@ -352,7 +356,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **Now:** looked at only: 43 places at pads and 71 at vias on the mainboard, about 115 mm of 31.5 m. A matter of
   looks.
-- **See:** `16-drawing.md` 2026-12-19 18:00; `tools/sidebyside.py`.
+- **See:** `16-drawing.md` 2026-12-19 18:00; `archive/eval-2026-11-17/tools/sidebyside.py`.
 
 ### T41. Perhaps: slack measured in the drawn traces
 

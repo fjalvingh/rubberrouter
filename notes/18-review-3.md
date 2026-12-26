@@ -1513,6 +1513,8 @@ each variant's stages, after `negotiated` and after `settled`; rp2040-minimal ha
 - **23:46: T18, the second traced run** (`runs/day25/t18/dbg/ulx3s-false.log`, the base run with the switch off): the two balls are joined, as in the set. One whole run each way is the case to work on: with the switch on U1-P9 and U1-P10
   open, with it off joined, the same margin and the same jar.
 
+- **From 2026-12-26 the journal goes on in `20-days-from-2026-12-26.md`.**
+
 ## 2026-12-25: lily58-pro's ring rule
 
 - **Found by the comparison with Freerouting** (`tools/compare.sh`, on the laptop): KiCad gave its lily58-pro 149 `annular_width` errors, one a via. Every net class of the board asks for a via of

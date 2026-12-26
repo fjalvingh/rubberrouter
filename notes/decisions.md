@@ -35,6 +35,12 @@ the day has the reasons and the measurements.
   we waste 50% of time for almost nothing." Off is checked once, when the code is ready to commit, on the nine bench
   boards (byte for byte the reference; several switches together in one check). After that only the on side is run,
   against the stored baseline; a baseline is run again only when the defaults have changed for that board.
+- **The baseline is `main` with every switch at its default, as decided last** (2026-12-26): "I assume the baseline should be:
+  whatever is commited and accepted in main, i.e. the run with all switches to defaults, as decided last." A run with a
+  switch on that is not the default is no baseline, however good: it is the comparison only for runs that have that switch
+  on too. (It came up because T66's and T69's mainboards, run at the defaults, had been read against three runs with
+  `we.lastTry` on, which lays two or three connections more a run.) When a switch becomes the default, the runs that
+  decided it are the new baseline.
 - **A set of runs that decides a question is stopped when its answer can no longer change** (2026-12-19): "When a vote is
   taken by runs stop runs when the vote can no longer change"; first done to the mainboard with `planes.offPads`, three
   seeds each 3 to 6 connections worse where the baseline's seeds differ by one, the last two stopped. So that this can be
