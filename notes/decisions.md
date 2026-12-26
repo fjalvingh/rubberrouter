@@ -412,3 +412,7 @@ the day has the reasons and the measurements.
 - 2026-12-25, **a solution that should work and does not is looked into before it is taken out** (the user, on `we.atRule.gates`, which gained on one bench board and lost on four): "If we test a solution which theoretically should do
   well and it proves not to work we must find out why, just taking it out without knowing why it failed can easily throw out good solutions that fail for another issue or a bug." A "no" from a set of runs ends the runs, not the
   question: an entry in `tried.md` says what made it lose, shown on a case, or that the cause was looked for and what was ruled out.
+- 2026-12-26, **T60 goes before T72, and T72 to another session** (asked "Shall I move T60 up to directly after T68, ahead of T72?", with cm5io's 43 open with its pairs and 3 without as the reason). The user: "We will do t72 by a
+  different session. So t60 can be "before" it."
+- 2026-12-26, **T63's mainboards go first** (asked, with cm5io's 43 open falling to 7 by its switches: "Shall I put T63's six mainboard runs first on chatelet tomorrow, ahead of T18's and before building T60?"). The user: "Yes".
+- 2026-12-26, **`ends.shared` is the default** (T78; `=false` goes back). Asked with three mainboards each way (KiCad 37 open on both sides, 388 against 472 over the variants, 8 % less computing), the user: "Yes".

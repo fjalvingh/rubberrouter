@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 20:43.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 23:57.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -14,8 +14,8 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
 
 ## The phase
 
-The order of work is review 3's (`review-3.md` section 5, `todo.md`), changed by the user on 2026-12-24 and 25: **T78,
-T72, T67, T69, T68** first, then T60, T17 and T51 to T58. T42 to T49 are done, T50 and T66 were tried and taken out
+The order of work is review 3's (`review-3.md` section 5, `todo.md`), changed by the user on 2026-12-24, 25 and 26: **T78,
+T68, T60**, then T67, T69 and T51 to T58. **T72 is done by another session** (the user, 2026-12-26). T42 to T49 are done, T50 and T66 were tried and taken out
 (`done.md`, `tried.md`). The benchmark mainboard is fixed: everything is judged by it and it must not get worse
 (`decisions.md`). The findings on it are the reviewer's (`mainboard-findings-1.md`, MF1 to MF8; the second look, MF9 to
 MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
@@ -23,23 +23,23 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 Under way on 2026-12-26:
 
 - **The mainboard's baseline at today's `main`** (the user, 2026-12-26): five seeds, `chatelet:rr-t43/runs-base/mb-s0` to `-s4`, the jar of fb42610 (`rr-main.jar`), heat 4, by `rr-t43/queue.sh`.
-  **Seed 0 is in: KiCad no error, 11 open in 10 nets, per variant 160** (its checkpoints kept: `runs-base/mb-s0-ck`). Seeds 3 and 4 are due about 21:25; seeds 1 and 2 start then and are cut by the
-  night's shutdown. Until three seeds are in, the baseline of 2026-12-23 below is the newest whole one, and it is older than T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26.
+  **Seeds 0, 3 and 4 are in: KiCad no error, 11, 13 and 13 open, per variant 160, 157 and 155** (seed 0's checkpoints kept: `runs-base/mb-s0-ck`). Seeds 1 and 2 are going since 21:25 and are cut by the night's
+  shutdown; the queue's command takes them on. The baseline of 2026-12-23 below is older than T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26.
   It is without `lastTry` (the default since, 2a2b179): both sides of T78's comparison alike.
-- **T78**: the mainboard with `we.ends.shared` (chatelet, `rr-t78/mb.sh`, the same jar), read against that baseline seed by seed. **Seed 0 is in: KiCad no error, 13 open in 12 nets, per variant 129.**
-  Seeds 3 and 4 run side by side (due about 22:20 and 23:30). Then the user's word on the default.
+- **T78**: the mainboard with `we.ends.shared` (chatelet, `rr-t78/mb.sh`, the same jar), read against that baseline seed by seed. **Three against three are in: KiCad no error, 37 open on both sides, per variant 388**
+  **against 472, 8 % less computing** (the journal, 23:20). **The default in `main` since 2026-12-26** (the user). Owed: three mainboards of `main` at its defaults (above, T68), read against these.
 - **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:29; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
   with its limit of 10 mm (the user, 2026-12-26), `pairs.leadsFree`, `pairs.leadsWide` (all off). With all four: nine of nine pairs, KiCad no error, 24.8 mm of trace at 0.1 mm where 34.4 without `leadsWide`
   (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
-  passes on the worktree as it is (574 tests, the bench as the reference). Owed: a whole mainboard with the switches on, seeds against the baseline, then the defaults.
+  passes on the worktree as it is (574 tests, the bench as the reference). **A whole mainboard with all four, seed 0, is a loss: KiCad 15 open for 11, per variant 199 for 160** (the journal, 23:31): the three stay off until it is known why. **Owed first: `main` at its defaults on the mainboard, three seeds, for `neckPitch` is on and has not been judged there alone.**
 - **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`).
+- **T63** (`we.ownClearance`, `.vias`): cm5io at today's `main` 43 open to 7 (seed 0). Six mainboards, each side alone at seeds 0, 3 and 4, are going, three on chatelet (`rr-t43/t63.sh`) and three on pere from 2026-12-27, 10:00 (`runs/day27/t63/go.sh`; the journal, 23:05, has every command to start again), before T18's and before T60 is built (the user, 2026-12-26).
 - **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
   several seeds, against the baseline above, when chatelet has room (2026-12-27).
 - **The machines go off in the night of 2026-12-26** (the user; pere and chatelet, not the laptop). Every run on chatelet has checkpoints; the journal's entry of 19:10 has the commands that take them on.
-- **No new line of work is started until T78 and T18 are closed** (said to the user, 2026-12-26; T17 is closed); after them the run time (T72), for which the performance session's findings R10 to R16 are the
-  material (the journal, 18:12 to 19:05). T68's pair artefacts are the exception the user asked for. T67's three mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
+- **No new line of work is started until T78 and T18 are closed** (said to the user, 2026-12-26; T17 is closed); after T68 comes T60 (the user, 2026-12-26). The run time (T72) is another session's; the performance session's findings
+  R10 to R22 are its material (the journal, 18:12 to 21:10). T68's pair artefacts are the exception the user asked for. T67's three mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
 
-- **T67:** how two traces through a lane that fits them exactly are to be allowed (with `--margin 0` the pair is laid).
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
 - **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
   `rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`, `rr-lasttry` are gone; the run folders of the first five are `runs/from-rr-tNN`.
