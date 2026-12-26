@@ -76,7 +76,8 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 - **Under way:** T78 (three mainboards with `we.ends.shared` against the baseline at the same jar, chatelet,
   `rr-t78/mb.sh` and `rr-t43/queue.sh`), T68 (the pairs at the Ethernet jack: necks only where needed, the leads' way to
   the pads; `../rr-necks`, judged by the pairs' stage alone, `runs/day26/necks`), T18 (`we.viaPoints.exact` with
-  `we.atRule.gates`, `../rr-t18`: the perturbed bench is in, the mainboard is owed).
+  `we.atRule.gates`, `../rr-t18`: the perturbed bench is in, the mainboard is owed), T72 (the performance session: two
+  speed-only commits on `worktree-abstract-mapping-shell`, not in `main`; old against new on the laptop).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs on both machines and the memory the user allows (pere
   45 GB for all sessions together since 2026-12-26). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.

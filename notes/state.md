@@ -43,6 +43,10 @@ Under way on 2026-12-26:
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
 - **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
   `rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`, `rr-lasttry` are gone; the run folders of the first five are `runs/from-rr-tNN`.
+- **The speed of a run (T72, the performance session; 2026-12-26, 23:55):** two more speed-only commits on the branch `worktree-abstract-mapping-shell`, **not in `main`**: 320cd8c (what a search reached kept for the triangles reached) and
+  0b361dc (the search's node tables filled in the order the search comes to the gates); `main` is merged into the branch (395b650). One lone variant of the benchmark mainboard, the same session: 1:11:53 to 53:28, the repair's first round
+  404 s to 261 s; km11g-big one variant 266 s to 239 s and 232 s to 205 s. The whole check passed with both before the merge of `main` (564 tests, the bench byte for byte). **Running:** old against new on the laptop, one run at a
+  time (`cite:~/rr-speed`, results about 8:00 on 2026-12-27). Owed before they go into `main`: the whole check on the merged branch. The journal, "the speed of a run"; the findings R23 to R34.
 - **In `main` since 2026-12-26, 20:43:** the performance session's five speed-only commits (merged; the whole check: 578 tests, the bench byte for byte; the first four 9.6 % less time on a one-variant mainboard).
   `Paths.java` and `Context.java` meet `../rr-t18` there. A run goes on from its checkpoints with the jar that wrote them.
 - `main` is ahead of the remote (from bb885cc on: the plugin's export fix, `lastTry` the default, T68, the comparison page with fifteen boards, the speed commits), **not pushed**; `docs/` changed: after the push the site wants the

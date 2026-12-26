@@ -36,11 +36,13 @@ What is still to be done, **in the order it will be done**: the first item is ne
   user, 2026-12-24).
 - **Now:** mostly the collector: Java's own choice marks the heap over and over on a board that fills it. The parallel collector hardly costs anything;
   `tools/run_board.sh` uses it, the mainboard in 12 GB (the user, 2026-12-24). It saves computing, not the time of a run that has cores to spare.
-- **Next:** how many runs at once make a set quickest now; the rest of the difference, if any is left; the plugin and `bench.Perturb` (pauses in little memory
-  not measured). The performance session's findings of 2026-12-26 on where the time goes (`t9.repSettle`, heat 4, the settle in the repair rounds) are to be read into this
-  (`20-days-from-2026-12-26.md`, 13:06).
+  The performance session (2026-12-26): seven speed-only commits, the first five in `main`; the last two (the search's tables: 320cd8c, 0b361dc, branch `worktree-abstract-mapping-shell`) take a quarter off a lone mainboard variant
+  with the same session, and are not in `main`.
+- **Next:** the laptop's old against new, one run at a time (`cite:~/rr-speed/result.txt`); the whole check on the branch with `main` merged in, then the two commits into `main`; how many runs at once make a set quickest now (four
+  at once cost each a third before these commits: to be measured again); the plugin and `bench.Perturb` (pauses in little memory not measured). After that, in the findings' order (R29): the transitions as one record, a count of
+  the repair's tries that would be found unchanged. For the router session to weigh, since they change the routing: a first bound for a find's searches, the third and fourth change of layer (R32, R26).
 - **Done when:** how the sets are run (how many at once, heap, heat) follows from it.
-- **See:** `18-review-3.md` 2026-12-24, 16:00.
+- **See:** `18-review-3.md` 2026-12-24, 16:00; `20-days-from-2026-12-26.md`, 13:06 and "the speed of a run"; the findings (`.claude/worktrees/abstract-mapping-shell/runs/day26/runtime/findings.md`, not in git).
 
 Each is judged by runs on the old boards and the new.
 
