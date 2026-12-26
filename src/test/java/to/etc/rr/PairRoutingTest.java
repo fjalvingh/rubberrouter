@@ -556,6 +556,105 @@ class PairRoutingTest {
   }
 
   /**
+   * T68 ({@code pairsShorten}): a pair that came out going round (here a wall that then is gone) is
+   * laid again by itself, straight, and kept; its report and the counts are those of a whole laying.
+   * One laid straight already is let alone, and one that would cross more of the other nets' lines
+   * than on its way round is not kept.
+   */
+  @Test
+  void aPairThatCameOutLongIsLaidAgainByItself() {
+    Set<Integer> front = Set.of(0);
+    Set<Integer> pairNets = Set.of(0, 1);
+    Options o = new Options();
+    o.pairs = true;
+    Board open = pairBoard(false, false);
+    open.pads.removeIf(p -> p.netId == 2);
+    Board walled = pairBoard(false, false);
+    walled.pads.removeIf(p -> p.netId == 2);
+    walled.addKeepout(
+        RouterTest.pts(new double[] {13, 3}, new double[] {17, 3}, new double[] {17, 20}, new double[] {13, 20}),
+        Set.of(0, 1));
+    Router.Args args = Router.args().options(o);
+    args.othersEach = 10.0;
+    args.others = List.of();
+    RoutingResult round = Router.routeOnce(walled, args);
+    double was = round.pairs.get(0).p().length();
+    assertTrue(was > 1.1 * 20.0, "round the wall: " + was);
+
+    double limit = 20.0 * PairsFirst.LONG;
+    PairsFirst.Necked n = PairsFirst.longOnesLaidAgain(open, open, args, round, List.of(), pairNets);
+    assertTrue(was > limit, was + " is long enough to be laid again");
+    assertTrue(n.said().endsWith(" s)") && n.said().contains(": kept"), n.said());
+    assertEquals(20.0, n.result().pairs.get(0).p().length(), 0.6);
+    assertEquals(PairNets.Outcome.LAID, n.result().pairLaid.get("D").outcome());
+    assertEquals(round.stats.routed, n.result().stats.routed);
+    assertApart(open, n.result());
+
+    PairsFirst.Necked straight = PairsFirst.longOnesLaidAgain(open, open, args, n.result(), List.of(), pairNets);
+    assertEquals("", straight.said());
+
+    List<to.etc.rr.plan.OtherLines.Line> across = List.of(new to.etc.rr.plan.OtherLines.Line(15, 8, 15, 12, 1L, 9));
+    args.others = across;
+    PairsFirst.Necked more = PairsFirst.longOnesLaidAgain(open, open, args, round, across, pairNets);
+    assertTrue(more.said().contains("0 lines crossed to 1: not kept"), more.said());
+    org.junit.jupiter.api.Assertions.assertSame(round, more.result());
+  }
+
+  /**
+   * T68: where another laid pair stands in the short way of a long one, the two are laid again
+   * together. D and E both went under a wall that is not there now: D by itself could only stay
+   * under E.
+   */
+  @Test
+  void aLongPairIsLaidAgainWithThePairInItsWay() {
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    Board open = twoPairs();
+    Board walled = twoPairs();
+    walled.addKeepout(
+        RouterTest.pts(new double[] {13, 3.5}, new double[] {17, 3.5}, new double[] {17, 20}, new double[] {13, 20}),
+        Set.of(0, 1));
+    Router.Args args = Router.args().options(o);
+    args.othersEach = 10.0;
+    args.others = List.of();
+    RoutingResult round = Router.routeOnce(walled, args);
+    assertEquals(2, round.pairs.size());
+    for (Pairs.Report p : round.pairs) {
+      assertEquals(PairNets.Outcome.LAID, round.pairLaid.get(p.pair().name()).outcome());
+    }
+    double was = round.pairs.get(0).p().length();
+    assertTrue(was > 20.0 * PairsFirst.LONG, "round the wall: " + was);
+
+    PairsFirst.Necked n = PairsFirst.longOnesLaidAgain(open, open, args, round, List.of(), Set.of(0, 1, 2, 3));
+    assertTrue(n.said().contains("; long ones laid again: D ") && n.said().contains(" with E "), n.said());
+    assertTrue(n.said().contains(": kept"), n.said());
+    assertEquals(20.0, n.result().pairs.get(0).p().length(), 0.6);
+    assertEquals(28.0, n.result().pairs.get(1).p().length(), 0.6);
+    assertApart(open, n.result());
+  }
+
+  /** D of {@link #pairBoard}, and above it E (nets 2 and 3) from x = 1 to x = 29 at y = 11.6, so not long by itself; front only. */
+  private static Board twoPairs() {
+    Set<Integer> front = Set.of(0);
+    Board board = pairBoard(false, false);
+    board.pads.removeIf(p -> p.netId == 2);
+    board.netNames.put(2, "E_P");
+    board.netNames.put(3, "E_N");
+    board.pads.add(Pad.rect(4, 1, 11.2, 0.6, 0.4, 2, 0.0, "J2-1", front));
+    board.pads.add(Pad.rect(5, 1, 12.0, 0.6, 0.4, 3, 0.0, "J2-2", front));
+    board.pads.add(Pad.rect(6, 29, 11.2, 0.6, 0.4, 2, 0.0, "U2-1", front));
+    board.pads.add(Pad.rect(7, 29, 12.0, 0.6, 0.4, 3, 0.0, "U2-2", front));
+    board.pairs.add(new Pair("E", 2, 3, 0.2, 0.2, Double.NaN, Map.of()));
+    for (double x : new double[] {3, 26}) { // (behind the ends of D: E cannot go round them)
+      board.addKeepout(
+          RouterTest.pts(new double[] {x, 0}, new double[] {x + 1, 0}, new double[] {x + 1, 10.7}, new double[] {x, 10.7}),
+          Set.of(0, 1));
+    }
+    return board;
+  }
+
+  /**
    * T8, step 4: the neck only where a pair needs it. Three pairs A, B and C (a class DP, 0.2 mm
    * traces 0.2 apart) leave J1, a row of pins 0.5 mm apart (G P N G P N G P N G), and must pass a
    * channel 2.0 mm wide between J1's walls before they part for J2, J3 and J4. A rule lets the pairs
@@ -611,6 +710,71 @@ class PairRoutingTest {
     }
   }
 
+  /** By pair (A, B, C), the length of its traces drawn narrower than 0.15 mm near J1 of {@link #crowdBoard}. */
+  private static Map<String, Double> narrowAtJ1(Board board, RoutingResult r) {
+    Map<String, Double> narrow = new java.util.TreeMap<>();
+    for (int w : r.polylines.keySet()) {
+      String name = board.netNames.getOrDefault(r.wireNet.get(w), "");
+      if (!name.matches("[ABC]_[PN]")) {
+        continue;
+      }
+      for (PairsFirst.Run run : PairsFirst.runs(r, board.rules, w)) {
+        for (int k = 0; k + 1 < run.points().size(); k++) {
+          double[] a = run.points().get(k);
+          double[] b = run.points().get(k + 1);
+          if ((a[1] + b[1]) / 2.0 < -18.0 && run.width() < 0.15) {
+            narrow.merge(name.substring(0, 1), Math.hypot(b[0] - a[0], b[1] - a[1]), Double::sum);
+          }
+        }
+      }
+    }
+    return narrow;
+  }
+
+  /**
+   * T68, the cleanup: at J1 of {@link #crowdBoard} two pairs are given a neck, the one that was not laid
+   * and the one in its way. Each necked pair is then laid once more by itself without its neck, the
+   * others standing. At full width the three pairs did not fit the channel of 2.3 mm while each kept its
+   * class's 0.2 mm from the others; they fit once each is laid among the others' copper at the 0.1 mm the
+   * area lets them keep from it. Both necks are taken off, every pair stays laid, no rule is broken.
+   */
+  @Test
+  void bothNecksAreTakenOffWhereThePairsFitWithoutThem() throws Exception {
+    Board board = crowdBoard().board;
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    o.pairsCleanup = true;
+    RoutingResult r = RouterTest.route(board, o);
+    String said = r.stats.paired;
+    assertFalse(r.stopped, () -> said + " | " + String.join("; ", r.pairsFailed));
+    assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted + " | " + said);
+    assertTrue(r.violations.isEmpty(), () -> r.violations + " | " + said);
+    assertTrue(narrowAtJ1(board, r).isEmpty(), () -> "narrow at J1: " + narrowAtJ1(board, r) + " | " + said);
+    assertEquals(2, said.split(": kept", -1).length - 1, said);
+  }
+
+  /**
+   * T68, the cleanup's last step: the channel of {@link #crowdBoard} is 2.0 mm wide and only 0.3 mm long, 2.1 mm from
+   * J1's pads, and J1 has two pins more at its sides 5 mm on, so that a neck at J1 reaches 6.2 mm. Three pairs at full
+   * width do not fit the channel: one neck has to stay, and it is made shorter, to the pair's own pads' end.
+   */
+  @Test
+  void aNeckThatIsNeededIsLeftOnlyNearThePads() throws Exception {
+    Board board = crowdBoard(1150, 2650, 150, "(pin PIN 18 -2900 4600) (pin PIN 19 2900 4600) ").board;
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    o.pairsCleanup = true;
+    RoutingResult r = RouterTest.route(board, o);
+    String said = r.stats.paired;
+    assertFalse(r.stopped, () -> said + " | " + String.join("; ", r.pairsFailed));
+    assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted + " | " + said);
+    assertTrue(r.violations.isEmpty(), () -> r.violations + " | " + said);
+    assertTrue(!narrowAtJ1(board, r).isEmpty(), said);
+    assertTrue(said.matches(".* with its neck within [0-9.]+ mm of its pads [^;]*: kept.*"), said);
+  }
+
   /**
    * T8: the turn only where a pair needs it ({@code pairsTurnNeeded}). One layer; J1 a column of
    * pins 1.6 x 0.3 at 0.5 mm with a wall behind it, U1 a block of balls 0.32 across at 0.8 mm, three
@@ -661,7 +825,15 @@ class PairRoutingTest {
 
   /** The board of {@link #aPairNecksDownOnlyAtTheEndWhereThePairsCrowd}, from a DSN with its KiCad board and rules. */
   private Design crowdBoard() throws Exception {
-    java.nio.file.Path dir = java.nio.file.Files.createDirectories(tmp.resolve("crowd"));
+    return crowdBoard(1300, 3900, 1400, "");
+  }
+
+  /**
+   * The same; {@code wall}: where the channel's two walls stand, um from its middle (their inner edges 150 nearer), {@code
+   * at} and {@code half}: their middle and half their length, um from J1's row; {@code more}: further pins of J1.
+   */
+  private Design crowdBoard(int wall, int at, int half, String more) throws Exception {
+    java.nio.file.Path dir = java.nio.file.Files.createDirectories(tmp.resolve("crowd" + wall));
     StringBuilder pins = new StringBuilder();
     String[] row = {"G", "A_P", "A_N", "G", "B_P", "B_N", "G", "C_P", "C_N", "G"};
     for (int i = 0; i < row.length; i++) {
@@ -669,7 +841,7 @@ class PairRoutingTest {
     }
     // the walls: behind the row, at its sides, and the channel's (inner edges at x = -1.15 and 1.15)
     pins.append("(pin WB 11 0 -800) (pin WS 12 -2900 850) (pin WS 13 2900 850) ");
-    pins.append("(pin WT 14 -2025 2650) (pin WT 15 2025 2650) (pin WC 16 -1300 3900) (pin WC 17 1300 3900) ");
+    pins.append("(pin WT 14 -2025 2650) (pin WT 15 2025 2650) (pin WC 16 -" + wall + " " + at + ") (pin WC 17 " + wall + " " + at + ") " + more);
     String dsn =
         """
         (pcb crowd
@@ -692,7 +864,7 @@ class PairRoutingTest {
             (padstack WB (shape (polygon F.Cu 0 -3050 -150 3050 -150 3050 150 -3050 150 -3050 -150)) (attach off))
             (padstack WS (shape (polygon F.Cu 0 -150 -1800 150 -1800 150 1800 -150 1800 -150 -1800)) (attach off))
             (padstack WT (shape (polygon F.Cu 0 -875 -150 875 -150 875 150 -875 150 -875 -150)) (attach off))
-            (padstack WC (shape (polygon F.Cu 0 -150 -1400 150 -1400 150 1400 -150 1400 -150 -1400)) (attach off))
+            (padstack WC (shape (polygon F.Cu 0 -150 -HALF 150 -HALF 150 HALF -150 HALF -150 -HALF)) (attach off))
           )
           (network
             (net A_P (pins J1-2 J2-1))
@@ -706,7 +878,8 @@ class PairRoutingTest {
           (wiring)
         )
         """
-            .formatted(pins);
+            .formatted(pins)
+            .replace("HALF", String.valueOf(half));
     java.nio.file.Files.writeString(dir.resolve("crowd.dsn"), dsn);
     java.nio.file.Files.writeString(
         dir.resolve("crowd.kicad_pcb"),
@@ -802,6 +975,127 @@ class PairRoutingTest {
       }
       assertTrue(on, "no trace ends on " + p.name);
     }
+  }
+
+  /**
+   * T68 ({@code we.pairs.leadsWide}): the pair of {@link #aPairWithMorePadsStartsAtAPort} with a rule area over its port
+   * end that lets its nets be 0.1 mm wide. Nothing is in the way there: the pair is given no neck, and its leads are as
+   * wide as it is. Without the switch they are 0.1 mm wide all the same. With a wall across the leads whose two slits
+   * let 0.1 mm through and not 0.2, the pair is not laid at first, gets its neck at that end, and is laid with it.
+   */
+  @Test
+  void aLeadIsNarrowOnlyWhereThePairHasANeck() {
+    boolean was = PairNets.LEADS_WIDE;
+    try {
+      for (boolean slits : new boolean[] {false, true}) {
+        for (boolean wide : new boolean[] {false, true}) {
+          PairNets.LEADS_WIDE = wide;
+          Board board = leadsBoard(slits);
+          Options o = new Options();
+          o.pairs = true;
+          RoutingResult r = RouterTest.route(board, o);
+          String at = (slits ? "slits" : "open") + (wide ? ", wide leads: " : ", as the area says: ") + r.stats.paired;
+          assertFalse(r.stopped, () -> at + " | " + String.join("; ", r.pairsFailed));
+          assertTrue(r.unrouted.isEmpty(), () -> at + " open " + r.unrouted + " " + r.why);
+          assertTrue(r.violations.isEmpty(), () -> at + " " + r.violations);
+          assertTrue(r.pairs.get(0).how().contains("from a port"), at);
+          double thin = 0.0;
+          for (int w : r.polylines.keySet()) {
+            if (r.wireNet.get(w) > 1) {
+              continue;
+            }
+            for (PairsFirst.Run run : PairsFirst.runs(r, r.board.rules, w)) {
+              if (run.width() < 0.15) {
+                for (int k = 0; k + 1 < run.points().size(); k++) {
+                  thin += Math.hypot(run.points().get(k + 1)[0] - run.points().get(k)[0], run.points().get(k + 1)[1] - run.points().get(k)[1]);
+                }
+              }
+            }
+          }
+          double had = thin;
+          assertEquals(wide && slits, r.stats.paired.contains("necked down where needed: D at "), at);
+          if (wide && !slits) {
+            assertEquals(0.0, had, 1e-9, at);
+          } else {
+            assertTrue(had > 1.0, () -> at + " thin " + had);
+          }
+        }
+      }
+    } finally {
+      PairNets.LEADS_WIDE = was;
+    }
+  }
+
+  /**
+   * T68: the necks are given once more when a pair is lost after they were given ({@code PairsFirst.neckedOnceMore}): from
+   * a laying in which the pair's leads found no way through the slits of {@link #leadsBoard}, a neck given earlier
+   * elsewhere stays, the pair gets one at the end where its leads stayed open, and is laid. With every pair laid nothing is done.
+   */
+  @Test
+  void aPairLostAfterTheNecksGetsOneMore() {
+    boolean was = PairNets.LEADS_WIDE;
+    try {
+      PairNets.LEADS_WIDE = true;
+      Board board = leadsBoard(true);
+      Board alone = board.shallowCopy();
+      Router.Args args = new Router.Args();
+      args.options = new Options();
+      args.options.pairs = true;
+      RoutingResult lost = Router.routeOnce(alone, args);
+      assertEquals(PairNets.Outcome.FAILED, lost.pairLaid.get("D").outcome());
+      PairsFirst.Grant before = new PairsFirst.Grant("D", "J9", Geo.box(1, 1, 2, 2), null);
+      PairsFirst.Necked n = PairsFirst.neckedOnceMore(board, alone, args, lost, List.of(before));
+      assertEquals(PairNets.Outcome.LAID, n.result().pairLaid.get("D").outcome(), n.said());
+      assertEquals(2, n.grants().size(), n.said());
+      assertEquals(before, n.grants().get(0));
+      assertTrue(n.said().contains("necked once more") && n.said().endsWith("0 laid to 1: kept"), n.said());
+      PairsFirst.Necked again = PairsFirst.neckedOnceMore(board, alone, args, n.result(), n.grants());
+      assertTrue(again.result() == n.result() && again.said().isEmpty() && again.grants().equals(n.grants()));
+    } finally {
+      PairNets.LEADS_WIDE = was;
+    }
+  }
+
+  /** {@link #pairBoard} with a diode on each net and the area NECK over x 17 to 28; {@code slits}: a wall before each diode. */
+  private static Board leadsBoard(boolean slits) {
+    Board board = pairBoard(false, false);
+    Set<Integer> front = Set.of(0);
+    board.pads.add(Pad.rect(6, 21, 5.5, 0.6, 0.4, 0, 0.0, "D1-1", front));
+    board.pads.add(Pad.rect(7, 21, 14.5, 0.6, 0.4, 1, 0.0, "D2-1", front));
+    board.pairs = new ArrayList<>(List.of(new Pair("D", 0, 1, 0.2, 0.2, Double.NaN, Map.of("NECK", 0.1))));
+    Locals l = new Locals();
+    int bit = l.area("NECK", Geo.box(17, 3, 28, 17), null);
+    l.netNames.putAll(board.netNames);
+    l.netNames.put(0, "D_P");
+    l.netNames.put(1, "D_N");
+    l.name("D_*");
+    l.rules.add(
+        new Locals.Rule(
+            "neck",
+            (self, a, b) -> {
+              if (!self.nameOf(a.net()).startsWith("D_")) {
+                return 0; // (false)
+              }
+              return (a.in() & (1L << bit)) != 0 ? 1 : (a.maybe() & (1L << bit)) != 0 ? 2 : 0; // (true, unknown, false)
+            },
+            null, 0.1, 0.1, 0.1, Double.NaN));
+    l.prepare(1.0);
+    board.rules.locals = l;
+    if (slits) {
+      // (a cage round each diode, all layers, with a slit of 0.35 mm on the pair's side)
+      for (double[] c : new double[][] {{21, 5.5, 1}, {21, 14.5, -1}}) {
+        double y0 = c[1] - 1.0;
+        double y1 = c[1] + 1.0;
+        double open = c[2] > 0 ? y1 : y0;
+        double shut = c[2] > 0 ? y0 : y1;
+        for (double[] w : new double[][] {
+            {19.8, y0 - 0.2, 20.0, y1 + 0.2}, {22.0, y0 - 0.2, 22.2, y1 + 0.2}, {19.8, shut - 0.1, 22.2, shut + 0.1},
+            {19.8, open - 0.1, 20.825, open + 0.1}, {21.175, open - 0.1, 22.2, open + 0.1}}) {
+          board.addKeepout(RouterTest.pts(new double[] {w[0], w[1]}, new double[] {w[2], w[1]}, new double[] {w[2], w[3]}, new double[] {w[0], w[3]}), Set.of(0, 1));
+        }
+      }
+    }
+    return board;
   }
 
   /**

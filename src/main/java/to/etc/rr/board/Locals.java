@@ -220,8 +220,15 @@ public final class Locals {
   /** Area -> the width any trace narrows to inside it ({@code Router.neck}). */
   public final Map<Integer, Double> necks = new LinkedHashMap<>();
 
-  /** The nets whose trace is no wider than {@code width} in an area ({@link #ends}). */
-  public record End(Set<Integer> nets, double width) {}
+  /**
+   * The nets whose trace is no wider than {@code width} in an area ({@link #ends}); {@code grid}: the area is a ball
+   * grid's courtyard and the width what passes between two of its balls at the default clearance ({@code Router.neck}).
+   */
+  public record End(Set<Integer> nets, double width, boolean grid) {
+    public End(Set<Integer> nets, double width) {
+      this(nets, width, false);
+    }
+  }
 
   /**
    * Area -> the nets a trace of which narrows to a width inside it, and that width: round the pads
@@ -236,6 +243,13 @@ public final class Locals {
    * -Dwe.pairs.neck}). No other local rule changes such a net's width.
    */
   public final Map<Integer, Map<Integer, Double>> fixedNecks = new LinkedHashMap<>();
+
+  /**
+   * T68 ({@code -Dwe.pairs.leadsWide}): nets whose traces do not take a rule's preferred width where that is less than
+   * their own (nor, where such a rule holds, a ball grid's neck-down, which is reckoned at the default clearance). All
+   * else of the rules holds for them: the clearances, the least and the greatest width.
+   */
+  public final Set<Integer> ownWidth = new java.util.TreeSet<>();
 
   /** Each part's courtyard, front and back (either may be null), for the rules and the necks. */
   public final Map<String, Geometry[]> courtyards = new LinkedHashMap<>();
@@ -278,6 +292,7 @@ public final class Locals {
     c.necks.putAll(necks);
     c.ends.putAll(ends);
     c.fixedNecks.putAll(fixedNecks); // (each net's map is not changed once put)
+    c.ownWidth.addAll(ownWidth);
     c.courtyards.putAll(courtyards);
     c.netClass.putAll(netClass);
     c.netNames = netNames;
@@ -685,6 +700,9 @@ public final class Locals {
         s.append("|e").append(e.getKey());
       }
     }
+    if (ownWidth.contains(net)) {
+      s.append("|o");
+    }
     return s.toString();
   }
 
@@ -798,7 +816,7 @@ public final class Locals {
       }
       if (rule.cond.eval(this, a, NONE) == T) {
         if (!Double.isNaN(rule.optWidth)) {
-          w = Math.min(w, rule.optWidth);
+          w = ownWidth.contains(net) ? ownIn(r, net, mask) : Math.min(w, rule.optWidth);
         }
         if (!Double.isNaN(rule.minWidth)) {
           w = Math.max(w, rule.minWidth);
@@ -807,6 +825,17 @@ public final class Locals {
           w = Math.min(w, rule.maxWidth);
         }
         break;
+      }
+    }
+    return w;
+  }
+
+  /** The width of a net of {@link #ownWidth} in the areas of {@code mask}: its own, less only round narrower pads. */
+  private double ownIn(Rules r, int net, long mask) {
+    double w = r.width(net);
+    for (var e : ends.entrySet()) {
+      if ((mask & (1L << e.getKey())) != 0 && !e.getValue().grid() && e.getValue().nets().contains(net)) {
+        w = Math.min(w, e.getValue().width());
       }
     }
     return w;

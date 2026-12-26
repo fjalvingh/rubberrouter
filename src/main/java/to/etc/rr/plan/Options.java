@@ -146,6 +146,21 @@ public final class Options {
   public double pairsOthers = Double.parseDouble(System.getProperty("we.pairs.others", "10"));
 
   /**
+   * T68 ({@code -Dwe.pairs.shorten=true}, off, a trial): once the pairs are laid, each that came out
+   * far longer than the way between its ends is laid once more, with the pairs in its short way, at a
+   * lower price on the other nets' lines; kept if shorter and if no more of them are crossed.
+   */
+  public boolean pairsShorten = Boolean.getBoolean("we.pairs.shorten");
+
+  /**
+   * T68 ({@code -Dwe.pairs.cleanup=true}, off, a trial): once the pairs are laid, each one that was given a
+   * neck is laid once more by itself, the others standing, without the neck; kept if it is laid so and is
+   * no worse. A neck is given a pair, or a pair in its way, when one could not be laid at a part, and then
+   * holds over that part's whole pin field: this takes back the ones the pairs as they lie no longer need.
+   */
+  public boolean pairsCleanup = Boolean.getBoolean("we.pairs.cleanup");
+
+  /**
    * T8, step 4 ({@code -Dwe.pairs.neckNeeded}, on with the pairs laid first): the pairs are laid at
    * their full width; a pair that cannot be laid so and has a rule area at an end where it may be
    * narrower (a neck-down at the pins) is laid again, narrowed there only within that end's pin
@@ -278,6 +293,8 @@ public final class Options {
     o.pairsAlone = pairsAlone;
     o.pairsStop = pairsStop;
     o.pairsOthers = pairsOthers;
+    o.pairsShorten = pairsShorten;
+    o.pairsCleanup = pairsCleanup;
     o.pairsNeckNeeded = pairsNeckNeeded;
     o.pairsTurnNeeded = pairsTurnNeeded;
     o.giveBack = giveBack;

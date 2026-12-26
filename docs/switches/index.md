@@ -144,7 +144,13 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.channel` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-channel) |
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
+| `we.pairs.leadsFree` | off | candidate | [routing](routing/index.md#we-pairs-leadsfree) |
+| `we.pairs.leadsWide` | off | candidate | [routing](routing/index.md#we-pairs-leadswide) |
 | `we.pairs.moveVias` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-movevias) |
+| `we.pairs.shorten` | off | candidate | [routing](routing/index.md#we-pairs-shorten) |
+| `we.pairs.cleanup` | off | candidate | [routing](routing/index.md#we-pairs-cleanup) |
+| `we.pairs.cleanup.slack` | 10 | knob | [routing](routing/index.md#we-pairs-cleanup) |
+| `we.pairs.neckPitch` | on | default | [routing](routing/index.md#we-pairs-neckpitch) |
 | `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
 | `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
 | `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |

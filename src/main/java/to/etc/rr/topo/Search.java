@@ -523,7 +523,7 @@ public final class Search {
       return new Found(null, null, true);
     }
     Kernel.Query q = new Kernel.Query();
-    double[] others = pmap.others != null ? pmap.others.costs(pmap) : null;
+    double[] others = pmap.others != null && !pmap.others.free.contains(o.net) ? pmap.others.costs(pmap) : null;
     if (o.penalty != null && !o.penalty.isEmpty()) {
       q.penalty = others != null ? Arrays.copyOf(others, pmap.numEdges) : new double[pmap.numEdges];
       for (var e : o.penalty.entrySet()) {

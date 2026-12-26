@@ -77,6 +77,15 @@ import to.etc.rr.util.Num;
  */
 public final class Router {
   /**
+   * T68 ({@code -Dwe.pairs.leadsFree}, off, a trial): while the pairs are laid first, the leads from a pair's port to
+   * its pads do not pay for the lines of the other nets they cross ({@code pairs.others}). That price keeps the long
+   * way of a pair out of the other nets' way; a lead is a few millimetres among the pins of its own part, where every
+   * way crosses the neighbours' lines, and the price there sends it round instead (the mainboard's ETH_TRD0 at J1601:
+   * P's lead 10.9 mm round a pad where 3.8 mm between the two rows of pads would do).
+   */
+  static final boolean LEADS_FREE = Boolean.getBoolean("we.pairs.leadsFree");
+
+  /**
    * Settings of the raced variants: (search weighting, growth of the price of an over-full gate per
    * round). Variant 0 is the plain configuration. No two are alike: the seed by itself changes
    * nothing (measured, 22), so a variant that repeats another's settings repeats its routing.
@@ -587,6 +596,10 @@ public final class Router {
           }
         }
         l.pmap.others = on.isEmpty() ? null : new to.etc.rr.topo.Others(on, each);
+        if (l.pmap.others != null && LEADS_FREE && joinedPairs != null) {
+          // (the nets made for the leads: from each port to the pads of its side, PairNets.join)
+          l.pmap.others.free = Set.copyOf(joinedPairs.realNet().keySet());
+        }
       }
     }
     Context ctx =
@@ -1438,7 +1451,7 @@ public final class Router {
         }
       }
       int bit = l.area("neck-down of " + c.reference, shape, null);
-      l.ends.put(bit, new Locals.End(Set.copyOf(own), width));
+      l.ends.put(bit, new Locals.End(Set.copyOf(own), width, true));
       parts.add(c.reference + " to " + Num.g(width) + " mm");
       remarks.add(
           RoutingResult.Remark.of(
