@@ -13,7 +13,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| <a id="we-ends-shared"></a>`we.ends.shared` | off | candidate | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
+| <a id="we-ends-shared"></a>`we.ends.shared` | on | default | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
 | <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
 | <a id="we-endsleast"></a>`we.endsLeast` | on | default | Such an end may be as narrow as the board's least width, not only down to the board's own trace width (PCBWorld 0071: every trace 2 mm, a pad of 1.9 mm). |
@@ -74,7 +74,7 @@ that routes in under a minute takes many times as long.
 
 ![The end areas at a chip of 56 fine pins: one a net, 43 nearly the same on top of each other (left), and the one area the 43 nets share with ends.shared (right).](sw-ends-shared.png)
 
-With `-Dwe.ends.shared=true` an area that lies for nine tenths in one made before it, of the same width and on the same
+With `ends.shared` an area that lies for nine tenths in one made before it, of the same width and on the same
 layers, is not made: its net is added to the other, whose shape becomes the two together. Every net is still narrow
 wherever its own area would have made it narrow, and at the same width; areas of different widths stay apart. It also
 saves areas: the router keeps 64 apart, the board's rule areas and courtyards among them, and a net that comes after
@@ -84,6 +84,10 @@ On two boards with such a chip standing upright (nine perturbed runs each way, c
 the median with the areas shared and 13 with one a net on the first, 15 and 15 on the second, no rule broken either way.
 One variant of the first routes in 21 s where it took 192 s. A larger board with seven such areas, three when shared: 6 open at the median either way. Of the bench boards one has end areas that are joined, two into one, and its sessions are the same byte for byte in
 all nine perturbed runs; the other eleven have none.
+
+On the mainboard (three whole runs each way, seed by seed) the best result of a run has as many connections open either way, 37 over the
+three; over all the variants 18 % fewer are open, 388 against 472, and a run takes 8 % less computing. **On by default since
+2026-12-26**; `-Dwe.ends.shared=false` is the way back.
 
 !i A pin turned by another angle than a quarter turn is measured by its upright box and looks wider than it is, so a
 !i chip that stands at 45 degrees gets no end areas; where its pins cannot be reached, the neck inside its courtyard
