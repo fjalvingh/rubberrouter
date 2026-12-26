@@ -403,20 +403,11 @@ public final class Search {
 
   /**
    * The pads of {@code net} on this layer, in order of pad. The board's pads never change on a map
-   * and are sorted by net once; the via sites change with the map and are few: only they are
-   * gathered again when it has changed (measured 2026-12-06: sorting all pads again after every
+   * and are sorted by net once; the via sites change with the map and are few: the map keeps them
+   * by net ({@code PlanarMap.sitePads}; measured 2026-12-06: sorting all pads again after every
    * change of a via was 1.6 % of km11g-big).
    */
   private static List<Integer> netPads(PlanarMap pmap, int net) {
-    NetPads sites = (NetPads) pmap.attached.get("_net_pads");
-    if (sites == null || sites.changes() != pmap.changes) {
-      Map<Integer, List<Integer>> m = new HashMap<>();
-      for (int p : new TreeSet<>(pmap.sites.keySet())) {
-        m.computeIfAbsent(pmap.padNet.getOrDefault(p, -1), k -> new ArrayList<>()).add(p);
-      }
-      sites = new NetPads(pmap.changes, m);
-      pmap.attached.put("_net_pads", sites);
-    }
     NetPads board = (NetPads) pmap.attached.get("_board_pads");
     if (board == null) {
       Map<Integer, List<Integer>> m = new HashMap<>();
@@ -429,7 +420,7 @@ public final class Search {
       pmap.attached.put("_board_pads", board);
     }
     List<Integer> a = board.byNet().getOrDefault(net, List.of());
-    List<Integer> b = sites.byNet().getOrDefault(net, List.of());
+    List<Integer> b = pmap.sitePads(net);
     if (b.isEmpty()) {
       return a;
     }

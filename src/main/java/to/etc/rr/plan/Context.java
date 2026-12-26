@@ -70,6 +70,9 @@ public final class Context {
   private double lastSnapshot = Double.NEGATIVE_INFINITY;
 
   public Board board;
+
+  /** The board's vias with their centres, kept by {@code Paths.viaPads}. */
+  volatile Paths.ViaPads viaPads;
   public List<Layer> layers;
   public CostParams params;
   public Options options;
@@ -362,6 +365,7 @@ public final class Context {
     c.passIndex = passIndex;
     c.lastSnapshot = lastSnapshot;
     c.board = board;
+    c.viaPads = viaPads;
     c.layers = new ArrayList<>(layers.size());
     for (Layer l : layers) {
       c.layers.add(l.copy());
@@ -2338,7 +2342,9 @@ public final class Context {
         }
         site.net = v.net();
         site.keep = v.keep();
+        layer.pmap.siteNet(site.pad, layer.pmap.siteNetOf(site.pad), site.net);
         layer.pmap.padNet.put(site.pad, site.net);
+        layer.pmap.viaNet(site.verts, site.net);
       }
       layer.paths = new LinkedHashMap<>();
       for (var e : layer.state.wirePath.entrySet()) {

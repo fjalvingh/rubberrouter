@@ -554,10 +554,13 @@ public final class Sites {
   private static void register(PlanarMap pmap, Site site, double[][] holeXy) {
     int[] p = site.verts;
     int[] hole = site.hole;
+    int was = pmap.siteNetOf(site.pad);
     pmap.sites.put(site.pad, site);
+    pmap.siteNet(site.pad, was, site.net);
     pmap.padEdges.put(site.pad, new ArrayList<>(List.of(hole[0], hole[1], hole[2])));
     pmap.padCentre.put(site.pad, site.centre);
     pmap.padNet.put(site.pad, site.net);
+    pmap.viaNet(p, site.net);
     pmap.padRadius.put(site.pad, Geo.hypot(holeXy[0][0] - site.centre[0], holeXy[0][1] - site.centre[1]));
     pmap.padObs.put(site.pad, site.obstacle);
     for (int i = 0; i < 3; i++) {
@@ -575,10 +578,12 @@ public final class Sites {
   }
 
   private static void unregister(PlanarMap pmap, Site site) {
+    pmap.siteNet(site.pad, pmap.siteNetOf(site.pad), PlanarMap.NO_SITE);
     pmap.sites.remove(site.pad);
     pmap.padEdges.remove(site.pad);
     pmap.padCentre.remove(site.pad);
     pmap.padNet.remove(site.pad);
+    pmap.viaNet(site.verts, -1);
     pmap.padRadius.remove(site.pad);
     pmap.padObs.remove(site.pad);
     for (int v : site.verts) {
@@ -2097,7 +2102,9 @@ public final class Sites {
     }
     site.net = net;
     site.keep = keep;
+    pmap.siteNet(site.pad, pmap.siteNetOf(site.pad), pmap.sites.containsKey(site.pad) ? net : PlanarMap.NO_SITE);
     pmap.padNet.put(site.pad, net);
+    pmap.viaNet(site.verts, net);
     pmap.changes++;
     List<Integer> edges = spokesAndHole(site);
     // what passes it keeps another distance, what ends on it is of another net

@@ -7,6 +7,7 @@ import org.locationtech.jts.geom.CoordinateSequence;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineString;
+import org.locationtech.jts.geom.Polygon;
 import org.locationtech.jts.index.strtree.STRtree;
 
 /** The spatial queries the router needs: what is near, within a distance, or intersecting. */
@@ -65,7 +66,7 @@ public final class Spatial {
     /**
      * {@link #dwithin(Geometry, double)}, of the geometries from index {@code from} on only (a
      * caller that wants each pair once asks for those after its own). For a line, what {@link
-     * Spatial#apart} rules out is not measured: the answer is the same.
+     * Spatial#near} knows is not measured: the answer is the same.
      */
     public int[] dwithin(Geometry g, double d, int from) {
       int[] cand = candidates(g, d);
@@ -77,10 +78,8 @@ public final class Spatial {
           continue;
         }
         Geometry o = geoms.get(i);
-        if (line != null && apart(line, o, d)) {
-          continue;
-        }
-        if (g.isWithinDistance(o, d)) {
+        int near = line != null ? near(line, o, d) : 0;
+        if (near > 0 || (near == 0 && g.isWithinDistance(o, d))) {
           out[n++] = i;
         }
       }
@@ -123,29 +122,48 @@ public final class Spatial {
   }
 
   /**
-   * Whether line {@code a} is surely farther than {@code d} from {@code b}: true only when a lower
-   * bound of their distance exceeds d by more than any rounding (1e-9), so that {@code
-   * a.isWithinDistance(b, d)} is false; false says nothing. The bound is the least distance of a's
-   * segments to b's segments (b a line) or to b's bounding rectangle (anything else), in plain
-   * arithmetic with no allocation: the check of a drawing asks this of every pair of traces and of
-   * every trace and pad whose bounds come near, and nearly all of them are far apart (measured
-   * 2026-12-06: 15 to 20 % of a bench run was JTS measuring those in full).
+   * Whether line {@code a} is surely farther than {@code d} from {@code b}: {@link #near} says so. False says
+   * nothing.
    */
   public static boolean apart(LineString a, Geometry b, double d) {
+    return near(a, b, d) < 0;
+  }
+
+  /**
+   * What plain arithmetic knows of {@code a.isWithinDistance(b, d)}: -1 it is surely false, 1 it is
+   * surely true, 0 not known (ask JTS). Sure means by more than any rounding (1e-9): a lower bound of
+   * the distance exceeds d by that, or a distance between two of their segments is under d by that.
+   * The bound is the least distance of a's segments to b's segments (b a line), to the segments of
+   * b's outline (b a polygon: a line that comes near no segment of the outline lies outside it all
+   * along, or inside it all along, which its first point tells; inside a polygon with holes nothing
+   * is known) or to b's bounding rectangle (anything else: never surely within). No allocation: the
+   * check of a drawing asks this of every pair of traces and of every trace and pad whose bounds
+   * come near, and nearly all of them are far apart (measured 2026-12-06: 15 to 20 % of a bench run
+   * was JTS measuring those in full; 2026-12-26: 10 % of ulx3s was JTS measuring traces against
+   * pads whose rectangle is near).
+   */
+  public static int near(LineString a, Geometry b, double d) {
     Envelope eb = b.getEnvelopeInternal();
     CoordinateSequence ca = a.getCoordinateSequence();
     int na = ca.size();
     if (na < 2 || eb.isNull() || !(d >= 0.0)) {
-      return false;
+      return 0;
     }
     double lim = d + 1e-9 + 1e-12 * d;
     double lim2 = lim * lim;
+    double sure = d - 1e-9 - 1e-12 * d; // (a distance under this is within d whoever measures it)
     double bx0 = eb.getMinX();
     double by0 = eb.getMinY();
     double bx1 = eb.getMaxX();
     double by1 = eb.getMaxY();
     CoordinateSequence cb = b instanceof LineString l && l.getNumPoints() >= 2 ? l.getCoordinateSequence() : null;
+    Polygon area = null; // b a polygon, cb its outline
+    if (cb == null && b instanceof Polygon poly && poly.getExteriorRing().getNumPoints() >= 4) {
+      cb = poly.getExteriorRing().getCoordinateSequence();
+      area = poly;
+    }
     int nb = cb == null ? 0 : cb.size();
+    boolean known = true; // no pair of segments yet that only JTS can judge
     double px = ca.getX(0);
     double py = ca.getY(0);
     for (int i = 1; i < na; i++) {
@@ -160,7 +178,7 @@ public final class Spatial {
       if (!(gx * gx + gy * gy > lim2)) { // this segment's bounds come near b's (or a NaN: not ruled out)
         if (cb == null) {
           if (!(segBox(px, py, qx, qy, bx0, by0, bx1, by1) > lim)) {
-            return false;
+            return 0;
           }
         } else {
           double rx = cb.getX(0);
@@ -170,8 +188,14 @@ public final class Spatial {
             double sy = cb.getY(j);
             double hx = Math.max(0.0, Math.max(Math.min(rx, sx) - x1, x0 - Math.max(rx, sx)));
             double hy = Math.max(0.0, Math.max(Math.min(ry, sy) - y1, y0 - Math.max(ry, sy)));
-            if (!(hx * hx + hy * hy > lim2) && !(segSeg(px, py, qx, qy, rx, ry, sx, sy) > lim)) {
-              return false;
+            if (!(hx * hx + hy * hy > lim2)) {
+              double dist = segSeg(px, py, qx, qy, rx, ry, sx, sy);
+              if (dist < sure) {
+                return 1;
+              }
+              if (!(dist > lim)) {
+                known = false;
+              }
             }
             rx = sx;
             ry = sy;
@@ -181,7 +205,41 @@ public final class Spatial {
       px = qx;
       py = qy;
     }
-    return true;
+    if (!known) {
+      return 0;
+    }
+    if (area == null || outside(ca.getX(0), ca.getY(0), cb, bx0, by0, bx1, by1)) {
+      return -1;
+    }
+    // inside the outline, and more than d from it: in the copper, unless in a hole or as good as on the bounds
+    double x = ca.getX(0);
+    double y = ca.getY(0);
+    return area.getNumInteriorRing() == 0 && x > bx0 && x < bx1 && y > by0 && y < by1 ? 1 : 0;
+  }
+
+  /**
+   * Whether the point lies outside the ring (closed: its last point is its first), for a point
+   * that is not on it nor as good as: the crossings of the ray to the right are counted. A point
+   * outside the ring's bounds is outside without counting.
+   */
+  private static boolean outside(double x, double y, CoordinateSequence ring, double x0, double y0, double x1, double y1) {
+    if (!(x >= x0 && x <= x1 && y >= y0 && y <= y1)) {
+      return x < x0 || x > x1 || y < y0 || y > y1; // (a NaN: not known to be outside)
+    }
+    boolean in = false;
+    int n = ring.size();
+    double rx = ring.getX(0);
+    double ry = ring.getY(0);
+    for (int j = 1; j < n; j++) {
+      double sx = ring.getX(j);
+      double sy = ring.getY(j);
+      if ((ry > y) != (sy > y) && x < rx + (y - ry) * (sx - rx) / (sy - ry)) {
+        in = !in;
+      }
+      rx = sx;
+      ry = sy;
+    }
+    return !in;
   }
 
   /** The distance of segment pq to the rectangle (0 where it touches or enters it). */

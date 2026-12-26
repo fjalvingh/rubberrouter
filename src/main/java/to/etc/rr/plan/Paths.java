@@ -145,7 +145,9 @@ public final class Paths {
 
   /**
    * What {@link #locate} keeps on the map: the triangles sorted into cells, each cell a chain of
-   * nodes. Kept up to date triangle by triangle: a via site made, moved or taken out changes a
+   * nodes. A triangle is in the cells it reaches into, not in all its corners span (a long thin one
+   * across the board would be in every cell of the rectangle around it, and every point looked up
+   * there walks past it). Kept up to date triangle by triangle: a via site made, moved or taken out changes a
    * handful of triangles, and sorting all of them again for that took a sixth of a run.
    */
   private static final class LocateGrid {
@@ -164,8 +166,13 @@ public final class Paths {
     int free = -1;
     int used = 0;
 
-    /** Per triangle the cells it is in: i0, i1, j0, j1 (i0 > i1 or j0 > j1: none). */
-    int[] reg = new int[0];
+    /** Per node its cell, and the next node of its triangle. */
+    int[] cellOf = new int[0];
+
+    int[] triNext = new int[0];
+
+    /** Per triangle the first of its nodes (-1: it is in no cell). */
+    int[] triHead = new int[0];
 
     /** Per edge the triangles it had when last seen. */
     int[] edgeT = new int[0];
@@ -175,6 +182,7 @@ public final class Paths {
 
     int[] dirty = new int[64];
 
+    /** The cells the corners of triangle t span: i0, i1, j0, j1 (i0 > i1 or j0 > j1: none). */
     void range(PlanarMap pmap, int t, int[] out) {
       int a = pmap.triV[3 * t];
       int b = pmap.triV[3 * t + 1];
@@ -187,47 +195,73 @@ public final class Paths {
       out[3] = Math.min((int) Math.floor((Math.max(vy[a], Math.max(vy[b], vy[c])) - y0) / cell), ny - 1);
     }
 
-    void take(int t) {
-      if (4 * t + 3 >= reg.length) {
-        return;
-      }
-      for (int i = reg[4 * t]; i <= reg[4 * t + 1]; i++) {
-        for (int j = reg[4 * t + 2]; j <= reg[4 * t + 3]; j++) {
-          int c = i * ny + j;
-          int before = -1;
-          int node = head[c];
-          while (tri[node] != t) {
-            before = node;
-            node = next[node];
-          }
-          if (before < 0) {
-            head[c] = next[node];
-          } else {
-            next[before] = next[node];
-          }
-          next[node] = free;
-          free = node;
+    /**
+     * Whether no point of cell (i, j) can pass {@link #locate}'s test for triangle t: the whole
+     * cell, taken a little larger than it is, lies on the outer side of one of the sides. The test
+     * is {@code locate}'s own expression, at the corner of the cell where it is largest; the
+     * margin of the cell is far more than the rounding of that expression, so a triangle is never
+     * left out of a cell in which {@code locate} would have found it.
+     */
+    boolean misses(PlanarMap pmap, int t, int i, int j) {
+      int[] triV = pmap.triV;
+      double[] vx = pmap.vx;
+      double[] vy = pmap.vy;
+      double margin = 1e-6 * cell;
+      double lowX = x0 + i * cell - margin;
+      double highX = x0 + (i + 1) * cell + margin;
+      double lowY = y0 + j * cell - margin;
+      double highY = y0 + (j + 1) * cell + margin;
+      for (int k = 0; k < 3; k++) {
+        int a = triV[3 * t + (k + 1) % 3];
+        int c = triV[3 * t + (k + 2) % 3];
+        double dx = vx[c] - vx[a];
+        double dy = vy[c] - vy[a];
+        double x = dy >= 0 ? lowX : highX;
+        double y = dx >= 0 ? highY : lowY;
+        if (dx * (y - vy[a]) - dy * (x - vx[a]) < -1e-12) {
+          return true;
         }
       }
-      reg[4 * t] = 0;
-      reg[4 * t + 1] = -1;
+      return false;
+    }
+
+    void take(int t) {
+      if (t >= triHead.length) {
+        return;
+      }
+      for (int mine = triHead[t]; mine >= 0; ) {
+        int c = cellOf[mine];
+        int before = -1;
+        int node = head[c];
+        while (node != mine) {
+          before = node;
+          node = next[node];
+        }
+        if (before < 0) {
+          head[c] = next[node];
+        } else {
+          next[before] = next[node];
+        }
+        int after = triNext[mine];
+        next[mine] = free;
+        free = mine;
+        mine = after;
+      }
+      triHead[t] = -1;
     }
 
     void put(PlanarMap pmap, int t, int[] r) {
-      if (4 * t + 3 >= reg.length) {
-        int had = reg.length;
-        reg = Arrays.copyOf(reg, Math.max(4 * (t + 1), 2 * had));
-        for (int k = had; k < reg.length; k += 4) {
-          reg[k] = 0;
-          reg[k + 1] = -1;
-          reg[k + 2] = 0;
-          reg[k + 3] = -1;
-        }
+      if (t >= triHead.length) {
+        int had = triHead.length;
+        triHead = Arrays.copyOf(triHead, Math.max(t + 1, 2 * had));
+        Arrays.fill(triHead, had, triHead.length, -1);
       }
       range(pmap, t, r);
-      System.arraycopy(r, 0, reg, 4 * t, 4);
       for (int i = r[0]; i <= r[1]; i++) {
         for (int j = r[2]; j <= r[3]; j++) {
+          if (misses(pmap, t, i, j)) {
+            continue;
+          }
           int node = free;
           if (node >= 0) {
             free = next[node];
@@ -236,13 +270,18 @@ public final class Paths {
               int n = Math.max(1024, 2 * next.length);
               next = Arrays.copyOf(next, n);
               tri = Arrays.copyOf(tri, n);
+              cellOf = Arrays.copyOf(cellOf, n);
+              triNext = Arrays.copyOf(triNext, n);
             }
             node = used++;
           }
           int c = i * ny + j;
           tri[node] = t;
+          cellOf[node] = c;
           next[node] = head[c];
           head[c] = node;
+          triNext[node] = triHead[t];
+          triHead[t] = node;
         }
       }
     }
@@ -288,7 +327,7 @@ public final class Paths {
         }
         for (int k = 0; k < n; k++) {
           int t = dirty[k];
-          if (t >= 0 && t < pmap.numTriangles && (4 * t + 3 >= reg.length || reg[4 * t] > reg[4 * t + 1])) {
+          if (t >= 0 && t < pmap.numTriangles && (t >= triHead.length || triHead[t] < 0)) {
             put(pmap, t, r);
           }
         }
@@ -297,15 +336,28 @@ public final class Paths {
       pmap.movedEdges.clear();
       pmap.movedMany = false;
       if (checkLocate) {
+        // Every triangle is in the cells a fresh sorting gives it: the same cells in the same order
+        // (a triangle's nodes are chained last first).
         for (int t = 0; t < pmap.numTriangles; t++) {
           range(pmap, t, r);
-          boolean none = r[0] > r[1] || r[2] > r[3];
-          boolean had = 4 * t + 3 < reg.length && reg[4 * t] <= reg[4 * t + 1] && reg[4 * t + 2] <= reg[4 * t + 3];
-          if (none != !had
-              || (had && (r[0] != reg[4 * t] || r[1] != reg[4 * t + 1] || r[2] != reg[4 * t + 2] || r[3] != reg[4 * t + 3]))) {
+          int node = t < triHead.length ? triHead[t] : -1;
+          for (int i = r[1]; i >= r[0]; i--) {
+            for (int j = r[3]; j >= r[2]; j--) {
+              if (misses(pmap, t, i, j)) {
+                continue;
+              }
+              if (node < 0 || cellOf[node] != i * ny + j || tri[node] != t) {
+                throw new IllegalStateException(
+                    "the cells of triangle " + t + " are out of date: cell " + i + ", " + j + " of "
+                        + Arrays.toString(r) + " is not kept");
+              }
+              node = triNext[node];
+            }
+          }
+          if (node >= 0) {
             throw new IllegalStateException(
-                "the cells of triangle " + t + " are out of date: " + Arrays.toString(r)
-                    + ", kept " + (had ? Arrays.toString(Arrays.copyOfRange(reg, 4 * t, 4 * t + 4)) : "none"));
+                "the cells of triangle " + t + " are out of date: it is kept in cell " + cellOf[node] / ny + ", "
+                    + cellOf[node] % ny + ", outside " + Arrays.toString(r));
           }
         }
       }
@@ -354,6 +406,42 @@ public final class Paths {
     return out;
   }
 
+  /**
+   * What {@link #locate} must give, the slow way and without the cells' chains: of all triangles
+   * whose corners span the point's cell, the lowest that passes the test. For the tests.
+   */
+  static int[] locatePlain(PlanarMap pmap, double[] px, double[] py) {
+    int[] out = new int[px.length];
+    LocateGrid grid = grid(pmap);
+    int[] r = new int[4];
+    for (int n = 0; n < px.length; n++) {
+      out[n] = -1;
+      double fi = Math.floor((px[n] - grid.x0) / grid.cell);
+      double fj = Math.floor((py[n] - grid.y0) / grid.cell);
+      if (fi < 0 || fj < 0 || fi >= grid.nx || fj >= grid.ny) {
+        continue;
+      }
+      for (int t = 0; t < pmap.numTriangles && out[n] < 0; t++) {
+        grid.range(pmap, t, r);
+        if (fi < r[0] || fi > r[1] || fj < r[2] || fj > r[3]) {
+          continue;
+        }
+        boolean inside = true;
+        for (int k = 0; k < 3 && inside; k++) {
+          int a = pmap.triV[3 * t + (k + 1) % 3];
+          int c = pmap.triV[3 * t + (k + 2) % 3];
+          inside =
+              !((pmap.vx[c] - pmap.vx[a]) * (py[n] - pmap.vy[a]) - (pmap.vy[c] - pmap.vy[a]) * (px[n] - pmap.vx[a])
+                  < -1e-12);
+        }
+        if (inside) {
+          out[n] = t;
+        }
+      }
+    }
+    return out;
+  }
+
   /** The grid of {@link #locate}, up to date with the map. */
   private static LocateGrid grid(PlanarMap pmap) {
     LocateGrid grid = (LocateGrid) pmap.attached.get("_locate_grid");
@@ -395,6 +483,50 @@ public final class Paths {
     }
   }
 
+  /** The vias among a list of pads, each with its centre: what {@link #viaPads} keeps. */
+  record ViaPads(List<Pad> of, int size, Pad[] pad, double[][] centre) {}
+
+  /** For the tests: every {@link #viaPads} compares what is kept with what the pads give now. */
+  static boolean checkViaPads = false;
+
+  /**
+   * The board's vias with their centres, worked out once for the board's list of pads: a search
+   * asks for them every time it may change layer, and a pad works its centre out from its shape.
+   * The centres are shared: read them only.
+   */
+  static ViaPads viaPads(Context ctx) {
+    List<Pad> pads = ctx.board.pads;
+    ViaPads kept = ctx.viaPads;
+    if (kept == null || kept.of() != pads || kept.size() != pads.size()) {
+      kept = viaPadsOf(pads);
+      ctx.viaPads = kept;
+    } else if (checkViaPads) {
+      ViaPads now = viaPadsOf(pads);
+      boolean same = now.pad().length == kept.pad().length;
+      for (int i = 0; same && i < now.pad().length; i++) {
+        same = now.pad()[i] == kept.pad()[i] && Arrays.equals(now.centre()[i], kept.centre()[i]);
+      }
+      if (!same) {
+        throw new IllegalStateException("the kept vias of the board are not the ones its pads give now");
+      }
+    }
+    return kept;
+  }
+
+  private static ViaPads viaPadsOf(List<Pad> pads) {
+    List<Pad> vias = new ArrayList<>();
+    for (Pad p : pads) {
+      if (p.isVia) {
+        vias.add(p);
+      }
+    }
+    double[][] centre = new double[vias.size()][];
+    for (int i = 0; i < centre.length; i++) {
+      centre[i] = vias.get(i).centre();
+    }
+    return new ViaPads(pads, pads.size(), vias.toArray(new Pad[0]), centre);
+  }
+
   /**
    * The points a new via must keep its distance from: the vias there are, and {@code struck}. In
    * order of x.
@@ -409,6 +541,7 @@ public final class Paths {
    */
   static double[][] taken(Context ctx, List<double[]> struck, int net) {
     List<double[]> pts = new ArrayList<>();
+    ViaPads vias = viaPads(ctx);
     boolean own = to.etc.rr.board.Rules.OWN_CLEARANCE_VIAS && net >= 0 && !X_VIA_APART;
     if (X_VIA_APART) {
       // {x, y, by how much its radius is less than the largest via's}: a via of a net whose via is
@@ -420,12 +553,11 @@ public final class Paths {
           pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, (largest - rules.viaDiameter(s.net)) / 2.0)});
         }
       }
-      for (Pad p : ctx.board.pads) {
-        if (p.isVia) {
-          double[] c = p.centre();
-          // (a via whose size is not known as a circle: taken for the largest, as before)
-          pts.add(new double[] {c[0], c[1], p.radius == null ? 0.0 : Math.max(0.0, largest / 2.0 - p.radius)});
-        }
+      for (int i = 0; i < vias.pad().length; i++) {
+        Pad p = vias.pad()[i];
+        double[] c = vias.centre()[i];
+        // (a via whose size is not known as a circle: taken for the largest, as before)
+        pts.add(new double[] {c[0], c[1], p.radius == null ? 0.0 : Math.max(0.0, largest / 2.0 - p.radius)});
       }
       for (double[] s : struck) {
         pts.add(new double[] {s[0], s[1], 0.0});
@@ -438,11 +570,9 @@ public final class Paths {
           pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, widest - rules.viaPair(net, s.net))});
         }
       }
-      for (Pad p : ctx.board.pads) {
-        if (p.isVia) {
-          double[] c = p.centre();
-          pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, p.netId))});
-        }
+      for (int i = 0; i < vias.pad().length; i++) {
+        double[] c = vias.centre()[i];
+        pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, vias.pad()[i].netId))});
       }
       for (double[] s : struck) {
         pts.add(new double[] {s[0], s[1], 0.0});
@@ -453,11 +583,7 @@ public final class Paths {
           pts.add(s.centre);
         }
       }
-      for (Pad p : ctx.board.pads) {
-        if (p.isVia) {
-          pts.add(p.centre());
-        }
-      }
+      pts.addAll(Arrays.asList(vias.centre()));
       pts.addAll(struck);
     }
     List<double[]> sorted = new ArrayList<>(pts);

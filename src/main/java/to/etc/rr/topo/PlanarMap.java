@@ -2,6 +2,7 @@ package to.etc.rr.topo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -9,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import org.locationtech.jts.geom.Geometry;
 import to.etc.rr.board.Board;
@@ -702,6 +704,7 @@ public final class PlanarMap {
       setCentroid(t);
     }
     padEdges = new LinkedHashMap<>();
+    vNet = null;
     for (int e = 0; e < numEdges; e++) {
       if (edgeKind[e] == TERMINAL) {
         padEdges.computeIfAbsent(edgeOwner[e], k -> new ArrayList<>()).add(e);
@@ -738,6 +741,7 @@ public final class PlanarMap {
       }
     }
     sites = new LinkedHashMap<>();
+    sitesOfNet = null;
     buildTransitions();
   }
 
@@ -862,6 +866,13 @@ public final class PlanarMap {
       vObs = Arrays.copyOf(vObs, cap);
       if (vBase != null) {
         vBase = Arrays.copyOf(vBase, cap);
+      }
+      int[] kept = vNet;
+      if (kept != null) {
+        int had = kept.length;
+        kept = Arrays.copyOf(kept, cap);
+        Arrays.fill(kept, had, cap, -1);
+        vNet = kept;
       }
     }
     if (e0 + ne > edgeLen.length) {
@@ -991,31 +1002,141 @@ public final class PlanarMap {
     return k < 0 ? null : kindShare[k];
   }
 
-  private record VertexNets(int changes, int[] net) {}
+  /**
+   * What {@link #vertexNets} gives, one entry for every vertex there is room for; null until it is
+   * asked for. Only a via site changes it after the map is built: {@link #viaNet} keeps it then.
+   */
+  private volatile int[] vNet;
+
+  /** For the tests: every {@link #vertexNets} compares the kept table with one worked out anew. */
+  static boolean checkVertexNets = false;
 
   /**
    * Per vertex, the net of the pad or via whose outline it is a corner of; -1: none, or copper of
-   * no net. Worked out again when the map has changed.
+   * no net. The table is the map's own and follows its changes: read it, and do not keep it past
+   * a change of the map. It may be longer than the vertices in use.
    */
   public int[] vertexNets() {
-    VertexNets kept = (VertexNets) attached.get("_vertex_nets");
-    if (kept == null || kept.changes() != changes || kept.net().length < numVertices) {
-      int[] net = new int[numVertices];
-      Arrays.fill(net, -1);
-      for (var e : padEdges.entrySet()) {
-        int n = padNet.getOrDefault(e.getKey(), -1);
-        if (n < 0) {
-          continue;
-        }
-        for (int edge : e.getValue()) {
-          net[edgeV[2 * edge]] = n;
-          net[edgeV[2 * edge + 1]] = n;
+    int[] net = vNet;
+    if (net == null) {
+      net = vertexNetsAnew();
+      vNet = net;
+    } else if (checkVertexNets) {
+      int[] anew = vertexNetsAnew();
+      for (int v = 0; v < numVertices; v++) {
+        if (net[v] != anew[v]) {
+          throw new IllegalStateException(
+              "the kept net of vertex " + v + " is " + net[v] + ", worked out anew it is " + anew[v]);
         }
       }
-      kept = new VertexNets(changes, net);
-      attached.put("_vertex_nets", kept);
     }
-    return kept.net();
+    return net;
+  }
+
+  private int[] vertexNetsAnew() {
+    int[] net = new int[vx.length];
+    Arrays.fill(net, -1);
+    for (var e : padEdges.entrySet()) {
+      int n = padNet.getOrDefault(e.getKey(), -1);
+      if (n < 0) {
+        continue;
+      }
+      for (int edge : e.getValue()) {
+        net[edgeV[2 * edge]] = n;
+        net[edgeV[2 * edge + 1]] = n;
+      }
+    }
+    return net;
+  }
+
+  /**
+   * The corners {@code verts} of a via site are of {@code net} from now on; below zero: the site
+   * sleeps or is gone. Called wherever a site enters or leaves the pads' tables or its net is set.
+   */
+  public void viaNet(int[] verts, int net) {
+    int[] kept = vNet;
+    if (kept != null) {
+      for (int v : verts) {
+        kept[v] = Math.max(net, -1);
+      }
+    }
+  }
+
+  /** For {@link #siteNet}: the pad is not, or was not, among the via sites. */
+  public static final int NO_SITE = Integer.MIN_VALUE;
+
+  /**
+   * What {@link #sitePads} gives, by net; null until it is asked for. A list in it is never
+   * changed: {@link #siteNet} puts another in its place.
+   */
+  private volatile Map<Integer, List<Integer>> sitesOfNet;
+
+  /** For the tests: every {@link #sitePads} compares what is kept with the sites gathered anew. */
+  static boolean checkSitePads = false;
+
+  /**
+   * The via sites of {@code net} on this map (-1: those asleep), in order of pad. The list stays
+   * as it is when the sites change: ask again after a change of the map.
+   */
+  public List<Integer> sitePads(int net) {
+    Map<Integer, List<Integer>> kept = sitesOfNet;
+    if (kept == null) {
+      kept = sitePadsAnew();
+      sitesOfNet = kept;
+    } else if (checkSitePads && !kept.equals(sitePadsAnew())) {
+      throw new IllegalStateException("the kept via sites by net are " + kept + ", gathered anew " + sitePadsAnew());
+    }
+    return kept.getOrDefault(net, List.of());
+  }
+
+  private Map<Integer, List<Integer>> sitePadsAnew() {
+    Map<Integer, List<Integer>> m = new HashMap<>();
+    for (int p : new TreeSet<>(sites.keySet())) {
+      m.computeIfAbsent(padNet.getOrDefault(p, -1), k -> new ArrayList<>()).add(p);
+    }
+    return m;
+  }
+
+  /**
+   * The via site {@code pad} had the net {@code was} and has {@code now} ({@link #NO_SITE}: it was
+   * not, or is no longer, among the sites). Called wherever a site enters or leaves the map's
+   * tables or its net is set, before or after the tables are changed.
+   */
+  public void siteNet(int pad, int was, int now) {
+    Map<Integer, List<Integer>> kept = sitesOfNet;
+    if (kept == null || was == now) {
+      return;
+    }
+    if (was != NO_SITE) {
+      List<Integer> less = new ArrayList<>(kept.getOrDefault(was, List.of()));
+      less.remove(Integer.valueOf(pad));
+      if (less.isEmpty()) {
+        kept.remove(was);
+      } else {
+        kept.put(was, less);
+      }
+    }
+    if (now != NO_SITE) {
+      List<Integer> had = kept.getOrDefault(now, List.of());
+      List<Integer> more = new ArrayList<>(had.size() + 1);
+      int i = 0;
+      while (i < had.size() && had.get(i) < pad) {
+        more.add(had.get(i++));
+      }
+      more.add(pad);
+      while (i < had.size()) {
+        if (had.get(i) != pad) {
+          more.add(had.get(i));
+        }
+        i++;
+      }
+      kept.put(now, more);
+    }
+  }
+
+  /** The net of the via site {@code pad} as the tables have it, for {@link #siteNet}. */
+  public int siteNetOf(int pad) {
+    return sites.containsKey(pad) ? padNet.getOrDefault(pad, -1) : NO_SITE;
   }
 
   /**
