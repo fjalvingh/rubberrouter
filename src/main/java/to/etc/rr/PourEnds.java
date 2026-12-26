@@ -22,7 +22,7 @@ import to.etc.rr.geom.Geo;
 import to.etc.rr.realize.LastCheck;
 
 /**
- * T69 ({@code -Dwe.pours.overlap=true} on): a trace that meets a pour of its net by a touch goes on into the pour, until
+ * T69 (the default since 2026-12-26; {@code -Dwe.pours.overlap=false} goes back): a trace that meets a pour of its net by a touch goes on into the pour, until
  * the two overlap over the trace's width, when the board is finished.
  *
  * <p>The CAD tool fills a zone on a trace layer after the routing and joins it to every trace of its net that touches
@@ -41,8 +41,8 @@ import to.etc.rr.realize.LastCheck;
 public final class PourEnds {
   private PourEnds() {}
 
-  /** Off unless {@code -Dwe.pours.overlap=true}. */
-  public static final boolean ON = Boolean.getBoolean("we.pours.overlap");
+  /** On (the default since 2026-12-26) unless {@code -Dwe.pours.overlap=false}. */
+  public static final boolean ON = !"false".equals(System.getProperty("we.pours.overlap"));
 
   /** mm: an overlap whose box is this much smaller across than the trace is wide is a touch. */
   static final double SLACK = 0.05;

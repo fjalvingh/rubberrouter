@@ -17,6 +17,9 @@ import sys
 
 import pcbnew
 
+# what was taken off the board, kept until the process ends
+TAKEN = []
+
 
 def main():
     pcb, dsn = sys.argv[1], sys.argv[2]
@@ -27,10 +30,13 @@ def main():
         if z.GetIsRuleArea() and not (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias() or z.GetDoNotAllowPads())
     ]
     names = sorted(set(z.GetZoneName() or "(unnamed)" for z in scoping))
-    for z in scoping:
+    teardrops = [z for z in board.Zones() if z.IsTeardropArea()]  # (KiCad exports each as a plane)
+    # An area taken off the board belongs to Python from then on, and must stay referenced to the end
+    # (TAKEN): when Python lets one go, the bindings can no longer tell what any other object of the
+    # board is, and the count of the pads below fails.
+    for z in scoping + teardrops:
         board.Remove(z)
-    for z in [z for z in board.Zones() if z.IsTeardropArea()]:
-        board.Remove(z)  # (KiCad exports each as a plane)
+        TAKEN.append(z)
     ok = pcbnew.ExportSpecctraDSN(board, dsn)
     pads = sum(len(list(f.Pads())) for f in board.GetFootprints())
     print(
@@ -44,4 +50,4 @@ def main():
 if __name__ == "__main__":
     rc = main()
     sys.stdout.flush()
-    os._exit(rc)  # (not through the interpreter's exit: the areas taken out would each be reported as a leak)
+    os._exit(rc)  # (not through the interpreter's exit, which would let go of the areas taken out)

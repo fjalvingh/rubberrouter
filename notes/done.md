@@ -14,6 +14,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T13](#t13) | 2026-12-22 | A real second BGA board; the boards still lacking were T43 |
 | [T14](#t14) | 2026-12-22 | `RouteSome` and the KiCad count as bench tools; part of T42 |
 | [T16](#t16) | 2026-12-25 | A wide trace keeps its width up to the pad: `we.widen`, the default |
+| [T17](#t17) | 2026-12-26 | The via-site cases: one more try round the finished copper, `we.lastTry`, the default |
 | [T22](#t22) | 2026-12-03 | The check and a pad's or class's own clearance under the default's |
 | [T27](#t27) | 2026-12-13 | Copper of a footprint between two pads of different nets that is no declared net tie |
 | [T28](#t28) | 2026-12-22 | The KiCad plugin (loose ends: T61) |
@@ -39,6 +40,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T71](#t71) | 2026-12-24 | KiCad's own teardrops, a choice in the plugin's dialog |
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
 | [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
+| [T85](#t85) | 2026-12-26 | A place left with fewer vias than its width asks is told: a warning a place in the report and the notes |
 
 ### T1
 
@@ -162,6 +164,15 @@ Earlier:
 
 **T16. Only if needed: an end not narrowed where nothing is near** (220eda2 done right): test the trace's real
 shape leaving the pad against the pads beside it.
+
+### T17
+
+- **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
+  them "no room for a via site at this point of the triangle" (`topo.Sites`).
+- **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
+- **Done (2026-12-26):** more tries for a via do not help. One more try at the very end, round the finished copper, is the default (`we.lastTry`, 2a2b179; `-Dwe.lastTry=false` leaves it out): on five whole mainboards 12 of the 60 connections open at the end are laid, two or three a run, KiCad no error, a pour never cut; the suite passes with it; the bench does not change (it lays nothing there); CPArti's first seed a draw.
+- **Left:** nothing of this item. Glasgow and CPArti's other seeds were not run (the user, 2026-12-26: decided on the mainboard's five seeds and the suite). 0086 is with T18.
+- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17"; 2026-12-24 21:39; `20-days-from-2026-12-26.md` 16:52.
 
 ### T22
 
@@ -588,6 +599,20 @@ Done 2026-12-24 (`Planes.count`, `Fanout.keptToPlane`). The text as it stood:
 - **Left:** a zone smaller than twice its pad is left out by the DSN reader (J1-39 and J1-40 of the board it was found on).
 - **See:** `18-review-3.md` 2026-12-24, 20:46 and 20:50.
 
+### T85
+
+Done 2026-12-26 (8496eb1; `plan.Stitch.Place`, `MainVias.warn`). The reviewer's TF6, asked for by the user: "a person using the router should get a clear note that there is a
+problem with that supply track in the sense that the required number of via's could not be placed."
+
+- **What:** where a wide net goes into its plane or changes layer and the vias its width asks do not fit, the router knew it and said one line by net and count on stderr, no place,
+  nothing in the notes.
+- **Done:** every place the pass looks at is handed back with the vias it has and those asked; a place left short is a warning in the report ("WARNING: N places have fewer vias
+  than the width of their trace asks", a line a place: net, pads, place, the counts, what of other nets is in the way or that its own copper has no room) and a remark in the notes;
+  the report has the sentence of the pass on the finished board beside the one of the step while the board is drawn. No routing changes: the bench byte for byte.
+- **Left:** what is in the way is the copper of other nets at the places tried; a place short for the board's edge or a keep-out says "no room beside it" with no name. The
+  reviewer's own board, where the socket's place is, has not been run with it.
+- **See:** `20-days-from-2026-12-26.md` 12:54 and 13:35; `docs/using` ("Fewer vias than a wide trace asks"); `~/rr-omnibone/day25/review/today-findings-1.md` TF6, D24.
+
 ## Earlier notes of items still open
 
 The whole text each had in `todo.md` on 2026-12-23, before that list was made short. What counts now is in
@@ -702,7 +727,7 @@ May be part of the mainboard's length ratio of 1.25.
 
 **T15. Later: junction replan**: lift every connection with a piece on a via, delete the via, plan them as a group.
 
-### T17 (open)
+### T17 (done 2026-12-26: the earlier notes)
 
 **T17. The via-site cases**: on Glasgow 22 of 54 open were "the via it needs does not fit", 7 of them "no room for
 a via site at this point of the triangle" (`topo.Sites`). Also 0086: a via's circle reaching into the channel

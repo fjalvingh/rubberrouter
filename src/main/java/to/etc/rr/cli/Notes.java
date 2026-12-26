@@ -412,6 +412,8 @@ public final class Notes {
     lines.put("poured", stats.poured);
     lines.put("powered", stats.powered);
     lines.put("stitched", stats.stitched);
+    lines.put("mainVias", stats.mainVias);
+    lines.put("viasShort", stats.viasShort);
     lines.put("viaOnPad", stats.viasOnPads);
     lines.put("", necked);
     lines.put("branched", stats.branched);

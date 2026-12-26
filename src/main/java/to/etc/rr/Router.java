@@ -77,6 +77,15 @@ import to.etc.rr.util.Num;
  */
 public final class Router {
   /**
+   * T68 ({@code -Dwe.pairs.leadsFree}, off, a trial): while the pairs are laid first, the leads from a pair's port to
+   * its pads do not pay for the lines of the other nets they cross ({@code pairs.others}). That price keeps the long
+   * way of a pair out of the other nets' way; a lead is a few millimetres among the pins of its own part, where every
+   * way crosses the neighbours' lines, and the price there sends it round instead (the mainboard's ETH_TRD0 at J1601:
+   * P's lead 10.9 mm round a pad where 3.8 mm between the two rows of pads would do).
+   */
+  static final boolean LEADS_FREE = Boolean.getBoolean("we.pairs.leadsFree");
+
+  /**
    * Settings of the raced variants: (search weighting, growth of the price of an over-full gate per
    * round). Variant 0 is the plain configuration. No two are alike: the seed by itself changes
    * nothing (measured, 22), so a variant that repeats another's settings repeats its routing.
@@ -331,7 +340,7 @@ public final class Router {
     if (MainVias.ON && options.stitch && !r.stopped) {
       r = MainVias.apply(board, r);
     }
-    // T69: a trace that meets a pour of its net by a touch goes on into it (PourEnds; -Dwe.pours.overlap=true)
+    // T69: a trace that meets a pour of its net by a touch goes on into it (PourEnds; -Dwe.pours.overlap=false goes back)
     if (PourEnds.ON && !r.stopped) {
       r = PourEnds.apply(board, r);
     }
@@ -587,6 +596,10 @@ public final class Router {
           }
         }
         l.pmap.others = on.isEmpty() ? null : new to.etc.rr.topo.Others(on, each);
+        if (l.pmap.others != null && LEADS_FREE && joinedPairs != null) {
+          // (the nets made for the leads: from each port to the pads of its side, PairNets.join)
+          l.pmap.others.free = Set.copyOf(joinedPairs.realNet().keySet());
+        }
       }
     }
     Context ctx =
@@ -937,6 +950,11 @@ public final class Router {
         vias.addAll(st.vias());
       }
       stitched = st.said();
+      for (Stitch.Place p : st.places()) { // (a place left short: told as a warning, MainVias.warn; counted anew there when the board is finished)
+        if (p.got() < p.want()) {
+          remarks.add(MainVias.remark(work, p));
+        }
+      }
       Map<Integer, List<Pad>> byNet = new java.util.TreeMap<>();
       for (Pad v : st.vias()) {
         byNet.computeIfAbsent(v.netId, k -> new ArrayList<>()).add(v);
@@ -1224,6 +1242,7 @@ public final class Router {
     remarks.addAll(partRemarks("brokenOut", backed, board));
     remarks.addAll(partRemarks("dogboned", boned, board));
     stats.remarks = List.copyOf(remarks);
+    MainVias.count(stats);
     int first = 0;
     for (Pad p : work.pads) {
       first += p.isVia && p.fanout && p.boneOf >= 0 ? 1 : 0;
@@ -1432,7 +1451,7 @@ public final class Router {
         }
       }
       int bit = l.area("neck-down of " + c.reference, shape, null);
-      l.ends.put(bit, new Locals.End(Set.copyOf(own), width));
+      l.ends.put(bit, new Locals.End(Set.copyOf(own), width, true));
       parts.add(c.reference + " to " + Num.g(width) + " mm");
       remarks.add(
           RoutingResult.Remark.of(
@@ -2009,7 +2028,7 @@ public final class Router {
   static final double SAME = 0.9;
 
   /**
-   * T78 ({@code -Dwe.ends.toNeck=true} on): a part most of whose pads are only pinched is left to its neck. A pad as wide
+   * T78 (the default since 2026-12-26; {@code -Dwe.ends.toNeck=false} goes back): a part most of whose pads are only pinched is left to its neck. A pad as wide
    * as the trace, with its neighbours at the clearance exactly, gets an end area a few hundredths narrower than the
    * trace; then no pad of the part counts as shut in, and {@link #neckShut} does not neck the part inside its courtyard,
    * which gives more: the nets are narrow under the part too, where their vias stand (two rp2040-devboards with the chip
@@ -2017,7 +2036,7 @@ public final class Router {
    * courtyard, {@link #NECK_SHARE} of whose pads are such, get no end area ({@link #leftToNeck}); those that no neck
    * narrows enough after all get theirs then ({@link #notNecked}).
    */
-  static final boolean ENDS_TO_NECK = "true".equals(System.getProperty("we.ends.toNeck"));
+  static final boolean ENDS_TO_NECK = !"false".equals(System.getProperty("we.ends.toNeck"));
 
   /** The share of a part's pads that must be only pinched for the part to be left to its neck ({@link #ENDS_TO_NECK}). */
   static final double NECK_SHARE = 0.5;

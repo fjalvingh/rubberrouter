@@ -12,6 +12,8 @@
 #   vias, length   all of the board's; "alike": only over the nets that both programs complete and that have no
 #            zone (a net with a pour can be joined by the pour or by traces, and a net left open has no length to compare)
 #   time, cpu, memory   from /usr/bin/time
+#   failed   the program ended with an error and left no session; (stopped): Freerouting ended by a time limit, its own of twelve
+#            hours or compare.sh's FRLIMIT, and wrote the session it had; "-": not run on that board, or not done yet
 import collections, concurrent.futures, json, multiprocessing, os, re, subprocess, sys
 args = sys.argv[1:]; dump = None
 
@@ -26,28 +28,34 @@ def page(files):
     err = lambda r: ', '.join(f'{c}{" or more" if t in r["capped"] else ""} {t.replace("_", " ")}' for t, c in sorted(r['errors'].items()))
     opened = lambda r: f"{r['open']}" + (f" ({r['openSignal']})" if r['open'] else '')
     order = sorted(d, key=lambda n: d[n]['rr']['needed'])
+    # (a program that was not run on a board, or is not done, gives "-"; one that left no session "failed")
+    cell = lambda n, p, f: '-' if p not in d[n] else 'failed' if 'failed' in d[n][p] else f(d[n][p])
+    took = lambda r: hms(r['wall']) + (' (stopped)' if r.get('stopped') else '')
     print('Open connections and time:\n')
     pad('Board', 'Layers', 'Connections', 'Open: rr', 'Open: Freerouting', 'Time: rr', 'Time: Freerouting'); pad('---', *['---:'] * 6)
     for n in order:
-        a, c = d[n]['rr'], d[n]['fr']
-        pad(n, a['layers'], a['needed'], opened(a), opened(c), hms(a['wall']), hms(c['wall']))
+        a = d[n]['rr']
+        pad(n, a['layers'], a['needed'], opened(a), cell(n, 'fr', opened), took(a), cell(n, 'fr', took))
     print('\nMemory:\n'); pad('Board', 'rr', 'Freerouting'); pad('---', '---:', '---:')
-    for n in order: pad(n, *[f"{d[n][p]['gb']:.1f} GB" for p in ('rr', 'fr')])
+    for n in order: pad(n, *[cell(n, p, lambda r: f"{r['gb']:.1f} GB") for p in ('rr', 'fr')])
     print('\nErrors:\n'); pad('Board', 'rr', 'Freerouting', 'Freerouting at its defaults'); pad(*['---'] * 4)
-    for n in order: pad(n, *[', '.join(x for x in (err(d[n][p]), f"{d[n][p]['starved']} starved thermal" if d[n][p]['starved'] else '') if x) or 'none' if p in d[n] else '-' for p in ('rr', 'fr', 'frd')])
+    for n in order: pad(n, *[cell(n, p, lambda r: ', '.join(x for x in (err(r), f"{r['starved']} starved thermal" if r['starved'] else '') if x) or 'none') for p in ('rr', 'fr', 'frd')])
     print('\nLength and vias, alike nets:\n')
     pad('Board', 'Nets', 'Length: rr', 'Length: Freerouting', 'Vias: rr', 'Vias: Freerouting', 'All vias: rr', 'All vias: Freerouting'); pad('---', *['---:'] * 7)
     for n in order:
-        a, c = d[n]['rr'], d[n]['fr']; x, y = a['alike'], c['alike']
-        pad(n, x['nets'], f"{x['length']:.0f} mm", f"{y['length']:.0f} mm", x['vias'], y['vias'], a['vias'], c['vias'])
+        a, c = d[n]['rr'], d[n].get('fr', {}); x, y = a.get('alike'), c.get('alike')
+        if x: pad(n, x['nets'], f"{x['length']:.0f} mm", f"{y['length']:.0f} mm", x['vias'], y['vias'], a['vias'], c['vias'])
+        else: pad(n, '-', '-', '-', '-', '-', a['vias'], cell(n, 'fr', lambda r: r['vias']))
     print('\nNarrower than the class width:\n'); pad('Board', 'rr', 'Freerouting'); pad('---', '---:', '---:')
-    for n in order: pad(n, *[f"{d[n][p]['narrow']:.0f} mm, {100 * d[n][p]['narrow'] / d[n][p]['length']:.0f} %" for p in ('rr', 'fr')])
+    for n in order: pad(n, *[cell(n, p, lambda r: f"{r['narrow']:.0f} mm, {100 * r['narrow'] / r['length']:.0f} %") for p in ('rr', 'fr')])
     print('\nFreerouting at its defaults:\n'); pad('Board', 'Open', 'Vias', 'Length', 'Time'); pad('---', *['---:'] * 4)
     for n in order:
-        if 'frd' in d[n]: r = d[n]['frd']; pad(n, opened(r), r['vias'], f"{r['length']:.0f} mm", hms(r['wall']))
+        if 'frd' in d[n] and 'failed' not in d[n]['frd']: r = d[n]['frd']; pad(n, opened(r), r['vias'], f"{r['length']:.0f} mm", took(r))
     for n in d:
         for p, r in d[n].items():
             if r['slept'] > 1: print(f'NOT VALID, the machine slept: {n} {p}')
+            if 'failed' in r: print(f"failed: {n} {p}: {r['failed']}")
+            elif r.get('stopped'): print(f"stopped by its time limit of {r['limit']}: {n} {p}")
 
 
 if args and args[0] == '--page': page(args[1:]); sys.exit()
@@ -77,8 +85,18 @@ def measure(board, prog):
     d = f'{out}/{board}/{prog}'; k = f'{d}/kicad'; r = {}
     t = open(f'{d}/time.txt').read()
     get = lambda what: re.search(re.escape(what) + r'.*?: ([\d:.]+)\n', t).group(1)
-    m = re.search(r'slept: (\d+) s', open(f'{d}/run.txt').read()); r['slept'] = int(m.group(1)) if m else 0
+    run = open(f'{d}/run.txt').read()
+    m = re.search(r'slept: (\d+) s', run); r['slept'] = int(m.group(1)) if m else 0
     r['wall'] = seconds(re.search(r'Elapsed.*\): ([\d:.]+)\n', t).group(1))
+    # (a run that ended with an error and left no session: Freerouting on a board it cannot take)
+    m = re.search(r'^exit (\d+)', run, re.M)
+    if m and m.group(1) != '0' and not os.path.exists(f'{d}/{board}.ses'):
+        e = re.search(r'^(?:Exception in thread .*?|)(java\.\S+(?:Exception|Error)[^\n]*)', open(f'{d}/{board}.log', errors='replace').read(), re.M)
+        r['failed'] = f"exit {m.group(1)} after {hms(r['wall'])}" + (f", {e.group(1)}" if e else ''); return r
+    # (Freerouting stopped by a time limit, its own of twelve hours or the one given it, writes the session it has)
+    if prog != 'rr':
+        m = re.search(r'^time limit: (\S+)', run, re.M); r['limit'] = m.group(1) if m else '12:00:00'
+        r['stopped'] = 'finished with state: TIMED_OUT' in open(f'{d}/{board}.log', errors='replace').read()
     r['cpu'] = float(get('User time (seconds)')) + float(get('System time (seconds)'))
     r['gb'] = int(get('Maximum resident set size (kbytes)')) / 1e6
     m = re.search(r'ratsnest (\d+) connections, (\d+) open', open(f'{k}/conn.txt').read())
@@ -128,7 +146,7 @@ for n in names:
         r = got.get((n, p))
         if isinstance(r, dict): all_[n][p] = r
         elif r: print(f'{n} {p}: no result ({r})', file=sys.stderr)
-    if 'rr' in all_[n] and 'fr' in all_[n]:
+    if 'rr' in all_[n] and 'fr' in all_[n] and 'failed' not in all_[n]['fr']:
         a, c = all_[n]['rr'], all_[n]['fr']
         both = (set(a['nets']) | set(c['nets'])) - set(a['openNets']) - set(c['openNets']) - set(a['zoned']) - set(c['zoned'])
         for r in (a, c):
@@ -137,11 +155,12 @@ who = {'rr': 'RubberRouter', 'fr': 'Freerouting', 'frd': 'Freerouting, defaults'
 print('| Board | | Open (signals) | Errors | Starved | Vias | Length, mm | Alike: nets, vias, mm | Time | CPU | Memory |\n|---|---|---|---|---|---|---|---|---|---|---|')
 for n, d in all_.items():
     for p, r in d.items():
+        if 'failed' in r: print(f"| {n} | {who[p]} | failed: {r['failed']} | | | | | | {hms(r['wall'])} | | |"); continue
         e = ', '.join(f'{c}{"+" if t in r["capped"] else ""} {t}' for t, c in sorted(r['errors'].items())) or '0'
         al = r.get('alike'); al = f"{al['nets']}, {al['vias']}, {al['length']:.0f}" if al else '-'
-        print(f"| {n} ({r['layers']}) | {who[p]} | {r['open']} of {r['needed']} ({r['openSignal']}) | {e} | {r['starved']} | {r['vias']} | {r['length']:.0f} | {al} | {hms(r['wall'])}{' NOT VALID, the machine slept' if r['slept'] > 1 else ''} | {hms(r['cpu'])} | {r['gb']:.1f} GB |")
+        print(f"| {n} ({r['layers']}) | {who[p]} | {r['open']} of {r['needed']} ({r['openSignal']}) | {e} | {r['starved']} | {r['vias']} | {r['length']:.0f} | {al} | {hms(r['wall'])}{' (stopped at its limit)' if r.get('stopped') else ''}{' NOT VALID, the machine slept' if r['slept'] > 1 else ''} | {hms(r['cpu'])} | {r['gb']:.1f} GB |")
 print()
 for n, d in all_.items():
     for p, r in d.items():
-        if r['pairs'] and 'no pair' not in r['pairs']: print(f'{n} {who[p]}: {r["pairs"]}')
+        if r.get('pairs') and 'no pair' not in r['pairs']: print(f'{n} {who[p]}: {r["pairs"]}')
 if dump: json.dump(all_, open(dump, 'w'), indent=1)

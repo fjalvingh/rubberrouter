@@ -92,7 +92,7 @@ public final class MainWindow {
 
   /**
    * The file the notes on the routing go to when it is brought back to {@link #sesPath} ({@code
-   * --notes PATH}, as {@code rr --notes} writes them), or null.
+   * --notes PATH}, or beside the session, as {@code rr} writes them), or null ({@code --no-notes}).
    */
   public String notesPath;
 

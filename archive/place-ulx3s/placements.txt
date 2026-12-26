@@ -1,0 +1,3 @@
+cap-s0 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7184 mm (read back 7184), 97 %, 5.02 s 841904 kB, import True misplaced 0
+cap-s1 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7338 mm (read back 7338), 99 %, 5.38 s 842452 kB, import True misplaced 0
+cap-s2 ulx3s: 191 taken, 191 placed, designer 7382 mm, rr 7290 mm (read back 7290), 98 %, 5.57 s 858320 kB, import True misplaced 0

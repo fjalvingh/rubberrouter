@@ -37,8 +37,42 @@ public final class Stitch {
   /** mm: how far inside the copper of each layer an added via's hole is kept. */
   static final double INSIDE = 0.05;
 
-  /** The vias added, and what was done ("" for nothing). */
-  public record Result(List<Pad> vias, String said) {}
+  /** The vias added, what was done ("" for nothing), and every place looked at ({@link Place}). */
+  public record Result(List<Pad> vias, String said, List<Place> places) {
+    Result(List<Pad> vias, String said) {
+      this(vias, said, List.of());
+    }
+  }
+
+  /** Something that kept a via from a place tried beside another: what, and on which layer (-1: on none in particular, a via). */
+  public record InWay(Diagnosis.Blocker what, int layer) {}
+
+  /**
+   * One via the pass looked at: its pad id, net and place, the width of the narrowest trace it joins there (infinite:
+   * planes alone), the vias the place had before ({@code had}, this one counted) and how many its width asks ({@code
+   * want}), those added for it, the pads of its net it serves (its own pad if it is a pad's via, and those near it), and
+   * for a place left short ({@link #got} under {@code want}): whether any place tried lay within its own copper, and what
+   * of other nets kept a via from those that did, the nearest first. {@code taken}: vias added for it that a later check
+   * took out again ({@link #kept}).
+   */
+  public record Place(
+      int via, int net, double x, double y, double width, int had, int want, List<Pad> added, List<Integer> pads, boolean inCopper, List<InWay> ways, int taken) {
+    /** The vias the place has now. */
+    public int got() {
+      return had + added.size();
+    }
+
+    /** The place with those of its added vias only that are in {@code stay} (the same objects). */
+    public Place kept(Collection<Pad> stay) {
+      List<Pad> left = new ArrayList<>();
+      for (Pad a : added) {
+        if (stay.stream().anyMatch(s -> s == a)) {
+          left.add(a);
+        }
+      }
+      return new Place(via, net, x, y, width, had, want, List.copyOf(left), pads, inCopper, ways, taken + added.size() - left.size());
+    }
+  }
 
   /**
    * The vias to add beside those of {@code vias} where traces of {@code lines} wider than the via
@@ -146,6 +180,7 @@ public final class Stitch {
       margin = UnaryUnionOp.union(ms);
     }
     Map<Double, Geometry> inside = new HashMap<>();
+    List<Place> looked = new ArrayList<>();
     List<Pad> added = new ArrayList<>();
     Map<String, int[]> perNet = new TreeMap<>(); // net name -> {vias added, vias wanted}
     int joints = 0;
@@ -180,9 +215,16 @@ public final class Stitch {
       double far = main != null && byLayer.size() == 1 ? MOST * Math.max(2.0 * r, drill + rules.holeToHole) : 0.0; // (along the trace over the plane)
       Geometry near = Geo.buffer(at, Math.max(4.0 * r + rules.widestAny(), far + 2.0 * r));
       List<Geometry> off = new ArrayList<>(); // (its net's pads: solder runs off into a via on one)
+      List<Integer> serves = new ArrayList<>(); // (the pads it is at, for what is told of the place)
+      if (v.boneOf >= 0) {
+        serves.add(v.boneOf);
+      }
       for (Pad p : board.pads) {
         if (main != null && p.netId == v.netId && !p.isVia && p.boneOf < 0 && p.shape.distance(at) < far + width(rules, v)) {
           off.add(p.shape);
+          if (!serves.contains(p.padId)) {
+            serves.add(p.padId);
+          }
         }
       }
       for (var l : byLayer.entrySet()) {
@@ -238,6 +280,7 @@ public final class Stitch {
         got = Math.min(got, want);
       }
       int had = got;
+      int mark = added.size();
       List<double[]> places = new ArrayList<>();
       for (double rho = from; rho <= to + 1e-9; rho += 0.05) {
         for (int k = 0; k < 24; k++) {
@@ -270,7 +313,9 @@ public final class Stitch {
         if (got < want) {
           double x = q[0];
           double y = q[1];
-          if (off.stream().noneMatch(p -> p.distance(Geo.point(x, y)) < r + GAP - 1e-9) && fits(room, copper, planes, centres, margin, v, x, y, r, drill, keep, nlayers, foreign(vias, added, v.netId, x, y, r))) {
+          if (off.stream().noneMatch(p -> p.distance(Geo.point(x, y)) < r + GAP - 1e-9)
+              && inCopper(copper, planes, centres, margin, x, y, r, drill)
+              && clear(room, v, x, y, r, keep, nlayers, foreign(vias, added, v.netId, x, y, r), null)) {
             Pad via = Pad.circle(nextId, x, y, r, v.netId, "via" + nextId, null, true);
             via.drill = v.drill;
             via.clearance = v.clearance; // (as the via it stands beside: the same size)
@@ -282,6 +327,22 @@ public final class Stitch {
         }
       }
       full += got >= want ? 1 : 0;
+      boolean within = false;
+      List<InWay> ways = new ArrayList<>();
+      if (got < want) { // (what is told of a place left short: the places tried once more, for what refused them)
+        for (double[] q : places) {
+          double x = q[0];
+          double y = q[1];
+          if (off.stream().noneMatch(p -> p.distance(Geo.point(x, y)) < r + GAP - 1e-9) && inCopper(copper, planes, centres, margin, x, y, r, drill)) {
+            within = true;
+            if (ways.size() < 8) {
+              clear(room, v, x, y, r, keep, nlayers, foreign(vias, added, v.netId, x, y, r), ways);
+            }
+          }
+        }
+      }
+      looked.add(
+          new Place(v.padId, v.netId, c[0], c[1], width, had, want, List.copyOf(added.subList(mark, added.size())), List.copyOf(serves), within, List.copyOf(ways), 0));
       String name = board.netNames.getOrDefault(v.netId, "net " + v.netId);
       int[] count = perNet.computeIfAbsent(name, k -> new int[2]);
       count[0] += got - had;
@@ -297,11 +358,11 @@ public final class Stitch {
             + " vias added beside "
             + joints
             + (main != null ? " where a main path goes into its plane or changes layer (" : " where a trace wider than its via changes layer (")
-            + (full == joints ? "all as many as their width asks" : full + " of " + joints + " as many as their width asks, the rest have no room")
+            + (full == joints ? "all of these as many as their width asks" : full + " of " + joints + " as many as their width asks, the rest have no room")
             + (capped == 0 ? "" : "; but " + capped + " by their width ask more than the " + MOST + " vias the router places at one: add the rest by hand")
             + "): "
             + String.join(", ", parts);
-    return new Result(List.copyOf(added), said);
+    return new Result(List.copyOf(added), said, List.copyOf(looked));
   }
 
   private static double width(Rules rules, Pad v) {
@@ -322,24 +383,11 @@ public final class Stitch {
   }
 
   /**
-   * Whether a via of {@code v}'s net and size at (x, y) stands in the copper of every layer {@code
-   * v} joins (its hole {@link #INSIDE} within the traces, within the plane), on the board, and clear
-   * of everything else.
+   * Whether a via of radius {@code r} at (x, y) stands in the copper of every layer the via it is
+   * beside joins (its hole {@link #INSIDE} within the traces, within the plane), and on the board.
    */
-  private static boolean fits(
-      Room room,
-      Map<Integer, Geometry> copper,
-      List<Geometry> planes,
-      Geometry centres,
-      Geometry margin,
-      Pad v,
-      double x,
-      double y,
-      double r,
-      double drill,
-      double keep,
-      int nlayers,
-      List<Pad> others) {
+  private static boolean inCopper(
+      Map<Integer, Geometry> copper, List<Geometry> planes, Geometry centres, Geometry margin, double x, double y, double r, double drill) {
     Point pt = Geo.point(x, y);
     if (!centres.contains(pt)) {
       return false;
@@ -355,21 +403,45 @@ public final class Stitch {
         return false;
       }
     }
+    return margin == null || !Pad.circlePolygon(x, y, r).intersects(margin);
+  }
+
+  /**
+   * Whether a via of {@code v}'s net and size at (x, y) is clear of everything else: the vias of other nets ({@code
+   * others}) and what stands on each layer. With {@code ways} not null it does not stop at the first thing in its way:
+   * each is put there (once), and false returned if there was one.
+   */
+  private static boolean clear(Room room, Pad v, double x, double y, double r, double keep, int nlayers, List<Pad> others, List<InWay> ways) {
     Geometry disc = Pad.circlePolygon(x, y, r);
-    if (margin != null && disc.intersects(margin)) {
-      return false;
-    }
+    boolean ok = true;
     for (Pad o : others) { // (another net's via: what the two keep apart by the rules)
       double[] oc = o.centre();
       if (Geo.hypot(x - oc[0], y - oc[1]) < r + o.radius + room.viaApart(v.netId, disc, o.netId, o.shape) - 1e-9) {
-        return false;
+        if (ways == null) {
+          return false;
+        }
+        ok = false;
+        InWay w = new InWay(new Diagnosis.Blocker(Diagnosis.Kind.VIA, o.padId, o.netId, ""), -1);
+        if (!ways.contains(w)) {
+          ways.add(w);
+        }
       }
     }
     for (int i = 0; i < nlayers; i++) {
-      if (!room.clear(disc, v.netId, i, keep, true)) {
-        return false;
+      if (ways == null) {
+        if (!room.clear(disc, v.netId, i, keep, true)) {
+          return false;
+        }
+      } else {
+        for (Room.Thing t : room.refusers(disc, v.netId, i, keep, true)) {
+          ok = false;
+          InWay w = new InWay(t.blocker(), i);
+          if (t.net() != v.netId && !ways.contains(w)) { // (its own net's holes are in its way too, and are not what to name)
+            ways.add(w);
+          }
+        }
       }
     }
-    return true;
+    return ok;
   }
 }

@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 12:15.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 20:43.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -22,77 +22,31 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 
 Under way on 2026-12-26:
 
-- **T69**: two whole mainboards with `we.pours.join` and its trial (pere, `runs/day25/isle`, seeds 0 and 3; seed 4 owed).
-- **T17**: `we.lastTry` on the mainboard's seeds 1 and 2 and on CPArti, then Glasgow (chatelet, `rr-t43/queue.sh`). T67's three
-  mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
-- **T78**: CPArti with `we.ends.shared` on and off, the last seed of three (chatelet, `rr-t78/cparti`).
-- **T18**: why `we.atRule.gates` loses on ulx3s. The larger part is found: the search offers via points where no via may
-  stand. `we.viaPoints.exact` is built for it (`../rr-t18`, not committed) and is being measured.
+- **The mainboard's baseline at today's `main`** (the user, 2026-12-26): five seeds, `chatelet:rr-t43/runs-base/mb-s0` to `-s4`, the jar of fb42610 (`rr-main.jar`), heat 4, by `rr-t43/queue.sh`.
+  **Seed 0 is in: KiCad no error, 11 open in 10 nets, per variant 160** (its checkpoints kept: `runs-base/mb-s0-ck`). Seeds 3 and 4 are due about 21:25; seeds 1 and 2 start then and are cut by the
+  night's shutdown. Until three seeds are in, the baseline of 2026-12-23 below is the newest whole one, and it is older than T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26.
+  It is without `lastTry` (the default since, 2a2b179): both sides of T78's comparison alike.
+- **T78**: the mainboard with `we.ends.shared` (chatelet, `rr-t78/mb.sh`, the same jar), read against that baseline seed by seed. **Seed 0 is in: KiCad no error, 13 open in 12 nets, per variant 129.**
+  Seeds 3 and 4 run side by side (due about 22:20 and 23:30). Then the user's word on the default.
+- **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:29; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
+  with its limit of 10 mm (the user, 2026-12-26), `pairs.leadsFree`, `pairs.leadsWide` (all off). With all four: nine of nine pairs, KiCad no error, 24.8 mm of trace at 0.1 mm where 34.4 without `leadsWide`
+  (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
+  passes on the worktree as it is (574 tests, the bench as the reference). Owed: a whole mainboard with the switches on, seeds against the baseline, then the defaults.
+- **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`).
+- **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
+  several seeds, against the baseline above, when chatelet has room (2026-12-27).
+- **The machines go off in the night of 2026-12-26** (the user; pere and chatelet, not the laptop). Every run on chatelet has checkpoints; the journal's entry of 19:10 has the commands that take them on.
+- **No new line of work is started until T78 and T18 are closed** (said to the user, 2026-12-26; T17 is closed); after them the run time (T72), for which the performance session's findings R10 to R16 are the
+  material (the journal, 18:12 to 19:05). T68's pair artefacts are the exception the user asked for. T67's three mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
 
-## The baselines, at today's defaults
-
-| Board | Run | Result |
-|---|---|---|
-| The bench, twelve boards (`boards/`), one run each | `tools/bench-reference.sha256` (the sessions' checksums; recorded last on 2026-12-25, 143c5ff) and `tools/bench-kicad.txt` (KiCad's part); `tools/check.sh` checks both | byte for byte, or the change is one of the routing |
-| The bench perturbed, nine runs a board | pic-programmer, pico-vga, rp2040-minimal, juno-chorus: `baselines/day22/perturb/nine`. km11g-small, km11g-big: `baselines/day23/perturb/perturb-km`. rp2040-devboard, rp2040-devboard-locked, stm32h7-hdmi-sodimm: `baselines/day23/perturb/perturb-three`. rp2350-pico2-bb48: `baselines/day24/perturb/rp2350`, and with ulx3s `runs/day25/t18/perturb-off` (2026-12-25, the newest). ulx3s before that: `baselines/day23/perturb/perturb-ulx` (491 connections then, 497 now). lily58-pro: none since its ring rule was corrected on 2026-12-25 | rp2350-pico2-bb48 171 open over the nine runs, ulx3s 71 (`perturb-off`); the others in the journal where each set was made. Every run with `-Dwe.pairs.stop=false`; read with `Perturb --compare` and `tools/psum.py` |
-| **The mainboard, five seeds: the baseline** | `runs/night22/four-s0` to `-s2` (pere), `chatelet:rr-t43/night/four-s3`, `-s4` (2026-12-23, every switch at its default, heat 8) | 1231 of 1243, 137.2 a variant (133, 124, 137, 152, 140), **KiCad 11.0 open** (11 on each seed), no error. They are the runs that made the four `x.*` corrections the default; T62's mends, `widen` and `planes.mainVias` are newer and no five seeds have been run since (three seeds with T62 in, before their last try: 11, 12, 12 by the router's count). Before: `baselines/day18/mbg-s0` to `-s4`, 11.2 |
-| Not a baseline: the mainboard with `we.lastTry` on, seeds 0, 3, 4 | `chatelet:rr-t43/runs-lasttry/mb-s0`, `-s3`, `-s4` (2026-12-24, heat 4, 12 GB) | KiCad 8, 12, 10 open. The comparison only for runs that have the last try on too. T66's and T69's mainboards, run without it, were read against these: their conclusions were drawn with the last try done to them afterwards, and stand |
-| The wide set, never tuned on (seven, buildbotics-controller, kintex-pcie, cm5io) | `baselines/wide` (2026-12-22, 23), `chatelet:rr-wide`; `tools/wide.sh` | cm5io 35.3 open over six seeds; the rest in `18-review-3.md` 2026-12-22, 17:28 on, and `boards.md` |
-| ulx3s whole, from its KiCad source | `baselines/day18/ulc-s0` to `-s4` (2026-12-19) | KiCad 6, 5, 5, 3, 4 open (4.6). Not run whole since; the bench's ulx3s is the same board with one variant |
-| Glasgow whole, `-Dwe.pairs.stop=false` | `chatelet:day17/glasgow-os-s0` to `-s2` (2026-12-18) | KiCad 9, 5, 7 open (7.0). T62's mends (2026-12-23) are newer: its runs with them in `18-review-3.md` that day |
-| CPArti (not in git) | `chatelet:rr-t78/cparti/off-s0`, `off-s1` (2026-12-25, heat 4, 8 GB) | KiCad 62 and 63 open. Before: `baselines/day17/cparti-c0` to `-c2`, 60 to 63 |
-| PCBWorld-Bench (109 small boards) | `baselines/pw/d18-tidy` (2026-12-18) | 108 clean, 2 open (0024, 0086). Not run since |
-
-One mainboard run moves by a few connections between seeds: a change of the routing is judged over the seeds, variant by
-variant, and on the perturbed bench, never on one run (`DEVELOPMENT.md`).
-
-## The defaults
-
-Every switch that is on, with its way back, is in `docs/switches/` (a page a group; `docs/switches/new/` by the day it
-came). What became the default, newest first:
-
-| Since | Switch | What |
-|---|---|---|
-| 2026-12-25 | `widen` (T16), `planes.mainVias` (T4) | when the board is finished: the wide nets' narrowed ends get their width back where there is room; a main path that enters a plane gets as many vias as its width asks |
-| 2026-12-23 | `x.paths`, `x.restore`, `x.hold`, `x.catchUp` (T46) | corrections of stale state; the bench the same, the mainboard a draw over five seeds |
-| 2026-12-22 | `ses.arcs` (T40), `planes.spokeTraces` (T38) | the session's curves as arcs; a pad short of thermal spokes gets traces into its fill |
-| 2026-12-19 | `pairs.leaveWays`, `boneOffMiddle`, `giveBack.rest` | what the pairs laid first shut in |
-| 2026-12-18 | `tidy`, `tidy.pass` (T35) | the finished board tidied |
-| 2026-12-17 | `pairs.channel`, `.outward`, `.portLeads`, `.moveVias` | together; `channel` never without `moveVias` |
-| 2026-12-16 | `pairs` (with `pairs.alone`, `.stop`, `.boneFirst`, `.viaAhead`, `.others=10`, `.neckNeeded`, `.turnNeeded`), `t9.repSettle` | differential pairs laid first and kept; a repair round ends with the whole settle (not with `--fast`) |
-| 2026-12-13 and before | `holesMoved`, `viaPitches=46`, `tieDeclared`, `giveBack.drawn`, `planes.join`, `atRule` and the older ones | `docs/switches/` |
-
-## Candidates and trials: off
-
-| Switch | Item | Where | Measured | Owed |
-|---|---|---|---|---|
-| `we.ends.shared` | T78 | `main` | a draw in connections on the boards with an upright fine-pitch chip, a run seven to fifteen times quicker there; CPArti 65, 64, 61 open with it, 62, 63 without (the third running) | CPArti's last run, the mainboard with it on; then the user's word |
-| `we.ends.toNeck` | T78 | `main` | two connections a run on the placed board, nothing changed on 23 others | the user's word |
-| `we.pours.join` | T69 | `main` | rp2350-pico2-bb48 better over nine perturbed runs; the mainboard a draw, EXT_IN in pieces in two of three; CPArti no gain | whole mainboards with the trial that judges a zone's edge where the trace comes in (running) |
-| `we.pours.overlap` | T69 | `main` | six finished mainboards: the three touches mended, KiCad the same; verified by the reviewer | the user's word; then the bench's reference for rp2350-pico2-bb48 |
-| `we.lastTry` | T17 | `main` | three mainboards: two or three connections more a run, KiCad no error | the mainboard's seeds 1 and 2, Glasgow, CPArti (chatelet's queue), the suite with it on; then the user's word |
-| `we.ownClearance`, `.vias` | T63 | `main` | cm5io over six seeds a clear gain (35.3 to 10.3 open with `.vias`); the mainboard three seeds a loss (15, 15, 14 for 11) | why the mainboard loses; not a default as it is |
-| `we.planes.viaGap=MM` | T67 | `../rr-gap`, not committed | at 0.1 mm no gain on the perturbed bench (ulx3s worse); the mainboard, seeds 0, 3, 4: KiCad 12, 7, 6 open for 11 each, **but /mpu/ETH_TRD1 3 to 7 mm outside its skew limit in all three** | the cause is found: the gap moves J1603-2's plane via into the pair's lane and the pair is given up. Owed: the gap only where no pair's lane is beside the pad, or with T67's column kept free |
-| `we.pairs.shorten` | T68 | `../rr-t68`, not committed | the mainboard's pairs alone: two of the three longest back to the reference's length (326 to 69 mm, 182 to 78) | perturbed runs of the pairs' stage |
-| `we.atRule.gates` | T18 | `../rr-t18`, not committed | the perturbed bench: better on one board, worse on four (ulx3s 71 open to 97) | not taken out before the cause is known; the larger part found (below) |
-| `we.viaPoints.exact` | T18 | `../rr-t18`, not committed | built 2026-12-26; a trial of it joined ulx3s' two supply balls with `atRule.gates` on | ulx3s (running), the bench with it off, the perturbed bench alone and with the gates |
-| `we.t9.cutCopper` | T9 | `main` | the perturbed bench: every run complete on both sides | the mainboard, several seeds |
-| `we.x.hist`, `we.x.viaApart` | T46 | `main` | `hist` two mainboard seeds 14, 16 for 11; `viaApart` loses a pair | stay off (the user, 2026-12-23) |
-| `we.pairs.takeBack` | T37 | `main` | lays the mainboard's ninth pair where one fails | a trial, off (the user, 2026-12-19): nothing gives it work |
-| `we.planes.offPads` | T37 | `main` | the mainboard 17, 17, 15 open for 11, 11, 12 | out (the user, 2026-12-19) |
-| `we.pairs.again`, `.neck`, `.loose`, `.first`; `we.replan.more`; `we.wideNarrow`; `we.planes.stubs` | T8, T26, T21, T10 | `main` | `docs/switches/` | trials and knobs, nothing owed; T10 is parked |
-
-## Waiting for the user
-
-- **Defaults to decide:** `ends.toNeck` and `pours.overlap` now; `ends.shared` and `lastTry` when their runs are in.
-- **T84**, the zones in the documentation's pictures: their look ("I'll need to think about it"); no page is redrawn until then.
-- **T82:** whether a decoupling capacitor's branch may be long (C1510 on 10 mm of thin track).
 - **T67:** how two traces through a lane that fits them exactly are to be allowed (with `--margin 0` the pair is laid).
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
-- **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes
-  (`../rr-t67`), `pairs.shorten` (`../rr-t68`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees `rr-t16`,
-  `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b` are gone since 2026-12-26; their run folders are `runs/from-rr-tNN`.
-- `main` is pushed (nothing ahead of `origin/main` on 2026-12-26); the notes of that day are not committed.
+- **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
+  `rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`, `rr-lasttry` are gone; the run folders of the first five are `runs/from-rr-tNN`.
+- **In `main` since 2026-12-26, 20:43:** the performance session's five speed-only commits (merged; the whole check: 578 tests, the bench byte for byte; the first four 9.6 % less time on a one-variant mainboard).
+  `Paths.java` and `Context.java` meet `../rr-t18` there. A run goes on from its checkpoints with the jar that wrote them.
+- `main` is ahead of the remote (from bb885cc on: the plugin's export fix, `lastTry` the default, T68, the comparison page with fifteen boards, the speed commits), **not pushed**; `docs/` changed: after the push the site wants the
+  user's rebuild.
 
 ## Parked and standing
 

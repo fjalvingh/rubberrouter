@@ -102,7 +102,22 @@ public final class Diagnosis {
    * no meaning. {@code name}: a pad's name; for a plane via, dog-bone or way out the name of the
    * pad it serves; else empty.
    */
-  public record Blocker(Kind kind, int id, int net, String name) {}
+  public record Blocker(Kind kind, int id, int net, String name) {
+    /** In words, with the nets' names. */
+    public String said(Map<Integer, String> names) {
+      String n = names.getOrDefault(net, net < 0 ? "no net" : String.valueOf(net));
+      return switch (kind) {
+        case WIRE -> "a trace of " + n;
+        case VIA -> "a via of " + n;
+        case PLANE_VIA -> name.isEmpty() ? "a plane via of " + n : "the plane via of " + name;
+        case DOGBONE -> "the dog-bone of " + name;
+        case WAY_OUT -> "the way out of " + name;
+        case PAD -> "pad " + name;
+        case COPPER -> net >= 0 ? "fixed copper of " + n : "a keepout";
+        case EDGE -> "the board's edge";
+      };
+    }
+  }
 
   /**
    * A gate with no room for the connection: where, how many base wires of room it has left and how

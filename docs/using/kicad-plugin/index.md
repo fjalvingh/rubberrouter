@@ -151,6 +151,9 @@ Untick the window and the router runs in the background, its report scrolling by
 
 !w New (2026-12-24), and a first version: it gives an arrangement to go on from, not a finished one.
 
+This is the placing from inside the editor. [Placing parts](../placing/index.md) has the whole of it: which parts
+are placed, how they are arranged, what to expect, and the command line.
+
 Press **RubberRouter place parts** on a board of which some parts have their place (the connectors, the mounting
 holes) and the others not. The board needs its outline. The plugin asks which parts to place:
 
@@ -167,8 +170,9 @@ The parts are drawn together by their signal nets, the large ones first, with ro
 Power nets do not count: a part with nothing but power pins, such as a decoupling capacitor, goes beside a supply
 pin it may belong to, which is a guess. **A chip**, which is a part with thirty or more signal pins, all on its own
 side of the board, gets 3 mm free round it also on a full board, and parts with signal nets keep out from under it on
-the other side, where its traces come down by vias: both only while there is another place for the parts, and a
-capacitor of its supply may lie under it. When all parts have a place they are moved at once; if some have none, the
+the other side, where its traces come down by vias: both only while there is another place for the parts. A
+capacitor of its supply may lie under it, but not on the places where the vias of its signal pins come: under a BGA
+it goes below the balls of the supply and not below the rows of signal balls. When all parts have a place they are moved at once; if some have none, the
 plugin says which and why, and **Move the parts** moves the others. **Undo** takes the whole placing back in one step.
 
 The two equal parts on a differential pair (its series resistors, its coupling capacitors) are put side by side, the
@@ -185,9 +189,9 @@ to the router ([which nets are pairs](../pairs/index.md#which-nets-are-pairs)).
 !w **A board made as small as its parts allow is more than the placing can do well.** It wants room for traces round
 !w every part, and aims at parts and room together taking 70 % of the free area. Where even a little room takes
 !w more, it says "the board is full" with the figure, and the parts are not moved by themselves: read the note, then
-!w press **Move the parts**. Take such a placement as a start only. Two boards of that kind routed with 31 and 13
-!w connections open where their designers' placements had 19 and 7; four boards with room routed completely, as
-!w from their designers'.
+!w press **Move the parts**. Take such a placement as a start only. A board of that kind routed with 23
+!w connections open where its designer's placement had 19; four boards with room routed completely, as
+!w from their designers' ([what to expect](../placing/index.md#what-to-expect)).
 
 Pads are kept apart, and off text on copper, by the clearance of the *Default* net class, but at least 0.25 mm; from
 the edge by the board's own rule. Both come from the project as last saved.

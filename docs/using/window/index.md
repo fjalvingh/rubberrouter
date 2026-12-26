@@ -70,7 +70,7 @@ the same settings and seed, whichever way it is started: both set the board's ru
 
 ## With a session file to bring back
 
-`rr --app board.dsn --ses board.ses [--notes board.notes.json]` opens the window on the board with a file to
+`rr --app board.dsn --ses board.ses [--notes board.notes.json | --no-notes]` opens the window on the board with a file to
 bring the routing back to. This is how [the KiCad plugin](../kicad-plugin/index.md) uses it, and any other
 program can too:
 
@@ -80,7 +80,8 @@ program can too:
   `board.ses` and closes the window, **Keep the window open** keeps it (to **Improve**, to look, or to bring
   it back later);
 - **Export SES** writes `board.ses` without asking for a name;
-- with `--notes`, bringing the routing back writes the notes on it too, as `rr --notes` does;
+- bringing the routing back writes the notes on it too, as `rr` does: to the file `--notes` names, else beside
+  `board.ses` as `board.notes.json`; `--no-notes` leaves them out;
 - `--no-ses-teardrops` leaves the teardrops out of `board.ses`, `--ses-teardrops` writes them as short tracks, whatever
   the setting *Write teardrops to the SES* says (which stays as it is);
 - closing the window with a routing not yet brought back asks whether to bring it back first, close without,

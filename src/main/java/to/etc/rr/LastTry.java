@@ -34,7 +34,7 @@ import to.etc.rr.realize.Relax.Realized;
 import to.etc.rr.topo.CostParams;
 
 /**
- * T17 ({@code -Dwe.lastTry}, off): one more try for the connections left open, round the copper as
+ * T17 ({@code -Dwe.lastTry}, on since 2026-12-26): one more try for the connections left open, round the copper as
  * it is finally drawn.
  *
  * <p>The routing judges room by the capacity of the gaps between pads, where the traces have no
@@ -46,7 +46,8 @@ import to.etc.rr.topo.CostParams;
 public final class LastTry {
   private LastTry() {}
 
-  static final boolean ON = Boolean.getBoolean("we.lastTry");
+  /** On since 2026-12-26; {@code -Dwe.lastTry=false} is the way back. */
+  static final boolean ON = !"false".equals(System.getProperty("we.lastTry"));
 
   /** An open connection: its net and the two pads. */
   public record Open(int net, int src, int dst) {}

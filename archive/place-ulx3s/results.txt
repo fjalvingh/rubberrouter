@@ -1,0 +1,3 @@
+cap-s0; 513/532 connections routed (F.Cu: 639, In1.Cu: 85, In2.Cu: 78, B.Cu: 405; 569 vias), lengt; 17 open in 16 nets;   dog-bone vias under U1 210 of 249 (2 beside the middle of ; 1685.05 s wall, 4637576 kB
+cap-s1; 513/543 connections routed (F.Cu: 631, In1.Cu: 98, In2.Cu: 77, B.Cu: 419; 562 vias), lengt; 17 open in 12 nets;   dog-bone vias under U1 195 of 249 (1 beside the middle of ; 1585.35 s wall, 3736212 kB
+cap-s2; 513/547 connections routed (F.Cu: 636, In1.Cu: 93, In2.Cu: 71, B.Cu: 397; 560 vias), lengt; 22 open in 16 nets;   dog-bone vias under U1 193 of 249 (2 beside the middle of ; 1390.66 s wall, 3688060 kB

@@ -39,11 +39,16 @@ class PlacerTest {
 
   /** A chip of 10 x 10 on the front: 32 pads in two rows on the nets N0 to N15, and four pads of its supply. */
   private static String chip(String ref, double x, double y) {
+    return chip(ref, x, y, 3.5);
+  }
+
+  /** The same with the row of its supply's pads at {@code supply} mm below its middle. */
+  private static String chip(String ref, double x, double y, double supply) {
     StringBuilder s = new StringBuilder("(footprint \"Q\" (layer \"F.Cu\") (at " + x + " " + y + ") (property \"Reference\" \"" + ref + "\")"
         + " (fp_rect (start -5 -5) (end 5 5) (layer \"F.CrtYd\"))");
     for (int i = 0; i < 36; i++) {
       double u = i < 32 ? -3.75 + 0.5 * (i % 16) : -3.0 + 2.0 * (i - 32);
-      double v = i < 16 ? -1.0 : i < 32 ? 1.0 : 3.5;
+      double v = i < 16 ? -1.0 : i < 32 ? 1.0 : supply;
       s.append(" (pad \"" + (i + 1) + "\" smd rect (at " + u + " " + v + ") (size 0.25 0.25) (layers \"F.Cu\") (net \"" + (i < 32 ? "N" + i % 16 : "+3V3") + "\"))");
     }
     return s + ")\n";
@@ -61,9 +66,13 @@ class PlacerTest {
   }
 
   private static Geometry body(Placer.Placed p) {
+    return moved(p, p.part().body());
+  }
+
+  /** Something of a part, where the part is placed. */
+  private static Geometry moved(Placer.Placed p, Geometry g) {
     Part q = p.part();
-    Geometry g = Geo.rotate(q.body(), p.rotation() - q.rotation(), q.x(), q.y());
-    return Geo.translate(g, p.x() - q.x(), p.y() - q.y());
+    return Geo.translate(Geo.rotate(g, p.rotation() - q.rotation(), q.x(), q.y()), p.x() - q.x(), p.y() - q.y());
   }
 
   @Test
@@ -349,6 +358,36 @@ class PlacerTest {
       assertFalse(signal.intersects(chip), "stays " + stays + ": R1 at " + signal.getCentroid() + ", U1 at " + chip.getCentroid());
       assertTrue(signal.distance(chip) < 8, "stays " + stays + ": R1 at " + signal.getCentroid());
       assertTrue(capacitor.intersects(chip), "stays " + stays + ": C1 at " + capacitor.getCentroid() + ", U1 at " + chip.getCentroid());
+    }
+  }
+
+  @Test
+  void aCapacitorKeepsOffTheViasOfAChip() throws Exception {
+    // U1's supply pins are between its two rows of signal pins, 1 mm from each: C1, on the back, is drawn to one of
+    // them, and lies under U1 with its pads clear of where the vias of the signal pins come (0.725 mm, to a cell)
+    for (boolean stays : new boolean[] {true, false}) {
+      KicadParts b =
+          read(
+              edge(40, 40),
+              chip("U1", stays ? 20 : 300, 20, 0.0),
+              part("J1", 20, 36, 0, 6, 3, "N0", "N1", "F"),
+              part("C1", 220, 10, 0, 2, 1, "+3V3", "GND", "B"));
+      Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+      assertEquals(stays ? 1 : 2, r.placed().size(), "stays " + stays);
+      Part u = b.parts.get(0);
+      Placer.Placed chip = r.placed().stream().filter(p -> p.part() == u).findFirst().orElse(new Placer.Placed(u, u.x(), u.y(), u.rotation()));
+      Placer.Placed c = r.placed().stream().filter(p -> p.part().reference().equals("C1")).findFirst().orElseThrow();
+      assertTrue(body(c).intersects(body(chip)), "stays " + stays + ": C1 at " + body(c).getCentroid());
+      double least = Double.POSITIVE_INFINITY;
+      for (KicadParts.PadAt q : u.at()) {
+        if (q.net().startsWith("N")) {
+          Geometry at = moved(chip, Geo.point(q.x(), q.y()));
+          for (KicadParts.PadAt own : c.part().at()) {
+            least = Math.min(least, moved(c, own.box()).distance(at));
+          }
+        }
+      }
+      assertTrue(least > 0.54, "stays " + stays + ": a pad of C1 " + least + " mm from the middle of a signal pad");
     }
   }
 

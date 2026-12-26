@@ -1533,6 +1533,35 @@ class RouterTest {
   }
 
   /**
+   * The notes are written without being asked for: beside the session, its name with {@code
+   * .notes.json} for {@code .ses}. {@code --no-notes} leaves them out.
+   */
+  @Test
+  void theNotesAreWrittenBesideTheSessionUnlessRefused(@TempDir Path tmp) throws Exception {
+    java.io.PrintStream quiet = new java.io.PrintStream(java.io.OutputStream.nullOutputStream());
+    assertEquals("out/board.notes.json", to.etc.rr.cli.Cli.notesBeside("out/board.ses"));
+    assertEquals("out.d/board.notes.json", to.etc.rr.cli.Cli.notesBeside("out.d/board"));
+    List<String> args =
+        List.of("boards/pic-programmer.dsn", "-o", tmp.resolve("pic.ses").toString(), "--workers", "2", "--portfolio", "2", "--quiet");
+    to.etc.rr.cli.Cli.Outcome o = to.etc.rr.cli.Cli.route(to.etc.rr.cli.Cli.parse(args), quiet, quiet);
+    Path notes = tmp.resolve("pic.notes.json");
+    assertTrue(Files.exists(notes), "the notes beside the session");
+    com.google.gson.JsonObject j = com.google.gson.JsonParser.parseString(Files.readString(notes)).getAsJsonObject();
+    assertEquals(o.result().stats.routed, j.getAsJsonObject("summary").get("routed").getAsInt());
+    assertEquals(o.status(), j.getAsJsonObject("summary").get("exit").getAsInt());
+
+    Path none = Files.createDirectory(tmp.resolve("none"));
+    List<String> refused = new java.util.ArrayList<>(args);
+    refused.set(2, none.resolve("pic.ses").toString());
+    refused.add("--no-notes");
+    to.etc.rr.cli.Cli.route(to.etc.rr.cli.Cli.parse(refused), quiet, quiet);
+    assertTrue(Files.exists(none.resolve("pic.ses")));
+    try (var files = Files.list(none)) {
+      assertEquals(List.of("pic.ses"), files.map(p -> p.getFileName().toString()).toList(), "the session and nothing else");
+    }
+  }
+
+  /**
    * With the number of variants left to the router, as many are raced with one worker as with
    * eight, and the same routing is kept: the workers decide how many run at once, no more.
    */

@@ -95,12 +95,23 @@ public final class Placer {
    * A chip is a part with so many pins on signal nets or more, all of them on its own side of the board. Its traces
    * leave it on all sides and by vias under it. So it keeps {@link #CHIP_ROOM} mm free round it however full the board
    * is, and no part with a signal net lies under it on the other side, where there is another place: a capacitor of
-   * its supply may. (Connections open after routing: ulx3s, three arrangements, 27.7 where 51.7, the designer's 6;
+   * its supply may ({@link #VIA_REACH}). (Connections open after routing: ulx3s, three arrangements, 27.7 where 51.7, the designer's 6;
    * rp2350-pico2-bb48, five, 23.2 where 29.8, the designer's 19.)
    */
   private static final int CHIP_PINS = 30;
 
   private static final double CHIP_ROOM = 3.0;
+
+  /**
+   * The via of a chip's signal pad comes on the other side of the board within so much of the chip's pitch from the
+   * pad's middle, and takes {@link #VIA_ROOM} mm round its own middle (its radius and its clearance). No pad of a
+   * power-only part lies there, where it has another place: a capacitor goes under the power pins of a chip, not
+   * under the rows of its signal pins. (ulx3s, three arrangements: a BGA with 2 to 7 signal balls without a place for
+   * their via where 28 to 35, 18.7 connections open after routing where 27.7.)
+   */
+  private static final double VIA_REACH = 0.75;
+
+  private static final double VIA_ROOM = 0.35;
 
   /** Whether chips are told from other parts; not where that costs a part its place ({@link #run}). */
   private boolean chips = true;
@@ -417,6 +428,56 @@ public final class Placer {
       }
     }
     return pins >= CHIP_PINS;
+  }
+
+  /** mm between the nearest two pads of a part that have a net. */
+  private static double pitch(Part p) {
+    List<PadAt> l = p.at().stream().filter(a -> !a.net().isEmpty()).toList();
+    double least = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < l.size(); i++) {
+      for (int j = 0; j < i; j++) {
+        double d = Math.hypot(l.get(i).x() - l.get(j).x(), l.get(i).y() - l.get(j).y());
+        if (d > 0.05 && d < least) {
+          least = d;
+        }
+      }
+    }
+    return least;
+  }
+
+  /**
+   * Where the vias of the chips' signal pads come ({@link #VIA_REACH}), by the side of the board they come out on,
+   * the chips of the first {@code n} blocks of an arrangement and those that stay; null: there is no chip.
+   */
+  private Taken[] vias(Arrangement a, int n) {
+    if (!chips) {
+      return null;
+    }
+    Envelope e = board.outline.getEnvelopeInternal();
+    boolean[][][] cell = new boolean[2][(int) Math.ceil(e.getWidth() / CELL)][(int) Math.ceil(e.getHeight() / CELL)];
+    boolean any = false;
+    for (Part p : stay) {
+      if (p.body() != null && chip(p, nets)) {
+        any = true;
+        double keep = VIA_REACH * pitch(p) + VIA_ROOM;
+        for (PadAt q : p.at()) {
+          if (nets.containsKey(q.net())) {
+            mark(cell[p.back() ? 0 : 1], e, Geo.point(q.x(), q.y()).buffer(keep), true);
+          }
+        }
+      }
+    }
+    for (int b = 0; b < n; b++) {
+      Block k = a.blocks[b];
+      if (!a.off[b] && k.chip) {
+        any = true;
+        double keep = VIA_REACH * pitch(k.part) + VIA_ROOM;
+        for (double[] q : k.pad[a.r[b]]) {
+          mark(cell[1 - k.side], e, Geo.point(a.x[b] + q[0], a.y[b] + q[1]).buffer(keep), true);
+        }
+      }
+    }
+    return any ? new Taken[] {new Taken(cell[0], e.getMinX(), e.getMinY()), new Taken(cell[1], e.getMinX(), e.getMinY())} : null;
   }
 
   /**
@@ -797,6 +858,19 @@ public final class Placer {
       }
       for (int c = 0; c < blocks.length; c++) {
         if (c != b && !off[c] && meet(b, c, room)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    /** Whether no pad of block {@code b} lies where a chip's vias come ({@link #vias}). */
+    boolean offVias(int b, Taken[] vias) {
+      Block k = blocks[b];
+      Geometry g = k.pads[r[b]][k.side];
+      for (int i = 0; i < g.getNumGeometries(); i++) {
+        Envelope e = g.getGeometryN(i).getEnvelopeInternal();
+        if (!e.isNull() && vias[k.side].in(x[b] + e.getMinX(), y[b] + e.getMinY(), x[b] + e.getMaxX(), y[b] + e.getMaxY()) > 0) {
           return false;
         }
       }
@@ -1252,7 +1326,7 @@ public final class Placer {
     TreeSet<Integer> left = new TreeSet<>();
     for (int b = 0; b < n; b++) {
       a.off[b] = false;
-      if (!fit(a, b, wx[b], wy[b], null)) {
+      if (!fit(a, b, wx[b], wy[b], null, null)) {
         a.off[b] = true;
         left.add(b);
       }
@@ -1312,7 +1386,7 @@ public final class Placer {
     for (int turn = 0; turn < PUSHES && least > 0 && !left.isEmpty(); turn++) {
       int b = left.pollFirst();
       a.off[b] = false;
-      if (!fit(a, b, wx[b], wy[b], null)) {
+      if (!fit(a, b, wx[b], wy[b], null, null)) {
         List<Integer> away = cheapest(a, b, wx[b], wy[b], times);
         if (away == null) {
           a.off[b] = true; // (no place for it on this board, whatever is taken away)
@@ -1341,7 +1415,7 @@ public final class Placer {
     for (int b = 0; b < n; b++) {
       if (a.off[b]) {
         a.off[b] = false;
-        a.off[b] = !fit(a, b, wx[b], wy[b], null);
+        a.off[b] = !fit(a, b, wx[b], wy[b], null, null);
       }
     }
   }
@@ -1386,8 +1460,9 @@ public final class Placer {
   /**
    * Puts block {@code b} at the free place nearest px, py: with its room for traces, or less of it, within 10 mm
    * (and then not under a chip), else without it, else with its body up to the edge and to the parts that stay, else by the shapes as they are. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
+   * With {@code vias} ({@link #vias}) its pads keep off them, but in the last of these.
    */
-  private boolean fit(Arrangement a, int b, double px, double py, double[][] pull) {
+  private boolean fit(Arrangement a, int b, double px, double py, double[][] pull, Taken[] vias) {
     int was = a.r[b];
     double size = Math.max(board.outline.getEnvelopeInternal().getWidth(), board.outline.getEnvelopeInternal().getHeight());
     for (int pass = 0; pass < 4; pass++) {
@@ -1407,7 +1482,7 @@ public final class Placer {
               double oy = pull == null ? 0.0 : pull[turn][1];
               a.put(b, px + i * step - ox, py + j * step - oy, turn);
               // (up against the others the cells are too coarse to tell)
-              if (a.free(b, room, map) && (pass < 3 || a.clearExactly(b))) {
+              if (a.free(b, room, map) && (pass < 3 ? vias == null || a.offVias(b, vias) : a.clearExactly(b))) {
                 double cost = a.around(b, -1) + (pull == null ? 0.0 : Math.hypot(i, j) * step);
                 if (cost < best - 1e-9) {
                   best = cost;
@@ -1475,7 +1550,8 @@ public final class Placer {
 
   /**
    * The parts on power nets only, from {@code n} on: each beside a pin on its supply, of the part with the
-   * fewest such neighbours for its pins, one of its own schematic sheet first. A try, no more.
+   * fewest such neighbours for its pins, one of its own schematic sheet first; not where the vias of a chip's
+   * signal pads come ({@link #VIA_REACH}). A try, no more.
    */
   private void beside(Arrangement a, int n, List<Part> none) {
     record Pin(String part, String sheet, String net, double x, double y) {}
@@ -1509,6 +1585,7 @@ public final class Placer {
     }
     Map<String, Integer> served = new HashMap<>();
     Map<Pin, Integer> used = new HashMap<>();
+    Taken[] vias = vias(a, n);
     for (int b = n; b < a.blocks.length; b++) {
       Part part = a.blocks[b].part;
       // (the supply is the net with the fewest pins: the other is the ground)
@@ -1540,7 +1617,7 @@ public final class Placer {
         pull[t] = turn(at[0], at[1], t);
       }
       a.off[b] = false;
-      if (fit(a, b, to.x, to.y, pull)) {
+      if (fit(a, b, to.x, to.y, pull, vias)) {
         served.merge(to.part + "\0" + to.net, 1, Integer::sum);
         used.merge(to, 1, Integer::sum);
       } else {

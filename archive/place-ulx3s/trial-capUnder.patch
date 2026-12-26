@@ -1,0 +1,101 @@
+--- src/main/java/to/etc/rr/place/Placer.java	2026-12-25 17:47:33.265087055 +0100
++++ to/etc/rr/place/Placer.java	2026-12-25 21:46:43.443211580 +0100
+@@ -1096,7 +1096,7 @@
+     int n = signal.size();
+     return IntStream.range(0, STARTS)
+         .parallel()
+-        .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
++        .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + 1000L * Long.getLong("pl.seed", 0L) + s)))
+         .toList()
+         .stream()
+         .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
+@@ -1387,6 +1387,70 @@
+    * Puts block {@code b} at the free place nearest px, py: with its room for traces, or less of it, within 10 mm
+    * (and then not under a chip), else without it, else with its body up to the edge and to the parts that stay, else by the shapes as they are. With {@code pull} (a pad's place about the middle, for each turn) that pad is brought near it.
+    */
++  /** Trial: where a power-only part may not lie, a side: over the signal pads of a chip on the other side and the places of their vias. */
++  private Taken[] noCap;
++
++  private boolean capFree(Arrangement a, int b) {
++    Block k = a.blocks[b];
++    double[] h = k.half[a.r[b]];
++    return noCap[k.side].in(a.x[b] - h[0], a.y[b] - h[1], a.x[b] + h[0], a.y[b] + h[1]) == 0;
++  }
++
++  private void noCaps(Arrangement a, int n) {
++    Envelope e = board.outline.getEnvelopeInternal();
++    int w = (int) Math.ceil(e.getWidth() / CELL);
++    int h = (int) Math.ceil(e.getHeight() / CELL);
++    noCap = new Taken[2];
++    for (int side = 0; side < 2; side++) {
++      boolean[][] cell = new boolean[w][h];
++      List<double[]> at = new ArrayList<>();
++      List<List<double[]>> chipsPads = new ArrayList<>();
++      for (Part p : stay) {
++        if (p.back() != (side == 1) && chip(p, nets)) {
++          List<double[]> l = new ArrayList<>();
++          for (PadAt q : p.at()) {
++            if (nets.containsKey(q.net())) {
++              l.add(new double[] {q.x(), q.y()});
++            }
++          }
++          chipsPads.add(l);
++        }
++      }
++      for (int b = 0; b < n; b++) {
++        Block k = a.blocks[b];
++        if (!a.off[b] && k.chip && k.side != side) {
++          List<double[]> l = new ArrayList<>();
++          for (PadAt q : k.part.at()) {
++            if (nets.containsKey(q.net())) {
++              double[] o = k.about(q);
++              o = turn(o[0], o[1], a.r[b]);
++              l.add(new double[] {a.x[b] + o[0], a.y[b] + o[1]});
++            }
++          }
++          chipsPads.add(l);
++        }
++      }
++      for (List<double[]> l : chipsPads) {
++        double pitch = Double.POSITIVE_INFINITY;
++        for (int i = 1; i < l.size(); i++) {
++          pitch = Math.min(pitch, Math.hypot(l.get(i)[0] - l.get(0)[0], l.get(i)[1] - l.get(0)[1]));
++        }
++        for (int i = 0; i < Math.min(l.size(), 40); i++) {
++          for (int j = 0; j < l.size(); j++) {
++            if (i != j) {
++              pitch = Math.min(pitch, Math.hypot(l.get(i)[0] - l.get(j)[0], l.get(i)[1] - l.get(j)[1]));
++            }
++          }
++        }
++        double keep = Double.parseDouble(System.getProperty("pl.capUnder.pitch", "0.75")) * pitch + 0.35;
++        for (double[] q : l) {
++          mark(cell, e, Geo.point(q[0], q[1]).buffer(keep), true);
++        }
++      }
++      noCap[side] = new Taken(cell, e.getMinX(), e.getMinY());
++    }
++  }
++
+   private boolean fit(Arrangement a, int b, double px, double py, double[][] pull) {
+     int was = a.r[b];
+     double size = Math.max(board.outline.getEnvelopeInternal().getWidth(), board.outline.getEnvelopeInternal().getHeight());
+@@ -1407,7 +1471,7 @@
+               double oy = pull == null ? 0.0 : pull[turn][1];
+               a.put(b, px + i * step - ox, py + j * step - oy, turn);
+               // (up against the others the cells are too coarse to tell)
+-              if (a.free(b, room, map) && (pass < 3 || a.clearExactly(b))) {
++              if (a.free(b, room, map) && (pass < 3 || a.clearExactly(b)) && (pull == null || noCap == null || pass == 3 || capFree(a, b))) {
+                 double cost = a.around(b, -1) + (pull == null ? 0.0 : Math.hypot(i, j) * step);
+                 if (cost < best - 1e-9) {
+                   best = cost;
+@@ -1509,6 +1573,9 @@
+     }
+     Map<String, Integer> served = new HashMap<>();
+     Map<Pin, Integer> used = new HashMap<>();
++    if (Boolean.getBoolean("pl.capUnder")) {
++      noCaps(a, n);
++    }
+     for (int b = n; b < a.blocks.length; b++) {
+       Part part = a.blocks[b].part;
+       // (the supply is the net with the fewest pins: the other is the ground)

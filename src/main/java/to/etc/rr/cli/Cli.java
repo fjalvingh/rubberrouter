@@ -246,8 +246,14 @@ public final class Cli {
     /** Go on from another run's checkpoints, in this directory (other settings or program). */
     public String goOnFrom;
 
-    /** Where the notes on the result go, as JSON ({@link Notes}); null: none. */
+    /**
+     * Where the notes on the result go, as JSON ({@link Notes}); null: beside the session, its name
+     * with {@code .notes.json} for {@code .ses} ({@link #notesBeside}), unless {@link #noNotes}.
+     */
     public String notes;
+
+    /** {@code --no-notes}: no notes file where none is named. */
+    public boolean noNotes;
   }
 
   /** Thrown for arguments that cannot be parsed: the message, and exit status 2. */
@@ -274,7 +280,7 @@ public final class Cli {
           + "          [--ignore-keepouts] [--dsn-alone] [--margin MM] [--workers N] [--portfolio N]\n"
           + "          [--heat N] [--fast] [--quiet] [--seed SEED]\n"
           + "          [--checkpoints DIR] [--checkpoint-every N] [--go-on] [--go-on-from DIR]\n"
-          + "          [--notes FILE]\n"
+          + "          [--notes FILE] [--no-notes]\n"
           + "          dsn\n";
 
   static final String HELP =
@@ -289,9 +295,11 @@ public final class Cli {
           + "  --layers LAYER [LAYER ...]\n"
           + "                        layers to use (default: all in the DSN)\n"
           + "  --svg SVG             also write an SVG picture of the result\n"
-          + "  --notes FILE          also write the notes on the result as JSON: each open\n"
+          + "  --notes FILE          where the notes on the result go, as JSON: each open\n"
           + "                        connection with why and where, what is left to finish by\n"
           + "                        hand, rules broken, pairs and planes not as asked, remarks\n"
+          + "                        (default: the output's name with .notes.json)\n"
+          + "  --no-notes            write no notes file\n"
           + "  --no-vias             never use vias: every connection stays on one layer\n"
           + "  --no-teardrops        no teardrops at all\n"
           + "  --one-via             one via where a trace wider than its via changes layer (by\n"
@@ -387,6 +395,7 @@ public final class Cli {
           "--layers",
           "--svg",
           "--notes",
+          "--no-notes",
           "--no-vias",
           "--no-teardrops",
           "--one-via",
@@ -525,6 +534,7 @@ public final class Cli {
         case "--output" -> a.output = one.get();
         case "--svg" -> a.svg = one.get();
         case "--notes" -> a.notes = one.get();
+        case "--no-notes" -> a.noNotes = true;
         case "--kicad-pro" -> a.kicadPro = one.get();
         case "--layers" -> {
           List<String> layers = new ArrayList<>();
@@ -830,17 +840,7 @@ public final class Cli {
 
   /** Something in the way of an open connection or plane pad, in words. */
   static String said(Diagnosis.Blocker b, Map<Integer, String> names) {
-    String net = names.getOrDefault(b.net(), b.net() < 0 ? "no net" : String.valueOf(b.net()));
-    return switch (b.kind()) {
-      case WIRE -> "a trace of " + net;
-      case VIA -> "a via of " + net;
-      case PLANE_VIA -> b.name().isEmpty() ? "a plane via of " + net : "the plane via of " + b.name();
-      case DOGBONE -> "the dog-bone of " + b.name();
-      case WAY_OUT -> "the way out of " + b.name();
-      case PAD -> "pad " + b.name();
-      case COPPER -> b.net() >= 0 ? "fixed copper of " + net : "a keepout";
-      case EDGE -> "the board's edge";
-    };
+    return b.said(names);
   }
 
   /** Why one connection or plane pad is open, in words ({@code plan.Diagnosis}). */
@@ -1464,6 +1464,17 @@ public final class Cli {
     if (!stats.stitched.isEmpty()) {
       out.println("  " + stats.stitched);
     }
+    if (!stats.mainVias.isEmpty()) {
+      out.println("  when the board was finished: " + stats.mainVias);
+    }
+    if (!stats.viasShort.isEmpty()) {
+      out.println("  WARNING: " + stats.viasShort + ":");
+      for (RoutingResult.Remark r : stats.remarks) {
+        if (r.topic().equals("viasShort")) {
+          out.println("    " + r.title());
+        }
+      }
+    }
     if (!stats.viasOnPads.isEmpty()) {
       out.println("  WARNING: " + stats.viasOnPads + ":");
       for (RoutingResult.Remark r : stats.remarks) {
@@ -1588,8 +1599,22 @@ public final class Cli {
     int exit = Notes.exit(result, m); // (its meaning: Notes.exit)
     if (args.notes != null) {
       Notes.write(Path.of(args.notes), args.dsn, design, result, m, output, exit);
+    } else if (!args.noNotes) {
+      // (not asked for by name: a notes file that cannot be made does not take the session's result with it)
+      String beside = notesBeside(output);
+      try {
+        Notes.write(Path.of(beside), args.dsn, design, result, m, output, exit);
+      } catch (IOException | RuntimeException e) {
+        out.println("WARNING: the notes could not be written to " + beside + ": " + e);
+        out.flush();
+      }
     }
     return new Outcome(exit, result, m, output, design);
+  }
+
+  /** Where the notes on the session {@code ses} go when no place is named: its name with {@code .notes.json} for its extension. */
+  public static String notesBeside(String ses) {
+    return rsplitDot(ses) + ".notes.json";
   }
 
   /** The path without its extension. */

@@ -25,6 +25,12 @@ public final class Others {
   /** What a gate costs for each line across it. */
   public final double each;
 
+  /**
+   * The nets that do not pay ({@code -Dwe.pairs.leadsFree}): the nets made for the leads from each pair's port to the
+   * pads of its side.
+   */
+  public java.util.Set<Integer> free = java.util.Set.of();
+
   private double[] cost = new double[0];
 
   /** Per edge: the map's {@code edgeChanged} when its cost was worked out, or -1: not yet. */
@@ -51,7 +57,9 @@ public final class Others {
 
   /** The same lines and price, with a store of its own (for a copy of the map). */
   public Others copy() {
-    return new Others(tree, each);
+    Others o = new Others(tree, each);
+    o.free = free;
+    return o;
   }
 
   /**

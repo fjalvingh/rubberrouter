@@ -14,14 +14,24 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-26
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.cleanup`](../routing/index.md#we-pairs-cleanup) | off | candidate | Once the pairs are laid, each pair that was given a neck is laid once more by itself without it; kept if it is laid so and is no worse. |
+| [`we.pairs.cleanup.slack`](../routing/index.md#we-pairs-cleanup) | 10 | knob | By how many mm a pair may come out worse with less neck and be kept so. |
+| [`we.pairs.neckPitch`](../routing/index.md#we-pairs-neckpitch) | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch: both traces narrow over the same stretch. |
+| [`we.pairs.leadsFree`](../routing/index.md#we-pairs-leadsfree) | off | candidate | The leads from a pair's port to its pads do not pay for the other nets' lines they cross. |
+| [`we.pairs.leadsWide`](../routing/index.md#we-pairs-leadswide) | off | candidate | The single traces from a pair's port to its pads are narrow only at a part where the pair was given a neck. |
+
 ## 2026-12-25
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.ends.shared`](../widths/index.md#we-ends-shared) | off | candidate | The nets of a row of fine pins, whose end areas are nearly the same, share one area. |
-| [`we.ends.toNeck`](../widths/index.md#we-ends-toneck) | off | candidate | A part most of whose pads are only pinched gets no end areas: the neck inside its courtyard does it. |
+| [`we.ends.toNeck`](../widths/index.md#we-ends-toneck) | on | default | A part most of whose pads are only pinched gets no end areas: the neck inside its courtyard does it. |
 | [`we.planes.mainVias`](../planes/index.md#we-planes-mainvias) | on | default | When the board is finished, a main path that goes into a plane gets as many vias as its width asks. |
-| [`we.pours.overlap`](../planes/index.md#we-pours-overlap) | off | candidate | When the board is finished, a trace that only touches a zone of its net goes on into it, until the two overlap over the trace's width. |
+| [`we.pours.overlap`](../planes/index.md#we-pours-overlap) | on | default | When the board is finished, a trace that only touches a zone of its net goes on into it, until the two overlap over the trace's width. |
 | [`we.widen`](../widths/index.md#we-widen) | on | default | When the board is finished, the narrowed traces of the wide nets are made as wide as there is room for. |
 
 ## 2026-12-24
@@ -29,7 +39,8 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.pours.join`](../planes/index.md#we-pours-join) | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. |
-| [`we.lastTry`](../drawing/index.md#we-lasttry) | off | candidate | When the board is finished and tidied, each connection still open is tried once more round the copper as it is drawn. |
+| [`we.lastTry`](../drawing/index.md#we-lasttry) | on | default | When the board is finished and tidied, each connection still open is tried once more round the copper as it is drawn. |
+| [`we.pairs.shorten`](../routing/index.md#we-pairs-shorten) | off | candidate | A pair that came out far longer than the way between its ends is laid once more, with the pairs that stand in its short way; kept if it gains by length and lines crossed. |
 
 ## 2026-12-23
 

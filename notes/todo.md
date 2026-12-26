@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T85**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T89**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF5 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
+- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63 |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -23,12 +23,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 - **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same ring round the chip: rp2040-devboard with U1 turned upright
   did not finish. A turned pad is measured by its upright box, so the bench's board, whose U1 stands at 45 degrees, has no end areas and does not show it.
-- **Now:** in `main` since 2026-12-25, two switches, both off: `we.ends.shared` (nets whose areas are nearly the same share one) and `we.ends.toNeck` (a part most of whose pads are
-  only pinched gets no end areas, the neck inside its courtyard does it). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
+- **Now:** in `main` since 2026-12-25, two switches: `we.ends.toNeck` (a part most of whose pads are only pinched gets no end areas, the neck inside its courtyard does it;
+  **the default since 2026-12-26**) and `we.ends.shared` (nets whose areas are nearly the same share one; off). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
   its own width was tried and taken out (`tried.md`).
-- **Next:** `ends.shared`: cparti with it on and off (chatelet, `rr-t78/cparti.sh`: seeds 0 and 1 are in, seed 2 runs) and the mainboard with it on; then the user's word on the default.
-  `ends.toNeck`: nothing more to run, the user's word. And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
-- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's seed 1); `docs/switches/widths`.
+- **Next:** `ends.shared`: the mainboard with it on against the baseline at the same jar (chatelet, `rr-t78/mb.sh` and `rr-t43/runs-base`): seed 0 is in on both sides (KiCad 13 open for 11, per variant 129 for 160), seeds 3 and 4 under way; cparti over three seeds is a draw. Then the user's word on the default.
+  And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
+- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
 
 ### T72. Why a mainboard run costs half as much computing again
 
@@ -37,7 +37,8 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **Now:** mostly the collector: Java's own choice marks the heap over and over on a board that fills it. The parallel collector hardly costs anything;
   `tools/run_board.sh` uses it, the mainboard in 12 GB (the user, 2026-12-24). It saves computing, not the time of a run that has cores to spare.
 - **Next:** how many runs at once make a set quickest now; the rest of the difference, if any is left; the plugin and `bench.Perturb` (pauses in little memory
-  not measured).
+  not measured). The performance session's findings of 2026-12-26 on where the time goes (`t9.repSettle`, heat 4, the settle in the repair rounds) are to be read into this
+  (`20-days-from-2026-12-26.md`, 13:06).
 - **Done when:** how the sets are run (how many at once, heap, heat) follows from it.
 - **See:** `18-review-3.md` 2026-12-24, 16:00.
 
@@ -60,10 +61,11 @@ Each is judged by runs on the old boards and the new.
   U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
 - **Now:** `we.pours.join` (off, in `main`): such pads are cut out of the pour with their clearance, what is left is copper to end on. On the mainboard a draw and not a default as
   it is: U10-6 is joined, but EXT_IN falls apart at C52 in two of three runs. The cause is found (a zone's edges are judged as ways out by a stub from its middle) and a trial behind
-  the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (off, in `main`, MF11): a trace that only touches a zone of
+  the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (MF11, **the default since 2026-12-26**): a trace that only touches a zone of
   its net gets a piece of its own width into it; verified by the reviewer.
-- **Next:** whole mainboards with `pours.join` and the trial (pere, `runs/day25/isle`: seeds 0 and 3 under way, seed 4 owed), read against `chatelet:rr-t43/runs-pours`. A trace that
-  ends on a zone stops at its edge instead of running on to the zone's middle. The user's word on `pours.overlap` as the default (then the bench's reference for rp2350-pico2-bb48).
+- **Next:** the two whole mainboards with `pours.join` and the trial are in (2026-12-26, `runs/day25/isle`; seed 4 stopped, the user): EXT_IN whole, EN_EXT left open at the lane beside
+  C52-1, the board level with the baseline. So the lane is next: what the island takes from the three signals there. A trace that
+  ends on a zone stops at its edge instead of running on to the zone's middle.
   A pour drawn with a strip narrower than its least width counts as two pieces: mended in `../rr-t69`, not committed, the suite and the bench owed (R7).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
 
@@ -71,15 +73,21 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
   far round (MPU_PCIE_RX five times the reference's length). Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying leaves pairs alone.
-- **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (`../rr-t68`, not committed): a long pair is laid again
+- **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (off, in `main`): a long pair is laid again
   with the pairs in its way; on the mainboard's pairs alone the longest come back to about the reference's length. One laying is one draw: it is judged on perturbed runs.
-- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. What a pair's way closes for
-  others: one laid through the inside of a socket, one that fences the module's area (TF1).
+  **2026-12-26, the artefacts at the jack** (in `main`; the user: thinning "should not be needed at all, or only at the very end"): four switches, judged by the pairs' stage
+  alone on the mainboard. `pairs.neckPitch` (on): both traces of a pair change width over the same stretch. `pairs.cleanup` (off): a neck comes off where the pair can be laid without it at most
+  10 mm longer (the user's limit). `pairs.leadsFree` (off): the leads do not pay for crossed lines, which ends ETH_TRD0's loop round a pad. `pairs.leadsWide` (off): the leads are narrow only where
+  the pair has a neck, and the necks are given once more after the later stages. With all four: nine of nine pairs, KiCad no error, no Ethernet pair thin but ETH_TRD0 at J1601; the whole check passed.
+- **Next:** a whole mainboard with the four switches, seeds against the baseline, then the defaults. Why ETH_TRD0 cannot be laid without its neck at J1601 (`laidTogether` does not say), and
+  a lead narrow only where it has to be. Not looked into: why a pair laid with no neck is not laid with a larger one; PCIE_FPGA_TX's 1 to 2 mm at 0.1 mm at U1; the thin, wide, thin
+  sequence where a pair runs along an area's edge. Further: a perturbed set of the pairs' stage alone; why the detours arise. T64's "one laying" holds for the seeds only.
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it
   comes in from chosen so that its leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed: each pair laid once more by itself, the others
   standing, without its necks and from any side, kept if it is better; the lengths tuned after that. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`).
-- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24, 19:52 to 21:09, and 2026-12-25 (T7's findings 26 and 27; `pairLong`). The narrow pairs are MF12 of
-  the second findings.
+  What a pair's way closes for others: one laid through the inside of a socket, one that fences the module's area (TF1).
+- **See:** `20-days-from-2026-12-26.md`, 15:00 to 19:15; `runs/day26/necks` (`ses_look.py`, `ses_widths.py`, the pictures `jack-*.png`, `trd0-thin.png`); `docs/switches/routing/` in the worktree;
+  `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24, 19:52 to 21:09, and 2026-12-25 (T7's findings 26 and 27; `pairLong`). The narrow pairs are MF12 of the second findings.
 
 ### T60. Pairs that shut in the pins of a plain part
 
@@ -90,16 +98,9 @@ Each is judged by runs on the old boards and the new.
   way at all", at the start); where a pair takes the last way of several, lay it again elsewhere.
 - **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
   mainboard. Judge it on other boards too: cm5io is of the set never tuned on.
-- **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted".
-
-### T17. The via-site cases
-
-- **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
-  them "no room for a via site at this point of the triangle" (`topo.Sites`).
-- **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
-- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off): on three whole mainboards two or three connections more a run, KiCad no error, a pour never cut.
-- **Next:** seeds 1 and 2, Glasgow and CPArti (last in chatelet's queue), the suite with it on, then the user's word on the default.
-- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17"; 2026-12-24 21:39.
+- **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
+  second place beside J7.
+- **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
 
 ### T51. Meanders low and many
 
@@ -152,6 +153,7 @@ Each is judged by runs on the old boards and the new.
 ## 2. After those, or in between
 
 The order from before the review. Where these fall among group 1 is not set.
+
 
 ### T7. Width gives way on branches, not on the trunk
 
@@ -207,7 +209,7 @@ Open, but the agreed order does not name them.
   117 mV at 3.4 A where the reference has 52 (MF10). No net is laid before another for its width, and a plane counts as ideal wherever it is entered.
 - **Next:** not looked into. Both answers change the routing: whole runs.
 - **Done when:** the feed has at most two changes of layer and ends on a finger or beside one; fingers to F1 27 mOhm or less at 2.0 mm, the strip counted as a grid (`planeres.py`).
-- **See:** `mainboard-findings-2.md` MF10, D10. Also the vias into the plane (`today-findings-1.md` TF4, D20): the feed joined its strip by one via because `MainVias` passed over a pad's own plane via inside a run (mended 2026-12-25; its report now says "goes into its plane or changes layer"), and several pads of a wide net share one plane via (the fan-out's).
+- **See:** `mainboard-findings-2.md` MF10, D10. Also the vias into the plane (`today-findings-1.md` TF4, D20): the feed joined its strip by one via because `MainVias` passed over a pad's own plane via inside a run (mended 2026-12-25; its report now says "goes into its plane or changes layer"), and several pads of a wide net share one plane via (the fan-out's). The reviewer's second run (R2, 2026-12-26) verified the first; at the socket the one via stays, because two traces laid earlier took the room for more: when a wide net's plane vias get their places is part of this item.
 
 ### T82. Small things of the second findings
 
@@ -259,12 +261,13 @@ Open, but the agreed order does not name them.
 ### T18. Exact against the rule: what is left
 
 - **What:** gates of several wires at the rule; 0086; the perturbed bench and the mainboard for `-Dwe.atRule`.
-- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): on the perturbed bench it gains on one board and loses on four, ulx3s the most. Why, before anything is taken
+- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): alone it gains on one board of the perturbed bench and loses on four, ulx3s the most; **with `we.viaPoints.exact` the two are the best side (open 385 to 342 over the twelve boards, 2026-12-26), one board a connection a run worse (rp2040-devboard-locked).** Why, before anything is taken
   out (the user, 2026-12-25; `decisions.md`): **the larger part is found (2026-12-26).** Most of ulx3s' loss is two supply balls whose plans go to via points where no via may stand:
   the search judges a point by a grid of 0.25 mm, placing judges it exactly. That is a weakness of the search without the switch too. `we.viaPoints.exact` is built for it (off, the
-  same worktree, with its test): a cell an outline passes through is asked point by point.
-- **Next:** ulx3s with `viaPoints.exact` (running), the bench with it off, its documentation; then the perturbed bench with it alone and with `atRule.gates`. Then the three boards
-  that lose 2 or 3 with the gates. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
+  same worktree, with its tests): a point of a cell an outline passes through is told exactly, from the pieces of outline in the cell. On ulx3s, one run each way: with the gates on
+  the two balls are joined and the run is no slower; with the gates off it takes twice the rounds.
+- **Next:** the refusals of this kind that are left with the switch (most likely a point in no triangle of a layer, the refusal's other
+  cause); the mainboard with both switches, several seeds, against the baseline at today's `main`; why rp2040-devboard-locked loses with them and why ulx3s takes twice the rounds; the switch's documentation. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
 - **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md`; `runs/day26/t18`, `runs/day26/exact`, `runs/day26/placelog`.
 
 ### T20. Unexplained: ulx3s takes 30 to 45 min once its ball gaps are open
@@ -294,7 +297,8 @@ Open, but the agreed order does not name them.
 ### T75. More connections open in the notes than in KiCad
 
 - **What:** the notes tell 17 open where KiCad has 14: pads of plane nets that are joined after all. Perhaps the extra joins of `planes.join`.
-- **Next:** find out why the three are told; a connection KiCad sees joined is not one to tell as open.
+- **Next:** find out why the three are told; a connection KiCad sees joined is not one to tell as open. One cause is seen on cm5io (2026-12-26): the straight strips the router itself puts between two pads no trace leaves
+  (`Router.java:554`, pads named "bridge") are counted as pads of the plane that are open, and the name reaches the user.
 
 ### T76. The via of a ball that stays open
 
@@ -307,6 +311,13 @@ Open, but the agreed order does not name them.
 - **Now:** the distance is a switch, `we.planes.viaGap` (T67, `../rr-gap`, not committed): at 0.1 mm no gain on the bench; on three mainboards fewer open but a pair's skew broken (T67).
 - **Next:** the gap from the board's mask rules; it moves vias before the routing, so it is judged by runs. And which stage set a +1V0 via 0.14 mm into the pad of ball U1-L11.
 - **Done when:** `via_in_pad.py` (the reviewer's, `runs/day25/findings-2`) counts 2 or fewer vias over a pad's edge and none at a ball of U1; 13 on the board reviewed (MF14).
+
+### T88. A pad called unreachable that a trace can end on beside its middle
+
+- **What:** on cm5io the router says no trace reaches U3-11 (class clearance 1 mm). The designers reach it, and KiCad finds nothing: their trace ends 0.32 mm from the pad's middle. By the pads' places a 0.3 mm trace
+  that ends in the middle is 0.90 mm from the ground pad U3-19 beside it, theirs 1.20 mm (2026-12-26).
+- **Next:** where the ends of traces are set to a pad's middle, and what it takes to end elsewhere on the pad when only that keeps the clearance. U3-14 beside it may be shut in fact.
+- **See:** `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md`, "Worth a look in the router".
 
 ### T35. The board tidied when drawn: what is left
 
@@ -349,6 +360,16 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   three seeds: a loss (3 to 4 more open), and it is this switch, not T62.
 - **Next:** why the mainboard loses by it; not a default as it is.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 21:39.
+
+### T86. KiCad's mask-bridge errors at ulx3s' jumpers, and the kind the bench's cap hides
+
+- **What:** KiCad counts six `solder_mask_bridge` errors against the routing of ulx3s, all at its six normally-closed jumpers, whose footprints open the mask over two pads of two
+  nets: the trace that ends in such a pad's centre is counted, though none of its copper lies outside its own pad (the comparison session's finding, 2026-12-26). And the bench's
+  record cannot show the kind: the routed ulx3s has 199 of it, KiCad's limit, and `tools/bench_kicad.sh` leaves a kind out at 199.
+- **Now:** not looked into here. The comparison's page lists the six as KiCad gives them, with a line saying what they are.
+- **Next:** decide whether `bench_kicad.sh` and `compare_table.py` leave out a track inside its own net's pad under such an opening; whether the cap can be got round (the count by
+  the board's own check, or the kinds counted from the board less the bare board's places); why the bench's run has 22 such lines where the comparison's has 16 (the teardrops?).
+- **See:** `~/git/routing/rr-1/runs/freerouting/mask-bridge/finding.md` (the six places measured); `runs/day26/defaults/kicad/ulx3s/kicad/drc.json`.
 
 ## 4. Lower
 
@@ -449,3 +470,9 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
   only; a report from a user on those systems is where it starts.
 - **Not known there:** finding Python and Java, paths with spaces, line endings, and whether another processor gives
   the same session byte for byte (P1).
+
+### T87. `bench.DumpRoute` leaves an empty directory in `/tmp` on every run
+
+- **What:** it makes `/tmp/dump_route*` for the session of a run without `-o` and never removes it (3368 on pere, empty, about 13 MB). Found by another session, 2026-12-26; low priority.
+- **Next:** make it only when `-o` is not given, and remove it when the run ends.
+- **See:** `~/aimove/router-findings/dump-route-tmp-dirs.md` (the evidence beside it); `DumpRoute.java` line 102.

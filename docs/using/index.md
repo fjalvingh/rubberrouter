@@ -15,7 +15,8 @@ You can drive it three ways:
 
 This page gets you started and tells you how to read what the router says. The pages under it go into the
 details: the plugin, the window, differential pairs, planes, ball-grid arrays, the design rules, long runs, and
-every option.
+every option. The same program can also [place the parts](placing/index.md) of a board that has only some of them
+placed, as a start for the routing.
 
 ![The router's window while it routes a two-layer board: the traces are still rough sketches of their way, the panel on the right shows how far each variant has got.](router-window.png)
 
@@ -59,7 +60,7 @@ Everything about the plugin, step by step and with pictures, is on [its own page
 The one program is the command line, the window and the window's self-test, chosen by its arguments:
 
 ```
-rr board.dsn [-o board.ses] [--svg board.svg]        # route, write the session
+rr board.dsn [-o board.ses] [--svg board.svg]        # route, write the session and the notes on it
 rr                                                   # the window
 rr --app board.dsn                                   # the window with a board open
 rr --app board.dsn --ses board.ses                   # ... routing it, bringing the routing back to board.ses
@@ -68,7 +69,8 @@ java -jar build/libs/rr-0.1.0-all.jar board.dsn      # the same without the star
 ```
 
 `rr --help` lists every option, `rr --version` prints the version. The options are explained in [the
-reference](reference/index.md).
+reference](reference/index.md). With `--place` first the program places parts instead of routing: `rr --place
+board.kicad_pcb` ([placing parts](placing/index.md)).
 
 ### By hand, with KiCad
 
@@ -158,13 +160,34 @@ narrower than the net's class asks, where no copper of that width joins the same
 
 The current is the one that warms the stretch by 10 C on copper of 35 um (IPC-2221), not what the net carries: the
 router does not know that. Look at the stretches that many pads hang on first (they come first), and at those to
-a pad that carries much, a fuse or a regulator. The log says four of a net, the notes (`--notes`) all of them.
+a pad that carries much, a fuse or a regulator. The log says four of a net, the notes (`board.notes.json`, written beside the session) all of them.
 
 !i Not told: a stretch with copper of full width beside it, a trace as wide as the pad it ends at, stretches under 0.3 mm,
 !i and the ways to the balls of a BGA, which have a line of their own.
 
 !w **Before you have a board made**, import the session into KiCad, refill the zones and run KiCad's design
 !w rules check. The router measures its own result, but KiCad's check is the one that counts.
+
+### Fewer vias than a wide trace asks
+
+One via carries about what a trace as wide as itself does, so a 2 mm supply that changes layer, or goes down into its
+plane, wants three. The router adds them where they fit. Where they do not, the place is left with what it has, and
+the report says so, a line a place:
+
+```
+WARNING: 2 places have fewer vias than the width of their trace asks: add vias by hand, or give the place more room and route again:
+  +5V at J3-77, J3-79, J3-81 (109.22, -98.80): 1 via where its 2 mm width asks 3; no room beside it (a trace of ETH_N on F.Cu, a trace of MODE on B.Cu)
+  VCC at JP2-2 (100.37, -68.80): 1 via where its 0.5 mm width asks 2; its own copper has no place for another there
+```
+
+Each names the net, the pads the via is at, the place, the vias there against the vias asked, and what keeps more out:
+copper of other nets beside it (the nearest are named), or the net's own trace being too short or too narrow there to
+hold a second. All the current of the trace passes those vias. Look at these places on a supply before the board is
+made: add vias by hand, or move what is named and route again. The notes have each as a warning of its own, with its
+place, so the plugin's window of notes can take you there.
+
+!i The router does not know what current a net carries: it tells every place that is short by the trace's width, also
+!i one where little flows.
 
 ## What the router does with your board
 
@@ -190,5 +213,6 @@ A board is more than nets from pad to pad. In short (each has a page of its own)
 - [Differential pairs](pairs/index.md), [planes and pours](planes/index.md), [ball-grid arrays and trace
   widths](bga/index.md), [the design rules](rules/index.md).
 - [Large boards: time, memory and checkpoints](long-runs/index.md).
+- [Placing parts](placing/index.md): a board with only its connectors placed, and the rest put on it.
 - [The reference](reference/index.md): every option, the settings file, the router as a library.
 - [Routed boards](../examples/index.md): what it makes of real boards.

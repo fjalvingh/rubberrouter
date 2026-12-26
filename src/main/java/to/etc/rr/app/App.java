@@ -15,12 +15,13 @@ import to.etc.rr.Version;
  * <p>Import a DSN, watch it being routed, export the SES. The window never routes itself: a {@code
  * Session.Job} does that on another thread and the window draws what it reports. With {@code --ses}
  * the routing goes back to that file ({@link MainWindow#sesPath}: a CAD tool's plugin opens the
- * window so, and imports the file when the window has closed); with {@code --notes} too, the notes
- * on the routing are written there when it is brought back ({@link MainWindow#notesPath}).
+ * window so, and imports the file when the window has closed), and the notes on the routing are
+ * written when it is brought back ({@link MainWindow#notesPath}): to the file {@code --notes} names,
+ * else beside the session as {@code rr} does, unless {@code --no-notes}.
  *
  * <pre>
  * rr [--app] [board.dsn]
- * rr --app board.dsn --ses board.ses [--notes board.notes.json]
+ * rr --app board.dsn --ses board.ses [--notes board.notes.json | --no-notes]
  * rr --self-test board.dsn [--ses out.ses] [--screenshot out.png] [--gpu] ...
  * </pre>
  */
@@ -57,6 +58,7 @@ public final class App {
     String ses = null;
     String notes = null;
     Boolean sesTeardrops = null;
+    boolean noNotes = false;
     for (int i = 0; i < argv.size(); i++) {
       String a = argv.get(i);
       if (a.equals("--ses") || a.equals("--notes")) {
@@ -69,6 +71,8 @@ public final class App {
         } else {
           notes = argv.get(++i);
         }
+      } else if (a.equals("--no-notes")) {
+        noNotes = true;
       } else if (a.equals("--ses-teardrops") || a.equals("--no-ses-teardrops")) {
         sesTeardrops = a.equals("--ses-teardrops");
       } else if (!a.startsWith("-")) {
@@ -84,7 +88,7 @@ public final class App {
       return 2;
     }
     String sesPath = ses;
-    String notesPath = notes;
+    String notesPath = notes != null || ses == null || noNotes ? notes : to.etc.rr.cli.Cli.notesBeside(ses);
     Boolean teardrops = sesTeardrops;
     CountDownLatch closed = new CountDownLatch(1);
     SwingUtilities.invokeLater(

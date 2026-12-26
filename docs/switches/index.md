@@ -99,7 +99,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.cutBones.whole` | on | default | [drawing](drawing/index.md#we-cutbones-whole) |
 | `we.edgeAnchor` | on | default | [pads](pads/index.md#we-edgeanchor) |
 | `we.ends.shared` | off | candidate | [widths](widths/index.md#we-ends-shared) |
-| `we.ends.toNeck` | off | candidate | [widths](widths/index.md#we-ends-toneck) |
+| `we.ends.toNeck` | on | default | [widths](widths/index.md#we-ends-toneck) |
 | `we.endsAlways` | on | default | [widths](widths/index.md#we-endsalways) |
 | `we.endsLeast` | on | default | [widths](widths/index.md#we-endsleast) |
 | `we.exact` | off | candidate | [exact](exact/index.md#we-exact) |
@@ -115,7 +115,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
-| `we.lastTry` | off | candidate | [drawing](drawing/index.md#we-lasttry) |
+| `we.lastTry` | on (since 2026-12-26) | default | [drawing](drawing/index.md#we-lasttry) |
 | `we.ses.arcs` | on (since 2026-12-22) | default | [drawing](drawing/index.md#we-ses-arcs) |
 | `we.grownBase` | on | default | [map](map/index.md#we-grownbase) |
 | `we.grownSites` | off | out | [map](map/index.md#we-grownsites) |
@@ -144,7 +144,13 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.channel` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-channel) |
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
+| `we.pairs.leadsFree` | off | candidate | [routing](routing/index.md#we-pairs-leadsfree) |
+| `we.pairs.leadsWide` | off | candidate | [routing](routing/index.md#we-pairs-leadswide) |
 | `we.pairs.moveVias` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-movevias) |
+| `we.pairs.shorten` | off | candidate | [routing](routing/index.md#we-pairs-shorten) |
+| `we.pairs.cleanup` | off | candidate | [routing](routing/index.md#we-pairs-cleanup) |
+| `we.pairs.cleanup.slack` | 10 | knob | [routing](routing/index.md#we-pairs-cleanup) |
+| `we.pairs.neckPitch` | on | default | [routing](routing/index.md#we-pairs-neckpitch) |
 | `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
 | `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
 | `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |
@@ -199,7 +205,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.stubs.rounds` | 4 | knob | [planes](planes/index.md#we-planes-stubs-rounds) |
 | `we.planes.stubs.tries` | 8 | knob | [planes](planes/index.md#we-planes-stubs-tries) |
 | `we.pours.join` | off | candidate | [planes](planes/index.md#we-pours-join) |
-| `we.pours.overlap` | off | candidate | [planes](planes/index.md#we-pours-overlap) |
+| `we.pours.overlap` | on | default | [planes](planes/index.md#we-pours-overlap) |
 | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |

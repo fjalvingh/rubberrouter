@@ -183,7 +183,7 @@ sections 4 to 8).
 |---|---|
 | `Router` | the pipeline: `routeBoard` (neck, ways out of arrays, dog-bones, plane vias first, maps, context, raced variants, smoothing and teardrops, fanout, diagnosis, result), `routeOnce` (Phases 1 to 4, realisation, repair, `drop` of violators, settle again, `fillLast`, slide), `realize`, `penalise` (DRC feedback into prices), `redundant` (what to draw), `Key` (how good a routing is: open, violations, vias, copper), `Raced` (what each raced variant gave), `Kept` and `adopt` (a routing carried to another copy of the maps: raced variants, Improve) |
 | `PeepholePass` | with `-Dwe.tidy`: the last thing done to a result: its traces (but for those of the pairs) and vias given to `realize.Peephole`, the tidied ones put back with their teardrops made again; made again or given up where `LastCheck` finds a rule broken or a plane parted by it |
-| `LastTry` | with `-Dwe.lastTry` (off): after the tidy pass, the finished copper held as locked traces are, a new map made round it and the open connections laid that fit; checked by `realize.LastCheck` |
+| `LastTry` | after the tidy pass (`-Dwe.lastTry=false` leaves it out): the finished copper held as locked traces are, a new map made round it and the open connections laid that fit; checked by `realize.LastCheck` |
 | `RoutingResult` | the result: polylines, nets and layers per wire, vias, teardrops, violations, unrouted, `why` (the `Diagnosis.Open` of each thing left open), `escapes` and `stuck` (the `Escape.Made` and `Escape.Left` of the balls of open connections), `pairs` (the `Pairs.Report` of each differential pair), `wireCap` (traces written narrower than their net: plane stubs), `Stats`, the `Kept` routing to go on from |
 | `Parallel` | the thread pool: `run` a batch (results merged in submission order), `firstAccepted` (a heat of tasks that can stop the rest when one is accepted; the race accepts none, so every heat runs to its end), `StopFlag` with a parent, `Stopped` |
 | `Settings` | the application's settings file (plain JSON, `settings.json`; unknown keys ignored, missing ones at their defaults), descriptions for the editor, rules detected in a board, the cost parameters it sets by name (`costOverrides`) |
@@ -222,6 +222,25 @@ sections 4 to 8).
   rounding, `floorMod` of doubles), `IntList`, `Plain` (plain data written to a stream and read back:
   records, collections of their kind and order, arrays, objects field by field; as a tree, with no
   table of what was written, so that a checkpoint of a large routing takes next to no memory).
+
+### `place`: the placement mode
+
+`rr --place` is a program of its own beside the router: it reads the KiCad board file, places parts and writes a
+session, and uses nothing of the routing. [How the placing works](../placing-explained/index.md) goes through its
+steps.
+
+| Class | Role |
+|---|---|
+| `PlaceCli` | the command line of `rr --place` (`Main` hands over to it when `--place` comes first): the options, what is said of the board, the exit status |
+| `InitialSet` | which parts stay and which are placed, with the reason for each: locked, without pads, named, on the board, outside it |
+| `Placer` | the placing: each part's room for traces (`room`), the arrangement by simulated annealing from four seeded starts (`anneal`), every part to the nearest place where it fits and the pushing aside (`settle`, `fit`, `push`), a chip's own rules (`chip`, `vias`), the parts on power nets only (`beside`); `Result` with the parts placed, those without room, and how full the board is |
+| `Twins` | the two equal parts on the nets of a differential pair, placed as one |
+| `Pairs` | the differential pairs of a placement: those known by their names and those `--pair-names` names |
+| `PlacementSes` | the session that only places parts, naming the placed ones and no other |
+
+The board comes from `io.KicadParts` (the parts with their bodies, pads and nets, the outline, the power nets, the
+clearances), read from the `.kicad_pcb` and not from a DSN: only the board file says which parts are locked and
+whether there is an outline.
 
 ## 3. The pipeline in detail
 
