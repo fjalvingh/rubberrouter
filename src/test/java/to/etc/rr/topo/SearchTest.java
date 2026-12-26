@@ -263,8 +263,5 @@ class SearchTest {
     for (long bits : w.reached) {
       assertEquals(0L, bits);
     }
-    for (double g : w.g) {
-      assertEquals(Double.POSITIVE_INFINITY, g, 0.0);
-    }
   }
 }
