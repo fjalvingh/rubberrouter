@@ -26,7 +26,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **Now:** in `main` since 2026-12-25, two switches: `we.ends.toNeck` (a part most of whose pads are only pinched gets no end areas, the neck inside its courtyard does it;
   **the default since 2026-12-26**) and `we.ends.shared` (nets whose areas are nearly the same share one; off). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
   its own width was tried and taken out (`tried.md`).
-- **Next:** `ends.shared`: the mainboard with it on (chatelet, `rr-t78/mb.sh`, seeds 0, 3, 4 under way; cparti over three seeds is a draw); then the user's word on the default.
+- **Next:** `ends.shared`: the mainboard with it on against the baseline at the same jar (chatelet, `rr-t78/mb.sh` and `rr-t43/runs-base`): seed 0 is in on both sides (KiCad 13 open for 11, per variant 129 for 160), seeds 3 and 4 under way; cparti over three seeds is a draw. Then the user's word on the default.
   And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
 - **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
 
@@ -75,16 +75,19 @@ Each is judged by runs on the old boards and the new.
   far round (MPU_PCIE_RX five times the reference's length). Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying leaves pairs alone.
 - **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (`../rr-t68`, not committed): a long pair is laid again
   with the pairs in its way; on the mainboard's pairs alone the longest come back to about the reference's length. One laying is one draw: it is judged on perturbed runs.
-  **2026-12-26, the artefacts at the jack** (`../rr-necks`, not committed): `we.pairs.neckPitch` (on: both traces of a pair narrow over the same stretch) and `we.pairs.cleanup` (off: a neck the
-  laid pairs no longer need is taken off); their tests pass.
-- **Next:** the pairs' stage alone on the benchmark mainboard three ways (`runs/day26/necks/go.sh`, when pere has room), then the bench and the suite. ETH_TRD0's leads from its port, not looked
-  into. A perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. What a pair's way closes for
-  others: one laid through the inside of a socket, one that fences the module's area (TF1).
+  **2026-12-26, the artefacts at the jack** (`../rr-necks`, not committed; the user: thinning "should not be needed at all, or only at the very end"): four switches, judged by the pairs' stage
+  alone on the mainboard. `pairs.neckPitch` (on): both traces of a pair change width over the same stretch. `pairs.cleanup` (off): a neck comes off where the pair can be laid without it at most
+  10 mm longer (the user's limit). `pairs.leadsFree` (off): the leads do not pay for crossed lines, which ends ETH_TRD0's loop round a pad. `pairs.leadsWide` (off): the leads are narrow only where
+  the pair has a neck; **as built it is wrong** (first run: ETH_TRD0 not laid, the leads drawn at 0.165 mm, two width errors in KiCad). With the first three no Ethernet pair is necked; the whole check passed.
+- **Next:** `leadsWide`: why a lead outside the rule areas is 0.165 mm and not the pair's 0.205, and why ETH_TRD0, its lead open, got no neck (`runs/day26/necks/wide`); a test for it and for the cleanup's reach step; the suite again; then a whole mainboard with the switches that hold, seeds against the baseline;
+  then the user's word on the commit and the defaults. Not looked into: why a pair laid with no neck is not laid with a larger one; PCIE_FPGA_TX's 1 to 2 mm at 0.1 mm at U1; the thin, wide, thin
+  sequence where a pair runs along an area's edge. Further: a perturbed set of the pairs' stage alone; why the detours arise. T64's "one laying" holds for the seeds only.
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it
   comes in from chosen so that its leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed: each pair laid once more by itself, the others
   standing, without its necks and from any side, kept if it is better; the lengths tuned after that. Test place: ETH_TRD1 and TRD0 at J1601 (`runs/day25/t7/jack.png`).
-- **See:** `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24, 19:52 to 21:09, and 2026-12-25 (T7's findings 26 and 27; `pairLong`). The narrow pairs are MF12 of
-  the second findings.
+  What a pair's way closes for others: one laid through the inside of a socket, one that fences the module's area (TF1).
+- **See:** `20-days-from-2026-12-26.md`, 15:00 to 19:15; `runs/day26/necks` (`ses_look.py`, `ses_widths.py`, the pictures `jack-*.png`, `trd0-thin.png`); `docs/switches/routing/` in the worktree;
+  `mainboard-findings-1.md` MF1, D1, R5; `18-review-3.md` 2026-12-24, 19:52 to 21:09, and 2026-12-25 (T7's findings 26 and 27; `pairLong`). The narrow pairs are MF12 of the second findings.
 
 ### T60. Pairs that shut in the pins of a plain part
 
