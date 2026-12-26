@@ -4,7 +4,7 @@
 to work. Worked on in its own checkout, `~/git/routing/rubberrouter-placement`, beside the router's work in the
 original one: so its decisions and its steps are kept in this file, not in `decisions.md` and `todo.md`, until it is merged.
 
-## Where it stands (2026-12-25)
+## Where it stands (2026-12-26)
 
 **Paused, usable as it is.** The user, after the pairs: "For now this is OK; we lack sufficient testing capacity."
 
@@ -21,13 +21,13 @@ original one: so its decisions and its steps are kept in this file, not in `deci
   back lie on the places of the vias (the designer has them under the power balls in the middle); a rule that keeps them off (built 2026-12-25, journal 23:00) gave 18.7 in its trial; the rest not explained. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
-- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are merged into the router's `main` (8e0003d, by the router's session: the suite 541 tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded; `WeaveEngine-java/runs/day25/check-merge-placement`), and this checkout is at that commit. Not pushed: the user's.
+- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are merged into the router's `main` (8e0003d, by the router's session: the suite 541 tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded; `WeaveEngine-java/runs/day25/check-merge-placement`). The capacitors' rule (0b709d3, 2026-12-26) is committed here with the router's `main` of that day merged in (fa1ecd6; it builds, the placement's 25 tests pass) and waits for the router's session to merge it. Not pushed: the user's.
 - **A chip has its own rules (built 2026-12-25, the user: "let's at least finish the two changes that do better as we do know that"):** a part with 30 pins
   or more on signal nets, all on its own side, keeps 3 mm free round it however full the board, and parts with signal nets keep out from under it on the other
   side while they have room elsewhere (a capacitor may lie there, its pads off the places where the vias of the chip's signal pins come). Where that costs a part its place the board is placed without (stm32h7). Open in KiCad, before
   and with: rp2350-pico2-bb48 29.8 and 23.2 (five arrangements), **ulx3s 51.7 and 27.7**, rp2040-devboard 13.7 and 10.3 (three each); seven boards without such a
   chip, or with nothing near it, keep their placement, the four that route completely among them. There is no switch for it.
-- **Not committed (2026-12-25, 23:50):** the capacitors' rule (`Placer`, its test, the sentence on the plugin's page), `archive/place-ulx3s`, this file. **Owed before it
+- **The capacitors' rule is committed (2026-12-26, the user: "Yes please"), measured by its trial only.** **Owed before it
   is called measured:** three routings of ulx3s and five of rp2350-pico2-bb48 from `runs/place-cap/s*` (journal, 23:00). **Started on chatelet on 2026-12-26 and stopped
   at 12:31 without a result** (the user: "we will continue when there is more capacity available"); all is in place there to start them anew (journal, 2026-12-26).
 - **Next, in this order:** the user tries the plugin on a board they know; ulx3s: the rest of its gap to the designer's 6 (a lead: plane pads with no place for a via); km11g-small's 4 for 1 (first whether that
