@@ -79,6 +79,17 @@ class MainViasTest {
     assertSame(once, MainVias.added(b, once));
   }
 
+  /** The via the fan-out gave the pad itself, which stands for it, is a way into the plane as any other. */
+  @Test
+  void aPadsOwnViaCountsToo() {
+    Board b = board("F1", "7A fast", 2.0);
+    LastTry.Drawn was = drawn(b, 2.0);
+    was.vias().get(0).boneOf = 0;
+    LastTry.Drawn is = MainVias.added(b, was);
+    assertEquals(3, is.vias().size());
+    assertTrue(LastCheck.faults(b, is).isEmpty(), () -> LastCheck.faults(b, is).toString());
+  }
+
   @Test
   void aSmallPartKeepsItsOne() {
     Board b = board("R1", "10k", 2.0);

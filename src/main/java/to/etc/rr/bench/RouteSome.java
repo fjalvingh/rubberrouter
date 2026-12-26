@@ -99,6 +99,9 @@ public final class RouteSome {
     for (var rep : r.pairs) {
       System.out.println("  pair " + rep.pair().name() + ": " + rep.how() + "; coupled " + Math.round(100 * rep.share()) + " %, skew " + String.format("%.3f", rep.differ()));
     }
+    for (String line : Cli.aloneNotes(r)) {
+      System.out.println("  " + line);
+    }
     for (String line : Cli.escapeNotes(r)) {
       System.out.println("  " + line);
     }

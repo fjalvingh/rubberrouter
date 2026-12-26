@@ -1,8 +1,8 @@
 # The boards and how they are measured
 
 What each board is and what it tests: `DEVELOPMENT.md`, section 2. Here: where the large boards came from, what was
-changed on the copies, and the scratch tools that measure them. The tools are in `build/eval-2026-11-17/` (ignored
-by git, gone after `./gradlew clean`), and since 2026-12-22 every script, patch and small result file of it is tracked
+changed on the copies, and the scratch tools that measure them. The tools in use are in `tools/` (`tools/README.md`). The scratch tools named below
+by a bare name were in `build/eval-2026-11-17/`, which is gone since 2026-12-22: every script, patch and small result file of it is tracked
 as `archive/eval-2026-11-17/` with the same paths (records, not kept working; `archive/README.md`); scripts there that name `to.etc.weaveengine` work only with jars built
 before the rename of 2026-12-03 (a new jar's classes are `to.etc.rr.*`).
 

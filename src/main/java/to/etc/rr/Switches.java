@@ -23,7 +23,7 @@ public final class Switches {
       Set.of(
           "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
           "we.bridge.merged", "we.check", "we.check.local", "we.check.locate", "we.check.vias",
-          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.endsAlways",
+          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
@@ -40,7 +40,7 @@ public final class Switches {
           "we.pairs.tune.round", "we.pairs.turn", "we.pairs.turnNeeded", "we.pairs.turnSide",
           "we.pairs.viaAhead", "we.pairs.wayOn", "we.pairs.wrap", "we.peephole.say", "we.placeLog",
           "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.join", "we.planes.joinNear",
-          "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join",
+          "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
           "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.replan.more",
           "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",

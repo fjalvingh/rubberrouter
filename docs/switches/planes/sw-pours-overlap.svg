@@ -1,0 +1,35 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='330' viewBox='0 0 900 330' font-family='sans-serif'>
+<rect width='900' height='330' fill='white'/>
+<text x='20' y='28' font-size='14' font-weight='bold'>A trace that only touches its zone, and the piece added into the zone</text>
+<!-- left: the touch -->
+<text x='40' y='58' font-size='12.5' font-weight='bold'>as routed</text>
+<rect x='150' y='70' width='170' height='140' fill='#cfe6c8' stroke='#5a8a4a'/>
+<rect x='262' y='88' width='16' height='60' fill='#e8b86b' stroke='#b07a20'/>
+<line x1='125' y1='300' x2='125' y2='235' stroke='#c8452f' stroke-width='84' stroke-linecap='round' opacity='0.85'/>
+<line x1='125' y1='235' x2='97' y2='140' stroke='#c8452f' stroke-width='20' stroke-linecap='round' opacity='0.85'/>
+<rect x='84' y='116' width='26' height='28' fill='#e8b86b' stroke='#b07a20'/>
+<path d='M150,210 L158.7,210 A42,42 0 0 0 150,201.3 Z' fill='#3a0d05'/>
+<line x1='196' y1='240' x2='155' y2='208' stroke='black' stroke-width='1'/>
+<text x='200' y='250' font-size='12'>all they share</text>
+<!-- right: the piece -->
+<text x='470' y='58' font-size='12.5' font-weight='bold'>with pours.overlap</text>
+<rect x='580' y='70' width='170' height='140' fill='#cfe6c8' stroke='#5a8a4a'/>
+<rect x='692' y='88' width='16' height='60' fill='#e8b86b' stroke='#b07a20'/>
+<line x1='555' y1='300' x2='555' y2='235' stroke='#c8452f' stroke-width='84' stroke-linecap='round' opacity='0.85'/>
+<line x1='555' y1='235' x2='527' y2='140' stroke='#c8452f' stroke-width='20' stroke-linecap='round' opacity='0.85'/>
+<rect x='514' y='116' width='26' height='28' fill='#e8b86b' stroke='#b07a20'/>
+<line x1='555' y1='235' x2='624' y2='166' stroke='#7a3fa8' stroke-width='84' stroke-linecap='round' opacity='0.8'/>
+<circle cx='624' cy='166' r='42' fill='none' stroke='#3f1f5a' stroke-width='1.5' stroke-dasharray='5 3'/>
+<!-- legend -->
+<text x='770' y='88' font-size='12.5'><tspan fill='#2f5f2a' font-weight='bold'>green</tspan>: the zone's</text>
+<text x='770' y='106' font-size='12.5'>fill, with a pin</text>
+<text x='770' y='124' font-size='12.5'>of its net in it.</text>
+<text x='770' y='154' font-size='12.5'><tspan fill='#c8452f' font-weight='bold'>red</tspan>: the net's</text>
+<text x='770' y='172' font-size='12.5'>wide trace, which</text>
+<text x='770' y='190' font-size='12.5'>goes on, thin, to</text>
+<text x='770' y='208' font-size='12.5'>a capacitor.</text>
+<text x='770' y='238' font-size='12.5'><tspan fill='#7a3fa8' font-weight='bold'>purple</tspan>: the piece</text>
+<text x='770' y='256' font-size='12.5'>added, to where</text>
+<text x='770' y='274' font-size='12.5'>its whole width</text>
+<text x='770' y='292' font-size='12.5'>is in the fill.</text>
+</svg>

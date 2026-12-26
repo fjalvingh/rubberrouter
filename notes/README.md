@@ -63,5 +63,6 @@ word, commit baa0a7c has the file whole). The scratch results they name are in `
   summary of each day as it was written), the mainboard's results table to 2026-11-27, and the memory
   measurements of 2026-11-19.
 - `19-placement.md`: the placement mode (`rr --place`, from 2026-12-24): its decisions, steps and journal.
-- `18-review-3.md`: review 3's work, T42 to T45 (from 2026-12-22): where the bench boards came from and what could stand in for them,
-  the new boards as each is measured.
+- `18-review-3.md`: the days of 2026-12-22 to 25: review 3's work from T42 on (the bench's boards and where they came from, the safety
+  net, the new boards as each is measured), then every item worked on in those days (T46 to T84), entry by entry with its time.
+- `20-days-from-2026-12-26.md`: the journal from 2026-12-26, a heading a subject.

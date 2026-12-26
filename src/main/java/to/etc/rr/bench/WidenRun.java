@@ -21,7 +21,7 @@ import to.etc.rr.io.Ses;
 
 /**
  * The wide nets' narrowed traces widened ({@link Widen}) on a board already routed, to try it without routing: {@code
- * WidenRun board.dsn run.ses out.ses [vias]}; with a fourth argument {@link MainVias} after it. The tracks that fill the teardrops are traces in a session and are taken as such.
+ * WidenRun board.dsn run.ses out.ses [vias [pours]]}; with a fourth argument {@link MainVias} after it, with a fifth {@link to.etc.rr.PourEnds} after that. The tracks that fill the teardrops are traces in a session and are taken as such.
  */
 public final class WidenRun {
   private WidenRun() {}
@@ -71,6 +71,9 @@ public final class WidenRun {
     System.out.printf(java.util.Locale.ROOT, "%d traces, %d after; %.1f s%n", lines.size(), is.polylines().size(), (System.nanoTime() - t0) / 1e9);
     if (a.length > 3) { // (T4 as well)
       is = MainVias.added(design.board, is);
+    }
+    if (a.length > 4) { // (and T69's overlap of a trace with its pour)
+      is = to.etc.rr.PourEnds.joined(design.board, is);
     }
     Ses.writeSes(design, is, a[2]);
   }

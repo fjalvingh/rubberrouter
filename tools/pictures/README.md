@@ -35,6 +35,12 @@ The pictures of `docs/examples/` are drawn by `BoardPicture` from a board (DSN) 
 whole board, a part with some mm round it, or an area in mm (the DSN's coordinates). They are kept small: the mainboard
 is 700 kB. The runs of 2026-12-19, with that day's defaults: km11g-big from the bench (pico-vga from the bench's run of 2026-12-22), ulx3s seed 3 (the best of five), the mainboard seed 0, all with `-Dwe.ses.arcs=true`, which `BoardPicture` draws as true arcs.
 
+`BoardPicture --zones board.dsn routed.ses out.svg ...` draws the zones too (off unless asked for; no picture of `docs/` is
+drawn with it): each layer's under the traces, faint in the layer's colour, open round every pad, trace and via of
+another net by the board's clearance. It shows where a trace or a via ends in a zone's copper, such as the short
+traces the router lays into a fill at a pad short of spokes. The pads of the zone's own net are drawn joined all
+round, keepouts and holes are not cut out of it, and the picture is about twice as large.
+
 ```
 BP="$J/java -cp $JAR:/tmp/pics BoardPicture"
 $BP boards/km11g-big.dsn routed.ses docs/examples/km11g-big.svg 1400

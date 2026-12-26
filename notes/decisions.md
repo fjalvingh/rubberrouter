@@ -35,6 +35,12 @@ the day has the reasons and the measurements.
   we waste 50% of time for almost nothing." Off is checked once, when the code is ready to commit, on the nine bench
   boards (byte for byte the reference; several switches together in one check). After that only the on side is run,
   against the stored baseline; a baseline is run again only when the defaults have changed for that board.
+- **The baseline is `main` with every switch at its default, as decided last** (2026-12-26): "I assume the baseline should be:
+  whatever is commited and accepted in main, i.e. the run with all switches to defaults, as decided last." A run with a
+  switch on that is not the default is no baseline, however good: it is the comparison only for runs that have that switch
+  on too. (It came up because T66's and T69's mainboards, run at the defaults, had been read against three runs with
+  `we.lastTry` on, which lays two or three connections more a run.) When a switch becomes the default, the runs that
+  decided it are the new baseline.
 - **A set of runs that decides a question is stopped when its answer can no longer change** (2026-12-19): "When a vote is
   taken by runs stop runs when the vote can no longer change"; first done to the mainboard with `planes.offPads`, three
   seeds each 3 to 6 connections worse where the baseline's seeds differ by one, the last two stopped. So that this can be
@@ -392,3 +398,14 @@ the day has the reasons and the measurements.
   "Make T4 default and commit".
 - 2026-12-25, **`ends.own` taken out, T66 closed**. The user: "If the problem of the too narrow traces is already solved by T66 then definitely take it out." (T16 is what solves it, on
   six mainboards; T66 is what is taken out.)
+- 2026-12-25, **the benchmark mainboard stays as it is** (MF13 of the reviewer's second findings: the "Pairs on F.Cu" rule in its rule file, or today's omnibone board as a second board). The user: "I do not want to replace the
+  existing mainboard; everything gets judged by it. The one currently under omnibone stands by itself, and is not a reference." And: "Leave everything as is. If the reviewer wants to review its new board with the new router it needs to
+  route it by itself, that is not our task here." So `boards-large/omnibone-mainboard.*` is not changed, no rule is added to it, and the omnibone board of today is no board of ours. (The question had been put to the user as a
+  replacement, which the reviewer had not asked; a request of another session is put in its own words.)
+- 2026-12-25, **lily58-pro's least via ring is 0.05 mm** (the user, "Yes"; set through pcbnew): the 0.1 in our copy is not in the designer's KiCad 5 file, whose own
+  vias have 0.05. The bench's reference recorded anew for it.
+- 2026-12-25, **a comparison with Freerouting in the documentation** (the user asked for it: run time, open connections, trace length, vias and what else is useful): the one page that
+  names another program; the rule that comments and the other pages do not stays.
+- 2026-12-25, **a solution that should work and does not is looked into before it is taken out** (the user, on `we.atRule.gates`, which gained on one bench board and lost on four): "If we test a solution which theoretically should do
+  well and it proves not to work we must find out why, just taking it out without knowing why it failed can easily throw out good solutions that fail for another issue or a bug." A "no" from a set of runs ends the runs, not the
+  question: an entry in `tried.md` says what made it lose, shown on a case, or that the cause was looked for and what was ruled out.
