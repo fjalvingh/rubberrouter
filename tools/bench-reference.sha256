@@ -1,9 +1,9 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit 793ac66.
+# Recorded at commit 2df5471 with uncommitted changes of the source.
 44bda9e015cf07522965b4db2e416c01dad42057b71ffe762cf1ff782c34164b  ulx3s.ses
 413a4b23390f0b196105075880ebc464b065c93fd4345c67daad75edc4981d1a  km11g-big.ses
 c2ecbd7878bb988e349185393a69026b49e566db796bbb98bd2503e2df22c23d  stm32h7-hdmi-sodimm.ses
-cb1b60b25c8c3c42d6cf33561547c7f115b1859378f97258004c502010198176  rp2350-pico2-bb48.ses
+b0c70855e14131e80c5dd39bd37718259c52d19d5011484cdfa7ea9e5f6892ca  rp2350-pico2-bb48.ses
 9c992a42794bb0cd0f9017ff9586f1faf4eb5db9bf4f204b5c6c30f9ffe7622d  km11g-small.ses
 4ccd51880022a3df6fd692035bb43b87a6fa63d390c1f5e9acbd6352043af3c0  rp2040-devboard.ses
 62ebd3423f4069019420a93fff7d8f34309a3fc7309779c4e1ac55f11ab61866  rp2040-devboard-locked.ses

@@ -331,7 +331,7 @@ public final class Router {
     if (MainVias.ON && options.stitch && !r.stopped) {
       r = MainVias.apply(board, r);
     }
-    // T69: a trace that meets a pour of its net by a touch goes on into it (PourEnds; -Dwe.pours.overlap=true)
+    // T69: a trace that meets a pour of its net by a touch goes on into it (PourEnds; -Dwe.pours.overlap=false goes back)
     if (PourEnds.ON && !r.stopped) {
       r = PourEnds.apply(board, r);
     }
@@ -2009,7 +2009,7 @@ public final class Router {
   static final double SAME = 0.9;
 
   /**
-   * T78 ({@code -Dwe.ends.toNeck=true} on): a part most of whose pads are only pinched is left to its neck. A pad as wide
+   * T78 (the default since 2026-12-26; {@code -Dwe.ends.toNeck=false} goes back): a part most of whose pads are only pinched is left to its neck. A pad as wide
    * as the trace, with its neighbours at the clearance exactly, gets an end area a few hundredths narrower than the
    * trace; then no pad of the part counts as shut in, and {@link #neckShut} does not neck the part inside its courtyard,
    * which gives more: the nets are narrow under the part too, where their vias stand (two rp2040-devboards with the chip
@@ -2017,7 +2017,7 @@ public final class Router {
    * courtyard, {@link #NECK_SHARE} of whose pads are such, get no end area ({@link #leftToNeck}); those that no neck
    * narrows enough after all get theirs then ({@link #notNecked}).
    */
-  static final boolean ENDS_TO_NECK = "true".equals(System.getProperty("we.ends.toNeck"));
+  static final boolean ENDS_TO_NECK = !"false".equals(System.getProperty("we.ends.toNeck"));
 
   /** The share of a part's pads that must be only pinched for the part to be left to its neck ({@link #ENDS_TO_NECK}). */
   static final double NECK_SHARE = 0.5;

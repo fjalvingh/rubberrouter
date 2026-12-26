@@ -14,7 +14,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | <a id="we-ends-shared"></a>`we.ends.shared` | off | candidate | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
-| <a id="we-ends-toneck"></a>`we.ends.toNeck` | off | candidate | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
+| <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
 | <a id="we-endsleast"></a>`we.endsLeast` | on | default | Such an end may be as narrow as the board's least width, not only down to the board's own trace width (PCBWorld 0071: every trace 2 mm, a pad of 1.9 mm). |
 | <a id="we-neckshut"></a>`we.neckShut` | on | default | Where a part's pads cannot be reached at the default width, the nets that end inside its courtyard are narrowed there: halfway to the board's least width if that reaches them, else to it (PCBWorld 0024). `Router.neckShut`. |
@@ -98,7 +98,7 @@ trace (0.185 mm where 0.2). That reaches the pin, and it has a price. With every
 is narrower (halfway down to the board's narrowest trace, 0.16 mm here) and holds everywhere inside the courtyard, also
 under the chip, where the vias of its nets stand.
 
-With `-Dwe.ends.toNeck=true` a part that has a courtyard, and half or more of whose pads are as wide as their trace and
+With `ends.toNeck` a part that has a courtyard, and half or more of whose pads are as wide as their trace and
 only pinched, gets no end areas for those pads. The neck comes in their place. A pad that no neck narrows enough after
 all (no pad of the part turned out to be shut in, or the neck is wider than the pad's end needs) gets its end area
 then, so no pad is worse off than without the switch. A pad narrower than its trace keeps its end area whatever the
@@ -108,7 +108,7 @@ On the two boards with a chip of 56 fine pins standing upright (nine perturbed r
 connections open at the median (12 to 13) where 15 (13 to 15) with an area a net and 15 (14 to 17) with the areas
 shared; on the other 13 (12 to 15) where 13 (11 to 14) and 13 (11 to 13), a draw. No rule broken. The 43 areas being
 gone, a run takes about a minute as it does with `--no-ends`. Of the other 23 boards tried none has such a part: the
-switch changes nothing there.
+switch changes nothing there. **On by default since 2026-12-26**; `-Dwe.ends.toNeck=false` is the way back.
 
 ## <a id="we-widenarrow"></a>A wide trace through narrow gates: `wideNarrow`
 

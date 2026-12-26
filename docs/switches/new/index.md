@@ -19,9 +19,9 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.ends.shared`](../widths/index.md#we-ends-shared) | off | candidate | The nets of a row of fine pins, whose end areas are nearly the same, share one area. |
-| [`we.ends.toNeck`](../widths/index.md#we-ends-toneck) | off | candidate | A part most of whose pads are only pinched gets no end areas: the neck inside its courtyard does it. |
+| [`we.ends.toNeck`](../widths/index.md#we-ends-toneck) | on | default | A part most of whose pads are only pinched gets no end areas: the neck inside its courtyard does it. |
 | [`we.planes.mainVias`](../planes/index.md#we-planes-mainvias) | on | default | When the board is finished, a main path that goes into a plane gets as many vias as its width asks. |
-| [`we.pours.overlap`](../planes/index.md#we-pours-overlap) | off | candidate | When the board is finished, a trace that only touches a zone of its net goes on into it, until the two overlap over the trace's width. |
+| [`we.pours.overlap`](../planes/index.md#we-pours-overlap) | on | default | When the board is finished, a trace that only touches a zone of its net goes on into it, until the two overlap over the trace's width. |
 | [`we.widen`](../widths/index.md#we-widen) | on | default | When the board is finished, the narrowed traces of the wide nets are made as wide as there is room for. |
 
 ## 2026-12-24

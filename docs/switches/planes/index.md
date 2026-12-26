@@ -25,7 +25,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
-| `we.pours.overlap` | off | candidate | When the board is finished, a trace that meets a zone of its net by a touch gets a piece of its own width into the zone ([below](#we-pours-overlap)). `PourEnds` |
+| `we.pours.overlap` | on | default | When the board is finished, a trace that meets a zone of its net by a touch gets a piece of its own width into the zone ([below](#we-pours-overlap)). `PourEnds` |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -60,7 +60,7 @@ and shared 0.13 to 0.30 mm with it, on three of six finished boards.
 
 ![The round end of a wide trace shares a sliver with the corner of its net's zone (left); with pours.overlap a piece of the trace's width is added to where its whole width lies in the fill (right).](sw-pours-overlap.svg)
 
-With `-Dwe.pours.overlap=true`, when the board is finished, each zone on a layer that carries traces is looked at:
+With `pours.overlap`, when the board is finished, each zone on a layer that carries traces is looked at:
 where the traces of its net have only pieces in common with its fill that are smaller across than the trace is wide,
 a straight piece of the trace's own width is added, from the trace to the nearest place in the fill where that
 width lies wholly inside. Nothing moves. Where the fill has no room for the full width, three quarters and half of
@@ -71,7 +71,8 @@ warning instead.
 On the six finished mainboards: the three touches mended with 2.55 to 2.65 mm of trace 2 mm wide, the other three
 boards untouched; KiCad's report the same line for line but for one track more, the open connections as before, no
 error. Of eighteen other finished boards two get a piece of a tenth of a millimetre or so, and one a line that
-says a trace 0.50 mm wide shares 0.44 mm with its zone and is left so.
+says a trace 0.50 mm wide shares 0.44 mm with its zone and is left so. **On by default since 2026-12-26**;
+`-Dwe.pours.overlap=false` is the way back.
 
 !i The fill is the router's estimate: the zone's outline less what other nets' copper and the board's edge ask.
 !i The zone must be filled in KiCad after the routing, as with every zone.
