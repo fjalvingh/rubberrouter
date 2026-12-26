@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T88**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T89**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
@@ -13,7 +13,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87 |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -73,14 +73,14 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** small changes of the board decide which pairs are laid (9, 8 and 7 of 9 on three versions; MF1), and with the pairs on one layer some go
   far round (MPU_PCIE_RX five times the reference's length). Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying leaves pairs alone.
-- **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (`../rr-t68`, not committed): a long pair is laid again
+- **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (off, in `main`): a long pair is laid again
   with the pairs in its way; on the mainboard's pairs alone the longest come back to about the reference's length. One laying is one draw: it is judged on perturbed runs.
-  **2026-12-26, the artefacts at the jack** (`../rr-necks`, not committed; the user: thinning "should not be needed at all, or only at the very end"): four switches, judged by the pairs' stage
+  **2026-12-26, the artefacts at the jack** (in `main`; the user: thinning "should not be needed at all, or only at the very end"): four switches, judged by the pairs' stage
   alone on the mainboard. `pairs.neckPitch` (on): both traces of a pair change width over the same stretch. `pairs.cleanup` (off): a neck comes off where the pair can be laid without it at most
   10 mm longer (the user's limit). `pairs.leadsFree` (off): the leads do not pay for crossed lines, which ends ETH_TRD0's loop round a pad. `pairs.leadsWide` (off): the leads are narrow only where
-  the pair has a neck; **as built it is wrong** (first run: ETH_TRD0 not laid, the leads drawn at 0.165 mm, two width errors in KiCad). With the first three no Ethernet pair is necked; the whole check passed.
-- **Next:** `leadsWide`: why a lead outside the rule areas is 0.165 mm and not the pair's 0.205, and why ETH_TRD0, its lead open, got no neck (`runs/day26/necks/wide`); a test for it and for the cleanup's reach step; the suite again; then a whole mainboard with the switches that hold, seeds against the baseline;
-  then the user's word on the commit and the defaults. Not looked into: why a pair laid with no neck is not laid with a larger one; PCIE_FPGA_TX's 1 to 2 mm at 0.1 mm at U1; the thin, wide, thin
+  the pair has a neck, and the necks are given once more after the later stages. With all four: nine of nine pairs, KiCad no error, no Ethernet pair thin but ETH_TRD0 at J1601; the whole check passed.
+- **Next:** a whole mainboard with the four switches, seeds against the baseline, then the defaults. Why ETH_TRD0 cannot be laid without its neck at J1601 (`laidTogether` does not say), and
+  a lead narrow only where it has to be. Not looked into: why a pair laid with no neck is not laid with a larger one; PCIE_FPGA_TX's 1 to 2 mm at 0.1 mm at U1; the thin, wide, thin
   sequence where a pair runs along an area's edge. Further: a perturbed set of the pairs' stage alone; why the detours arise. T64's "one laying" holds for the seeds only.
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it
   comes in from chosen so that its leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed: each pair laid once more by itself, the others
@@ -98,7 +98,9 @@ Each is judged by runs on the old boards and the new.
   way at all", at the start); where a pair takes the last way of several, lay it again elsewhere.
 - **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
   mainboard. Judge it on other boards too: cm5io is of the set never tuned on.
-- **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted".
+- **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
+  second place beside J7.
+- **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
 
 ### T51. Meanders low and many
 
@@ -295,7 +297,8 @@ Open, but the agreed order does not name them.
 ### T75. More connections open in the notes than in KiCad
 
 - **What:** the notes tell 17 open where KiCad has 14: pads of plane nets that are joined after all. Perhaps the extra joins of `planes.join`.
-- **Next:** find out why the three are told; a connection KiCad sees joined is not one to tell as open.
+- **Next:** find out why the three are told; a connection KiCad sees joined is not one to tell as open. One cause is seen on cm5io (2026-12-26): the straight strips the router itself puts between two pads no trace leaves
+  (`Router.java:554`, pads named "bridge") are counted as pads of the plane that are open, and the name reaches the user.
 
 ### T76. The via of a ball that stays open
 
@@ -308,6 +311,13 @@ Open, but the agreed order does not name them.
 - **Now:** the distance is a switch, `we.planes.viaGap` (T67, `../rr-gap`, not committed): at 0.1 mm no gain on the bench; on three mainboards fewer open but a pair's skew broken (T67).
 - **Next:** the gap from the board's mask rules; it moves vias before the routing, so it is judged by runs. And which stage set a +1V0 via 0.14 mm into the pad of ball U1-L11.
 - **Done when:** `via_in_pad.py` (the reviewer's, `runs/day25/findings-2`) counts 2 or fewer vias over a pad's edge and none at a ball of U1; 13 on the board reviewed (MF14).
+
+### T88. A pad called unreachable that a trace can end on beside its middle
+
+- **What:** on cm5io the router says no trace reaches U3-11 (class clearance 1 mm). The designers reach it, and KiCad finds nothing: their trace ends 0.32 mm from the pad's middle. By the pads' places a 0.3 mm trace
+  that ends in the middle is 0.90 mm from the ground pad U3-19 beside it, theirs 1.20 mm (2026-12-26).
+- **Next:** where the ends of traces are set to a pad's middle, and what it takes to end elsewhere on the pad when only that keeps the clearance. U3-14 beside it may be shut in fact.
+- **See:** `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md`, "Worth a look in the router".
 
 ### T35. The board tidied when drawn: what is left
 
