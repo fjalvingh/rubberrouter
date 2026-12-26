@@ -17,16 +17,20 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 - **Boards made as small as could be are not the target** (the user, 2026-12-25; "Decided", 4). The placing says "the board is full" when even little
   room for traces takes more than 70 % of the free area (rp2350-pico2-bb48 139 %, stm32h7 99 %, rp2040-devboard 77 %; eleven other boards not), and the plugin
   then waits for **Move the parts**.
-- **Weak:** such boards. **ulx3s, which has room: 27.7 open for the designer's 6**, not looked at. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
+- **Weak:** such boards. **ulx3s, which has room: 27.7 open for the designer's 6**: its BGA gets 185 to 204 of its 249 dog-bone vias where 221, capacitors on the
+  back lie on the places of the vias (the designer has them under the power balls in the middle); a rule that keeps them off (built 2026-12-25, journal 23:00) gave 18.7 in its trial; the rest not explained. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
-- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are committed here only, not pushed, and wait for a pull in the router's checkout.
+- **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are merged into the router's `main` (8e0003d, by the router's session: the suite 541 tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded; `WeaveEngine-java/runs/day25/check-merge-placement`), and this checkout is at that commit. Not pushed: the user's.
 - **A chip has its own rules (built 2026-12-25, the user: "let's at least finish the two changes that do better as we do know that"):** a part with 30 pins
   or more on signal nets, all on its own side, keeps 3 mm free round it however full the board, and parts with signal nets keep out from under it on the other
-  side while they have room elsewhere (a capacitor may lie there). Where that costs a part its place the board is placed without (stm32h7). Open in KiCad, before
+  side while they have room elsewhere (a capacitor may lie there, its pads off the places where the vias of the chip's signal pins come). Where that costs a part its place the board is placed without (stm32h7). Open in KiCad, before
   and with: rp2350-pico2-bb48 29.8 and 23.2 (five arrangements), **ulx3s 51.7 and 27.7**, rp2040-devboard 13.7 and 10.3 (three each); seven boards without such a
   chip, or with nothing near it, keep their placement, the four that route completely among them. There is no switch for it.
-- **Next, in this order:** the user tries the plugin on a board they know; why ulx3s has 27.7 open for 6, and km11g-small's 4 for 1 (first whether that
+- **Not committed (2026-12-25, 23:50):** the capacitors' rule (`Placer`, its test, the sentence on the plugin's page), `archive/place-ulx3s`, this file. **Owed before it
+  is called measured:** three routings of ulx3s and five of rp2350-pico2-bb48 from `runs/place-cap/s*` (journal, 23:00). **Started on chatelet on 2026-12-26 and stopped
+  at 12:31 without a result** (the user: "we will continue when there is more capacity available"); all is in place there to start them anew (journal, 2026-12-26).
+- **Next, in this order:** the user tries the plugin on a board they know; ulx3s: the rest of its gap to the designer's 6 (a lead: plane pads with no place for a via); km11g-small's 4 for 1 (first whether that
   is more than the spread between runs); the documentation (step 4).
 
 **The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
@@ -438,3 +442,102 @@ that is not packed, by the mean of what is open in KiCad.
 - **So "it acts on packed boards only" (15:10) was wrong**: it acts wherever a chip has parts on the other side, and ulx3s' ECP5 is the plainest case. And ulx3s from a
   placement is far from its designer's (27.7 for 6), which was not known: the larger boards had not been routed from a placement.
 - **Not routed:** Glasgow (its signal nets 95 % to 109 % of the designer's), the mainboard, PocketBeagle: hours each.
+
+### 2026-12-25, 21:40: ulx3s, why 27.7 open for the designer's 6
+
+The user: "Look at why ulx3s has 28 open against 6". **Nearly all of it is at U1**, the ECP5 (a BGA of 381 balls at 0.8 mm, 249 of them wanting a dog-bone via):
+the router's own count of what is open at U1 is 18, 36 and 31 in the three routed placements (`runs/place-chip/route-ulx3s-now-s*`; KiCad 25, 31, 27 on the board) and 3 on
+the designer's (`WeaveEngine-java/runs/day25/check-merge-placement/ulx3s.log`). The balls are "walled in": 12, 14, 12 balls of open connections have no trace out of the array.
+
+| Placement | Dog-bone vias under U1, of 249 | Open in KiCad |
+|---|---|---|
+| the designer's | 221 | 6 |
+| before the chips' rules, starts 0 to 2 | 139, 145, 141 | 48, 53, 54 |
+| with them | 204, 185, 188 | 25, 31, 27 |
+
+**A ball gets no via where a pad on the back covers the place.** Counted on the boards (`archive/place-ulx3s/under2.py`: the 169 signal balls from the third row in, each with
+four places for its via, the middles of the squares of balls round it; a place is covered when a back pad is nearer its middle than a via's radius and the clearance):
+
+| Placement | Balls with all four places covered | With some | The parts that cover all four (balls) |
+|---|---|---|---|
+| the designer's | 2 | 24 | C19 (2) |
+| before the chips' rules, start 0 | 26 | 119 | diodes, resistors, U10, three capacitors |
+| with them, start 0 | 28 | 51 | C25 (8), C47 (8), C30 (5), C50 (5), C27 (4), C16 (3), R33 (2) |
+| start 1 | 33 | 57 | the same six capacitors, C63 (5), R33 (3), R32, C64 |
+| start 2 | 35 | 48 | the same six, R33 (5), C63 (3), C51 (3), R32, C66 |
+
+- **It is the capacitors now.** The chips' rules took the resistors and diodes out from under U1 (some covered: 119 to 51) and left the capacitors, which may lie there. The
+  placer puts each beside a supply pin of U1, wherever that pin is: 13 to 16 of them up to 9.6 mm from the middle of U1, under the rows of signal balls. C47 and C16 are 0805
+  (3.4 by 1.9 mm with their courtyard) and take the places of 8 and 3 balls; the designer has both elsewhere on the board (19 and 36 mm from U1).
+- **The designer has 11 capacitors under U1, all within 3.8 mm of its middle but C19** (0, -6.4), on the grid of the balls (2.4, -1.6; -2.4, 0.6; ...): under the power
+  balls, which are in the middle of an ECP5 (GND 87, +1V1 32, +3V3 17, +2V5 8). They cover some place of 24 signal balls and all four of 2.
+- R33 and R32 (pull-ups, +3V3 and a signal) are under U1 still: put there in the later passes of `fit`, without their room.
+
+**A trial, 21:45 to 22:30** (`archive/place-ulx3s/trial-capUnder.patch`, a copy of the placer with `-Dpl.capUnder=true`; `runs/place-ulx3s`; not in the source): a power-only
+part may not lie over a signal pad of a chip on the other side, nor within 0.75 of the chip's pitch and 0.35 mm of its middle (the place of its via), but in the last pass of
+`fit`. Off, the session is that of before, byte for byte. Placed from the same three starts and routed as the entry before, three at a time. **Decided before:** whether the
+covered places account for what is open, by the mean of what is open in KiCad.
+
+| Start | Balls with all four places covered, before | trial | Dog-bone vias of 249, before | trial | Open in KiCad, before | trial |
+|---|---|---|---|---|---|---|
+| 0 | 28 | 2 (R33) | 204 | 210 | 25 | 17 |
+| 1 | 33 | 7 (C63 5, R33 3, R32, C64) | 185 | 195 | 31 | 17 |
+| 2 | 35 | 6 (R33 4, C63 2, R32, C66) | 188 | 193 | 27 | 22 |
+| mean | | | | | 27.7 | **18.7** |
+
+- **A third of the gap** (27.7 to 18.7, the designer's 6; no run of the trial above 22, none before below 25). Signal nets the same length (7184, 7338, 7290 mm: the
+  capacitors do not count in it); KiCad finds nothing new on the placements; its shorts and clearances on the routed boards as before. 23 to 28 minutes a run with three going.
+- **The rest is at U1 still and not explained**: the dog-bone vias rose by 6 to 10 only, where the count of covered places said 26 to 29, so my count of covered places
+  is not the router's reason for most of the balls without a via. A lead, not followed: "plane pads with no place for a via" are 19 on the designer's board, 24 in
+  start 0 and 51 and 53 in starts 1 and 2 (31, 56, 57 before), where U1 lies 1.6 mm further left; and the capacitors that leave from under U1 go where the trial did not look.
+- C63, C64 and C66 are on signal nets (coupling capacitors), so they are no power-only parts and the trial does not see them; R33 and R32 neither.
+- **Not built.** The patch is a trial: the pitch is the least distance between two signal pads, the pad's own size is not counted, and a part with nothing but such places
+  left goes to the last pass.
+
+### 2026-12-25, 23:00: the capacitors' rule built
+
+The user: "Build the capacitor rule." In `Placer`, with the chips' rules and off where they are (`chips`; so not on stm32h7, which falls back):
+
+- **Where a chip's vias come** (`vias`, `VIA_REACH`, `VIA_ROOM`): round the middle of each of its signal pads, 0.75 of the chip's pitch (`pitch`: the least distance between two
+  of its pads that have a net) and 0.35 mm for the via's radius and clearance, on the other side of the board. 0.95 mm for a BGA of 0.8 mm, so the rows of signal balls are
+  closed and what is left is below the power balls. Made when the capacitors are placed (`beside`), of the chips that stay and of those just placed.
+- **No pad of a power-only part lies there** (`Arrangement.offVias`, in `fit`): its pads, not its courtyard, which is the one difference with the trial beside the pitch
+  (there the least distance between signal pads). Not in the last pass of `fit`, so a part with no other place still gets one.
+- A part with signal nets that came under a chip in the later passes (R33, R32, the coupling capacitors C63, C64, C66 of ulx3s) is not held to it: not asked, not tried.
+
+**Test:** `aCapacitorKeepsOffTheViasOfAChip` (a chip with its supply pins between two rows of signal pins, staying and placed: the capacitor lies under it, its pads 0.56 mm
+from the middle of the nearest signal pad, where 0.50 with the placer of 8e0003d, with which the test fails). The suite 542 tests, all passing (23:46); `tools/docs-check.sh` OK.
+The bench not run: the router is untouched.
+
+**Fourteen boards placed anew** (`runs/place-cap`), against the sessions of 8e0003d: the same on ten (juno-chorus, km11g-big, km11g-small, lily58-pro, pic-programmer, pico-vga,
+PocketBeagle, rp2040-devboard, rp2040-minimal, stm32h7). KiCad finds nothing new on any. Changed, and only power-only parts moved:
+
+| Board | Parts moved by the rule | mm, median | most |
+|---|---|---|---|
+| ulx3s | 13 capacitors | 2.8 | 10.4 |
+| rp2350-pico2-bb48 | 8 capacitors | 1.4 | 2.0 |
+| Glasgow | 72 capacitors, 2 diodes | 5.8 | 20.5 |
+| the mainboard | 44 capacitors | 3.0 | 11.1 |
+
+**ulx3s, starts 0 to 2** (`runs/place-cap/s*`, a copy of the jar with the random start's patch): balls with all four places covered 2, 7, 6, as in the trial; the sessions are
+not the trial's byte for byte (the pads for the courtyard).
+**Not routed yet:** ulx3s' 18.7 is the trial's, and rp2350-pico2-bb48's 23.2 is of before its eight capacitors moved. Three and five routings, 6 GB each; at 23:50 other
+sessions' runs take 36 GB of pere's 33, so they wait, and for the user's word (over 30 minutes on pere one at a time).
+
+### 2026-12-26, 11:11: the owed routings, on chatelet
+
+pere holds 42 of its 45 GB with other sessions' runs; chatelet had 11 GB available (three mainboards and cparti of the router's session, 4 GB to stay free), so room for one
+run of 6 GB. The eight placements of `runs/place-cap/s*` are routed there one after the other, ulx3s' three first, then rp2350-pico2-bb48's five
+(`chatelet:git/routing/rr-place/runs/place-cap`: `go.sh`, which starts a run only with 10 GB available and skips what has its line in `results.txt`; `route.sh`, that of
+`archive/place-ulx3s` with the same router's jar, `runs/place-8/rr.jar`; the tools copied beside; both scripts are in `archive/place-cap`). chatelet is reached as
+`chatelet.local`.
+
+**Decided before:** whether the rule as built keeps what its trial gave. ulx3s by the mean of what is open in KiCad over starts 0 to 2: 27.7 before, 18.7 in the trial, the
+designer's 6. rp2350-pico2-bb48, a full board and so a stress case only ("Decided", 4): the mean over five starts against 23.2, to see that it is not made worse.
+
+**Stopped at 12:31** (the user: "I need to cancel the runs, we will continue when there is more capacity available"). No result: the first run, ulx3s' start 0, had gone
+1 h 19 without ending (6.8 GB; on pere 23 to 28 minutes with three going), so my estimate of the end was wrong by a factor of three at the least, for a reason not looked
+into: time one run on chatelet before estimating a set there. The chain was stopped by its own session (`go.sh`, pid 17846, and its `java`); nothing else was touched; the
+line in `~/RUNS.md` is out. Left on chatelet, 29 MB: `git/routing/rr-place` (the tools, the jar, the eight placed boards, `go.sh`). **To go on:** on chatelet
+`cd git/routing/rr-place/runs/place-cap && setsid nohup ./go.sh > go.out 2>&1 < /dev/null &` (from a shell there: by `ssh` the command stays attached until the chain ends), or
+on pere `runs/place-cap/route.sh NAME runs/place-cap/sN/BOARD/placed BOARD` for each, as `go.sh` does.
