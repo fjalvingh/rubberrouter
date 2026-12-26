@@ -5,7 +5,8 @@ menu:
 ---
 # The reference: options, settings, library
 
-Everything the command line takes, the switches behind it, the settings file, and the router as a library.
+Everything the command line takes, for the routing and for the placing, the switches behind it, the settings file,
+and the router as a library.
 The pages before this one say when you would want which.
 
 [TOC hierarchy]
@@ -52,6 +53,23 @@ Options may be abbreviated to a unique prefix and written `--opt=value`. The exi
 | `--fast` | quicker and less thorough: what costs most time for what it gains is left out (at most 2 variants raced unless `--portfolio` says otherwise; the repair rips a wire of an over-full gap without first trying it elsewhere, and does not negotiate again after a rule was broken), and more connections may stay open. Without it the router does all it can |
 | `--quiet`, `--seed N` | no progress bar; the seed of the router's random draws (the restarts of its first choice of plans; each raced variant takes the seed plus its number). The same seed gives the same result |
 | `--checkpoints DIR`, `--checkpoint-every N`, `--go-on`, `--go-on-from DIR` | write checkpoints of the run to DIR (every N rounds of the negotiation, default 10, at each round of the repair after the drawing and after the last), and go on from them, or from another run's with other settings: see [a long run stopped and gone on](../long-runs/index.md#checkpoints) |
+
+## Placing: `rr --place`
+
+```
+rr --place [--list] [--move REFS] [--only REFS] [--pair-names NAMES] [-o OUT.ses] BOARD.kicad_pcb
+```
+
+With `--place` as its first argument the program places parts instead of routing, and takes these options and no
+others. They are explained on [the page about placing](../placing/index.md#from-the-command-line).
+
+| Option | What it does |
+|---|---|
+| `--list` | only tell which parts stay and which would be placed; nothing is written |
+| `--move REFS` | place these too although they are on the board (`R1,C*`); a locked part stays |
+| `--only REFS` | of the parts to place, only these |
+| `--pair-names NAMES` | as for the routing: nets to take as differential pairs |
+| `-o OUT.ses` | the session to write (default: `BOARD-placed.ses` beside the board) |
 
 ## The switches: `-Dwe.*`
 

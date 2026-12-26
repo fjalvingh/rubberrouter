@@ -25,6 +25,10 @@ It began as a port of the Python WeaveEngine and has been developed on its own s
 plugin routes a board from inside KiCad's PCB editor and walks you through what is left to do ([the
 plugin](using/kicad-plugin/index.md)).
 
+It can also **place parts**: `rr --place`, or the plugin's second button, puts the parts that lie beside a board on
+it, drawn together by their nets and with room left for the traces. That is a first version, for an arrangement to
+go on from ([placing parts](using/placing/index.md)).
+
 The source code and the releases are on GitHub:
 [github.com/fjalvingh/rubberrouter](https://github.com/fjalvingh/rubberrouter).
 
@@ -32,13 +36,15 @@ The source code and the releases are on GitHub:
 
 - [Using the router](using/index.md): getting started, reading the result; and under it the KiCad plugin,
   the router's window, differential pairs, planes, ball-grid arrays and widths, the design rules, large boards,
-  and the reference of every option.
+  placing parts, and the reference of every option.
 - [Routed boards](examples/index.md): pictures of real boards as the router leaves them, with their
   figures, among them a 484-ball BGA.
 - [Compared with Freerouting](comparison/index.md): ten boards routed by both programs, with what each leaves open, the
   errors, the time, the vias and the length.
 - [How the router routes, step by step](routing-explained/index.md): the map, capacity, the search, vias, the
   negotiation, the drawing, with pictures made by the router's own code.
+- [How the placing works, step by step](placing-explained/index.md): the measure, the room for traces, the
+  shaking into place, chips, pairs and capacitors.
 - [The architecture](architecture/index.md): how the code is put together, the pipeline in detail, the data a
   connection lives in, threads and determinism.
 - [The router's switches](switches/index.md): the `-Dwe.*` settings, by the step of the router they change,

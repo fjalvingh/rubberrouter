@@ -31,7 +31,9 @@ original one: so its decisions and its steps are kept in this file, not in `deci
   is called measured:** three routings of ulx3s and five of rp2350-pico2-bb48 from `runs/place-cap/s*` (journal, 23:00). **Started on chatelet on 2026-12-26 and stopped
   at 12:31 without a result** (the user: "we will continue when there is more capacity available"); all is in place there to start them anew (journal, 2026-12-26).
 - **Next, in this order:** the user tries the plugin on a board they know; ulx3s: the rest of its gap to the designer's 6 (a lead: plane pads with no place for a via); km11g-small's 4 for 1 (first whether that
-  is more than the spread between runs); the documentation (step 4).
+  is more than the spread between runs).
+- **Documented (2026-12-26, the user asked):** `docs/using/placing/` (how it is used), `docs/placing-explained/` (how it works), entries on the root page, in
+  "Using the router", the reference, the plugin's page and the architecture's page (journal, 2026-12-26).
 
 **The tools:** `tools/place_check.py` (a finished board's parts placed anew, KiCad's check), `tools/PairLook.java` (how the pairs lie), and the pairs alone routed:
 `java -Dwe.pairs.stop=false -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt PLACED.dsn --workers 3 --portfolio 4`. A placement routed whole and
@@ -66,7 +68,7 @@ Mine, not asked: a part **without pads** (a logo) is never placed, and stays whe
    `rr --place [--move REFS] [--only REFS] [-o OUT.ses] BOARD.kicad_pcb`.
 3. *Next:* the user tries it on a board. The plugin's button is there. Large parts without room, text on copper, the project's
    clearance, pairs: done (below).
-4. The documentation, when the user has tried it: `--place` on the command line (`docs/using/`; the plugin's button is described),
+4. *Done 2026-12-26:* the documentation: `--place` on the command line (`docs/using/placing/`), how it works (`docs/placing-explained/`),
    and the package `place` on the architecture's page.
 
 ## Journal
@@ -541,3 +543,22 @@ into: time one run on chatelet before estimating a set there. The chain was stop
 line in `~/RUNS.md` is out. Left on chatelet, 29 MB: `git/routing/rr-place` (the tools, the jar, the eight placed boards, `go.sh`). **To go on:** on chatelet
 `cd git/routing/rr-place/runs/place-cap && setsid nohup ./go.sh > go.out 2>&1 < /dev/null &` (from a shell there: by `ssh` the command stays attached until the chain ends), or
 on pere `runs/place-cap/route.sh NAME runs/place-cap/sN/BOARD/placed BOARD` for each, as `go.sh` does.
+
+### 2026-12-26, 12:40 to 13:00: the documentation
+
+The user: "The documentation site needs to get information on the placement option. This needs a small entry on the root page, an explanation under
+\"using the router\", and perhaps an explanation around the technical process somewhere."
+
+- **`docs/using/placing/index.md`** (menu 75, before the reference): which parts are placed, from KiCad, the command line with its options and what it prints,
+  reading what it says, how the parts are arranged, a full board, what to expect (the figures of 2026-12-25), what it does not do.
+- **`docs/placing-explained/index.md`** (menu 35, after "How it routes"): the steps in the order of the code, with a diagram: what is read, the measure, the room, the
+  annealing, `settle` / `fit` / `push`, the four starts, the chips' rules, pairs, the power-only parts, the session, what it does not know. Written from `Placer` as it is
+  at 0b709d3; its constants are named so that the page can be held against the code.
+- **Entries:** the root page (a paragraph and two lines of the list), "Using the router" (the introduction, the command line, where to go next), the reference (a section
+  `rr --place`), the plugin's page (a link; its figures of a full board brought up to the chips' rules: 23 for 19), the architecture's page (the package `place`).
+- **Pictures** (`runs/place-docs`): km11g-big with all but its connectors, mounting holes and logo beside the board (`runs/place-km11g-big/1-unplaced`, of 2026-12-24),
+  placed with today's jar (1.35 s; **the session is byte for byte that of 2026-12-24**, so that day's routing of it, 396 of 396 and 288 vias, is of this placement), drawn by
+  `kicad-cli pcb export svg` (`F.Cu,F.CrtYd,F.Fab,Edge.Cuts`; the picture before with its view widened to the parts beside the board) and made PNG by Inkscape; the routed
+  board by `tools/pictures/BoardPicture` from `runs/place-km11g-big/route.ses`.
+- `tools/docs-check.sh` OK (28 pages); the two new pages looked at as the site draws them.
+- Said there and to be kept true: the placing is newer than release 0.1.0 (the tag is of 2026-12-16).

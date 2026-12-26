@@ -223,6 +223,25 @@ sections 4 to 8).
   records, collections of their kind and order, arrays, objects field by field; as a tree, with no
   table of what was written, so that a checkpoint of a large routing takes next to no memory).
 
+### `place`: the placement mode
+
+`rr --place` is a program of its own beside the router: it reads the KiCad board file, places parts and writes a
+session, and uses nothing of the routing. [How the placing works](../placing-explained/index.md) goes through its
+steps.
+
+| Class | Role |
+|---|---|
+| `PlaceCli` | the command line of `rr --place` (`Main` hands over to it when `--place` comes first): the options, what is said of the board, the exit status |
+| `InitialSet` | which parts stay and which are placed, with the reason for each: locked, without pads, named, on the board, outside it |
+| `Placer` | the placing: each part's room for traces (`room`), the arrangement by simulated annealing from four seeded starts (`anneal`), every part to the nearest place where it fits and the pushing aside (`settle`, `fit`, `push`), a chip's own rules (`chip`, `vias`), the parts on power nets only (`beside`); `Result` with the parts placed, those without room, and how full the board is |
+| `Twins` | the two equal parts on the nets of a differential pair, placed as one |
+| `Pairs` | the differential pairs of a placement: those known by their names and those `--pair-names` names |
+| `PlacementSes` | the session that only places parts, naming the placed ones and no other |
+
+The board comes from `io.KicadParts` (the parts with their bodies, pads and nets, the outline, the power nets, the
+clearances), read from the `.kicad_pcb` and not from a DSN: only the board file says which parts are locked and
+whether there is an outline.
+
 ## 3. The pipeline in detail
 
 `Router.routeBoard`:

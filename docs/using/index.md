@@ -15,7 +15,8 @@ You can drive it three ways:
 
 This page gets you started and tells you how to read what the router says. The pages under it go into the
 details: the plugin, the window, differential pairs, planes, ball-grid arrays, the design rules, long runs, and
-every option.
+every option. The same program can also [place the parts](placing/index.md) of a board that has only some of them
+placed, as a start for the routing.
 
 ![The router's window while it routes a two-layer board: the traces are still rough sketches of their way, the panel on the right shows how far each variant has got.](router-window.png)
 
@@ -68,7 +69,8 @@ java -jar build/libs/rr-0.1.0-all.jar board.dsn      # the same without the star
 ```
 
 `rr --help` lists every option, `rr --version` prints the version. The options are explained in [the
-reference](reference/index.md).
+reference](reference/index.md). With `--place` first the program places parts instead of routing: `rr --place
+board.kicad_pcb` ([placing parts](placing/index.md)).
 
 ### By hand, with KiCad
 
@@ -190,5 +192,6 @@ A board is more than nets from pad to pad. In short (each has a page of its own)
 - [Differential pairs](pairs/index.md), [planes and pours](planes/index.md), [ball-grid arrays and trace
   widths](bga/index.md), [the design rules](rules/index.md).
 - [Large boards: time, memory and checkpoints](long-runs/index.md).
+- [Placing parts](placing/index.md): a board with only its connectors placed, and the rest put on it.
 - [The reference](reference/index.md): every option, the settings file, the router as a library.
 - [Routed boards](../examples/index.md): what it makes of real boards.
