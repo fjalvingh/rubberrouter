@@ -39,7 +39,7 @@ The source code and the releases are on GitHub:
   placing parts, and the reference of every option.
 - [Routed boards](examples/index.md): pictures of real boards as the router leaves them, with their
   figures, among them a 484-ball BGA.
-- [Compared with Freerouting](comparison/index.md): ten boards routed by both programs, with what each leaves open, the
+- [Compared with Freerouting](comparison/index.md): fifteen boards routed by both programs, with what each leaves open, the
   errors, the time, the vias and the length.
 - [How the router routes, step by step](routing-explained/index.md): the map, capacity, the search, vias, the
   negotiation, the drawing, with pictures made by the router's own code.
