@@ -7,7 +7,7 @@
 #   router's), WORKERS (default 4), JAVA (default java)
 # Routes one board whole and has KiCad check the result. In OUTDIR, which is made: rr.jar (a copy: a rebuild
 # during the run does not replace it), props.txt (the switches and arguments), commit.txt (the commit of the
-# tree), time.txt (time and memory), gc.log, NAME.log, NAME.json (the dump), NAME.ses, kicad_check.out and kicad/
+# tree), time.txt (time and memory), gc.log, NAME.log, NAME.json (the dump), NAME.ses, NAME.notes.json (the notes on the result), kicad_check.out and kicad/
 # (tools/kicad_check.sh, where the board has its .kicad_pcb), result.txt (the line printed at the end).
 # A heap dump goes to OUTDIR on out-of-memory. Never give it a time limit: a run that takes longer is to be told.
 { # (read whole before it starts: an edit of this file during a run does not reach the run)

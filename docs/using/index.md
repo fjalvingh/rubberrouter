@@ -60,7 +60,7 @@ Everything about the plugin, step by step and with pictures, is on [its own page
 The one program is the command line, the window and the window's self-test, chosen by its arguments:
 
 ```
-rr board.dsn [-o board.ses] [--svg board.svg]        # route, write the session
+rr board.dsn [-o board.ses] [--svg board.svg]        # route, write the session and the notes on it
 rr                                                   # the window
 rr --app board.dsn                                   # the window with a board open
 rr --app board.dsn --ses board.ses                   # ... routing it, bringing the routing back to board.ses
@@ -160,7 +160,7 @@ narrower than the net's class asks, where no copper of that width joins the same
 
 The current is the one that warms the stretch by 10 C on copper of 35 um (IPC-2221), not what the net carries: the
 router does not know that. Look at the stretches that many pads hang on first (they come first), and at those to
-a pad that carries much, a fuse or a regulator. The log says four of a net, the notes (`--notes`) all of them.
+a pad that carries much, a fuse or a regulator. The log says four of a net, the notes (`board.notes.json`, written beside the session) all of them.
 
 !i Not told: a stretch with copper of full width beside it, a trace as wide as the pad it ends at, stretches under 0.3 mm,
 !i and the ways to the balls of a BGA, which have a line of their own.
