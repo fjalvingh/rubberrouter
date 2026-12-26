@@ -424,11 +424,11 @@ public final class Diagnosis {
         if (f.reach() == null) {
           continue;
         }
-        double[] best = f.reach().best;
+        Search.Reach got = f.reach();
         Set<Integer> seen = new TreeSet<>();
-        for (int t = 0; t < m.numTriangles && t < best.length; t++) {
-          if (best[t] == Double.POSITIVE_INFINITY) {
-            continue;
+        for (int t : got.tris) {
+          if (t >= m.numTriangles) {
+            break;
           }
           int a = m.triV[3 * t];
           int b = m.triV[3 * t + 1];
@@ -437,7 +437,7 @@ public final class Diagnosis {
           for (int j = 0; j < 3; j++) {
             int e = m.triE[3 * t + j];
             int n = m.triN[3 * t + j];
-            if (e < 0 || (n >= 0 && n < best.length && best[n] != Double.POSITIVE_INFINITY)) {
+            if (e < 0 || (n >= 0 && got.best(n) != Double.POSITIVE_INFINITY)) {
               continue;
             }
             if (n >= 0

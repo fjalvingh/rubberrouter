@@ -631,8 +631,9 @@ public final class Paths {
     PlanarMap pmap = ctx.layers.get(la).pmap;
     Kernel.ViaPoints v =
         Kernel.viaPoints(
-            seen.best,
-            seen.best.length,
+            seen.tris,
+            seen.cost,
+            seen.tris.length,
             viaCost,
             bound,
             goal[0],

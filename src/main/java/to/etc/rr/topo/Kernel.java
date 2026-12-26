@@ -32,8 +32,9 @@ public final class Kernel {
    * The search workspace: per node its cost so far, its parent and the transition that led to it,
    * the nodes touched (to reset them), the heap, and per edge the places beside the net's wires
    * ({@code ride}) and which pad of the net it belongs to ({@code own}). Between searches {@code
-   * g} is infinite, {@code parent} -1, {@code ride} and {@code own} zero everywhere. Sized from
-   * {@link PlanarMap#edgeRoom}; it grows with the map.
+   * g} is infinite, {@code parent} -1, {@code ride} and {@code own} zero, {@code best} infinite,
+   * {@code bestNode} -1 and {@code reached} zero everywhere. Sized from {@link
+   * PlanarMap#edgeRoom}; it grows with the map.
    *
    * <p>Never shared between threads: {@link #get} gives each thread its own.
    */
@@ -56,6 +57,20 @@ public final class Kernel {
     public double[] best = new double[0];
 
     public int[] bestNode = new int[0];
+
+    /**
+     * One bit a triangle, 64 to a word: set where the search wrote {@code best}. A search reaches
+     * a small part of a layer, so what it reached is read off, and cleared, by these bits and not
+     * by going through every triangle ({@link #resetReached}).
+     */
+    public long[] reached = new long[0];
+
+    /** Room for the points {@link #viaPoints} tries, used over again: x, y, cost, triangle. */
+    double[] viaX = new double[0];
+
+    double[] viaY = new double[0];
+    double[] viaCost = new double[0];
+    int[] viaTri = new int[0];
 
     // ---- what astar returns ----
 
@@ -88,7 +103,57 @@ public final class Kernel {
       }
       if (best.length < triRoom) {
         best = new double[triRoom];
+        Arrays.fill(best, Double.POSITIVE_INFINITY);
         bestNode = new int[triRoom];
+        Arrays.fill(bestNode, -1);
+        reached = new long[(triRoom + 63) >> 6];
+      }
+    }
+
+    /** How many triangles the last search reached, of the first {@code nTri}. */
+    public int countReached(int nTri) {
+      int n = 0;
+      for (int i = 0, words = (nTri + 63) >> 6; i < words; i++) {
+        n += Long.bitCount(reached[i]);
+      }
+      return n;
+    }
+
+    /**
+     * The triangles the last search reached, of the first {@code nTri}, in order of triangle, with
+     * what {@code best} and {@code bestNode} hold for each: into the three arrays, which have room
+     * for {@link #countReached}.
+     */
+    public void readReached(int nTri, int[] tris, double[] cost, int[] node) {
+      int n = 0;
+      for (int i = 0, words = (nTri + 63) >> 6; i < words; i++) {
+        long bits = reached[i];
+        while (bits != 0) {
+          int t = (i << 6) + Long.numberOfTrailingZeros(bits);
+          tris[n] = t;
+          cost[n] = best[t];
+          node[n] = bestNode[t];
+          n++;
+          bits &= bits - 1;
+        }
+      }
+    }
+
+    /** Sets {@code best} and {@code bestNode} back where the last search wrote them. */
+    public void resetReached() {
+      long[] words = reached;
+      for (int i = 0; i < words.length; i++) {
+        long bits = words[i];
+        if (bits == 0) {
+          continue;
+        }
+        words[i] = 0;
+        while (bits != 0) {
+          int t = (i << 6) + Long.numberOfTrailingZeros(bits);
+          best[t] = Double.POSITIVE_INFINITY;
+          bestNode[t] = -1;
+          bits &= bits - 1;
+        }
       }
     }
 
@@ -305,9 +370,10 @@ public final class Kernel {
    * {@code g}/{@code parent} are left filled for the caller to read paths, which must then reset the
    * first {@code nTouched} entries ({@link Workspace#reset}). {@code w.best} and {@code w.bestNode}
    * are filled, per triangle, with the cheapest cost at which its middle cell was reached and the
-   * node where (the caller sets them to infinity and -1 first): every triangle a via could usefully
-   * go in has been reached by the time the goal is. The search gives up on anything that cannot cost
-   * less than {@code bound}.
+   * node where (they are infinity and -1 before, and the caller sets them back with {@link
+   * Workspace#resetReached}; {@code w.reached} has a bit for every triangle written): every
+   * triangle a via could usefully go in has been reached by the time the goal is. The search gives
+   * up on anything that cannot cost less than {@code bound}.
    *
    * <p>{@code w.ride[e]} has bit p set where place p on edge e is beside a wire of the net being
    * routed. A wire there is the same trace as its neighbour: it puts no load on the gate, and from
@@ -378,6 +444,7 @@ public final class Kernel {
     final int[] touched = w.touched;
     final double[] best = w.best;
     final int[] bestNode = w.bestNode;
+    final long[] reached = w.reached;
     w.nTouched = 0;
     w.size = 0;
     w.goal = -1;
@@ -409,6 +476,7 @@ public final class Kernel {
         n = count[e];
         int side = edgeT[2 * e] == t ? 1 : 0;
         if (si - nStarts == 3 * sj && q.seedCost[sj] < best[t]) {
+          reached[t >> 6] |= 1L << t;
           best[t] = q.seedCost[sj];
           bestNode[t] = -2 - sj;
         }
@@ -486,6 +554,7 @@ public final class Kernel {
         int t = tr[o + 2];
         int r = tr[o + 4] != 0 ? p : ne - p;
         if (r == corner[3 * t + tr[o + 3]] && gn < best[t]) {
+          reached[t >> 6] |= 1L << t;
           best[t] = gn;
           bestNode[t] = node;
         }
@@ -649,8 +718,9 @@ public final class Kernel {
   public record ViaPoints(double[] x, double[] y, double[] cost, int[] tri) {}
 
   /**
-   * Where a search may change layer. {@code best[t]} is the cost at which it reached the
-   * middle of triangle t. Five points are tried in each triangle reached: the incentre, the
+   * Where a search may change layer. {@code best[i]} is the cost at which it reached the
+   * middle of triangle {@code tris[i]} (the triangles reached, in order of triangle; the first
+   * {@code nTri} entries). Five points are tried in each triangle reached: the incentre, the
    * centroid, and one towards each corner. A point is kept if a via may be there ({@code legal}, a
    * grid of nx by ny cells from x0 y0, [i*ny+j]), it has room ({@link #roomy}), it is more than
    * {@code apart} from the vias there are (tx ty, in order of x; {@code less}, where given, is by
@@ -660,30 +730,30 @@ public final class Kernel {
    * {@code bound}.
    */
   public static ViaPoints viaPoints(
-      double[] best, int nTri, double extra, double bound, double gx, double gy, double onward,
-      int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
-      boolean[] legal, int nx, int ny, double x0, double y0, double cell, double[] tx, double[] ty,
-      double apart) {
-    return viaPoints(
-        best, nTri, extra, bound, gx, gy, onward, triV, vx, vy, corner, pitch, keep, least, legal, nx, ny, x0,
-        y0, cell, tx, ty, null, apart);
-  }
-
-  public static ViaPoints viaPoints(
-      double[] best, int nTri, double extra, double bound, double gx, double gy, double onward,
+      int[] tris, double[] best, int nTri, double extra, double bound, double gx, double gy, double onward,
       int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
       boolean[] legal, int nx, int ny, double x0, double y0, double cell, double[] tx, double[] ty,
       double[] less, double apart) {
     int n = 0;
-    for (int t = 0; t < nTri; t++) {
-      if (best[t] + extra < bound) {
+    for (int i = 0; i < nTri; i++) {
+      if (best[i] + extra < bound) {
         n += 5;
       }
     }
-    double[] px = new double[n];
-    double[] py = new double[n];
-    double[] cost = new double[n];
-    int[] tri = new int[n];
+    // (the points tried are five to a triangle and most are not kept: they are written in room
+    // the thread keeps, and only those kept are handed back)
+    Workspace w = get();
+    if (w.viaX.length < n) {
+      int room = Math.max(n, 2 * w.viaX.length);
+      w.viaX = new double[room];
+      w.viaY = new double[room];
+      w.viaCost = new double[room];
+      w.viaTri = new int[room];
+    }
+    double[] px = w.viaX;
+    double[] py = w.viaY;
+    double[] cost = w.viaCost;
+    int[] tri = w.viaTri;
     // Where the vias near a point begin in tx: by halving for a few vias (or all in one column),
     // else from a table of where each step of x begins. (Measured 2026-12-06: the halving, a miss
     // of the cache at every step for each of the points, was 4.5 % of km11g-big.)
@@ -691,11 +761,12 @@ public final class Kernel {
     int[] first = null;
     double perX = 0.0;
     n = 0;
-    for (int t = 0; t < nTri; t++) {
-      double c = best[t] + extra;
+    for (int ti = 0; ti < nTri; ti++) {
+      double c = best[ti] + extra;
       if (!(c < bound)) {
         continue;
       }
+      int t = tris[ti];
       int a = triV[3 * t];
       int b = triV[3 * t + 1];
       int d = triV[3 * t + 2];

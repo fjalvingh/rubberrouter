@@ -95,12 +95,19 @@ public final class Search {
   public record Found(Route route, Reach reach, boolean none) {}
 
   /**
-   * What a search reached on the way to its goal: per triangle, the cost of getting to its middle
-   * cell (the part no wire has cut off, where a via site would go; infinity = not reached), and how
-   * to get there.
+   * What a search reached on the way to its goal: for each triangle whose middle cell it got to
+   * (the part no wire has cut off, where a via site would go), the cost of getting there, and how
+   * to get there. Only the triangles reached are kept, in order of triangle: a search reaches a
+   * small part of a layer.
    */
   public static final class Reach {
-    public final double[] best;
+    /** The triangles reached, in order of triangle. */
+    public final int[] tris;
+
+    /** For each of {@link #tris}: the cost of getting to its middle cell. */
+    public final double[] cost;
+
+    /** For each of {@link #tris}: the node at which it was reached (-2 - i: seed i itself). */
     private final int[] node;
 
     /** Pad of the wire's net that was reached -> (cost, node). */
@@ -112,11 +119,18 @@ public final class Search {
     private final int[] touched;
     private final int[] parent;
     private final byte[] parentTr;
+
+    /**
+     * Where each node the search touched stands in its record: a table of twice as many places as
+     * nodes or more, each 0 or 1 + the node's place in {@code touched}, found from the node's
+     * number ({@link #place}). Made when a route is first read back.
+     */
     private int[] at;
 
-    Reach(PlanarMap pmap, TopoState state, boolean relaxed, double[] best, int[] node, int[] touched,
+    Reach(PlanarMap pmap, TopoState state, boolean relaxed, int[] tris, double[] cost, int[] node, int[] touched,
         int[] parent, byte[] parentTr, Map<Integer, PadReach> pads) {
-      this.best = best;
+      this.tris = tris;
+      this.cost = cost;
       this.node = node;
       this.pads = pads;
       this.pmap = pmap;
@@ -127,9 +141,16 @@ public final class Search {
       this.parentTr = parentTr;
     }
 
+    /** The cost of getting to the middle cell of triangle t (infinity: not reached). */
+    public double best(int t) {
+      int i = Arrays.binarySearch(tris, t);
+      return i < 0 ? Double.POSITIVE_INFINITY : cost[i];
+    }
+
     /** The node at which the middle of triangle t was reached (-1: not; -2 - i: seed i itself). */
     public int node(int t) {
-      return node[t];
+      int i = Arrays.binarySearch(tris, t);
+      return i < 0 ? -1 : node[i];
     }
 
     /**
@@ -137,7 +158,8 @@ public final class Search {
      * if there is none that could be inserted.
      */
     public Route routeTo(int t) {
-      return back(node[t], best[t]);
+      int i = Arrays.binarySearch(tris, t);
+      return i < 0 ? null : back(node[i], cost[i]);
     }
 
     /** The way to a pad of the wire's net that the search reached. */
@@ -153,28 +175,54 @@ public final class Search {
       if (X_CATCHUP) {
         pmap.catchUp(); // (the transitions are read below, and only a search brings them up to date)
       }
-      if (at == null) { // where each node the search touched stands in its record
-        int max = 0;
-        for (int t : touched) {
-          max = Math.max(max, t);
-        }
-        at = new int[max + 1];
+      if (at == null) {
+        // (as large as the nodes touched ask, not as the layer's highest node: a table by node
+        // number was, with the per-triangle tables, most of what a run asked of the memory)
+        int[] table = new int[Integer.highestOneBit(Math.max(touched.length, 1)) << 2];
+        int mask = table.length - 1;
         for (int i = 0; i < touched.length; i++) {
-          at[touched[i]] = i;
+          int k = place(touched[i]) & mask;
+          while (table[k] != 0) {
+            k = (k + 1) & mask;
+          }
+          table[k] = i + 1;
         }
+        at = table;
       }
-      int[] where = at;
       return read(pmap, state, n0, new Parents() {
         @Override
         public int parent(int n) {
-          return parent[where[n]];
+          return parent[where(n)];
         }
 
         @Override
         public int how(int n) {
-          return parentTr[where[n]];
+          return parentTr[where(n)];
         }
       }, cost, relaxed);
+    }
+
+    /** Where the search for a node starts in {@link #at}, before the table's size is taken off. */
+    private static int place(int n) {
+      int h = n * 0x9E3779B1;
+      return h ^ (h >>> 15);
+    }
+
+    /** Where node n stands in the record (it is one the search touched). */
+    private int where(int n) {
+      int[] table = at;
+      int mask = table.length - 1;
+      int i = place(n) & mask;
+      while (true) {
+        int k = table[i];
+        if (k == 0) {
+          throw new IllegalStateException("node " + n + " is not one this search touched");
+        }
+        if (touched[k - 1] == n) {
+          return k - 1;
+        }
+        i = (i + 1) & mask;
+      }
     }
   }
 
@@ -601,8 +649,6 @@ public final class Search {
           w.own[e] = k + 1;
         }
       }
-      Arrays.fill(w.best, 0, pmap.numTriangles, Double.POSITIVE_INFINITY);
-      Arrays.fill(w.bestNode, 0, pmap.numTriangles, -1);
       Kernel.astar(pmap, state, q, w);
       int goal = w.goal;
       if (goal >= 0) {
@@ -636,11 +682,16 @@ public final class Search {
             reached.put(pads.get(k), new PadReach(ownCost[k], ownNode[k]));
           }
         }
-        seen = new Reach(pmap, state, relaxed, Arrays.copyOf(w.best, pmap.numTriangles),
-            Arrays.copyOf(w.bestNode, pmap.numTriangles), idx, par, ptr, reached);
+        int nr = w.countReached(pmap.numTriangles);
+        int[] tris = new int[nr];
+        double[] cost = new double[nr];
+        int[] node = new int[nr];
+        w.readReached(pmap.numTriangles, tris, cost, node);
+        seen = new Reach(pmap, state, relaxed, tris, cost, node, idx, par, ptr, reached);
       }
     } finally {
       w.reset();
+      w.resetReached();
       for (int e : own.rideAt()) {
         w.ride[e] = 0;
       }

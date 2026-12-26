@@ -355,12 +355,11 @@ public final class Escape {
         continue;
       }
       PlanarMap pmap = layer.pmap;
-      for (int t = 0; t < pmap.numTriangles && !reached[0]; t++) {
-        if (seen.best[t] < Double.POSITIVE_INFINITY) {
-          double x = (pmap.vx[pmap.triV[3 * t]] + pmap.vx[pmap.triV[3 * t + 1]] + pmap.vx[pmap.triV[3 * t + 2]]) / 3.0;
-          double y = (pmap.vy[pmap.triV[3 * t]] + pmap.vy[pmap.triV[3 * t + 1]] + pmap.vy[pmap.triV[3 * t + 2]]) / 3.0;
-          reached[0] = !box.contains(x, y);
-        }
+      for (int i = 0; i < seen.tris.length && seen.tris[i] < pmap.numTriangles && !reached[0]; i++) {
+        int t = seen.tris[i];
+        double x = (pmap.vx[pmap.triV[3 * t]] + pmap.vx[pmap.triV[3 * t + 1]] + pmap.vx[pmap.triV[3 * t + 2]]) / 3.0;
+        double y = (pmap.vy[pmap.triV[3 * t]] + pmap.vy[pmap.triV[3 * t + 1]] + pmap.vy[pmap.triV[3 * t + 2]]) / 3.0;
+        reached[0] = !box.contains(x, y);
       }
       Paths.Points pts =
           Paths.viaPoints(ctx, c.netId, layer.index, seen, goal, Double.POSITIVE_INFINITY, taken, 0.0, 1.0);

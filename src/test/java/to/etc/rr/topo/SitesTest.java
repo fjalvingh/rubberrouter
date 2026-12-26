@@ -1019,10 +1019,10 @@ class SitesTest {
     Search.Reach seen = f.reach();
     int finite = 0;
     int t = -1;
-    for (int i = 0; i < seen.best.length; i++) {
-      if (Double.isFinite(seen.best[i])) {
+    for (int i : seen.tris) {
+      if (Double.isFinite(seen.best(i))) {
         finite++;
-        if (t < 0 || seen.best[i] > seen.best[t]) {
+        if (t < 0 || seen.best(i) > seen.best(t)) {
           t = i;
         }
       }
@@ -1031,7 +1031,7 @@ class SitesTest {
     // The way to a triangle the search passed: an insertable route whose last step crosses into it.
     Search.Route there = seen.routeTo(t);
     assertNotNull(there);
-    assertEquals(seen.best[t], there.cost, 1e-6 * Math.max(1.0, seen.best[t]));
+    assertEquals(seen.best(t), there.cost, 1e-6 * Math.max(1.0, seen.best(t)));
     int lastEdge = there.steps.getLast().edge();
     assertTrue(pmap.localEdge(t, lastEdge) >= 0 && there.steps.getLast().tri() != t);
     // From a seed in the middle of that triangle, back to the pad.
@@ -1044,7 +1044,7 @@ class SitesTest {
     for (int k = 0; k < 3; k++) {
       longest = Math.max(longest, pmap.edgeLen[pmap.triE[3 * t + k]]);
     }
-    assertEquals(seen.best[t] + 2.5, back.cost, 0.75 * longest);
+    assertEquals(seen.best(t) + 2.5, back.cost, 0.75 * longest);
     // `bound` cuts the search short: nothing dearer than it is reported.
     assertEquals(null, Search.route(pmap, state, 7, 28, Search.options().hardCap(true).bound(r.cost - 1.0)));
     assertEquals(r.cost, Search.route(pmap, state, 7, 28, Search.options().hardCap(true).bound(r.cost + 1.0)).cost, 1e-6 * r.cost);
