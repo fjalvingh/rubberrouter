@@ -70,6 +70,9 @@ public final class Context {
   private double lastSnapshot = Double.NEGATIVE_INFINITY;
 
   public Board board;
+
+  /** The board's vias with their centres, kept by {@code Paths.viaPads}. */
+  volatile Paths.ViaPads viaPads;
   public List<Layer> layers;
   public CostParams params;
   public Options options;
@@ -362,6 +365,7 @@ public final class Context {
     c.passIndex = passIndex;
     c.lastSnapshot = lastSnapshot;
     c.board = board;
+    c.viaPads = viaPads;
     c.layers = new ArrayList<>(layers.size());
     for (Layer l : layers) {
       c.layers.add(l.copy());

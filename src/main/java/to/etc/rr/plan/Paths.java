@@ -483,6 +483,50 @@ public final class Paths {
     }
   }
 
+  /** The vias among a list of pads, each with its centre: what {@link #viaPads} keeps. */
+  record ViaPads(List<Pad> of, int size, Pad[] pad, double[][] centre) {}
+
+  /** For the tests: every {@link #viaPads} compares what is kept with what the pads give now. */
+  static boolean checkViaPads = false;
+
+  /**
+   * The board's vias with their centres, worked out once for the board's list of pads: a search
+   * asks for them every time it may change layer, and a pad works its centre out from its shape.
+   * The centres are shared: read them only.
+   */
+  static ViaPads viaPads(Context ctx) {
+    List<Pad> pads = ctx.board.pads;
+    ViaPads kept = ctx.viaPads;
+    if (kept == null || kept.of() != pads || kept.size() != pads.size()) {
+      kept = viaPadsOf(pads);
+      ctx.viaPads = kept;
+    } else if (checkViaPads) {
+      ViaPads now = viaPadsOf(pads);
+      boolean same = now.pad().length == kept.pad().length;
+      for (int i = 0; same && i < now.pad().length; i++) {
+        same = now.pad()[i] == kept.pad()[i] && Arrays.equals(now.centre()[i], kept.centre()[i]);
+      }
+      if (!same) {
+        throw new IllegalStateException("the kept vias of the board are not the ones its pads give now");
+      }
+    }
+    return kept;
+  }
+
+  private static ViaPads viaPadsOf(List<Pad> pads) {
+    List<Pad> vias = new ArrayList<>();
+    for (Pad p : pads) {
+      if (p.isVia) {
+        vias.add(p);
+      }
+    }
+    double[][] centre = new double[vias.size()][];
+    for (int i = 0; i < centre.length; i++) {
+      centre[i] = vias.get(i).centre();
+    }
+    return new ViaPads(pads, pads.size(), vias.toArray(new Pad[0]), centre);
+  }
+
   /**
    * The points a new via must keep its distance from: the vias there are, and {@code struck}. In
    * order of x.
@@ -497,6 +541,7 @@ public final class Paths {
    */
   static double[][] taken(Context ctx, List<double[]> struck, int net) {
     List<double[]> pts = new ArrayList<>();
+    ViaPads vias = viaPads(ctx);
     boolean own = to.etc.rr.board.Rules.OWN_CLEARANCE_VIAS && net >= 0 && !X_VIA_APART;
     if (X_VIA_APART) {
       // {x, y, by how much its radius is less than the largest via's}: a via of a net whose via is
@@ -508,12 +553,11 @@ public final class Paths {
           pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, (largest - rules.viaDiameter(s.net)) / 2.0)});
         }
       }
-      for (Pad p : ctx.board.pads) {
-        if (p.isVia) {
-          double[] c = p.centre();
-          // (a via whose size is not known as a circle: taken for the largest, as before)
-          pts.add(new double[] {c[0], c[1], p.radius == null ? 0.0 : Math.max(0.0, largest / 2.0 - p.radius)});
-        }
+      for (int i = 0; i < vias.pad().length; i++) {
+        Pad p = vias.pad()[i];
+        double[] c = vias.centre()[i];
+        // (a via whose size is not known as a circle: taken for the largest, as before)
+        pts.add(new double[] {c[0], c[1], p.radius == null ? 0.0 : Math.max(0.0, largest / 2.0 - p.radius)});
       }
       for (double[] s : struck) {
         pts.add(new double[] {s[0], s[1], 0.0});
@@ -526,11 +570,9 @@ public final class Paths {
           pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, widest - rules.viaPair(net, s.net))});
         }
       }
-      for (Pad p : ctx.board.pads) {
-        if (p.isVia) {
-          double[] c = p.centre();
-          pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, p.netId))});
-        }
+      for (int i = 0; i < vias.pad().length; i++) {
+        double[] c = vias.centre()[i];
+        pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, vias.pad()[i].netId))});
       }
       for (double[] s : struck) {
         pts.add(new double[] {s[0], s[1], 0.0});
@@ -541,11 +583,7 @@ public final class Paths {
           pts.add(s.centre);
         }
       }
-      for (Pad p : ctx.board.pads) {
-        if (p.isVia) {
-          pts.add(p.centre());
-        }
-      }
+      pts.addAll(Arrays.asList(vias.centre()));
       pts.addAll(struck);
     }
     List<double[]> sorted = new ArrayList<>(pts);
