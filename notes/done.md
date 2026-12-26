@@ -39,6 +39,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T71](#t71) | 2026-12-24 | KiCad's own teardrops, a choice in the plugin's dialog |
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
 | [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
+| [T85](#t85) | 2026-12-26 | A place left with fewer vias than its width asks is told: a warning a place in the report and the notes |
 
 ### T1
 
@@ -587,6 +588,20 @@ Done 2026-12-24 (`Planes.count`, `Fanout.keptToPlane`). The text as it stood:
 - **What:** a locked via was counted as a separate piece on each layer: planes told in pieces, a long trace to mend it, a second via at a pad that had one.
 - **Left:** a zone smaller than twice its pad is left out by the DSN reader (J1-39 and J1-40 of the board it was found on).
 - **See:** `18-review-3.md` 2026-12-24, 20:46 and 20:50.
+
+### T85
+
+Done 2026-12-26 (8496eb1; `plan.Stitch.Place`, `MainVias.warn`). The reviewer's TF6, asked for by the user: "a person using the router should get a clear note that there is a
+problem with that supply track in the sense that the required number of via's could not be placed."
+
+- **What:** where a wide net goes into its plane or changes layer and the vias its width asks do not fit, the router knew it and said one line by net and count on stderr, no place,
+  nothing in the notes.
+- **Done:** every place the pass looks at is handed back with the vias it has and those asked; a place left short is a warning in the report ("WARNING: N places have fewer vias
+  than the width of their trace asks", a line a place: net, pads, place, the counts, what of other nets is in the way or that its own copper has no room) and a remark in the notes;
+  the report has the sentence of the pass on the finished board beside the one of the step while the board is drawn. No routing changes: the bench byte for byte.
+- **Left:** what is in the way is the copper of other nets at the places tried; a place short for the board's edge or a keep-out says "no room beside it" with no name. The
+  reviewer's own board, where the socket's place is, has not been run with it.
+- **See:** `20-days-from-2026-12-26.md` 12:54 and 13:35; `docs/using` ("Fewer vias than a wide trace asks"); `~/rr-omnibone/day25/review/today-findings-1.md` TF6, D24.
 
 ## Earlier notes of items still open
 

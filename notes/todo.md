@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 | Group | Items, in order |
 |---|---|
 | [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
-| [2. After those, or in between](#2-after-those-or-in-between) | T85 (the reviewer's TF6, asked by the user 2026-12-26: report only, done between the runs), T7 (under way with the user), T9, T26, T45 |
+| [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
@@ -23,11 +23,11 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 - **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same ring round the chip: rp2040-devboard with U1 turned upright
   did not finish. A turned pad is measured by its upright box, so the bench's board, whose U1 stands at 45 degrees, has no end areas and does not show it.
-- **Now:** in `main` since 2026-12-25, two switches, both off: `we.ends.shared` (nets whose areas are nearly the same share one) and `we.ends.toNeck` (a part most of whose pads are
-  only pinched gets no end areas, the neck inside its courtyard does it). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
+- **Now:** in `main` since 2026-12-25, two switches: `we.ends.toNeck` (a part most of whose pads are only pinched gets no end areas, the neck inside its courtyard does it;
+  **the default since 2026-12-26**) and `we.ends.shared` (nets whose areas are nearly the same share one; off). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
   its own width was tried and taken out (`tried.md`).
-- **Next:** `ends.shared`: the mainboard with it on (cparti over three seeds is a draw); then the user's word on the default.
-  `ends.toNeck`: nothing more to run, the user's word. And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
+- **Next:** `ends.shared`: the mainboard with it on (chatelet, `rr-t78/mb.sh`, seeds 0, 3, 4 under way; cparti over three seeds is a draw); then the user's word on the default.
+  And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
 - **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
 
 ### T72. Why a mainboard run costs half as much computing again
@@ -61,10 +61,10 @@ Each is judged by runs on the old boards and the new.
   U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
 - **Now:** `we.pours.join` (off, in `main`): such pads are cut out of the pour with their clearance, what is left is copper to end on. On the mainboard a draw and not a default as
   it is: U10-6 is joined, but EXT_IN falls apart at C52 in two of three runs. The cause is found (a zone's edges are judged as ways out by a stub from its middle) and a trial behind
-  the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (off, in `main`, MF11): a trace that only touches a zone of
+  the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (MF11, **the default since 2026-12-26**): a trace that only touches a zone of
   its net gets a piece of its own width into it; verified by the reviewer.
 - **Next:** whole mainboards with `pours.join` and the trial (pere, `runs/day25/isle`: seeds 0 and 3 under way, seed 4 owed), read against `chatelet:rr-t43/runs-pours`. A trace that
-  ends on a zone stops at its edge instead of running on to the zone's middle. The user's word on `pours.overlap` as the default (then the bench's reference for rp2350-pico2-bb48).
+  ends on a zone stops at its edge instead of running on to the zone's middle.
   A pour drawn with a strip narrower than its least width counts as two pieces: mended in `../rr-t69`, not committed, the suite and the bench owed (R7).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
 
@@ -154,16 +154,6 @@ Each is judged by runs on the old boards and the new.
 
 The order from before the review. Where these fall among group 1 is not set.
 
-
-### T85. A place short of the vias its width asks is told to the person
-
-- **What:** where a wide net goes into its plane or changes layer and the vias its width asks do not fit, the router knows it and hardly says it: one line by net and count on
-  stderr in the middle of the run, no place named, nothing in the notes, and the report's other count says "all" (the reviewer's TF6; the user: "a person using the router should get
-  a clear note that there is a problem with that supply track in the sense that the required number of via's could not be placed").
-- **Now:** read in the code, as the reviewer has it: `plan.Stitch` has the vias there and the vias asked for each place and keeps sums by net; `MainVias` prints them.
-- **Next:** `Stitch` hands back each place that is short (net, place, the pads it serves, vias there and asked, what stands in the way where `fits` knows); the report gets a WARNING a
-  place, the notes a remark each (`RoutingResult.Remark`, topic "stitched"); the two counts told apart; a line in `docs/using`. It changes no routing: the bench byte for byte.
-- **See:** `~/rr-omnibone/day25/review/today-findings-1.md` TF6, D24 (evidence `review/ev2/mainvias_log`, `img2/sock`); T81 for why the socket has one via.
 
 ### T7. Width gives way on branches, not on the trunk
 

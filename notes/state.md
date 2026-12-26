@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 12:15.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 13:25.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -23,12 +23,11 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 Under way on 2026-12-26:
 
 - **T69**: two whole mainboards with `we.pours.join` and its trial (pere, `runs/day25/isle`, seeds 0 and 3; seed 4 owed).
+- **T78**: the mainboard with `we.ends.shared`, seeds 0, 3, 4 one after the other (chatelet, `rr-t78/mb.sh`, `main` at fb42610).
 - **T17**: `we.lastTry` on the mainboard's seeds 1 and 2 and on CPArti, then Glasgow (chatelet, `rr-t43/queue.sh`). T67's three
   mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
 - **T18**: why `we.atRule.gates` loses on ulx3s. The larger part is found: the search offers via points where no via may
   stand. `we.viaPoints.exact` is built for it (`../rr-t18`, not committed); it does that, and is too slow as built.
-- **T85** (the warning for a place short of the vias its width asks), the notes file by default, and the defaults
-  `ends.toNeck` and `pours.overlap`: built and committed on branches, their whole check running.
 
 ## The baselines, at today's defaults
 
@@ -54,6 +53,7 @@ came). What became the default, newest first:
 
 | Since | Switch | What |
 |---|---|---|
+| 2026-12-26 | `ends.toNeck` (T78), `pours.overlap` (T69); the notes file | a part most of whose pads are only pinched gets no end areas, its neck does it (only the two upright rp2040-devboards have such a part); a trace that only touches a zone of its net gets a piece of its width into it (the bench's reference changed for rp2350-pico2-bb48 alone). Not a switch: `rr` writes `NAME.notes.json` beside the session unless `--no-notes` |
 | 2026-12-25 | `widen` (T16), `planes.mainVias` (T4) | when the board is finished: the wide nets' narrowed ends get their width back where there is room; a main path that enters a plane gets as many vias as its width asks |
 | 2026-12-23 | `x.paths`, `x.restore`, `x.hold`, `x.catchUp` (T46) | corrections of stale state; the bench the same, the mainboard a draw over five seeds |
 | 2026-12-22 | `ses.arcs` (T40), `planes.spokeTraces` (T38) | the session's curves as arcs; a pad short of thermal spokes gets traces into its fill |
@@ -67,10 +67,8 @@ came). What became the default, newest first:
 
 | Switch | Item | Where | Measured | Owed |
 |---|---|---|---|---|
-| `we.ends.shared` | T78 | `main` | a draw in connections on the boards with an upright fine-pitch chip, a run seven to fifteen times quicker there; CPArti three seeds a draw (65, 64, 61 open with it; 62, 63, 66 without) | the mainboard with it on; then the user's word |
-| `we.ends.toNeck` | T78 | `main` | two connections a run on the placed board, nothing changed on 23 others | the user's word |
+| `we.ends.shared` | T78 | `main` | a draw in connections on the boards with an upright fine-pitch chip, a run seven to fifteen times quicker there; CPArti three seeds a draw (65, 64, 61 open with it; 62, 63, 66 without) | the mainboard with it on (seed 0 running on chatelet, then 3 and 4); then the user's word |
 | `we.pours.join` | T69 | `main` | rp2350-pico2-bb48 better over nine perturbed runs; the mainboard a draw, EXT_IN in pieces in two of three; CPArti no gain | whole mainboards with the trial that judges a zone's edge where the trace comes in (running) |
-| `we.pours.overlap` | T69 | `main` | six finished mainboards: the three touches mended, KiCad the same; verified by the reviewer | the user's word; then the bench's reference for rp2350-pico2-bb48 |
 | `we.lastTry` | T17 | `main` | three mainboards: two or three connections more a run, KiCad no error | the mainboard's seeds 1 and 2, Glasgow, CPArti (chatelet's queue), the suite with it on; then the user's word |
 | `we.ownClearance`, `.vias` | T63 | `main` | cm5io over six seeds a clear gain (35.3 to 10.3 open with `.vias`); the mainboard three seeds a loss (15, 15, 14 for 11) | why the mainboard loses; not a default as it is |
 | `we.planes.viaGap=MM` | T67 | `../rr-gap`, not committed | at 0.1 mm no gain on the perturbed bench (ulx3s worse); the mainboard, seeds 0, 3, 4: KiCad 12, 7, 6 open for 11 each, **but /mpu/ETH_TRD1 3 to 7 mm outside its skew limit in all three** | the cause is found: the gap moves J1603-2's plane via into the pair's lane and the pair is given up. Owed: the gap only where no pair's lane is beside the pad, or with T67's column kept free |
@@ -85,7 +83,9 @@ came). What became the default, newest first:
 
 ## Waiting for the user
 
-- **Defaults to decide:** `ends.toNeck` and `pours.overlap` now; `ends.shared` and `lastTry` when their runs are in.
+- **Defaults to decide:** `ends.shared` and `lastTry` when their runs are in.
+- **A mainboard baseline at today's `main`:** none has been run since T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26; five seeds are five runs of about
+  4.5 hours at 12 GB. The mainboards with `ends.shared` (running) have nothing of their own code to be read against until then.
 - **T84**, the zones in the documentation's pictures: their look ("I'll need to think about it"); no page is redrawn until then.
 - **T82:** whether a decoupling capacitor's branch may be long (C1510 on 10 mm of thin track).
 - **T67:** how two traces through a lane that fits them exactly are to be allowed (with `--margin 0` the pair is laid).
@@ -93,7 +93,7 @@ came). What became the default, newest first:
 - **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes
   (`../rr-t67`), `pairs.shorten` (`../rr-t68`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees `rr-t16`,
   `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b` are gone since 2026-12-26; their run folders are `runs/from-rr-tNN`.
-- `main` is pushed (nothing ahead of `origin/main` on 2026-12-26); the notes of that day are not committed.
+- `main` is pushed (2026-12-26, 13:35: the defaults, the notes file, T85); `docs/` changed with each of them and with the placement mode's pages: the site wants the user's rebuild.
 
 ## Parked and standing
 
