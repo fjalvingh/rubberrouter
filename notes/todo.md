@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T87**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T88**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87 |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -63,7 +63,8 @@ Each is judged by runs on the old boards and the new.
   it is: U10-6 is joined, but EXT_IN falls apart at C52 in two of three runs. The cause is found (a zone's edges are judged as ways out by a stub from its middle) and a trial behind
   the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (MF11, **the default since 2026-12-26**): a trace that only touches a zone of
   its net gets a piece of its own width into it; verified by the reviewer.
-- **Next:** whole mainboards with `pours.join` and the trial (pere, `runs/day25/isle`: seeds 0 and 3 under way, seed 4 owed), read against `chatelet:rr-t43/runs-pours`. A trace that
+- **Next:** the two whole mainboards with `pours.join` and the trial are in (2026-12-26, `runs/day25/isle`; seed 4 stopped, the user): EXT_IN whole, EN_EXT left open at the lane beside
+  C52-1, the board level with the baseline. So the lane is next: what the island takes from the three signals there. A trace that
   ends on a zone stops at its edge instead of running on to the zone's middle.
   A pour drawn with a strip narrower than its least width counts as two pieces: mended in `../rr-t69`, not committed, the suite and the bench owed (R7).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
@@ -74,7 +75,10 @@ Each is judged by runs on the old boards and the new.
   far round (MPU_PCIE_RX five times the reference's length). Nothing mends a pair later: it is locked copper for the rest of the run, and the tidying leaves pairs alone.
 - **Now:** a warning for a pair three times as long as its pads are apart (`Cli.pairLong`, in `main`). `we.pairs.shorten` (`../rr-t68`, not committed): a long pair is laid again
   with the pairs in its way; on the mainboard's pairs alone the longest come back to about the reference's length. One laying is one draw: it is judged on perturbed runs.
-- **Next:** a perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. What a pair's way closes for
+  **2026-12-26, the artefacts at the jack** (`../rr-necks`, not committed): `we.pairs.neckPitch` (on: both traces of a pair narrow over the same stretch) and `we.pairs.cleanup` (off: a neck the
+  laid pairs no longer need is taken off); their tests pass.
+- **Next:** the pairs' stage alone on the benchmark mainboard three ways (`runs/day26/necks/go.sh`, when pere has room), then the bench and the suite. ETH_TRD0's leads from its port, not looked
+  into. A perturbed set of the pairs' stage alone, on chatelet; then why the detours arise. T64's "one laying" holds for the seeds only. What a pair's way closes for
   others: one laid through the inside of a socket, one that fences the module's area (TF1).
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it
   comes in from chosen so that its leads are short and make no loop. And a cleanup of the laid pairs before the rest is routed: each pair laid once more by itself, the others
@@ -92,15 +96,6 @@ Each is judged by runs on the old boards and the new.
 - **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
   mainboard. Judge it on other boards too: cm5io is of the set never tuned on.
 - **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted".
-
-### T17. The via-site cases
-
-- **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
-  them "no room for a via site at this point of the triangle" (`topo.Sites`).
-- **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
-- **Now:** more tries for a via do not help. One more try at the very end, round the finished copper, is built (`-Dwe.lastTry`, off): on three whole mainboards two or three connections more a run, KiCad no error, a pour never cut.
-- **Next:** seeds 1 and 2, Glasgow and CPArti (last in chatelet's queue), the suite with it on, then the user's word on the default.
-- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17"; 2026-12-24 21:39.
 
 ### T51. Meanders low and many
 
@@ -261,13 +256,13 @@ Open, but the agreed order does not name them.
 ### T18. Exact against the rule: what is left
 
 - **What:** gates of several wires at the rule; 0086; the perturbed bench and the mainboard for `-Dwe.atRule`.
-- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): on the perturbed bench it gains on one board and loses on four, ulx3s the most. Why, before anything is taken
+- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): alone it gains on one board of the perturbed bench and loses on four, ulx3s the most; **with `we.viaPoints.exact` the two are the best side (open 385 to 342 over the twelve boards, 2026-12-26), one board a connection a run worse (rp2040-devboard-locked).** Why, before anything is taken
   out (the user, 2026-12-25; `decisions.md`): **the larger part is found (2026-12-26).** Most of ulx3s' loss is two supply balls whose plans go to via points where no via may stand:
   the search judges a point by a grid of 0.25 mm, placing judges it exactly. That is a weakness of the search without the switch too. `we.viaPoints.exact` is built for it (off, the
-  same worktree, with its test): a cell an outline passes through is asked point by point. On ulx3s, one run each way: with the gates on the two balls are joined; with the
-  gates off the run is 3.6 times as long. As built the exact answer is too dear.
-- **Next:** a cheaper exact answer for the cut cells; the refusals of this kind that are left with the switch (most likely a point in no triangle of a layer, the refusal's other
-  cause); the bench with it off; then the perturbed bench with it alone and with `atRule.gates`, and its documentation. Then the three boards that lose 2 or 3 with the gates. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
+  same worktree, with its tests): a point of a cell an outline passes through is told exactly, from the pieces of outline in the cell. On ulx3s, one run each way: with the gates on
+  the two balls are joined and the run is no slower; with the gates off it takes twice the rounds.
+- **Next:** the refusals of this kind that are left with the switch (most likely a point in no triangle of a layer, the refusal's other
+  cause); the mainboard with both switches, several seeds, against the baseline at today's `main`; why rp2040-devboard-locked loses with them and why ulx3s takes twice the rounds; the switch's documentation. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
 - **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md`; `runs/day26/t18`, `runs/day26/exact`, `runs/day26/placelog`.
 
 ### T20. Unexplained: ulx3s takes 30 to 45 min once its ball gaps are open
@@ -462,3 +457,9 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
   only; a report from a user on those systems is where it starts.
 - **Not known there:** finding Python and Java, paths with spaces, line endings, and whether another processor gives
   the same session byte for byte (P1).
+
+### T87. `bench.DumpRoute` leaves an empty directory in `/tmp` on every run
+
+- **What:** it makes `/tmp/dump_route*` for the session of a run without `-o` and never removes it (3368 on pere, empty, about 13 MB). Found by another session, 2026-12-26; low priority.
+- **Next:** make it only when `-o` is not given, and remove it when the run ends.
+- **See:** `~/aimove/router-findings/dump-route-tmp-dirs.md` (the evidence beside it); `DumpRoute.java` line 102.

@@ -71,12 +71,12 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The order of work** (the user, 2026-12-24 and 25): T78, T72, T67, T69, T68, then T60, T17, T51 to T58. The
+- **The order of work** (the user, 2026-12-24 and 25): T78, T72, T67, T69, T68, then T60, T51 to T58. The
   benchmark mainboard is fixed and everything is judged by it (`notes/decisions.md`).
-- **Under way:** T69 (two mainboards with `we.pours.join` and its trial on pere, `runs/day25/isle`), T67 (three
-  mainboards with `we.planes.viaGap=0.1` on chatelet, `rr-t43/queue.sh`, which goes on with T17's rest), T78 (CPArti with
-  `we.ends.shared`, chatelet, `rr-t78/cparti.sh`), T18 (the search offered via points where no via may stand:
-  `we.viaPoints.exact`, built in `../rr-t18`, being measured).
+- **Under way:** T78 (three mainboards with `we.ends.shared` against the baseline at the same jar, chatelet,
+  `rr-t78/mb.sh` and `rr-t43/queue.sh`), T68 (the pairs at the Ethernet jack: necks only where needed, the leads' way to
+  the pads; `../rr-necks`, judged by the pairs' stage alone, `runs/day26/necks`), T18 (`we.viaPoints.exact` with
+  `we.atRule.gates`, `../rr-t18`: the perturbed bench is in, the mainboard is owed).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs on both machines and the memory the user allows (pere
   45 GB for all sessions together since 2026-12-26). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.

@@ -14,6 +14,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T13](#t13) | 2026-12-22 | A real second BGA board; the boards still lacking were T43 |
 | [T14](#t14) | 2026-12-22 | `RouteSome` and the KiCad count as bench tools; part of T42 |
 | [T16](#t16) | 2026-12-25 | A wide trace keeps its width up to the pad: `we.widen`, the default |
+| [T17](#t17) | 2026-12-26 | The via-site cases: one more try round the finished copper, `we.lastTry`, the default |
 | [T22](#t22) | 2026-12-03 | The check and a pad's or class's own clearance under the default's |
 | [T27](#t27) | 2026-12-13 | Copper of a footprint between two pads of different nets that is no declared net tie |
 | [T28](#t28) | 2026-12-22 | The KiCad plugin (loose ends: T61) |
@@ -163,6 +164,15 @@ Earlier:
 
 **T16. Only if needed: an end not narrowed where nothing is near** (220eda2 done right): test the trace's real
 shape leaving the pad against the pads beside it.
+
+### T17
+
+- **What:** connections left open because "the via it needs does not fit": 22 of Glasgow's 54 when counted, 7 of
+  them "no room for a via site at this point of the triangle" (`topo.Sites`).
+- **Also:** 0086, a via's circle reaching into the channel beside it, which the capacity model cannot see.
+- **Done (2026-12-26):** more tries for a via do not help. One more try at the very end, round the finished copper, is the default (`we.lastTry`, 2a2b179; `-Dwe.lastTry=false` leaves it out): on five whole mainboards 12 of the 60 connections open at the end are laid, two or three a run, KiCad no error, a pour never cut; the suite passes with it; the bench does not change (it lays nothing there); CPArti's first seed a draw.
+- **Left:** nothing of this item. Glasgow and CPArti's other seeds were not run (the user, 2026-12-26: decided on the mainboard's five seeds and the suite). 0086 is with T18.
+- **See:** `tried.md`, viareach; `18-review-3.md` 2026-12-23 22:30, "T17"; 2026-12-24 21:39; `20-days-from-2026-12-26.md` 16:52.
 
 ### T22
 
@@ -717,7 +727,7 @@ May be part of the mainboard's length ratio of 1.25.
 
 **T15. Later: junction replan**: lift every connection with a piece on a via, delete the via, plan them as a group.
 
-### T17 (open)
+### T17 (done 2026-12-26: the earlier notes)
 
 **T17. The via-site cases**: on Glasgow 22 of 54 open were "the via it needs does not fit", 7 of them "no room for
 a via site at this point of the triangle" (`topo.Sites`). Also 0086: a via's circle reaching into the channel

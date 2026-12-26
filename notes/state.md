@@ -22,12 +22,15 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 
 Under way on 2026-12-26:
 
-- **T69**: two whole mainboards with `we.pours.join` and its trial (pere, `runs/day25/isle`, seeds 0 and 3; seed 4 owed).
-- **T78**: the mainboard with `we.ends.shared`, seeds 0, 3, 4 one after the other (chatelet, `rr-t78/mb.sh`, `main` at fb42610).
-- **T17**: `we.lastTry` on the mainboard's seeds 1 and 2 and on CPArti, then Glasgow (chatelet, `rr-t43/queue.sh`). T67's three
+- **The mainboard's baseline at today's `main`** (the user, 2026-12-26): five seeds, `chatelet:rr-t43/runs-base/mb-s0` to `-s4`, the jar of fb42610, heat 4; seed 0 since 14:09, the others by the queue from
+  about 17:00. Until it is in, the baseline of 2026-12-23 below is the newest, and it is older than T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26.
+- **T78**: the mainboard with `we.ends.shared`, seeds 0, 3, 4 one after the other (chatelet, `rr-t78/mb.sh`, `main` at fb42610), read against that baseline.
+- **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`). The mainboards running on chatelet (the baseline and `ends.shared`, `rr-main.jar` = fb42610) are without it, both sides alike.
+- **T18**: nothing runs. The perturbed bench is in for all four sides (below); the mainboard with both switches is the next run, when chatelet has room.
+- **No new line of work is started until T78, T17 and T18 are closed** (said to the user, 2026-12-26, when asked how near the items in flight are to their end); after them the run time (T72). T67's three
   mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
 - **T18**: why `we.atRule.gates` loses on ulx3s. The larger part is found: the search offers via points where no via may
-  stand. `we.viaPoints.exact` is built for it (`../rr-t18`, not committed); it does that, and is too slow as built.
+  stand. `we.viaPoints.exact` is built for it (`../rr-t18`, not committed); it does that, and since 14:08 at no cost in time (ulx3s with the gates on: 7 open for 9, 364 s for 608). Its bench and perturbed sets are owed.
 
 ## The baselines, at today's defaults
 
@@ -53,6 +56,7 @@ came). What became the default, newest first:
 
 | Since | Switch | What |
 |---|---|---|
+| 2026-12-26 | `lastTry` (T17) | when the board is finished and tidied, each connection still open is tried once more round the copper as it is drawn; nothing that was there moves (five mainboards: 12 of 60 open connections laid; the bench does not change) |
 | 2026-12-26 | `ends.toNeck` (T78), `pours.overlap` (T69); the notes file | a part most of whose pads are only pinched gets no end areas, its neck does it (only the two upright rp2040-devboards have such a part); a trace that only touches a zone of its net gets a piece of its width into it (the bench's reference changed for rp2350-pico2-bb48 alone). Not a switch: `rr` writes `NAME.notes.json` beside the session unless `--no-notes` |
 | 2026-12-25 | `widen` (T16), `planes.mainVias` (T4) | when the board is finished: the wide nets' narrowed ends get their width back where there is room; a main path that enters a plane gets as many vias as its width asks |
 | 2026-12-23 | `x.paths`, `x.restore`, `x.hold`, `x.catchUp` (T46) | corrections of stale state; the bench the same, the mainboard a draw over five seeds |
@@ -68,13 +72,12 @@ came). What became the default, newest first:
 | Switch | Item | Where | Measured | Owed |
 |---|---|---|---|---|
 | `we.ends.shared` | T78 | `main` | a draw in connections on the boards with an upright fine-pitch chip, a run seven to fifteen times quicker there; CPArti three seeds a draw (65, 64, 61 open with it; 62, 63, 66 without) | the mainboard with it on (seed 0 running on chatelet, then 3 and 4); then the user's word |
-| `we.pours.join` | T69 | `main` | rp2350-pico2-bb48 better over nine perturbed runs; the mainboard a draw, EXT_IN in pieces in two of three; CPArti no gain | whole mainboards with the trial that judges a zone's edge where the trace comes in (running) |
-| `we.lastTry` | T17 | `main` | three mainboards: two or three connections more a run, KiCad no error | the mainboard's seeds 1 and 2, Glasgow, CPArti (chatelet's queue), the suite with it on; then the user's word |
+| `we.pours.join` | T69 | `main` | rp2350-pico2-bb48 better over nine perturbed runs; the mainboard a draw, EXT_IN in pieces in two of three; CPArti no gain | with the trial that judges a zone's edge where the trace comes in, two whole mainboards (2026-12-26): EXT_IN whole, EN_EXT open at the lane beside C52-1, 12 and 11 open where the baseline has 11 and 11. Not a default as it is; the lane is what is owed |
 | `we.ownClearance`, `.vias` | T63 | `main` | cm5io over six seeds a clear gain (35.3 to 10.3 open with `.vias`); the mainboard three seeds a loss (15, 15, 14 for 11) | why the mainboard loses; not a default as it is |
 | `we.planes.viaGap=MM` | T67 | `../rr-gap`, not committed | at 0.1 mm no gain on the perturbed bench (ulx3s worse); the mainboard, seeds 0, 3, 4: KiCad 12, 7, 6 open for 11 each, **but /mpu/ETH_TRD1 3 to 7 mm outside its skew limit in all three** | the cause is found: the gap moves J1603-2's plane via into the pair's lane and the pair is given up. Owed: the gap only where no pair's lane is beside the pad, or with T67's column kept free |
 | `we.pairs.shorten` | T68 | `../rr-t68`, not committed | the mainboard's pairs alone: two of the three longest back to the reference's length (326 to 69 mm, 182 to 78) | perturbed runs of the pairs' stage |
-| `we.atRule.gates` | T18 | `../rr-t18`, not committed | the perturbed bench: better on one board, worse on four (ulx3s 71 open to 97) | not taken out before the cause is known; the larger part found (below) |
-| `we.viaPoints.exact` | T18 | `../rr-t18`, not committed | built 2026-12-26. ulx3s, one run each: with `atRule.gates` on the two supply balls joined, 7 open for 9; with the gates off 7 for 5 and 3.6 times the time | a cheaper exact answer (as built it is too dear), the bench with it off, the perturbed bench alone and with the gates |
+| `we.atRule.gates` | T18 | `../rr-t18`, not committed | the perturbed bench (2026-12-26, open over the twelve boards): alone 385 to 402 (ulx3s 71 to 97); **with `viaPoints.exact` 385 to 342**, ulx3s 69, rp2040-devboard 68 to 52, rp2350-pico2-bb48 171 to 141, rp2040-devboard-locked 54 to 62; no violation | only together with `viaPoints.exact`: the mainboard with both, several seeds; why rp2040-devboard-locked loses one connection a run |
+| `we.viaPoints.exact` | T18 | `../rr-t18`, not committed | the perturbed bench (2026-12-26): alone open 385 to 360 over the twelve boards, with `atRule.gates` 342 (the row above); ulx3s takes about half as long again; with the switch off the bench is the reference | the mainboard with both; why ulx3s takes twice the rounds; rp2040-devboard-locked; its documentation |
 | `we.t9.cutCopper` | T9 | `main` | the perturbed bench: every run complete on both sides | the mainboard, several seeds |
 | `we.x.hist`, `we.x.viaApart` | T46 | `main` | `hist` two mainboard seeds 14, 16 for 11; `viaApart` loses a pair | stay off (the user, 2026-12-23) |
 | `we.pairs.takeBack` | T37 | `main` | lays the mainboard's ninth pair where one fails | a trial, off (the user, 2026-12-19): nothing gives it work |
@@ -83,14 +86,12 @@ came). What became the default, newest first:
 
 ## Waiting for the user
 
-- **Defaults to decide:** `ends.shared` and `lastTry` when their runs are in.
-- **A mainboard baseline at today's `main`:** none has been run since T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26; five seeds are five runs of about
-  4.5 hours at 12 GB. The mainboards with `ends.shared` (running) have nothing of their own code to be read against until then.
+- **Defaults to decide:** `ends.shared` when its three mainboards and the baseline's three are in (the evening of 2026-12-26).
 - **T84**, the zones in the documentation's pictures: their look ("I'll need to think about it"); no page is redrawn until then.
 - **T82:** whether a decoupling capacitor's branch may be long (C1510 on 10 mm of thin track).
 - **T67:** how two traces through a lane that fits them exactly are to be allowed (with `--margin 0` the pair is laid).
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
-- **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes
+- **Not committed, in worktrees:** T68's `pairs.neckPitch` and `pairs.cleanup` (`../rr-necks`, with `pairs.shorten` in it), T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes
   (`../rr-t67`), `pairs.shorten` (`../rr-t68`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees `rr-t16`,
   `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b` are gone since 2026-12-26; their run folders are `runs/from-rr-tNN`.
 - `main` is pushed (2026-12-26, 13:35: the defaults, the notes file, T85); `docs/` changed with each of them and with the placement mode's pages: the site wants the user's rebuild.
