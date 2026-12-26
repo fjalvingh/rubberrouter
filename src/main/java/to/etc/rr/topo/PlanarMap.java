@@ -702,6 +702,7 @@ public final class PlanarMap {
       setCentroid(t);
     }
     padEdges = new LinkedHashMap<>();
+    vNet = null;
     for (int e = 0; e < numEdges; e++) {
       if (edgeKind[e] == TERMINAL) {
         padEdges.computeIfAbsent(edgeOwner[e], k -> new ArrayList<>()).add(e);
@@ -863,6 +864,13 @@ public final class PlanarMap {
       if (vBase != null) {
         vBase = Arrays.copyOf(vBase, cap);
       }
+      int[] kept = vNet;
+      if (kept != null) {
+        int had = kept.length;
+        kept = Arrays.copyOf(kept, cap);
+        Arrays.fill(kept, had, cap, -1);
+        vNet = kept;
+      }
     }
     if (e0 + ne > edgeLen.length) {
       int cap = Math.max(e0 + ne, edgeLen.length + edgeLen.length / 4 + 256);
@@ -991,31 +999,64 @@ public final class PlanarMap {
     return k < 0 ? null : kindShare[k];
   }
 
-  private record VertexNets(int changes, int[] net) {}
+  /**
+   * What {@link #vertexNets} gives, one entry for every vertex there is room for; null until it is
+   * asked for. Only a via site changes it after the map is built: {@link #viaNet} keeps it then.
+   */
+  private volatile int[] vNet;
+
+  /** For the tests: every {@link #vertexNets} compares the kept table with one worked out anew. */
+  static boolean checkVertexNets = false;
 
   /**
    * Per vertex, the net of the pad or via whose outline it is a corner of; -1: none, or copper of
-   * no net. Worked out again when the map has changed.
+   * no net. The table is the map's own and follows its changes: read it, and do not keep it past
+   * a change of the map. It may be longer than the vertices in use.
    */
   public int[] vertexNets() {
-    VertexNets kept = (VertexNets) attached.get("_vertex_nets");
-    if (kept == null || kept.changes() != changes || kept.net().length < numVertices) {
-      int[] net = new int[numVertices];
-      Arrays.fill(net, -1);
-      for (var e : padEdges.entrySet()) {
-        int n = padNet.getOrDefault(e.getKey(), -1);
-        if (n < 0) {
-          continue;
-        }
-        for (int edge : e.getValue()) {
-          net[edgeV[2 * edge]] = n;
-          net[edgeV[2 * edge + 1]] = n;
+    int[] net = vNet;
+    if (net == null) {
+      net = vertexNetsAnew();
+      vNet = net;
+    } else if (checkVertexNets) {
+      int[] anew = vertexNetsAnew();
+      for (int v = 0; v < numVertices; v++) {
+        if (net[v] != anew[v]) {
+          throw new IllegalStateException(
+              "the kept net of vertex " + v + " is " + net[v] + ", worked out anew it is " + anew[v]);
         }
       }
-      kept = new VertexNets(changes, net);
-      attached.put("_vertex_nets", kept);
     }
-    return kept.net();
+    return net;
+  }
+
+  private int[] vertexNetsAnew() {
+    int[] net = new int[vx.length];
+    Arrays.fill(net, -1);
+    for (var e : padEdges.entrySet()) {
+      int n = padNet.getOrDefault(e.getKey(), -1);
+      if (n < 0) {
+        continue;
+      }
+      for (int edge : e.getValue()) {
+        net[edgeV[2 * edge]] = n;
+        net[edgeV[2 * edge + 1]] = n;
+      }
+    }
+    return net;
+  }
+
+  /**
+   * The corners {@code verts} of a via site are of {@code net} from now on; below zero: the site
+   * sleeps or is gone. Called wherever a site enters or leaves the pads' tables or its net is set.
+   */
+  public void viaNet(int[] verts, int net) {
+    int[] kept = vNet;
+    if (kept != null) {
+      for (int v : verts) {
+        kept[v] = Math.max(net, -1);
+      }
+    }
   }
 
   /**
