@@ -50,7 +50,7 @@ Each is judged by runs on the old boards and the new.
 - **Now:** two things built, neither committed. A column kept free for such a pair before the dog-bones are placed (`../rr-t67`). And `we.planes.viaGap=MM` (`../rr-gap`, branch
   `t67-gap`): a plane pad's via at least that far from its pad; at 0.1 mm it gains nothing on the bench as a general distance. On three benchmark mainboards two of three have clearly
   fewer open, but /mpu/ETH_TRD1 ends far outside its skew limit in all three: not a default as it is.
-- **Next:** why ETH_TRD1's skew breaks with `viaGap=0.1` (`chatelet:rr-t43/runs-gap`); if that is mended it belongs at rows of pins only (kin of T79). Then two traces through a lane that fits them exactly, the pair's leads at U1 (T18): the margin between them shuts it. With `--margin 0` the pair is laid; how to do
+- **Next:** with `viaGap=0.1` J1603-2's plane via moves into the lane ETH_TRD1 needs and the pair is given up (found 2026-12-26): the gap together with the column kept free, or only where no pair's lane is beside the pad (kin of T79). Then two traces through a lane that fits them exactly, the pair's leads at U1 (T18): the margin between them shuts it. With `--margin 0` the pair is laid; how to do
   it is for the user to say.
 - **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer", 19:49 to 20:45 (`viaGap`), and 2026-12-25 13:07; `20-days-from-2026-12-26.md` (the three mainboards). The same on the reviewer's own board (`today-findings-1.md` TF2, D18).
 
@@ -220,7 +220,7 @@ Open, but the agreed order does not name them.
 
 - **What:** a picture without its zones shows a trace or a via into a zone as ending in nothing: the nine spoke traces of rp2040-devboard on the comparison page looked like leftovers (the user, 2026-12-25).
 - **Now:** `tools/pictures/BoardPicture.java --zones` (2026-12-25, committed, the user: "it will be useful even when default off"): each layer's zones under the traces, faint in the layer's colour, open round other nets' copper by the clearance, by a mask in
-  the picture (nothing computed). A first picture: `../rr-t69b/runs/t84/`; 78 kB where 43.
+  the picture (nothing computed). A first picture: `runs/from-rr-t69b/t84/`; 78 kB where 43.
 - **Waits for the user** (2026-12-25, on the first picture): "I'll need to think about it. It is more realistic, but visually busy, and the small traces still look wrong as they are a different color. As it still looks
   confusing it might be better to default this to off." It is an option and off unless asked for; no page is redrawn with it until they say.
 - **Next, when they have decided:** the look (two zones on top of each other turn muddy: the top's only, or another shade; keepouts and holes are not cut out yet); its line in `tools/pictures/README.md`; then the comparison page's four pictures drawn

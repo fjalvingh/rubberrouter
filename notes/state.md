@@ -72,7 +72,7 @@ came). What became the default, newest first:
 | `we.pours.overlap` | T69 | `main` | six finished mainboards: the three touches mended, KiCad the same; verified by the reviewer | the user's word; then the bench's reference for rp2350-pico2-bb48 |
 | `we.lastTry` | T17 | `main` | three mainboards: two or three connections more a run, KiCad no error | the mainboard's seeds 1 and 2, Glasgow, CPArti (chatelet's queue), the suite with it on; then the user's word |
 | `we.ownClearance`, `.vias` | T63 | `main` | cm5io over six seeds a clear gain (35.3 to 10.3 open with `.vias`); the mainboard three seeds a loss (15, 15, 14 for 11) | why the mainboard loses; not a default as it is |
-| `we.planes.viaGap=MM` | T67 | `../rr-gap`, not committed | at 0.1 mm no gain on the perturbed bench (ulx3s worse); the mainboard, seeds 0, 3, 4: KiCad 12, 7, 6 open for 11 each, **but /mpu/ETH_TRD1 3 to 7 mm outside its skew limit in all three** | why ETH_TRD1's skew breaks; not a default as it is |
+| `we.planes.viaGap=MM` | T67 | `../rr-gap`, not committed | at 0.1 mm no gain on the perturbed bench (ulx3s worse); the mainboard, seeds 0, 3, 4: KiCad 12, 7, 6 open for 11 each, **but /mpu/ETH_TRD1 3 to 7 mm outside its skew limit in all three** | the cause is found: the gap moves J1603-2's plane via into the pair's lane and the pair is given up. Owed: the gap only where no pair's lane is beside the pad, or with T67's column kept free |
 | `we.pairs.shorten` | T68 | `../rr-t68`, not committed | the mainboard's pairs alone: two of the three longest back to the reference's length (326 to 69 mm, 182 to 78) | perturbed runs of the pairs' stage |
 | `we.atRule.gates` | T18 | `../rr-t18`, not committed | the perturbed bench: better on one board, worse on four (ulx3s 71 open to 97) | not taken out before the cause is known; the larger part found (below) |
 | `we.viaPoints.exact` | T18 | `../rr-t18`, not committed | built 2026-12-26; a trial of it joined ulx3s' two supply balls with `atRule.gates` on | ulx3s (running), the bench with it off, the perturbed bench alone and with the gates |
@@ -90,8 +90,8 @@ came). What became the default, newest first:
 - **T67:** how two traces through a lane that fits them exactly are to be allowed (with `--margin 0` the pair is laid).
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
 - **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes
-  (`../rr-t67`), `pairs.shorten` (`../rr-t68`), the fix of T69's narrow strip (`../rr-t69`). Five worktrees are finished
-  and unchanged (`../rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`): they can go when the user says so.
+  (`../rr-t67`), `pairs.shorten` (`../rr-t68`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees `rr-t16`,
+  `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b` are gone since 2026-12-26; their run folders are `runs/from-rr-tNN`.
 - `main` is pushed (nothing ahead of `origin/main` on 2026-12-26); the notes of that day are not committed.
 
 ## Parked and standing
