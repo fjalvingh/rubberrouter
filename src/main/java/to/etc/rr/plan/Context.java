@@ -2342,6 +2342,7 @@ public final class Context {
         }
         site.net = v.net();
         site.keep = v.keep();
+        layer.pmap.siteNet(site.pad, layer.pmap.siteNetOf(site.pad), site.net);
         layer.pmap.padNet.put(site.pad, site.net);
         layer.pmap.viaNet(site.verts, site.net);
       }

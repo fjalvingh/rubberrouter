@@ -9,7 +9,10 @@ import org.junit.jupiter.api.Test;
 import to.etc.rr.TestBoards;
 import to.etc.rr.util.Rng;
 
-/** {@link PlanarMap#vertexNets}: the table the map keeps is the one worked out anew. */
+/**
+ * {@link PlanarMap#vertexNets} and {@link PlanarMap#sitePads}: what the map keeps of its via sites is what it
+ * works out anew.
+ */
 class VertexNetsTest {
   /** A site at the middle of a random triangle; null where none fits. */
   private static Site make(PlanarMap pmap, TopoState state, Rng rng, int pad) {
@@ -25,7 +28,9 @@ class VertexNetsTest {
   @Test
   void theKeptTableFollowsTheViaSites() {
     boolean was = PlanarMap.checkVertexNets;
+    boolean wasPads = PlanarMap.checkSitePads;
     PlanarMap.checkVertexNets = true; // every vertexNets() below compares the two tables
+    PlanarMap.checkSitePads = true; // and every sitePads() the sites by net
     try {
       for (int size : new int[] {6, 14}) {
         PlanarMap pmap = PlanarMap.build(TestBoards.gridBoard(size, 10.0, 3, 1.0), 0);
@@ -36,6 +41,7 @@ class VertexNetsTest {
           ofPads += pmap.vertexNets()[v] >= 0 ? 1 : 0;
         }
         assertTrue(ofPads > 0, "the pads' corners have their nets");
+        assertTrue(pmap.sitePads(-1).isEmpty() && pmap.sitePads(3).isEmpty(), "no via site yet");
         int room = pmap.vertexNets().length;
         List<Site> sites = new ArrayList<>();
         int made = 0;
@@ -71,6 +77,7 @@ class VertexNetsTest {
             for (int v : site.verts) {
               assertEquals(net, pmap.vertexNets()[v], "the corner of a via of net " + net);
             }
+            assertTrue(pmap.sitePads(net).contains(site.pad), "among the sites of net " + net);
           } else if (pick < 0.9) {
             int k = (int) (rng.random() * sites.size());
             Site site = sites.get(k);
@@ -80,6 +87,7 @@ class VertexNetsTest {
               for (int v : site.verts) {
                 assertEquals(-1, pmap.vertexNets()[v], "the corner of a site that is gone");
               }
+              assertTrue(!pmap.sitePads(-1).contains(site.pad), "no longer among the sleeping sites");
             }
           } else {
             // A few sites made and given a net and a sleeping one taken out (only those can be),
@@ -90,11 +98,13 @@ class VertexNetsTest {
               if (site != null) {
                 Sites.setNet(pmap, state, site, 3);
                 pmap.vertexNets();
+                pmap.sitePads(3);
               }
             }
             Site old = sites.get((int) (rng.random() * sites.size()));
             boolean out = old.net < 0 && Sites.delete(pmap, state, old);
             pmap.vertexNets();
+            pmap.sitePads(-1);
             Sites.rewind(pmap, mark);
             undone++;
             if (out) {
@@ -102,10 +112,16 @@ class VertexNetsTest {
               for (int v : old.verts) {
                 assertEquals(-1, pmap.vertexNets()[v], "the corner of a site that is back");
               }
+              assertTrue(pmap.sitePads(-1).contains(old.pad), "back among the sleeping sites");
             }
           }
           pmap.vertexNets();
+          List<Integer> asleep = pmap.sitePads(-1);
+          for (int i = 1; i < asleep.size(); i++) {
+            assertTrue(asleep.get(i - 1) < asleep.get(i), "in order of pad");
+          }
           if (step % 50 == 0) {
+            assertEquals(asleep, pmap.copy().sitePads(-1), "the copy's sleeping sites");
             int[] own = pmap.vertexNets();
             int[] copied = pmap.copy().vertexNets();
             for (int v = 0; v < pmap.numVertices; v++) {
@@ -121,6 +137,7 @@ class VertexNetsTest {
       }
     } finally {
       PlanarMap.checkVertexNets = was;
+      PlanarMap.checkSitePads = wasPads;
     }
   }
 }
