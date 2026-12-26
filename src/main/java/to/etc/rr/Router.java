@@ -937,6 +937,11 @@ public final class Router {
         vias.addAll(st.vias());
       }
       stitched = st.said();
+      for (Stitch.Place p : st.places()) { // (a place left short: told as a warning, MainVias.warn; counted anew there when the board is finished)
+        if (p.got() < p.want()) {
+          remarks.add(MainVias.remark(work, p));
+        }
+      }
       Map<Integer, List<Pad>> byNet = new java.util.TreeMap<>();
       for (Pad v : st.vias()) {
         byNet.computeIfAbsent(v.netId, k -> new ArrayList<>()).add(v);
@@ -1224,6 +1229,7 @@ public final class Router {
     remarks.addAll(partRemarks("brokenOut", backed, board));
     remarks.addAll(partRemarks("dogboned", boned, board));
     stats.remarks = List.copyOf(remarks);
+    MainVias.count(stats);
     int first = 0;
     for (Pad p : work.pads) {
       first += p.isVia && p.fanout && p.boneOf >= 0 ? 1 : 0;

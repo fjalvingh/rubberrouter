@@ -210,7 +210,8 @@ By default (since 2026-12-25; `-Dwe.planes.mainVias=false` turns it off) they ar
 - beside the via or further on along the trace, which has its plane under it there too; never closer than 0.1 mm to a
   pad of the net, so that solder does not run off into it.
 
-Nothing moves. Where there is no room the path keeps what it has. A via that breaks a rule or parts another net's plane is
+Nothing moves. Where there is no room the path keeps what it has, and [the report and the notes warn of the
+place](../../using/index.md#fewer-vias-than-a-wide-trace-asks), with what is in the way. A via that breaks a rule or parts another net's plane is
 taken out again.
 
 On six finished mainboards 17 main paths went into a plane by one via; with it one does, where there is no room. 20 to 26

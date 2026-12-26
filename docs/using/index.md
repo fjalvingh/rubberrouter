@@ -168,6 +168,27 @@ a pad that carries much, a fuse or a regulator. The log says four of a net, the 
 !w **Before you have a board made**, import the session into KiCad, refill the zones and run KiCad's design
 !w rules check. The router measures its own result, but KiCad's check is the one that counts.
 
+### Fewer vias than a wide trace asks
+
+One via carries about what a trace as wide as itself does, so a 2 mm supply that changes layer, or goes down into its
+plane, wants three. The router adds them where they fit. Where they do not, the place is left with what it has, and
+the report says so, a line a place:
+
+```
+WARNING: 2 places have fewer vias than the width of their trace asks: add vias by hand, or give the place more room and route again:
+  +5V at J3-77, J3-79, J3-81 (109.22, -98.80): 1 via where its 2 mm width asks 3; no room beside it (a trace of ETH_N on F.Cu, a trace of MODE on B.Cu)
+  VCC at JP2-2 (100.37, -68.80): 1 via where its 0.5 mm width asks 2; its own copper has no place for another there
+```
+
+Each names the net, the pads the via is at, the place, the vias there against the vias asked, and what keeps more out:
+copper of other nets beside it (the nearest are named), or the net's own trace being too short or too narrow there to
+hold a second. All the current of the trace passes those vias. Look at these places on a supply before the board is
+made: add vias by hand, or move what is named and route again. The notes have each as a warning of its own, with its
+place, so the plugin's window of notes can take you there.
+
+!i The router does not know what current a net carries: it tells every place that is short by the trace's width, also
+!i one where little flows.
+
 ## What the router does with your board
 
 A board is more than nets from pad to pad. In short (each has a page of its own):

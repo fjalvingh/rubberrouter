@@ -840,17 +840,7 @@ public final class Cli {
 
   /** Something in the way of an open connection or plane pad, in words. */
   static String said(Diagnosis.Blocker b, Map<Integer, String> names) {
-    String net = names.getOrDefault(b.net(), b.net() < 0 ? "no net" : String.valueOf(b.net()));
-    return switch (b.kind()) {
-      case WIRE -> "a trace of " + net;
-      case VIA -> "a via of " + net;
-      case PLANE_VIA -> b.name().isEmpty() ? "a plane via of " + net : "the plane via of " + b.name();
-      case DOGBONE -> "the dog-bone of " + b.name();
-      case WAY_OUT -> "the way out of " + b.name();
-      case PAD -> "pad " + b.name();
-      case COPPER -> b.net() >= 0 ? "fixed copper of " + net : "a keepout";
-      case EDGE -> "the board's edge";
-    };
+    return b.said(names);
   }
 
   /** Why one connection or plane pad is open, in words ({@code plan.Diagnosis}). */
@@ -1473,6 +1463,17 @@ public final class Cli {
     }
     if (!stats.stitched.isEmpty()) {
       out.println("  " + stats.stitched);
+    }
+    if (!stats.mainVias.isEmpty()) {
+      out.println("  when the board was finished: " + stats.mainVias);
+    }
+    if (!stats.viasShort.isEmpty()) {
+      out.println("  WARNING: " + stats.viasShort + ":");
+      for (RoutingResult.Remark r : stats.remarks) {
+        if (r.topic().equals("viasShort")) {
+          out.println("    " + r.title());
+        }
+      }
     }
     if (!stats.viasOnPads.isEmpty()) {
       out.println("  WARNING: " + stats.viasOnPads + ":");

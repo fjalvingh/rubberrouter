@@ -113,7 +113,7 @@ public final class RoutingResult implements Ses.Routed {
 
   /**
    * A remark on the routing about one net, part or place ({@link Stats#remarks}): {@code topic} the
-   * report's line it details ("poured", "powered", "stitched", "necked", "branched", "brokenOut",
+   * report's line it details ("poured", "powered", "stitched", "viasShort", "necked", "branched", "brokenOut",
    * "dogboned"), {@code severity} as the notes have it ("info", "warning"), the net's name or "",
    * pad ids, part references, a place in mm ({@code x}, {@code y}; NaN for none), a title of one
    * line and the whole text.
@@ -185,6 +185,15 @@ public final class RoutingResult implements Ses.Routed {
 
     /** More vias where a wide trace changes layer ({@code plan.Stitch}), "" for none. */
     public String stitched = "";
+
+    /** More vias where a main path goes into its plane or changes layer, when the board is finished ({@code MainVias}), "" for none. */
+    public String mainVias = "";
+
+    /**
+     * The places left with fewer vias than the width of their trace asks ("": none); each has a
+     * remark of the topic "viasShort" ({@code MainVias.warn}).
+     */
+    public String viasShort = "";
 
     /**
      * The vias left standing on a pad of their own net, which must be filled and capped ("": none);

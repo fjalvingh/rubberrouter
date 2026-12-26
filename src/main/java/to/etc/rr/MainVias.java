@@ -41,9 +41,13 @@ public final class MainVias {
     long t0 = System.nanoTime();
     LastTry.Drawn was =
         new LastTry.Drawn(r.board, r.polylines, r.wireNet, r.wireLayer, r.wireCap, r.wireWidth, r.widthNet, r.vias, r.teardrops);
-    LastTry.Drawn is = added(given, was);
+    List<Stitch.Place> places = new ArrayList<>();
+    String[] said = {""};
+    LastTry.Drawn is = added(given, was, places, said);
     double took = (System.nanoTime() - t0) / 1e9;
     System.err.println(String.format(Locale.ROOT, "main vias: %.1f s", took));
+    r.stats.mainVias = said[0]; // (the statistics are shared by every result made of this one)
+    warn(r, places);
     if (is == was) {
       return r;
     }
@@ -64,6 +68,15 @@ public final class MainVias {
 
   /** {@code r} with the vias, checked; {@code r} itself where none is added. */
   public static LastTry.Drawn added(Board given, LastTry.Drawn r) {
+    return added(given, r, new ArrayList<>(), new String[1]);
+  }
+
+  /**
+   * The same; every place looked at is put into {@code places}, with the vias that stayed ({@link Stitch.Place#kept}), and
+   * what was done into {@code said[0]} ("" for nothing).
+   */
+  public static LastTry.Drawn added(Board given, LastTry.Drawn r, List<Stitch.Place> places, String[] said) {
+    said[0] = "";
     Board full = r.board().shallowCopy();
     Rules rules = r.board().rules;
     if (rules.local()) { // (without the narrowing the router made: the traces have their widths by now)
@@ -129,6 +142,8 @@ public final class MainVias {
     }
     List<Pad> more = new ArrayList<>(st.vias());
     if (more.isEmpty()) {
+      places.addAll(st.places());
+      said[0] = st.said();
       return r;
     }
     List<LastCheck.Fault> had = LastCheck.faults(given, r);
@@ -157,11 +172,104 @@ public final class MainVias {
       }
       if (out.isEmpty()) {
         System.err.println("main vias: " + more.size() + " added");
-        return fresh.isEmpty() ? t : r;
+        return told(places, said, st, fresh.isEmpty() ? more : List.of(), fresh.isEmpty() ? t : r);
       }
       more.removeIf(out::contains);
     }
-    return r;
+    return told(places, said, st, List.of(), r);
+  }
+
+  /** {@code drawn}, with the places and the sentence of {@code st} told as they are with {@code stay} of its vias kept. */
+  private static LastTry.Drawn told(List<Stitch.Place> places, String[] said, Stitch.Result st, List<Pad> stay, LastTry.Drawn drawn) {
+    for (Stitch.Place p : st.places()) {
+      places.add(p.kept(stay));
+    }
+    int out = st.vias().size() - stay.size();
+    said[0] = st.said() + (out == 0 ? "" : "; " + out + " of the vias taken out again: they broke a rule or parted a plane");
+    return drawn;
+  }
+
+  /** The most pads named for a place, and the most things in its way. */
+  private static final int NAMED = 4;
+
+  /**
+   * The places of {@code places} left with fewer vias than their width asks, each as a remark of the topic "viasShort"
+   * on {@code r} (for the report's warning and the notes), and the report's line for them all ({@link
+   * RoutingResult.Stats#viasShort}). A remark of that topic that {@code r} has at one of {@code places} is replaced: the
+   * place was counted anew.
+   */
+  static void warn(RoutingResult r, List<Stitch.Place> places) {
+    List<RoutingResult.Remark> remarks = new ArrayList<>();
+    for (RoutingResult.Remark m : r.stats.remarks) {
+      if (!m.topic().equals("viasShort") || places.stream().noneMatch(p -> Geo.hypot(p.x() - m.x(), p.y() - m.y()) < 1e-6)) {
+        remarks.add(m);
+      }
+    }
+    for (Stitch.Place p : places) {
+      if (p.got() < p.want()) {
+        remarks.add(remark(r.board, p));
+      }
+    }
+    r.stats.remarks = List.copyOf(remarks);
+    count(r.stats);
+  }
+
+  /** The report's line for the places left short, from the remarks {@code stats} has of them. */
+  static void count(RoutingResult.Stats stats) {
+    long n = stats.remarks.stream().filter(m -> m.topic().equals("viasShort")).count();
+    stats.viasShort =
+        n == 0
+            ? ""
+            : n + (n == 1 ? " place has" : " places have") + " fewer vias than the width of " + (n == 1 ? "its" : "their")
+                + " trace asks: add vias by hand, or give the place more room and route again";
+  }
+
+  /** The remark on a place left short. */
+  static RoutingResult.Remark remark(Board board, Stitch.Place p) {
+    String net = board.netNames.getOrDefault(p.net(), "net " + p.net());
+    Map<Integer, Pad> byId = new java.util.HashMap<>();
+    for (Pad q : board.pads) {
+      byId.put(q.padId, q);
+    }
+    List<String> names = new ArrayList<>();
+    List<Integer> pads = new ArrayList<>();
+    for (int id : p.pads()) {
+      Pad q = byId.get(id);
+      if (q != null && q.name != null && !q.name.isEmpty()) {
+        pads.add(id);
+        names.add(q.name);
+      }
+    }
+    String at = "(" + to.etc.rr.util.Num.fixed(p.x(), 2) + ", " + to.etc.rr.util.Num.fixed(p.y(), 2) + ")"; // (the board's own coordinates, as the other notes have them)
+    String where =
+        names.isEmpty()
+            ? ""
+            : " at " + String.join(", ", names.subList(0, Math.min(NAMED, names.size()))) + (names.size() > NAMED ? " and " + (names.size() - NAMED) + " more" : "");
+    List<String> by = new ArrayList<>();
+    for (Stitch.InWay w : p.ways()) {
+      String s = w.what().said(board.netNames) + (w.layer() >= 0 && w.layer() < board.layers.size() ? " on " + board.layers.get(w.layer()) : "");
+      if (by.size() < NAMED && !by.contains(s)) {
+        by.add(s);
+      }
+    }
+    String why =
+        (p.taken() > 0 ? p.taken() + " more fitted and " + (p.taken() == 1 ? "was" : "were") + " taken out again (a rule broken or a plane parted); " : "")
+            + (!p.inCopper()
+                ? "its own copper has no place for another there"
+                : by.isEmpty() ? "no room beside it" : "no room beside it (" + String.join(", ", by) + ")");
+    String title =
+        net + where + " " + at + ": " + p.got() + (p.got() == 1 ? " via" : " vias") + " where "
+            + (Double.isInfinite(p.width()) ? "its planes ask " : "its " + to.etc.rr.util.Num.g(p.width()) + " mm width asks ") + p.want() + "; " + why;
+    return new RoutingResult.Remark(
+        "viasShort",
+        "warning",
+        net,
+        pads,
+        List.of(),
+        p.x(),
+        p.y(),
+        title,
+        title + ". The change of layer here carries less than the trace does. Add vias by hand, or give the place more room and route again");
   }
 
   private static LastTry.Drawn with(LastTry.Drawn r, List<Pad> more) {

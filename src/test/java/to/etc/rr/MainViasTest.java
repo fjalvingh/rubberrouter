@@ -90,6 +90,59 @@ class MainViasTest {
     assertTrue(LastCheck.faults(b, is).isEmpty(), () -> LastCheck.faults(b, is).toString());
   }
 
+  /**
+   * T85: where the vias the width asks do not fit, the place is told: how many it has and how many are asked, the pad
+   * it is at, and what stands in the way. Here traces of another net on the far side pass the via on every side at
+   * their clearance, so that no second via has room beside the first.
+   */
+  @Test
+  void aPlaceLeftShortIsTold() {
+    Board b = board("F1", "7A fast", 2.0);
+    Pad via = Pad.circle(100, 20, 10, 0.4, BUS, "via100", null, true);
+    via.boneOf = 0; // (the fan-out's via of F1-1: the pad is named with the place)
+    Map<Integer, List<double[]>> lines = new java.util.LinkedHashMap<>();
+    lines.put(0, List.of(new double[] {10, 10}, new double[] {20, 10}));
+    lines.put(1, List.of(new double[] {16.5, 5}, new double[] {16.5, 15}));
+    lines.put(2, List.of(new double[] {17.6, 5}, new double[] {17.6, 15}));
+    lines.put(3, List.of(new double[] {18.8, 5}, new double[] {18.8, 15}));
+    lines.put(4, List.of(new double[] {21.2, 5}, new double[] {21.2, 15}));
+    lines.put(5, List.of(new double[] {5, 9.25}, new double[] {30, 9.25}));
+    lines.put(6, List.of(new double[] {5, 10.75}, new double[] {30, 10.75}));
+    Map<Integer, Integer> nets = new java.util.LinkedHashMap<>();
+    Map<Integer, Integer> layers = new java.util.LinkedHashMap<>();
+    for (int w : lines.keySet()) {
+      nets.put(w, w == 0 ? BUS : OTHER);
+      layers.put(w, w == 0 ? 0 : 2);
+    }
+    LastTry.Drawn was = new LastTry.Drawn(b, lines, nets, layers, Map.of(), Map.of(0, 2.0), Map.of(), List.of(via), Map.of());
+    assertTrue(LastCheck.faults(b, was).isEmpty(), () -> LastCheck.faults(b, was).toString());
+    List<to.etc.rr.plan.Stitch.Place> places = new ArrayList<>();
+    String[] said = {null};
+    assertSame(was, MainVias.added(b, was, places, said));
+    assertEquals(1, places.size());
+    to.etc.rr.plan.Stitch.Place p = places.get(0);
+    assertEquals(1, p.got());
+    assertEquals(3, p.want());
+    assertTrue(p.inCopper());
+    assertTrue(said[0].contains("0 of 1 as many as their width asks"), said[0]);
+    RoutingResult.Remark m = MainVias.remark(b, p);
+    assertEquals("viasShort", m.topic());
+    assertEquals("warning", m.severity());
+    assertEquals("BUS", m.net());
+    assertEquals(20.0, m.x(), 1e-9);
+    assertEquals(
+        "BUS at F1-1 (20.00, 10.00): 1 via where its 2 mm width asks 3; no room beside it (a trace of OTHER on B.Cu)", m.title());
+    assertTrue(m.text().endsWith("Add vias by hand, or give the place more room and route again"), m.text());
+
+    // with room, nothing is told: every place has what its width asks
+    places.clear();
+    LastTry.Drawn is = MainVias.added(b, drawn(b, 2.0), places, said);
+    assertEquals(3, is.vias().size());
+    assertEquals(1, places.size());
+    assertEquals(places.get(0).want(), places.get(0).got());
+    assertTrue(said[0].contains("all of these as many as their width asks"), said[0]);
+  }
+
   @Test
   void aSmallPartKeepsItsOne() {
     Board b = board("R1", "10k", 2.0);
