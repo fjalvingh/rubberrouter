@@ -35,6 +35,9 @@ the day has the reasons and the measurements.
   we waste 50% of time for almost nothing." Off is checked once, when the code is ready to commit, on the nine bench
   boards (byte for byte the reference; several switches together in one check). After that only the on side is run,
   against the stored baseline; a baseline is run again only when the defaults have changed for that board.
+- **Every routing run writes its notes file** (2026-12-26, after the reviewer's run of its own board had none): "That is a Bad Plan (tm), because it
+  reduces the amount of info available. Producing a notes file should be on by default." So `rr` and `bench.DumpRoute` write `NAME.notes.json`
+  beside the session unless `--no-notes` is given; a run tool does not switch it off.
 - **The baseline is `main` with every switch at its default, as decided last** (2026-12-26): "I assume the baseline should be:
   whatever is commited and accepted in main, i.e. the run with all switches to defaults, as decided last." A run with a
   switch on that is not the default is no baseline, however good: it is the comparison only for runs that have that switch

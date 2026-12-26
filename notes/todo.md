@@ -4,16 +4,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T85**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T87**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF5 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
+- Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
 | [1. In order](#1-in-order) | **T78** (next: the user, 2026-12-25), **T72, T67, T69, T68** (high priority: the user, 2026-12-24), then T60, T17, T51, T52, T53, T54, T55, T56, T57, T58 |
-| [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63 |
+| [2. After those, or in between](#2-after-those-or-in-between) | T85 (the reviewer's TF6, asked by the user 2026-12-26: report only, done between the runs), T7 (under way with the user), T9, T26, T45 |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -26,9 +26,9 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **Now:** in `main` since 2026-12-25, two switches, both off: `we.ends.shared` (nets whose areas are nearly the same share one) and `we.ends.toNeck` (a part most of whose pads are
   only pinched gets no end areas, the neck inside its courtyard does it). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
   its own width was tried and taken out (`tried.md`).
-- **Next:** `ends.shared`: cparti with it on and off (chatelet, `rr-t78/cparti.sh`: seeds 0 and 1 are in, seed 2 runs) and the mainboard with it on; then the user's word on the default.
+- **Next:** `ends.shared`: the mainboard with it on (cparti over three seeds is a draw); then the user's word on the default.
   `ends.toNeck`: nothing more to run, the user's word. And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly.
-- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's seed 1); `docs/switches/widths`.
+- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
 
 ### T72. Why a mainboard run costs half as much computing again
 
@@ -37,7 +37,8 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **Now:** mostly the collector: Java's own choice marks the heap over and over on a board that fills it. The parallel collector hardly costs anything;
   `tools/run_board.sh` uses it, the mainboard in 12 GB (the user, 2026-12-24). It saves computing, not the time of a run that has cores to spare.
 - **Next:** how many runs at once make a set quickest now; the rest of the difference, if any is left; the plugin and `bench.Perturb` (pauses in little memory
-  not measured).
+  not measured). The performance session's findings of 2026-12-26 on where the time goes (`t9.repSettle`, heat 4, the settle in the repair rounds) are to be read into this
+  (`20-days-from-2026-12-26.md`, 13:06).
 - **Done when:** how the sets are run (how many at once, heap, heat) follows from it.
 - **See:** `18-review-3.md` 2026-12-24, 16:00.
 
@@ -153,6 +154,17 @@ Each is judged by runs on the old boards and the new.
 
 The order from before the review. Where these fall among group 1 is not set.
 
+
+### T85. A place short of the vias its width asks is told to the person
+
+- **What:** where a wide net goes into its plane or changes layer and the vias its width asks do not fit, the router knows it and hardly says it: one line by net and count on
+  stderr in the middle of the run, no place named, nothing in the notes, and the report's other count says "all" (the reviewer's TF6; the user: "a person using the router should get
+  a clear note that there is a problem with that supply track in the sense that the required number of via's could not be placed").
+- **Now:** read in the code, as the reviewer has it: `plan.Stitch` has the vias there and the vias asked for each place and keeps sums by net; `MainVias` prints them.
+- **Next:** `Stitch` hands back each place that is short (net, place, the pads it serves, vias there and asked, what stands in the way where `fits` knows); the report gets a WARNING a
+  place, the notes a remark each (`RoutingResult.Remark`, topic "stitched"); the two counts told apart; a line in `docs/using`. It changes no routing: the bench byte for byte.
+- **See:** `~/rr-omnibone/day25/review/today-findings-1.md` TF6, D24 (evidence `review/ev2/mainvias_log`, `img2/sock`); T81 for why the socket has one via.
+
 ### T7. Width gives way on branches, not on the trunk
 
 - **What:** a connection to one component necked along its way where its class's width does not fit (the
@@ -207,7 +219,7 @@ Open, but the agreed order does not name them.
   117 mV at 3.4 A where the reference has 52 (MF10). No net is laid before another for its width, and a plane counts as ideal wherever it is entered.
 - **Next:** not looked into. Both answers change the routing: whole runs.
 - **Done when:** the feed has at most two changes of layer and ends on a finger or beside one; fingers to F1 27 mOhm or less at 2.0 mm, the strip counted as a grid (`planeres.py`).
-- **See:** `mainboard-findings-2.md` MF10, D10. Also the vias into the plane (`today-findings-1.md` TF4, D20): the feed joined its strip by one via because `MainVias` passed over a pad's own plane via inside a run (mended 2026-12-25; its report now says "goes into its plane or changes layer"), and several pads of a wide net share one plane via (the fan-out's).
+- **See:** `mainboard-findings-2.md` MF10, D10. Also the vias into the plane (`today-findings-1.md` TF4, D20): the feed joined its strip by one via because `MainVias` passed over a pad's own plane via inside a run (mended 2026-12-25; its report now says "goes into its plane or changes layer"), and several pads of a wide net share one plane via (the fan-out's). The reviewer's second run (R2, 2026-12-26) verified the first; at the socket the one via stays, because two traces laid earlier took the room for more: when a wide net's plane vias get their places is part of this item.
 
 ### T82. Small things of the second findings
 
@@ -262,9 +274,10 @@ Open, but the agreed order does not name them.
 - **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): on the perturbed bench it gains on one board and loses on four, ulx3s the most. Why, before anything is taken
   out (the user, 2026-12-25; `decisions.md`): **the larger part is found (2026-12-26).** Most of ulx3s' loss is two supply balls whose plans go to via points where no via may stand:
   the search judges a point by a grid of 0.25 mm, placing judges it exactly. That is a weakness of the search without the switch too. `we.viaPoints.exact` is built for it (off, the
-  same worktree, with its test): a cell an outline passes through is asked point by point.
-- **Next:** ulx3s with `viaPoints.exact` (running), the bench with it off, its documentation; then the perturbed bench with it alone and with `atRule.gates`. Then the three boards
-  that lose 2 or 3 with the gates. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
+  same worktree, with its test): a cell an outline passes through is asked point by point. On ulx3s, one run each way: with the gates on the two balls are joined; with the
+  gates off the run is 3.6 times as long. As built the exact answer is too dear.
+- **Next:** a cheaper exact answer for the cut cells; the refusals of this kind that are left with the switch (most likely a point in no triangle of a layer, the refusal's other
+  cause); the bench with it off; then the perturbed bench with it alone and with `atRule.gates`, and its documentation. Then the three boards that lose 2 or 3 with the gates. Seen and not looked into: three quarters of the bench's refused plans are refused for "no room beside the via".
 - **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md`; `runs/day26/t18`, `runs/day26/exact`, `runs/day26/placelog`.
 
 ### T20. Unexplained: ulx3s takes 30 to 45 min once its ball gaps are open
@@ -349,6 +362,16 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   three seeds: a loss (3 to 4 more open), and it is this switch, not T62.
 - **Next:** why the mainboard loses by it; not a default as it is.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 21:39.
+
+### T86. KiCad's mask-bridge errors at ulx3s' jumpers, and the kind the bench's cap hides
+
+- **What:** KiCad counts six `solder_mask_bridge` errors against the routing of ulx3s, all at its six normally-closed jumpers, whose footprints open the mask over two pads of two
+  nets: the trace that ends in such a pad's centre is counted, though none of its copper lies outside its own pad (the comparison session's finding, 2026-12-26). And the bench's
+  record cannot show the kind: the routed ulx3s has 199 of it, KiCad's limit, and `tools/bench_kicad.sh` leaves a kind out at 199.
+- **Now:** not looked into here. The comparison's page lists the six as KiCad gives them, with a line saying what they are.
+- **Next:** decide whether `bench_kicad.sh` and `compare_table.py` leave out a track inside its own net's pad under such an opening; whether the cap can be got round (the count by
+  the board's own check, or the kinds counted from the board less the bare board's places); why the bench's run has 22 such lines where the comparison's has 16 (the teardrops?).
+- **See:** `~/git/routing/rr-1/runs/freerouting/mask-bridge/finding.md` (the six places measured); `runs/day26/defaults/kicad/ulx3s/kicad/drc.json`.
 
 ## 4. Lower
 

@@ -25,9 +25,10 @@ Under way on 2026-12-26:
 - **T69**: two whole mainboards with `we.pours.join` and its trial (pere, `runs/day25/isle`, seeds 0 and 3; seed 4 owed).
 - **T17**: `we.lastTry` on the mainboard's seeds 1 and 2 and on CPArti, then Glasgow (chatelet, `rr-t43/queue.sh`). T67's three
   mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
-- **T78**: CPArti with `we.ends.shared` on and off, the last seed of three (chatelet, `rr-t78/cparti`).
 - **T18**: why `we.atRule.gates` loses on ulx3s. The larger part is found: the search offers via points where no via may
-  stand. `we.viaPoints.exact` is built for it (`../rr-t18`, not committed) and is being measured.
+  stand. `we.viaPoints.exact` is built for it (`../rr-t18`, not committed); it does that, and is too slow as built.
+- **T85** (the warning for a place short of the vias its width asks), the notes file by default, and the defaults
+  `ends.toNeck` and `pours.overlap`: built and committed on branches, their whole check running.
 
 ## The baselines, at today's defaults
 
@@ -66,7 +67,7 @@ came). What became the default, newest first:
 
 | Switch | Item | Where | Measured | Owed |
 |---|---|---|---|---|
-| `we.ends.shared` | T78 | `main` | a draw in connections on the boards with an upright fine-pitch chip, a run seven to fifteen times quicker there; CPArti 65, 64, 61 open with it, 62, 63 without (the third running) | CPArti's last run, the mainboard with it on; then the user's word |
+| `we.ends.shared` | T78 | `main` | a draw in connections on the boards with an upright fine-pitch chip, a run seven to fifteen times quicker there; CPArti three seeds a draw (65, 64, 61 open with it; 62, 63, 66 without) | the mainboard with it on; then the user's word |
 | `we.ends.toNeck` | T78 | `main` | two connections a run on the placed board, nothing changed on 23 others | the user's word |
 | `we.pours.join` | T69 | `main` | rp2350-pico2-bb48 better over nine perturbed runs; the mainboard a draw, EXT_IN in pieces in two of three; CPArti no gain | whole mainboards with the trial that judges a zone's edge where the trace comes in (running) |
 | `we.pours.overlap` | T69 | `main` | six finished mainboards: the three touches mended, KiCad the same; verified by the reviewer | the user's word; then the bench's reference for rp2350-pico2-bb48 |
@@ -75,7 +76,7 @@ came). What became the default, newest first:
 | `we.planes.viaGap=MM` | T67 | `../rr-gap`, not committed | at 0.1 mm no gain on the perturbed bench (ulx3s worse); the mainboard, seeds 0, 3, 4: KiCad 12, 7, 6 open for 11 each, **but /mpu/ETH_TRD1 3 to 7 mm outside its skew limit in all three** | the cause is found: the gap moves J1603-2's plane via into the pair's lane and the pair is given up. Owed: the gap only where no pair's lane is beside the pad, or with T67's column kept free |
 | `we.pairs.shorten` | T68 | `../rr-t68`, not committed | the mainboard's pairs alone: two of the three longest back to the reference's length (326 to 69 mm, 182 to 78) | perturbed runs of the pairs' stage |
 | `we.atRule.gates` | T18 | `../rr-t18`, not committed | the perturbed bench: better on one board, worse on four (ulx3s 71 open to 97) | not taken out before the cause is known; the larger part found (below) |
-| `we.viaPoints.exact` | T18 | `../rr-t18`, not committed | built 2026-12-26; a trial of it joined ulx3s' two supply balls with `atRule.gates` on | ulx3s (running), the bench with it off, the perturbed bench alone and with the gates |
+| `we.viaPoints.exact` | T18 | `../rr-t18`, not committed | built 2026-12-26. ulx3s, one run each: with `atRule.gates` on the two supply balls joined, 7 open for 9; with the gates off 7 for 5 and 3.6 times the time | a cheaper exact answer (as built it is too dear), the bench with it off, the perturbed bench alone and with the gates |
 | `we.t9.cutCopper` | T9 | `main` | the perturbed bench: every run complete on both sides | the mainboard, several seeds |
 | `we.x.hist`, `we.x.viaApart` | T46 | `main` | `hist` two mainboard seeds 14, 16 for 11; `viaApart` loses a pair | stay off (the user, 2026-12-23) |
 | `we.pairs.takeBack` | T37 | `main` | lays the mainboard's ninth pair where one fails | a trial, off (the user, 2026-12-19): nothing gives it work |
