@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 20:20.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 20:43.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -28,7 +28,7 @@ Under way on 2026-12-26:
   It is without `lastTry` (the default since, 2a2b179): both sides of T78's comparison alike.
 - **T78**: the mainboard with `we.ends.shared` (chatelet, `rr-t78/mb.sh`, the same jar), read against that baseline seed by seed. **Seed 0 is in: KiCad no error, 13 open in 12 nets, per variant 129.**
   Seeds 3 and 4 run side by side (due about 22:20 and 23:30). Then the user's word on the default.
-- **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:35; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
+- **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:29; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
   with its limit of 10 mm (the user, 2026-12-26), `pairs.leadsFree`, `pairs.leadsWide` (all off). With all four: nine of nine pairs, KiCad no error, 24.8 mm of trace at 0.1 mm where 34.4 without `leadsWide`
   (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
   passes on the worktree as it is (574 tests, the bench as the reference). Owed: a whole mainboard with the switches on, seeds against the baseline, then the defaults.
@@ -43,9 +43,10 @@ Under way on 2026-12-26:
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
 - **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
   `rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`, `rr-lasttry` are gone; the run folders of the first five are `runs/from-rr-tNN`.
-- **Another session's, not in `main`:** five speed-only commits of the performance session on the branch `worktree-abstract-mapping-shell` (7a00849, 17bf3b2, 6884623, 9f6d77d, f35a154: bench byte for byte and
-  suite by its checks; the first four 9.6 % less time on a one-variant mainboard, the same session to the byte). They wait for the user's word; `Paths.java` and `Context.java` meet `../rr-t18` there.
-- `main` is three commits ahead of the remote (bb885cc the plugin's export fix, 2a2b179 `lastTry` the default, 5e55f45 the notes), **not pushed**; `docs/` changed (`lastTry`): after the push the site wants the user's rebuild.
+- **In `main` since 2026-12-26, 20:43:** the performance session's five speed-only commits (merged; the whole check: 578 tests, the bench byte for byte; the first four 9.6 % less time on a one-variant mainboard).
+  `Paths.java` and `Context.java` meet `../rr-t18` there. A run goes on from its checkpoints with the jar that wrote them.
+- `main` is ahead of the remote (from bb885cc on: the plugin's export fix, `lastTry` the default, T68, the comparison page with fifteen boards, the speed commits), **not pushed**; `docs/` changed: after the push the site wants the
+  user's rebuild.
 
 ## Parked and standing
 
