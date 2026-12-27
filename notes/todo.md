@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T91**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T93** (T92 is kept for `we.pairs.channelVias`, on the branch `small-changes` still called T90).
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
@@ -13,7 +13,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T78** (its last point: `endZone`), **T68** (going), **T63** (its mainboards going, before T18's: the user, 2026-12-26), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -42,7 +42,7 @@ Each is judged by runs on the old boards and the new.
   alone on the mainboard. `pairs.neckPitch` (on): both traces of a pair change width over the same stretch. `pairs.cleanup` (off): a neck comes off where the pair can be laid without it at most
   10 mm longer (the user's limit). `pairs.leadsFree` (off): the leads do not pay for crossed lines, which ends ETH_TRD0's loop round a pad. `pairs.leadsWide` (off): the leads are narrow only where
   the pair has a neck, and the necks are given once more after the later stages. With all four: nine of nine pairs, KiCad no error, no Ethernet pair thin but ETH_TRD0 at J1601; the whole check passed.
-- **Next:** the whole mainboard with all four lost (seed 0: 15 open for 11, per variant 199 for 160). First `main` at its defaults there, three seeds (`neckPitch` is on and not judged alone); then which of `cleanup`, `leadsFree` and `leadsWide` costs, and what their copper takes at J1603. Why ETH_TRD0 cannot be laid without its neck at J1601 (`laidTogether` does not say), and
+- **Next:** the whole mainboard with all four lost (seed 0: 15 open for 11, per variant 199 for 160). `main` at its defaults, three seeds, is in and shows no loss (`state.md`); now, as the loss must be explained before anything is taken out (`decisions.md`), which of `cleanup`, `leadsFree` and `leadsWide` costs, and what their copper takes at J1603. Why ETH_TRD0 cannot be laid without its neck at J1601 (`laidTogether` does not say), and
   a lead narrow only where it has to be. Not looked into: why a pair laid with no neck is not laid with a larger one; PCIE_FPGA_TX's 1 to 2 mm at 0.1 mm at U1; the thin, wide, thin
   sequence where a pair runs along an area's edge. Further: a perturbed set of the pairs' stage alone; why the detours arise. T64's "one laying" holds for the seeds only.
 - **Also (the user, 2026-12-25):** a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch; the side it
@@ -364,7 +364,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
 - **Now:** built, in `main`; cm5io over six seeds a clear gain, most with `.vias`; at today's `main` 43 open to 7 (2026-12-26). The mainboard with both, three seeds: 1 to 4 more open in the best variant, yet 10 % fewer over
   all variants. `ownClearance` alone has not run there.
-- **Next:** the mainboard with `ownClearance` alone and with both, seeds 0, 3 and 4 against today's baseline (going, `chatelet:rr-t43/t63.sh`, `runs-t63`); not a default before that. If it goes in, T60 has at most some 4 connections left to win on cm5io.
+- **Next:** the mainboard with `ownClearance` alone and with both, seeds 0, 3 and 4 against the baseline of 2026-12-27 (`state.md`), started anew with the faster jar at heat 8 (first two or three bench boards with both switches on, a jar from before the speed commits against today's: the same bytes); not a default before that. **If a side loses, it is explained before anything is taken out** (`decisions.md`): which connections are open with it and not without, and what copper or via stands in their way. If it goes in, T60 has at most some 4 connections left to win on cm5io.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 16:31, 21:39; `20-days-from-2026-12-26.md` 22:50, 22:53.
 
 ### T86. KiCad's mask-bridge errors at ulx3s' jumpers, and the kind the bench's cap hides
@@ -392,6 +392,14 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Next:** after the layout work of T72 (it changes what the loop reads). Record the searches of a mainboard stage (the map's tables, each query, each answer); the same loop in Rust over the same
   tables; both timed on the recorded queries, alone and several at once, the answers compared to the bit.
 - **Done when:** the factor is known for the mainboard's searches, alone and at 12 and 24 at once.
+
+### T91. The finder does not note a cheaper way to a pad it started from
+
+- **What:** `Paths.find` goes a change of layer at a time, and a pad of the net that was reached is a start of the next searches. When such a search comes to the same pad again for less, that is not noted, so the
+  route found depends on the hop in which a pad first became a start (found by the performance session, 2026-12-27; one find with the trace: 87.6 where 77.1 was there).
+- **Now:** handed to the performance session (the user, 2026-12-27: it holds back that session's improvements, and it has the machines). Nothing changed yet. How often it costs a route is not known: seen where the trial `we.x.deepen` was compared with `main` find by find, a few hundred of some 190 000 finds differ, most of them cheaper, not all by this.
+- **Next:** count on the bench how many finds end cheaper when the arrival is noted; then the change behind a switch, judged over the perturbed bench and the mainboard's seeds (it changes the routing). After it `we.x.deepen` is judged again on top of it.
+- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, which waits for the user), `trace-net28.log` beside it.
 
 ## 4. Lower
 

@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-26, 23:57.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-27, 17:40.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -22,20 +22,20 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 
 Under way on 2026-12-26:
 
-- **The mainboard's baseline at today's `main`** (the user, 2026-12-26): five seeds, `chatelet:rr-t43/runs-base/mb-s0` to `-s4`, the jar of fb42610 (`rr-main.jar`), heat 4, by `rr-t43/queue.sh`.
-  **Seeds 0, 3 and 4 are in: KiCad no error, 11, 13 and 13 open, per variant 160, 157 and 155** (seed 0's checkpoints kept: `runs-base/mb-s0-ck`). Seeds 1 and 2 are going since 21:25 and are cut by the night's
-  shutdown; the queue's command takes them on. The baseline of 2026-12-23 below is older than T62's mends, `widen`, `planes.mainVias` and the defaults of 2026-12-26.
-  It is without `lastTry` (the default since, 2a2b179): both sides of T78's comparison alike.
-- **T78**: the mainboard with `we.ends.shared` (chatelet, `rr-t78/mb.sh`, the same jar), read against that baseline seed by seed. **Three against three are in: KiCad no error, 37 open on both sides, per variant 388**
-  **against 472, 8 % less computing** (the journal, 23:20). **The default in `main` since 2026-12-26** (the user). Owed: three mainboards of `main` at its defaults (above, T68), read against these.
-- **T89, `we.pairs.viaEnd`** (the default since 2026-12-27): a pair's trace ends at its via. It moves the pairs' copper on the mainboard, so **the baseline above is no longer `main` at its defaults**: the next mainboards at the defaults, owed for
-  T68 and T78, are run with it and are the new baseline.
+- **The mainboard's baseline is `chatelet:rr-perf/c-heat8/runs/heat8/mb-s0`, `-s3`, `-s4`** (2026-12-27; the performance session's trial of heat 8): the jar of b23b4c6 with the first speed set (`rr-main-packed.jar`, sha256 b82caae2...), every switch at its default,
+  `--workers 8 --heat 8`. **KiCad no error, 7, 3 and 9 open (19), per variant 127, 109 and 165 (401)**, about 2 hours for the three at once. Nothing that came into `main` after it, up to 4334dd6, changes the routing. Seeds 1 and 2 of it are owed (the user asked for five).
+  12 GB a run is enough (6.8 GB held at the most).
+- **The baseline before it**, `chatelet:rr-t43/runs-base/mb-s0`, `-s3`, `-s4` (the jar of fb42610, heat 4): 11, 13 and 13 open (37), per variant 160, 157 and 155 (472). It is without `ends.shared`, `lastTry`, `neckPitch` and `viaEnd`; it serves only runs of its own jar (T63's
+  begun ones). Its seeds 1 and 2 were stopped at their checkpoints and are not taken on.
+- **T78, `we.ends.shared`** (the default since 2026-12-26, the user): three against three at the jar of fb42610, KiCad 37 open on both sides, per variant 388 against 472, 8 % less computing (the journal, 2026-12-26, 23:20). **The three mainboards of `main` at its defaults that were owed are in**
+  (the baseline above): per variant 401 against its 388, within the seeds' noise; KiCad 19 open against 37, of which the last try laid 4.
+- **T89, `we.pairs.viaEnd`** (the default since 2026-12-27): a pair's trace ends at its via. It is in the baseline above.
 - **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:29; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
   with its limit of 10 mm (the user, 2026-12-26), `pairs.leadsFree`, `pairs.leadsWide` (all off). With all four: nine of nine pairs, KiCad no error, 24.8 mm of trace at 0.1 mm where 34.4 without `leadsWide`
   (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
-  passes on the worktree as it is (574 tests, the bench as the reference). **A whole mainboard with all four, seed 0, is a loss: KiCad 15 open for 11, per variant 199 for 160** (the journal, 23:31): the three stay off until it is known why. **Owed first: `main` at its defaults on the mainboard, three seeds, for `neckPitch` is on and has not been judged there alone.**
+  passes on the worktree as it is (574 tests, the bench as the reference). **A whole mainboard with all four, seed 0, is a loss: KiCad 15 open for 11, per variant 199 for 160** (the journal, 23:31): the three stay off until it is known why. **`main` at its defaults, three seeds, is in (the baseline above): no loss to be seen with `neckPitch` and `viaEnd` on; the two were not judged apart.** Next: which of the three costs.
 - **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`).
-- **T63** (`we.ownClearance`, `.vias`): cm5io at today's `main` 43 open to 7 (seed 0). Six mainboards, each side alone at seeds 0, 3 and 4, are going, three on chatelet (`rr-t43/t63.sh`) and three on pere from 2026-12-27, 10:00 (`runs/day27/t63/go.sh`; the journal, 23:05, has every command to start again), before T18's and before T60 is built (the user, 2026-12-26).
+- **T63** (`we.ownClearance`, `.vias`): cm5io at today's `main` 43 open to 7 (seed 0). Six mainboards, each side alone at seeds 0, 3 and 4, are owed: two were begun on chatelet with the old jar (`rr-t43/t63.sh`) and stopped at 14:14, none on pere. To be started anew with the faster jar at heat 8 against the baseline above, when chatelet is given back; before T18's and before T60 is built (the user, 2026-12-26).
 - **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
   several seeds, against the baseline above, when chatelet has room (2026-12-27).
 - **The machines go off in the night of 2026-12-26** (the user; pere and chatelet, not the laptop). Every run on chatelet has checkpoints; the journal's entry of 19:10 has the commands that take them on.
