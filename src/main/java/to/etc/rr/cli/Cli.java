@@ -246,6 +246,9 @@ public final class Cli {
     /** Go on from another run's checkpoints, in this directory (other settings or program). */
     public String goOnFrom;
 
+    /** Take the pairs as laid alone from the checkpoints in this directory ({@code Checkpoint.Run.pairsFrom}). */
+    public String pairsFrom;
+
     /**
      * Where the notes on the result go, as JSON ({@link Notes}); null: beside the session, its name
      * with {@code .notes.json} for {@code .ses} ({@link #notesBeside}), unless {@link #noNotes}.
@@ -280,6 +283,7 @@ public final class Cli {
           + "          [--ignore-keepouts] [--dsn-alone] [--margin MM] [--workers N] [--portfolio N]\n"
           + "          [--heat N] [--fast] [--quiet] [--seed SEED]\n"
           + "          [--checkpoints DIR] [--checkpoint-every N] [--go-on] [--go-on-from DIR]\n"
+          + "          [--pairs-from DIR]\n"
           + "          [--notes FILE] [--no-notes]\n"
           + "          dsn\n";
 
@@ -385,7 +389,11 @@ public final class Cli {
           + "                        was not stopped would have given\n"
           + "  --go-on-from DIR      go on from another run's checkpoints in DIR, with this run's\n"
           + "                        settings or program: only the board must be the same; what\n"
-          + "                        differs is said (new checkpoints go to --checkpoints, if given)\n";
+          + "                        differs is said (new checkpoints go to --checkpoints, if given)\n"
+          + "  --pairs-from DIR      take the differential pairs as another run laid them, from that\n"
+          + "                        run's checkpoints in DIR, and route the rest from the start: for\n"
+          + "                        a run that tries a change which leaves the pairs as they were.\n"
+          + "                        Only the board must be the same; what differs is said\n";
 
   private static final List<String> LONG =
       List.of(
@@ -432,7 +440,8 @@ public final class Cli {
           "--checkpoints",
           "--checkpoint-every",
           "--go-on",
-          "--go-on-from");
+          "--go-on-from",
+          "--pairs-from");
 
   /** A {@code -Dwe.*} the router does not have is a wrong command ({@link to.etc.rr.Switches}). */
   private static void checkSwitches() {
@@ -610,6 +619,7 @@ public final class Cli {
         case "--checkpoint-every" -> a.checkpointEvery = intArg(name, one.get());
         case "--go-on" -> a.goOn = true;
         case "--go-on-from" -> a.goOnFrom = one.get();
+        case "--pairs-from" -> a.pairsFrom = one.get();
         default -> throw error("unrecognized arguments: " + arg);
       }
       if (given != null
@@ -629,7 +639,8 @@ public final class Cli {
               || name.equals("--seed")
               || name.equals("--checkpoints")
               || name.equals("--checkpoint-every")
-              || name.equals("--go-on-from"))) {
+              || name.equals("--go-on-from")
+              || name.equals("--pairs-from"))) {
         throw error("argument " + display(name) + ": ignored explicit argument '" + given + "'");
       }
       i = index[0];
@@ -684,7 +695,7 @@ public final class Cli {
         continue;
       }
       String n = f.getName();
-      if (List.of("output", "svg", "workers", "quiet", "checkpoints", "checkpointEvery", "goOn", "goOnFrom", "dsn", "kicadPro")
+      if (List.of("output", "svg", "workers", "quiet", "checkpoints", "checkpointEvery", "goOn", "goOnFrom", "pairsFrom", "dsn", "kicadPro")
           .contains(n)) {
         continue;
       }
@@ -1360,7 +1371,7 @@ public final class Cli {
             .seed(args.seed)
             .workers(args.workers)
             .events(bar != null ? bar::event : null);
-    if (args.checkpoints != null || args.goOnFrom != null) {
+    if (args.checkpoints != null || args.goOnFrom != null || args.pairsFrom != null) {
       java.nio.file.Path dir = args.checkpoints != null ? java.nio.file.Path.of(args.checkpoints) : null;
       routerArgs.checkpoints =
           new to.etc.rr.plan.Checkpoint.Run(
@@ -1370,6 +1381,7 @@ public final class Cli {
               args.goOnFrom == null,
               settingsOf(args),
               boardOf(args));
+      routerArgs.checkpoints.pairsFrom = args.pairsFrom != null ? java.nio.file.Path.of(args.pairsFrom) : null;
     }
     tune.accept(routerArgs);
     RoutingResult result;

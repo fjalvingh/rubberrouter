@@ -62,10 +62,14 @@ rr board.dsn -o board.ses --checkpoints board.ck
 rr board.dsn -o board.ses --checkpoints board.ck --go-on
 ```
 
-The run that goes on does again what comes before the first round (reading the board, preparing the pairs and the
-dog-bones: minutes, not hours). Then each variant with a checkpoint takes it up and goes on from that round; one
+The run that goes on does again what comes before the first round (reading the board, the dog-bones, building the
+maps: minutes, not hours). Then each variant with a checkpoint takes it up and goes on from that round; one
 without starts from the beginning. **The result is the one the run that was not stopped would have given**, byte
 for byte.
+
+A board with differential pairs has its pairs laid alone first, in several small routings of their own (on a large
+board ten minutes and more). When they are laid the run writes them to DIR once, as `pairs.ckpt`: the copper kept
+and what became of each pair. A run that goes on takes that up and lays no pairs again.
 
 !i The checkpoint is refused, with a message, if anything that decides the routing differs: the program (the
 !i jar), the board's file and its KiCad project, the options (except `-o`, `--workers` and the checkpoints' own),
@@ -95,3 +99,24 @@ RR_OPTS=-Dwe.some.switch=true rr board.dsn -o try.ses --go-on-from board.ck --ch
 !w A result gone on from another run's checkpoints is that run's routing up to the checkpoint and this run's
 !w after: it is not the routing this run would give from the start. Compare it with a run gone on from the same
 !w checkpoints with its own settings, not with a run from the start.
+
+<a id="pairs-from"></a>
+### The pairs of another run, the rest from the start
+
+`--pairs-from DIR` takes only the pairs as another run laid them, from that run's `pairs.ckpt` in DIR, and routes
+everything else from the start with this run's settings and program. It is for comparing settings that leave the
+pairs as they were: each run of the comparison would lay the same pairs again, and now only the first does.
+
+```
+rr board.dsn -o base.ses --checkpoints base.ck
+RR_OPTS=-Dwe.some.switch=true rr board.dsn -o try.ses --pairs-from base.ck
+```
+
+**With the same settings the result is the one of the run that laid the pairs itself**, byte for byte. Only the
+board must be the same; what else differs (the program, a switch, the seed) is said on the error stream, and the
+report says that the pairs were taken from a checkpoint. `--checkpoints` and `--go-on` can be given beside it: the
+run then writes its own checkpoints and goes on from them, with the pairs from DIR each time.
+
+!w The router cannot know whether a changed setting would have laid the pairs otherwise: with `--pairs-from` they
+!w are the other run's whatever the settings. Use it for a change to what comes after the pairs. A change to the
+!w pairs themselves, or another seed, needs a run that lays them.
