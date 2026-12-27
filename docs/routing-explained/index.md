@@ -72,7 +72,7 @@ plus half a trace. A pad or class that asks for more clearance is grown by more.
 **Merging.** Pads whose grown shapes overlap become one obstacle with no gap between them, since no trace fits
 there (the two small pads on the right).
 
-**Triangles.** The free space (light blue) is cut into triangles (a constrained Delaunay triangulation). Every
+**Triangles.** The free space (dark blue) is cut into triangles (a constrained Delaunay triangulation). Every
 corner of every triangle lies on a grown outline or on the board edge; no point is added in open space. The
 triangles cover the free space exactly once, with no overlap and no gaps. The inside of a grey area is a hole.
 
@@ -83,7 +83,7 @@ triangles cover the free space exactly once, with no overlap and no gaps. The in
 - A **pad edge** (red) is a side of a grown pad. Only a trace of that pad's net crosses it, and only to end on the
   pad. Each pad edge has a window: the part a trace may leave from without cutting into a neighbour. A pad edge
   with no window becomes a wall.
-- A **wall** (black) is never crossed: the board edge, keepouts, fixed traces.
+- A **wall** (white) is never crossed: the board edge, keepouts, fixed traces.
 
 ## 5. Capacity: how many traces fit through a gate
 

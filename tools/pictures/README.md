@@ -6,6 +6,11 @@ came out. The diagrams `pipeline.svg`, `corners.svg` and `docs/overview.svg` (th
 edited as text. So are all the `sw-*.svg` of `docs/switches/` (2026-12-03): sketches, not to scale, with the
 micrometre effects drawn large.
 
+**The colours are for the site's dark page** (since 2026-12-27; before, black on white): the page's ground `#201c17`, text `#e2dbd0`,
+a step's box `#23505b` with a `#71bccb` edge, what draws or repairs `#5e2b2b` with `#ec7f74`, a decision `#6b3a20` with `#ff9260`,
+a frame round several steps `#2e2820`; a pad's copper `#d98c2b`, or `#8f6226` where text stands on it. A new picture takes these, on a ground of
+its own: a page shows it as an image, which the site's stylesheet does not reach. `MissingPicture`, for the notes only, still draws on white.
+
 | Picture (in `docs/routing-explained/` or `notes/img/`) | Program | Arguments |
 |---|---|---|
 | `map.svg` | `MapPicture` | `map.svg` |

@@ -44,7 +44,7 @@ public class ViaPicture {
 
     StringBuilder s = new StringBuilder();
     double w = 2 * M + BW * S, h = 3 * PH + 60;
-    s.append(String.format(Locale.ROOT, "<svg xmlns='http://www.w3.org/2000/svg' width='%.0f' height='%.0f' viewBox='0 0 %.0f %.0f' font-family='sans-serif'>%n<rect width='%.0f' height='%.0f' fill='white'/>%n", w, h, w, h, w, h));
+    s.append(String.format(Locale.ROOT, "<svg xmlns='http://www.w3.org/2000/svg' width='%.0f' height='%.0f' viewBox='0 0 %.0f %.0f' font-family='sans-serif'>%n<rect width='%.0f' height='%.0f' fill='#201c17'/>%n", w, h, w, h, w, h));
     oy = 0;
     panel(s, b, m, st, null, "1. Before: wire A (green) from pad to pad. The via is to go at the cross.", pt, rules);
     int t = locate(m, pt);
@@ -59,7 +59,7 @@ public class ViaPicture {
     panel(s, b, m, st, site, String.format(Locale.ROOT, "3. Edges flipped (%d) to Delaunay, site made a via of net 4: spokes to its real neighbours, room less %.2f mm", flips, keep), pt, rules);
     // legend
     double ly = 3 * PH + 20;
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='12'>blue: gates with capacity (rounded down; under 1 with one decimal); dark blue: the site's spokes; purple circles: via copper and the keep-off of a foreign centre line</text>", X(0), ly));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='12'>blue: gates with capacity (rounded down; under 1 with one decimal); pale blue: the site's spokes; purple circles: via copper and the keep-off of a foreign centre line</text>", X(0), ly));
     s.append("</svg>\n");
     Files.writeString(Path.of(a[0]), s);
     System.out.printf("triangle %d, flips %d, keep %.3f, fits %s, spokes %d%n", t, flips, keep, fits, site.spokes.size());
@@ -72,25 +72,25 @@ public class ViaPicture {
   }
 
   static void panel(StringBuilder s, Board b, PlanarMap m, TopoState st, Site site, String title, double[] pt, Rules rules) {
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='14' font-weight='bold'>%s</text>%n", X(0), oy + M + 14, title));
-    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='#f4f4f4' stroke='#333' stroke-width='2'/>%n", X(0), Y(0), BW * S, BH * S));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='14' font-weight='bold'>%s</text>%n", X(0), oy + M + 14, title));
+    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='#2a2620' stroke='#b5aa9b' stroke-width='2'/>%n", X(0), Y(0), BW * S, BH * S));
     for (int t = 0; t < m.numTriangles; t++) {
       if (m.triV[3 * t] < 0) continue;
-      s.append("<polygon fill='#eaf2fb' stroke='none' points='");
+      s.append("<polygon fill='#1d3a4a' stroke='none' points='");
       for (int k = 0; k < 3; k++) { int v = m.triV[3 * t + k]; s.append(String.format(Locale.ROOT, "%.1f,%.1f ", X(m.vx[v]), Y(m.vy[v]))); }
       s.append("'/>\n");
     }
-    for (Pad p : b.pads) s.append(path(Inflate.inflate(p.shape, rules.inflation()), "fill='#d9d9d9' stroke='none'"));
-    for (Pad p : b.pads) s.append(path(p.shape, "fill='#d98c2b' stroke='#8a5410' stroke-width='1'"));
+    for (Pad p : b.pads) s.append(path(Inflate.inflate(p.shape, rules.inflation()), "fill='#6a6257' stroke='none'"));
+    for (Pad p : b.pads) s.append(path(p.shape, "fill='#d98c2b' stroke='#f0b35e' stroke-width='1'"));
     Set<Integer> spokes = site == null ? Set.of() : new HashSet<>(site.spokes);
     for (int e = 0; e < m.numEdges; e++) {
       int u = m.edgeV[2 * e], v = m.edgeV[2 * e + 1];
       if (u < 0 || m.vx[u] > 1e6 || m.vx[v] > 1e6) continue;
       if (m.edgeT[2 * e] < 0 && m.edgeT[2 * e + 1] < 0) continue;
       String sty = switch (m.edgeKind[e]) {
-        case 0 -> spokes.contains(e) ? "stroke='#1d4f99' stroke-width='2.2'" : "stroke='#3c7be0' stroke-width='1.1'";
-        case 1 -> "stroke='#222' stroke-width='2.5'";
-        default -> "stroke='#c0392b' stroke-width='3'";
+        case 0 -> spokes.contains(e) ? "stroke='#cfe4ff' stroke-width='2.2'" : "stroke='#4a86dd' stroke-width='1.1'";
+        case 1 -> "stroke='#f3eee6' stroke-width='2.5'";
+        default -> "stroke='#e8604f' stroke-width='3'";
       };
       s.append(String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' %s/>%n", X(m.vx[u]), Y(m.vy[u]), X(m.vx[v]), Y(m.vy[v]), sty));
     }
@@ -116,7 +116,7 @@ public class ViaPicture {
     }
     double[] c1 = b.pads.get(1).centre();
     pts.append(String.format(Locale.ROOT, "%.1f,%.1f ", X(c1[0]), Y(c1[1])));
-    s.append("<polyline fill='none' stroke='#2e9e44' stroke-width='2.5' stroke-dasharray='7 4' points='" + pts + "'/>\n");
+    s.append("<polyline fill='none' stroke='#4fc268' stroke-width='2.5' stroke-dasharray='7 4' points='" + pts + "'/>\n");
     // capacities
     for (int e = 0; e < m.numEdges; e++) {
       int u = m.edgeV[2 * e], v = m.edgeV[2 * e + 1];
@@ -131,21 +131,21 @@ public class ViaPicture {
         int far = site.verts[0] == u || site.verts[1] == u || site.verts[2] == u ? v : u;
         mx = pt[0] + 0.55 * (m.vx[far] - pt[0]); my = pt[1] + 0.55 * (m.vy[far] - pt[1]);
       }
-      s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='%d' fill='%s' text-anchor='middle' stroke='white' stroke-width='3' paint-order='stroke'%s>%s</text>%n",
-          X(mx), Y(my) + 3.5, sp ? 12 : 10, sp ? "#0b2f66" : "#1d4f99", sp ? " font-weight='bold'" : "", txt));
+      s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='%d' fill='%s' text-anchor='middle' stroke='#1d3a4a' stroke-width='3' paint-order='stroke'%s>%s</text>%n",
+          X(mx), Y(my) + 3.5, sp ? 12 : 10, sp ? "#e6f1ff" : "#a9cdf5", sp ? " font-weight='bold'" : "", txt));
     }
     for (int v = 0; v < m.numVertices; v++) {
       if (m.vx[v] > 1e6) continue;
-      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='2.4' fill='#111'/>%n", X(m.vx[v]), Y(m.vy[v])));
+      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='2.4' fill='#f3eee6'/>%n", X(m.vx[v]), Y(m.vy[v])));
     }
     if (site == null) {
-      s.append(String.format(Locale.ROOT, "<path d='M%.1f,%.1f l10,10 m0,-10 l-10,10' stroke='#9b37c4' stroke-width='2.5'/>%n", X(pt[0]) - 5, Y(pt[1]) - 5));
+      s.append(String.format(Locale.ROOT, "<path d='M%.1f,%.1f l10,10 m0,-10 l-10,10' stroke='#c77be6' stroke-width='2.5'/>%n", X(pt[0]) - 5, Y(pt[1]) - 5));
     } else if (site.active()) {
-      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='%.1f' fill='none' stroke='#9b37c4' stroke-width='1.6' stroke-dasharray='4 3'/>%n", X(pt[0]), Y(pt[1]), rules.viaDiameter / 2 * S));
-      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='%.1f' fill='none' stroke='#9b37c4' stroke-width='1' stroke-dasharray='2 3'/>%n", X(pt[0]), Y(pt[1]), site.keep * S));
-      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='4' fill='#9b37c4'/>%n", X(pt[0]), Y(pt[1])));
+      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='%.1f' fill='none' stroke='#c77be6' stroke-width='1.6' stroke-dasharray='4 3'/>%n", X(pt[0]), Y(pt[1]), rules.viaDiameter / 2 * S));
+      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='%.1f' fill='none' stroke='#c77be6' stroke-width='1' stroke-dasharray='2 3'/>%n", X(pt[0]), Y(pt[1]), site.keep * S));
+      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='4' fill='#c77be6'/>%n", X(pt[0]), Y(pt[1])));
     } else {
-      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='4' fill='none' stroke='#9b37c4' stroke-width='2'/>%n", X(pt[0]), Y(pt[1])));
+      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='4' fill='none' stroke='#c77be6' stroke-width='2'/>%n", X(pt[0]), Y(pt[1])));
     }
   }
 
