@@ -2016,13 +2016,13 @@ public final class Router {
   }
 
   /**
-   * T78 ({@code -Dwe.ends.shared=true} on): nets whose end areas are nearly the same share one. {@link #endZone} runs
+   * T78 (the default since 2026-12-26; {@code -Dwe.ends.shared=false} goes back): nets whose end areas are nearly the same share one. {@link #endZone} runs
    * an area on along the row of pins its pad stands in, so at a chip with fine pins every net of the chip gets the whole
    * ring round the chip, each its own (43 on top of each other at an upright RP2040), and every trace and pad there is
    * cut by each of them. With it an area that lies for {@link #SAME} of both in one made before it, of the same width
    * and layers, is not made: its net is added to that one, whose shape becomes the two together.
    */
-  static final boolean ENDS_SHARED = "true".equals(System.getProperty("we.ends.shared"));
+  static final boolean ENDS_SHARED = !"false".equals(System.getProperty("we.ends.shared"));
 
   /** The part of the larger of two end areas that must lie in the other for the two to be one ({@link #ENDS_SHARED}). */
   static final double SAME = 0.9;

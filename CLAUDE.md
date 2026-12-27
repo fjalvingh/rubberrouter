@@ -71,7 +71,7 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The order of work** (the user, 2026-12-24 and 25): T78, T72, T67, T69, T68, then T60, T51 to T58. The
+- **The order of work** (the user, 2026-12-24 to 26): T78, T68, T63's mainboards, T18's, T60, then T67, T69, T51 to T58; T72 is done by another session. The
   benchmark mainboard is fixed and everything is judged by it (`notes/decisions.md`).
 - **Under way:** T78 (three mainboards with `we.ends.shared` against the baseline at the same jar, chatelet,
   `rr-t78/mb.sh` and `rr-t43/queue.sh`), T68 (the pairs at the Ethernet jack: necks only where needed, the leads' way to
