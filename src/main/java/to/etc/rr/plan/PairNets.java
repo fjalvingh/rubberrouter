@@ -120,9 +120,15 @@ public final class PairNets {
       List<double[]> nLead,
       boolean fanned,
       double leadWidth,
-      boolean port) {
+      boolean port,
+      Risers.Two risers) {
+    /** An end without vias of its own beside its pads ({@link #CHANNEL_VIAS}). */
+    End(Pad p, Pad n, int padId, double[] mid, double[] facing, double[] anchor, double past, double settled, Geometry area, List<double[]> pLead, List<double[]> nLead, boolean fanned, double leadWidth, boolean port) {
+      this(p, n, padId, mid, facing, anchor, past, settled, area, pLead, nLead, fanned, leadWidth, port, null);
+    }
+
     End withPad(int id) {
-      return new End(p, n, id, mid, facing, anchor, past, settled, area, pLead, nLead, fanned, leadWidth, port);
+      return new End(p, n, id, mid, facing, anchor, past, settled, area, pLead, nLead, fanned, leadWidth, port, risers);
     }
 
     /** Where P's lead from its pad ends (where it is at its place in the pair, or about to turn to it). */
@@ -797,6 +803,20 @@ public final class PairNets {
           }
           Pad pp = ports[i].pPort();
           Pad np = ports[i].nPort();
+          if (e.risers() != null) {
+            // (its vias and the traces to its pads are laid with it, as fixed copper: nothing left to route)
+            pp.netId = lead[0];
+            np.netId = lead[1];
+            List<Obstacle> copper = risen(rules, e, between);
+            b.obstacles = new ArrayList<>(b.obstacles);
+            b.obstacles.addAll(copper);
+            work.obstacles = new ArrayList<>(work.obstacles);
+            for (Obstacle o : copper) { // (the ends looked for after it keep the clearance from it)
+              work.obstacles.add(new Obstacle((Polygon) Geo.buffer(o.shape, between + o.clearance), -1, o.layers));
+            }
+            made[i] = e.withPad(endPads[i].padId);
+            continue;
+          }
           pp.padId = nextPad++;
           pp.netId = lead[0];
           np.padId = nextPad++;
@@ -1635,51 +1655,122 @@ public final class PairNets {
     double behind = width / 2.0 + clearance + 1e-3;
     double start = half + width / 2.0 + 1e-3;
     double lat = half + width / 2.0;
-    for (int layer : ls) {
-      Set<Integer> on = Set.of(layer);
-      for (double along : new double[] {0.0, -0.25, 0.25, -0.5, 0.5}) {
-        for (double across : new double[] {0.0, 0.25, -0.25}) {
-          double[] spot = {far[0][0] + l[0] * along + f[0] * across, far[0][1] + l[1] * along + f[1] * across};
-          List<double[]> corners = new ArrayList<>();
-          for (double[] at : new double[][] {{0, -lat}, {start, -lat}, {start, lat}, {0, lat}, {0, -lat}}) {
-            corners.add(new double[] {spot[0] + f[0] * at[0] + l[0] * at[1], spot[1] + f[1] * at[0] + l[1] * at[1]});
+    for (int way = CHANNEL_VIAS ? 0 : 1; way < 2; way++) { // (first with the vias to its pads, else without)
+      for (int layer : ls) {
+        Set<Integer> on = Set.of(layer);
+        Ported best = null;
+        double bestCost = Double.POSITIVE_INFINITY;
+        for (double along : new double[] {0.0, -0.25, 0.25, -0.5, 0.5}) {
+          for (double across : way == 0 ? new double[] {0.0, 0.25, 0.5, 0.75, 1.0} : new double[] {0.0, 0.25, -0.25}) {
+            double[] spot = {far[0][0] + l[0] * along + f[0] * across, far[0][1] + l[1] * along + f[1] * across};
+            List<double[]> corners = new ArrayList<>();
+            for (double[] at : new double[][] {{0, -lat}, {start, -lat}, {start, lat}, {0, lat}, {0, -lat}}) {
+              corners.add(new double[] {spot[0] + f[0] * at[0] + l[0] * at[1], spot[1] + f[1] * at[0] + l[1] * at[1]});
+            }
+            Polygon rect = Geo.polygon(corners);
+            double[] pc = {spot[0] - f[0] * behind + l[0] * s * half, spot[1] - f[1] * behind + l[1] * s * half};
+            double[] nc = {spot[0] - f[0] * behind - l[0] * s * half, spot[1] - f[1] * behind - l[1] * s * half};
+            Pad pp = Pad.circle(-1, pc[0], pc[1], width / 2.0, -1, p.name + "'", on, false);
+            Pad np = Pad.circle(-1, nc[0], nc[1], width / 2.0, -1, n.name + "'", on, false);
+            double[] anchor = {spot[0] + f[0] * start, spot[1] + f[1] * start};
+            if ((there[0] - anchor[0]) * f[0] + (there[1] - anchor[1]) * f[1] < 2.0 * half + width) {
+              continue;
+            }
+            if (thereFacing != null && (anchor[0] - there[0]) * thereFacing[0] + (anchor[1] - there[1]) * thereFacing[1] < 2.0 * half + width) {
+              continue;
+            }
+            Geometry all = rect.union(exitOf(anchor, f, half, width));
+            if (inside != null && !(inside.covers(all) && inside.covers(pp.shape) && inside.covers(np.shape))) {
+              continue;
+            }
+            if (between(board, pads, obstacles, all, null, null, on) != null) {
+              continue;
+            }
+            if (way == 0) {
+              Risers.Two two = Risers.find(board, pads, obstacles, pair, p, n, spot, f, s, half, width, clearance, layer, rect);
+              // (a start further under the near row leaves the pair that much less to go: two traces of it)
+              double cost = two == null ? Double.POSITIVE_INFINITY : two.cost() - 2.0 * across + Math.abs(along);
+              if (cost < bestCost - 1e-9) {
+                bestCost = cost;
+                best = risenPort(two, p, n, spot, f, anchor, rect, width, on);
+              }
+              continue;
+            }
+            if (!portFree(board, pads, obstacles, pp.shape, pair.p(), width, clearance, on)
+                || !portFree(board, pads, obstacles, np.shape, pair.n(), width, clearance, on)) {
+              continue;
+            }
+            List<double[]> pl = new ArrayList<>(List.of(pc, new double[] {spot[0] + l[0] * s * half, spot[1] + l[1] * s * half}));
+            List<double[]> nl = new ArrayList<>(List.of(nc, new double[] {spot[0] - l[0] * s * half, spot[1] - l[1] * s * half}));
+            End e = new End(pp, np, -1, spot, f, anchor, 0.0, 0.0, rect, pl, nl, false, width, true);
+            Pad r = new Pad(-1, -1, rect, p.name + "/" + n.name, on);
+            r.anchor = anchor;
+            r.facing = f;
+            r.clearance = Math.max(p.clearance, n.clearance);
+            below[layer]++;
+            return new Ported(e, r, pp, np);
           }
-          Polygon rect = Geo.polygon(corners);
-          double[] pc = {spot[0] - f[0] * behind + l[0] * s * half, spot[1] - f[1] * behind + l[1] * s * half};
-          double[] nc = {spot[0] - f[0] * behind - l[0] * s * half, spot[1] - f[1] * behind - l[1] * s * half};
-          Pad pp = Pad.circle(-1, pc[0], pc[1], width / 2.0, -1, p.name + "'", on, false);
-          Pad np = Pad.circle(-1, nc[0], nc[1], width / 2.0, -1, n.name + "'", on, false);
-          double[] anchor = {spot[0] + f[0] * start, spot[1] + f[1] * start};
-          if ((there[0] - anchor[0]) * f[0] + (there[1] - anchor[1]) * f[1] < 2.0 * half + width) {
-            continue;
-          }
-          if (thereFacing != null && (anchor[0] - there[0]) * thereFacing[0] + (anchor[1] - there[1]) * thereFacing[1] < 2.0 * half + width) {
-            continue;
-          }
-          Geometry all = rect.union(exitOf(anchor, f, half, width));
-          if (inside != null && !(inside.covers(all) && inside.covers(pp.shape) && inside.covers(np.shape))) {
-            continue;
-          }
-          if (between(board, pads, obstacles, all, null, null, on) != null) {
-            continue;
-          }
-          if (!portFree(board, pads, obstacles, pp.shape, pair.p(), width, clearance, on)
-              || !portFree(board, pads, obstacles, np.shape, pair.n(), width, clearance, on)) {
-            continue;
-          }
-          List<double[]> pl = new ArrayList<>(List.of(pc, new double[] {spot[0] + l[0] * s * half, spot[1] + l[1] * s * half}));
-          List<double[]> nl = new ArrayList<>(List.of(nc, new double[] {spot[0] - l[0] * s * half, spot[1] - l[1] * s * half}));
-          End e = new End(pp, np, -1, spot, f, anchor, 0.0, 0.0, rect, pl, nl, false, width, true);
-          Pad r = new Pad(-1, -1, rect, p.name + "/" + n.name, on);
-          r.anchor = anchor;
-          r.facing = f;
-          r.clearance = Math.max(p.clearance, n.clearance);
+        }
+        if (best != null) {
           below[layer]++;
-          return new Ported(e, r, pp, np);
+          return best;
         }
       }
     }
     return null;
+  }
+
+  /**
+   * T92 ({@code -Dwe.pairs.channelVias}, off, a trial): a far-row end that starts in the channel ({@link #CHANNEL})
+   * gets its two vias and the traces from them to its pads with it, where the channel has room for them ({@link
+   * Risers}), as fixed copper. Without it the two are routed as nets of their own once the vias to the planes stand,
+   * and where those took the channel they go outside it.
+   */
+  public static boolean CHANNEL_VIAS = Boolean.getBoolean("we.pairs.channelVias"); // (not final: a test sets it)
+
+  /** A port whose leads go to the two vias {@code two}, which stand for the pads of its P and N. */
+  private static Ported risenPort(Risers.Two two, Pad p, Pad n, double[] spot, double[] f, double[] anchor, Polygon rect, double width, Set<Integer> on) {
+    double[] pv = two.p().via();
+    double[] nv = two.n().via();
+    Pad pp = Pad.circle(-1, pv[0], pv[1], two.viaD() / 2.0, -1, p.name + "'", null, false);
+    Pad np = Pad.circle(-1, nv[0], nv[1], two.viaD() / 2.0, -1, n.name + "'", null, false);
+    End e = new End(pp, np, -1, spot, f, anchor, 0.0, 0.0, rect, two.p().below(), two.n().below(), false, width, true, two);
+    Pad r = new Pad(-1, -1, rect, p.name + "/" + n.name, on);
+    r.anchor = anchor;
+    r.facing = f;
+    r.clearance = Math.max(p.clearance, n.clearance);
+    return new Ported(e, r, pp, np);
+  }
+
+  /**
+   * The copper of an end's two vias and their traces ({@link End#risers}), of the nets of its P and N pads, for the
+   * routing to keep clear of. The part of the lower traces within the clearance of the pair's start is left out: the
+   * wide trace that starts there is a net of its own, and no other fits between.
+   */
+  static List<Obstacle> risen(Rules rules, End e, double clearance) {
+    List<Obstacle> out = new ArrayList<>();
+    Geometry start = Geo.buffer(e.area(), clearance + 1e-3);
+    for (int k = 0; k < 2; k++) {
+      Risers.Riser q = k == 0 ? e.risers().p() : e.risers().n();
+      Pad at = k == 0 ? e.p() : e.n();
+      Obstacle via = new Obstacle(at.shape, at.netId, null);
+      via.wired = true;
+      via.viaDiameter = e.risers().viaD();
+      via.viaDrill = e.risers().viaDrill();
+      via.clearance = rules.viaClearanceFor(via.viaDiameter, via.viaDrill);
+      out.add(via);
+      for (Polygon g : Geo.polygons(Geo.buffer(Geo.line(q.below()), e.leadWidth() / 2.0).difference(start))) {
+        Obstacle o = new Obstacle(g, at.netId, Set.of(e.risers().layer()));
+        o.wired = true;
+        out.add(o);
+      }
+      for (Polygon g : Geo.polygons(Geo.buffer(Geo.line(q.above()), q.aboveWidth() / 2.0))) {
+        Obstacle o = new Obstacle(g, at.netId, Set.of(q.padLayer()));
+        o.wired = true;
+        out.add(o);
+      }
+    }
+    return out;
   }
 
   /**
@@ -2657,6 +2748,17 @@ public final class PairNets {
         dropLeads(r, f, leadWires, lines, wireNet, wireLayer, drops, caps, vias, open);
         continue;
       }
+      // the vias and the traces to its pads that an end came with (Risers): the pair's as well
+      List<Risers.Riser> risers = new ArrayList<>(); // P's, N's, a pair for each such end
+      for (End e : List.of(first, last)) {
+        if (e.risers() != null) {
+          for (int k = 0; k < 2; k++) {
+            Risers.Riser q = k == 0 ? e.risers().p() : e.risers().n();
+            risers.add(q);
+            made.add(Pad.circle(-1, q.via()[0], q.via()[1], e.risers().viaD() / 2.0, k == 0 ? f.pair().p() : f.pair().n(), "", null, true));
+          }
+        }
+      }
       if (JOIN_NEAR && leadsOpen > 0) {
         leadsOpen -= joinNear(r, j, f, chain, pLines, nLines, clear, lines, wireNet, wireLayer, widthNet, leadWires, open, nextWire);
         for (int w : lines.keySet()) {
@@ -2680,6 +2782,10 @@ public final class PairNets {
           for (Drawn d : drawn(f, nLines.get(k), centres.get(k), h, t, false, layer)) {
             ours.line(d.line(), f.pair().n(), layer, d.width());
           }
+        }
+        for (int k = 0; k < risers.size(); k++) {
+          Risers.Riser q = risers.get(k);
+          ours.line(q.above(), k % 2 == 0 ? f.pair().p() : f.pair().n(), q.padLayer(), q.aboveWidth());
         }
         int nl = j.given().layers.size();
         for (Pad v : made) {
@@ -2712,6 +2818,7 @@ public final class PairNets {
           "routed as a pair"
               + (chain.vias().isEmpty() ? "" : ", " + chain.vias().size() + " via pairs")
               + (f.leadNets().isEmpty() ? "" : ", from a port at " + (f.a().port() && f.b().port() ? "both ends" : "one end"))
+              + (risers.isEmpty() ? "" : ", by vias beside its pads")
               + (leadsOpen == 0 ? "" : "; " + leadsOpen + " of its pads not reached")
               + (swapped == null ? "" : "; P and N swapped at " + swapped + ": swap them there in the netlist"));
       for (Pad v : made) {
@@ -2728,6 +2835,15 @@ public final class PairNets {
         // own) would be lengths KiCad counts and the tuning does not (a teardrop goes to the SES as a
         // fan of tracks): the mainboard's PCIE_REFCLK, P's leads 5 of them and N's 6, 0.86 mm apart.
         drops.remove(w);
+      }
+      for (int k = 0; k < risers.size(); k++) {
+        Risers.Riser q = risers.get(k);
+        int w = nextWire++;
+        lines.put(w, q.above());
+        wireNet.put(w, k % 2 == 0 ? f.pair().p() : f.pair().n());
+        wireLayer.put(w, q.padLayer());
+        widths.put(w, q.aboveWidth());
+        sw.get(2 + k % 2).add(w);
       }
       for (int k = 0; k < pLines.size(); k++) {
         int layer = chain.layers().get(k);
@@ -4131,7 +4247,7 @@ public final class PairNets {
     return false;
   }
 
-  private static double dist(double[] a, double[] b) {
+  static double dist(double[] a, double[] b) {
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
   }
 
