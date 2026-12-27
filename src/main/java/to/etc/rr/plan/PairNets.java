@@ -369,6 +369,44 @@ public final class PairNets {
     return out;
   }
 
+  /**
+   * The threads that help this thread's {@link #join} try the ways of a lead ({@link #firstLegal}),
+   * while it runs under {@link #join(Board, boolean, Set, int)}; none set: it tries them alone.
+   */
+  private static final ThreadLocal<java.util.concurrent.ExecutorService> HELPERS = new ThreadLocal<>();
+
+  private static final ThreadLocal<Integer> HELPER_COUNT = new ThreadLocal<>();
+
+  /**
+   * {@link #join(Board, boolean, Set)} on {@code workers} threads. Most of a join's time goes to
+   * trying the ways of the leads, thousands of them for each end of a pair, each a few polygon
+   * operations ({@link #firstLegal}); the ways of one lead are tried side by side. The result is the
+   * same with any number of workers: the first way in their order that is legal.
+   */
+  public static Joined join(Board board, boolean loose, Set<String> asTwo, int workers) {
+    if (workers <= 1 || board.pairs.isEmpty()) {
+      return join(board, loose, asTwo);
+    }
+    java.util.concurrent.atomic.AtomicInteger n = new java.util.concurrent.atomic.AtomicInteger();
+    java.util.concurrent.ExecutorService pool =
+        java.util.concurrent.Executors.newFixedThreadPool(
+            workers - 1,
+            r -> {
+              Thread t = new Thread(r, "pair-lead-" + n.incrementAndGet());
+              t.setDaemon(true);
+              return t;
+            });
+    HELPERS.set(pool);
+    HELPER_COUNT.set(workers - 1);
+    try {
+      return join(board, loose, asTwo);
+    } finally {
+      HELPERS.remove();
+      HELPER_COUNT.remove();
+      pool.shutdownNow();
+    }
+  }
+
   /** The same; the pairs named in {@code asTwo} are routed as two loose nets each. */
   public static Joined join(Board board, boolean loose, Set<String> asTwo) {
     if (board.pairs.isEmpty()) {
@@ -2076,7 +2114,12 @@ public final class PairNets {
     return new double[] {c[0] + f[0] * u + l[0] * v, c[1] + f[1] * u + l[1] * v};
   }
 
-  /** Of the ways from {@code c}, the first whose copper keeps its clearance as {@link #lead} asks, or null. */
+  /**
+   * Of the ways from {@code c}, the first whose copper keeps its clearance as {@link #lead} asks, or
+   * null. Under {@link #join(Board, boolean, Set, int)} the ways are tried side by side: each thread
+   * takes the next way not yet taken, and none after a way found legal, so the first legal way in
+   * their order is found whatever the threads.
+   */
   private static List<double[]> firstLegal(
       Board board,
       List<Pad> pads,
@@ -2089,37 +2132,97 @@ public final class PairNets {
       Geometry inside,
       double width,
       List<List<double[]>> ways) {
-    Geometry ownPad = null;
-    for (List<double[]> w : ways) {
-      List<double[]> pts = new ArrayList<>();
-      for (double[] q : w) {
-        if (pts.isEmpty() || dist(q, pts.get(pts.size() - 1)) > 1e-9) {
-          pts.add(q);
+    if (ways.isEmpty()) {
+      return null;
+    }
+    // (what lies on its own pad is pad, not a trace beside it: mainboard, a connector's pins 0.2 mm
+    // wide and apart, a lead along its pin; a lead wider than the pad still shows where it sticks out)
+    Geometry ownPad = Geo.buffer(own.shape, 1e-4); // (once for all the ways: a tenth of the join's time)
+    java.util.concurrent.ExecutorService helpers = HELPERS.get();
+    int n = ways.size();
+    if (helpers == null || n < 4) {
+      for (List<double[]> w : ways) {
+        List<double[]> pts = legal(board, pads, obstacles, own, c, other, layers, tp, inside, width, ownPad, w);
+        if (pts != null) {
+          return pts;
         }
       }
-      if (pts.size() < 2) {
-        pts.add(new double[] {c[0] + 1e-6, c[1]});
-      }
-      LineString ls = Geo.line(pts);
-      Geometry copper = Geo.buffer(ls, width / 2.0);
-      if (inside != null && !inside.covers(copper)) {
-        continue;
-      }
-      // (what lies on its own pad is pad, not a trace beside it: mainboard, a connector's pins 0.2 mm
-      // wide and apart, a lead along its pin; a lead wider than the pad still shows where it sticks out)
-      if (ownPad == null) {
-        ownPad = Geo.buffer(own.shape, 1e-4); // (once for all the ways: a tenth of the join's time)
-      }
-      Geometry beyond = copper.difference(ownPad);
-      if (!beyond.isEmpty() && beyond.distance(other.shape) < tp - width / 2.0) {
-        continue;
-      }
-      if (!beyond.isEmpty() && between(board, pads, obstacles, beyond, own, other, layers) != null) {
-        continue;
-      }
-      return pts;
+      return null;
     }
-    return null;
+    java.util.concurrent.atomic.AtomicInteger next = new java.util.concurrent.atomic.AtomicInteger();
+    java.util.concurrent.atomic.AtomicInteger first = new java.util.concurrent.atomic.AtomicInteger(n); // (the first legal way so far)
+    @SuppressWarnings("unchecked")
+    List<double[]>[] found = new List[n];
+    Runnable work =
+        () -> {
+          for (int i = next.getAndIncrement(); i < first.get(); i = next.getAndIncrement()) {
+            List<double[]> pts = legal(board, pads, obstacles, own, c, other, layers, tp, inside, width, ownPad, ways.get(i));
+            if (pts != null) {
+              found[i] = pts;
+              first.accumulateAndGet(i, Math::min);
+            }
+          }
+        };
+    List<java.util.concurrent.Future<?>> others = new ArrayList<>();
+    for (int k = 0; k < Math.min(HELPER_COUNT.get(), n - 1); k++) {
+      others.add(helpers.submit(work));
+    }
+    work.run();
+    for (java.util.concurrent.Future<?> f : others) {
+      try {
+        f.get();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new IllegalStateException("interrupted while the ways of a lead were tried", e);
+      } catch (java.util.concurrent.ExecutionException e) {
+        if (e.getCause() instanceof RuntimeException r) {
+          throw r;
+        }
+        if (e.getCause() instanceof Error r) {
+          throw r;
+        }
+        throw new IllegalStateException(e.getCause());
+      }
+    }
+    return first.get() < n ? found[first.get()] : null;
+  }
+
+  /** The points of the way {@code w} if its copper keeps its clearance as {@link #lead} asks, else null. */
+  private static List<double[]> legal(
+      Board board,
+      List<Pad> pads,
+      List<Obstacle> obstacles,
+      Pad own,
+      double[] c,
+      Pad other,
+      Set<Integer> layers,
+      double tp,
+      Geometry inside,
+      double width,
+      Geometry ownPad,
+      List<double[]> w) {
+    List<double[]> pts = new ArrayList<>();
+    for (double[] q : w) {
+      if (pts.isEmpty() || dist(q, pts.get(pts.size() - 1)) > 1e-9) {
+        pts.add(q);
+      }
+    }
+    if (pts.size() < 2) {
+      pts.add(new double[] {c[0] + 1e-6, c[1]});
+    }
+    LineString ls = Geo.line(pts);
+    Geometry copper = Geo.buffer(ls, width / 2.0);
+    if (inside != null && !inside.covers(copper)) {
+      return null;
+    }
+    Geometry beyond = copper.difference(ownPad);
+    if (!beyond.isEmpty() && beyond.distance(other.shape) < tp - width / 2.0) {
+      return null;
+    }
+    if (!beyond.isEmpty() && between(board, pads, obstacles, beyond, own, other, layers) != null) {
+      return null;
+    }
+    return pts;
   }
 
   /** The pads of a net that are its own (no via, no stub of a dog-bone). */
