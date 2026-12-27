@@ -19,15 +19,37 @@ corners and teardrops. That is where its name comes from.
 !w options and switches may change or go without notice, and its results are still being measured against
 !w real boards. Check whatever it gives you with KiCad's design rules check before you have a board made.
 
+## Features
+
+- **[KiCad plugin](using/kicad-plugin/index.md)**: routes the open board from the PCB editor and brings the traces
+  back into it.
+- **[A window of its own](using/window/index.md)**, in which you watch the routing, and a
+  **[command line](using/reference/index.md)** for scripts and long runs.
+- **[Topological routing](routing-explained/index.md)**: it first plans which way every trace goes, and then works
+  out the exact lines, pulled taut, with rounded corners and teardrops.
+- **[Differential pairs](using/pairs/index.md)** are laid side by side at their gap, change layer together, and get
+  meanders to make their lengths equal.
+- **[Ball-grid arrays](using/bga/index.md)** get dog-bone vias and ways out between the balls before the routing
+  starts.
+- **[Planes and pours](using/planes/index.md)**: the pads of a plane net are joined to their plane by vias, and the
+  priorities of overlapping zones are kept.
+- **[KiCad's design rules](using/rules/index.md)**: it reads net classes, hole clearances, local clearances and
+  custom rules from the KiCad files.
+- **[Several variants at once](using/long-runs/index.md#variants-raced)**: it routes the board in several ways side
+  by side and keeps the best.
+- **[Repeatable](using/long-runs/index.md#variants-raced)**: the same board, settings and seed always give the same
+  result.
+- **[Checkpoints](using/long-runs/index.md#checkpoints)**: a long run can be stopped and gone on with later.
+- **[Notes on what is left](using/kicad-plugin/index.md#the-notes)**: it says why a connection stayed open, and the
+  plugin takes you to each one.
+- **[Placing parts](using/placing/index.md)** (a first version): it puts the parts that lie beside the board on it,
+  close to what they connect to, with the chips in one direction.
+
+## The steps
+
 ![The router's steps, from the board to the session file.](overview.svg)
 
-It began as a port of the Python WeaveEngine and has been developed on its own since November 2026. A KiCad
-plugin routes a board from inside KiCad's PCB editor and walks you through what is left to do ([the
-plugin](using/kicad-plugin/index.md)).
-
-It can also **place parts**: `rr --place`, or the plugin's second button, puts the parts that lie beside a board on
-it, drawn together by their nets and with room left for the traces. That is a first version, for an arrangement to
-go on from ([placing parts](using/placing/index.md)).
+RubberRouter began as a port of the Python WeaveEngine and has been developed on its own since November 2026.
 
 The source code and the releases are on GitHub:
 [github.com/fjalvingh/rubberrouter](https://github.com/fjalvingh/rubberrouter).
