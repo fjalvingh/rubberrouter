@@ -212,15 +212,18 @@ public final class Kernel {
         double f = hf[size];
         double c = hg[size];
         int nd = hn[size];
+        // The place just left counts as larger than anything, so that a last child without a
+        // sibling needs no test of its own: the choice of the smaller child is then one compare,
+        // which the compiler can make without a branch (the branch is a coin toss, mispredicted
+        // half the time). The order of taking off stays exactly as it was.
+        hf[size] = Double.POSITIVE_INFINITY;
         int i = 0;
         while (true) {
           int child = 2 * i + 1;
           if (child >= size) {
             break;
           }
-          if (child + 1 < size && hf[child + 1] < hf[child]) {
-            child++;
-          }
+          child += hf[child + 1] < hf[child] ? 1 : 0;
           if (hf[child] >= f) {
             break;
           }
