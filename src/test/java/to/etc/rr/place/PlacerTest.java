@@ -406,6 +406,111 @@ class PlacerTest {
     assertTrue(d > 2.5 && d < 5, "R0 at " + d + " mm");
   }
 
+  /**
+   * A chip with two rows of pins, 10.4 mm wide over its courtyard, pin 1 top left at 0 degrees and the pins numbered against the clock;
+   * on the back as KiCad writes it, mirrored. {@code nets}: of its pins in turn.
+   */
+  private static String rows(String ref, double x, double y, double turned, String side, String... nets) {
+    int n = nets.length / 2;
+    double tall = 1.27 * n + 1;
+    StringBuilder s =
+        new StringBuilder("(footprint \"Package_SO:SOIC-" + 2 * n + "\" (layer \"" + side + ".Cu\") (at " + x + " " + y + " " + turned + ") (property \"Reference\" \"" + ref + "\")"
+            + " (fp_rect (start -5.2 " + -tall / 2 + ") (end 5.2 " + tall / 2 + ") (layer \"" + side + ".CrtYd\"))");
+    for (int i = 0; i < 2 * n; i++) {
+      double v = 1.27 * ((i < n ? i : 2 * n - 1 - i) - (n - 1) / 2.0);
+      s.append(" (pad \"" + (i + 1) + "\" smd rect (at " + (i < n ? -4.2 : 4.2) + " " + (side.equals("B") ? -v : v) + " " + turned + ") (size 1.5 0.6) (layers \"" + side + ".Cu\") (net \"" + nets[i] + "\"))");
+    }
+    return s + ")\n";
+  }
+
+  /** The corner a placed chip's pin 1 is in, as one sees it who looks at the chip. */
+  private static String corner(Placer.Placed p) {
+    var one = pads(p).get(0).getCentroid();
+    var mid = body(p).getCentroid();
+    boolean left = one.getX() < mid.getX() != p.part().back();
+    return (one.getY() > mid.getY() ? "top " : "bottom ") + (left ? "left" : "right");
+  }
+
+  @Test
+  void theChipsLieWithPinOneInTheSameCorner() throws Exception {
+    // seven chips in a chain, waiting at any angle, two of them on the back
+    List<String> items = new ArrayList<>(List.of(edge(80, 60), part("J1", 5, 30, 90, 6, 4, "N0", "N1", "F")));
+    double[] turned = {0, 90, 180, 270, 45, 90, 0};
+    for (int i = 0; i < 7; i++) {
+      String[] nets = new String[8];
+      for (int k = 0; k < 8; k++) {
+        nets[k] = "N" + (4 * i + k * (i + 2) % 9);
+      }
+      items.add(rows("U" + (i + 1), 200 + 20 * i, 10, turned[i], i % 4 == 1 ? "B" : "F", nets));
+    }
+    Placer.Result r = place(items.toArray(String[]::new));
+    assertEquals(7, r.placed().size());
+    for (Placer.Placed p : r.placed()) {
+      assertEquals(r.chips().corner(), corner(p), p.part().reference());
+    }
+    assertEquals(7, r.chips().so());
+    assertEquals(List.of(), r.chips().placed());
+  }
+
+  @Test
+  void theChipsThatStayGiveTheDirection() throws Exception {
+    for (double turned : new double[] {0, 90, 180, 270}) {
+      Placer.Result r =
+          place(
+              edge(80, 60),
+              rows("U1", 12, 12, turned, "F", "A", "B", "C", "D", "E", "F", "G", "H"),
+              rows("U2", 12, 45, turned, "F", "A", "B", "C", "D", "I", "K", "L", "M"),
+              rows("U3", 70, 12, turned, "F", "P", "Q", "R", "S", "I", "K", "L", "M"),
+              rows("U4", 200, 0, 90, "F", "A", "B", "C", "D", "P", "Q", "R", "S"),
+              rows("U5", 230, 0, 180, "B", "P", "G", "R", "E", "H", "Q", "F", "S"));
+      assertEquals(2, r.placed().size());
+      String to = List.of("top left", "bottom left", "bottom right", "top right").get((int) turned / 90);
+      for (Placer.Placed p : r.placed()) {
+        assertEquals(to, corner(p), p.part().reference() + " beside chips at " + turned);
+      }
+      assertEquals(new Placer.Chips(to, 5, List.of(), List.of()), r.chips());
+    }
+  }
+
+  @Test
+  void aChipWithAllItsNetsOnTheWrongSidesMayLieOtherwise() throws Exception {
+    // U9 stands between two connectors: with pin 1 top left, as the three chips that stay, each of its 20 nets would go round it
+    String[] left = new String[10];
+    String[] right = new String[10];
+    String[] nets = new String[20];
+    for (int i = 0; i < 10; i++) {
+      nets[i] = right[9 - i] = "R" + i;
+      nets[10 + i] = left[i] = "L" + i;
+    }
+    List<String> items = new ArrayList<>(List.of(edge(70, 60), side("J1", 5, 45, 0, left), side("J2", 65, 45, 180, right)));
+    for (int i = 0; i < 3; i++) {
+      items.add(rows("U" + i, 12 + 22 * i, 8, 0, "F", "A", "B", "C", "D", "E", "F", "G", "H"));
+    }
+    items.add(rows("U9", 200, 0, 0, "F", nets));
+    Placer.Result r = place(items.toArray(String[]::new));
+    assertEquals("bottom right", corner(r.placed().get(0)));
+    assertEquals("top left", r.chips().corner());
+    assertEquals(3, r.chips().so());
+    assertEquals(List.of("U9"), r.chips().placed().stream().map(Part::reference).toList());
+  }
+
+  @Test
+  void whichPartsAreLaidInOneDirection() throws Exception {
+    KicadParts b =
+        read(
+            edge(80, 60),
+            rows("U1", 10, 10, 90, "F", "A", "B", "C", "D", "E", "F", "G", "H"),
+            rows("X7", 10, 30, 0, "F", "A", "B", "C", "D", "E", "F", "G", "H"),
+            rows("J1", 30, 10, 0, "F", "A", "B", "C", "D", "E", "F", "G", "H").replace("Package_SO:SOIC-8", "Connector:Pins_2x04"),
+            part("U2", 40, 30, 0, 6, 4, "A", "B", "F"),
+            // (its pins in one row, pin 1 in no corner)
+            side("U3", 60, 30, 90, "A", "B", "C"),
+            side("Q1", 60, 45, 0, "A", "B", "C"));
+    assertEquals(List.of("U1", "X7", "U3"), b.parts.stream().filter(PinOne::is).map(Part::reference).toList());
+    // (at 90 degrees pin 1 is bottom left: three quarters bring it top left)
+    assertEquals(List.of(3, 0, 3), b.parts.stream().filter(PinOne::is).map(p -> PinOne.first(p, 0.0)).toList());
+  }
+
   @Test
   void aBoardTooFullForRoomIsTold() throws Exception {
     // two parts of 6 x 4 with their least room on 30 x 30, and then on 9 x 11 beside a connector
@@ -416,8 +521,8 @@ class PlacerTest {
     Placer.Result tight = place(edge(9, 11), part("J1", 2, 5.5, 90, 6, 3, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
     assertTrue(tight.crowded() && tight.full() < 1.0, "full " + tight.full());
     // (told by whole per cents: "70 %" is never said to be more than the 70 % aimed at)
-    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704).crowded());
-    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706).crowded());
+    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704, null).crowded());
+    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706, null).crowded());
     assertTrue(PlaceCli.crowded(0.934).startsWith("note: the board is full: with little room for their traces the parts need 93 % of the free area, and the placing aims at 70 %."));
   }
 

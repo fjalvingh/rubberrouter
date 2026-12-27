@@ -58,10 +58,10 @@ public final class KicadParts {
 
   /**
    * A pad: its net ("" for none), its middle, the box round it, whether it is on the front and on the back, and
-   * the clearance it asks for itself, mm (a fiducial's; 0: none). A part's text and drawings on copper are pads
-   * here too, without a net.
+   * the clearance it asks for itself, mm (a fiducial's; 0: none), and its number ("1", "A1"; "" for none). A
+   * part's text and drawings on copper are pads here too, without a net and a number.
    */
-  public record PadAt(String net, double x, double y, Geometry box, boolean front, boolean back, double clearance) {
+  public record PadAt(String net, double x, double y, Geometry box, boolean front, boolean back, double clearance, String number) {
     /** Whether it is on side 0 (front) or 1 (back). */
     public boolean on(int side) {
       return side == 0 ? front : back;
@@ -285,13 +285,13 @@ public final class KicadParts {
         List<String> on = Kicad.layers(x1);
         boolean both = hole || on.contains("*.Cu") || on.contains("F&B.Cu");
         pads.add(
-            new PadAt(net(x1), box.getCentroid().getX(), box.getCentroid().getY(), box, both || on.contains("F.Cu"), both || on.contains("B.Cu"), own != 0.0 ? own : Kicad.localClearance(item)));
+            new PadAt(net(x1), box.getCentroid().getX(), box.getCentroid().getY(), box, both || on.contains("F.Cu"), both || on.contains("B.Cu"), own != 0.0 ? own : Kicad.localClearance(item), Dsn.str(x1.get(1))));
         continue;
       }
       if (kind.startsWith("fp_") || kind.equals("property")) {
         for (int side = 0; side < 2; side++) {
           for (Geometry g : copper(x1, place, angle, side)) {
-            pads.add(new PadAt("", g.getCentroid().getX(), g.getCentroid().getY(), g, side == 0, side == 1, 0.0));
+            pads.add(new PadAt("", g.getCentroid().getX(), g.getCentroid().getY(), g, side == 0, side == 1, 0.0, ""));
           }
         }
       }

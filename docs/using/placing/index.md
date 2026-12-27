@@ -83,7 +83,8 @@ signal nets now: 20573 mm (half the box round each net's pads, summed)
 $ rr --place board.kicad_pcb
 ...
 placed: 54 (U1 U10 U11 U2 U3 U4 U5 U7 U8 U9 U12 U6 RN1 ...)
-signal nets placed: 7795 mm
+signal nets placed: 7858 mm
+chips with pin 1 bottom left, seen from their side of the board: 21
 wrote board-placed.ses
 ```
 
@@ -113,6 +114,9 @@ The exit status is 0 when every part found a place, 1 when a part found none (th
   them by hand.
 - **`not placed, no net says where`**: parts whose nets say nothing of where they belong: no signal net, and no
   pin of their supply on the board to lie beside.
+- **`chips with pin 1 top left`** (or another corner): how many chips lie in the common direction, those that stay
+  counted too. `chips placed otherwise` names those the placing turned another way because their nets would have become
+  much longer, or because there was no room; `chips that stay and lie otherwise` those that were there already.
 - **`pairs, named`**: the pairs `--pair-names` took. And a line `N pairs of nets are differential pairs to KiCad by
   the names alone, and not placed as such`, with the names: [which of them truly are
   pairs](../pairs/index.md#which-nets-are-pairs) is yours to say, with `--pair-names`.
@@ -127,6 +131,10 @@ In short; [how the placing works](../../placing-explained/index.md) has the step
   that has a zone, a power pin or a supply's name.
 - **With room for the traces.** Each part gets free room round it by the number of its signal pins. The room is
   made as large as the board allows, until parts and room together take 70 % of the free area.
+- **The chips in one direction**, pin 1 of all in the same corner, seen from the side of the board they are on. Of the
+  four directions the one is taken that suits the nets best. Chips that stay where they are count, so to choose the direction
+  yourself, place a chip or two by hand as you want them. A chip lies otherwise only where nearly all its nets would have
+  to go round it, or where it has no other room; it is named then.
 - **The large parts first.** When the parts take their final places the largest chooses first, and small parts
   fill in round it.
 - **A chip keeps room on all sides.** A part with thirty or more signal pins, all on its own side of the board,
@@ -172,11 +180,13 @@ placement, and counting what KiCad finds open, against the same board as its des
 | rp2350-pico2-bb48, a full board (139 %) | 19 | 23 (five) |
 
 The board of the pictures above, placed from its connectors alone, routed completely, as its designer's placement
-does. (Figures of 2026-12-25, before capacitors were kept off the places of a chip's vias.)
+does. (The table's figures are of 2026-12-25, before
+capacitors were kept off the places of a chip's vias and before the chips were laid in one direction.)
 
 A board of some tens of parts is placed in a few seconds, one of 700 parts in about a minute.
 
-!w **What it does not do.** There are no rows and no groups to the eye: parts lie where their nets pull them. A
+!w **What it does not do.** The chips lie in one direction, but not in rows, and there are
+!w no groups to the eye: parts lie where their nets pull them. Small parts, transistors among them, are turned either way. A
 !w decoupling capacitor's place is a guess. Net classes other than *Default* and the custom rules are not read, so
 !w a part that needs more clearance than the default does not get it. Nothing is known of heat, of height or of
 !w the case. Round the one large ball-grid array tried it left more connections open than the designer's placement does.

@@ -1,0 +1,541 @@
+diff --git a/src/main/java/to/etc/rr/io/KicadParts.java b/src/main/java/to/etc/rr/io/KicadParts.java
+index cd6fd2c..dad6f69 100644
+--- a/src/main/java/to/etc/rr/io/KicadParts.java
++++ b/src/main/java/to/etc/rr/io/KicadParts.java
+@@ -58,10 +58,10 @@ public final class KicadParts {
+ 
+   /**
+    * A pad: its net ("" for none), its middle, the box round it, whether it is on the front and on the back, and
+-   * the clearance it asks for itself, mm (a fiducial's; 0: none). A part's text and drawings on copper are pads
+-   * here too, without a net.
++   * the clearance it asks for itself, mm (a fiducial's; 0: none), and its number ("1", "A1"; "" for none). A
++   * part's text and drawings on copper are pads here too, without a net and a number.
+    */
+-  public record PadAt(String net, double x, double y, Geometry box, boolean front, boolean back, double clearance) {
++  public record PadAt(String net, double x, double y, Geometry box, boolean front, boolean back, double clearance, String number) {
+     /** Whether it is on side 0 (front) or 1 (back). */
+     public boolean on(int side) {
+       return side == 0 ? front : back;
+@@ -285,13 +285,13 @@ public final class KicadParts {
+         List<String> on = Kicad.layers(x1);
+         boolean both = hole || on.contains("*.Cu") || on.contains("F&B.Cu");
+         pads.add(
+-            new PadAt(net(x1), box.getCentroid().getX(), box.getCentroid().getY(), box, both || on.contains("F.Cu"), both || on.contains("B.Cu"), own != 0.0 ? own : Kicad.localClearance(item)));
++            new PadAt(net(x1), box.getCentroid().getX(), box.getCentroid().getY(), box, both || on.contains("F.Cu"), both || on.contains("B.Cu"), own != 0.0 ? own : Kicad.localClearance(item), Dsn.str(x1.get(1))));
+         continue;
+       }
+       if (kind.startsWith("fp_") || kind.equals("property")) {
+         for (int side = 0; side < 2; side++) {
+           for (Geometry g : copper(x1, place, angle, side)) {
+-            pads.add(new PadAt("", g.getCentroid().getX(), g.getCentroid().getY(), g, side == 0, side == 1, 0.0));
++            pads.add(new PadAt("", g.getCentroid().getX(), g.getCentroid().getY(), g, side == 0, side == 1, 0.0, ""));
+           }
+         }
+       }
+diff --git a/src/main/java/to/etc/rr/place/PlaceCli.java b/src/main/java/to/etc/rr/place/PlaceCli.java
+index f096fa1..0a8c960 100644
+--- a/src/main/java/to/etc/rr/place/PlaceCli.java
++++ b/src/main/java/to/etc/rr/place/PlaceCli.java
+@@ -95,6 +95,15 @@ public final class PlaceCli {
+           line(out, "not placed, no net says where", r.noNets());
+         }
+         out.printf(Locale.ROOT, "signal nets placed: %.0f mm%n", r.length());
++        if (r.chips() != null) {
++          out.println("chips with pin 1 " + r.chips().corner() + ", seen from their side of the board: " + r.chips().so());
++          if (!r.chips().placed().isEmpty()) {
++            line(out, "chips placed otherwise, for shorter nets or for room", r.chips().placed());
++          }
++          if (!r.chips().stayed().isEmpty()) {
++            line(out, "chips that stay and lie otherwise", r.chips().stayed());
++          }
++        }
+         if (r.crowded()) {
+           out.println(crowded(r.full()));
+         }
+diff --git a/src/main/java/to/etc/rr/place/Placer.java b/src/main/java/to/etc/rr/place/Placer.java
+index 2c741b9..8a1d02d 100644
+--- a/src/main/java/to/etc/rr/place/Placer.java
++++ b/src/main/java/to/etc/rr/place/Placer.java
+@@ -10,6 +10,7 @@ import java.util.Map;
+ import java.util.SplittableRandom;
+ import java.util.TreeSet;
+ import java.util.stream.IntStream;
++import java.util.stream.Stream;
+ import org.locationtech.jts.geom.Envelope;
+ import org.locationtech.jts.geom.Geometry;
+ import org.locationtech.jts.geom.prep.PreparedGeometry;
+@@ -42,9 +43,10 @@ public final class Placer {
+ 
+   /**
+    * {@code length}: of the signal nets, mm, over the parts on the board. {@code full}: how much of the free area
+-   * the parts need with little room for their traces ({@link #PIN_ROOM} a signal pin), 1 for all of it.
++   * the parts need with little room for their traces ({@link #PIN_ROOM} a signal pin), 1 for all of it. {@code chips}:
++   * which way the chips lie; null: there are fewer than two.
+    */
+-  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length, double full) {
++  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length, double full, Chips chips) {
+     /**
+      * Whether the board is too full for the room the placing wants: even the little room took more than the
+      * share of the free area it aims at. Such a placement is a start only. (rp2350-pico2-bb48 and rp2040-devboard,
+@@ -56,6 +58,12 @@ public final class Placer {
+     }
+   }
+ 
++  /**
++   * The chips on the board, those that stay too: the corner pin 1 of most is in, seen from their own side of the
++   * board ({@link PinOne}), how many lie so, and those placed and those that stayed that do not.
++   */
++  public record Chips(String corner, int so, List<Part> placed, List<Part> stayed) {}
++
+   /** The share of the free area the parts may take with their room: {@link Result#crowded} is told against it. */
+   public static double aimed() {
+     return FULL;
+@@ -132,6 +140,13 @@ public final class Placer {
+   /** mm: origins are put on this grid. */
+   private static final double GRID = 0.1;
+ 
++  /** TRIAL */
++  private static final double ASKEW = Double.parseDouble(System.getProperty("pl.askew", "0.6"));
++
++  private static final double ASKEW_LEAST = Double.parseDouble(System.getProperty("pl.least", "25"));
++
++  private static final boolean ALIGN = !Boolean.getBoolean("pl.noalign");
++
+   /** A part to place, its pads about the middle of its body, for each quarter turn. */
+   private static final class Block {
+     final Part part;
+@@ -176,6 +191,12 @@ public final class Placer {
+     /** {x, y, turn} of every place, in steps of {@link #FINE}, where it lies free of all that stays; null: not looked for yet. */
+     private List<double[]> places;
+ 
++    /** The quarter turn at which it lies in the first of the {@link PinOne} directions; -1: it has none to keep. */
++    final int first;
++
++    /** What it costs that it lies in another direction than the board's, mm ({@link #ASKEW}). */
++    final double askew;
++
+     /** Degrees the part is turned by first, to stand at a quarter turn. */
+     final double straight;
+ 
+@@ -245,6 +266,13 @@ public final class Placer {
+           }
+         }
+       }
++      first = twins == null && PinOne.is(part) ? PinOne.first(part, straight) : -1;
++      askew = price(part, nets);
++    }
++
++    /** The quarter turn at which it lies in direction {@code way}; -1: any will do. */
++    int right(int way) {
++      return first < 0 || way < 0 ? -1 : PinOne.turned(first, way, side == 1);
+     }
+ 
+     private static Geometry about(Geometry g, double mx, double my, int r) {
+@@ -430,6 +458,34 @@ public final class Placer {
+     return pins >= CHIP_PINS;
+   }
+ 
++  /** {@link PinOne#first} of a part that stays; -1: no chip, or it stands askew. */
++  private static int firstOf(Part p) {
++    return PinOne.is(p) && Math.abs(p.rotation() - 90.0 * Math.round(p.rotation() / 90.0)) < 0.5 ? PinOne.first(p, 0.0) : -1;
++  }
++
++  /** mm: what it costs that a chip lies in another direction than the others. */
++  private static double price(Part p, Map<String, Integer> nets) {
++    return Math.max(ASKEW_LEAST, ASKEW * across(p, nets));
++  }
++
++  /** mm: what the pads of a part on signal nets are moved by a turn, all together, the mean of the three turns: the most a turn can make its nets longer. */
++  private static double across(Part p, Map<String, Integer> nets) {
++    Envelope e = new Envelope();
++    p.at().forEach(a -> e.expandToInclude(a.x(), a.y()));
++    double sum = 0;
++    for (PadAt a : p.at()) {
++      if (nets.containsKey(a.net())) {
++        double x = a.x() - e.centre().x;
++        double y = a.y() - e.centre().y;
++        for (int r = 1; r < 4; r++) {
++          double[] to = turn(x, y, r);
++          sum += (Math.abs(to[0] - x) + Math.abs(to[1] - y)) / 3.0;
++        }
++      }
++    }
++    return sum;
++  }
++
+   /** mm between the nearest two pads of a part that have a net. */
+   private static double pitch(Part p) {
+     List<PadAt> l = p.at().stream().filter(a -> !a.net().isEmpty()).toList();
+@@ -586,8 +642,15 @@ public final class Placer {
+ 
+     final double[] length;
+ 
+-    Arrangement(Block[] blocks) {
++    /** The direction the chips are to lie in ({@link PinOne}); -1: none. And of each block the turn for it; -1: any. */
++    final int way;
++
++    final int[] right;
++
++    Arrangement(Block[] blocks, int way) {
+       this.blocks = blocks;
++      this.way = way;
++      right = Arrays.stream(blocks).mapToInt(b -> b.right(way)).toArray();
+       x = new double[blocks.length];
+       y = new double[blocks.length];
+       r = new int[blocks.length];
+@@ -763,10 +826,15 @@ public final class Placer {
+       return sum;
+     }
+ 
++    /** What it costs that block {@code b} lies in another direction than the chips are to. */
++    double askew(int b) {
++      return right[b] < 0 || r[b] == right[b] ? 0.0 : blocks[b].askew;
++    }
++
+     double total() {
+-      double sum = 0;
++      double sum = staysAskew(way);
+       for (int b = 0; b < blocks.length; b++) {
+-        sum += off[b] ? 0.0 : inFront(b) / 2.0;
++        sum += off[b] ? 0.0 : askew(b) + inFront(b) / 2.0;
+       }
+       for (int k = 0; k < pairs.size(); k++) {
+         sum += facing(k);
+@@ -780,7 +848,7 @@ public final class Placer {
+ 
+     /** The lengths of the nets of a block (and of another; -1: none) as they are now. */
+     double around(int a, int b) {
+-      double sum = inFront(a) + (b < 0 ? 0.0 : inFront(b));
++      double sum = askew(a) + inFront(a) + (b < 0 ? 0.0 : askew(b) + inFront(b));
+       for (int n : blocks[a].distinct()) {
+         sum += lengthOf(n);
+       }
+@@ -1132,7 +1200,7 @@ public final class Placer {
+   private Result run(List<Block> signal, List<Part> feed, List<Part> none) {
+     List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets, apart, null)).toList());
+     feeders.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
+-    Block[] blocks = java.util.stream.Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
++    Block[] blocks = Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
+     int n = signal.size();
+     Arrangement best = arranged(signal, feeders, blocks);
+     if (missing(best, n) > 0) {
+@@ -1161,20 +1229,82 @@ public final class Placer {
+         placed.addAll(blocks[b].twins == null ? List.of(p) : blocks[b].twins.places(p, best.other[b]));
+       }
+     }
+-    return new Result(placed, noRoom, none, length(placed), full);
++    return new Result(placed, noRoom, none, length(placed), full, chips(best));
++  }
++
++  private Chips chips(Arrangement a) {
++    if (a.way < 0) {
++      return null;
++    }
++    int so = 0;
++    List<Part> placed = new ArrayList<>();
++    for (int b = 0; b < a.blocks.length; b++) {
++      if (a.right[b] >= 0 && !a.off[b]) {
++        if (a.r[b] == a.right[b]) {
++          so++;
++        } else {
++          placed.add(a.blocks[b].part);
++        }
++      }
++    }
++    List<Part> stayed = new ArrayList<>();
++    for (Part p : stay) {
++      if (PinOne.is(p)) {
++        int first = firstOf(p);
++        if (first >= 0 && PinOne.turned(first, a.way, p.back()) == 0) {
++          so++;
++        } else {
++          stayed.add(p);
++        }
++      }
++    }
++    return new Chips(PinOne.CORNER.get(a.way), so, placed, stayed);
++  }
++
++  /** What the chips that stay cost for lying otherwise than in direction {@code way}, as {@link Arrangement#askew}. */
++  private double staysAskew(int way) {
++    double sum = 0;
++    for (Part p : way < 0 ? List.<Part>of() : stay) {
++      int first = firstOf(p);
++      if (first >= 0 && PinOne.turned(first, way, p.back()) != 0) {
++        sum += price(p, nets);
++      }
++    }
++    return sum;
+   }
+ 
+   /** The best arrangement of the signal blocks from {@link #STARTS} starts, with the room for traces the board has. */
+   private Arrangement arranged(List<Block> signal, List<Block> feeders, Block[] blocks) {
+     room(signal, feeders);
+     int n = signal.size();
+-    return IntStream.range(0, STARTS)
+-        .parallel()
+-        .mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + s)))
+-        .toList()
+-        .stream()
+-        .min(Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total))
+-        .orElseThrow();
++    Comparator<Arrangement> best = Comparator.comparingDouble((Arrangement a) -> missing(a, n)).thenComparingDouble(Arrangement::total);
++    // (one chip alone has no other to lie like)
++    if (!ALIGN || signal.stream().filter(b -> b.first >= 0).count() + stay.stream().filter(p -> firstOf(p) >= 0).count() < 2) {
++      return started(blocks, n, 0, STARTS, -1).stream().min(best).orElseThrow();
++    }
++    // the first start in each direction the chips may lie in, the others in the best of these
++    Arrangement first =
++        IntStream.range(0, PinOne.CORNER.size()).parallel().mapToObj(w -> started(blocks, n, 0, 1, w).get(0)).toList().stream().min(best).orElseThrow();
++    return Stream.concat(Stream.of(first), started(blocks, n, 1, STARTS, first.way).stream()).min(best).orElseThrow();
++  }
++
++  /** The arrangements from the starts {@code from} to {@code to}, the chips in direction {@code way}. */
++  private List<Arrangement> started(Block[] blocks, int n, int from, int to, int way) {
++    List<Arrangement> l = IntStream.range(from, to).parallel().mapToObj(s -> anneal(blocks, n, new SplittableRandom(20261224L + 100 * Integer.getInteger("pl.seed", 0) + s), way)).toList();
++    if (Boolean.getBoolean("pl.say")) {
++      for (Arrangement a : l) {
++        double as = staysAskew(a.way);
++        int k = 0;
++        int of = 0;
++        for (int b = 0; b < n; b++) {
++          as += a.askew(b);
++          k += a.askew(b) > 0 ? 1 : 0;
++          of += a.right[b] >= 0 ? 1 : 0;
++        }
++        System.err.printf("way %d total %.0f askew %.0f (%d of %d) missing %.0f%n", a.way, a.total(), as, k, of, missing(a, n));
++      }
++    }
++    return l;
+   }
+ 
+   /** mm2 of the parts without a place: a large one missing is worse than some small ones. */
+@@ -1225,16 +1355,20 @@ public final class Placer {
+     return Math.max(need[0], need[1]) + kept;
+   }
+ 
+-  private Arrangement anneal(Block[] blocks, int n, SplittableRandom random) {
+-    Arrangement a = new Arrangement(blocks);
++  private Arrangement anneal(Block[] blocks, int n, SplittableRandom random, int way) {
++    Arrangement a = new Arrangement(blocks, way);
+     for (int b = n; b < blocks.length; b++) {
+       a.off[b] = true;
++      a.r[b] = Math.max(0, a.right[b]);
+     }
+     Envelope e = board.outline.getEnvelopeInternal();
+     for (int b = 0; b < n; b++) {
+       a.x[b] = e.getMinX() + random.nextDouble() * e.getWidth();
+       a.y[b] = e.getMinY() + random.nextDouble() * e.getHeight();
+       a.r[b] = random.nextInt(4);
++      if (a.right[b] >= 0) {
++        a.r[b] = a.right[b];
++      }
+     }
+     if (n == 0) {
+       return a;
+@@ -1275,7 +1409,7 @@ public final class Placer {
+           a.y[c] = by;
+         } else {
+           if (kind < 0.4) {
+-            a.r[b] = (br + 1 + random.nextInt(3)) % 4;
++            a.r[b] = a.askew(b) > 0 && random.nextBoolean() ? a.right[b] : (br + 1 + random.nextInt(3)) % 4;
+           }
+           if (a.blocks[b].twins != null && random.nextInt(4) == 0) {
+             a.other[b] = !bo;
+@@ -1431,7 +1565,7 @@ public final class Placer {
+       a.y[b] = at[1];
+       a.r[b] = (int) at[2];
+       // (at most a tenth of its own area for a place at the far end of the board)
+-      double cost = 0.1 * a.blocks[b].area() * Math.hypot(at[0] - px, at[1] - py) / size;
++      double cost = 0.1 * a.blocks[b].area() * Math.hypot(at[0] - px, at[1] - py) / size + (a.askew(b) > 0 ? a.blocks[b].area() : 0.0);
+       for (int c = 0; c < times.length && cost < best; c++) {
+         if (c != b && !a.off[c] && a.meet(b, c, 0.0)) {
+           cost += a.blocks[c].area() * (1.0 + times[c]);
+@@ -1463,6 +1597,18 @@ public final class Placer {
+    * With {@code vias} ({@link #vias}) its pads keep off them, but in the last of these.
+    */
+   private boolean fit(Arrangement a, int b, double px, double py, double[][] pull, Taken[] vias) {
++    int was = a.r[b];
++    if (a.right[b] >= 0) {
++      if (fit(a, b, px, py, pull, vias, true)) {
++        return true;
++      }
++      a.r[b] = was;
++    }
++    return fit(a, b, px, py, pull, vias, false);
++  }
++
++  /** The same; {@code lain}: only in the direction of the chips, or as it lies. */
++  private boolean fit(Arrangement a, int b, double px, double py, double[][] pull, Taken[] vias, boolean lain) {
+     int was = a.r[b];
+     double size = Math.max(board.outline.getEnvelopeInternal().getWidth(), board.outline.getEnvelopeInternal().getHeight());
+     for (int pass = 0; pass < 4; pass++) {
+@@ -1478,6 +1624,9 @@ public final class Placer {
+           for (int j = -ring; j <= ring; j += Math.abs(i) == ring ? 1 : 2 * ring) {
+             for (int t = 0; t < 4; t++) {
+               int turn = (was + t) % 4;
++              if (lain && turn != was && turn != a.right[b]) {
++                continue;
++              }
+               double ox = pull == null ? 0.0 : pull[turn][0];
+               double oy = pull == null ? 0.0 : pull[turn][1];
+               a.put(b, px + i * step - ox, py + j * step - oy, turn);
+@@ -1504,6 +1653,9 @@ public final class Placer {
+     double[] to = null;
+     for (double[] at : places(b, a)) {
+       int turn = (int) at[2];
++      if (lain && turn != was && turn != a.right[b]) {
++        continue;
++      }
+       double d = Math.hypot(at[0] - px + (pull == null ? 0.0 : pull[turn][0]), at[1] - py + (pull == null ? 0.0 : pull[turn][1]));
+       if (d < near) {
+         a.x[b] = at[0];
+@@ -1529,7 +1681,7 @@ public final class Placer {
+     Block k = a.blocks[b];
+     synchronized (k) {
+       if (k.places == null) {
+-        Arrangement alone = new Arrangement(new Block[] {k});
++        Arrangement alone = new Arrangement(new Block[] {k}, -1);
+         Envelope e = board.outline.getEnvelopeInternal();
+         List<double[]> l = new ArrayList<>();
+         for (double x = e.getMinX(); x <= e.getMaxX(); x += FINE) {
+diff --git a/src/main/java/to/etc/rr/place/Twins.java b/src/main/java/to/etc/rr/place/Twins.java
+index 261b7c3..11e364f 100644
+--- a/src/main/java/to/etc/rr/place/Twins.java
++++ b/src/main/java/to/etc/rr/place/Twins.java
+@@ -148,7 +148,7 @@ record Twins(Part both, Part first, Part second, double dx, double dy, double tu
+     List<PadAt> all = new ArrayList<>(a.at());
+     for (PadAt q : b.at()) {
+       Coordinate c = moved(Geo.point(q.x(), q.y()), b, turn, ox + sx, oy + sy).getCoordinate();
+-      all.add(new PadAt(q.net(), c.x, c.y, moved(q.box(), b, turn, ox + sx, oy + sy), q.front(), q.back(), q.clearance()));
++      all.add(new PadAt(q.net(), c.x, c.y, moved(q.box(), b, turn, ox + sx, oy + sy), q.front(), q.back(), q.clearance(), q.number()));
+     }
+     Geometry body = Geo.union(List.of(a.body(), moved(b.body(), b, turn, ox + sx, oy + sy))).convexHull();
+     // (two pads, as each has: no chip, beside which the capacitors of a supply go)
+diff --git a/src/test/java/to/etc/rr/place/PlacerTest.java b/src/test/java/to/etc/rr/place/PlacerTest.java
+index 561627b..42487b1 100644
+--- a/src/test/java/to/etc/rr/place/PlacerTest.java
++++ b/src/test/java/to/etc/rr/place/PlacerTest.java
+@@ -406,6 +406,111 @@ class PlacerTest {
+     assertTrue(d > 2.5 && d < 5, "R0 at " + d + " mm");
+   }
+ 
++  /**
++   * A chip with two rows of pins, 10.4 mm wide over its courtyard, pin 1 top left at 0 degrees and the pins numbered against the clock;
++   * on the back as KiCad writes it, mirrored. {@code nets}: of its pins in turn.
++   */
++  private static String rows(String ref, double x, double y, double turned, String side, String... nets) {
++    int n = nets.length / 2;
++    double tall = 1.27 * n + 1;
++    StringBuilder s =
++        new StringBuilder("(footprint \"Package_SO:SOIC-" + 2 * n + "\" (layer \"" + side + ".Cu\") (at " + x + " " + y + " " + turned + ") (property \"Reference\" \"" + ref + "\")"
++            + " (fp_rect (start -5.2 " + -tall / 2 + ") (end 5.2 " + tall / 2 + ") (layer \"" + side + ".CrtYd\"))");
++    for (int i = 0; i < 2 * n; i++) {
++      double v = 1.27 * ((i < n ? i : 2 * n - 1 - i) - (n - 1) / 2.0);
++      s.append(" (pad \"" + (i + 1) + "\" smd rect (at " + (i < n ? -4.2 : 4.2) + " " + (side.equals("B") ? -v : v) + " " + turned + ") (size 1.5 0.6) (layers \"" + side + ".Cu\") (net \"" + nets[i] + "\"))");
++    }
++    return s + ")\n";
++  }
++
++  /** The corner a placed chip's pin 1 is in, as one sees it who looks at the chip. */
++  private static String corner(Placer.Placed p) {
++    var one = pads(p).get(0).getCentroid();
++    var mid = body(p).getCentroid();
++    boolean left = one.getX() < mid.getX() != p.part().back();
++    return (one.getY() > mid.getY() ? "top " : "bottom ") + (left ? "left" : "right");
++  }
++
++  @Test
++  void theChipsLieWithPinOneInTheSameCorner() throws Exception {
++    // seven chips in a chain, waiting at any angle, two of them on the back
++    List<String> items = new ArrayList<>(List.of(edge(80, 60), part("J1", 5, 30, 90, 6, 4, "N0", "N1", "F")));
++    double[] turned = {0, 90, 180, 270, 45, 90, 0};
++    for (int i = 0; i < 7; i++) {
++      String[] nets = new String[8];
++      for (int k = 0; k < 8; k++) {
++        nets[k] = "N" + (4 * i + k * (i + 2) % 9);
++      }
++      items.add(rows("U" + (i + 1), 200 + 20 * i, 10, turned[i], i % 4 == 1 ? "B" : "F", nets));
++    }
++    Placer.Result r = place(items.toArray(String[]::new));
++    assertEquals(7, r.placed().size());
++    for (Placer.Placed p : r.placed()) {
++      assertEquals(r.chips().corner(), corner(p), p.part().reference());
++    }
++    assertEquals(7, r.chips().so());
++    assertEquals(List.of(), r.chips().placed());
++  }
++
++  @Test
++  void theChipsThatStayGiveTheDirection() throws Exception {
++    for (double turned : new double[] {0, 90, 180, 270}) {
++      Placer.Result r =
++          place(
++              edge(80, 60),
++              rows("U1", 12, 12, turned, "F", "A", "B", "C", "D", "E", "F", "G", "H"),
++              rows("U2", 12, 45, turned, "F", "A", "B", "C", "D", "I", "K", "L", "M"),
++              rows("U3", 70, 12, turned, "F", "P", "Q", "R", "S", "I", "K", "L", "M"),
++              rows("U4", 200, 0, 90, "F", "A", "B", "C", "D", "P", "Q", "R", "S"),
++              rows("U5", 230, 0, 180, "B", "P", "G", "R", "E", "H", "Q", "F", "S"));
++      assertEquals(2, r.placed().size());
++      String to = List.of("top left", "bottom left", "bottom right", "top right").get((int) turned / 90);
++      for (Placer.Placed p : r.placed()) {
++        assertEquals(to, corner(p), p.part().reference() + " beside chips at " + turned);
++      }
++      assertEquals(new Placer.Chips(to, 5, List.of(), List.of()), r.chips());
++    }
++  }
++
++  @Test
++  void aChipWithAllItsNetsOnTheWrongSidesMayLieOtherwise() throws Exception {
++    // U9 stands between two connectors: with pin 1 top left, as the three chips that stay, each of its 20 nets would go round it
++    String[] left = new String[10];
++    String[] right = new String[10];
++    String[] nets = new String[20];
++    for (int i = 0; i < 10; i++) {
++      nets[i] = right[9 - i] = "R" + i;
++      nets[10 + i] = left[i] = "L" + i;
++    }
++    List<String> items = new ArrayList<>(List.of(edge(70, 60), side("J1", 5, 45, 0, left), side("J2", 65, 45, 180, right)));
++    for (int i = 0; i < 3; i++) {
++      items.add(rows("U" + i, 12 + 22 * i, 8, 0, "F", "A", "B", "C", "D", "E", "F", "G", "H"));
++    }
++    items.add(rows("U9", 200, 0, 0, "F", nets));
++    Placer.Result r = place(items.toArray(String[]::new));
++    assertEquals("bottom right", corner(r.placed().get(0)));
++    assertEquals("top left", r.chips().corner());
++    assertEquals(3, r.chips().so());
++    assertEquals(List.of("U9"), r.chips().placed().stream().map(Part::reference).toList());
++  }
++
++  @Test
++  void whichPartsAreLaidInOneDirection() throws Exception {
++    KicadParts b =
++        read(
++            edge(80, 60),
++            rows("U1", 10, 10, 90, "F", "A", "B", "C", "D", "E", "F", "G", "H"),
++            rows("X7", 10, 30, 0, "F", "A", "B", "C", "D", "E", "F", "G", "H"),
++            rows("J1", 30, 10, 0, "F", "A", "B", "C", "D", "E", "F", "G", "H").replace("Package_SO:SOIC-8", "Connector:Pins_2x04"),
++            part("U2", 40, 30, 0, 6, 4, "A", "B", "F"),
++            // (its pins in one row, pin 1 in no corner)
++            side("U3", 60, 30, 90, "A", "B", "C"),
++            side("Q1", 60, 45, 0, "A", "B", "C"));
++    assertEquals(List.of("U1", "X7", "U3"), b.parts.stream().filter(PinOne::is).map(Part::reference).toList());
++    // (at 90 degrees pin 1 is bottom left: three quarters bring it top left)
++    assertEquals(List.of(3, 0, 3), b.parts.stream().filter(PinOne::is).map(p -> PinOne.first(p, 0.0)).toList());
++  }
++
+   @Test
+   void aBoardTooFullForRoomIsTold() throws Exception {
+     // two parts of 6 x 4 with their least room on 30 x 30, and then on 9 x 11 beside a connector
+@@ -416,8 +521,8 @@ class PlacerTest {
+     Placer.Result tight = place(edge(9, 11), part("J1", 2, 5.5, 90, 6, 3, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
+     assertTrue(tight.crowded() && tight.full() < 1.0, "full " + tight.full());
+     // (told by whole per cents: "70 %" is never said to be more than the 70 % aimed at)
+-    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704).crowded());
+-    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706).crowded());
++    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704, null).crowded());
++    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706, null).crowded());
+     assertTrue(PlaceCli.crowded(0.934).startsWith("note: the board is full: with little room for their traces the parts need 93 % of the free area, and the placing aims at 70 %."));
+   }
+ 

@@ -95,6 +95,15 @@ public final class PlaceCli {
           line(out, "not placed, no net says where", r.noNets());
         }
         out.printf(Locale.ROOT, "signal nets placed: %.0f mm%n", r.length());
+        if (r.chips() != null) {
+          out.println("chips with pin 1 " + r.chips().corner() + ", seen from their side of the board: " + r.chips().so());
+          if (!r.chips().placed().isEmpty()) {
+            line(out, "chips placed otherwise, for shorter nets or for room", r.chips().placed());
+          }
+          if (!r.chips().stayed().isEmpty()) {
+            line(out, "chips that stay and lie otherwise", r.chips().stayed());
+          }
+        }
         if (r.crowded()) {
           out.println(crowded(r.full()));
         }

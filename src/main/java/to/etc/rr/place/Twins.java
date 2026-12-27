@@ -148,7 +148,7 @@ record Twins(Part both, Part first, Part second, double dx, double dy, double tu
     List<PadAt> all = new ArrayList<>(a.at());
     for (PadAt q : b.at()) {
       Coordinate c = moved(Geo.point(q.x(), q.y()), b, turn, ox + sx, oy + sy).getCoordinate();
-      all.add(new PadAt(q.net(), c.x, c.y, moved(q.box(), b, turn, ox + sx, oy + sy), q.front(), q.back(), q.clearance()));
+      all.add(new PadAt(q.net(), c.x, c.y, moved(q.box(), b, turn, ox + sx, oy + sy), q.front(), q.back(), q.clearance(), q.number()));
     }
     Geometry body = Geo.union(List.of(a.body(), moved(b.body(), b, turn, ox + sx, oy + sy))).convexHull();
     // (two pads, as each has: no chip, beside which the capacitors of a supply go)

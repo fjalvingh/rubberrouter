@@ -28,13 +28,13 @@ start
 :tell which parts stay and which are placed;
 :join the two equal parts on a differential pair into one;
 :set each part's room for traces,\nas large as the board allows;
-partition "four starts" {
+partition "four directions for the chips, then three more starts in the best" {
   :shake all signal parts into place together\n(simulated annealing);
   :each part, the largest first, to the nearest place where it fits;
   :parts left without a place push others aside;
   :small moves and turns that shorten the nets;
 }
-:keep the arrangement with the least left off, then the shortest nets;
+:keep the arrangement with the least left off, then the cheapest;
 if (a part left off, and the chips' rules on?) then (yes)
   :once more without the chips' rules,\nkept if less is left off;
 else (no)
@@ -94,12 +94,13 @@ with what room there is.
 
 ## 5. Shaking the parts into place
 
-All parts with a signal net start at random places on the board, at random quarter turns. Then they are moved,
-many times over (`anneal`): one move in seven exchanges two parts; the others shift a part by a random step, turn
-it by quarters, or both. After each move the price of the arrangement is taken again:
+All parts with a signal net start at random places on the board, at random quarter turns, the chips in their common
+direction (section 8). Then they are moved, many times over (`anneal`): one move in seven exchanges two parts; the
+others shift a part by a random step, turn it by quarters, or both. After each move the price of the arrangement is taken again:
 
 - the length of the signal nets (section 3),
-- plus what the differential pairs cost (section 9),
+- plus what the differential pairs cost (section 10),
+- plus what a chip costs that lies in another direction than the others (section 8),
 - plus the area by which the part overlaps others or what is taken already, each with its room, times a price.
 
 A move that makes the arrangement cheaper is kept. One that makes it dearer is kept now and then, less often the
@@ -119,7 +120,8 @@ The shaking leaves the parts nearly right and slightly overlapping. Now each tak
 largest first**: a large part has few places it can go, and a small one fits in what is left.
 
 A part looks for the free place nearest to where the shaking left it (`fit`), in rings of half a millimetre round
-that point, at all four turns, and takes the one with the shortest nets. It asks less each time it finds nothing:
+that point, at all four turns (a chip only in the common direction, or as the shaking left it), and takes the one with
+the shortest nets. It asks less each time it finds nothing:
 
 1. with all its room for traces, within 10 mm;
 2. with 40 % of it, within 10 mm;
@@ -138,17 +140,43 @@ finer steps) at every turn, and moves where its nets get shorter without overlap
 A part that has no place after all this is left where it lies on the board file and named in `not placed, no room
 found`.
 
-## 7. Four starts, the same every time
+## 7. Several starts, the same every time
 
-Steps 5 and 6 are done four times (`STARTS`), each from another random start, side by side on the machine's threads.
-Kept is the arrangement with the least area of parts left off, and among equals the one with the shortest nets.
+Steps 5 and 6 are done from four random starts (`STARTS`), side by side on the machine's threads; the first of them once for
+each of the four directions the chips may lie in (section 8), the other three in the direction that came out best. Kept
+is the arrangement with the least area of parts left off, and among equals the cheapest by the prices of section 5
+without that of overlap. On a board with fewer than two chips there is no direction to choose, and all four starts are free.
 
 The random numbers come from fixed seeds, one for each start, and no step looks at the clock. So the same board
 gives the same placement every time, however many threads the machine has.
 
-## 8. A chip has rules of its own
+## 8. The chips lie in one direction
 
-A part with thirty or more pins on signal nets, all on its own side of the board, is a chip (`CHIP_PINS`). Its
+A designer lays the chips of a board in one direction, with pin 1 of all in the same corner: it is easier to solder,
+to check and to measure. The length of the nets knows nothing of that, and the first version turned every chip as its
+own nets liked best. The gain was small: with all 21 chips of [the board in the pictures](../using/placing/index.md) laid one way its nets
+are 0.8 % longer.
+
+**Which parts these are** (`PinOne.is`): those named `U` or `IC` with three pins or more, and those with five pins or
+more that are a resistor network (`RN`, `RP`) or a transistor array (`Q`), or whose footprint is a chip's package by its name
+(`DIP`, `SOIC`, `TSSOP`, `QFN`, `BGA` and their like). Connectors, switches and parts of two pins are not among them.
+
+**The direction** is the corner pin 1 is in, seen from the side of the board the chip is on. Chips are numbered against
+the clock, so with pin 1 in the same corner their rows of pins run the same way too. Where pin 1 is in the middle of a side,
+as with a PLCC, or its pins are in one row, the footprint's angle in KiCad says the direction.
+
+**A chip that lies otherwise costs** (`ASKEW`) 0.6 of the way a turn moves all its signal pads, and 25 mm at least
+(`ASKEW_LEAST`). That way is about the most a turn can shorten its nets. So a chip leaves the direction only where nearly all its
+nets would have to go round it; one of few pins never does for its nets. A chip that has no free place anywhere on the board in
+the common direction takes one in another.
+
+**All four directions are tried**, and the chips that stay count too: a direction in which they lie wrong costs as much
+as for a chip that is placed. So chips you placed or locked yourself give the direction to the others, unless
+that makes the nets much longer. `rr --place` prints the corner, and names the chips that lie otherwise.
+
+## 9. A chip with many pins has rules of its own
+
+A part with thirty or more pins on signal nets, all on its own side of the board, is meant here (`CHIP_PINS`). Its
 traces leave it on all four sides, and many of them go down by vias under it. Two rules follow:
 
 - **It keeps 3 mm free round it** (`CHIP_ROOM`), however small the factor of section 4 has become.
@@ -159,7 +187,7 @@ On a board with a ball-grid array of 381 balls this halved what the router left 
 three arrangements; the designer's placement leaves 6). On a full board the two rules can cost a part its place.
 The whole placing is then done once more without them, and that result is taken if less is left off.
 
-## 9. Differential pairs
+## 10. Differential pairs
 
 A pair's two traces must run side by side from one part to the next. Three things are done for that:
 
@@ -175,7 +203,7 @@ A pair's two traces must run side by side from one part to the next. Three thing
 
 A pair is known by its names, as in the routing, or by `--pair-names` (`place.Pairs`).
 
-## 10. The parts on power nets only
+## 11. The parts on power nets only
 
 A decoupling capacitor has no signal net, so nothing so far says where it goes. These parts are placed when all
 others have their place (`beside`), the largest first:
@@ -196,7 +224,7 @@ chip's pitch of the pad's middle (`VIA_REACH`), on the other side of the board, 
 0.8 mm that closes the rows of signal balls and leaves the room under the supply's balls, which is where a
 designer puts these capacitors.
 
-## 11. The result
+## 12. The result
 
 The placement is written as a Specctra session with a placement section and no routes (`place.PlacementSes`): for
 each placed part its reference, its place, its side and its angle. It names the placed parts **and no other**,
@@ -205,7 +233,7 @@ because KiCad moves every part a session names, a locked one too. The board file
 [The plugin](../using/kicad-plugin/index.md#placing-parts) runs the same program on a copy of the board as it is in
 the editor and moves the parts itself, in one step that **Undo** takes back.
 
-## 12. What it does not know
+## 13. What it does not know
 
 - **The schematic**: which capacitor belongs to which pin, which parts form a group, what a designer would put in
   a row.
