@@ -74,6 +74,7 @@ that a later change can be measured against them again.
 | `we.pairs.keepExits` | on | default | With `pairs`: the vias to the planes, placed on the empty board, keep out of the way the pair's trace leaves each end (its width, as far as its width), else no trace could leave a fanned end among ground pins. |
 | <a id="we-pairs-first"></a>`we.pairs.first` | off | candidate | With `pairs`: a pair's connection is placed and routed again before those of single nets; one run of the whole mainboard laid fewer pairs with it (4 of 9, 7 without). |
 | `we.pairs.trimVia` | on | default | With `pairs`: where a piece of the pair starts or ends at a via, its line is taken straight from the via's centre to its first point outside the via before the two traces are offset from it. |
+| `we.pairs.viaEnd` | on | default | With `pairs`: a trace of the pair that would run past its own via and come back to it is cut at the via's ring and goes from there straight to the centre. |
 | <a id="we-pairs-debug"></a>`we.pairs.debug` | off | tool | With `pairs`: where a pair's two traces could not be laid, where and how much of a trace left the room of the wide one. |
 | `we.replan.more` | 0 | knob | N > 0: a connection the settle plans again may take N more vias than it has, each only where it saves `replan.worth` pitches of trace; one without a via that is over 1.25 times its straight line is planned again too. See below. |
 | <a id="we-replan-worth"></a>`we.replan.worth` | 30 | knob | With `replan.more`: what each added via must save, in pitches of trace. At 0 a board with no need of vias gets dozens, each for a millimetre or two (ALU 2 -> 55 vias for 8 % less copper). |
@@ -784,6 +785,15 @@ Offset to the two sides, that bend turned the start of each side, and ETH_TRD1's
 where they should have been at the gap. The line is now taken straight from the via's centre to its first
 point outside the via before the sides are offset. KiCad measures a trace inside a via from its centre
 anyway.
+
+<a id="we-pairs-viaend"></a>**`pairs.viaEnd` (on): a side ends at its via.** The two traces of a pair are drawn beside the middle line of the wide
+trace the router laid, and that line ends halfway between the pair's two vias. Where the pair turns at the vias, the
+two do not stand square to the line: one stands further back. Its trace ran past it, up to 0.2 mm on the
+mainboard, and came back to the via's centre: a stub of copper that sticks out of the via. Where the stub's tip lay
+outside the via's ring it also counted as length, for the router and for KiCad, though the signal does not go through it:
+the mainboard's PCIe clock was made equal with a stub in, and its two traces really differed by 0.78 mm (the limit is
+0.13 mm). Now the trace is cut where it comes to the via's ring and goes from there straight to the
+centre. Where that would break a rule, the piece is laid as before. `=false` goes back to the stubs.
 
 <a id="we-pairs-swap"></a>**`pairs.swap` (off): P and N exchanged at a connector.** A pair whose two ends face each other the wrong way
 round must turn round itself to keep P on P's pin, and often cannot. On a connector the two pins can often be

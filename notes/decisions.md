@@ -31,10 +31,10 @@ the day has the reasons and the measurements.
 
 ## Rules for runs and files
 
-- **A new switch is not run off and on in every test** (2026-12-17): "if every switch gets tested off and on in all runs
-  we waste 50% of time for almost nothing." Off is checked once, when the code is ready to commit, on the nine bench
-  boards (byte for byte the reference; several switches together in one check). After that only the on side is run,
-  against the stored baseline; a baseline is run again only when the defaults have changed for that board.
+- **Nothing is run with a new switch off** (2026-12-17: "if every switch gets tested off and on in all runs we waste 50%
+  of time for almost nothing."; 2026-12-27: "We agreed to not run tests with switches off, to prove they do nothing."),
+  the bench included. That off is the old code is seen in the diff. Only the on side is run, against the stored reference
+  or baseline; a baseline is run again only when the defaults have changed for that board.
 - **Every routing run writes its notes file** (2026-12-26, after the reviewer's run of its own board had none): "That is a Bad Plan (tm), because it
   reduces the amount of info available. Producing a notes file should be on by default." So `rr` and `bench.DumpRoute` write `NAME.notes.json`
   beside the session unless `--no-notes` is given; a run tool does not switch it off.
@@ -416,3 +416,6 @@ the day has the reasons and the measurements.
   different session. So t60 can be "before" it."
 - 2026-12-26, **T63's mainboards go first** (asked, with cm5io's 43 open falling to 7 by its switches: "Shall I put T63's six mainboard runs first on chatelet tomorrow, ahead of T18's and before building T60?"). The user: "Yes".
 - 2026-12-26, **`ends.shared` is the default** (T78; `=false` goes back). Asked with three mainboards each way (KiCad 37 open on both sides, 388 against 472 over the variants, 8 % less computing), the user: "Yes".
+- 2026-12-27, **`pairs.viaEnd` is the default at once** (T89: a pair's trace ends at its via, no more past it and back). The user, asked about whole mainboards first: "The original was wrong in two ways: both visually, but the extra copper will
+  also have caused the skew to be wrong. That clearly needs a fix, so if it does have consequences on routing those are not a reason to switch this off." So the mending of a fault is not judged by the open count; whole mainboards
+  after it are the new baseline.

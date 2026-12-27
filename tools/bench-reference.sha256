@@ -1,6 +1,6 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit 2df5471 with uncommitted changes of the source.
-44bda9e015cf07522965b4db2e416c01dad42057b71ffe762cf1ff782c34164b  ulx3s.ses
+# Recorded at commit 2df5471 with uncommitted changes of the source; ulx3s on 2026-12-27, with we.pairs.viaEnd (T89).
+669a2c8dd4394385f0e26628295674bc9dfc30a38bdf5b9f5fd7fa1351d4ef53  ulx3s.ses
 413a4b23390f0b196105075880ebc464b065c93fd4345c67daad75edc4981d1a  km11g-big.ses
 c2ecbd7878bb988e349185393a69026b49e566db796bbb98bd2503e2df22c23d  stm32h7-hdmi-sodimm.ses
 b0c70855e14131e80c5dd39bd37718259c52d19d5011484cdfa7ea9e5f6892ca  rp2350-pico2-bb48.ses
