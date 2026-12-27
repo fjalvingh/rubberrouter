@@ -177,19 +177,21 @@ placement, and counting what KiCad finds open, against the same board as its des
 | pic-programmer, pico-vga, juno-chorus, rp2040-minimal | 0 | 0 |
 | km11g-small | 1 | 4 |
 | ulx3s, with a ball-grid array of 381 balls | 6 | 28 (the mean of three arrangements) |
-| rp2350-pico2-bb48, a full board (139 %) | 19 | 23 (five) |
+| rp2350-pico2-bb48, a full board (139 %) | 19 | 23 (the mean of five) |
 
 The board of the pictures above, placed from its connectors alone, routed completely, as its designer's placement
-does. (The table's figures are of 2026-12-25, before
-capacitors were kept off the places of a chip's vias and before the chips were laid in one direction.)
+does. (The table's figures are of 2026-12-25. Since then capacitors are kept off the places of a chip's vias, and the
+chips are laid in one direction.)
 
 A board of some tens of parts is placed in a few seconds, one of 700 parts in about a minute.
 
-!w **What it does not do.** The chips lie in one direction, but not in rows, and there are
-!w no groups to the eye: parts lie where their nets pull them. Small parts, transistors among them, are turned either way. A
-!w decoupling capacitor's place is a guess. Net classes other than *Default* and the custom rules are not read, so
-!w a part that needs more clearance than the default does not get it. Nothing is known of heat, of height or of
-!w the case. Round the one large ball-grid array tried it left more connections open than the designer's placement does.
+!w **What it does not do.** The chips lie in one direction, but not in rows, and there are no groups to the eye: parts
+!w lie where their nets pull them. Small parts, transistors among them, are turned either way. A decoupling capacitor's
+!w place is a guess. Net classes other than *Default* and the custom rules are not read, so a part that needs more
+!w clearance than the default does not get it. Nothing is known of heat, of height or of the case.
+!w 
+!w Take care with a large ball-grid array. The one board tried that has one, ulx3s in the table above, routes worse
+!w from this placing: 28 connections stayed open, where the designer's placement leaves 6.
 
 - A large part for which there is no room is left where it lies and named; the other parts are placed round the
   place it does not have. Look for `not placed, no room found` before you route.
