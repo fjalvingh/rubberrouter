@@ -208,4 +208,60 @@ class SearchTest {
       }
     }
   }
+
+  /**
+   * What a search reached is kept for the triangles reached only, in order of triangle, and the
+   * search leaves its tables as it found them: the same search after another gives the same, and
+   * the way back to every triangle reached costs what the search got there for.
+   */
+  @Test
+  void whatASearchReachedIsKeptSparseAndTheTablesAreLeftClean() {
+    PlanarMap pmap = SitesTest.gridMap();
+    TopoState state = SitesTest.busyState(pmap, SitesTest.PAIRS);
+    Search.Reach first = Search.search(pmap, state, 7, 28, Search.options().hardCap(true).reach(true)).reach();
+    assertClean(Kernel.get());
+    // another search between, relaxed and from elsewhere, and one cut short by its bound
+    assertNotNull(Search.search(pmap, state, 3, 31, Search.options().mode("relaxed").reach(true)).reach());
+    Search.search(pmap, state, 7, 28, Search.options().hardCap(true).reach(true).bound(1.0));
+    assertClean(Kernel.get());
+    Search.Reach again = Search.search(pmap, state, 7, 28, Search.options().hardCap(true).reach(true)).reach();
+    assertTrue(Arrays.equals(first.tris, again.tris) && Arrays.equals(first.cost, again.cost));
+    assertTrue(first.tris.length > 20 && first.tris.length < pmap.numTriangles);
+    Set<Integer> reached = new HashSet<>();
+    int read = 0;
+    for (int i = 0; i < first.tris.length; i++) {
+      int t = first.tris[i];
+      assertTrue(i == 0 || first.tris[i - 1] < t);
+      assertTrue(Double.isFinite(first.cost[i]));
+      assertEquals(first.cost[i], first.best(t), 0.0);
+      assertEquals(first.node(t), again.node(t));
+      reached.add(t);
+      Search.Route there = first.routeTo(t);
+      if (there != null) { // (null: that way crosses a gate twice)
+        assertEquals(first.cost[i], there.cost, 0.0);
+        assertTrue(pmap.localEdge(t, there.steps.getLast().edge()) >= 0);
+        read++;
+      }
+    }
+    assertTrue(read > 20);
+    for (int t = 0; t < pmap.numTriangles; t++) {
+      if (!reached.contains(t)) {
+        assertEquals(Double.POSITIVE_INFINITY, first.best(t), 0.0);
+        assertEquals(-1, first.node(t));
+        assertNull(first.routeTo(t));
+      }
+    }
+  }
+
+  private static void assertClean(Kernel.Workspace w) {
+    for (double b : w.best) {
+      assertEquals(Double.POSITIVE_INFINITY, b, 0.0);
+    }
+    for (int n : w.bestNode) {
+      assertEquals(-1, n);
+    }
+    for (long bits : w.reached) {
+      assertEquals(0L, bits);
+    }
+  }
 }

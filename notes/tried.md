@@ -214,3 +214,11 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   (none better, seven worse), rp2040-devboard-locked 6 to 8 (nine of nine worse). Why: with the ends at 0.185 mm no pad of U1 counts as shut in, so `neckShut` no longer necks everything inside the courtyard
   to 0.16 mm, and the room under the chip is lost. Never committed; `runs/t78/keep/t78-with-turned.patch` in the worktree `rr-t78` (the whole of T78 with it, against 15dcd23); the runs `runs/t78/chatelet/dev-off`,
   `dev-turned`; `18-review-3.md` 2026-12-25, 17:35.
+
+## The next node's rows of the map read ahead in the search (T72; 2026-12-27)
+
+- **A read made one step early** (an experiment, no switch in `main`): the counters say the search waits for memory when it takes a node, at the first read of that node's rows of the map's tables (`Kernel.astar`, 27 % of the reads that go past
+  the last cache). After a node is taken off the heap the next one stands at the heap's top, so its rows (`tr`, `trN`, `count`) were read there, for the wait to overlap with the work on the node taken; no result changes. One lone mainboard
+  variant each, side by side on pere's fast cores, the main negotiation's rounds 0 to 15 (`speed/ab.sh`): 374 s with it, 370 s without; reads past the last cache 0.39 a 1000 instructions with it, 0.35 without; the share of the capacity that
+  waits for memory 40 % and 37 %. **One pass only** (the second was stopped to give the user the fast cores back), with nine other threads busy on the machine: enough to say it is no clear gain, not that it could never be one. Never
+  committed; `runs/day27/x-ahead.patch` (against `Kernel.java` with the heap's change), the runs `runs/day27/ab-ahead`, in the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`; `20-days-from-2026-12-26.md`, 2026-12-27.
