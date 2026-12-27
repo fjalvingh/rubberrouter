@@ -104,6 +104,12 @@ public final class PlaceCli {
             line(out, "chips that stay and lie otherwise", r.chips().stayed());
           }
         }
+        if (!r.beside().isEmpty()) {
+          line(out, "small capacitors placed beside their chip", r.beside());
+        }
+        if (!r.further().isEmpty()) {
+          line(out, "small capacitors further from their chip, for want of room", r.further());
+        }
         if (r.crowded()) {
           out.println(crowded(r.full()));
         }

@@ -521,8 +521,8 @@ class PlacerTest {
     Placer.Result tight = place(edge(9, 11), part("J1", 2, 5.5, 90, 6, 3, "A", "B", "F"), part("R1", 200, 10, 0, 6, 4, "A", "C", "F"), part("R2", 210, 10, 0, 6, 4, "B", "C", "F"));
     assertTrue(tight.crowded() && tight.full() < 1.0, "full " + tight.full());
     // (told by whole per cents: "70 %" is never said to be more than the 70 % aimed at)
-    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704, null).crowded());
-    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706, null).crowded());
+    assertFalse(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.704, null, List.of(), List.of()).crowded());
+    assertTrue(new Placer.Result(List.of(), List.of(), List.of(), 0, 0.706, null, List.of(), List.of()).crowded());
     assertTrue(PlaceCli.crowded(0.934).startsWith("note: the board is full: with little room for their traces the parts need 93 % of the free area, and the placing aims at 70 %."));
   }
 
@@ -553,6 +553,91 @@ class PlacerTest {
     Placer.Result r = place(edge(60, 60), chip, String.join("", more), part("C1", 200, 10, 0, 4, 2, "+3V3", "GND", "F"));
     Placer.Placed p = r.placed().get(0);
     assertTrue(Geo.hypot(p.x() - 30, p.y() + 30) < 6, p.x() + ", " + p.y());
+  }
+
+  /** A capacitor of 2 x 1 between the supply and the ground of {@link #chip}. */
+  private static String capacitor(String ref, String value, double x, double y, String side) {
+    String s = part(ref, x, y, 0, 4, 1.4, "+3V3", "GND", side);
+    return s.replace(" (property \"Reference\"", " (property \"Value\" \"" + value + "\") (property \"Reference\"");
+  }
+
+  /** mm between the pad of a capacitor on the supply and the nearest pin of a chip on it. */
+  private static double toPin(Geometry pad, Part chip, Placer.Placed at) {
+    return chip.at().stream().filter(a -> a.net().equals("+3V3"))
+        .mapToDouble(a -> (at == null ? a.box() : moved(at, a.box())).distance(pad)).min().orElseThrow();
+  }
+
+  @Test
+  void aSmallCapacitorGoesBesideEachChip() throws Exception {
+    String caps = capacitor("C1", "10uF", 200, 10, "F") + capacitor("C2", "1uF", 200, 20, "F") + capacitor("C3", "100nF", 200, 30, "F")
+        + capacitor("C4", "0.1u", 200, 40, "F");
+    KicadParts b = read(edge(60, 60), chip("U1", 200, 50), chip("U2", 200, 70), caps);
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertEquals(6, r.placed().size());
+    assertEquals(List.of("C2", "C3", "C4"), r.beside().stream().map(Part::reference).sorted().toList());
+    assertTrue(r.further().isEmpty());
+    List<Placer.Placed> chips = r.placed().stream().filter(p -> p.part().reference().startsWith("U")).toList();
+    for (Placer.Placed u : chips) {
+      long near = r.placed().stream().filter(p -> List.of("C3", "C4").contains(p.part().reference()))
+          .filter(p -> toPin(moved(p, p.part().at().get(0).box()), u.part(), u) < 3.0).count();
+      assertEquals(1, near, "of 100 nF beside " + u);
+    }
+    for (Placer.Placed p : r.placed()) {
+      for (Placer.Placed q : r.placed()) {
+        assertTrue(p == q || !body(p).buffer(-0.01).intersects(body(q)), p + " on " + q);
+      }
+    }
+  }
+
+  @Test
+  void aSmallCapacitorGoesBesideAChipThatStaysAndUnderOneFromTheOtherSide() throws Exception {
+    for (String side : List.of("F", "B")) {
+      KicadParts b = read(edge(60, 60), chip("U1", 30, 30), chip("U2", 200, 70), capacitor("C1", "100n", 200, 10, side), capacitor("C2", "100n", 200, 20, side));
+      Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+      assertEquals(3, r.placed().size());
+      Placer.Placed u = r.placed().stream().filter(p -> p.part().reference().equals("U2")).findFirst().orElseThrow();
+      Part stays = b.parts.get(0);
+      List<Geometry> pads = r.placed().stream().filter(p -> p != u).map(p -> moved(p, p.part().at().get(0).box())).toList();
+      assertEquals(1, pads.stream().filter(p -> toPin(p, stays, null) < 3.0).count(), side + ": beside the one that stays");
+      assertEquals(1, pads.stream().filter(p -> toPin(p, u.part(), u) < 3.0).count(), side + ": beside the one that is placed");
+    }
+  }
+
+  @Test
+  void aBoardTooFullForAChipWithItsCapacitorsIsPlacedAllTheSame() throws Exception {
+    // (no room for 10 x 10 and a capacitor in one box, but for each by itself)
+    String l = "(gr_poly (pts (xy 0 0) (xy 11.4 0) (xy 11.4 9) (xy 18 9) (xy 18 12) (xy 0 12)) (layer \"Edge.Cuts\"))";
+    KicadParts b = read(l, chip("U1", 200, 50), capacitor("C1", "100nF", 200, 10, "F"), part("R1", 200, 30, 0, 3, 1.4, "N0", "N1", "B"));
+    Placer.Result r = Placer.place(b, InitialSet.of(b, List.of()));
+    assertTrue(r.noRoom().isEmpty(), r.noRoom().toString());
+    assertEquals(3, r.placed().size());
+  }
+
+  @Test
+  void aFiducialKeepsTheClearanceItAsksFor() throws Exception {
+    // (wherever it lies between the cells of the map; R1 is drawn to J1, right under it, and its courtyard is smaller than its pads)
+    for (int i = 0; i < 25; i++) {
+      double x = 20.0 + 0.05 * (i % 5);
+      double y = 20.0 + 0.05 * (i / 5);
+      String fiducial = "(footprint \"FID\" (layer \"F.Cu\") (at " + x + " " + y + ") (property \"Reference\" \"FID1\")"
+          + " (pad \"1\" smd circle (at 0 0) (size 1 1) (layers \"F.Cu\") (clearance 1.016)))\n";
+      Placer.Result r = place(edge(40, 40), fiducial, part("J1", x, y, 0, 4, 0.6, "A", "B", "B"), part("R1", 200, 10, 0, 4, 0.6, "A", "B", "F"));
+      Placer.Placed p = r.placed().get(0);
+      Geometry dot = Geo.point(x, -y).buffer(0.5);
+      // (of the box round both pads, as there is room enough: the dot is before the gap between them)
+      double near = Geo.union(p.part().at().stream().map(q -> moved(p, q.box())).toList()).getEnvelope().distance(dot);
+      assertTrue(near >= 1.015, "fiducial at " + x + ", " + y + ": " + near);
+    }
+  }
+
+  @Test
+  void aCapacitorsValueIsRead() {
+    Object[][] all = {{"100nF", 1e-7}, {"0.1uF", 1e-7}, {"0,1u", 1e-7}, {"4n7", 4.7e-9}, {"C_100n_0402", 1e-7}, {"1u", 1e-6}, {"10uF/16V", 1e-5}, {"22p", 2.2e-11}, {"100 nF X7R", 1e-7}};
+    for (Object[] v : all) {
+      assertEquals((double) v[1], Decoupling.farad((String) v[0]), 1e-3 * (double) v[1], (String) v[0]);
+    }
+    assertTrue(Double.isNaN(Decoupling.farad("DNP")));
+    assertTrue(Double.isNaN(Decoupling.farad("")));
   }
 
   @Test
