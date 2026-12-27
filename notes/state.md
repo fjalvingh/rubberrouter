@@ -50,7 +50,7 @@ Under way on 2026-12-26:
   choice of the smaller child without a branch (2 %). All speed only. Measured on the mainboard's main negotiation, three runs at once: 31 % less time a variant on pere and 21 % on chatelet at heat 4; three runs at heat 8 take 0.72
   (pere) and 0.61 (chatelet) of the time of two heats of four. **Running:** three whole mainboards at heat 8 with it (chatelet, `rr-perf/c-heat8/runs/heat8`, seeds 0, 3, 4, 16 GB each): what a run holds at its end and what a whole
   set takes; they are `main`'s routing at its defaults with `we.pairs.viaEnd`. The journal, 2026-12-27 "the speed of a set of tests".
-- **The start of a run (the same session, 2026-12-27; the branch's 3be0c89 and 537dde1, not in `main`, the whole bench and the mainboard's proof owed):** a run that writes checkpoints keeps what its pairs laid alone left (`pairs.ckpt`):
+- **The start of a run (the same session, 2026-12-27; the branch's 3be0c89 and 537dde1, not in `main`; the whole check passed at 537dde1):** a run that writes checkpoints keeps what its pairs laid alone left (`pairs.ckpt`):
   `--go-on` takes it up, and `--pairs-from DIR` lets a run from the start take another run's pairs, for a candidate that leaves the pairs as they were (`docs/using/long-runs/`). The ways of a pair's lead are tried by the run's workers
   at once: the start of a mainboard run to its main routing's round 0 took 645 s on pere and takes 482 s; from a pairs' checkpoint what is left is the main routing's own preparation. The journal, 2026-12-27, afternoon.
 - **In `main` since 2026-12-26, 20:43:** the performance session's five speed-only commits (merged; the whole check: 578 tests, the bench byte for byte; the first four 9.6 % less time on a one-variant mainboard).
