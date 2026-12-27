@@ -4,13 +4,16 @@
 to work. Worked on in its own checkout, `~/git/routing/rubberrouter-placement`, beside the router's work in the
 original one: so its decisions and its steps are kept in this file, not in `decisions.md` and `todo.md`, until it is merged.
 
-## Where it stands (2026-12-26)
+## Where it stands (2026-12-27)
 
 **Paused, usable as it is.** The user, after the pairs: "For now this is OK; we lack sufficient testing capacity."
 
 - **Works:** `rr --place` and the plugin's button place parts by their signal nets, large ones first, with the project's clearance, clear of text on
   copper, pairs known. KiCad finds nothing new on the eleven bench boards tried, the mainboard and Glasgow, but for lily58's U1 (no room).
-- **Routed whole from a placement (2026-12-25):** four of eight small boards completely, as from the designer's. Open in KiCad, the designer's first:
+- **The chips lie in one direction (2026-12-27, asked by the user):** pin 1 of all in the same corner, and otherwise only where nearly all of a chip's nets would go round it or
+  where it has no other room ("Decided", 5; journal, 2026-12-27). There is no switch for it. **Open:** km11g-small routed with 13 open for 4 (one run each);
+  six routings on cite are to tell whether that is the direction or the spread. The figures below are of before it.
+- **Routed whole from a placement (2026-12-25, before that):** four of eight small boards completely, as from the designer's. Open in KiCad, the designer's first:
   km11g-small 1, 4 (one run); rp2040-devboard 7, 10.3 (three arrangements, with `--no-ends`: the router crawls otherwise, a finding sent to it); rp2350-pico2-bb48 19, 23.2
   (five); **ulx3s 6, 27.7** (three). lily58 not usable (U1 without room). Glasgow, the mainboard, PocketBeagle and stm32h7 not routed from the present version.
   The user has looked at one placement (km11g-big); no defects reported yet.
@@ -18,7 +21,7 @@ original one: so its decisions and its steps are kept in this file, not in `deci
   room for traces takes more than 70 % of the free area (rp2350-pico2-bb48 139 %, stm32h7 99 %, rp2040-devboard 77 %; eleven other boards not), and the plugin
   then waits for **Move the parts**.
 - **Weak:** such boards. **ulx3s, which has room: 27.7 open for the designer's 6**: its BGA gets 185 to 204 of its 249 dog-bone vias where 221, capacitors on the
-  back lie on the places of the vias (the designer has them under the power balls in the middle); a rule that keeps them off (built 2026-12-25, journal 23:00) gave 18.7 in its trial; the rest not explained. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye.
+  back lie on the places of the vias (the designer has them under the power balls in the middle); a rule that keeps them off (built 2026-12-25, journal 23:00) gave 18.7 in its trial; the rest not explained. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye; transistors of three pins and two-pin parts turned either way.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
   *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
 - **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are merged into the router's `main` (8e0003d, by the router's session: the suite 541 tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded; `WeaveEngine-java/runs/day25/check-merge-placement`). The capacitors' rule (0b709d3, 2026-12-26) is committed here with the router's `main` of that day merged in (fa1ecd6; it builds, the placement's 25 tests pass) and waits for the router's session to merge it. Not pushed: the user's.
@@ -57,6 +60,10 @@ random tight boards, the script that drove the plugin in KiCad's editor offscree
    a placement than from their designers'): "That probably means that these boards are made to be the smallest possible. That might be too hard a
    target for a placement mechanism." So: the placing tells when a board is that full ("Yes, write it down and build the warning"), a change of the
    placer is judged on the boards with room, and the packed ones are a stress case only, not tuned for.
+
+5. **The chips lie in one direction, pin 1 of all in the same place** (the user, 2026-12-27): "Make placement prefer one direction over the other, and let it align the
+   majority of chips in that same direction AND with the same location for "pin 1". It should ONLY disobey for a chip if that placement would really give a very bad routing
+   result (for as far as it knows)."
 
 Mine, not asked: a part **without pads** (a logo) is never placed, and stays wherever it is.
 
@@ -562,3 +569,52 @@ The user: "The documentation site needs to get information on the placement opti
   board by `tools/pictures/BoardPicture` from `runs/place-km11g-big/route.ses`.
 - `tools/docs-check.sh` OK (28 pages); the two new pages looked at as the site draws them.
 - Said there and to be kept true: the placing is newer than release 0.1.0 (the tag is of 2026-12-16).
+
+### 2026-12-27: the chips in one direction
+
+The user: "One problem with that mode is regularity, and that is the largest in chip orientation: they are placed horizontal, vertical, all over the board. This needs to
+change, because no designer would ever do that. Make placement prefer one direction over the other, and let it align the majority of chips in that same direction AND
+with the same location for "pin 1". It should ONLY disobey for a chip if that placement would really give a very bad routing result (for as far as it knows)."
+
+**What the designers did** (the bench's boards, Glasgow, the mainboard; every part of five pins or more, the corner of its pin 1 seen from its own side): juno-chorus 8 chips
+of 8 in one direction, km11g-big 10 of 12 (and 7 of 8 resistor networks, in another), km11g-small 10 of 12 (8 of 8), pic-programmer 4 of 5. The mainboard's back has the corner
+of its front, seen from behind (KiCad's angle is -90 for both). Glasgow and ulx3s mix them.
+
+**Built** (`place.PinOne`, `Placer`; no switch):
+
+- **Which parts:** `U` and `IC` of three pins or more; `RN`, `RP`, `Q` and whatever has a chip's package by its footprint's name, of five pins or more. No connectors.
+- **The direction** is the corner of pin 1, seen from the part's side of the board: numbered against the clock, chips with pin 1 in one corner have their rows the same way too.
+  Pin 1 in no corner (PLCC, one row): KiCad's angle. A pad now carries its number (`KicadParts.PadAt.number`).
+- **The price** of lying otherwise (`ASKEW` 0.6, `ASKEW_LEAST` 25 mm) is counted with the length of the nets, in the annealing and after; `fit` tries the common direction
+  through all its passes before any other. The least of 25 mm came of rp2040-minimal: its regulator U1, three pins, lay otherwise for 14 mm.
+- **All four directions** from the first start, the other three starts in the best: 7 arrangements for 4 before. The chips that stay pay as well, so they give the direction.
+- `rr --place` prints the corner with the number of chips, and names those that lie otherwise.
+- With the preference off, five boards (km11g-big and -small, juno-chorus, pic-programmer, pico-vga) come out byte for byte as from 0b709d3.
+
+**Routed** (cite, the laptop, two at a time beside other runs; `archive/place-align`: `job4.sh`, `results.txt`; the parts but connectors, switches, holes and those over the edge
+placed anew, the bench's settings with `pairs.stop=false`, KiCad's count of what is open; one run each, by the first random start). "Free" is the placer as it was, 0.6 the price as built,
+1 a trial of it:
+
+| Board | Open: free | 0.6 | 1 | Vias: free | 0.6 | 1 | Signal nets, mm: free | 0.6 | 1 |
+|---|---|---|---|---|---|---|---|---|---|
+| pico-vga | 0 | 0 | 0 | 64 | 64 | 66 | 1024 | 1062 | 1063 |
+| pic-programmer | 0 | 0 | 0 | 0 | 0 | 0 | 734 | 774 | 750 |
+| juno-chorus | 0 | 0 | 0 | 0 | 0 | 2 | 2147 | 2215 | 2313 |
+| rp2040-minimal | 0 | 0 | 0 | 48 | 32 | 35 | 1064 | 1051 | 1052 |
+| km11g-big | 0 | 0 | - | 269 | 296 | - | 7750 | 7843 | - |
+| **km11g-small** | 4 | **13** | 3 | 273 | 281 | 278 | 3727 | 3870 | 3780 |
+
+- **km11g-big from its connectors alone** (`runs/place-align/big`, the documentation's pictures): 21 chips of 21 with pin 1 bottom left, 7858 mm for 7795, 396 of 396 routed,
+  288 vias, nothing open in KiCad.
+- **Full boards**, placed only: stm32h7 9 chips of 9, 2641 mm for 3038, nothing without room; rp2350-pico2-bb48 4 of 5 (U1 otherwise), 1645 for 1619. ulx3s 10 of 10, 7581 for 7184.
+  lily58-pro has one chip and is as before. Glasgow, PocketBeagle and the mainboard not yet placed with it.
+- **km11g-small's 13 are not explained.** Not the price: all 21 chips lie in one direction at 0.6 and at 1. The two took different directions, 0.6 pin 1 bottom right and 1 bottom
+  left. Of six random starts at 0.6 four take bottom right and two bottom left, 3751 to 3870 mm: by the length the directions are equal on this board.
+- **Every start in every direction** (16 arrangements for 7) was tried and taken out: the same arrangement in 10 of 12 tries, in the other two 0.6 and 2.1 % shorter.
+- **Going on cite** (`~/git/routing/rr-place-align`, `start6.sh`, lines in `route4/results.txt`): km11g-small free from starts 1 and 2, at 0.6 from starts 1 and 2 (bottom left) and 3 and 4
+  (bottom right). **What it decides:** whether bottom right routes worse there, which the length does not show, or 13 is the spread between runs.
+
+**Tests:** `theChipsLieWithPinOneInTheSameCorner`, `theChipsThatStayGiveTheDirection`, `aChipWithAllItsNetsOnTheWrongSidesMayLieOtherwise`, `whichPartsAreLaidInOneDirection`. The suite on
+cite: 585 tests, all passing; the plugin's 18; `tools/docs-check.sh` OK. The bench not run: only `place` and `io.KicadParts`, which only `place` reads, are changed.
+
+Not done: transistors of three pins, which the designers mostly lay one way too; rows.

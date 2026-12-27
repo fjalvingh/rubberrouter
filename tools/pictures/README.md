@@ -64,7 +64,8 @@ $BP boards-large/omnibone-mainboard.dsn routed.ses docs/using/bga/bga-corner.svg
 
 `placing-before.svg` and `placing-after.svg` of `docs/using/placing/` are drawn by `placement_picture.py` (KiCad's Python,
 `pcbnew`) from two KiCad board files: the parts beside the board, and placed. The parts beside the board have an orange
-edge in both. The boards are km11g-big's of 2026-12-26, `runs/place-docs` in the placement mode's checkout (not in git); work on copies.
+edge in both. The boards are km11g-big's, placed on 2026-12-27 with its chips in one direction (`runs/place-align/big`, not in git); work on copies.
+`placing-routed.svg` is `BoardPicture` of the same placement routed (396 of 396, 288 vias), 1200 wide.
 
 ```
 python3 tools/pictures/placement_picture.py 1-unplaced/km11g-big.kicad_pcb 2-placed/km11g-big.kicad_pcb \
