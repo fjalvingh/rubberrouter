@@ -388,6 +388,23 @@ public final class Kernel {
     }
   }
 
+  /** Whether {@link PlanarMap#trs} says of half-edge {@code h} what the map's three tables say (for assertions). */
+  static boolean trsHolds(PlanarMap m, int h) {
+    int n = m.trN[h];
+    for (int j = 0; j < 2; j++) {
+      int o = (2 * h + j) * PlanarMap.TR;
+      if (j >= n) {
+        return m.trs[o] < 0;
+      }
+      if (m.trs[o] != m.tr[o] || m.trs[o + 1] != m.tr[o + 1] || m.trs[o + 2] != m.tr[o + 2]
+          || m.trs[o + 3] != (m.tr[o + 3] | m.tr[o + 4] << 2 | m.tr[o + 5] << 3)
+          || Double.doubleToRawLongBits(PlanarMap.trsLength(m.trs, o)) != Double.doubleToRawLongBits(m.trLen[2 * h + j])) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /**
    * The one search. Cheapest way to {@code q.dstPad}.
    *
@@ -420,9 +437,8 @@ public final class Kernel {
     final int[] triV = m.triV;
     final int[] edgeV = m.edgeV;
     final int[] edgeT = m.edgeT;
-    final int[] tr = m.tr;
-    final double[] tlen = m.trLen;
-    final int[] tn = m.trN;
+    // (a half-edge's transitions, their count and their lengths in one record: PlanarMap.trs)
+    final int[] tr = m.trs;
     final int[] kind = m.edgeKind;
     final int[] owner = m.edgeOwner;
     final double[] mid = m.edgeMid;
@@ -580,20 +596,24 @@ public final class Kernel {
       }
       int ne = count[e];
       boolean here = ((ride[e] >> p) & 1) == 1;
-      int ntr = tn[he];
-      if (ntr > 0) {
+      assert trsHolds(m, he) : "the record of half-edge " + he + " is not what the map's tables say";
+      if (tr[(2 * he) * PlanarMap.TR] >= 0) {
         int o = (2 * he) * PlanarMap.TR;
         int t = tr[o + 2];
-        int r = tr[o + 4] != 0 ? p : ne - p;
-        if (r == corner[3 * t + tr[o + 3]] && gn < best[t]) {
+        int f = tr[o + 3];
+        int r = (f & 4) != 0 ? p : ne - p;
+        if (r == corner[3 * t + (f & 3)] && gn < best[t]) {
           reached[t >> 6] |= 1L << t;
           best[t] = gn;
           bestNode[t] = node;
         }
       }
-      for (int j = 0; j < ntr; j++) {
+      for (int j = 0; j < 2; j++) {
         int o = (2 * he + j) * PlanarMap.TR;
         int b = tr[o];
+        if (b < 0) {
+          break; // (no such transition, and none after it)
+        }
         if (kind[b] == 2 && owner[b] != dstPad && own[b] == 0) {
           continue;
         }
@@ -604,8 +624,9 @@ public final class Kernel {
         if (nb >= SLOTS - 1) {
           continue;
         }
-        int r = tr[o + 4] != 0 ? p : ne - p;
-        int lim = corner[3 * tr[o + 2] + tr[o + 3]];
+        int f = tr[o + 3];
+        int r = (f & 4) != 0 ? p : ne - p;
+        int lim = corner[3 * tr[o + 2] + (f & 3)];
         double c = gn;
         if (r > lim) {
           if (!relaxed) {
@@ -615,8 +636,8 @@ public final class Kernel {
           r = lim;
         }
         int nxt = tr[o + 1];
-        int pb = tr[o + 5] != 0 ? r : nb - r;
-        double step = tlen[2 * he + j];
+        int pb = (f & 8) != 0 ? r : nb - r;
+        double step = PlanarMap.trsLength(tr, o);
         if (dirK > 0.0) {
           step += dirK * Math.abs(mid[2 * b + 1 - dirAxis] - mid[2 * e + 1 - dirAxis]);
         }

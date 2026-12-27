@@ -144,13 +144,15 @@ Each is judged by runs on the old boards and the new.
 - **Another session does this one** (the user, 2026-12-26: "We will do t72 by a different session"; since 2026-12-27 the session `rr-performance`); it is not in the order above.
 - **What:** the same board and seed took 88 700 s of computing on 2026-12-23 and 138 300 s in T63's set on 2026-12-24; the tests take days, so this matters (the
   user, 2026-12-24). What counts is the speed of the tests (the user, 2026-12-27): memory low enough for three runs at heat 8.
-- **Now:** the parallel collector (`tools/run_board.sh`, the mainboard in 12 GB) took most of it. The search's two table commits take a fifth to a third off a mainboard variant where runs compete for memory, which is
-  how a set is run; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. The map's log is packed (a variant holds two fifths less) and the heap picks its smaller child without a
-  branch (2 %). All of it gives the same sessions. Read ahead in the search gained nothing (`tried.md`).
-- **Next:** the trial of three whole mainboards at heat 8 (chatelet, `rr-perf/c-heat8/runs/heat8`): what a run holds at its end, what a whole set takes with the repair in it; then how the sets are run. The count of
-  the repair's tries made again with nothing changed around them (the mainboard's is running; km11g-small: half of `replan`'s, few of `unvia`'s). After those: the map's `tr` table (a quarter of the reads that go
-  to memory), `Paths.locate` and `Kernel.viaPoints` by line. Changes of the routing (a first bound for a find's searches, the third and fourth change of layer: R32, R26) come last (the user, 2026-12-27).
-- **Done when:** how the sets are run (how many at once, heap, heat) follows from it.
+- **Now:** the parallel collector (`tools/run_board.sh`, the mainboard in 12 GB) took most of it. In `main`'s way (checked, the router session merges it): the search's two table commits, the map's log packed (a variant
+  holds two fifths less), the heap's smaller child without a branch; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. On the branch since (3be0c89, 537dde1; the whole check passed, 2026-12-27 15:20): the pairs laid alone kept with the checkpoints (`pairs.ckpt`; `--go-on` takes them up, `--pairs-from DIR` takes another run's: a candidate that leaves the pairs as they
+  were skips the pairs' stage), and the ways of a pair's lead tried by the run's workers at once (the start of a mainboard run 482 s where it took 645 on pere). All five bench boards with pairs gave the same session laid, taken and gone on. Read ahead in the search gained nothing (`tried.md`).
+- **Next:** the trial of three whole mainboards at heat 8 (chatelet, `rr-perf/c-heat8/runs/heat8`): what a run holds at its end, what a whole set takes; then how the sets are run. Of the search's layout (the user, 2026-12-27:
+  "continue on b") the half-edge's record is committed on the branch (7274798; 3 % with the gate's row under sixteen variants at once, 1.3 % alone; the row was taken out, `tried.md`). Open, each a few percent: a note of the repair's tries that
+  changed nothing (160 s of a lone mainboard variant's 80 minutes, never another result), `Fanout.before` at the start of a run (76 s on one core over a mainboard's six routings). Changes of the routing come last (the user, 2026-12-27).
+- **The aim** (the user, 2026-12-27, 16:20: "we should aim to get mainboard from 1:21 to under 1"): a whole lone variant of the benchmark mainboard (seed 0, `--portfolio 1 --workers 1`, pere) took 1:43:42 before the speed work and
+  takes 1:20:59 with the first set; under one hour is a quarter less again. Where its 80 minutes go is being recorded (`runs/day27/whole-jfr`): the timings so far covered its start and its first sixteen rounds, some five minutes of it.
+- **Done when:** that variant runs in under an hour, and how the sets are run (how many at once, heap, heat) follows from the trial.
 - **See:** `18-review-3.md` 2026-12-24, 16:00; `20-days-from-2026-12-26.md`, 13:06, 21:10, "the speed of a run" and 2026-12-27 "the speed of a set of tests"; the findings R1 to R34 (`runs/day26/runtime/findings.md` of the worktree
   `abstract-mapping-shell`, not in git); the day's runs and scripts: `runs/day27/` of the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`.
 

@@ -403,7 +403,8 @@ public final class Router {
       remarks.addAll(sorted.remarks());
     }
     // T8: each differential pair that can be is routed as one net of its own (plan.PairNets, -Dwe.pairs)
-    PairNets.Joined joinedPairs = options.pairs ? PairNets.join(board, PairNets.LOOSE, apart) : null;
+    PairNets.Joined joinedPairs =
+        options.pairs ? PairNets.join(board, PairNets.LOOSE, apart, Parallel.inside() ? 1 : workers == null ? Parallel.cpuCount() : workers) : null;
     if (joinedPairs != null) {
       board = joinedPairs.board();
     }

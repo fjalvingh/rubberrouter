@@ -64,6 +64,11 @@ the day has the reasons and the measurements.
   0.25 was KiCad's default, not the designers' rule.
 - **The CPArti copies stay out of git** (its repository states no licence; ignored since 2026-12-03).
 
+- 2026-12-27, **a test is weighed against the time it costs** (the performance session had queued a whole mainboard, two and a half hours, to prove the pairs' checkpoint, which five bench boards with pairs already proved in
+  minutes each). The user: "we have other, way faster boards that should prove this, and i do not see what adding another 2 1/2 hour test would prove more", and in general: "we are trying to reduce time waiting for tests. Not
+  everything needs to be proven by a set of mainboard runs. If needed do, but weight gain of the test against costs in time." So: before a run of more than about half an hour, say what it shows that the fast boards do not; a change
+  that must leave the routing as it was is proven by the bench's sessions, byte for byte; and neither a merge nor the next step waits for a confirmation beyond that.
+
 ## The router's behaviour
 
 - **Widths** (2026-11-22): "Trace widths cannot be reduced except as defined earlier, as a single trace to a single

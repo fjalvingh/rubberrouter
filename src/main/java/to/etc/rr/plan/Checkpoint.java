@@ -47,6 +47,11 @@ import to.etc.rr.util.Plain;
  * <p>A run makes several routings (the pairs laid alone first, then the rest; the pairs that failed
  * laid again): they are numbered in the order the run makes them, which is the same every time.
  * Each variant of each routing has a file of its own, replaced at each checkpoint.
+ *
+ * <p>A run that lays its pairs alone first ({@code PairsFirst}) also writes, once, what that stage
+ * left ({@link #writePairs}). A run that goes on takes it up and does not lay the pairs again; and a
+ * run that starts from the beginning may be told to take another run's ({@link Run#pairsFrom}): a
+ * run that tries a change which leaves the pairs as they were then begins where its routing differs.
  */
 public final class Checkpoint {
   private Checkpoint() {}
@@ -83,6 +88,13 @@ public final class Checkpoint {
     /** A digest of the board (and its KiCad project). */
     public final String board;
 
+    /**
+     * A directory of checkpoints to take the pairs as laid alone from ({@link #loadPairs}), though
+     * the run starts from the beginning and whatever its settings or program; null: only a run that
+     * goes on takes them, from {@link #from}.
+     */
+    public Path pairsFrom;
+
     private int routings;
 
     /**
@@ -105,6 +117,14 @@ public final class Checkpoint {
     /** A stopped run's checkpoints, to go on from: written to and taken up from {@code dir}. */
     public static Run goOn(Path dir, int every, String args, String board) {
       return new Run(dir, every, dir, true, args, board);
+    }
+
+    /**
+     * Sets how many routings the run has made: of a run that took its pairs up, as many as the run
+     * that laid them had made then, so that the routings that follow have the numbers they had there.
+     */
+    public synchronized void routings(int made) {
+      routings = made;
     }
 
     /** The next routing of the run, on maps as printed ({@code Router.print}). */
@@ -169,6 +189,107 @@ public final class Checkpoint {
    * other}, if not null, what was another in the run that wrote it (the program, settings, classes).
    */
   public record Taken(Loop loop, Repair repair, String other) {}
+
+  /**
+   * The pairs as a run laid them alone, taken up: {@code kept} what {@link #writePairs} was given,
+   * {@code routings} how many routings that run had made then, {@code file} where it was read, and
+   * {@code said} what to say of it in the report ("" for the run's own, gone on from).
+   */
+  public record Pairs(Object kept, int routings, Path file, String said) {}
+
+  private static final String PAIRS_MAGIC = MAGIC + ", the pairs";
+
+  /** Where {@code run} writes what its pairs laid alone left; null if it writes no checkpoints. */
+  public static Path pairsFile(Run run) {
+    return run.dir == null ? null : run.dir.resolve("pairs.ckpt");
+  }
+
+  /**
+   * Writes what the pairs laid alone left for the rest of the run ({@code kept}: plain data, see
+   * {@link Plain}), with how many routings the run has made.
+   */
+  public static void writePairs(Run run, Object kept) {
+    long t0 = System.nanoTime();
+    Path file = pairsFile(run);
+    Path part = file.resolveSibling(file.getFileName() + ".part");
+    try {
+      Files.createDirectories(run.dir);
+      try (OutputStream os = Files.newOutputStream(part);
+          DataOutputStream data = new DataOutputStream(new BufferedOutputStream(os, 1 << 20))) {
+        data.writeUTF(PAIRS_MAGIC);
+        data.writeUTF(run.program);
+        data.writeUTF(run.settings);
+        data.writeUTF(run.board);
+        synchronized (run) {
+          data.writeInt(run.routings);
+        }
+        new Plain.Out(data).write(kept);
+      }
+      Files.move(part, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      System.err.printf(
+          java.util.Locale.ROOT, "checkpoint: the pairs as laid alone: %.1f MB in %.1f s%n", Files.size(file) / 1e6, (System.nanoTime() - t0) / 1e9);
+    } catch (IOException e) {
+      throw new UncheckedIOException("the checkpoint " + file + " could not be written", e);
+    }
+  }
+
+  /**
+   * The pairs as an earlier run laid them alone, if {@code run} takes them up: from {@link
+   * Run#pairsFrom} if that is given (it must have them; only the board must be the same, and what
+   * differs is said), else from the checkpoints the run goes on from, if they have them (as strict as
+   * the run is: {@link Run#strict}). Null: the run lays its pairs itself.
+   */
+  public static Pairs loadPairs(Run run) {
+    Path dir = run.pairsFrom != null ? run.pairsFrom : run.from;
+    if (dir == null) {
+      return null;
+    }
+    Path file = dir.resolve("pairs.ckpt");
+    if (!Files.exists(file)) {
+      if (run.pairsFrom != null) {
+        throw new to.etc.rr.board.BadInput(
+            file + ": no such checkpoint (a run writes it, with --checkpoints, when its pairs are laid and it goes on to the rest)");
+      }
+      return null;
+    }
+    boolean strict = run.pairsFrom == null && run.strict;
+    try (InputStream is = Files.newInputStream(file);
+        DataInputStream data = new DataInputStream(new BufferedInputStream(is, 1 << 20))) {
+      if (!PAIRS_MAGIC.equals(data.readUTF())) {
+        throw new to.etc.rr.board.BadInput(file + " is not a checkpoint of the pairs this program reads");
+      }
+      String program = data.readUTF();
+      String settings = data.readUTF();
+      String board = data.readUTF();
+      if (!board.equals(run.board)) {
+        throw new to.etc.rr.board.BadInput(file + " is of another board");
+      }
+      List<String> other = new ArrayList<>();
+      if (!program.equals(run.program)) {
+        other.add("another program");
+      }
+      other.addAll(differences(settings, run.settings));
+      int routings = data.readInt();
+      Plain.In in = new Plain.In(data);
+      Object kept = in.read();
+      for (String c : in.changes()) {
+        other.add("class " + c);
+      }
+      if (strict && !other.isEmpty()) {
+        throw new to.etc.rr.board.BadInput(file + " is of another run: " + String.join("; ", other));
+      }
+      System.err.println(
+          "checkpoint: the pairs taken up as laid alone, from " + file
+              + (other.isEmpty() ? "" : ", another run: " + String.join("; ", other)));
+      String said =
+          run.pairsFrom == null && other.isEmpty()
+              ? ""
+              : ", in " + (other.isEmpty() ? "an earlier run" : "another run") + ", whose checkpoint this one took them from";
+      return new Pairs(kept, routings, file, said);
+    } catch (IOException e) {
+      throw new UncheckedIOException("the checkpoint " + file + " could not be read", e);
+    }
+  }
 
   /** Whether {@code ctx} writes checkpoints. */
   public static boolean writes(Context ctx) {
