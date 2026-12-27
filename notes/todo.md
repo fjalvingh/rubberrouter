@@ -383,7 +383,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
 - **Now:** `we.pairs.channelVias` (off): both vias and their traces to the pins are placed with the end. Pairs alone, suite and bench are good.
-- **Next:** a whole mainboard with it on: is J1603-13 (GND), left without a place for its via, joined by its trace, and is no more open than before? Then the default.
+  The whole mainboard, seed 0: J1603-13 (GND) is joined, but 13 open for 7 and per variant 173 for 127.
+- **Next:** seeds 3 and 4 with it on, against the baseline of 2026-12-27; if they lose too, why, before anything is taken out. Not a default until then. (Its number is taken twice: `main` has another T90, the search loop in Rust; this one gets a new number at the merge.)
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
 ## 4. Lower
