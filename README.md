@@ -68,7 +68,8 @@ KiCad 10 plugin (`rubberrouter-kicad-0.1.0.zip`, installed with the Plugin and C
 
 ## Building
 
-Java 25 (see [what you need](https://etc.to/software/rubberrouter/using/#what-you-need)).
+Java 25 (see [what you need](https://etc.to/software/rubberrouter/using/#what-you-need)); Gradle fetches a matching
+toolchain by itself to build with.
 
 ```
 ./gradlew installDist                  # build/install/rr/bin/rr
@@ -78,6 +79,26 @@ Java 25 (see [what you need](https://etc.to/software/rubberrouter/using/#what-yo
 ```
 
 How to run it, and what it does with a board: [Using the router](https://etc.to/software/rubberrouter/using/).
+
+### The KiCad plugin
+
+```
+./gradlew fatJar
+python3 kicad-plugin/package.py        # build/kicad-plugin/rubberrouter-kicad-0.1.0.zip, the jar inside it
+```
+
+Install that zip as [the plugin's page](https://etc.to/software/rubberrouter/using/kicad-plugin/#installing) says.
+
+To work on the plugin itself, link its folder into KiCad's plugin folder instead (on Linux), with the router's jar in
+its `jar` folder:
+
+```
+ln -s "$PWD/kicad-plugin/rubberrouter" ~/.local/share/kicad/10.0/scripting/plugins/rubberrouter
+mkdir -p kicad-plugin/rubberrouter/jar && cp build/libs/rr-0.1.0-all.jar kicad-plugin/rubberrouter/jar/
+```
+
+Then **Tools → External Plugins → Refresh Plugins** in the PCB editor. What each file is:
+[`kicad-plugin/README.md`](kicad-plugin/README.md).
 
 ## Tests
 

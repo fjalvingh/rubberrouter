@@ -27,24 +27,11 @@ It needs Java 25 or later; the router itself comes with it.
 !w Release 0.1.0 is for testing and experimenting only: check what the router lays with KiCad's design rule
 !w check before a board is made.
 
-Take `rubberrouter-kicad-0.1.0.zip` from [the releases page](https://github.com/fjalvingh/rubberrouter/releases), or build the package yourself:
+1. Download `rubberrouter-kicad-0.1.0.zip` from [the releases page](https://github.com/fjalvingh/rubberrouter/releases).
+2. In KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip.
 
-```
-./gradlew fatJar
-python3 kicad-plugin/package.py        # writes build/kicad-plugin/rubberrouter-kicad-0.1.0.zip
-```
-
-Then in KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip. The three buttons
-appear in the PCB editor (if they do not, **Tools → External Plugins → Refresh Plugins**, or start the editor
-again).
-
-To work on the plugin itself, link its folder into KiCad's plugin folder instead, on Linux:
-
-```
-ln -s "$PWD/kicad-plugin/rubberrouter" ~/.local/share/kicad/10.0/scripting/plugins/rubberrouter
-```
-
-put the router's jar in its `jar` folder (or name the jar at **Override router jar** in the dialog), and refresh the plugins.
+The three buttons appear in the PCB editor. If they do not, choose **Tools → External Plugins → Refresh
+Plugins**, or start the editor again.
 
 ## Routing a board
 

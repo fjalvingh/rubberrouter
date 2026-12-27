@@ -1,7 +1,8 @@
 # RubberRouter for KiCad
 
 The KiCad plugin: routes the board open in the PCB editor with RubberRouter and imports the traces. How to
-install and use it: `docs/using/kicad-plugin/index.md` (also on the website).
+install and use it: `docs/using/kicad-plugin/index.md` (also on the website); how to build it, or to run it from
+this folder: "Building" in the repository's `README.md`.
 
 - `rubberrouter/`: the plugin as KiCad loads it. `plugin.py` (the two action plugins, routing and notes, and
   the routing's dialogs, inside the editor), `notes.py` (the window of notes: the router's notes on its

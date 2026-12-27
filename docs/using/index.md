@@ -26,7 +26,6 @@ placed, as a start for the routing.
 
 - **Java 25** or later. The program runs with whatever `java` is on the path or in `JAVA_HOME`; an older one
   stops at once with `UnsupportedClassVersionError ... class file version 69.0`. Point `JAVA_HOME` at a Java 25.
-  (Gradle fetches a matching toolchain by itself to build with.)
 - **Memory**: a small board routes in a few hundred MB; a large one with a big BGA wants 8 GB or more, about
   2 GB for each variant routed at once (see [large boards](long-runs/index.md)).
 - **KiCad 10** for the plugin. The command line and the window need no KiCad at all, but they do better with
@@ -65,7 +64,7 @@ rr                                                   # the window
 rr --app board.dsn                                   # the window with a board open
 rr --app board.dsn --ses board.ses                   # ... routing it, bringing the routing back to board.ses
 rr --self-test board.dsn [--ses out.ses] [--screenshot out.png]
-java -jar build/libs/rr-0.1.0-all.jar board.dsn      # the same without the start script
+java -jar rr-0.1.0-all.jar board.dsn                 # the same without the start script
 ```
 
 `rr --help` lists every option, `rr --version` prints the version. The options are explained in [the
