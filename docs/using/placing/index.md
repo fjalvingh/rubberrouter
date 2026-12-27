@@ -14,10 +14,11 @@ together by the nets between them, with room left for the traces. From KiCad it 
 !w 
 !w It is newer than release 0.1.0: build the program and the plugin from the source to have it.
 
-![A board with only its connectors and mounting holes placed, the other 54 parts lying beside it.](placing-before.png)
-![The same board after the placing, which took a second and a half: every part has a place, clear of the others and of the edge.](placing-after.png)
+![Before: the green board on the left has only its connectors and mounting holes in place; the other 54 parts, with an orange edge, lie beside it.](placing-before.svg)
 
-![That placement routed: all 396 connections, with 288 vias. The designer's own placement of this board routes completely too, with 274.](placing-routed.svg)
+![After: the same board a second and a half later. The 54 parts (orange edge) each have a place, clear of the others and of the board's edge; the connectors (grey edge) stayed where they were.](placing-after.svg)
+
+![Then routed: the same placement with its traces, red on the top and blue on the bottom; no trace may enter the dark red areas. All 396 connections, with 288 vias. The designer's own placement of this board routes completely too, with 274.](placing-routed.svg)
 
 [TOC hierarchy]
 
