@@ -217,6 +217,11 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
 
 ## The next node's rows of the map read ahead in the search (T72; 2026-12-27)
 
+- **A gate's four values as one row for the search** (an experiment, no switch in `main`): `cap`, `load`, `hist` and `count` of a gate copied side by side into one array of the state, which the search read in place of the four, the copy
+  kept at each of the sixteen places that write them and checked against the arrays by the search where assertions are on; no result changes. One lone mainboard variant on pere's fast cores: 370.0 s with it, 365.5 s without (two
+  passes). Sixteen variants at once: with it and the half-edge's record 461 s a variant against 476 s, of which the record alone is 1.3 %: under 2 % is the row's. Taken out for what it costs: a write of one of the four that forgets the
+  copy is a wrong price in a search, and only the tests' assertions would say so. Making the row the only place the four live would end that, and is some forty writes and every reader for the same 2 %. Never committed;
+  `runs/day27/b-rowtr.patch` (both layouts, against 3617e61), the runs `runs/day27/ab-row`, `ab8-rowtr`, `ab8-tr`, in the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`; `20-days-from-2026-12-26.md`, 2026-12-27, 15:25.
 - **A read made one step early** (an experiment, no switch in `main`): the counters say the search waits for memory when it takes a node, at the first read of that node's rows of the map's tables (`Kernel.astar`, 27 % of the reads that go past
   the last cache). After a node is taken off the heap the next one stands at the heap's top, so its rows (`tr`, `trN`, `count`) were read there, for the wait to overlap with the work on the node taken; no result changes. One lone mainboard
   variant each, side by side on pere's fast cores, the main negotiation's rounds 0 to 15 (`speed/ab.sh`): 374 s with it, 370 s without; reads past the last cache 0.39 a 1000 instructions with it, 0.35 without; the share of the capacity that
