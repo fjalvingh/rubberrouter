@@ -217,6 +217,24 @@ public final class PlanarMap {
   /** Midpoint-to-midpoint length of each transition, {@code trLen[2*h + j]}. */
   public double[] trLen;
 
+  /**
+   * What the search reads of a half-edge, in one place: {@link #trN}, {@link #tr} and {@link
+   * #trLen} side by side, {@code trs[(2*h + j) * TR + f]}: exit edge b (-1: no such transition, and
+   * none after it), next half-edge, triangle, {@code corner local index | 4 if the corner is the
+   * u-end of e | 8 if it is the u-end of b}, and the length's bits in two halves ({@link
+   * #trsLength}). The search takes a node off its heap and asks all of this of the node's half-edge,
+   * which may be anywhere on the board: as three tables that is three places in memory, as one
+   * record it is one. Written by {@link #transitions} with the tables, which stay what everything
+   * else reads. (The search checks the record against the tables where assertions are on, as in
+   * the tests.)
+   */
+  public int[] trs;
+
+  /** The length of the transition at {@code o} of {@link #trs}, as {@link #trLen} has it, bit for bit. */
+  public static double trsLength(int[] trs, int o) {
+    return Double.longBitsToDouble(((long) trs[o + 5] << 32) | (trs[o + 4] & 0xffffffffL));
+  }
+
   /** Edges changed since the transitions were last brought up to date. */
   public Set<Integer> stale = new HashSet<>();
 
@@ -332,6 +350,7 @@ public final class PlanarMap {
     m.trN = trN.clone();
     m.tr = tr.clone();
     m.trLen = trLen.clone();
+    m.trs = trs.clone();
     m.dear = dear;
     m.dearFree = dearFree;
     m.dirAxis = dirAxis;
@@ -765,6 +784,10 @@ public final class PlanarMap {
     trN = new int[room];
     tr = new int[room * 2 * TR];
     trLen = new double[room * 2];
+    trs = new int[room * 2 * TR];
+    for (int h = 0; h < room; h++) {
+      trs[2 * h * TR] = -1;
+    }
     for (int h = 0; h < 2 * numEdges; h++) {
       transitions(h);
     }
@@ -796,6 +819,7 @@ public final class PlanarMap {
     int side = h & 1;
     int t = edgeT[2 * e + side];
     trN[h] = 0;
+    trs[2 * h * TR] = -1;
     if (t < 0) {
       return;
     }
@@ -823,9 +847,19 @@ public final class PlanarMap {
       tr[o + 4] = c == edgeV[2 * e] ? 1 : 0;
       tr[o + 5] = c == edgeV[2 * b] ? 1 : 0;
       trLen[2 * h + n] = length;
+      long bits = Double.doubleToRawLongBits(length);
+      trs[o] = b;
+      trs[o + 1] = nxt;
+      trs[o + 2] = t;
+      trs[o + 3] = k | tr[o + 4] << 2 | tr[o + 5] << 3;
+      trs[o + 4] = (int) bits;
+      trs[o + 5] = (int) (bits >>> 32);
       n++;
     }
     trN[h] = n;
+    if (n < 2) {
+      trs[(2 * h + n) * TR] = -1;
+    }
   }
 
   public int sharedVertex(int e1, int e2) {
@@ -892,6 +926,11 @@ public final class PlanarMap {
       trN = Arrays.copyOf(trN, 2 * cap);
       tr = Arrays.copyOf(tr, 2 * cap * 2 * TR);
       trLen = Arrays.copyOf(trLen, 2 * cap * 2);
+      int had = trs.length;
+      trs = Arrays.copyOf(trs, 2 * cap * 2 * TR);
+      for (int o = had; o < trs.length; o += 2 * TR) {
+        trs[o] = -1;
+      }
     }
     if (t0 + nt > triV.length / 3) {
       int cap = Math.max(t0 + nt, triV.length / 3 + triV.length / 12 + 128);
@@ -926,6 +965,8 @@ public final class PlanarMap {
       edgeChanged[e] = 0;
       trN[2 * e] = 0;
       trN[2 * e + 1] = 0;
+      trs[4 * e * TR] = -1;
+      trs[(4 * e + 2) * TR] = -1;
     }
     for (int t = t0; t < t0 + nt; t++) {
       for (int k = 0; k < 3; k++) {
