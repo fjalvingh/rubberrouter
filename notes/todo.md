@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T90**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T91**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
@@ -13,7 +13,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T78** (its last point: `endZone`), **T68** (going), **T63** (its mainboards going, before T18's: the user, 2026-12-26), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
@@ -141,16 +141,18 @@ Each is judged by runs on the old boards and the new.
 
 ### T72. Why a mainboard run costs half as much computing again
 
-- **Another session does this one** (the user, 2026-12-26: "We will do t72 by a different session"); it is not in the order above.
+- **Another session does this one** (the user, 2026-12-26: "We will do t72 by a different session"; since 2026-12-27 the session `rr-performance`); it is not in the order above.
 - **What:** the same board and seed took 88 700 s of computing on 2026-12-23 and 138 300 s in T63's set on 2026-12-24; the tests take days, so this matters (the
-  user, 2026-12-24).
-- **Now:** mostly the collector: Java's own choice marks the heap over and over on a board that fills it. The parallel collector hardly costs anything;
-  `tools/run_board.sh` uses it, the mainboard in 12 GB (the user, 2026-12-24). It saves computing, not the time of a run that has cores to spare.
-- **Next:** how many runs at once make a set quickest now (four variants at once cost each 1.3 to 1.4 times its time alone, eight 1.6, by the machine: the journal, 2026-12-26, 21:10); the rest of the difference, if any is left; the plugin and `bench.Perturb` (pauses in little memory
-  not measured). The performance session's findings of 2026-12-26 on where the time goes (`t9.repSettle`, heat 4, the settle in the repair rounds) are to be read into this
-  (`20-days-from-2026-12-26.md`, 13:06).
+  user, 2026-12-24). What counts is the speed of the tests (the user, 2026-12-27): memory low enough for three runs at heat 8.
+- **Now:** the parallel collector (`tools/run_board.sh`, the mainboard in 12 GB) took most of it. The search's two table commits take a fifth to a third off a mainboard variant where runs compete for memory, which is
+  how a set is run; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. The map's log is packed (a variant holds two fifths less) and the heap picks its smaller child without a
+  branch (2 %). All of it gives the same sessions. Read ahead in the search gained nothing (`tried.md`).
+- **Next:** the trial of three whole mainboards at heat 8 (chatelet, `rr-perf/c-heat8/runs/heat8`): what a run holds at its end, what a whole set takes with the repair in it; then how the sets are run. The count of
+  the repair's tries made again with nothing changed around them (the mainboard's is running; km11g-small: half of `replan`'s, few of `unvia`'s). After those: the map's `tr` table (a quarter of the reads that go
+  to memory), `Paths.locate` and `Kernel.viaPoints` by line. Changes of the routing (a first bound for a find's searches, the third and fourth change of layer: R32, R26) come last (the user, 2026-12-27).
 - **Done when:** how the sets are run (how many at once, heap, heat) follows from it.
-- **See:** `18-review-3.md` 2026-12-24, 16:00.
+- **See:** `18-review-3.md` 2026-12-24, 16:00; `20-days-from-2026-12-26.md`, 13:06, 21:10, "the speed of a run" and 2026-12-27 "the speed of a set of tests"; the findings R1 to R34 (`runs/day26/runtime/findings.md` of the worktree
+  `abstract-mapping-shell`, not in git); the day's runs and scripts: `runs/day27/` of the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`.
 
 ## 2. After those, or in between
 
@@ -378,6 +380,16 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** the mainboard's pictures show pairs whose traces run past their vias, as they were laid until 2026-12-27 (`we.pairs.viaEnd`, the default since; mended).
 - **Next:** from the first whole mainboard at the defaults with it: `pcie-pairs.svg`, `eth-pairs.svg`, and the mainboard's of `docs/examples/`.
 - **See:** `20-days-from-2026-12-26.md`, "a pair's trace ran past its via"; the commands: `tools/pictures/README.md`.
+
+### T90. The search's loop in Rust, measured against the Java
+
+- **What:** the user, 2026-12-27: "I'd like to at least measure the Rust solution on the largest performance hog at some time." Not a rewrite: the constant factor of the one loop that takes most
+  of a run (`Kernel.astar` with its heap and `Kernel.viaPoints`), so that the question of the language is answered by a figure.
+- **Now:** not begun. The counters say what limits the loop in Java: on pere's fast cores a third of the capacity waits for memory and a quarter is mispredicted branches (the journal, 2026-12-27),
+  which a language does not change; what it can change is the bounds checks and the code around them.
+- **Next:** after the layout work of T72 (it changes what the loop reads). Record the searches of a mainboard stage (the map's tables, each query, each answer); the same loop in Rust over the same
+  tables; both timed on the recorded queries, alone and several at once, the answers compared to the bit.
+- **Done when:** the factor is known for the mainboard's searches, alone and at 12 and 24 at once.
 
 ## 4. Lower
 

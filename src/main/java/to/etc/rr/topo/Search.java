@@ -95,12 +95,22 @@ public final class Search {
   public record Found(Route route, Reach reach, boolean none) {}
 
   /**
-   * What a search reached on the way to its goal: per triangle, the cost of getting to its middle
-   * cell (the part no wire has cut off, where a via site would go; infinity = not reached), and how
-   * to get there.
+   * What a search reached on the way to its goal: for each triangle whose middle cell it got to
+   * (the part no wire has cut off, where a via site would go), the cost of getting there, and how
+   * to get there. Only the triangles reached are kept, in order of triangle: a search reaches a
+   * small part of a layer.
    */
   public static final class Reach {
-    public final double[] best;
+    /** The triangles reached, in order of triangle. */
+    public final int[] tris;
+
+    /** For each of {@link #tris}: the cost of getting to its middle cell. */
+    public final double[] cost;
+
+    /**
+     * For each of {@link #tris}: the node at which it was reached, as its place in the search's
+     * tables (-2 - i: seed i itself).
+     */
     private final int[] node;
 
     /** Pad of the wire's net that was reached -> (cost, node). */
@@ -109,27 +119,40 @@ public final class Search {
     private final PlanarMap pmap;
     private final TopoState state;
     private final boolean relaxed;
-    private final int[] touched;
+
+    /**
+     * The search's tables as far as it filled them ({@link Kernel.Workspace#node}, {@code parent},
+     * {@code parentTr}): per place the node there, where the search came from and how.
+     */
+    private final int[] nodeOf;
+
     private final int[] parent;
     private final byte[] parentTr;
-    private int[] at;
 
-    Reach(PlanarMap pmap, TopoState state, boolean relaxed, double[] best, int[] node, int[] touched,
+    Reach(PlanarMap pmap, TopoState state, boolean relaxed, int[] tris, double[] cost, int[] node, int[] nodeOf,
         int[] parent, byte[] parentTr, Map<Integer, PadReach> pads) {
-      this.best = best;
+      this.tris = tris;
+      this.cost = cost;
       this.node = node;
       this.pads = pads;
       this.pmap = pmap;
       this.state = state;
       this.relaxed = relaxed;
-      this.touched = touched;
+      this.nodeOf = nodeOf;
       this.parent = parent;
       this.parentTr = parentTr;
     }
 
+    /** The cost of getting to the middle cell of triangle t (infinity: not reached). */
+    public double best(int t) {
+      int i = Arrays.binarySearch(tris, t);
+      return i < 0 ? Double.POSITIVE_INFINITY : cost[i];
+    }
+
     /** The node at which the middle of triangle t was reached (-1: not; -2 - i: seed i itself). */
     public int node(int t) {
-      return node[t];
+      int i = Arrays.binarySearch(tris, t);
+      return i < 0 ? -1 : node[i];
     }
 
     /**
@@ -137,7 +160,8 @@ public final class Search {
      * if there is none that could be inserted.
      */
     public Route routeTo(int t) {
-      return back(node[t], best[t]);
+      int i = Arrays.binarySearch(tris, t);
+      return i < 0 ? null : back(node[i], cost[i]);
     }
 
     /** The way to a pad of the wire's net that the search reached. */
@@ -153,36 +177,8 @@ public final class Search {
       if (X_CATCHUP) {
         pmap.catchUp(); // (the transitions are read below, and only a search brings them up to date)
       }
-      if (at == null) { // where each node the search touched stands in its record
-        int max = 0;
-        for (int t : touched) {
-          max = Math.max(max, t);
-        }
-        at = new int[max + 1];
-        for (int i = 0; i < touched.length; i++) {
-          at[touched[i]] = i;
-        }
-      }
-      int[] where = at;
-      return read(pmap, state, n0, new Parents() {
-        @Override
-        public int parent(int n) {
-          return parent[where[n]];
-        }
-
-        @Override
-        public int how(int n) {
-          return parentTr[where[n]];
-        }
-      }, cost, relaxed);
+      return read(pmap, state, n0, nodeOf, parent, parentTr, cost, relaxed);
     }
-  }
-
-  /** How the search led to a node: its parent, and which transition (or {@link Kernel#THROUGH}). */
-  interface Parents {
-    int parent(int node);
-
-    int how(int node);
   }
 
   /** What a search is asked besides its pads, each with its default. */
@@ -601,46 +597,32 @@ public final class Search {
           w.own[e] = k + 1;
         }
       }
-      Arrays.fill(w.best, 0, pmap.numTriangles, Double.POSITIVE_INFINITY);
-      Arrays.fill(w.bestNode, 0, pmap.numTriangles, -1);
       Kernel.astar(pmap, state, q, w);
       int goal = w.goal;
       if (goal >= 0) {
         none = false;
-        int[] parent = w.parent;
-        byte[] parentTr = w.parentTr;
-        found = read(pmap, state, goal, new Parents() {
-          @Override
-          public int parent(int nd) {
-            return parent[nd];
-          }
-
-          @Override
-          public int how(int nd) {
-            return parentTr[nd];
-          }
-        }, w.cost, relaxed);
+        found = read(pmap, state, goal, w.node, w.parent, w.parentTr, w.cost, relaxed);
       }
       if (o.reach) {
-        int nt = w.nTouched;
-        int[] idx = Arrays.copyOf(w.touched, nt);
-        int[] par = new int[nt];
-        byte[] ptr = new byte[nt];
-        for (int i = 0; i < nt; i++) {
-          par[i] = w.parent[idx[i]];
-          ptr[i] = w.parentTr[idx[i]];
-        }
+        int nt = w.used;
+        int[] idx = Arrays.copyOf(w.node, nt);
+        int[] par = Arrays.copyOf(w.parent, nt);
+        byte[] ptr = Arrays.copyOf(w.parentTr, nt);
         Map<Integer, PadReach> reached = new LinkedHashMap<>();
         for (int k = 0; k < pads.size(); k++) {
           if (ownNode[k] >= 0) {
             reached.put(pads.get(k), new PadReach(ownCost[k], ownNode[k]));
           }
         }
-        seen = new Reach(pmap, state, relaxed, Arrays.copyOf(w.best, pmap.numTriangles),
-            Arrays.copyOf(w.bestNode, pmap.numTriangles), idx, par, ptr, reached);
+        int nr = w.countReached(pmap.numTriangles);
+        int[] tris = new int[nr];
+        double[] cost = new double[nr];
+        int[] node = new int[nr];
+        w.readReached(pmap.numTriangles, tris, cost, node);
+        seen = new Reach(pmap, state, relaxed, tris, cost, node, idx, par, ptr, reached);
       }
     } finally {
-      w.reset();
+      w.resetReached();
       for (int e : own.rideAt()) {
         w.ride[e] = 0;
       }
@@ -652,9 +634,10 @@ public final class Search {
   }
 
   /**
-   * The route that ends at {@code node}. {@code parents} gives its parent and how it led here
-   * (which transition, or {@link Kernel#THROUGH}); a parent below zero ends the walk: -1 at a pad
-   * edge, -2 - i at seed i. A route that came through pads of its net is returned as its last
+   * The route that ends at the node at place {@code at} of the search's tables. {@code nodeOf}
+   * gives the node at a place (half-edge * 16 + its place on the gate), {@code parent} the place
+   * the search came from and {@code parentTr} how it led here (which transition, or {@link
+   * Kernel#THROUGH}); a parent below zero ends the walk: -1 at a pad edge, -2 - i at seed i. A route that came through pads of its net is returned as its last
    * piece, with the pieces before it as its {@code lead}.
    *
    * <p>null if a piece crosses a gate twice. Such a route runs along one side of a wire, round its
@@ -662,15 +645,18 @@ public final class Search {
    * in the way. No other route is looked for: the next cheapest go round by the same wire, further
    * out.
    */
-  static Route read(PlanarMap pmap, TopoState state, int node, Parents parents, double cost, boolean relaxed) {
+  static Route read(
+      PlanarMap pmap, TopoState state, int at, int[] nodeOf, int[] parent, byte[] parentTr, double cost,
+      boolean relaxed) {
     double[] mids = pmap.edgeMid;
     List<Route> pieces = new ArrayList<>();
     List<Step> rev = new ArrayList<>();
     Set<Integer> blocking = new TreeSet<>();
     int prev;
     while (true) {
-      prev = parents.parent(node);
-      int j = parents.how(node);
+      int node = nodeOf[at];
+      prev = parent[at];
+      int j = parentTr[at];
       if (prev < 0 || j == Kernel.THROUGH) { // where this piece starts: on the edge of a pad
         rev.add(new Step((node >> 4) >> 1, -1, -1, node & 15));
         int n = rev.size();
@@ -697,14 +683,15 @@ public final class Search {
           break;
         }
       } else {
-        int he = prev >> 4;
+        int before = nodeOf[prev];
+        int he = before >> 4;
         int o = (2 * he + j) * PlanarMap.TR;
         int t = pmap.tr[o + 2];
         int k = pmap.tr[o + 3];
         rev.add(new Step((node >> 4) >> 1, t, k, node & 15));
         if (relaxed) {
           int e = he >> 1;
-          int p = prev & 15;
+          int p = before & 15;
           var wires = state.gateOrder.get(e);
           int len = wires.size();
           boolean reversed = pmap.triV[3 * t + k] != pmap.edgeV[2 * e];
@@ -717,7 +704,7 @@ public final class Search {
           }
         }
       }
-      node = prev;
+      at = prev;
     }
     Route last = pieces.get(0);
     last.cost = cost;

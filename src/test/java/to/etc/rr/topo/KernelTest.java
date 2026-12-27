@@ -7,6 +7,46 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class KernelTest {
+  /**
+   * A half-edge gets its places once in a search, one block after the other, each at infinite
+   * cost; in the next search, which begins the tables anew, what an earlier search left for a
+   * half-edge is not taken for this search's, whatever stands at that place now.
+   */
+  @Test
+  void aHalfEdgeGetsItsPlacesAnewInEverySearch() {
+    Kernel.Workspace w = new Kernel.Workspace();
+    w.ensure(40, 10);
+    Random r = new Random(5L);
+    for (int search = 0; search < 200; search++) {
+      w.used = 0;
+      int[] at = new int[80];
+      int[] wires = new int[80];
+      Arrays.fill(at, -1);
+      int given = 0;
+      for (int step = 0; step < 60; step++) {
+        int h = r.nextInt(80);
+        if (at[h] < 0) {
+          wires[h] = r.nextInt(Kernel.SLOTS);
+        }
+        int b = w.base(h, wires[h]);
+        if (at[h] < 0) {
+          assertEquals(given, b, "a new block follows the last");
+          at[h] = b;
+          given += wires[h] + 1;
+          for (int p = 0; p <= wires[h]; p++) {
+            assertEquals(Double.POSITIVE_INFINITY, w.g[b + p], 0.0);
+            assertEquals(h * Kernel.SLOTS + p, w.node[b + p]);
+            w.g[b + p] = 1000.0 * search + h; // (as a search writes a cost)
+          }
+        } else {
+          assertEquals(at[h], b, "the same block again");
+          assertEquals(1000.0 * search + h, w.g[b], 0.0, "and what the search wrote there is kept");
+        }
+        assertEquals(given, w.used);
+      }
+    }
+  }
+
   /** The search from the table of steps gives the index the halving gives, for any value. */
   @Test
   void searchSortedFromTheTableIsTheHalving() {

@@ -45,6 +45,11 @@ Under way on 2026-12-26:
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
 - **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
   `rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`, `rr-lasttry` are gone; the run folders of the first five are `runs/from-rr-tNN`.
+- **The speed of a set of tests (T72, the session `rr-performance`; 2026-12-27):** on the branch `worktree-drifting-spinning-beaver` (clone `rr-1`), with `main` at b23b4c6 merged in and the whole check passed on that tree (583 tests, the
+  bench byte for byte, KiCad as recorded): the search's two table commits (320cd8c, 0b361dc), the map's log packed (a variant holds 42 % less: four mainboard variants 6.04 GB to 3.49 GB at their third repair round) and the heap's
+  choice of the smaller child without a branch (2 %). All speed only. Measured on the mainboard's main negotiation, three runs at once: 31 % less time a variant on pere and 21 % on chatelet at heat 4; three runs at heat 8 take 0.72
+  (pere) and 0.61 (chatelet) of the time of two heats of four. **Running:** three whole mainboards at heat 8 with it (chatelet, `rr-perf/c-heat8/runs/heat8`, seeds 0, 3, 4, 16 GB each): what a run holds at its end and what a whole
+  set takes; they are `main`'s routing at its defaults with `we.pairs.viaEnd`. The journal, 2026-12-27 "the speed of a set of tests".
 - **In `main` since 2026-12-26, 20:43:** the performance session's five speed-only commits (merged; the whole check: 578 tests, the bench byte for byte; the first four 9.6 % less time on a one-variant mainboard).
   `Paths.java` and `Context.java` meet `../rr-t18` there. A run goes on from its checkpoints with the jar that wrote them.
 - `main` is ahead of the remote (from bb885cc on: the plugin's export fix, `lastTry` the default, T68, the comparison page with fifteen boards, the speed commits), **not pushed**; `docs/` changed: after the push the site wants the

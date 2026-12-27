@@ -356,8 +356,8 @@ public final class PlanarMap {
     for (Sites.LogEntry entry : siteLog) {
       if (entry instanceof Sites.DeleteEntry d) {
         entry =
-            new Sites.DeleteEntry(of.apply(d.site()), d.slot(), d.spokes(), d.holeXy(), d.edges(), d.tris(),
-                d.outer(), d.nbrs(), d.claimed(), d.gained());
+            new Sites.DeleteEntry(of.apply(d.site()), d.slot(), d.spokes(), d.holeXy(), d.edges(), d.widths(),
+                d.tris(), d.outer(), d.nbrs(), d.claimed(), d.gained());
       }
       m.siteLog.add(entry); // (entries are not changed once logged)
     }

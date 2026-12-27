@@ -51,7 +51,7 @@ import to.etc.rr.util.Plain;
 public final class Checkpoint {
   private Checkpoint() {}
 
-  private static final String MAGIC = "rr checkpoint 5";
+  private static final String MAGIC = "rr checkpoint 6";
 
   private static final int IN_NEGOTIATION = 0;
   private static final int IN_REPAIR = 1;

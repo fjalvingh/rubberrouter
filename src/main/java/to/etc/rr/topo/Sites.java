@@ -74,15 +74,8 @@ public final class Sites {
     }
   }
 
-  /** Every table of an edge. */
-  public record EdgeRow(int u, int v, int t0, int t1, int kind, int owner, double width) {}
-
   /** Every table of a triangle. */
   public record TriRow(int[] verts, int[] edges, int[] nbrs) {}
-
-  public record TriAt(int tri, TriRow row) {}
-
-  public record EdgeAt(int edge, EdgeRow row) {}
 
   /** The triangles an edge had. */
   public record EdgeTris(int edge, int t0, int t1) {}
@@ -92,8 +85,6 @@ public final class Sites {
 
   /** A spoke {@code edge} given to (or taken from) the site of pad {@code sitePad}. */
   public record Claim(int sitePad, int edge) {}
-
-  public record SpokeChange(int sitePad, boolean added) {}
 
   public record EdgeWidth(int edge, double width) {}
 
@@ -105,20 +96,47 @@ public final class Sites {
       int t, double[] point, int pad, double radius, TriRow row, List<EdgeTris> outer,
       List<TriNbrs> nbrs, List<Claim> claimed, Slot slot) implements LogEntry {}
 
-  /** An edge was flipped. */
-  public record FlipEntry(
-      int e, List<TriAt> tris, EdgeRow edge, List<EdgeTris> moved, int[] kept, List<TriNbrs> nbrs,
-      List<SpokeChange> spokes) implements LogEntry {}
+  /**
+   * An edge was flipped. What it takes to undo the flip is in one array of numbers, {@code data}: a
+   * large board's routing logs hundreds of thousands of flips and holds them to its end, and as
+   * objects (a row a triangle, a list a kind) they were most of what a routing holds in memory. At
+   * {@link #FLIP_T1} and {@link #FLIP_T2} the two triangles as they were (the triangle, then its
+   * three vertices, edges and neighbours); at {@link #FLIP_EDGE} the edge's own row (u, v, t0, t1,
+   * kind, owner; its width is {@code width}); at {@link #FLIP_MOVED} the two edges that changed
+   * triangle (edge, t0, t1 each); at {@link #FLIP_KEPT} the two that did not; at {@link
+   * #FLIP_NBRS} how many neighbouring triangles follow, each with its three neighbours as they
+   * were; and after those how many spokes changed, each as the site's pad and 1 for a spoke the
+   * site gained, 0 for one it lost.
+   */
+  public record FlipEntry(int e, int[] data, double width) implements LogEntry {}
+
+  static final int FLIP_T1 = 0;
+  static final int FLIP_T2 = 10;
+  static final int FLIP_EDGE = 20;
+  static final int FLIP_MOVED = 26;
+  static final int FLIP_KEPT = 32;
+  static final int FLIP_NBRS = 34;
+
+  /** The longest a flip's numbers get: two neighbours, four spokes. */
+  static final int FLIP_MOST = FLIP_NBRS + 1 + 2 * 4 + 1 + 4 * 2;
 
   /** A site was moved. */
   public record MoveEntry(int pad, double[] from, double[] to, double[][] was, List<EdgeWidth> widths)
       implements LogEntry {}
 
-  /** A site was deleted ({@code site} is put back by {@link #rewind}). */
+  /**
+   * A site was deleted ({@code site} is put back by {@link #rewind}). What the map had is in arrays
+   * of numbers, a few numbers a thing, as a flip's is and for the same reason (a deleted site has
+   * some twenty edges and as many triangles): {@code edges} seven an edge (the edge, u, v, t0, t1,
+   * kind, owner; its width at the same place in {@code widths}), {@code tris} ten a triangle (the
+   * triangle, its three vertices, edges and neighbours), {@code outer} three an edge of the ring
+   * (the edge, t0, t1), {@code nbrs} four a triangle outside the ring (the triangle, its three
+   * neighbours), {@code claimed} and {@code gained} two a spoke (the site's pad, the edge): the
+   * spokes other sites lost with this one, and the diagonals they gained.
+   */
   public record DeleteEntry(
-      Site site, Slot slot, List<Integer> spokes, double[][] holeXy, List<EdgeAt> edges,
-      List<TriAt> tris, List<EdgeTris> outer, List<TriNbrs> nbrs, List<Claim> claimed,
-      List<Claim> gained) implements LogEntry {}
+      Site site, Slot slot, int[] spokes, double[][] holeXy, int[] edges, double[] widths, int[] tris,
+      int[] outer, int[] nbrs, int[] claimed, int[] gained) implements LogEntry {}
 
   /** One note of the state's journal ({@link #journal}). */
   public sealed interface Note permits WiresNote, GateNote, CntNote {}
@@ -440,8 +458,44 @@ public final class Sites {
     pmap.triCen[2 * t + 1] = centroidY(pmap, verts);
   }
 
+  /** Triangle {@code t} from its row in a log entry's numbers: its vertices, edges and neighbours from {@code at}. */
+  private static void writeTriangle(PlanarMap pmap, int t, int[] row, int at) {
+    for (int k = 0; k < 3; k++) {
+      pmap.triV[3 * t + k] = row[at + k];
+      pmap.triE[3 * t + k] = row[at + 3 + k];
+      pmap.triN[3 * t + k] = row[at + 6 + k];
+    }
+    // (as centroidX and centroidY: the sum of the three, then divided)
+    pmap.triCen[2 * t] = (pmap.vx[row[at]] + pmap.vx[row[at + 1]] + pmap.vx[row[at + 2]]) / 3.0;
+    pmap.triCen[2 * t + 1] = (pmap.vy[row[at]] + pmap.vy[row[at + 1]] + pmap.vy[row[at + 2]]) / 3.0;
+  }
+
+  /** Triangle {@code t} and its row into a log entry's numbers at {@code at}: ten of them. */
+  private static void readTriangle(PlanarMap pmap, int t, int[] row, int at) {
+    row[at] = t;
+    System.arraycopy(pmap.triV, 3 * t, row, at + 1, 3);
+    System.arraycopy(pmap.triE, 3 * t, row, at + 4, 3);
+    System.arraycopy(pmap.triN, 3 * t, row, at + 7, 3);
+  }
+
   private static void writeTriangle(PlanarMap pmap, int t, TriRow row) {
     writeTriangle(pmap, t, row.verts(), row.edges(), row.nbrs());
+  }
+
+  /**
+   * Edge {@code e} and its row into a log entry's numbers at {@code at} (seven of them) and its
+   * width into {@code widths}; gives where the next edge goes.
+   */
+  private static int readEdge(PlanarMap pmap, int e, int[] row, double[] widths, int at) {
+    row[at] = e;
+    row[at + 1] = pmap.edgeV[2 * e];
+    row[at + 2] = pmap.edgeV[2 * e + 1];
+    row[at + 3] = pmap.edgeT[2 * e];
+    row[at + 4] = pmap.edgeT[2 * e + 1];
+    row[at + 5] = pmap.edgeKind[e];
+    row[at + 6] = pmap.edgeOwner[e];
+    widths[at / 7] = pmap.edgeWidth[e];
+    return at + 7;
   }
 
   /** Sets every table of edge {@code e}. {@code width} NaN = estimate it. */
@@ -468,16 +522,6 @@ public final class Sites {
     pmap.edgeCap[e] = cap;
     pmap.edgeWidth[e] = width;
     pmap.place(e);
-  }
-
-  private static void writeEdge(PlanarMap pmap, int e, EdgeRow r) {
-    writeEdge(pmap, e, r.u(), r.v(), r.t0(), r.t1(), r.kind(), r.owner(), r.width());
-  }
-
-  private static EdgeRow edgeRow(PlanarMap pmap, int e) {
-    return new EdgeRow(
-        pmap.edgeV[2 * e], pmap.edgeV[2 * e + 1], pmap.edgeT[2 * e], pmap.edgeT[2 * e + 1],
-        pmap.edgeKind[e], pmap.edgeOwner[e], pmap.edgeWidth[e]);
   }
 
   private static TriRow triangleRow(PlanarMap pmap, int t) {
@@ -771,33 +815,35 @@ public final class Sites {
       switch (entry) {
         case FlipEntry f -> {
           int e = f.e();
-          List<SpokeChange> sp = f.spokes();
-          for (int i = sp.size() - 1; i >= 0; i--) {
-            SpokeChange c = sp.get(i);
-            List<Integer> spokes = pmap.sites.get(c.sitePad()).spokes;
-            if (c.added()) {
+          int[] d = f.data();
+          int nbrs = d[FLIP_NBRS];
+          int sp = FLIP_NBRS + 1 + 4 * nbrs; // (where the count of spoke changes stands)
+          for (int i = d[sp] - 1; i >= 0; i--) {
+            List<Integer> spokes = pmap.sites.get(d[sp + 1 + 2 * i]).spokes;
+            if (d[sp + 2 + 2 * i] != 0) {
               spokes.remove(Integer.valueOf(e));
             } else {
               spokes.add(e);
             }
           }
-          for (TriAt ta : f.tris()) {
-            writeTriangle(pmap, ta.tri(), ta.row());
+          writeTriangle(pmap, d[FLIP_T1], d, FLIP_T1 + 1);
+          writeTriangle(pmap, d[FLIP_T2], d, FLIP_T2 + 1);
+          writeEdge(
+              pmap, e, d[FLIP_EDGE], d[FLIP_EDGE + 1], d[FLIP_EDGE + 2], d[FLIP_EDGE + 3], d[FLIP_EDGE + 4],
+              d[FLIP_EDGE + 5], f.width());
+          for (int m = FLIP_MOVED; m < FLIP_KEPT; m += 3) {
+            pmap.edgeT[2 * d[m]] = d[m + 1];
+            pmap.edgeT[2 * d[m] + 1] = d[m + 2];
           }
-          writeEdge(pmap, e, f.edge());
-          for (EdgeTris m : f.moved()) {
-            setEdgeTris(pmap, m);
-          }
-          for (TriNbrs n : f.nbrs()) {
-            setNbrs(pmap, n);
+          for (int k = 0; k < nbrs; k++) {
+            int n = FLIP_NBRS + 1 + 4 * k;
+            System.arraycopy(d, n + 1, pmap.triN, 3 * d[n], 3);
           }
           List<Integer> changed = new ArrayList<>(List.of(e));
-          for (EdgeTris m : f.moved()) {
-            changed.add(m.edge());
-          }
-          for (int k : f.kept()) {
-            changed.add(k);
-          }
+          changed.add(d[FLIP_MOVED]);
+          changed.add(d[FLIP_MOVED + 3]);
+          changed.add(d[FLIP_KEPT]);
+          changed.add(d[FLIP_KEPT + 1]);
           refresh(pmap, changed);
         }
         case SiteEntry s -> {
@@ -844,33 +890,43 @@ public final class Sites {
             pmap.vy[v] = d.holeXy()[i][1];
             pmap.vObs[v] = site.obstacle;
           }
-          for (EdgeAt ea : d.edges()) {
-            writeEdge(pmap, ea.edge(), ea.row());
+          int[] de = d.edges();
+          for (int k = 0; k < de.length; k += 7) {
+            writeEdge(
+                pmap, de[k], de[k + 1], de[k + 2], de[k + 3], de[k + 4], de[k + 5], de[k + 6], d.widths()[k / 7]);
           }
-          for (TriAt ta : d.tris()) {
-            writeTriangle(pmap, ta.tri(), ta.row());
+          int[] dt = d.tris();
+          for (int k = 0; k < dt.length; k += 10) {
+            writeTriangle(pmap, dt[k], dt, k + 1);
           }
-          for (EdgeTris x : d.outer()) {
-            setEdgeTris(pmap, x);
+          int[] outer = d.outer();
+          for (int k = 0; k < outer.length; k += 3) {
+            pmap.edgeT[2 * outer[k]] = outer[k + 1];
+            pmap.edgeT[2 * outer[k] + 1] = outer[k + 2];
           }
-          for (TriNbrs n : d.nbrs()) {
-            setNbrs(pmap, n);
+          int[] dn = d.nbrs();
+          for (int k = 0; k < dn.length; k += 4) {
+            System.arraycopy(dn, k + 1, pmap.triN, 3 * dn[k], 3);
           }
-          for (Claim c : d.gained()) {
-            pmap.sites.get(c.sitePad()).spokes.remove(Integer.valueOf(c.edge()));
+          int[] gained = d.gained();
+          for (int k = 0; k < gained.length; k += 2) {
+            pmap.sites.get(gained[k]).spokes.remove(Integer.valueOf(gained[k + 1]));
           }
           site.spokes.clear();
-          site.spokes.addAll(d.spokes());
+          for (int e : d.spokes()) {
+            site.spokes.add(e);
+          }
           register(pmap, site, d.holeXy());
-          for (Claim c : d.claimed()) {
-            pmap.sites.get(c.sitePad()).spokes.add(c.edge());
+          int[] claimed = d.claimed();
+          for (int k = 0; k < claimed.length; k += 2) {
+            pmap.sites.get(claimed[k]).spokes.add(claimed[k + 1]);
           }
           List<Integer> changed = new ArrayList<>();
-          for (EdgeTris x : d.outer()) {
-            changed.add(x.edge());
+          for (int k = 0; k < outer.length; k += 3) {
+            changed.add(outer[k]);
           }
-          for (EdgeAt ea : d.edges()) {
-            changed.add(ea.edge());
+          for (int k = 0; k < de.length; k += 7) {
+            changed.add(de[k]);
           }
           refresh(pmap, changed);
         }
@@ -1132,16 +1188,34 @@ public final class Sites {
   /** The map's side of {@link #flip}; logs how to undo it. */
   private static void flipMap(PlanarMap pmap, Quad x) {
     int e = x.e();
-    List<TriAt> tris = List.of(new TriAt(x.t1(), triangleRow(pmap, x.t1())), new TriAt(x.t2(), triangleRow(pmap, x.t2())));
-    EdgeRow edge = edgeRow(pmap, e);
-    List<EdgeTris> moved = List.of(edgeTris(pmap, x.ePd()), edgeTris(pmap, x.eQb()));
-    List<TriNbrs> nbrs = new ArrayList<>();
+    int[] d = new int[FLIP_MOST];
+    readTriangle(pmap, x.t1(), d, FLIP_T1);
+    readTriangle(pmap, x.t2(), d, FLIP_T2);
+    d[FLIP_EDGE] = pmap.edgeV[2 * e];
+    d[FLIP_EDGE + 1] = pmap.edgeV[2 * e + 1];
+    d[FLIP_EDGE + 2] = pmap.edgeT[2 * e];
+    d[FLIP_EDGE + 3] = pmap.edgeT[2 * e + 1];
+    d[FLIP_EDGE + 4] = pmap.edgeKind[e];
+    d[FLIP_EDGE + 5] = pmap.edgeOwner[e];
+    double width = pmap.edgeWidth[e];
+    int at = FLIP_MOVED;
+    for (int m : new int[] {x.ePd(), x.eQb()}) {
+      d[at++] = m;
+      d[at++] = pmap.edgeT[2 * m];
+      d[at++] = pmap.edgeT[2 * m + 1];
+    }
+    d[FLIP_KEPT] = x.eBp();
+    d[FLIP_KEPT + 1] = x.eDq();
+    at = FLIP_NBRS + 1;
     for (int n : new int[] {x.nPd(), x.nQb()}) {
       if (n >= 0) {
-        nbrs.add(new TriNbrs(n, nbrsOf(pmap, n)));
+        d[at] = n;
+        System.arraycopy(pmap.triN, 3 * n, d, at + 1, 3);
+        at += 4;
+        d[FLIP_NBRS]++;
       }
     }
-    List<SpokeChange> spokes = new ArrayList<>();
+    int spokes = at++; // (where the count of spoke changes stands)
     writeTriangle(pmap, x.t1(), new int[] {x.b(), x.p(), x.d()}, new int[] {x.ePd(), e, x.eBp()}, new int[] {x.nPd(), x.t2(), x.nBp()});
     writeTriangle(pmap, x.t2(), new int[] {x.b(), x.d(), x.q()}, new int[] {x.eDq(), x.eQb(), e}, new int[] {x.nDq(), x.nQb(), x.t1()});
     repoint(pmap, x.ePd(), x.nPd(), x.t2(), x.t1());
@@ -1152,18 +1226,22 @@ public final class Sites {
       Site s = owner.get(v);
       if (s != null) {
         s.spokes.remove(Integer.valueOf(e));
-        spokes.add(new SpokeChange(s.pad, false));
+        d[at++] = s.pad;
+        d[at++] = 0;
+        d[spokes]++;
       }
     }
     for (int v : new int[] {x.b(), x.d()}) {
       Site s = owner.get(v);
       if (s != null) {
         s.spokes.add(e);
-        spokes.add(new SpokeChange(s.pad, true));
+        d[at++] = s.pad;
+        d[at++] = 1;
+        d[spokes]++;
       }
     }
     refresh(pmap, e, x.eBp(), x.eQb(), x.ePd(), x.eDq());
-    log(pmap).add(new FlipEntry(e, tris, edge, moved, new int[] {x.eBp(), x.eDq()}, nbrs, spokes));
+    log(pmap).add(new FlipEntry(e, at == d.length ? d : Arrays.copyOf(d, at), width));
   }
 
   /**
@@ -1733,31 +1811,43 @@ public final class Sites {
     List<Integer> sortedSpokes = new ArrayList<>(site.spokes);
     sortedSpokes.sort(null);
     double[][] holeXy = {xy(pmap, site.verts[0]), xy(pmap, site.verts[1]), xy(pmap, site.verts[2])};
-    List<EdgeAt> edges = new ArrayList<>();
+    int[] edges = new int[7 * (sortedSpokes.size() + site.hole.length)];
+    double[] widths = new double[edges.length / 7];
+    int at = 0;
     for (int e : sortedSpokes) {
-      edges.add(new EdgeAt(e, edgeRow(pmap, e)));
+      at = readEdge(pmap, e, edges, widths, at);
     }
     for (int e : site.hole) {
-      edges.add(new EdgeAt(e, edgeRow(pmap, e)));
+      at = readEdge(pmap, e, edges, widths, at);
     }
-    List<TriAt> tris = new ArrayList<>();
+    int[] tris = new int[10 * plan.roundHole().size()];
+    at = 0;
     for (int t : plan.roundHole()) {
-      tris.add(new TriAt(t, triangleRow(pmap, t)));
+      readTriangle(pmap, t, tris, at);
+      at += 10;
     }
-    List<EdgeTris> outer = new ArrayList<>();
-    List<TriNbrs> nbrs = new ArrayList<>();
+    int[] outer = new int[3 * ringEdges.size()];
+    IntList nbrs = new IntList();
+    at = 0;
     for (RingEdge re : ringEdges) {
-      outer.add(edgeTris(pmap, re.edge()));
+      outer[at++] = re.edge();
+      outer[at++] = pmap.edgeT[2 * re.edge()];
+      outer[at++] = pmap.edgeT[2 * re.edge() + 1];
     }
     for (RingEdge re : ringEdges) {
       if (re.nbr() >= 0) {
-        nbrs.add(new TriNbrs(re.nbr(), nbrsOf(pmap, re.nbr())));
+        nbrs.add(re.nbr());
+        nbrs.add(pmap.triN[3 * re.nbr()]);
+        nbrs.add(pmap.triN[3 * re.nbr() + 1]);
+        nbrs.add(pmap.triN[3 * re.nbr() + 2]);
       }
     }
-    List<Claim> claimed = new ArrayList<>();
-    List<Claim> gained = new ArrayList<>();
-    DeleteEntry entry =
-        new DeleteEntry(site, slot, List.copyOf(site.spokes), holeXy, edges, tris, outer, nbrs, claimed, gained);
+    IntList claimed = new IntList();
+    IntList gained = new IntList();
+    int[] spokesWere = new int[site.spokes.size()];
+    for (int k = 0; k < spokesWere.length; k++) {
+      spokesWere[k] = site.spokes.get(k);
+    }
     Map<Integer, Site> owner = pmap.siteOfVertex;
     for (int e : List.copyOf(site.spokes)) { // a spoke may also be a spoke of the site at its other end
       for (int j = 0; j < 2; j++) {
@@ -1765,7 +1855,8 @@ public final class Sites {
         Site other = owner.get(v);
         if (other != null && other != site) {
           other.spokes.remove(Integer.valueOf(e));
-          claimed.add(new Claim(other.pad, e));
+          claimed.add(other.pad);
+          claimed.add(e);
         }
       }
     }
@@ -1781,7 +1872,8 @@ public final class Sites {
         Site s = owner.get(v);
         if (s != null) {
           s.spokes.add(e);
-          gained.add(new Claim(s.pad, e));
+          gained.add(s.pad);
+          gained.add(e);
         }
       }
     }
@@ -1808,14 +1900,16 @@ public final class Sites {
     for (RingEdge re : ringEdges) {
       changed.add(re.edge());
     }
-    List<Integer> spokesThen = new ArrayList<>(entry.spokes());
-    spokesThen.sort(null);
-    changed.addAll(spokesThen);
+    changed.addAll(sortedSpokes);
     for (int h : site.hole) {
       changed.add(h);
     }
     refresh(pmap, changed);
-    log(pmap).add(entry);
+    log(pmap)
+        .add(
+            new DeleteEntry(
+                site, slot, spokesWere, holeXy, edges, widths, tris, outer, nbrs.toArray(), claimed.toArray(),
+                gained.toArray()));
   }
 
   private static int edgeBetween(List<RingEdge> ringEdges, Map<IJ, Integer> diagonals, int n, int i, int j) {
