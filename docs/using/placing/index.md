@@ -16,9 +16,9 @@ together by the nets between them, with room left for the traces. From KiCad it 
 
 ![Before: the green board on the left has only its connectors and mounting holes in place; the other 54 parts, with an orange edge, lie beside it.](placing-before.svg)
 
-![After: the same board a second and a half later. The 54 parts (orange edge) each have a place, clear of the others and of the board's edge; the connectors (grey edge) stayed where they were.](placing-after.svg)
+![After: the same board a few seconds later. The 54 parts (orange edge) each have a place, clear of the others and of the board's edge. The chips lie in one direction, U1 to U12 each with a small capacitor beside the supply pin; the connectors (grey edge) stayed where they were.](placing-after.svg)
 
-![Then routed: the same placement with its traces, red on the top and blue on the bottom; no trace may enter the dark red areas. All 396 connections, with 288 vias. The designer's own placement of this board routes completely too, with 274.](placing-routed.svg)
+![Then routed: the same placement with its traces, red on the top and blue on the bottom; no trace may enter the dark red areas. All 396 connections, with 284 vias. The designer's own placement of this board routes completely too, with 274.](placing-routed.svg)
 
 [TOC hierarchy]
 
@@ -82,9 +82,10 @@ signal nets now: 20573 mm (half the box round each net's pads, summed)
 
 $ rr --place board.kicad_pcb
 ...
-placed: 54 (U1 U10 U11 U2 U3 U4 U5 U7 U8 U9 U12 U6 RN1 ...)
-signal nets placed: 7858 mm
+placed: 54 (U1 C2 U7 C9 U10 C3 U11 C4 U2 C5 U3 C6 U4 ...)
+signal nets placed: 7898 mm
 chips with pin 1 bottom left, seen from their side of the board: 21
+small capacitors placed beside their chip: 12 (C2 C17 C3 C4 C5 C6 C7 C8 C9 C10 C11 C12)
 wrote board-placed.ses
 ```
 
@@ -117,6 +118,9 @@ The exit status is 0 when every part found a place, 1 when a part found none (th
 - **`chips with pin 1 top left`** (or another corner): how many chips lie in the common direction, those that stay
   counted too. `chips placed otherwise` names those the placing turned another way because their nets would have become
   much longer, or because there was no room; `chips that stay and lie otherwise` those that were there already.
+- **`small capacitors placed beside their chip`**: the capacitors of 1 uF or less that lie within 5 mm of a supply pin of
+  the chip they were given to. `small capacitors further from their chip, for want of room` names those that do not: look at
+  them first.
 - **`pairs, named`**: the pairs `--pair-names` took. And a line `N pairs of nets are differential pairs to KiCad by
   the names alone, and not placed as such`, with the names: [which of them truly are
   pairs](../pairs/index.md#which-nets-are-pairs) is yours to say, with `--pair-names`.
@@ -140,10 +144,16 @@ In short; [how the placing works](../../placing-explained/index.md) has the step
 - **A chip keeps room on all sides.** A part with thirty or more signal pins, all on its own side of the board,
   gets 3 mm free round it however full the board is, and parts with signal nets keep out from under it on the other
   side, where its traces come down by vias. Both only while the parts have another place to go.
-- **Capacitors last.** A part with nothing but power pins, such as a decoupling capacitor, goes beside a supply pin
-  it may belong to. Which pin that is, is a guess: the schematic is not read. Under a chip it keeps its pads off
+- **A small capacitor beside each chip.** A capacitor of 1 uF or less over a supply, usually 100 nF, goes right beside
+  a supply pin of a chip and moves with it. Each supply of each chip gets one first; what is left goes to the chips
+  with the most supply pins. Capacitors drawn on the chip's own sheet are taken first. For this the capacitor's value has
+  to be filled in, such as `100nF`, `0.1u` or `4n7`. On a full board, where a chip with its capacitors finds no room, each
+  goes as near its pin as there is place.
+- **A capacitor under a chip.** One on the other side of the board than its chip goes under it. It keeps its pads off
   the places where the vias of the chip's signal pins come, so under a ball-grid array it lies below the balls of
   the supply and not below the rows of signal balls.
+- **Other parts on power nets last.** A larger capacitor, or another part with nothing but power pins, goes beside a
+  supply pin it may belong to, when all others have their place.
 - **Differential pairs.** The two equal parts on a pair (its series resistors, its coupling capacitors) are placed
   as one, side by side. The parts at the two ends of a pair are turned to face each other where they can, and
   other parts keep out of the way just before the pads the pair leaves by.
@@ -181,13 +191,13 @@ placement, and counting what KiCad finds open, against the same board as its des
 
 The board of the pictures above, placed from its connectors alone, routed completely, as its designer's placement
 does. (The table's figures are of 2026-12-25. Since then capacitors are kept off the places of a chip's vias, and the
-chips are laid in one direction.)
+chips are laid in one direction, each with its small capacitors beside it.)
 
-A board of some tens of parts is placed in a few seconds, one of 700 parts in about a minute.
+A board of some tens of parts is placed in a few seconds, one of 700 parts takes some minutes.
 
 !w **What it does not do.** The chips lie in one direction, but not in rows, and there are no groups to the eye: parts
-!w lie where their nets pull them. Small parts, transistors among them, are turned either way. A decoupling capacitor's
-!w place is a guess. Net classes other than *Default* and the custom rules are not read, so a part that needs more
+!w lie where their nets pull them. Small parts, transistors among them, are turned either way. Which
+!w capacitor belongs to which chip is a guess by the nets and the sheets. Net classes other than *Default* and the custom rules are not read, so a part that needs more
 !w clearance than the default does not get it. Nothing is known of heat, of height or of the case.
 !w 
 !w Take care with a large ball-grid array. The one board tried that has one, ulx3s in the table above, routes worse

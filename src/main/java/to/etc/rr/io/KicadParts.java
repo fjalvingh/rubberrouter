@@ -81,6 +81,12 @@ public final class KicadParts {
    */
   public final Set<String> power = new LinkedHashSet<>();
 
+  /** The grounds. */
+  public final Set<String> ground = new LinkedHashSet<>();
+
+  /** Nets that feed a part, however few pads they have: with a copper zone, a pin that takes or gives power, or a supply's name; not the grounds. */
+  public final Set<String> supply = new LinkedHashSet<>();
+
   /** Rule areas that keep parts out, front and back. */
   public final List<List<Geometry>> closed = List.of(new ArrayList<>(), new ArrayList<>());
 
@@ -102,6 +108,9 @@ public final class KicadParts {
 
   private static final Pattern SUPPLY =
       Pattern.compile("(.*/)?([+-]\\d.*|\\d+V\\d*|VCC.*|VDD.*|VEE.*|VBUS.*|VBAT.*|VIN|VOUT|V\\d.*)");
+
+  /** A voltage anywhere in a net's name: 2V5_3V3, ADC3V3. */
+  private static final Pattern VOLTAGE = Pattern.compile("(.*\\D)?\\d+V\\d.*");
 
   private KicadParts() {}
 
@@ -152,9 +161,16 @@ public final class KicadParts {
     count.remove("");
     for (Map.Entry<String, Integer> e : count.entrySet()) {
       String net = e.getKey().toUpperCase(Locale.ROOT);
-      if (GROUND.matcher(net).matches()
-          || (e.getValue() >= FEW && (feeds.contains(e.getKey()) || SUPPLY.matcher(net).matches()))) {
+      if (GROUND.matcher(net).matches()) {
+        out.ground.add(e.getKey());
         out.power.add(e.getKey());
+      } else if (feeds.contains(e.getKey()) || SUPPLY.matcher(net).matches()) {
+        out.supply.add(e.getKey());
+        if (e.getValue() >= FEW) {
+          out.power.add(e.getKey());
+        }
+      } else if (VOLTAGE.matcher(net).matches()) {
+        out.supply.add(e.getKey());
       }
     }
     Path project = path.resolveSibling(name.replaceFirst("\\.kicad_pcb$", "") + ".kicad_pro");

@@ -15,3 +15,32 @@ km11g-small 0.6 0; 252/263 connections routed (F.Cu: 408, B.Cu: 156; 281 vias), 
 km11g-small 1 0; 254/256 connections routed (F.Cu: 393, B.Cu: 164; 278 vias), length ratio 1.127,; 3 open in 2 nets; 694.95 s, 7012516 kB; taken, 56 placed, designer 4371 mm, rr 3780 mm (read back 3780), 86 %
 km11g-big off 0; 396/396 connections routed (F.Cu: 454, B.Cu: 218; 269 vias), length ratio 1.099,; 0 open in 0 nets; 753.20 s, 7057412 kB; taken, 54 placed, designer 8544 mm, rr 7750 mm (read back 7750), 90 %
 km11g-big 0.6 0; 396/396 connections routed (F.Cu: 465, B.Cu: 233; 296 vias), length ratio 1.157,; 0 open in 0 nets; 908.56 s, 6986700 kB; taken, 54 placed, designer 8544 mm, rr 7843 mm (read back 7843), 91 %
+km11g-big 1 0; 396/396 connections routed (F.Cu: 481, B.Cu: 226; 305 vias), length ratio 1.143,; 0 open in 0 nets; 836.46 s, 7114204 kB; taken, 54 placed, designer 8544 mm, rr 7845 mm (read back 7845), 91 %
+km11g-small off 1; 255/258 connections routed (F.Cu: 396, B.Cu: 161; 271 vias), length ratio 1.153,; 4 open in 2 nets; 921.08 s, 6818024 kB; taken, 56 placed, designer 4371 mm, rr 3845 mm (read back 3845), 87 %
+km11g-small 0.6 1; 253/257 connections routed (F.Cu: 390, B.Cu: 162; 271 vias), length ratio 1.115,; 5 open in 3 nets; 874.15 s, 7067660 kB; taken, 56 placed, designer 4371 mm, rr 3751 mm (read back 3751), 85 %
+km11g-small 0.6 3; 258/265 connections routed (F.Cu: 402, B.Cu: 165; 283 vias), length ratio 1.192,; 7 open in 4 nets; 942.83 s, 7073036 kB; taken, 56 placed, designer 4371 mm, rr 3846 mm (read back 3846), 87 %
+km11g-small off 2; 255/258 connections routed (F.Cu: 387, B.Cu: 146; 260 vias), length ratio 1.133,; 4 open in 2 nets; 747.24 s, 6178176 kB; taken, 56 placed, designer 4371 mm, rr 3779 mm (read back 3779), 86 %
+km11g-small 0.6 4; 255/265 connections routed (F.Cu: 400, B.Cu: 151; 273 vias), length ratio 1.211,; 11 open in 6 nets; 888.38 s, 7197864 kB; taken, 56 placed, designer 4371 mm, rr 3854 mm (read back 3854), 88 %
+km11g-small 0.6 2; 255/259 connections routed (F.Cu: 404, B.Cu: 163; 288 vias), length ratio 1.150,; 5 open in 3 nets; 602.41 s, 6904496 kB; taken, 56 placed, designer 4371 mm, rr 3823 mm (read back 3823), 87 %
+
+# 2026-12-27, evening: the direction given (pl.way), route7: board, direction (TL top left, BL bottom left, BR bottom right, TR top right), start
+km11g-big TL 0; 396/396 connections routed (F.Cu: 464, B.Cu: 210; 272 vias), length ratio 1.138,; 0 open in 0 nets; 789.39 s, 6998224 kB; taken, 54 placed, designer 8544 mm, rr 7870 mm (read back 7870), 92 %
+km11g-small TL 0; 266/268 connections routed (F.Cu: 409, B.Cu: 177; 285 vias), length ratio 1.215,; 2 open in 2 nets; 892.65 s, 7125272 kB; taken, 56 placed, designer 4371 mm, rr 3847 mm (read back 3847), 88 %
+km11g-small TL 1; 253/253 connections routed (F.Cu: 390, B.Cu: 158; 275 vias), length ratio 1.116,; 0 open in 0 nets; 816.77 s, 6024852 kB; taken, 56 placed, designer 4371 mm, rr 3842 mm (read back 3842), 87 %
+km11g-big TL 1; 396/396 connections routed (F.Cu: 471, B.Cu: 223; 290 vias), length ratio 1.149,; 0 open in 0 nets; 901.00 s, 6918224 kB; taken, 54 placed, designer 8544 mm, rr 7913 mm (read back 7913), 92 %
+km11g-small TL 2; 261/262 connections routed (F.Cu: 398, B.Cu: 166; 268 vias), length ratio 1.172,; 1 open in 1 nets; 926.28 s, 6678236 kB; taken, 56 placed, designer 4371 mm, rr 3802 mm (read back 3802), 86 %
+km11g-small TR 0; 256/267 connections routed (F.Cu: 398, B.Cu: 174; 278 vias), length ratio 1.163,; 12 open in 7 nets; 1396.37 s, 7240720 kB; taken, 56 placed, designer 4371 mm, rr 3787 mm (read back 3787), 86 %
+km11g-big BL 1; 396/396 connections routed (F.Cu: 453, B.Cu: 212; 262 vias), length ratio 1.178,; 0 open in 0 nets; 1229.35 s, 7077084 kB; taken, 54 placed, designer 8544 mm, rr 7857 mm (read back 7857), 91 %
+km11g-small TR 1; 261/265 connections routed (F.Cu: 398, B.Cu: 159; 269 vias), length ratio 1.137,; 5 open in 3 nets; 1022.60 s, 7068336 kB; taken, 56 placed, designer 4371 mm, rr 3925 mm (read back 3925), 89 %
+
+# the same with the small capacitors beside their chips (DEF: the direction by the length), route8
+pico-vga DEF 0; 96/96 connections routed (F.Cu: 168, In1.Cu: 8, In2.Cu: 2, B.Cu: 1; 64 vias), le; 0 open in 0 nets; 33.18 s, 1587604 kB; taken, 56 placed, designer 1100 mm, rr 1085 mm (read back 1085), 98 %
+rp2040-minimal DEF 0; 82/82 connections routed (F.Cu: 126, B.Cu: 20; 51 vias), length ratio 1.188, 120; 0 open in 0 nets; 136.40 s, 1550480 kB; taken, 26 placed, designer 1109 mm, rr 1088 mm (read back 1088), 98 %
+km11g-small TL 0; 259/260 connections routed (F.Cu: 399, B.Cu: 169; 280 vias), length ratio 1.212,; 2 open in 1 nets; 756.21 s, 6740788 kB; taken, 56 placed, designer 4371 mm, rr 3968 mm (read back 3968), 90 %
+km11g-big TL 0; 396/396 connections routed (F.Cu: 480, B.Cu: 228; 306 vias), length ratio 1.144,; 0 open in 0 nets; 720.94 s, 6988832 kB; taken, 54 placed, designer 8544 mm, rr 7953 mm (read back 7953), 93 %
+km11g-big TL 1; 396/396 connections routed (F.Cu: 457, B.Cu: 224; 278 vias), length ratio 1.148,; 0 open in 0 nets; 651.10 s, 6951604 kB; taken, 54 placed, designer 8544 mm, rr 7943 mm (read back 7943), 92 %
+km11g-small TL 1; 256/257 connections routed (F.Cu: 408, B.Cu: 164; 289 vias), length ratio 1.177,; 3 open in 1 nets; 735.37 s, 6985980 kB; taken, 56 placed, designer 4371 mm, rr 3966 mm (read back 3966), 90 %
+km11g-small TL 2; 260/263 connections routed (F.Cu: 400, B.Cu: 167; 285 vias), length ratio 1.148,; 5 open in 2 nets; 659.86 s, 7023916 kB; taken, 56 placed, designer 4371 mm, rr 4005 mm (read back 4005), 91 %
+km11g-big DEF 0; 396/396 connections routed (F.Cu: 472, B.Cu: 231; 301 vias), length ratio 1.166,; 0 open in 0 nets; 709.09 s, 6895412 kB; taken, 54 placed, designer 8544 mm, rr 7865 mm (read back 7865), 92 %
+km11g-small DEF 0; 254/259 connections routed (F.Cu: 399, B.Cu: 163; 285 vias), length ratio 1.169,; 6 open in 4 nets; 474.42 s, 6956836 kB; taken, 56 placed, designer 4371 mm, rr 3903 mm (read back 3903), 89 %
+km11g-small DEF 1; 253/258 connections routed (F.Cu: 411, B.Cu: 160; 284 vias), length ratio 1.148,; 6 open in 6 nets; 506.98 s, 6970352 kB; taken, 56 placed, designer 4371 mm, rr 3889 mm (read back 3889), 88 %

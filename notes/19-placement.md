@@ -11,9 +11,12 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 - **Works:** `rr --place` and the plugin's button place parts by their signal nets, large ones first, with the project's clearance, clear of text on
   copper, pairs known. KiCad finds nothing new on the eleven bench boards tried, the mainboard and Glasgow, but for lily58's U1 (no room).
 - **The chips lie in one direction (2026-12-27, asked by the user):** pin 1 of all in the same corner, and otherwise only where nearly all of a chip's nets would go round it or
-  where it has no other room ("Decided", 5; journal, 2026-12-27). There is no switch for it. **Open:** km11g-small routed with 13 open for 4 (one run each);
-  six routings on cite are to tell whether that is the direction or the spread. The figures below are of before it.
-- **Routed whole from a placement (2026-12-25, before that):** four of eight small boards completely, as from the designer's. Open in KiCad, the designer's first:
+  where it has no other room ("Decided", 5; journal, 2026-12-27). There is no switch for it. **Known:** the direction is chosen by the
+  length alone, and on km11g-small that took the worst (bottom right 10.3 open, top left 1.0, free chips 4.0); two other measures were tried and predict nothing (journal, 2026-12-27). The figures below are of before it.
+- **A small capacitor (to 1 uF) lies beside its chip, by the supply pin (2026-12-27, asked by the user):** one part with it while the board is placed; on a full board each by itself, near its
+  pin (`place.Decoupling`; journal, 2026-12-27, evening). km11g-big, pico-vga and rp2040-minimal route completely with it, km11g-small 6 open. **Owed:** the boards with a large chip (ulx3s,
+  rp2350-pico2-bb48) and Glasgow routed with it; Glasgow's nets are 11 % longer.
+- **Routed whole from a placement (2026-12-25, before both):** four of eight small boards completely, as from the designer's. Open in KiCad, the designer's first:
   km11g-small 1, 4 (one run); rp2040-devboard 7, 10.3 (three arrangements, with `--no-ends`: the router crawls otherwise, a finding sent to it); rp2350-pico2-bb48 19, 23.2
   (five); **ulx3s 6, 27.7** (three). lily58 not usable (U1 without room). Glasgow, the mainboard, PocketBeagle and stm32h7 not routed from the present version.
   The user has looked at one placement (km11g-big); no defects reported yet.
@@ -23,7 +26,7 @@ original one: so its decisions and its steps are kept in this file, not in `deci
 - **Weak:** such boards. **ulx3s, which has room: 27.7 open for the designer's 6**: its BGA gets 185 to 204 of its 249 dog-bone vias where 221, capacitors on the
   back lie on the places of the vias (the designer has them under the power balls in the middle); a rule that keeps them off (built 2026-12-25, journal 23:00) gave 18.7 in its trial; the rest not explained. km11g-small, which has room: 4 open for 1, one run each, not looked at. No rows, no groups to the eye; transistors of three pins and two-pin parts turned either way.
   Pairs by themselves only by `_P`/`_N` and `+`/`-`; the others KiCad sees are told of, and taken by `--pair-names` or in the plugin's dialog (2026-12-25). Two parts of a pair without room together are both left off. Net classes other than
-  *Default* and custom rules are not read. A decoupling capacitor's place is a guess (and need not be better, 3 below).
+  *Default* and custom rules are not read. Which chip a small capacitor is for is a guess; it lies beside that chip (journal, 2026-12-27, evening).
 - **Upstream:** all of 2026-12-24 is in the router's `main` (b07ed7e) and on GitHub. `--pair-names` for the placing, the note of a full board and the chips' rules (2026-12-25) are merged into the router's `main` (8e0003d, by the router's session: the suite 541 tests, the bench's twelve boards byte for byte the reference, KiCad's part as recorded; `WeaveEngine-java/runs/day25/check-merge-placement`). The capacitors' rule (0b709d3, 2026-12-26) is committed here with the router's `main` of that day merged in (fa1ecd6; it builds, the placement's 25 tests pass) and waits for the router's session to merge it. Not pushed: the user's.
 - **A chip has its own rules (built 2026-12-25, the user: "let's at least finish the two changes that do better as we do know that"):** a part with 30 pins
   or more on signal nets, all on its own side, keeps 3 mm free round it however full the board, and parts with signal nets keep out from under it on the other
@@ -53,8 +56,8 @@ random tight boards, the script that drove the plugin in KiCad's editor offscree
 
 3. **It need not be autonomous nor perfect** (the user, 2026-12-24): "Decoupling caps can be a try but it is really [not]
    important; more important are larger components, and components over nets other than the power nets." So: no marks for
-   capacitors, no reading of the schematic; the parts are placed by their signal nets, and capacitors last, beside a chip's
-   supply pin.
+   capacitors, no reading of the schematic; the parts are placed by their signal nets.
+   **Since 2026-12-27** (the user): "Small value capacitors (usually 100nF) over power should be moved next to each chip." They are placed with their chip.
 
 4. **A board made as small as its parts allow is not the target** (the user, 2026-12-25, on rp2350-pico2-bb48 and rp2040-devboard routing worse from
    a placement than from their designers'): "That probably means that these boards are made to be the smallest possible. That might be too hard a
@@ -607,14 +610,96 @@ placed anew, the bench's settings with `pairs.stop=false`, KiCad's count of what
 - **km11g-big from its connectors alone** (`runs/place-align/big`, the documentation's pictures): 21 chips of 21 with pin 1 bottom left, 7858 mm for 7795, 396 of 396 routed,
   288 vias, nothing open in KiCad.
 - **Full boards**, placed only: stm32h7 9 chips of 9, 2641 mm for 3038, nothing without room; rp2350-pico2-bb48 4 of 5 (U1 otherwise), 1645 for 1619. ulx3s 10 of 10, 7581 for 7184.
-  lily58-pro has one chip and is as before. Glasgow, PocketBeagle and the mainboard not yet placed with it.
-- **km11g-small's 13 are not explained.** Not the price: all 21 chips lie in one direction at 0.6 and at 1. The two took different directions, 0.6 pin 1 bottom right and 1 bottom
-  left. Of six random starts at 0.6 four take bottom right and two bottom left, 3751 to 3870 mm: by the length the directions are equal on this board.
+  lily58-pro has one chip and is as before.
+- **km11g-small routes worse with pin 1 bottom right.** Not the price: all 21 chips lie in one direction at 0.6 and at 1. More random starts, open in KiCad (signal nets, mm):
+
+  | Chips | Open | Mean | Signal nets |
+  |---|---|---|---|
+  | free (starts 0, 1, 2) | 4, 4, 4 | 4.0 | 3727, 3845, 3779 |
+  | pin 1 bottom left (start 0 at the price 1; 1, 2) | 3, 5, 5 | 4.3 | 3780, 3751, 3823 |
+  | pin 1 bottom right (0, 3, 4) | 13, 7, 11 | 10.3 | 3870, 3846, 3854 |
+
+  **Read:** one direction for the chips costs nothing here, the wrong one does (no run of bottom right below 7, none of the others above 5). The length hardly tells them apart (3751 to
+  3823 and 3846 to 3870), and of six random starts four take bottom right, the default's among them.
+- **A second measure for the direction was looked for and not found** (the user: "Yes"; `archive/place-align`: `cross.py`, `cross2.py`, `ways.py`). How often the straight lines between joined
+  pins cross does not tell bottom left (840 to 928) from bottom right (874 to 911). How far nets run back over the chip they leave, because their pin is on the far side, did on the nine
+  routed placements of km11g-small: 1283 to 1389 mm at bottom left, 1715 to 1822 at bottom right. **Tried on eight more runs with the direction given and the predictions written down before
+  (`job7.sh`, `start7.sh`), it failed on both boards:**
+
+  | Board | Pin 1 | Back over the chip, mm | Predicted | Found, a figure a start |
+  |---|---|---|---|---|
+  | km11g-small | top left | 1707 to 1737 | 7 to 13 open | **2, 0, 1 open** (the designer's 1) |
+  | km11g-small | top right | 1470 to 1499 | between | 12, 5 open |
+  | km11g-big | top left | 1617 to 1912 | clearly fewer vias than bottom left | 272, 290 vias; bottom left (3784 to 3856 mm) 296, 262 |
+
+  **Read:** on km11g-small the direction decides (top left 1.0 open, bottom left 4.3, top right 8.5, bottom right 10.3; two or three runs each), on km11g-big it does not, and nothing the placer can
+  count says which. The choice stays by the length.
 - **Every start in every direction** (16 arrangements for 7) was tried and taken out: the same arrangement in 10 of 12 tries, in the other two 0.6 and 2.1 % shorter.
-- **Going on cite** (`~/git/routing/rr-place-align`, `start6.sh`, lines in `route4/results.txt`): km11g-small free from starts 1 and 2, at 0.6 from starts 1 and 2 (bottom left) and 3 and 4
-  (bottom right). **What it decides:** whether bottom right routes worse there, which the length does not show, or 13 is the spread between runs.
+- **The large boards** (placed only, on cite with three threads beside other runs; no check by KiCad): the mainboard 133 chips in one direction and 3 resistor networks otherwise, 25346 mm for
+  24019; Glasgow 74 of 74, 8225 for 9045; PocketBeagle 3 of 3, 2286 for 2307. 180 and 436 s for the first two, not comparable with the earlier times; 7 arrangements for 4 take
+  longer where the threads are few.
 
 **Tests:** `theChipsLieWithPinOneInTheSameCorner`, `theChipsThatStayGiveTheDirection`, `aChipWithAllItsNetsOnTheWrongSidesMayLieOtherwise`, `whichPartsAreLaidInOneDirection`. The suite on
 cite: 585 tests, all passing; the plugin's 18; `tools/docs-check.sh` OK. The bench not run: only `place` and `io.KicadParts`, which only `place` reads, are changed.
 
 Not done: transistors of three pins, which the designers mostly lay one way too; rows.
+
+### 2026-12-27, evening: the small capacitors beside their chips
+
+The user: "One more thing: decoupling caps. Small value capacitors (usually 100nF) over power should be moved next to each chip."
+
+**What was wrong** (`archive/place-align/caps.py`: a capacitor to 220 nF between a supply and ground, from its supply pad's edge to the nearest chip pin on that net, median mm): they came last, to a
+pin already chosen, but outside the room the chip keeps for its traces. km11g-big 4.7 (the designer 2.2), pico-vga 6.9 (2.2), rp2040-minimal 5.9 (1.9), ulx3s 6.2 (0.0, under its BGA).
+
+**Built** (`place.Decoupling`, and in `Placer`: `group`, `apart`, `easily`; `KicadParts.ground`, `.supply`; `PinOne.active`):
+
+- Capacitors of 1 uF or less by their value, on a supply (any net with a power pin, a zone or a voltage in its name, however few pads). One for each supply of each chip first, the chips with
+  the most pins first; of the chip's own sheet, of its side, nearest 100 nF. The others to the chips with the most supply pins for those they have.
+- A chip and those on its side are **one part** while the board is placed; the capacitors of a chip that stays are put beside it. One on the other side goes, when all have their place, to the free place nearest its pin.
+- `GROWS`, 0.1 mm for each mm2 the box of the two grows: without it a capacitor lay past the chip's corner (km11g-small 4127 mm of signal nets for 3903, the mainboard 26586 for 25337); 0.3 cost Glasgow a part.
+- **Where any part finds no place that way** (`easily`: no search by the shapes as they are, 30 pushes) the board is placed with each capacitor by itself, near its own pin. Without this stm32h7 took over six
+  minutes, PocketBeagle lost X2 and rp2350-pico2-bb48 D1.
+- Told: `small capacitors placed beside their chip` (5 mm), `small capacitors further from their chip, for want of room`.
+- Found on the way: the map of free room judges a cell by its middle, so a fiducial's own clearance came out up to 0.13 mm short (rp2350-pico2-bb48, L2 0.986 for 1.016 mm). It has a margin now; `aFiducialKeepsTheClearanceItAsksFor` fails without it.
+
+| Board | Median, mm: designer | before | now | Signal nets, mm: before | now |
+|---|---|---|---|---|---|
+| km11g-big | 2.2 | 4.7 | 0.8 | 7843 | 7865 |
+| km11g-small | 2.8 | 3.1 | 0.8 | 3870 | 3903 |
+| pico-vga | 2.2 | 6.9 | 0.7 | 1062 | 1085 |
+| rp2040-minimal | 1.9 | 5.9 | 1.4 | 1051 | 1088 |
+| rp2040-devboard | 1.5 | - | 1.7 | - | 844 |
+| rp2350-pico2-bb48 | 1.0 | - | 0.6 | 1645 | 1676 |
+| ulx3s | 0.0 | 6.2 | 2.2 | 7581 | 7602 |
+| stm32h7 (full: each by itself) | 0.7 | - | 1.8 | 2641 | 2641 |
+| the mainboard | 3.0 | - | 0.8 | 25346 | 25337 |
+| Glasgow | 0.6 | - | 0.7 (of 7 only; 109 of 110 to 1 uF within 5 mm) | 8225 | **9163** |
+
+**Time:** Glasgow (715 parts) 210 s on cite with its 16 threads, alone but for one other session's light load; km11g-big from its connectors 4 s on pere, busy. The documentation says some minutes for 700 parts now, where it said about one.
+
+KiCad finds nothing new on 13 of 14 boards (`kc.sh`; the last fix, the fiducial's margin, checked on rp2350-pico2-bb48 only); lily58-pro's U1 has no room, as before. PocketBeagle's two lie 12 mm off, and are named.
+
+**Routed**, the same direction and random start without and with the capacitors beside their chips (`job7.sh`, `job8.sh`; one run each):
+
+| Board, pin 1, start | Open: without | with | Vias: without | with |
+|---|---|---|---|---|
+| km11g-small, top left, 0 | 2 | 2 | 285 | 280 |
+| km11g-small, top left, 1 | 0 | 3 | 275 | 289 |
+| km11g-small, top left, 2 | 1 | 5 | 268 | 285 |
+| km11g-big, top left, 0 | 0 | 0 | 272 | 306 |
+| km11g-big, top left, 1 | 0 | 0 | 290 | 278 |
+| km11g-big, by the length (bottom left) | 0 | 0 | 296 | 301 |
+| pico-vga | 0 | 0 | 64 | 64 |
+| rp2040-minimal | 0 | 0 | 32 | 51 |
+
+km11g-small loses a little: 3.3 open for 1.0 (three runs each). **Nine of the ten are ground pads the pour does not reach** (KiCad's nets and the router's estimate agree): the edge connector's J1-AC2 and J1-BC2
+five times, U3-8, U2-10, RN2-1 and one of a capacitor (C11-2). Signals: one open in the three runs, for two in the three before.
+
+**km11g-small as the placer places it now** (the direction by the length; starts 0 and 1): 6 and 6 open, 285 and 284 vias; three and one of them ground pads by the router's estimate. Before the capacitors' rule
+start 0 left 13, at another direction (bottom right; now bottom left, 3903 mm). So the direction still weighs more than the capacitors do.
+
+**The documentation's board** (km11g-big from its connectors, `runs/place-align/big2`): 21 chips of 21 bottom left, 12 capacitors beside U1 to U12, 7898 mm, 396 of 396 routed, 284 vias, nothing open in KiCad.
+The three pictures are of it, but for the first, which did not change.
+
+**Tests:** `aSmallCapacitorGoesBesideEachChip`, `aSmallCapacitorGoesBesideAChipThatStaysAndUnderOneFromTheOtherSide`, `aBoardTooFullForAChipWithItsCapacitorsIsPlacedAllTheSame`, `aCapacitorsValueIsRead`,
+`aFiducialKeepsTheClearanceItAsksFor`. Run: `PlacerTest` 26, `InitialSetTest` 8, the KiCad readers', the plugin's 18, `tools/docs-check.sh`. The whole suite and the bench not: only `place` and `io.KicadParts`, which only `place` reads, are changed.

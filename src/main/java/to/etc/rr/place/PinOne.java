@@ -45,6 +45,11 @@ final class PinOne {
         || pins.size() >= PINS && (LIKE.matcher(p.reference()).matches() || PACKAGE.matcher(p.footprint()).matches());
   }
 
+  /** Whether it is one that a supply feeds: no resistor network or transistors. */
+  static boolean active(Part p) {
+    return is(p) && !LIKE.matcher(p.reference()).matches();
+  }
+
   /**
    * The quarter turn, after {@code straight} degrees, that brings a part's pin 1 top left; -1: it has no pin 1.
    * Where pin 1 is in no corner (a PLCC, a single row) KiCad's angle says it: 0 is the direction of a chip with pin 1 top left.

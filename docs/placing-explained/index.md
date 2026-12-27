@@ -26,6 +26,7 @@ power pins come last, beside a pin of their supply.
 start
 :read the board file: parts, outline, pads, nets, clearances;
 :tell which parts stay and which are placed;
+:join each chip and its small capacitors into one part;
 :join the two equal parts on a differential pair into one;
 :set each part's room for traces,\nas large as the board allows;
 partition "four directions for the chips, then three more starts in the best" {
@@ -39,7 +40,7 @@ if (a part left off, and the chips' rules on?) then (yes)
   :once more without the chips' rules,\nkept if less is left off;
 else (no)
 endif
-:parts on power nets only, each beside a pin of its supply;
+:parts on power nets only that are left, each beside a pin of its supply;
 :write the session;
 stop
 ```
@@ -203,24 +204,39 @@ A pair's two traces must run side by side from one part to the next. Three thing
 
 A pair is known by its names, as in the routing, or by `--pair-names` (`place.Pairs`).
 
-## 11. The parts on power nets only
+## 11. The small capacitors, and the other parts on power nets only
 
-A decoupling capacitor has no signal net, so nothing so far says where it goes. These parts are placed when all
-others have their place (`beside`), the largest first:
+A decoupling capacitor has no signal net, so nothing so far says where it goes. A designer puts one right beside each
+supply pin, or as near as there is room. The placing does it in the same way (`place.Decoupling`), before anything else is placed:
 
-1. **Its supply** is the one of its nets with the fewest pins on the board; the other is the ground.
-2. **Its pin** is one on that supply, of a part with more than two pads: on its own schematic sheet if there is
-   one, and of the part that has the fewest capacitors for its supply pins so far. So the capacitors spread over
-   the chips, and over the pins of a chip, instead of gathering at the first.
-3. **Its place** is the free place nearest that pin, found as in section 6, with the capacitor's pad on the supply
-   brought as near the pin as it goes.
+1. **Which capacitors.** Those of 1 uF or less, by the value on the board, between a supply and the ground. A supply is here
+   any net with a power pin, a zone or a voltage in its name, however few pads it has.
+2. **Which chip.** Every supply of every chip gets one, the chips with the most pins first: of the chip's own schematic
+   sheet if there is one, else of another; of those one on the chip's side of the board, and of those the one nearest
+   100 nF. What is left goes to the chips with the most supply pins for the capacitors they have. Those that already
+   lie within 5 mm of a chip's supply pin count.
+3. **Where.** Beside the chip, with the capacitor's pad as near the supply pin as it goes and the other near a
+   ground pin. Lying just before a signal pin costs 1 mm (`BEFORE_PIN`), so that the pin keeps its way out. Making the
+   box round the chip and its capacitors larger costs 0.1 mm for each square millimetre (`GROWS`): room the board loses. So a capacitor lies along
+   the end of a chip sooner than past its corner.
+4. **One part.** The chip and its capacitors are one part from then on. They are moved and turned together, and equal chips
+   have theirs in the same place. The capacitors of a chip that stays are put beside it, and stay there.
 
-The schematic is not read, so this is a guess: a capacitor meant for one chip may land at another on the same
+This takes more room than each part by itself. Where some part gets no place that way, on a full board, the
+placing is done again with the capacitors by themselves: each goes, when the others have their place, to the free place
+nearest its own pin. A capacitor on the other side of the board than its chip is always placed so, and comes under it.
+`rr --place` names the capacitors that are more than 5 mm from their chip's pin.
+
+The other parts on power nets only, such as the large capacitors, come last, the largest first (`beside`): each to the free
+place nearest a pin on its supply, of its own sheet if there is one, and of the part that has the fewest such
+neighbours for its supply pins.
+
+The schematic is not read, so all this is a guess: a capacitor meant for one chip may land at another on the same
 supply.
 
 **Under a chip a capacitor keeps off the vias.** The via of a chip's signal pad comes within three quarters of the
 chip's pitch of the pad's middle (`VIA_REACH`), on the other side of the board, and takes 0.35 mm round itself
-(`VIA_ROOM`). No pad of a power-only part is put there while it has another place. Under a ball-grid array of
+(`VIA_ROOM`). No pad of a part on power nets only is put there while it has another place. Under a ball-grid array of
 0.8 mm that closes the rows of signal balls and leaves the room under the supply's balls, which is where a
 designer puts these capacitors.
 

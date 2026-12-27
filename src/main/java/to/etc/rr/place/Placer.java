@@ -30,8 +30,8 @@ import to.etc.rr.io.KicadParts.Part;
  * freely and then less and less (simulated annealing), for the least length of the signal nets, half
  * the box round each net's pads, while overlaps cost more and more. Round each part room is kept for
  * the traces of its signal pins. Then each part, the largest first, takes the nearest place where it
- * really fits. Parts on power nets only (decoupling capacitors) come last, each beside a chip's pin
- * on its supply. The two equal parts on the nets of a differential pair are placed as one ({@link Twins});
+ * really fits. A small capacitor over a supply is placed with its chip, as one part ({@link Decoupling}). The other parts on power
+ * nets only come last, each beside a chip's pin on its supply. The two equal parts on the nets of a differential pair are placed as one ({@link Twins});
  * its ends are drawn to face each other, and other parts kept from before them.
  *
  * <p>The chips lie in one direction, pin 1 of all in the same corner ({@link PinOne}), but for one that would make its nets
@@ -47,9 +47,10 @@ public final class Placer {
   /**
    * {@code length}: of the signal nets, mm, over the parts on the board. {@code full}: how much of the free area
    * the parts need with little room for their traces ({@link #PIN_ROOM} a signal pin), 1 for all of it. {@code chips}:
-   * which way the chips lie; null: there are fewer than two.
+   * which way the chips lie; null: there are fewer than two. {@code beside}: the small capacitors of a
+   * supply placed each beside its chip ({@link Decoupling}), and {@code further} those that found no place so near.
    */
-  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length, double full, Chips chips) {
+  public record Result(List<Placed> placed, List<Part> noRoom, List<Part> noNets, double length, double full, Chips chips, List<Part> beside, List<Part> further) {
     /**
      * Whether the board is too full for the room the placing wants: even the little room took more than the
      * share of the free area it aims at. Such a placement is a start only. (rp2350-pico2-bb48 and rp2040-devboard,
@@ -129,6 +130,9 @@ public final class Placer {
 
   /** How often a part without room may push others aside, in one arrangement. */
   private static final int PUSHES = 150;
+
+  /** The same while the chips are one part with their capacitors: with these a full board takes long, and it can do without ({@link #easily}). */
+  private static final int EASY_PUSHES = 30;
 
   /** mm a pair's end costs for each mm the other lies beside the way straight out of it; and for ends the wrong way round. */
   private static final double ASIDE = 1.0;
@@ -371,6 +375,14 @@ public final class Placer {
 
   private final Pairs pairs;
 
+  /** The small capacitors that are not one part with their chip, and which pin each is for; and of a chip that is one part with its own, that part. */
+  private final Map<Part, Decoupling.For> meant = new java.util.IdentityHashMap<>();
+
+  private final Map<Part, Part> whole = new java.util.IdentityHashMap<>();
+
+  /** Whether to give up where a part does not find a place by its box: by the shapes as they are takes long for a chip and its capacitors as one. */
+  private boolean easily;
+
   /** Of the parts that stay: {x0, y0, x1, y1} of each net's pads; null: none. */
   private final double[][] fixed;
 
@@ -494,7 +506,7 @@ public final class Placer {
 
   /** mm between the nearest two pads of a part that have a net. */
   private static double pitch(Part p) {
-    List<PadAt> l = p.at().stream().filter(a -> !a.net().isEmpty()).toList();
+    List<PadAt> l = p.at().stream().filter(a -> !a.net().isEmpty() && !a.number().isEmpty()).toList();
     double least = Double.POSITIVE_INFINITY;
     for (int i = 0; i < l.size(); i++) {
       for (int j = 0; j < i; j++) {
@@ -570,7 +582,9 @@ public final class Placer {
       }
       for (PadAt a : p.at()) {
         if (a.on(side)) {
-          mark(cell, e, a.box().buffer(Math.max(apart, a.clearance()) - apart / 2.0), true);
+          // (a cell counts by its middle: what asks more than others' clearance gets the half of one too)
+          double own = a.clearance() > apart ? a.clearance() + CELL * Math.sqrt(0.5) : apart;
+          mark(cell, e, a.box().buffer(own - apart / 2.0), true);
         }
       }
     }
@@ -1156,14 +1170,28 @@ public final class Placer {
 
   /** Places them, with these differential pairs. */
   public static Result place(KicadParts board, InitialSet set, Pairs pairs) {
-    List<Part> stay = set.entries.stream().filter(e -> !e.why().place && e.why() != InitialSet.Why.LEFT).map(InitialSet.Entry::part).toList();
-    List<Twins> twins = Twins.of(board, set.toPlace(), Math.max(GAP, board.clearance), pairs);
+    Result r = place(board, set, pairs, true);
+    // (a chip and its capacitors take more room as one part than each by itself: on a full board each goes by itself, near its pin)
+    return r != null ? r : place(board, set, pairs, false);
+  }
+
+  /** {@code together}: a chip and its small capacitors as one part; null: then there is not easily room for all. */
+  private static Result place(KicadParts board, InitialSet set, Pairs pairs, boolean together) {
+    List<Part> stay = new ArrayList<>(set.entries.stream().filter(e -> !e.why().place && e.why() != InitialSet.Why.LEFT).map(InitialSet.Entry::part).toList());
     List<Part> move = new ArrayList<>(set.toPlace());
+    double apart = Math.max(GAP, board.clearance);
+    List<Placed> there = new ArrayList<>();
+    List<Decoupling.Group> groups = new ArrayList<>();
+    List<Decoupling.For> its = group(board, stay, move, pairs, apart, together, there, groups);
+    List<Twins> twins = Twins.of(board, move, apart, pairs);
     for (Twins t : twins) {
       move.set(move.indexOf(t.first()), t.both());
       move.remove(t.second());
     }
     Placer p = new Placer(board, stay, move, pairs);
+    its.forEach(f -> p.meant.put(f.cap(), f));
+    groups.forEach(g -> p.whole.put(g.chip(), g.all()));
+    p.easily = !groups.isEmpty() || !there.isEmpty();
     List<Part> feed = new ArrayList<>();
     List<Part> none = new ArrayList<>();
     List<Block> blocks = new ArrayList<>();
@@ -1179,7 +1207,85 @@ public final class Placer {
     }
     // the largest first, by which the last step keeps their places
     blocks.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
-    return p.run(blocks, feed, none);
+    Result r = p.run(blocks, feed, none);
+    if (r == null) {
+      return null;
+    }
+    return its.isEmpty() ? r : apart(r, there, groups, its);
+  }
+
+  /**
+   * The small capacitors of {@code move}, each with a chip: {@code there}, those that get a place beside one that stays (they stay
+   * there from now on), and {@code groups}, each chip that is moved as one part with its own, in the chip's place in {@code move}.
+   * Returned is which chip each is for. Those on the other side of the board than their chip, those for which there was no place, and
+   * without {@code together} all, stay in {@code move}.
+   */
+  private static List<Decoupling.For> group(KicadParts board, List<Part> stay, List<Part> move, Pairs pairs, double apart, boolean together, List<Placed> there, List<Decoupling.Group> groups) {
+    List<Part> caps = move.stream().filter(p -> Decoupling.small(p, board)).toList();
+    if (caps.isEmpty()) {
+      return List.of();
+    }
+    Placer as = new Placer(board, List.copyOf(stay), move, pairs);
+    List<Part> chips = Stream.concat(stay.stream(), move.stream()).filter(p -> p.body() != null && PinOne.active(p)).toList();
+    List<Decoupling.For> all = Decoupling.assign(chips, caps, stay.stream().filter(p -> Decoupling.small(p, board)).toList(), board);
+    if (!together) {
+      return all;
+    }
+    for (Part chip : chips) {
+      List<Decoupling.For> its = all.stream().filter(f -> f.chip() == chip && f.cap().back() == chip.back()).toList();
+      if (its.isEmpty()) {
+        continue;
+      }
+      if (move.stream().anyMatch(p -> p == chip)) {
+        Decoupling.Group g = Decoupling.group(chip, its, apart);
+        if (g != null) {
+          groups.add(g);
+          move.replaceAll(p -> p == chip ? g.all() : p);
+          g.caps().forEach(c -> move.removeIf(p -> p == c.part()));
+        }
+        continue;
+      }
+      List<Part> beside = there.stream().map(Decoupling::where).filter(p -> p.back() == chip.back()).toList();
+      for (Placed c : Decoupling.beside(chip, its, apart, p -> as.clearOfStays(p) && beside.stream().noneMatch(o -> Decoupling.meet(p, o, apart)))) {
+        there.add(c);
+        stay.add(Decoupling.where(c));
+        move.removeIf(p -> p == c.part());
+      }
+    }
+    return all;
+  }
+
+  /** Whether a part may lie where it is, for all that stays. */
+  private boolean clearOfStays(Part p) {
+    int side = p.back() ? 1 : 0;
+    return !things[side].intersects(p.body().buffer(-HAIR))
+        && p.at().stream().allMatch(a -> (!a.on(0) || !kept[0].intersects(a.box().buffer(-HAIR))) && (!a.on(1) || !kept[1].intersects(a.box().buffer(-HAIR))));
+  }
+
+  /** A result with each chip and its capacitors by themselves again. */
+  private static Result apart(Result r, List<Placed> there, List<Decoupling.Group> groups, List<Decoupling.For> its) {
+    Map<Part, Decoupling.Group> of = new java.util.IdentityHashMap<>();
+    groups.forEach(g -> of.put(g.all(), g));
+    java.util.function.Function<Part, Part> alone = p -> of.containsKey(p) ? of.get(p).chip() : p;
+    List<Placed> placed = new ArrayList<>();
+    for (Placed p : r.placed) {
+      Decoupling.Group g = of.get(p.part());
+      placed.addAll(g == null ? List.of(p) : g.places(p));
+    }
+    placed.addAll(there);
+    Map<Part, Part> at = new java.util.IdentityHashMap<>();
+    placed.forEach(p -> at.put(p.part(), Decoupling.where(p)));
+    List<Part> beside = new ArrayList<>();
+    List<Part> further = new ArrayList<>();
+    for (Decoupling.For f : its) {
+      Part chip = at.getOrDefault(f.chip(), f.chip());
+      if (at.containsKey(f.cap()) && r.noRoom.stream().noneMatch(p -> p == f.chip())) {
+        (Decoupling.serves(at.get(f.cap()), chip, f.pin().net()) ? beside : further).add(f.cap());
+      }
+    }
+    List<Part> noRoom = r.noRoom.stream().flatMap(p -> of.containsKey(p) ? of.get(p).parts().stream() : Stream.of(p)).toList();
+    Chips c = r.chips == null ? null : new Chips(r.chips.corner, r.chips.so, r.chips.placed.stream().map(alone).toList(), r.chips.stayed);
+    return new Result(placed, noRoom, r.noNets, r.length, r.full, c, beside, further);
   }
 
   /** mm: the length of the signal nets with these parts and those that stay. */
@@ -1203,12 +1309,16 @@ public final class Placer {
     return sum;
   }
 
+  /** null: {@link #easily}, and there is not. */
   private Result run(List<Block> signal, List<Part> feed, List<Part> none) {
     List<Block> feeders = new ArrayList<>(feed.stream().map(f -> new Block(f, nets, apart, null)).toList());
     feeders.sort(Comparator.comparingDouble((Block b) -> -b.area()).thenComparing(b -> b.part.reference()));
     Block[] blocks = Stream.concat(signal.stream(), feeders.stream()).toArray(Block[]::new);
     int n = signal.size();
     Arrangement best = arranged(signal, feeders, blocks);
+    if (easily && missing(best, n) > 0) {
+      return null;
+    }
     if (missing(best, n) > 0) {
       // (the chips' room and what is kept from under them may cost a part its place on a full board: then without)
       chips = false;
@@ -1221,6 +1331,10 @@ public final class Placer {
       }
     }
     beside(best, n, none);
+    boolean[] off = best.off;
+    if (easily && IntStream.range(n, blocks.length).anyMatch(b -> off[b] && !none.contains(blocks[b].part))) {
+      return null;
+    }
     List<Placed> placed = new ArrayList<>();
     List<Part> noRoom = new ArrayList<>();
     for (int b = 0; b < blocks.length; b++) {
@@ -1235,7 +1349,7 @@ public final class Placer {
         placed.addAll(blocks[b].twins == null ? List.of(p) : blocks[b].twins.places(p, best.other[b]));
       }
     }
-    return new Result(placed, noRoom, none, length(placed), full, chips(best));
+    return new Result(placed, noRoom, none, length(placed), full, chips(best), List.of(), List.of());
   }
 
   private Chips chips(Arrangement a) {
@@ -1294,6 +1408,9 @@ public final class Placer {
     // the first start in each direction the chips may lie in, the others in the best of these
     Arrangement first =
         IntStream.range(0, PinOne.CORNER.size()).parallel().mapToObj(w -> started(blocks, n, 0, 1, w).get(0)).toList().stream().min(best).orElseThrow();
+    if (easily && missing(first, n) > 0) {
+      return first;
+    }
     return Stream.concat(Stream.of(first), started(blocks, n, 1, STARTS, first.way).stream()).min(best).orElseThrow();
   }
 
@@ -1512,7 +1629,7 @@ public final class Placer {
     double[] ky = Arrays.copyOf(a.y, n);
     int[] kr = Arrays.copyOf(a.r, n);
     boolean[] kept = Arrays.copyOf(a.off, n);
-    for (int turn = 0; turn < PUSHES && least > 0 && !left.isEmpty(); turn++) {
+    for (int turn = 0; turn < (easily ? EASY_PUSHES : PUSHES) && least > 0 && !left.isEmpty(); turn++) {
       int b = left.pollFirst();
       a.off[b] = false;
       if (!fit(a, b, wx[b], wy[b], null, null)) {
@@ -1644,6 +1761,9 @@ public final class Placer {
         }
       }
     }
+    if (easily) {
+      return false;
+    }
     double near = Double.POSITIVE_INFINITY;
     double[] to = null;
     for (double[] at : places(b, a)) {
@@ -1698,16 +1818,17 @@ public final class Placer {
   /**
    * The parts on power nets only, from {@code n} on: each beside a pin on its supply, of the part with the
    * fewest such neighbours for its pins, one of its own schematic sheet first; not where the vias of a chip's
-   * signal pads come ({@link #VIA_REACH}). A try, no more.
+   * signal pads come ({@link #VIA_REACH}). A small capacitor that has its pin already ({@link #meant}) goes there. A try, no more.
    */
   private void beside(Arrangement a, int n, List<Part> none) {
-    record Pin(String part, String sheet, String net, double x, double y) {}
+    record Pin(Part of, int pad, String part, String sheet, String net, double x, double y) {}
     List<Pin> pins = new ArrayList<>();
     for (Part p : stay) {
       if (p.pads() > 2) {
-        for (PadAt q : p.at()) {
-          if (board.power.contains(q.net())) {
-            pins.add(new Pin(p.reference(), p.sheet(), q.net(), q.x(), q.y()));
+        for (int i = 0; i < p.at().size(); i++) {
+          PadAt q = p.at().get(i);
+          if (board.power.contains(q.net()) && !q.number().isEmpty()) {
+            pins.add(new Pin(p, i, p.reference(), p.sheet(), q.net(), q.x(), q.y()));
           }
         }
       }
@@ -1715,11 +1836,12 @@ public final class Placer {
     for (int b = 0; b < n; b++) {
       Part p = a.blocks[b].part;
       if (!a.off[b] && p.pads() > 2) {
-        for (PadAt q : p.at()) {
-          if (board.power.contains(q.net())) {
+        for (int i = 0; i < p.at().size(); i++) {
+          PadAt q = p.at().get(i);
+          if (board.power.contains(q.net()) && !q.number().isEmpty()) {
             double[] at = a.blocks[b].about(q);
             at = turn(at[0], at[1], a.r[b]);
-            pins.add(new Pin(p.reference(), p.sheet(), q.net(), a.x[b] + at[0], a.y[b] + at[1]));
+            pins.add(new Pin(p, i, p.reference(), p.sheet(), q.net(), a.x[b] + at[0], a.y[b] + at[1]));
           }
         }
       }
@@ -1745,7 +1867,11 @@ public final class Placer {
         none.add(part); // (its supply is on no part on the board)
         continue;
       }
-      Pin to =
+      Decoupling.For its = meant.get(part);
+      Part chip = its == null ? null : whole.getOrDefault(its.chip(), its.chip());
+      int pin = its == null ? -1 : its.chip().at().indexOf(its.pin());
+      Pin own = its == null ? null : pins.stream().filter(p -> p.of == chip && p.pad == pin).findFirst().orElse(null);
+      Pin to = own != null ? own :
           pins.stream()
               .filter(p -> p.net.equals(pad.net()))
               .min(
