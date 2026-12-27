@@ -56,4 +56,34 @@ class PairWrapTest {
     assertEquals(3, end.size()); // (the point 1 mm out stays)
     assertEquals(1.0, end.get(1)[1], 1e-12);
   }
+
+  @Test
+  void aSideThatRunsPastItsOwnViaEndsAtTheViasRing() {
+    // it comes down 0.12 mm beside the via and runs on to 0.16 mm below its centre
+    List<double[]> side = List.of(new double[] {0.12, 3}, new double[] {0.12, 1}, new double[] {0.12, -0.16});
+    double[] via = {0, 0};
+    List<double[]> cut = PairNets.endedAt(side, via, 0.225);
+    assertEquals(3, cut.size());
+    assertEquals(0.12, cut.get(2)[0], 1e-9);
+    assertEquals(Math.sqrt(0.225 * 0.225 - 0.12 * 0.12), cut.get(2)[1], 1e-9);
+    // points of its own inside the ring go too
+    cut = PairNets.endedAt(List.of(new double[] {0.12, 3}, new double[] {0.12, 0.1}, new double[] {0.12, -0.16}), via, 0.225);
+    assertEquals(2, cut.size());
+    assertEquals(Math.sqrt(0.225 * 0.225 - 0.12 * 0.12), cut.get(1)[1], 1e-9);
+  }
+
+  @Test
+  void aSideThatPassesOutsideItsViasRingEndsBesideTheCentre() {
+    List<double[]> cut = PairNets.endedAt(List.of(new double[] {0.3, 3}, new double[] {0.3, -0.2}), new double[] {0, 0}, 0.225);
+    assertEquals(2, cut.size());
+    assertEquals(0.0, cut.get(1)[1], 1e-9);
+  }
+
+  @Test
+  void aSideThatEndsBeforeItsViaIsLeftAsItIs() {
+    List<double[]> side = List.of(new double[] {-0.12, 3}, new double[] {-0.12, 0.16});
+    assertSame(side, PairNets.endedAt(side, new double[] {0, 0}, 0.225));
+    List<double[]> inside = List.of(new double[] {0.1, 0.1}, new double[] {0.1, -0.1});
+    assertSame(inside, PairNets.endedAt(inside, new double[] {0, 0}, 0.225));
+  }
 }

@@ -26,13 +26,13 @@ public class MapPicture {
     double w = 2 * M + 7 * S, h = 2 * M + 4 * S + 70;
     s.append(String.format(Locale.ROOT,
         "<svg xmlns='http://www.w3.org/2000/svg' width='%.0f' height='%.0f' viewBox='0 0 %.0f %.0f' font-family='sans-serif'>%n", w, h, w, h));
-    s.append(String.format(Locale.ROOT, "<rect width='%.0f' height='%.0f' fill='white'/>%n", w, h));
+    s.append(String.format(Locale.ROOT, "<rect width='%.0f' height='%.0f' fill='#201c17'/>%n", w, h));
     // board edge
-    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='#f4f4f4' stroke='#333' stroke-width='2'/>%n",
+    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='#2a2620' stroke='#b5aa9b' stroke-width='2'/>%n",
         X(0), Y(0), 7 * S, 4 * S));
     // triangles (free space), light fill
     for (int t = 0; t < m.numTriangles; t++) {
-      s.append("<polygon fill='#eaf2fb' stroke='none' points='");
+      s.append("<polygon fill='#1d3a4a' stroke='none' points='");
       for (int k = 0; k < 3; k++) {
         int v = m.triV[3 * t + k];
         s.append(String.format(Locale.ROOT, "%.1f,%.1f ", X(m.vx[v]), Y(m.vy[v])));
@@ -42,36 +42,36 @@ public class MapPicture {
     // grown outlines (the holes), hatched grey
     for (Pad p : b.pads) {
       Geometry g = Inflate.inflate(p.shape, rules.inflation());
-      s.append(path(g, "fill='#d9d9d9' fill-opacity='0.8' stroke='none'"));
+      s.append(path(g, "fill='#6a6257' fill-opacity='0.8' stroke='none'"));
     }
     // real copper
     for (Pad p : b.pads) {
-      s.append(path(p.shape, "fill='#d98c2b' stroke='#8a5410' stroke-width='1'"));
+      s.append(path(p.shape, "fill='#d98c2b' stroke='#f0b35e' stroke-width='1'"));
     }
     // edges by kind
     for (int e = 0; e < m.numEdges; e++) {
       int u = m.edgeV[2 * e], v = m.edgeV[2 * e + 1];
       String st = switch (m.edgeKind[e]) {
-        case 0 -> "stroke='#3c7be0' stroke-width='1.2'";                 // gate
-        case 1 -> "stroke='#222' stroke-width='2.5'";                    // wall
-        default -> "stroke='#c0392b' stroke-width='3'";                  // pad edge
+        case 0 -> "stroke='#4a86dd' stroke-width='1.2'";                 // gate
+        case 1 -> "stroke='#f3eee6' stroke-width='2.5'";                    // wall
+        default -> "stroke='#e8604f' stroke-width='3'";                  // pad edge
       };
       s.append(String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' %s/>%n",
           X(m.vx[u]), Y(m.vy[u]), X(m.vx[v]), Y(m.vy[v]), st));
     }
     // vertices
     for (int v = 0; v < m.numVertices; v++) {
-      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='2.6' fill='#111'/>%n", X(m.vx[v]), Y(m.vy[v])));
+      s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='2.6' fill='#f3eee6'/>%n", X(m.vx[v]), Y(m.vy[v])));
     }
     // legend
     double ly = Y(4) + 28;
-    s.append(legendLine(X(0), ly, "stroke='#3c7be0' stroke-width='1.2'", "gate (a wire may cross it)"));
-    s.append(legendLine(X(1.9), ly, "stroke='#c0392b' stroke-width='3'", "pad edge (a wire ends here)"));
-    s.append(legendLine(X(3.9), ly, "stroke='#222' stroke-width='2.5'", "wall (board edge, merged pads)"));
+    s.append(legendLine(X(0), ly, "stroke='#4a86dd' stroke-width='1.2'", "gate (a wire may cross it)"));
+    s.append(legendLine(X(1.9), ly, "stroke='#e8604f' stroke-width='3'", "pad edge (a wire ends here)"));
+    s.append(legendLine(X(3.9), ly, "stroke='#f3eee6' stroke-width='2.5'", "wall (board edge, merged pads)"));
     s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='14' height='10' fill='#d98c2b'/>", X(0), ly + 18));
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='13'>pad copper</text>", X(0) + 20, ly + 27));
-    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='14' height='10' fill='#d9d9d9'/>", X(1.9), ly + 18));
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='13'>grown by clearance + half a trace (0.3 mm): a hole in the map</text>", X(1.9) + 20, ly + 27));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='13'>pad copper</text>", X(0) + 20, ly + 27));
+    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='14' height='10' fill='#6a6257'/>", X(1.9), ly + 18));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='13'>grown by clearance + half a trace (0.3 mm): a hole in the map</text>", X(1.9) + 20, ly + 27));
     s.append("</svg>\n");
     Files.writeString(Path.of(a[0]), s);
     int gates = 0, walls = 0, terms = 0;
@@ -80,7 +80,7 @@ public class MapPicture {
   }
 
   static String legendLine(double x, double y, String st, String text) {
-    return String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' %s/><text x='%.1f' y='%.1f' font-size='13'>%s</text>%n",
+    return String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' %s/><text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='13'>%s</text>%n",
         x, y, x + 24, y, st, x + 30, y + 4, text);
   }
 

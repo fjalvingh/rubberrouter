@@ -2487,34 +2487,54 @@ public final class PairNets {
           if (tail) {
             centre.add(last.mid());
           }
-          List<double[]> pLine = sideOf(f, centre, side, chain.layers().get(k));
-          List<double[]> nLine = sideOf(f, centre, -side, chain.layers().get(k));
-          if (head) {
-            pLine = launched(pLine, first, first.p());
-            nLine = launched(nLine, first, first.n());
-          } else {
-            pLine.add(0, pVia.get(k - 1));
-            nLine.add(0, nVia.get(k - 1));
-          }
-          if (tail) {
-            pLine = reversed(launched(reversed(pLine), last, last.p()));
-            nLine = reversed(launched(reversed(nLine), last, last.n()));
-          } else {
-            pLine.add(pVia.get(k));
-            nLine.add(nVia.get(k));
-          }
-          if (WRAP) {
-            // a side that passes the other net's via of this turn goes round it at the clearance
-            // (from the via's shape, a 16-gon round its circle: Pad.circlePolygon)
-            double round = f.viaD() / 2.0 / Math.cos(Math.PI / 16.0) + f.width() / 2.0 + f.viaClear() + 1e-4;
-            for (int q = 0; q < chain.vias().size(); q++) {
-              if (q == k - 1 || q == k) {
-                pLine = wrapped(pLine, nVia.get(q), round);
-                nLine = wrapped(nLine, pVia.get(q), round);
+          List<double[]> pLine = null;
+          List<double[]> nLine = null;
+          // (cut at their vias first; where that breaks a rule, as they come)
+          for (boolean cut : VIA_END ? new boolean[] {true, false} : new boolean[] {false}) {
+            pLine = sideOf(f, centre, side, chain.layers().get(k));
+            nLine = sideOf(f, centre, -side, chain.layers().get(k));
+            if (head) {
+              pLine = launched(pLine, first, first.p());
+              nLine = launched(nLine, first, first.n());
+            } else {
+              if (cut) {
+                pLine = reversed(endedAt(reversed(pLine), pVia.get(k - 1), f.viaD() / 2.0));
+              }
+              pLine.add(0, pVia.get(k - 1));
+              if (cut) {
+                nLine = reversed(endedAt(reversed(nLine), nVia.get(k - 1), f.viaD() / 2.0));
+              }
+              nLine.add(0, nVia.get(k - 1));
+            }
+            if (tail) {
+              pLine = reversed(launched(reversed(pLine), last, last.p()));
+              nLine = reversed(launched(reversed(nLine), last, last.n()));
+            } else {
+              if (cut) {
+                pLine = endedAt(pLine, pVia.get(k), f.viaD() / 2.0);
+              }
+              pLine.add(pVia.get(k));
+              if (cut) {
+                nLine = endedAt(nLine, nVia.get(k), f.viaD() / 2.0);
+              }
+              nLine.add(nVia.get(k));
+            }
+            if (WRAP) {
+              // a side that passes the other net's via of this turn goes round it at the clearance
+              // (from the via's shape, a 16-gon round its circle: Pad.circlePolygon)
+              double round = f.viaD() / 2.0 / Math.cos(Math.PI / 16.0) + f.width() / 2.0 + f.viaClear() + 1e-4;
+              for (int q = 0; q < chain.vias().size(); q++) {
+                if (q == k - 1 || q == k) {
+                  pLine = wrapped(pLine, nVia.get(q), round);
+                  nLine = wrapped(nLine, pVia.get(q), round);
+                }
               }
             }
+            bad = laidBadly(f, line, pLine, nLine, head ? first : null, tail ? last : null, made, chain.layers().get(k), clear);
+            if (bad == null) {
+              break;
+            }
           }
-          bad = laidBadly(f, line, pLine, nLine, head ? first : null, tail ? last : null, made, chain.layers().get(k), clear);
           pLines.add(pLine);
           centres.add(line);
           nLines.add(nLine);
@@ -2786,6 +2806,66 @@ public final class PairNets {
       }
       line.remove(next);
     }
+  }
+
+  /**
+   * Whether a side that runs past its own via is cut where it comes to the via ({@link #endedAt};
+   * {@code -Dwe.pairs.viaEnd}, on).
+   */
+  static final boolean VIA_END = !"false".equals(System.getProperty("we.pairs.viaEnd"));
+
+  /**
+   * A side, up to its own via. The sides are offset from the wide trace's line, which ends halfway between
+   * the pair's two vias. Where the pair turns at them, the axis of the two is not square to the line: one via
+   * stands further back, and its side would run past it and come back (mainboard MPU_PCIE_CLK_N: 0.2 mm past); a stub whose
+   * tip lies outside the via's ring also counts as length ({@link CadLength}), which the signal does not go.
+   * Such a side is cut where it comes within {@code r}, the via's radius, of the centre {@code via}, or
+   * where it passes nearest if it stays outside; the caller goes on from there straight to the centre. A side
+   * that ends before it has passed the via is left as it is.
+   */
+  static List<double[]> endedAt(List<double[]> side, double[] via, double r) {
+    int n = side.size();
+    // the nearest place on the last stretch (a side runs past by less than the distance of the two vias)
+    int at = -1;
+    double[] foot = null;
+    double nearest = Double.POSITIVE_INFINITY;
+    double back = 0.0; // from the end to the end of segment i
+    double past = 0.0;
+    for (int i = n - 2; i >= 0 && back < 4.0 * r; i--) {
+      double[] a = side.get(i);
+      double[] b = side.get(i + 1);
+      double len = dist(a, b);
+      if (len > 0.0) {
+        double t = Math.max(0.0, Math.min(1.0, ((via[0] - a[0]) * (b[0] - a[0]) + (via[1] - a[1]) * (b[1] - a[1])) / (len * len)));
+        double[] q = {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t};
+        if (dist(q, via) < nearest - 1e-12) {
+          nearest = dist(q, via);
+          at = i;
+          foot = q;
+          past = back + (1.0 - t) * len;
+        }
+      }
+      back += len;
+    }
+    if (foot == null || past < 1e-3) {
+      return side;
+    }
+    int from = at; // the last point kept
+    double[] end = foot;
+    if (nearest < r) {
+      while (from >= 0 && dist(side.get(from), via) < r) {
+        from--;
+      }
+      if (from < 0) {
+        return side; // (the whole piece within the via)
+      }
+      end = crossing(side.get(from), from == at ? foot : side.get(from + 1), via, r, true);
+    }
+    List<double[]> out = new ArrayList<>(side.subList(0, from + 1));
+    if (dist(out.get(out.size() - 1), end) > 1e-6) {
+      out.add(end);
+    }
+    return out;
   }
 
   /**

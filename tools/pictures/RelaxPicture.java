@@ -30,16 +30,16 @@ public class RelaxPicture {
 
     StringBuilder s = new StringBuilder();
     double w = 2 * M + BW * S, h = 2 * M + 30 + BH * S + 90;
-    s.append(String.format(Locale.ROOT, "<svg xmlns='http://www.w3.org/2000/svg' width='%.0f' height='%.0f' viewBox='0 0 %.0f %.0f' font-family='sans-serif'>%n<rect width='%.0f' height='%.0f' fill='white'/>%n", w, h, w, h, w, h));
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='14' font-weight='bold'>Two wires drawn by Relax.realize: each pulled taut against discs at the vertices it passes</text>%n", X(0), M + 14.0));
-    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='#f4f4f4' stroke='#333' stroke-width='2'/>%n", X(0), Y(0), BW * S, BH * S));
-    for (Pad p : b.pads) s.append(path(Inflate.inflate(p.shape, rules.inflation()), "fill='#e2e2e2' stroke='none'"));
+    s.append(String.format(Locale.ROOT, "<svg xmlns='http://www.w3.org/2000/svg' width='%.0f' height='%.0f' viewBox='0 0 %.0f %.0f' font-family='sans-serif'>%n<rect width='%.0f' height='%.0f' fill='#201c17'/>%n", w, h, w, h, w, h));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='14' font-weight='bold'>Two wires drawn by Relax.realize: each pulled taut against discs at the vertices it passes</text>%n", X(0), M + 14.0));
+    s.append(String.format(Locale.ROOT, "<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='#2a2620' stroke='#b5aa9b' stroke-width='2'/>%n", X(0), Y(0), BW * S, BH * S));
+    for (Pad p : b.pads) s.append(path(Inflate.inflate(p.shape, rules.inflation()), "fill='#453f36' stroke='none'"));
     for (int e = 0; e < m.numEdges; e++) {
       int u = m.edgeV[2 * e], v = m.edgeV[2 * e + 1];
-      s.append(String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' stroke='#9db9e0' stroke-width='0.7'/>%n", X(m.vx[u]), Y(m.vy[u]), X(m.vx[v]), Y(m.vy[v])));
+      s.append(String.format(Locale.ROOT, "<line x1='%.1f' y1='%.1f' x2='%.1f' y2='%.1f' stroke='#45698f' stroke-width='0.7'/>%n", X(m.vx[u]), Y(m.vy[u]), X(m.vx[v]), Y(m.vy[v])));
     }
-    for (Pad p : b.pads) s.append(path(p.shape, "fill='#d98c2b' stroke='#8a5410' stroke-width='1'"));
-    String[] col = {"", "#2e9e44", "#9b37c4"};
+    for (Pad p : b.pads) s.append(path(p.shape, "fill='#d98c2b' stroke='#f0b35e' stroke-width='1'"));
+    String[] col = {"", "#4fc268", "#c77be6"};
     // discs: for each wire, each gate it crosses, each end vertex: the spacings of the wires between
     for (int wi = 1; wi <= 2; wi++) {
       List<double[]> line = r.polylines().get(wi);
@@ -66,13 +66,13 @@ public class RelaxPicture {
       for (double[] p : r.polylines().get(wi)) pts.append(String.format(Locale.ROOT, "%.1f,%.1f ", X(p[0]), Y(p[1])));
       s.append("<polyline fill='none' stroke='" + col[wi] + "' stroke-opacity='0.12' stroke-linejoin='round' stroke-linecap='round' stroke-width='" + (rules.traceWidth + 2 * rules.clearance) * S + "' points='" + pts + "'/>\n");
       s.append("<polyline fill='none' stroke='" + col[wi] + "' stroke-opacity='0.75' stroke-linejoin='round' stroke-linecap='round' stroke-width='" + rules.traceWidth * S + "' points='" + pts + "'/>\n");
-      s.append("<polyline fill='none' stroke='#111' stroke-width='0.8' points='" + pts + "'/>\n");
+      s.append("<polyline fill='none' stroke='#f3eee6' stroke-width='0.8' points='" + pts + "'/>\n");
     }
-    for (int v = 0; v < m.numVertices; v++) s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='2' fill='#333'/>%n", X(m.vx[v]), Y(m.vy[v])));
+    for (int v = 0; v < m.numVertices; v++) s.append(String.format(Locale.ROOT, "<circle cx='%.1f' cy='%.1f' r='2' fill='#f3eee6'/>%n", X(m.vx[v]), Y(m.vy[v])));
     double ly = Y(BH) + 26;
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='12.5'>Green: net 1, searched first. Purple: net 7, searched second, nearer the round pad than green on every gate they share.</text>%n", X(0), ly));
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='12.5'>Solid band: the 0.2 mm trace; faint band: its 0.2 mm clearance. Small rings: vertices a trace is held against;</text>%n", X(0), ly + 20));
-    s.append(String.format(Locale.ROOT, "<text x='%.1f' y='%.1f' font-size='12.5'>dashed circle: the disc there, 0.4 mm per wire between trace and vertex. Grey: no centre line. Check: %d violation(s).</text>%n", X(0), ly + 40, r.violations().size()));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='12.5'>Green: net 1, searched first. Purple: net 7, searched second, nearer the round pad than green on every gate they share.</text>%n", X(0), ly));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='12.5'>Solid band: the 0.2 mm trace; faint band: its 0.2 mm clearance. Small rings: vertices a trace is held against;</text>%n", X(0), ly + 20));
+    s.append(String.format(Locale.ROOT, "<text fill='#e2dbd0' x='%.1f' y='%.1f' font-size='12.5'>dashed circle: the disc there, 0.4 mm per wire between trace and vertex. Grey: no centre line. Check: %d violation(s).</text>%n", X(0), ly + 40, r.violations().size()));
     s.append("</svg>\n");
     Files.writeString(Path.of(a[0]), s);
   }
