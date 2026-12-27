@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.pairs.channelVias`](../routing/index.md#we-pairs-channelvias) | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there. |
 | [`we.pairs.viaEnd`](../routing/index.md#we-pairs-viaend) | on | default | With `pairs`: a trace of the pair that would run past its own via and come back to it is cut at the via's ring and goes from there straight to the centre. |
 
 ## 2026-12-26

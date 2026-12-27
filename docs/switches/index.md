@@ -142,6 +142,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.others` | 10 | default | [routing](routing/index.md#we-pairs-others) |
 | `we.pairs.leftLoose` | off | out | [routing](routing/index.md#we-pairs-leftloose) |
 | `we.pairs.channel` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-channel) |
+| `we.pairs.channelVias` | off | candidate | [routing](routing/index.md#we-pairs-channelvias) |
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.leadsFree` | off | candidate | [routing](routing/index.md#we-pairs-leadsfree) |

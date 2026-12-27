@@ -31,6 +31,7 @@ that a later change can be measured against them again.
 | `we.pairs.others` | 10 | default | With `pairs.alone` (0: off): while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
 | <a id="we-pairs-leftloose"></a>`we.pairs.leftLoose` | off | out | Taken out on 2026-12-17: no gain on whole boards. It was: with `pairs.alone`, a pair left out of the laying (its ends too far apart, more than two) was routed as two loose nets while the pairs were laid, so that they left it a way. On three seeds the FPGA board with 29 pairs ended with 13, 20 and 23 connections open in KiCad against 15, 22 and 13 without it, ulx3s with 7, 5 and 7 against 6, 7 and 6. |
 | `we.pairs.channel` | on | default | With `pairs`: a pair whose pads stand in the far row of a two-row connector starts under the near row, by a via pair in the channel beside its pads ([see below](#we-pairs-channel)). |
+| `we.pairs.channelVias` | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there ([see below](#we-pairs-channelvias)). |
 | `we.pairs.outward` | on | default | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
 | `we.pairs.portLeads` | on | default | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
 | `we.pairs.leadsFree` | off | candidate | With `pairs.others`: the leads from a pair's port to its pads do not pay for the other nets' lines they cross ([see below](#we-pairs-leadsfree)). |
@@ -851,6 +852,21 @@ Without that fallback the mainboard's stage stopped on every seed with 6 of its 
 
 !w `pairs.channel` needs [`pairs.moveVias`](#we-pairs-movevias): with it alone the mainboard lays 7 of its 9 pairs
 !w and the run stops, with both all 9. Turn them off together.
+
+<a id="we-pairs-channelvias"></a>**`pairs.channelVias` (off, a candidate): the two vias between the rows.** With
+`pairs.channel` the pair ends between the rows, and its two nets still have to come up to their pins. Those last
+bits were routed as nets of their own, after the vias to the planes had been placed. Where the ground vias of the
+pins beside it had taken the channel, there was no room left between the rows, and both traces went on under the far row to a via outside
+the connector and back to the pin from there: on the mainboard's Ethernet connector (J1603, ETH_TRD0), 2 mm beyond
+the row, narrow and apart. With the switch the router looks for the places of both vias as soon as it chooses where
+the pair ends, by all the rules, and puts them and their traces to the pins down at once, at the pair's full width
+or the pin's; the vias to the planes find their places round them. Of all places it takes the shortest with the
+least difference between the two sides. Where nothing fits, the end is made as without the switch.
+
+On the mainboard's pairs alone, ETH_TRD0's two vias stand between the rows, the pair stays together up to them, and each side is
+3.6 mm shorter (71.7 mm for 75.3). All nine pairs are laid, their lengths equal, and KiCad reports no error. The
+ground pin beside it, J1603-13, then has no place for a via of its own, and depends on a trace to its plane. On the bench
+nothing changes.
 
 <a id="we-pairs-outward"></a>**`pairs.outward` and `pairs.portLeads` (on since 2026-12-17): out of
 the part, and a port by its leads.** On Glasgow each I/O bank has a pair from a sense amplifier (U58 for bank C, two

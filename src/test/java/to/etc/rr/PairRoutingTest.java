@@ -1144,4 +1144,75 @@ class PairRoutingTest {
     assertEquals(8.0, necks.get("D2").getArea(), 1e-9, "both of D2's ends");
     assertEquals(4.0, necks.get("D1").getArea(), 1e-9);
   }
+
+  /**
+   * A connector of two rows of ten pins at 0.4 mm, 3.08 mm apart (the mainboard's J1603), at x = 13.42 and 16.5 on the
+   * front; the pair's two pins in the far row (pins 6 and 7 of it), its other end on the back at x = 4. A
+   * ground pin of each row stands on either side of the pair's, with a plane for them.
+   */
+  static Board twoRows() {
+    Rules rules = new Rules(0.2, 0.2);
+    rules.viaDiameter = 0.45;
+    rules.viaDrill = 0.25;
+    Board board = Board.rectangle(26, 20, rules, List.of("F.Cu", "GND", "B.Cu"));
+    board.netNames.put(0, "D_P");
+    board.netNames.put(1, "D_N");
+    board.netNames.put(2, "GND");
+    board.planeNets.add(2);
+    board.powerLayers.add(1);
+    board.pours.add(new to.etc.rr.board.Pour(2, 1, Geo.box(0.5, 0.5, 25.5, 19.5)));
+    to.etc.rr.board.Component j = new to.etc.rr.board.Component("J1");
+    int id = 0;
+    for (int row = 0; row < 2; row++) {
+      for (int k = 0; k < 10; k++) {
+        int net = k == 4 || k == 7 ? 2 : row == 1 && k == 5 ? 0 : row == 1 && k == 6 ? 1 : -1;
+        board.pads.add(Pad.rect(id, row == 0 ? 13.42 : 16.5, 8 + 0.4 * k, 0.7, 0.2, net, 0.0, "J1-" + (id + 1), Set.of(0)));
+        j.pads.add(id++);
+      }
+    }
+    board.components = new ArrayList<>(List.of(j));
+    board.pads.add(Pad.rect(id++, 4, 10.0, 0.6, 0.2, 0, 0.0, "R1-1", Set.of(2)));
+    board.pads.add(Pad.rect(id++, 4, 10.4, 0.6, 0.2, 1, 0.0, "R1-2", Set.of(2)));
+    board.pairs = new ArrayList<>(List.of(new Pair("D", 0, 1, 0.2, 0.2, 0.1, Map.of())));
+    return board;
+  }
+
+  /**
+   * T90 ({@code we.pairs.channelVias}): the pair runs under the near row and comes up between the rows, by a via each
+   * beside its pins, and all is laid by the rules; the ground pins keep their way to the plane.
+   */
+  @Test
+  void aFarRowsPairComesUpBetweenTheRows() {
+    boolean was = PairNets.CHANNEL_VIAS;
+    try {
+      PairNets.CHANNEL_VIAS = true;
+      Board board = twoRows();
+      RoutingResult r = route(board);
+      assertTrue(r.violations.isEmpty(), () -> r.violations.toString());
+      assertTrue(r.unrouted.isEmpty(), () -> r.unrouted + " " + r.pairs + " " + r.stats.paired);
+      Pairs.Report p = r.pairs.get(0);
+      assertTrue(p.routed() && p.how().contains("by vias beside its pads"), p.how());
+      assertTrue(p.differ() <= 0.1 + 1e-9, p + "");
+      List<Pad> its = new ArrayList<>(r.vias.stream().filter(v -> v.netId < 2).toList());
+      assertEquals(2, its.size());
+      for (Pad v : its) {
+        assertTrue(v.centre()[0] > 13.77 && v.centre()[0] < 16.15, "between the rows: " + v.centre()[0]);
+      }
+      assertApart(board, r);
+      // each net one piece of copper from pin to pad
+      for (int net = 0; net < 2; net++) {
+        Pad at = its.get(its.get(0).netId == net ? 0 : 1);
+        assertEquals(net, at.netId);
+        Set<Integer> on = new java.util.TreeSet<>();
+        for (var e : r.polylines.entrySet()) {
+          if (r.wireNet.get(e.getKey()) == net && Geo.line(e.getValue()).distance(Geo.point(at.centre()[0], at.centre()[1])) < 1e-6) {
+            on.add(r.wireLayer.get(e.getKey()));
+          }
+        }
+        assertEquals(Set.of(0, 2), on);
+      }
+    } finally {
+      PairNets.CHANNEL_VIAS = was;
+    }
+  }
 }
