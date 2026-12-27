@@ -61,32 +61,13 @@ def fill_all_zones(frame):
 
 
 class SettingsDialog(wx.Dialog):
-    """What to route with: Java, the router's jar, memory, threads, further options."""
+    """What to route with: memory, threads, further options; last, as optional, another Java or router jar."""
 
     def __init__(self, parent, s):
         super().__init__(parent, title="RubberRouter", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.s = dict(s)
         grid = wx.FlexGridSizer(cols=3, vgap=6, hgap=6)
         grid.AddGrowableCol(1)
-
-        def path_row(label, value, wildcard, tip):
-            grid.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
-            text = wx.TextCtrl(self, value=value, size=(420, -1))
-            text.SetToolTip(tip)
-            grid.Add(text, 1, wx.EXPAND)
-            browse = wx.Button(self, label="...", size=(32, -1))
-
-            def pick(_):
-                with wx.FileDialog(self, label, wildcard=wildcard, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as fd:
-                    if fd.ShowModal() == wx.ID_OK:
-                        text.SetValue(fd.GetPath())
-
-            browse.Bind(wx.EVT_BUTTON, pick)
-            grid.Add(browse)
-            return text
-
-        self.java = path_row("Java (25 or later)", s["java"], "*", "Empty: JAVA_HOME's java, else the one on the path")
-        self.jar = path_row("Router jar", s["jar"], "Java archives (*.jar)|*.jar", "rr-...-all.jar; empty: the newest in the plugin's jar folder")
 
         def number_row(label, value, most, tip):
             grid.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
@@ -124,6 +105,33 @@ class SettingsDialog(wx.Dialog):
             "settings; -D and -X options still go to Java. Without the tick the router runs unseen."
         )
 
+        # last, and named for what they are: the plugin finds both by itself, and most users leave them alone
+        optional = wx.StaticBoxSizer(wx.VERTICAL, self, "Optional: leave empty to use what the plugin finds itself")
+        frame = optional.GetStaticBox()
+        paths = wx.FlexGridSizer(cols=3, vgap=6, hgap=6)
+        paths.AddGrowableCol(1)
+
+        def path_row(label, value, wildcard, unset, tip):
+            paths.Add(wx.StaticText(frame, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            text = wx.TextCtrl(frame, value=value, size=(360, -1))
+            text.SetHint(unset)
+            text.SetToolTip(tip)
+            paths.Add(text, 1, wx.EXPAND)
+            browse = wx.Button(frame, label="...", size=(32, -1))
+
+            def pick(_):
+                with wx.FileDialog(self, label, wildcard=wildcard, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) as fd:
+                    if fd.ShowModal() == wx.ID_OK:
+                        text.SetValue(fd.GetPath())
+
+            browse.Bind(wx.EVT_BUTTON, pick)
+            paths.Add(browse)
+            return text
+
+        self.java = path_row("Override Java", s["java"], "*", "JAVA_HOME's, else the one on the path", "Another java executable, %d or later" % core.JAVA_NEEDED)
+        self.jar = path_row("Override router jar", s["jar"], "Java archives (*.jar)|*.jar", "the one that came with the plugin", "Another build of the router: rr-...-all.jar")
+        optional.Add(paths, 1, wx.EXPAND | wx.ALL, 6)
+
         note = wx.StaticText(
             self,
             label="The board is routed as it is now in the editor, its net classes and custom rules as last saved in\n"
@@ -134,8 +142,9 @@ class SettingsDialog(wx.Dialog):
         box.Add(self.fill, 0, wx.LEFT | wx.RIGHT, 10)
         box.Add(self.window, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         box.Add(note, 0, wx.ALL, 10)
+        box.Add(optional, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
-        self.FindWindowById(wx.ID_OK).SetLabel("Route")
+        self.FindWindowById(wx.ID_OK, self).SetLabel("Route")
         box.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(box)
 
@@ -318,7 +327,7 @@ class PlaceDialog(wx.Dialog):
             note += "\n\nLeft out of the selection, for a reference the router cannot be given: " + " ".join(unnamed)
         box.Add(wx.StaticText(self, label=note), 0, wx.ALL, 10)
         box.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
-        self.FindWindowById(wx.ID_OK).SetLabel("Place")
+        self.FindWindowById(wx.ID_OK, self).SetLabel("Place")
         self.SetSizerAndFit(box)
 
     def pair_names(self):
@@ -394,10 +403,10 @@ class RubberRouterPlacePlugin(pcbnew.ActionPlugin):
             jar = core.find_jar(s["jar"])
             problem = None
             if major < core.JAVA_NEEDED:
-                problem = "The router needs Java %d or later, found: %s. Name it in the dialog of the routing (the RubberRouter button)." % (
+                problem = "The router needs Java %d or later, found: %s. Name one at Override Java in the dialog of the routing (the RubberRouter button)." % (
                     core.JAVA_NEEDED, "%s, Java %s" % (java, major or "?") if java else "none")
             elif not jar:
-                problem = "No router jar: name it in the dialog of the routing (the RubberRouter button)."
+                problem = "The plugin came without a router jar: name one at Override router jar in the dialog of the routing (the RubberRouter button)."
             elif not pcbnew.SaveBoard(pcb, board, True):  # (the board as in the editor; the project not touched)
                 problem = "The board could not be written to " + work
             else:
@@ -464,11 +473,11 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             python = core.find_python()
         problems = []
         if not java:
-            problems.append("No java found: set it in the dialog, or JAVA_HOME.")
+            problems.append("No java found: install Java %d or later, or name one at Override Java in the dialog." % core.JAVA_NEEDED)
         elif major < core.JAVA_NEEDED:
-            problems.append("%s is Java %s; the router needs Java %d or later." % (java, major or "?", core.JAVA_NEEDED))
+            problems.append("%s is Java %s; the router needs Java %d or later: name one at Override Java in the dialog." % (java, major or "?", core.JAVA_NEEDED))
         if not jar:
-            problems.append("No router jar: set it in the dialog (rr-...-all.jar).")
+            problems.append("The plugin came without a router jar: name one at Override router jar in the dialog (rr-...-all.jar).")
         if not python:
             problems.append("No Python that can load a KiCad board (import pcbnew) was found.")
         if problems:

@@ -44,24 +44,24 @@ To work on the plugin itself, link its folder into KiCad's plugin folder instead
 ln -s "$PWD/kicad-plugin/rubberrouter" ~/.local/share/kicad/10.0/scripting/plugins/rubberrouter
 ```
 
-put the router's jar in its `jar` folder (or name the jar in the dialog), and refresh the plugins.
+put the router's jar in its `jar` folder (or name the jar at **Override router jar** in the dialog), and refresh the plugins.
 
 ## Routing a board
 
 Press **RubberRouter**. The plugin asks what to route with:
 
-![The plugin's dialog. Empty fields mean "find it yourself": Java from JAVA_HOME or the path, the jar that came with the plugin.](dialog.png)
+![The plugin's dialog. The two fields at the bottom are usually left empty: the plugin finds Java by itself and brings its own router.](dialog.png)
 
 | Field | What it means |
 |---|---|
-| Java (25 or later) | empty: `JAVA_HOME`'s java, else the one on the path |
-| Router jar | empty: the one that came with the plugin |
 | Memory (GB) | the most memory the router may take. A large board with a BGA wants 8 or more |
 | Threads | how many cores the router may use |
 | More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs.stop=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
 | Teardrops | **KiCad's own**, as short tracks, or none: see [below](#teardrops) |
 | Fill the zones | refill every zone once the traces are in (always done with KiCad's own teardrops) |
 | Watch the routing in the router's window | on unless you untick it: see below |
+| Override Java (optional) | another Java, 25 or later. Empty: `JAVA_HOME`'s, else the one on the path |
+| Override router jar (optional) | another build of the router. Empty: the one that came with the plugin |
 
 The plugin remembers your answers (`rubberrouter.json` in KiCad's settings folder). **Route** then:
 
@@ -236,7 +236,8 @@ over.
 
 - **"Save the board first"**: the router reads the project file and the custom rules beside the board, so a
   board that was never saved cannot be routed.
-- **"No java found"** or **"... is Java 21"**: name a Java 25 in the dialog, or set `JAVA_HOME`.
+- **"No java found"** or **"... is Java 21"**: install Java 25 or later (on the path or in `JAVA_HOME`), or
+  name one at **Override Java** in the dialog.
 - **"several parts are named REF\*\*"**: a part to be placed needs a reference of its own.
 - **"No Python that can load a KiCad board"**: the export runs in a Python of its own that can `import pcbnew`;
   the plugin looks beside KiCad's own program first, then on the path.
