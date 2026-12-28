@@ -4282,6 +4282,8 @@ public final class Router {
       // other run kept no best state and no list of what was open if its settings asked for none.)
     }
     boolean repaired = from != null && from.repaired;
+    // (we.x.repNeg=adapt: a negotiation of these repairs went back to where it began)
+    boolean negotiationLost = from != null && from.fix > 0 && from.negotiationLost;
     if (REDRAW && from != null && !repaired) {
       redraw(ctx, now, first);
     }
@@ -4298,6 +4300,7 @@ public final class Router {
         here.bestRepair = bestRepair;
         here.bestFix = bestFix;
         here.openAtDrawn = openAtDrawn;
+        here.negotiationLost = negotiationLost;
         Checkpoint.write(ctx, here);
       }
       Set<Integer> openIn = NEW_OPEN ? new HashSet<>(ctx.unrouted) : null;
@@ -4318,11 +4321,20 @@ public final class Router {
       ctx.report("design-rule repair", fix, drcRounds);
       disturbed = true;
       // (replay negRounds=0: no negotiation, the repair is penalise + legalise)
-      if (opts.ripup && !T9_GENTLE && !"0".equals(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds()))) {
+      boolean negotiates = opts.ripup && !T9_GENTLE && !"0".equals(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds()));
+      if (negotiates
+          && ("never".equals(X_REP_NEG)
+              || "clean".equals(X_REP_NEG) && !ctx.unrouted.isEmpty()
+              || "adapt".equals(X_REP_NEG) && negotiationLost && ctx.unrouted.size() > 2)) {
+        negotiates = false;
+        ctx.stages.add("  repair " + (fix + 1) + ": no negotiation (" + ctx.unrouted.size() + " connections open)");
+      }
+      if (negotiates) {
         ctx.repairViolators = repairKnows(ctx) ? violators : null;
         ctx.repairOldOpen = openAtDrawn;
         try {
           Ripup.negotiate(ctx, ctx.rounds + Integer.parseInt(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds())));
+          negotiationLost |= !ctx.negotiationGained;
         } finally {
           ctx.repairViolators = null;
           ctx.repairOldOpen = null;
@@ -4623,6 +4635,17 @@ public final class Router {
 
   /** T1 experiment: keep the best repair round. */
   static final boolean T1_BEST_REPAIR = Boolean.getBoolean("we.t1.bestRepair");
+
+  /**
+   * Trial ({@code -Dwe.x.repNeg}): when a repair after the drawing negotiates before it legalises.
+   * {@code always} (as it is): every repair. {@code clean}: only a repair that begins with nothing
+   * open. {@code adapt}: every repair until one of the variant's negotiations goes back to where it
+   * began, and after that only a repair that begins with at most two connections open. {@code
+   * never}: none. The negotiation takes up the open connections with the violators,
+   * rips what is in their way, and where connections are open it ends worse than it began and is put
+   * back: on the benchmark mainboard all but two of 302, a sixth of the variants' time.
+   */
+  static final String X_REP_NEG = System.getProperty("we.x.repNeg", "always");
 
   /** T1 experiment: open now, and as many again as {@link #drop}'s first pass would take out. */
   private static int dropScore(Context ctx, Realized now) {

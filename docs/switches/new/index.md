@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-28
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.x.repNeg`](../drawing/index.md#we-x-repneg) | `always` | candidate | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `clean`: only with nothing open; `never`: none. |
+
 ## 2026-12-27
 
 | Switch | Default | Status | What it does |

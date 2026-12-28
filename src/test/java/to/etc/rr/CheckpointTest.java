@@ -157,6 +157,38 @@ class CheckpointTest {
     assertSame(whole, goneOn);
   }
 
+  /**
+   * A run stopped inside the repairs after the drawing, at a variant's second repair round, goes on
+   * with what the rounds before it left ({@link Checkpoint.Repair}: the best state, what was open
+   * as drawn, whether a negotiation was lost) and ends as the run that was not stopped.
+   */
+  @Test
+  @Tag("slow")
+  void aRunStoppedInsideTheRepairsAndGoneOnEndsAsTheRunNotStopped(@TempDir Path tmp) throws Exception {
+    Board board = board();
+    RoutingResult whole = Router.routeBoard(board, args(board));
+    Path dir = tmp.resolve("ck");
+    Parallel.StopFlag stop = Parallel.stopFlag();
+    Router.Args first = args(board);
+    first.checkpoints = new Checkpoint.Run(dir, 2, null, true, "portfolio=2\n", "board juno-chorus");
+    first.stop(stop);
+    first.events(
+        e -> {
+          // (the report of a repair round comes after its checkpoint: done 1 is the second round)
+          if ("design-rule repair".equals(e.get("phase")) && e.get("done") instanceof Double d && d >= 1) {
+            stop.set();
+          }
+        });
+    assertThrows(RuntimeException.class, () -> Router.routeBoard(board, first), "no variant made a second repair round: the test shows nothing");
+    Router.Args then = args(board);
+    then.checkpoints = Checkpoint.Run.goOn(dir, 2, "portfolio=2\n", "board juno-chorus");
+    RoutingResult goneOn = Router.routeBoard(board, then);
+    assertTrue(
+        goneOn.stats.race.stream().anyMatch(r -> r.stages().stream().anyMatch(s -> s.startsWith("went on from the checkpoint at repair round 2"))),
+        "no variant went on from its second repair round");
+    assertSame(whole, goneOn);
+  }
+
   /** The pair's own board of {@code PairRoutingTest}, with a net whose pads lie on either side of the pair. */
   private static Board pairBoard() {
     Board board = PairRoutingTest.pairBoard(false, false);

@@ -128,6 +128,7 @@ public final class Ripup {
     CostParams params = ctx.params;
     int most0 = maxRounds == null ? params.maxRounds : maxRounds;
     Key bestKey = null;
+    Key firstKey = null; // (where this negotiation began; not known to one taken up from a checkpoint)
     Context.Snapshot bestSnap = null;
     int stall = 0;
     int firstViolations = Math.max(1, ctx.violations());
@@ -175,6 +176,9 @@ public final class Ripup {
         Checkpoint.write(ctx, here);
       }
       Key k = key(ctx);
+      if (firstKey == null && from == null) {
+        firstKey = k;
+      }
       boolean better = bestKey == null || k.compareTo(bestKey) < 0;
       Context.Snapshot here = null;
       if (better) {
@@ -466,6 +470,7 @@ public final class Ripup {
     } else if (bestSnap != null && key(ctx).compareTo(bestKey) > 0) {
       ctx.restore(bestSnap);
     }
+    ctx.negotiationGained = firstKey == null || bestKey != null && bestKey.compareTo(firstKey) < 0;
     if (maxRounds == null && Boolean.getBoolean("we.t1.dump")) { // T1 experiment only
       for (Over o : overflowed(ctx)) {
         var st = o.layer().state;

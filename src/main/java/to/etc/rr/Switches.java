@@ -56,7 +56,7 @@ public final class Switches {
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
           "we.viaPitches", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
-          "we.x.paths", "we.x.readable", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
+          "we.x.paths", "we.x.readable", "we.x.repNeg", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
 
   /** Those that were taken out: still in the documentation, read by nothing. */
   public static final Set<String> OUT =

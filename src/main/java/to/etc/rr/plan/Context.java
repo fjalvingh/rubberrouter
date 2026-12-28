@@ -149,6 +149,13 @@ public final class Context {
    */
   public java.util.Set<Integer> repairOldOpen;
 
+  /**
+   * Whether the last negotiation ({@code Ripup.negotiate}) ended with a better state than it began
+   * with; false: it went back to where it began. Read at once by the repair that called it, which
+   * keeps what it needs in its own checkpoint.
+   */
+  public boolean negotiationGained = true;
+
   /** Ids of the pieces of connections through vias; never reused. */
   public int nextWire;
 

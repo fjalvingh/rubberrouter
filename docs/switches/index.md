@@ -287,6 +287,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |
 | `we.x.paths` | on | default | [routing](routing/index.md#we-x-paths) |
 | `we.x.readable` | off | candidate | [routing](routing/index.md#we-x-readable) |
+| `we.x.repNeg` | `always` | candidate | [drawing](drawing/index.md#we-x-repneg) |
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
 | `we.x.viaKeeps` | off | candidate | [routing](routing/index.md#we-x-viakeeps) |

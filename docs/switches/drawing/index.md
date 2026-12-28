@@ -281,6 +281,7 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | <a id="we-t1-penload"></a>`we.t1.penLoad` | on | default | `penalise` narrows only a gate the wires take room on. Off: it also narrowed gates between two pads of the wire's own net, which moved nothing; the 23 violations that stood through every repair round were of that kind. (`=true` or unset: on; anything else: off.) |
 | <a id="we-t9-replegal"></a>`we.t9.repLegal` | `try` | default | How the repair legalises. `try`: each wire of an over-full gate is first tried elsewhere with room on every gate, short wires and wires in no violation first; the first that fits stays. `rip`: ripped at once. The default is `rip` with `--fast`. Mainboard over three seeds 280 per variant against 299. `Ripup.tryLegalise`. |
 | <a id="we-t9-repsettle-row"></a>`we.t9.repSettle` | on (off with `--fast`) | default | A repair round ends with the whole settle (refine, untangle, vias planned again, rescue) in place of the plain legalise, so what the round rips is placed again where there is room before it is drawn. Default since 2026-12-16; `=false` to go back. [Explained below](#we-t9-repsettle). |
+| `we.x.repNeg` | `always` | candidate | Which repair rounds negotiate. `always`: every one. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `clean`: only a round that begins with nothing open. `never`: none. [Explained below](#we-x-repneg). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
 | <a id="we-t9-reporder"></a>`we.t9.repOrder` | `as` | out | `viol`: the repair's negotiation routes the connections in a violation first. The union subset 205 -> 150, the mainboard identical. |
 | <a id="we-t9-repblk"></a>`we.t9.repBlk` | `all` | out | `new`: the repair rips the blockers only of what it opened itself, not of what the routing had left open. `level` worse, the mainboard byte-identical. |
@@ -378,3 +379,38 @@ the same machine). With `--fast` it stays off.
 
 !v The default since 2026-12-16; `-Dwe.t9.repSettle=false` goes back to the plain legalise
 !v (`notes/16-drawing.md`, 2026-12-15 and 16).
+
+### <a id="we-x-repneg"></a>A repair that does not negotiate in vain: `x.repNeg`
+
+Each repair round begins with a negotiation of five rounds: the gates where the drawing broke a rule have been
+narrowed, and the connections through them look for other ways. The negotiation keeps its best state, so one
+that only makes things worse ends where it began, and its time is lost. How often that happens depends on the
+board:
+
+| Board | Negotiations in repairs that ended better than they began | That ended where they began |
+|---|---|---|
+| A board that routes in full or nearly (km11g-big, 9 perturbed runs) | 221 | 10 |
+| The same: km11g-small, juno-chorus, stm32h7-hdmi-sodimm | 164, 58, 18 | 9, 13, 8 |
+| A board that leaves connections open whatever is done: rp2040-devboard, the locked one | 12, 1 | 213, 222 |
+| The mainboard, five seeds, 40 variants | 2 | 300 |
+
+On the mainboard those 300 took 13 % of the variants' time. Where connections are open that cannot be routed,
+the negotiation rips what stands in their way, fails to route them, and is put back.
+
+What is open at the start does not tell the two kinds of board apart (stm32h7 keeps negotiations that begin
+with nine connections open), so the rule that separates them learns from the variant itself. With
+`-Dwe.x.repNeg=adapt` a variant's repair rounds negotiate as now until one of its negotiations ends no better
+than it began; after that a round negotiates only when at most two connections are open. The other values
+are for comparison: `clean` negotiates only with nothing open, `never` not at all.
+
+| Board | `adapt` against the routing as it is |
+|---|---|
+| The perturbed bench, 7 boards, 63 runs | 59 results the same file, byte for byte: all of km11g-big, km11g-small, juno-chorus, stm32h7-hdmi-sodimm and ulx3s |
+| rp2040-devboard, rp2040-devboard-locked | 4 of 18 results differ; open over the nine runs 64 to 62, and 57 to 57; about two thirds of the negotiations left out |
+| One mainboard variant, from the state at its first repair | the same routing, every wire; the time after the drawing 24:22 to 19:09, 11.5 % of the whole variant |
+
+`clean` loses on the boards that route nearly in full: their variants leave more open (km11g-big 15 to 40 over
+36 variants, stm32h7 114 to 128, juno-chorus 9 to 16), and where a first heat then no longer completes the
+board a second is raced, so the run takes longer.
+
+!i A candidate: off (`always`). Owed before it can be a default: whole mainboards beside the baseline.
