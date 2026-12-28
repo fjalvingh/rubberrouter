@@ -1887,6 +1887,7 @@ public final class Router {
   static Geometry endZone(Board board, Pad pad, double width) {
     Rules rules = board.rules;
     double keep = width / 2.0 + rules.widestAny() + 0.01;
+    double beside = width + 1e-6; // (a row whose gap is the width exactly is beside the pad at every pin, however the gap was rounded)
     List<Geometry> parts = new ArrayList<>();
     parts.add(Geo.buffer(pad.shape, width));
     Map<Integer, Component> partOf = new HashMap<>();
@@ -1910,14 +1911,14 @@ public final class Router {
       }
       for (to.etc.rr.board.Obstacle o : board.obstaclesOn(layer)) {
         if (!(o.netId >= 0 && o.netId == pad.netId)
-            && box.distance(o.shape.getEnvelopeInternal()) < width
-            && o.shape.distance(pad.shape) < width) {
+            && box.distance(o.shape.getEnvelopeInternal()) < beside
+            && o.shape.distance(pad.shape) < beside) {
           parts.add(Geo.buffer(o.shape, keep));
         }
       }
     }
     for (Pad q : others) {
-      if (box.distance(q.shape.getEnvelopeInternal()) < width && q.shape.distance(pad.shape) < width) {
+      if (box.distance(q.shape.getEnvelopeInternal()) < beside && q.shape.distance(pad.shape) < beside) {
         parts.add(Geo.buffer(q.shape, keep));
         taken.add(q.padId);
         if (partOf.containsKey(q.padId)) {
