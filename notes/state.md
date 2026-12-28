@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-27, 17:40.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-28, 14:30.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -20,9 +20,14 @@ T68, T60**, then T67, T69 and T51 to T58. **T72 is done by another session** (th
 (`decisions.md`). The findings on it are the reviewer's (`mainboard-findings-1.md`, MF1 to MF8; the second look, MF9 to
 MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 
+**Set 1 (2026-12-28; the user: finish and merge what is in flight before anything new is started):** the performance session's four speed-only changes, the quick refusal of a pair's lead, `we.unvia.limit=1:4` (the default), large pages in
+`tools/run_board.sh`, `--checkpoint-keep-repair`; T78's rounding at an end area; T69's narrow strip of a pour; `we.x.viaKeeps` (T94) and `we.x.readable` (T93), both off. It changes the routing, so the bench reference is recorded anew and **the
+mainboard's baseline is to be run anew, seeds 0 to 4**; until that is in, the baseline below is of the code before it. **Set 2 after it, one at a time against the new baseline:** T94 whole (the search's room at a corner made the gate's), then T63 with
+T18's `we.viaPoints.exact` on top of it. T18's gates, T91 and T93 later; T67, T68's three switches, T60 and `we.x.deepen` wait.
+
 Under way on 2026-12-26:
 
-- **The mainboard's baseline is `chatelet:rr-perf/c-heat8/runs/heat8/mb-s0`, `-s3`, `-s4`** (2026-12-27; the performance session's trial of heat 8): the jar of b23b4c6 with the first speed set (`rr-main-packed.jar`, sha256 b82caae2...), every switch at its default,
+- **The mainboard's baseline before set 1 is `chatelet:rr-perf/c-heat8/runs/heat8/mb-s0`, `-s3`, `-s4`** (2026-12-27; the performance session's trial of heat 8): the jar of b23b4c6 with the first speed set (`rr-main-packed.jar`, sha256 b82caae2...), every switch at its default,
   `--workers 8 --heat 8`. **KiCad no error, 7, 3 and 9 open (19), per variant 127, 109 and 165 (401)**, about 2 hours for the three at once. Nothing that came into `main` after it, up to 4334dd6, changes the routing. 
   **Seeds 1 and 2** (2026-12-28, `chatelet:rr-t93/runs/base/mb-s1`, `-s2`, the jar of da2883e): KiCad no error, 14 and 8 open, per variant 160 and 134. **So over five seeds (0, 1, 2, 3, 4): 7, 14, 8, 3, 9 open (41), per variant 127, 160, 134, 109, 165 (695, a mean of
   139, sd 23), 9 of 9 pairs on all.** Seeds 0 and 3 are good ones: read a trial against the same seeds, seed by seed, and decide on five; three show only a large effect.

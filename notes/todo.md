@@ -27,7 +27,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
   **the default since 2026-12-26**) and `we.ends.shared` (nets whose areas are nearly the same share one; off). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
   its own width was tried and taken out (`tried.md`).
 - **Next:** `ends.shared`: the mainboard with it on against the baseline at the same jar (chatelet, `rr-t78/mb.sh` and `rr-t43/runs-base`): three seeds are in (KiCad 37 open on both sides, per variant 388 for 472, 8 % less computing); cparti over three seeds is a draw. **The default since 2026-12-26** (the user).
-  And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly. Mended with its test (`../rr-endzone`); it changes one area on the mainboard. **It goes in with the next set** (the user, 2026-12-28: a fix for a true defect must go in, its consequences are considered when they occur).
+  And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly. Mended with its test (set 1, 2026-12-28); it changes one area on the mainboard (the user, 2026-12-28: a fix for a true defect must go in, its consequences are considered when they occur).
 - **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
 
 Each is judged by runs on the old boards and the new.
@@ -91,7 +91,7 @@ Each is judged by runs on the old boards and the new.
 - **Next:** the two whole mainboards with `pours.join` and the trial are in (2026-12-26, `runs/day25/isle`; seed 4 stopped, the user): EXT_IN whole, EN_EXT left open at the lane beside
   C52-1, the board level with the baseline. So the lane is next: what the island takes from the three signals there. A trace that
   ends on a zone stops at its edge instead of running on to the zone's middle.
-  A pour drawn with a strip narrower than its least width counts as two pieces: mended in `../rr-t69`, not committed, the suite and the bench owed (R7).
+  A pour drawn with a strip narrower than its least width counts as two pieces: mended with its test (set 1, 2026-12-28; R7).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
 
 ### T51. Meanders low and many
@@ -375,7 +375,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   2026-12-27** (2026-12-28, 9 of 9 pairs and no KiCad error on all): over the variants 387 with `ownClearance`, 397 with both, 401 without; KiCad's count of the best variant 12, 8, 6 (26) and 10, 11, 9 (30) for 7, 3, 9 (19).
   After the negotiation the key it judges by is 15 and 17 % lower (3642 and 3561 for 4295), better on every seed. So level over the variants. **The best variant is not only luck with both switches:** with
   the three older mainboards (2026-12-24: 15, 15, 14 for 11, 13, 13) it is worse in five of six and level in one, 3 more a board (t 2.6); `ownClearance` alone 5, 5 and -3. Why the best variant loses while the sum does not is not known.
-- **Next:** the user's word (the suite passes with `ownClearance` on, 593 tests, and with both, 594, 2026-12-28): it corrects a flaw and does about the same, which by the user's principle of 2026-12-28 goes in. If it goes in, T60 has at most some 4 connections left to win on cm5io.
+  **The proof** (2026-12-28, every asked via point against the rule itself): of the points where a via holds, today's search can use 35 % on cm5io, 76 % with `ownClearance`, 87 % with both; on the mainboard 73, 79 and 81 %. The suite passes with either.
+- **Next:** set 2, after T94: together with T18's `we.viaPoints.exact`, since with T63 the commit refuses 13 % of what the search offers on cm5io (2 % today), the coarse map's doing. First one point: on the mainboard 15 of 117 048 asked points
+  (1 today) are nearer to fixed copper than the rule by up to 0.08 mm and the commit's test takes them (nets of 0.15 mm, vias of 0.45): either `Legal.exactly` misses a rule there or the count's yardstick (`Room`) is too strict. Then the largest via's size taken
+  for every via (some 2800 of the mainboard's points, 2600 of cm5io's). If it goes in, T60 has at most some 4 connections left to win on cm5io.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 16:31, 21:39; `20-days-from-2026-12-26.md` 22:50, 22:53; `cite:rr-night/runs/night`.
 
 ### T86. KiCad's mask-bridge errors at ulx3s' jumpers, and the kind the bench's cap hides
