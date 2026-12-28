@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.x.viaKeeps`](../routing/index.md#we-x-viakeeps) | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
 | [`we.pairs.viaEnd`](../routing/index.md#we-pairs-viaend) | on | default | With `pairs`: a trace of the pair that would run past its own via and come back to it is cut at the via's ring and goes from there straight to the centre. |
 
 ## 2026-12-26

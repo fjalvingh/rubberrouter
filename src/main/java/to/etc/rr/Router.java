@@ -147,6 +147,9 @@ public final class Router {
 
     public double othersEach;
 
+    /** Whether this is the pairs laid alone first ({@code CostParams.alone}). */
+    public boolean alone;
+
     /**
      * A line for each variant that failed in any routing of the run (the pairs' stage lays them
      * several times over): shared by the arguments copied for a stage, emptied by {@link
@@ -576,6 +579,7 @@ public final class Router {
     List<Integer> buried = d.buried();
     CostParams runParams =
         a.params != null ? a.params.copy() : CostParams.forMap(layers.get(0).pmap, a.overrides);
+    runParams.alone = a.alone;
     if (a.params != null) {
       for (var e : a.overrides.entrySet()) {
         runParams.set(e.getKey(), e.getValue());

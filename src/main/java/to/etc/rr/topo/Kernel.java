@@ -723,10 +723,25 @@ public final class Kernel {
   public static boolean roomy(
       int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
       int t, double x, double y) {
+    return roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, null);
+  }
+
+  /**
+   * {@link #roomy} where a corner that is a vertex of another via's site takes that site's own
+   * keep-off as well ({@code vKeep}, per vertex, nothing for a vertex of no site; null: none
+   * counted), as the capacity of the gate between the two vias will ({@code Sites.capacityOf}).
+   */
+  public static boolean roomy(
+      int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
+      int t, double x, double y, double[] vKeep) {
     for (int k = 0; k < 3; k++) {
       int a = triV[3 * t + k];
       int b = triV[3 * t + (k + 1) % 3];
-      if (Geo.hypot(vx[a] - x, vy[a] - y) - keep < (Math.max(corner[3 * t + k], T1_VIA_ROOM) - 1) * pitch) {
+      double gap = Geo.hypot(vx[a] - x, vy[a] - y) - keep;
+      if (vKeep != null) {
+        gap -= vKeep[a];
+      }
+      if (gap < (Math.max(corner[3 * t + k], T1_VIA_ROOM) - 1) * pitch) {
         return false;
       }
       double ex = vx[b] - vx[a];
@@ -745,11 +760,15 @@ public final class Kernel {
    */
   static boolean roomy(
       int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
-      int t, double x, double y, double l0, double l1, double l2) {
+      int t, double x, double y, double l0, double l1, double l2, double[] vKeep) {
     for (int k = 0; k < 3; k++) {
       int a = triV[3 * t + k];
       int b = triV[3 * t + (k + 1) % 3];
-      if (Geo.hypot(vx[a] - x, vy[a] - y) - keep < (Math.max(corner[3 * t + k], T1_VIA_ROOM) - 1) * pitch) {
+      double gap = Geo.hypot(vx[a] - x, vy[a] - y) - keep;
+      if (vKeep != null) {
+        gap -= vKeep[a];
+      }
+      if (gap < (Math.max(corner[3 * t + k], T1_VIA_ROOM) - 1) * pitch) {
         return false;
       }
       double ex = vx[b] - vx[a];
@@ -765,9 +784,16 @@ public final class Kernel {
   public static boolean[] rooms(
       int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
       int[] tris, double[] px, double[] py) {
+    return rooms(triV, vx, vy, corner, pitch, keep, least, tris, px, py, null);
+  }
+
+  /** {@link #rooms} with the keep-off at the corners ({@code vKeep}, as {@link #roomy} takes it). */
+  public static boolean[] rooms(
+      int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
+      int[] tris, double[] px, double[] py, double[] vKeep) {
     boolean[] out = new boolean[tris.length];
     for (int i = 0; i < tris.length; i++) {
-      out[i] = roomy(triV, vx, vy, corner, pitch, keep, least, tris[i], px[i], py[i]);
+      out[i] = roomy(triV, vx, vy, corner, pitch, keep, least, tris[i], px[i], py[i], vKeep);
     }
     return out;
   }
@@ -792,6 +818,17 @@ public final class Kernel {
       int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
       boolean[] legal, int nx, int ny, double x0, double y0, double cell, double[] tx, double[] ty,
       double[] less, double apart) {
+    return viaPoints(
+        tris, best, nTri, extra, bound, gx, gy, onward, triV, vx, vy, corner, pitch, keep, least,
+        legal, nx, ny, x0, y0, cell, tx, ty, less, apart, null);
+  }
+
+  /** {@link #viaPoints} with the keep-off at the corners ({@code vKeep}, as {@link #roomy} takes it). */
+  public static ViaPoints viaPoints(
+      int[] tris, double[] best, int nTri, double extra, double bound, double gx, double gy, double onward,
+      int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
+      boolean[] legal, int nx, int ny, double x0, double y0, double cell, double[] tx, double[] ty,
+      double[] less, double apart, double[] vKeep) {
     int n = 0;
     for (int i = 0; i < nTri; i++) {
       if (best[i] + extra < bound) {
@@ -855,7 +892,7 @@ public final class Kernel {
           continue;
         }
         // (sd, sa, sb are the sides in roomy's order, to the bit: the same squares under the root)
-        if (!roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb)) {
+        if (!roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb, vKeep)) {
           continue;
         }
         boolean free = true;

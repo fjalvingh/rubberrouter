@@ -82,8 +82,17 @@ public final class CostParams {
   public CostParams() {}
 
   /** A copy. */
+  /**
+   * Whether this routing is the pairs laid alone first ({@code PairsFirst}, its first stage). The
+   * {@code we.x} switches for speed (the via-removing pass's limit, a default, and the ones being
+   * judged) leave that stage as it is: one pair laid only at its last resort was lost with each of
+   * them on the mainboard.
+   */
+  public boolean alone;
+
   public CostParams copy() {
     CostParams c = new CostParams();
+    c.alone = alone;
     c.presFac = presFac;
     c.presGrowth = presGrowth;
     c.histInc = histInc;

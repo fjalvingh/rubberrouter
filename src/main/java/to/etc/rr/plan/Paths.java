@@ -626,6 +626,23 @@ public final class Paths {
   static final boolean X_VIA_APART = Boolean.getBoolean("we.x.viaApart");
 
   /**
+   * Being judged ({@code -Dwe.x.viaKeeps=true}; 2026-12-27): a point is offered for a via only if
+   * the wires that cut a corner of its triangle fit between the via and that corner when the
+   * corner is itself a via, whose own keep-off the gate between the two loses as well. Without it
+   * the search counts only the new via's keep-off, and the plan is refused when it is placed ("no
+   * room beside the via") and searched again without any of its vias: on the mainboard 3958 of the
+   * 6721 refusals of a variant were of that kind, on km11g-big and stm32h7-hdmi-sodimm about six in
+   * ten of those had another via at the corner.
+   *
+   * <p>Not in the pairs laid alone first ({@code CostParams.alone}): that stage stays as it is. One
+   * pair of the mainboard is laid there only at the stage's last resort, and with this switch in
+   * that stage the resort failed on two seeds of three (the pair routed as two loose nets, out of
+   * skew); a default would have to say what the pairs' stage does.
+   */
+  static final boolean X_VIA_KEEPS = Boolean.getBoolean("we.x.viaKeeps");
+
+
+  /**
    * Where a route that the search {@code seen} brought this far on layer {@code la} may change
    * layer: the points it reached where a via is legal and fits, each at its cost so far plus a via.
    * Points that cannot lead to a route cheaper than {@code bound} are left out. Returns null if
@@ -672,7 +689,8 @@ public final class Paths {
             taken[1],
             taken.length > 2 ? taken[2] : null,
             // (from the vias there, of any size: this one's radius and the largest's)
-            (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02);
+            (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02,
+            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null);
     if (v.x().length == 0) {
       return null;
     }
@@ -829,7 +847,8 @@ public final class Paths {
             Sites.MIN_ROOM * Sites.SITE_RADIUS,
             t1,
             x1,
-            y1);
+            y1,
+            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null);
     int kept = 0;
     for (boolean r : room) {
       if (r) {
