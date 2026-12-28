@@ -130,6 +130,24 @@ public final class Spatial {
   }
 
   /**
+   * Exactly {@code a.distance(b) < d}: by {@link #near} where that is sure, else measured. For the
+   * tests of a clearance that want no distance, only whether it is kept: measuring took 8 % of a
+   * mainboard variant (2026-12-27), nearly all of it the hypotenuse of every pair of segments.
+   * (Only for a distance above nothing: a line inside a polygon is within nothing of it and not
+   * nearer than nothing.)
+   */
+  public static boolean nearer(LineString a, Geometry b, double d) {
+    int known = d > 0.0 ? near(a, b, d) : 0;
+    return known != 0 ? known > 0 : a.distance(b) < d;
+  }
+
+  /** Exactly {@code a.distance(b) > d}; as {@link #nearer}. */
+  public static boolean farther(LineString a, Geometry b, double d) {
+    int known = d > 0.0 ? near(a, b, d) : 0;
+    return known != 0 ? known < 0 : a.distance(b) > d;
+  }
+
+  /**
    * What plain arithmetic knows of {@code a.isWithinDistance(b, d)}: -1 it is surely false, 1 it is
    * surely true, 0 not known (ask JTS). Sure means by more than any rounding (1e-9): a lower bound of
    * the distance exceeds d by that, or a distance between two of their segments is under d by that.

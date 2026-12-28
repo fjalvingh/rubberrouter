@@ -92,6 +92,11 @@ public final class Kernel {
     double[] viaCost = new double[0];
     int[] viaTri = new int[0];
 
+    /** {@link #firsts} of the array {@code firstOf}, the last one {@link #viaPoints} was given. */
+    int[] first;
+
+    double[] firstOf;
+
     // ---- what astar returns ----
 
     /** The goal node's place in the tables, or -1 if none. */
@@ -859,7 +864,15 @@ public final class Kernel {
           q0 = searchSorted(tx, x - apart);
         } else {
           if (first == null) { // (made at the first point that gets this far)
-            first = firsts(tx);
+            // One table for all the calls of a find, which hand in the same array (it is made for
+            // the find and not written after): making it anew for every layer of every hop was
+            // 2.8 % of a mainboard variant (measured 2026-12-27). The answer does not depend on
+            // the table, only how far the walk to it is.
+            if (w.firstOf != tx) {
+              w.first = firsts(tx);
+              w.firstOf = tx;
+            }
+            first = w.first;
             perX = first.length / (tx[tx.length - 1] - tx[0]);
           }
           q0 = searchSorted(tx, first, perX, x - apart);
