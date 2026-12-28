@@ -49,6 +49,31 @@ class EndsToNeckTest {
     return board;
   }
 
+  /**
+   * A row whose gap is the trace's width exactly (0.2 mm pins at 0.4 mm, the trace 0.2): the end area of every pin
+   * reaches over the whole row. The distance between two pins comes out a little under or over 0.2 by where they stand.
+   */
+  @Test
+  void aRowWhoseGapIsTheTracesWidthIsBesideEveryPin() {
+    Rules rules = new Rules(0.2, 0.2);
+    rules.minWidth = 0.1;
+    rules.addMargin(0.01);
+    Board board = Board.rectangle(60, 30, rules, null);
+    Component c = new Component("U1");
+    for (int i = 0; i < PINS; i++) {
+      board.netNames.put(i, "N" + i);
+      board.pads.add(Pad.rect(i, 10 + 0.4 * i, 10, 0.2, 0.9, i, 0.0, "U1-" + (i + 1), Set.of(0)));
+      c.pads.add(i);
+    }
+    board.components.add(c);
+    for (Pad pad : board.pads) {
+      Geometry zone = Router.endZone(board, pad, 0.2);
+      for (Pad other : board.pads) {
+        assertTrue(zone.contains(other.shape), "the area of " + pad.name + " reaches over " + other.name);
+      }
+    }
+  }
+
   /** The pads of U1: the even ids below 16. */
   private static Set<Integer> pinsOfU1() {
     Set<Integer> out = new TreeSet<>();
