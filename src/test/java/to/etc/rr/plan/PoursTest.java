@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.locationtech.jts.geom.Polygon;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Pour;
@@ -195,6 +196,21 @@ class PoursTest {
       b.pads.add(Pad.rect(2, 10, 12, 1, 3.45, OTHER, 0, "O1", Set.of(0)));
       b.pads.add(Pad.rect(3, 10, 8, 1, 3.45, OTHER, 0, "O2", Set.of(0)));
       Pour pour = new Pour(ISLE, 0, Geo.box(3, 8.1, 17, 11.9), new Pour.Fill(0.0, least, 0.0, 0.0, Pour.Join.SOLID));
+      assertEquals(least < 0.15 ? 1 : 2, Pours.cut(b, pour).size(), "least width " + least);
+    }
+  }
+
+  /** The same where the pour is drawn with the narrow strip and no pad is cut out of it. */
+  @Test
+  void aStripDrawnNarrowerThanTheZonesLeastWidthIsNoCopper() {
+    for (double least : new double[] {0.1, 0.2}) {
+      Board b = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu"));
+      b.netNames = Map.of(ISLE, "ISLE", OTHER, "OTHER");
+      b.pads.add(Pad.rect(0, 5, 10, 1, 1, ISLE, 0, "A", Set.of(0)));
+      b.pads.add(Pad.rect(1, 15, 10, 1, 1, ISLE, 0, "B", Set.of(0)));
+      // (a strip of 0.15 joins the two halves)
+      Polygon drawn = (Polygon) Geo.box(3, 8, 8, 12).union(Geo.box(7.9, 9.925, 12.1, 10.075)).union(Geo.box(12, 8, 17, 12));
+      Pour pour = new Pour(ISLE, 0, drawn, new Pour.Fill(0.0, least, 0.0, 0.0, Pour.Join.SOLID));
       assertEquals(least < 0.15 ? 1 : 2, Pours.cut(b, pour).size(), "least width " + least);
     }
   }

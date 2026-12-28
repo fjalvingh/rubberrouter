@@ -215,7 +215,7 @@ public final class Pours {
     }
     // (where what is left is narrower than the zone's least width there is no copper in the fill)
     double least = pour.fill() != null ? pour.fill().least() : 0.0;
-    if (least > 0.0 && left != pour.outline()) {
+    if (least > 0.0) {
       left = Geo.intersection(left, Geo.buffer(Geo.buffer(left, -least / 2.0), least / 2.0));
     }
     List<Polygon> parts = new ArrayList<>();
