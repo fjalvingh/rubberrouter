@@ -998,28 +998,51 @@ connections where it counted 11.2. `x.hist` left 14 and 16 open there where 11 w
   own size. It changes nothing where all vias have one size. On Glasgow's corner at U8 with pairs it moved
   two connections of 194 in one run: not the cause of that corner's loss.
 
-## <a id="we-x-less"></a>The room beside another via: `x.viaKeeps`
+## <a id="we-x-less"></a>Less work in a run: `unvia.limit`, `x.viaKeeps`
 
-!i A switch of 2026-12-27, being judged and off. It does not act in
+!i Two switches of 2026-12-27. Each makes a run shorter and changes the routing. `unvia.limit` is the default at
+!i `1:4` since 2026-12-28; `x.viaKeeps` is being judged and is off. Neither acts in
 !i [the pairs laid first](#we-pairs-alone): that stage stays as it is.
+
+A variant of a large board spends its time in three places: the negotiation, the settling after it, and up to
+eight repairs after the drawing, each of which negotiates a few rounds and settles again. These switches cut
+into the first two. They were measured on a large four-layer board (nine differential pairs)
+over five seeds, eight variants a run, against the routing with neither (`unvia.limit` at `3:12`; about 1240 connections to route): a run's eight variants there leave 139
+connections open together, and KiCad counts 8.2 open in the variant the run keeps.
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| <a id="we-unvia-limit"></a>`we.unvia.limit` | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. `3:12` is the pass as it was before 2026-12-28. |
 | <a id="we-x-viakeeps"></a>`we.x.viaKeeps` | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
 
-The search offers a via point when the wires that pass the corners of its triangle have
-room beside the new via. It counted only the new via's keep-off; when the corner is a via too, the gate
-between the two loses that via's keep-off as well, the plan is refused when it is placed, and the
-connection is searched again without any via. On a large four-layer board 3958 of a variant's 6721 refusals were of
-that kind. With the switch the search takes off exactly what the gate will lose there: on two of the bench's
-boards those refusals went from 4899 to 0 and from 260 to 1 (the one under a local rule, where the search
-stays an approximation). It is half of the correction. The search still counts every wire that passes a
-corner, where the gate counts none of a via's own net beside that via and neighbours of one net once; so of
-the points the switch takes away a seventh to a third are points a via would fit at. Over five seeds of the
-large board the runs' variants left 684 open where 695 were, and KiCad counted 62 open over the five kept
-variants where it counted 41. It stays off until the count is the gate's too.
+- **`unvia.limit`**: the settle tries, connection by connection, a way with fewer vias, lifting the wires that
+  are in its way and laying them again; it keeps the try if nothing is lost. The pass is a fifth of a variant's
+  time at three sweeps and twelve wires (`3:12`), and nearly all it keeps comes from its first sweep and from
+  tries that move a few wires. With `1:4` a
+  variant takes 13 % fewer instructions (10 to 17 % over four seeds). The five runs' variants left 714
+  connections open where 695 were, and KiCad counted 44 open over the five kept variants where it counted 41:
+  no difference that five seeds can show. The boards keep about 3 % more vias. All of the gain is in the
+  first settling, the one after the negotiation: the same limit in the repairs' settlings alone saved nothing.
+  A tenth less time for a few more vias was taken as the better trade, so `1:4` is the default. SWEEPS is a
+  cap on the cost parameter `unviaSweeps` (the table below), which still says how many sweeps the pass may make at
+  most; the pairs laid first keep that parameter's sweeps and twelve wires whatever this switch says.
+- **`x.viaKeeps`**: the search offers a via point when the wires that pass the corners of its triangle have
+  room beside the new via. It counted only the new via's keep-off; when the corner is a via too, the gate
+  between the two loses that via's keep-off as well, the plan is refused when it is placed, and the
+  connection is searched again without any via. On the large board 3958 of a variant's 6721 refusals were of
+  that kind. With the switch the search takes off exactly what the gate will lose there: on two of the bench's
+  boards those refusals went from 4899 to 0 and from 260 to 1 (the one under a local rule, where the search
+  stays an approximation). It is half of the correction. The search still counts every wire that passes a
+  corner, where the gate counts none of a via's own net beside that via and neighbours of one net once; so of
+  the points the switch takes away a seventh to a third are points a via would fit at. Over five seeds of the
+  large board the runs' variants left 684 open where 695 were, and KiCad counted 62 open over the five kept
+  variants where it counted 41. It stays off until the count is the gate's too.
 
-!w Judge it on whole boards over several seeds. The bench's small boards, perturbed, do not tell it from
+A shorter negotiation was tried as well and saves nothing: stopped after four rounds without a better state
+instead of [`neg.stall`](#we-neg-stall)'s eight, the settling and the repairs that follow work longer from the
+worse state, and three runs left 461 connections open where 401 were.
+
+!w Judge these on whole boards over several seeds. The bench's small boards, perturbed, do not tell them from
 !w no change at all: a set of runs with nothing changed but the seed differed from its twin by as much.
 
 ## The cost parameters: `--cost NAME=VALUE`
@@ -1044,6 +1067,6 @@ underscores, `pres_fac`, work too). They are the defaults below, but four are sc
 | `hWeight` | 1.0 | the A* heuristic's weight (the variants race with different values) |
 | `batch` | 1 | connections rerouted against one snapshot, in parallel (larger: no gain) |
 | `maxVias`, `viaTries` | 4, 8 | vias a connection may take; plans per placement (one more each time its via did not fit) |
-| `unviaSweeps`, `unviaTrade` | 3, 10 | sweeps of `Ripup.unvia` per settle, and the copper it may pay per via taken away, in via worths |
+| `unviaSweeps`, `unviaTrade` | 3, 10 | sweeps of `Ripup.unvia` per settle at most (outside the pairs laid first [`unvia.limit`](#we-unvia-limit) caps them at 1), and the copper it may pay per via taken away, in via worths |
 
 `DumpRoute --race-all` races every variant to its end instead of stopping at the first heat that connects all.
