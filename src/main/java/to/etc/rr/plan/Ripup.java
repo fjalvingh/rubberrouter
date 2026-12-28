@@ -1043,6 +1043,9 @@ public final class Ripup {
    * the number of tries kept.
    */
   public static int unvia(Context ctx, Set<Integer> hold, int sweeps) {
+    if (!ctx.params.alone) {
+      sweeps = Math.min(sweeps, X_UNVIA[0]);
+    }
     double worth = viaWorth(ctx);
     double trade = ctx.params.unviaTrade * worth;
     int kept = 0;
@@ -1346,6 +1349,31 @@ public final class Ripup {
   }
 
   /**
+   * How much {@link #unvia} does ({@code -Dwe.unvia.limit=SWEEPS:MOST}, 1:4 by default since
+   * 2026-12-28): it goes over the connections at most SWEEPS times, whatever {@link
+   * CostParams#unviaSweeps} allows, and tries only where at most MOST wires are in the way. The
+   * pass was a fifth of a mainboard variant's time at three sweeps and {@link #MOST_MOVED} wires,
+   * and nearly all it keeps comes from its first sweep and from tries that move a few wires. With
+   * 1:4 a lone mainboard variant takes 13 % fewer instructions and the board keeps about 3 % more
+   * vias; over five seeds of the mainboard the result is level (714 connections open over the
+   * variants for 695, 44 for 41 in the kept variants by KiCad's count). {@code
+   * -Dwe.unvia.limit=3:12} gives the pass as it was.
+   *
+   * <p>Not in the pairs laid alone first ({@code CostParams.alone}): that stage keeps the sweeps
+   * it is given and {@link #MOST_MOVED}, whatever the switch says.
+   */
+  static final int[] X_UNVIA = unviaSwitch();
+
+  private static int[] unviaSwitch() {
+    String v = System.getProperty("we.unvia.limit");
+    if (v == null) {
+      return new int[] {1, 4};
+    }
+    String[] p = v.split(":");
+    return new int[] {Integer.parseInt(p[0]), Integer.parseInt(p[1])};
+  }
+
+  /**
    * One try of {@link #unvia}: {@code conn} with at most {@code most} new vias. Null if there was
    * nothing to try (no such way, or too much in it); else whether it was kept.
    */
@@ -1388,7 +1416,8 @@ public final class Ripup {
         return null;
       }
     }
-    if (move.size() > MOST_MOVED || failed.contains(new Try(w, move))) {
+    if (move.size() > (ctx.params.alone ? MOST_MOVED : X_UNVIA[1])
+        || failed.contains(new Try(w, move))) {
       return null;
     }
     Set<Integer> nets = new TreeSet<>();

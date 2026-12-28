@@ -212,6 +212,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
 | `we.viaPitches.late` | 0 | out | [routing](routing/index.md#we-viapitches-late) |
+| `we.unvia.limit` | `1:4` | default | [routing](routing/index.md#we-unvia-limit) |
 | `we.layerDir` | 0 | out | [routing](routing/index.md#we-layerdir) |
 | `we.layerDir.layers` | (alternate) | knob | [routing](routing/index.md#we-layerdir-layers) |
 | `we.ringApart` | off | out | [widths](widths/index.md#we-ringapart) |
