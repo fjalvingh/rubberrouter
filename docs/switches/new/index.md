@@ -22,6 +22,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.unvia.limit`](../routing/index.md#we-unvia-limit) | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. The default since 2026-12-28; `3:12` is the pass as it was. |
 | [`we.x.viaKeeps`](../routing/index.md#we-x-viakeeps) | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
 | [`we.pairs.viaEnd`](../routing/index.md#we-pairs-viaend) | on | default | With `pairs`: a trace of the pair that would run past its own via and come back to it is cut at the via's ring and goes from there straight to the centre. |
+| [`we.x.readable`](../routing/index.md#we-x-readable) | off | candidate | The finder takes a route as its best only when the whole way to it can be laid; without it a search whose cheapest route cannot be laid ends with none, whatever else it had found. |
 
 ## 2026-12-26
 

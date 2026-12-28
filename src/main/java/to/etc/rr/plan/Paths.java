@@ -70,6 +70,9 @@ public final class Paths {
     public boolean hardCap;
     public boolean congestion = true;
 
+    /** T93: a route is the best only when the whole way to it can be read back ({@link Paths#READABLE}). */
+    public boolean readable = READABLE;
+
     public How copy() {
       How h = new How();
       h.maxVias = maxVias;
@@ -82,6 +85,7 @@ public final class Paths {
       h.mode = mode;
       h.hardCap = hardCap;
       h.congestion = congestion;
+      h.readable = readable;
       return h;
     }
 
@@ -1108,6 +1112,7 @@ public final class Paths {
         }
       }
       reached = new LinkedHashMap<>();
+      hops.add(reached);
       for (Layer layer : ctx.layers) {
         if (!ctx.board.traces(layer.index, conn.netId)) {
           continue; // a power plane, or closed to the net: a via passes through it, no trace goes on from there
@@ -1156,17 +1161,29 @@ public final class Paths {
         reached.put(layer.index, new Reached(hop < changes ? f.reach() : null, seeds, padLayer));
         Route r = f.route();
         if (r != null && (best == null || r.cost < best.cost())) {
-          best = new Best(r.cost, hop, layer.index, r);
+          Best found = new Best(r.cost, hop, layer.index, r);
+          if (!how.readable || chain(ctx, found, hops, null) != null) {
+            best = found;
+          }
         }
       }
       if (reached.isEmpty()) {
         break;
       }
-      hops.add(reached);
     }
-    if (best == null) {
-      return null;
-    }
+    return best == null ? null : chain(ctx, best, hops, how.through ? fromPad : null);
+  }
+
+  /**
+   * T93, off, a trial ({@code -Dwe.x.readable=true}): {@link #find} takes a route as its best only when the whole way to it
+   * can be read back. A way that crosses a gate twice cannot be inserted, and without this a find whose cheapest route has
+   * one on an earlier layer ends with nothing, though it had found a dearer route that could be: and the cheapest one's
+   * cost was the bound of every search after it.
+   */
+  static final boolean READABLE = Boolean.getBoolean("we.x.readable");
+
+  /** The plan that ends with {@code best}, read back change of layer by change of layer; null if a way crosses a gate twice. */
+  private static Plan chain(Context ctx, Best best, List<Map<Integer, Reached>> hops, Map<Integer, Search.Found> fromPad) {
     double cost = best.cost();
     int li = best.layer();
     Route r = best.route();
@@ -1207,7 +1224,7 @@ public final class Paths {
         between.add(joints.get(i));
       }
     }
-    return new Plan(routes, between, cost, how.through ? fromPad : null);
+    return new Plan(routes, between, cost, fromPad);
   }
 
   private static long key(int layer, int pad) {
