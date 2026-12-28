@@ -25,8 +25,8 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 mainboard's baseline is to be run anew, seeds 0 to 4**; until that is in, the baseline below is of the code before it. **Set 2 after it, one at a time against the new baseline:** T94 whole (the search's room at a corner made the gate's), then T63 with
 T18's `we.viaPoints.exact` on top of it. T18's gates, T91 and T93 later; T67, T68's three switches, T60 and `we.x.deepen` wait.
 **The performance session's part of set 2:** `we.x.repNeg=adapt` (off, a candidate, T95: a repair negotiates until one of the variant's negotiations ends no better than it began, then only with at most two open). The perturbed bench is in:
-59 of 63 results the same bytes, the devboards level; one mainboard variant the same routing in 11.5 % less time. Owed: the new baseline's seeds gone on from their kept checkpoints with it (`--go-on-from .../ck/at-repair`), which
-runs only the repairs and what follows.
+59 of 63 results the same bytes, the devboards level; one mainboard variant the same routing in 11.5 % less time. Committed off (c759044, on the branch `worktree-drifting-spinning-beaver`, not in `main`). Running on pere to about 20:00 on 2026-12-28: the new baseline's seeds 0 to 4 gone on from their kept checkpoints with it
+(`runs/day28/goon`; seed 4 by `goon4.sh`, from the laptop's, added on the user's word of 17:59), which runs only the repairs and what follows; the journal's entry of 17:52 that day ("where this session stands") says how it is read and taken on.
 
 Under way on 2026-12-26:
 
