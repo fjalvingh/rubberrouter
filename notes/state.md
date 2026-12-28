@@ -23,7 +23,9 @@ MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 Under way on 2026-12-26:
 
 - **The mainboard's baseline is `chatelet:rr-perf/c-heat8/runs/heat8/mb-s0`, `-s3`, `-s4`** (2026-12-27; the performance session's trial of heat 8): the jar of b23b4c6 with the first speed set (`rr-main-packed.jar`, sha256 b82caae2...), every switch at its default,
-  `--workers 8 --heat 8`. **KiCad no error, 7, 3 and 9 open (19), per variant 127, 109 and 165 (401)**, about 2 hours for the three at once. Nothing that came into `main` after it, up to 4334dd6, changes the routing. Seeds 1 and 2 of it are owed (the user asked for five).
+  `--workers 8 --heat 8`. **KiCad no error, 7, 3 and 9 open (19), per variant 127, 109 and 165 (401)**, about 2 hours for the three at once. Nothing that came into `main` after it, up to 4334dd6, changes the routing. 
+  **Seeds 1 and 2** (2026-12-28, `chatelet:rr-t93/runs/base/mb-s1`, `-s2`, the jar of da2883e): KiCad no error, 14 and 8 open, per variant 160 and 134. **So over five seeds (0, 1, 2, 3, 4): 7, 14, 8, 3, 9 open (41), per variant 127, 160, 134, 109, 165 (695, a mean of
+  139, sd 23), 9 of 9 pairs on all.** Seeds 0 and 3 are good ones: read a trial against the same seeds, seed by seed, and decide on five; three show only a large effect.
   12 GB a run is enough (6.8 GB held at the most).
 - **The baseline before it**, `chatelet:rr-t43/runs-base/mb-s0`, `-s3`, `-s4` (the jar of fb42610, heat 4): 11, 13 and 13 open (37), per variant 160, 157 and 155 (472). It is without `ends.shared`, `lastTry`, `neckPitch` and `viaEnd`; it serves only runs of its own jar (T63's
   begun ones). Its seeds 1 and 2 were stopped at their checkpoints and are not taken on.
