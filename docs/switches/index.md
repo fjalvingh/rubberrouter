@@ -291,6 +291,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
 | `we.x.viaKeeps` | off | candidate | [routing](routing/index.md#we-x-viakeeps) |
+| `we.x.viaRoom` | off | candidate | [routing](routing/index.md#we-x-viaroom) |
 | `rr.workers` |  |  | [tools](tools/index.md#outside-we) |
 | `sun.java2d.opengl` |  |  | [tools](tools/index.md#outside-we) |
 

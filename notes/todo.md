@@ -468,8 +468,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   out and ends level (766 for 779). Its time: the walls were read against an older jar and say nothing; lone variants of one jar 20 and 6 % fewer
   instructions, and 9 % more, at seeds 3, 4 and 1. A second trial that foresees more refusals, `we.x.viaSpokes`, showed no gain (within what the bench swings by itself: 11 more, 80 the same, 17 fewer;
   ulx3s 70 open for 62): it takes away via points the commit would have taken.
-- **Next:** why the settling gains less with it (`we.x.viaKeeps=negotiate`, on in the negotiation only, is dropped); then together with T18's `we.viaPoints.exact`, which mends the other kind of refusal (a point where no via may stand), and T18's `we.atRule.gates`, which changes what `capacityOf` takes off (the two
-  must take off the same). The other causes in F4.
+  **The whole correction** (`we.x.viaRoom`, off, 2026-12-28, `../rr-t94`): the search reckons the gates as the commit does, load, nearer copper and local rules; checked by vias made in the middle of three boards' routing: none offered that does not hold. 7 % of a variant's time.
+- **Next:** its five mainboards against set 1's baseline (`rr-set1/runs/t94`, the evening of 2026-12-28); then the default with a proper name, `we.x.viaKeeps` out, or why it is worse. Then T63 with T18's `we.viaPoints.exact`.
 - **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`, F4.
 
 ## 4. Lower

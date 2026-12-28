@@ -17,6 +17,7 @@ import to.etc.rr.topo.Search.Reach;
 import to.etc.rr.topo.Search.Route;
 import to.etc.rr.topo.Site;
 import to.etc.rr.topo.Sites;
+import to.etc.rr.topo.ViaRoom;
 
 /**
  * Routes that may change layer.
@@ -645,6 +646,22 @@ public final class Paths {
    */
   static final boolean X_VIA_KEEPS = Boolean.getBoolean("we.x.viaKeeps");
 
+  /**
+   * T94, being judged ({@code -Dwe.x.viaRoom=true}; 2026-12-28): a point is offered for a via if the gates from it to the
+   * corners of its triangle will hold the wires that cut them, reckoned as the commit reckons them ({@link ViaRoom}).
+   * Without it the search has an estimate: it counts every wire as one, also those that take no room there, and leaves out
+   * another via's keep-off, the copper that is nearer than the corner, and the local rules. In the place of {@link
+   * #X_VIA_KEEPS}, which mends the keep-off alone; like it not in the pairs laid alone first.
+   */
+  static final boolean X_VIA_ROOM = Boolean.getBoolean("we.x.viaRoom");
+
+  /** What says whether a via of {@code net} has room on a layer ({@link #X_VIA_ROOM}); null: the kernel's own estimate. */
+  private static ViaRoom gates(Context ctx, Layer layer, int net) {
+    return X_VIA_ROOM && !ctx.params.alone
+        ? new ViaRoom(layer.pmap, layer.state, net, Sites.keepOff(ctx.board.rules, net), Sites.MIN_ROOM * Sites.SITE_RADIUS)
+        : null;
+  }
+
 
   /**
    * Where a route that the search {@code seen} brought this far on layer {@code la} may change
@@ -694,7 +711,8 @@ public final class Paths {
             taken.length > 2 ? taken[2] : null,
             // (from the vias there, of any size: this one's radius and the largest's)
             (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02,
-            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null);
+            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null,
+            gates(ctx, ctx.layers.get(la), net));
     if (v.x().length == 0) {
       return null;
     }
@@ -840,8 +858,9 @@ public final class Paths {
         k++;
       }
     }
+    ViaRoom gates = gates(ctx, onto, net);
     boolean[] room =
-        Kernel.rooms(
+        gates != null ? gates.hold(t1, x1, y1) : Kernel.rooms(
             pmap.triV,
             pmap.vx,
             pmap.vy,

@@ -829,6 +829,17 @@ public final class Kernel {
       int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
       boolean[] legal, int nx, int ny, double x0, double y0, double cell, double[] tx, double[] ty,
       double[] less, double apart, double[] vKeep) {
+    return viaPoints(
+        tris, best, nTri, extra, bound, gx, gy, onward, triV, vx, vy, corner, pitch, keep, least,
+        legal, nx, ny, x0, y0, cell, tx, ty, less, apart, vKeep, null);
+  }
+
+  /** {@link #viaPoints} with the room asked of {@code gates} where it is given: as the gates round the via will have it. */
+  public static ViaPoints viaPoints(
+      int[] tris, double[] best, int nTri, double extra, double bound, double gx, double gy, double onward,
+      int[] triV, double[] vx, double[] vy, int[] corner, double pitch, double keep, double least,
+      boolean[] legal, int nx, int ny, double x0, double y0, double cell, double[] tx, double[] ty,
+      double[] less, double apart, double[] vKeep, ViaRoom gates) {
     int n = 0;
     for (int i = 0; i < nTri; i++) {
       if (best[i] + extra < bound) {
@@ -892,7 +903,7 @@ public final class Kernel {
           continue;
         }
         // (sd, sa, sb are the sides in roomy's order, to the bit: the same squares under the root)
-        if (!roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb, vKeep)) {
+        if (gates != null ? !gates.holds(t, x, y) : !roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb, vKeep)) {
           continue;
         }
         boolean free = true;

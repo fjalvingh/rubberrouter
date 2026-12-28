@@ -476,6 +476,93 @@ public final class Locals {
   }
 
   /**
+   * {@link #placeAt} over a layer cut into cells: a cell that no area's edge runs through is one place, worked out when it is
+   * first asked for; in the others the areas are looked at for the point itself. The answers are those of {@code placeAt}.
+   */
+  static final class Grid {
+    private static final int CELLS = 2_000_000;
+
+    /** For a cell that is more than one place. */
+    private static final Place MIXED = new Place(-1, 0, 0, 0, 0, 0);
+
+    private final Locals l;
+    private final int layer;
+    private final Place outside;
+    private final double x0;
+    private final double y0;
+    private final double cell;
+    private final int nx;
+    private final int ny;
+    private final java.util.concurrent.atomic.AtomicReferenceArray<Place> places;
+
+    Grid(Locals l, int layer) {
+      this.l = l;
+      this.layer = layer;
+      this.outside = new Place(layer, 0, 0, 0, 0, 0);
+      org.locationtech.jts.geom.Envelope all = new org.locationtech.jts.geom.Envelope();
+      for (Area a : l.areas) {
+        if (a.on(layer)) {
+          all.expandToInclude(a.haloBox);
+        }
+      }
+      if (all.isNull()) {
+        x0 = y0 = cell = 0.0;
+        nx = ny = 0;
+        places = null;
+        return;
+      }
+      x0 = all.getMinX();
+      y0 = all.getMinY();
+      cell = Math.max(0.2, Math.sqrt(all.getWidth() * all.getHeight() / CELLS));
+      nx = (int) (all.getWidth() / cell) + 1;
+      ny = (int) (all.getHeight() / cell) + 1;
+      places = new java.util.concurrent.atomic.AtomicReferenceArray<>(nx * ny);
+    }
+
+    Place at(double x, double y) {
+      if (places == null || x < x0 || y < y0) {
+        return outside;
+      }
+      int i = (int) ((x - x0) / cell);
+      int j = (int) ((y - y0) / cell);
+      if (i >= nx || j >= ny) {
+        return outside;
+      }
+      Place got = places.get(i * ny + j);
+      if (got == null) {
+        got = of(i, j);
+        places.set(i * ny + j, got);
+      }
+      return got == MIXED ? l.placeAt(x, y, layer) : got;
+    }
+
+    /** The one place of a cell (a hair larger all round than it is, for the rounding), or {@link #MIXED}. */
+    private Place of(int i, int j) {
+      org.locationtech.jts.geom.Envelope box =
+          new org.locationtech.jts.geom.Envelope(x0 + i * cell - 1e-6, x0 + (i + 1) * cell + 1e-6, y0 + j * cell - 1e-6, y0 + (j + 1) * cell + 1e-6);
+      Geometry shape = Geo.F.toGeometry(box);
+      long sure = 0;
+      long may = 0;
+      for (int k = 0; k < l.areas.size(); k++) {
+        Area a = l.areas.get(k);
+        if (!a.on(layer) || !a.haloBox.intersects(box) || a.halo.disjoint(shape)) {
+          continue;
+        }
+        if (!a.halo.covers(shape)) {
+          return MIXED;
+        }
+        may |= 1L << k;
+        if (a.core.covers(shape)) {
+          sure |= 1L << k;
+        } else if (!a.core.disjoint(shape)) {
+          return MIXED;
+        }
+      }
+      return may == 0 ? outside : new Place(layer, sure, sure, may, sure, may);
+    }
+  }
+
+  /**
    * The place of a trace that runs somewhere within {@code radius} of a point (round a vertex of a
    * map, at the distance the wires between it and the vertex keep it): the areas whose shrunk shape
    * holds all of that surely, those whose grown one reaches into it maybe.
@@ -937,6 +1024,9 @@ public final class Locals {
     /** Net -> its kind (-1: none), as asked ({@link #kind}). */
     final Map<Integer, Integer> kinds = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Layer -> what {@link #at} has found. */
+    private final Map<Integer, Grid> grids = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** Place -> {@link #shares} there. */
     final Map<Place, double[]> shared = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -1183,6 +1273,16 @@ public final class Locals {
       return join(p, l.placeAt((u[0] + v[0]) / 2.0, (u[1] + v[1]) / 2.0, layer));
     }
 
+    /** {@link #gate(double[], double[], int)} of a gate whose ends' places are known ({@link #at}): from u to v. */
+    public Place gate(double ux, double uy, Place atU, double vx, double vy, Place atV, int layer) {
+      return join(join(atU, atV), at((ux + vx) / 2.0, (uy + vy) / 2.0, layer));
+    }
+
+    /** The place of a point, as {@link Locals#placeAt} says it, for a caller that asks it of very many. */
+    public Place at(double x, double y, int layer) {
+      return grids.computeIfAbsent(layer, k -> new Grid(l, k)).at(x, y);
+    }
+
     /**
      * The capacity of a gate {@code width} wide at {@code p}, in wires of weight 1 ({@code
      * TopoState}): what is left between the copper at its ends (inflated for the base there) and the
@@ -1199,16 +1299,27 @@ public final class Locals {
      * #GROWN_BASE}).
      */
     public double capacity(double width, Place p, double pitch, double baseU, double baseV) {
-      double here = pitch(p);
-      if (GROWN_BASE && !(Double.isNaN(baseU) && Double.isNaN(baseV))) {
-        double b = baseWidth(p);
-        here += ((Double.isNaN(baseU) ? b : baseU) + (Double.isNaN(baseV) ? b : baseV)) / 2.0 - b;
-      }
+      double here = here(p, baseU, baseV);
       double k = scale(p);
       if (k == 1.0 && here == pitch) {
         return width / pitch + 1.0;
       }
       return (width + here) / (k * pitch);
+    }
+
+    /** The width at which {@link #capacity(double, Place, double, double, double)} is {@code wires}. */
+    public double widthFor(double wires, Place p, double pitch, double baseU, double baseV) {
+      return wires * scale(p) * pitch - here(p, baseU, baseV);
+    }
+
+    /** The first trace's room at p, between ends grown for these base widths. */
+    private double here(Place p, double baseU, double baseV) {
+      double here = pitch(p);
+      if (GROWN_BASE && !(Double.isNaN(baseU) && Double.isNaN(baseV))) {
+        double b = baseWidth(p);
+        here += ((Double.isNaN(baseU) ? b : baseU) + (Double.isNaN(baseV) ? b : baseV)) / 2.0 - b;
+      }
+      return here;
     }
 
     /**
