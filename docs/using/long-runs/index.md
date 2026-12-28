@@ -100,6 +100,21 @@ RR_OPTS=-Dwe.some.switch=true rr board.dsn -o try.ses --go-on-from board.ck --ch
 !w after: it is not the routing this run would give from the start. Compare it with a run gone on from the same
 !w checkpoints with its own settings, not with a run from the start.
 
+<a id="keep-repair"></a>
+With `--checkpoint-keep-repair` a run also **keeps each variant's checkpoint from where its repairs begin**: the
+routing as first drawn, before the first round of the repair. They go to `DIR/at-repair`, one a variant, with
+`pairs.ckpt` beside them, and are not replaced by the later ones. A change to the repair or to what follows it is
+then tried from there, every variant from the very state the other run had, and without the negotiation before
+it, which on a large board is half the run:
+
+```
+rr board.dsn -o board.ses --checkpoints board.ck --checkpoint-keep-repair
+RR_OPTS=-Dwe.some.switch=true rr board.dsn -o try.ses --go-on-from board.ck/at-repair
+```
+
+The same command as the first with `--go-on-from board.ck/at-repair` and no change gives the first run's result,
+byte for byte: the reference a trial is read against.
+
 <a id="pairs-from"></a>
 ### The pairs of another run, the rest from the start
 

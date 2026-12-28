@@ -3040,7 +3040,14 @@ public final class Router {
     }
     int workers = Math.max(1, ctx.workers == null ? Parallel.cpuCount() : ctx.workers);
     if (count == 1 || Parallel.inside()) {
-      return new Portfolio(routeOnce(ctx, drcRounds, dropViolators, resumed), List.of(), List.of());
+      Realized one = routeOnce(ctx, drcRounds, dropViolators, resumed);
+      if (Context.STAGE_TIMES && !Parallel.inside()) {
+        // (a variant routed alone is in no race, whose lines would hold its stages: said here, for the one who times it)
+        for (String stage : ctx.stages) {
+          System.err.println("stage: " + stage);
+        }
+      }
+      return new Portfolio(one, List.of(), List.of());
     }
     boolean all = ctx.options.raceAll;
     Context given = ctx;

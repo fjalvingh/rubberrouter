@@ -292,7 +292,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.neg.stall`](../routing/index.md#we-neg-stall) | 8 | default | The main negotiation stops after this many rounds without a better state. |
 | [`we.negLog`](../tools/index.md#we-neglog) | off | tool | Each round of the main negotiation writes its over-full gates to `DIR/neg-v{variant}.txt`, one line a round: `round R`, then `layer:gate:x:y:load:cap:wires` per gate. |
 | [`we.oldText`](../pads/index.md#we-oldtext) | off | out | Copper text boxed as before: every character as wide as one fixed figure. |
-| [`we.stageTimes`](../tools/index.md#we-stagetimes) | off | tool | Each stage line ends with the seconds since the JVM started. |
+| [`we.stageTimes`](../tools/index.md#we-stagetimes) | off | tool | Each stage line ends with the seconds since the JVM started; a run of one variant, which is in no race, says its stages on the error stream at its end. |
 | [`we.stopAt`](../tools/index.md#we-stopat) | off | tool | The first drawing is the result: no repair, no drop, no refine, no last fill; the SES may break rules. |
 | [`we.t9.ownVias`](../routing/index.md#we-t9-ownvias) | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). |
 | [`we.t9.repBlk`](../drawing/index.md#we-t9-repblk) | `all`, `as`, `all`, `route` | out | `new`: the repair rips the blockers only of what it opened itself, not of what the routing had left open. |
