@@ -47,6 +47,9 @@ class RouterBgaTest {
     Set<Integer> deep = Set.of(14, 15, 20, 21);
     int stubs = 0;
     for (Pad p : result.board.pads) {
+      // (no pad of the result names one that is not on it: a way out that no trace uses is left
+      // off, and its ball then has none)
+      assertTrue(p.boned < 0 || pads.containsKey(p.boned), () -> p.name + " names pad " + p.boned + ", which is not on the result");
       if (deep.contains(p.padId)) {
         Pad via = pads.get(p.boned);
         assertTrue(result.vias.contains(via));
@@ -67,7 +70,8 @@ class RouterBgaTest {
           }
         }
       } else if (p.padId < 36) {
-        // (the outer row has nothing; the second ring its way out, which is no via)
+        // (the outer row has nothing; the second ring its way out, which is no via; a ball whose
+        // way out no trace uses has none on the result)
         assertTrue(p.boned < 0 || pads.get(p.boned).stubEnd);
       }
     }

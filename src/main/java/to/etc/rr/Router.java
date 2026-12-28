@@ -783,9 +783,17 @@ public final class Router {
     if (!dropped.isEmpty()) {
       List<Pad> pads = new ArrayList<>();
       for (Pad p : work.pads) {
-        if (!dropped.contains(p.padId)) {
-          pads.add(p);
+        if (dropped.contains(p.padId)) {
+          continue;
         }
+        if (p.boned >= 0 && dropped.contains(p.boned)) {
+          // (its way out went with the rest, so the ball names it no longer: no pad of the result
+          // refers to one that is not on it. A copy: the board that was routed is not changed.)
+          p = p.copy();
+          p.boned = -1;
+          byIdW.put(p.padId, p);
+        }
+        pads.add(p);
       }
       work.pads = pads;
     }
