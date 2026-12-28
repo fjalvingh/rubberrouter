@@ -4269,10 +4269,16 @@ public final class Router {
     if (from != null) {
       first = from.fix;
       disturbed = from.disturbed;
-      bestScore = from.bestScore;
-      bestRepair = from.bestRepair;
-      bestFix = from.bestFix;
-      openAtDrawn = from.openAtDrawn;
+      if (from.fix > 0 || from.repaired) {
+        bestScore = from.bestScore;
+        bestRepair = from.bestRepair;
+        bestFix = from.bestFix;
+        openAtDrawn = from.openAtDrawn;
+      }
+      // (Taken up before the first repair, the routing is as drawn: what is reckoned above from it
+      // holds, and is the checkpoint's own if the settings are the same. With other settings, a
+      // run gone on from where another's repairs begin, it is this run's that must count: the
+      // other run kept no best state and no list of what was open if its settings asked for none.)
     }
     boolean repaired = from != null && from.repaired;
     if (REDRAW && from != null && !repaired) {
