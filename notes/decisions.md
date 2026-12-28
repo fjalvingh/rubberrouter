@@ -80,6 +80,15 @@ the day has the reasons and the measurements.
   3.5 % fewer cycles in a lone mainboard variant, 8 % less wall in one pair of heat-8 mainboards (the journal, 2026-12-28, 09:30 and 10:40).
 - 2026-12-28, **speed changes are decided one by one with the user and merged as one set** (the user: "We will ask the routing session to merge after we have decided on everything."): the four speed-only
   changes are committed on the performance branch (be73c86); the router session merges when the whole set is decided, and checks once.
+- 2026-12-28, **how a trial is judged has to change, and the effort goes first into a cheaper or sharper test** (the performance session had shown that a kept variant by KiCad is the best of eight noisy results, that five
+  seeds show only changes of 13 to 18 % of the mean over the variants, and proposed ten seeds). The user: "If we judge on noise then results will be random. In that respect I understand that something needs to change,
+  and it is important. If there is REALLY no alternative then I will have to accept the 10 seeds, so it is not off the table. But I want to spend significant effort to either finding an alternative or making that a
+  whole lot cheaper." And before: "The speed of testing is the reason progress is slow ... The main reason for slowness is the mainboard." So: no trial is called on a difference inside the noise; ten seeds only when
+  nothing else is found (T95).
+- 2026-12-28, **a switch that becomes a default gets a proper name** (`we.x.unvia` renamed `we.unvia.limit`; the user: "Let's rename it as it's cheap; consistency helps").
+- 2026-12-28, **T72 is not called finished yet** although its aim is met (a lone mainboard variant under an hour; the user: "Congratulations, because that is nice work! Let's wait with calling it finished until the
+  dust settles on the remaining issues from tonight and take inventory of what remains"). **The Rust measurement (T90) stays wanted, not urgent**: "There are lots of reports nowadays around the efficacy of Rust
+  solutions, especially in the area of memory use. As a lot of our performance work showed using less memory also improves performance I'd still like to give it a try".
 
 ## The router's behaviour
 

@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T91**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T96**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
@@ -148,8 +148,9 @@ Each is judged by runs on the old boards and the new.
   holds two fifths less), the heap's smaller child without a branch; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. On the branch since (3be0c89, 537dde1; the whole check passed, 2026-12-27 15:20): the pairs laid alone kept with the checkpoints (`pairs.ckpt`; `--go-on` takes them up, `--pairs-from DIR` takes another run's: a candidate that leaves the pairs as they
   were skips the pairs' stage), and the ways of a pair's lead tried by the run's workers at once (the start of a mainboard run 482 s where it took 645 on pere). All five bench boards with pairs gave the same session laid, taken and gone on. Read ahead in the search gained nothing (`tried.md`).
 - **Next** (decided with the user one by one, 2026-12-28; `decisions.md`): committed on the branch, not merged: the four speed-only changes (be73c86), large pages in `tools/run_board.sh` (d39e929), a ball that named
-  a dropped way out (e1f15aa). **In the working tree:** `we.x.unvia=1:4` as the default (the user's decision; it waits for the new bench reference). **Owed, in this order:** (1) the proof of `we.x.viaKeeps` (T94) as a
-  fix, with why the pairs' last resort fails with it; (2) the proof of `we.x.padArrival` (T91, reopened as a fix), built on the router session's T93 state; (3) why a repair's negotiation after the drawing never gets back
+  a dropped way out (e1f15aa). **In the working tree:** `we.unvia.limit=1:4` (was `we.x.unvia`) as the default (the user's decision; it waits for the new bench reference); `--checkpoint-keep-repair` (T95). **Owed, in this order:** (1) `we.x.viaKeeps` (T94): its
+  keep-off is proven exact (two tests in the tree, `runs/day28/viakeeps/proof.md`), but it is half the correction: the search counts every wire at a corner where the gate counts none of a via's own net and a run of
+  one net once, so the switch also takes away a seventh to a third of the points that would fit. The room test made the gate's (the load, found exact from the first wires on the triangle's edge; the capacity of the spoke to be; `runs/day28/viakeeps/count.md`) is the router session's (the user, 2026-12-28); the judging after it; (2) the proof of `we.x.padArrival` (T91, reopened as a fix), built on the router session's T93 state; (3) the repairs, tried from a variant's kept checkpoint (`runs/day28/atrepair`): a repair that negotiates only when nothing was open at its start, the best state kept over the repairs; before: why a repair's negotiation after the drawing never gets back
   to its start when connections are open (300 of 302 put back on the mainboard, a sixth of the variant-seconds; the repairs are half of them), then: the negotiation given up early, a settling local to what a round
   changed, the best state kept across rounds; (4) whether a cheaper board can screen for the mainboard (the calibration: `runs/day28/calib`, and the router session's points; so far only ulx3s hints at a known loss, and
   boards without the mainboard's features show nothing); (5) one new bench reference and one new baseline of five seeds, after the user's word on the router session's four fixes; then the finder's bound again. The
@@ -388,12 +389,26 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Next:** from the first whole mainboard at the defaults with it: `pcie-pairs.svg`, `eth-pairs.svg`, and the mainboard's of `docs/examples/`.
 - **See:** `20-days-from-2026-12-26.md`, "a pair's trace ran past its via"; the commands: `tools/pictures/README.md`.
 
+### T95. A cheaper or sharper test than five or ten whole mainboards
+
+- **What:** the user, 2026-12-28: judging on noise makes the results random, so the test has to change; ten seeds stay possible only if nothing else is found, and the effort goes into an alternative or into making the
+  mainboard test a whole lot cheaper (`decisions.md`). The performance session's.
+- **Now:** measured: 85 % of the variance of a variant's open count is between the variants of one run and 15 % between seeds, so what counts is how many variants are run and what one costs; a variant's state after
+  the first settling predicts its end weakly (r 0.47), the repairs after the drawing being half the time and half the noise; the two-layer bench boards do not show two known losses of the mainboard (`we.x.stall=4`,
+  T93), and boards without its features show nothing. The calibration's other boards run (`runs/day28/calib`).
+- **Next, in this order:** (1) the repairs made cheaper and steadier (T72's list: the thrown-away negotiation, the whole-board settling, the best state kept), which cuts a variant's cost and its noise; (2) a trial that
+  changes only a late stage started from the baseline's checkpoints of the stage before, so that only the tail is run and the two arms share everything before it (`--checkpoint-keep-repair` keeps each variant's state at the start of its repairs: built 2026-12-28, the next baseline runs get it); (3) a board with the mainboard's features that runs in
+  minutes: ulx3s as a race, a part of the mainboard itself (the FPGA with its escape and a few pairs), each calibrated against the known losses; (4) the statistics said before a trial: what difference it can show.
+- **Done when:** a trial of the usual size gets an answer that is not noise in a few hours of one machine, or it is shown that only more seeds can do it.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-28, 11:20 to 12:20; `runs/day28/repairs/findings.md`.
+
 ### T90. The search's loop in Rust, measured against the Java
 
 - **What:** the user, 2026-12-27: "I'd like to at least measure the Rust solution on the largest performance hog at some time." Not a rewrite: the constant factor of the one loop that takes most
   of a run (`Kernel.astar` with its heap and `Kernel.viaPoints`), so that the question of the language is answered by a figure.
 - **Now:** not begun. The counters say what limits the loop in Java: on pere's fast cores a third of the capacity waits for memory and a quarter is mispredicted branches (the journal, 2026-12-27),
   which a language does not change; what it can change is the bounds checks and the code around them.
+- **Why still** (the user, 2026-12-28): the reports of what Rust does for memory use, and that less memory was what made this router faster; not urgent.
 - **Next:** after the layout work of T72 (it changes what the loop reads). Record the searches of a mainboard stage (the map's tables, each query, each answer); the same loop in Rust over the same
   tables; both timed on the recorded queries, alone and several at once, the answers compared to the bit.
 - **Done when:** the factor is known for the mainboard's searches, alone and at 12 and 24 at once.
