@@ -403,12 +403,15 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   mainboard test a whole lot cheaper (`decisions.md`). The performance session's.
 - **Now:** measured: 85 % of the variance of a variant's open count is between the variants of one run and 15 % between seeds, so what counts is how many variants are run and what one costs; a variant's state after
   the first settling predicts its end weakly (r 0.47), the repairs after the drawing being half the time and half the noise; the two-layer bench boards do not show two known losses of the mainboard (`we.x.stall=4`,
-  T93), and boards without its features show nothing. The calibration's other boards run (`runs/day28/calib`).
-- **Next, in this order:** (1) the repairs made cheaper and steadier (T72's list: the thrown-away negotiation, the whole-board settling, the best state kept), which cuts a variant's cost and its noise; (2) a trial that
+  T93), and boards without its features show nothing; of the bench only ulx3s moves the mainboard's way (the calibration, ended). Of the repairs: a negotiation that begins with connections open is thrown away on
+  the boards that leave connections open and kept on the boards that route nearly in full; `we.x.repNeg=adapt` (a trial switch, not committed: negotiate until one of the variant's negotiations is put back, then only
+  with at most two open) leaves the second kind byte for byte as it is and takes 11.5 % off a mainboard variant with the same routing. The first kept-checkpoint trials on the mainboard reproduce the whole run.
+- **Next, in this order:** (1) the repairs made cheaper and steadier, which cuts a variant's cost and its noise: `adapt`'s ulx3s and km11g-big, then its documentation and the user's word on a default; the best state kept
+  (`we.t1.bestRepair`: level on the bench, three connections on one mainboard variant) from the new baseline's kept checkpoints; the whole-board settling; (2) a trial that
   changes only a late stage started from the baseline's checkpoints of the stage before, so that only the tail is run and the two arms share everything before it (`--checkpoint-keep-repair` keeps each variant's state at the start of its repairs: built 2026-12-28, the next baseline runs get it); (3) a board with the mainboard's features that runs in
   minutes: ulx3s as a race, a part of the mainboard itself (the FPGA with its escape and a few pairs), each calibrated against the known losses; (4) the statistics said before a trial: what difference it can show.
 - **Done when:** a trial of the usual size gets an answer that is not noise in a few hours of one machine, or it is shown that only more seeds can do it.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-28, 11:20 to 12:20; `runs/day28/repairs/findings.md`.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-28, 11:20 to 12:20 and 14:13 to 16:55; `runs/day28/repairs/findings.md`; `runs/day28/repbench` (`negs.py`, `rules.py`).
 
 ### T90. The search's loop in Rust, measured against the Java
 
