@@ -2229,11 +2229,12 @@ public final class PairNets {
     // (what lies on its own pad is pad, not a trace beside it: mainboard, a connector's pins 0.2 mm
     // wide and apart, a lead along its pin; a lead wider than the pad still shows where it sticks out)
     Geometry ownPad = Geo.buffer(own.shape, 1e-4); // (once for all the ways: a tenth of the join's time)
+    Quick quick = Quick.of(board, pads, own, other, layers, tp, width);
     java.util.concurrent.ExecutorService helpers = HELPERS.get();
     int n = ways.size();
     if (helpers == null || n < 4) {
       for (List<double[]> w : ways) {
-        List<double[]> pts = legal(board, pads, obstacles, own, c, other, layers, tp, inside, width, ownPad, w);
+        List<double[]> pts = legal(board, pads, obstacles, own, c, other, layers, tp, inside, width, ownPad, quick, w);
         if (pts != null) {
           return pts;
         }
@@ -2247,7 +2248,7 @@ public final class PairNets {
     Runnable work =
         () -> {
           for (int i = next.getAndIncrement(); i < first.get(); i = next.getAndIncrement()) {
-            List<double[]> pts = legal(board, pads, obstacles, own, c, other, layers, tp, inside, width, ownPad, ways.get(i));
+            List<double[]> pts = legal(board, pads, obstacles, own, c, other, layers, tp, inside, width, ownPad, quick, ways.get(i));
             if (pts != null) {
               found[i] = pts;
               first.accumulateAndGet(i, Math::min);
@@ -2291,6 +2292,7 @@ public final class PairNets {
       Geometry inside,
       double width,
       Geometry ownPad,
+      Quick quick,
       List<double[]> w) {
     List<double[]> pts = new ArrayList<>();
     for (double[] q : w) {
@@ -2300,6 +2302,9 @@ public final class PairNets {
     }
     if (pts.size() < 2) {
       pts.add(new double[] {c[0] + 1e-6, c[1]});
+    }
+    if (quick != null && quick.refuses(pts)) {
+      return null; // (too near the other pad or another, seen without making its copper)
     }
     LineString ls = Geo.line(pts);
     Geometry copper = Geo.buffer(ls, width / 2.0);
@@ -2314,6 +2319,243 @@ public final class PairNets {
       return null;
     }
     return pts;
+  }
+
+  /**
+   * The quick refusal of a lead's way. Nearly every way {@link #legal} is asked about is refused for
+   * coming too near the other pad of the pair or a pad beside it (the benchmark mainboard: 976 000
+   * of 990 000 a join), and each refusal cost the way's copper as a polygon, that polygon less its
+   * own pad and a distance to every pad near. Most of them can be seen from the way's centreline
+   * alone: a point of the centreline, or one up to nearly half the width from it towards the pad,
+   * that lies clear of the way's own pad is copper of the way beyond its pad, and if that point is
+   * nearer the pad than allowed, so is the copper. Only then does this refuse, and with a margin (a
+   * thousandth of a micron on the distance, a fifth of what the own pad is grown by) far above what
+   * the polygons' arithmetic can differ by: it never refuses a way {@link #legal} would take, and
+   * what it lets through is judged by the polygons as before. The answer of {@link #firstLegal} is
+   * the same with it and without.
+   */
+  private record Quick(double[][] own, Near[] near, double reach) {
+    /** A pad as this reads it: its rings, its bounds, and how near copper of the way may come. */
+    private record Near(double[][] rings, double x0, double y0, double x1, double y1, double need) {}
+
+    /** How far inside the way's copper a point is taken, of half its width (the copper's round ends are polygons). */
+    private static final double INSIDE = 0.95;
+
+    /** The margin on a distance (mm). */
+    private static final double MARGIN = 1e-6;
+
+    /** A point farther than this from the own pad's shape is outside that shape grown by 1e-4 ({@code ownPad}). */
+    private static final double OFF_OWN = 1.2e-4;
+
+    private static final Map<Geometry, double[][]> RINGS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static final double[][] NO_RINGS = new double[0][];
+
+    static Quick of(Board board, List<Pad> pads, Pad own, Pad other, Set<Integer> layers, double tp, double width) {
+      double[][] mine = rings(own.shape);
+      if (mine.length == 0) {
+        return null;
+      }
+      double keep = board.rules.between(own.netId, other.netId);
+      List<Near> near = new ArrayList<>();
+      add(near, other.shape, tp - width / 2.0);
+      for (Pad q : pads) {
+        if (q == own || q == other) {
+          continue;
+        }
+        boolean on = false;
+        for (int l : layers) {
+          on |= q.on(l);
+        }
+        if (on) {
+          add(near, q.shape, Math.max(board.rules.apart(q.netId, q.clearance), keep) - 1e-9);
+        }
+      }
+      return new Quick(mine, near.toArray(new Near[0]), INSIDE * width / 2.0);
+    }
+
+    private static void add(List<Near> near, Geometry shape, double need) {
+      double[][] r = rings(shape);
+      if (r.length > 0 && need > MARGIN) {
+        org.locationtech.jts.geom.Envelope b = shape.getEnvelopeInternal();
+        near.add(new Near(r, b.getMinX(), b.getMinY(), b.getMaxX(), b.getMaxY(), need));
+      }
+    }
+
+    /** The rings of a shape made of polygons, each as x, y, x, y, ... and closed; none of any other shape. */
+    private static double[][] rings(Geometry g) {
+      double[][] r = RINGS.get(g);
+      if (r == null) {
+        List<double[]> out = new ArrayList<>();
+        for (int i = 0; i < g.getNumGeometries() && out != null; i++) {
+          if (g.getGeometryN(i) instanceof org.locationtech.jts.geom.Polygon p && !p.isEmpty()) {
+            out.add(flat(p.getExteriorRing()));
+            for (int k = 0; k < p.getNumInteriorRing(); k++) {
+              out.add(flat(p.getInteriorRingN(k)));
+            }
+          } else {
+            out = null;
+          }
+        }
+        r = out == null || out.isEmpty() ? NO_RINGS : out.toArray(new double[0][]);
+        RINGS.put(g, r);
+      }
+      return r;
+    }
+
+    private static double[] flat(LineString ring) {
+      org.locationtech.jts.geom.CoordinateSequence cs = ring.getCoordinateSequence();
+      double[] out = new double[2 * cs.size()];
+      for (int i = 0; i < cs.size(); i++) {
+        out[2 * i] = cs.getX(i);
+        out[2 * i + 1] = cs.getY(i);
+      }
+      return out;
+    }
+
+    /** Whether the way through {@code pts} surely comes too near a pad with copper beyond its own. */
+    boolean refuses(List<double[]> pts) {
+      double[] hit = new double[5];
+      for (int i = 0; i + 1 < pts.size(); i++) {
+        double ax = pts.get(i)[0];
+        double ay = pts.get(i)[1];
+        double bx = pts.get(i + 1)[0];
+        double by = pts.get(i + 1)[1];
+        double x0 = Math.min(ax, bx);
+        double x1 = Math.max(ax, bx);
+        double y0 = Math.min(ay, by);
+        double y1 = Math.max(ay, by);
+        for (Near q : near) {
+          double far = q.need + reach;
+          if (x0 - q.x1 > far || q.x0 - x1 > far || y0 - q.y1 > far || q.y0 - y1 > far) {
+            continue;
+          }
+          nearest(q.rings, ax, ay, bx, by, hit);
+          double d = hit[0];
+          if (d >= far) {
+            continue;
+          }
+          // the point of the centreline nearest the pad, and the point of the copper towards the pad from there
+          double m = Math.min(reach, d);
+          if (d - m < q.need - MARGIN
+              && offOwn(d > 0 ? hit[1] + (hit[3] - hit[1]) / d * m : hit[1], d > 0 ? hit[2] + (hit[4] - hit[2]) / d * m : hit[2])) {
+            return true;
+          }
+          if (m > 0 && d < q.need - MARGIN && offOwn(hit[1], hit[2])) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    /** Whether the point lies clear of the way's own pad, by more than the pad is grown by. */
+    private boolean offOwn(double x, double y) {
+      return !inside(own, x, y) && Math.sqrt(toRings2(own, x, y)) > OFF_OWN;
+    }
+
+    private static boolean inside(double[][] rings, double x, double y) {
+      boolean in = false;
+      for (double[] r : rings) {
+        for (int i = 0; i + 3 < r.length; i += 2) {
+          double y1 = r[i + 1];
+          double y2 = r[i + 3];
+          if ((y1 > y) != (y2 > y) && x < r[i] + (y - y1) * (r[i + 2] - r[i]) / (y2 - y1)) {
+            in = !in;
+          }
+        }
+      }
+      return in;
+    }
+
+    /** The square of the distance from a point to the nearest ring. */
+    private static double toRings2(double[][] rings, double x, double y) {
+      double best = Double.POSITIVE_INFINITY;
+      for (double[] r : rings) {
+        for (int i = 0; i + 3 < r.length; i += 2) {
+          best = Math.min(best, toSegment2(x, y, r[i], r[i + 1], r[i + 2], r[i + 3], null, 0));
+        }
+      }
+      return best;
+    }
+
+    /** The square of the distance from p to the segment e1 e2; the nearest point of the segment into {@code at[k], at[k + 1]}. */
+    private static double toSegment2(double px, double py, double x1, double y1, double x2, double y2, double[] at, int k) {
+      double dx = x2 - x1;
+      double dy = y2 - y1;
+      double len2 = dx * dx + dy * dy;
+      double t = len2 > 0 ? ((px - x1) * dx + (py - y1) * dy) / len2 : 0.0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      double qx = x1 + t * dx;
+      double qy = y1 + t * dy;
+      if (at != null) {
+        at[k] = qx;
+        at[k + 1] = qy;
+      }
+      return (px - qx) * (px - qx) + (py - qy) * (py - qy);
+    }
+
+    /**
+     * The segment a b against a shape's rings: into {@code hit} the distance (0 where an end of the
+     * segment is inside the shape or the segment crosses a ring), the point of the segment nearest
+     * the shape and the point of the shape nearest it.
+     */
+    private static void nearest(double[][] rings, double ax, double ay, double bx, double by, double[] hit) {
+      if (inside(rings, ax, ay)) {
+        set(hit, 0, ax, ay, ax, ay);
+        return;
+      }
+      if (inside(rings, bx, by)) {
+        set(hit, 0, bx, by, bx, by);
+        return;
+      }
+      double best = Double.POSITIVE_INFINITY;
+      double[] at = new double[2];
+      for (double[] r : rings) {
+        for (int i = 0; i + 3 < r.length; i += 2) {
+          double x1 = r[i];
+          double y1 = r[i + 1];
+          double x2 = r[i + 2];
+          double y2 = r[i + 3];
+          // where they cross (the one point both segments hold)
+          double den = (bx - ax) * (y2 - y1) - (by - ay) * (x2 - x1);
+          if (den != 0) {
+            double t = ((x1 - ax) * (y2 - y1) - (y1 - ay) * (x2 - x1)) / den;
+            double u = ((x1 - ax) * (by - ay) - (y1 - ay) * (bx - ax)) / den;
+            if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+              double x = ax + t * (bx - ax);
+              double y = ay + t * (by - ay);
+              set(hit, 0, x, y, x, y);
+              return;
+            }
+          }
+          double d = toSegment2(ax, ay, x1, y1, x2, y2, at, 0);
+          if (d < best) {
+            best = d;
+            set(hit, d, ax, ay, at[0], at[1]);
+          }
+          d = toSegment2(bx, by, x1, y1, x2, y2, at, 0);
+          if (d < best) {
+            best = d;
+            set(hit, d, bx, by, at[0], at[1]);
+          }
+          d = toSegment2(x1, y1, ax, ay, bx, by, at, 0);
+          if (d < best) {
+            best = d;
+            set(hit, d, at[0], at[1], x1, y1);
+          }
+        }
+      }
+      hit[0] = Math.sqrt(hit[0]);
+    }
+
+    private static void set(double[] hit, double d, double sx, double sy, double qx, double qy) {
+      hit[0] = d;
+      hit[1] = sx;
+      hit[2] = sy;
+      hit[3] = qx;
+      hit[4] = qy;
+    }
   }
 
   /** The pads of a net that are its own (no via, no stub of a dog-bone). */

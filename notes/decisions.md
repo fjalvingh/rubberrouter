@@ -9,6 +9,14 @@ the day has the reasons and the measurements.
 - **The goal is a router that can route boards like the mainboard, not the mainboard itself.** A mainboard problem
   gets a general fix from geometry or capacity, never a default tuned to one board. The router itself recognises
   what is open (`plan.Diagnosis`) and acts on it.
+- **A change that provably corrects a flaw goes in, also when the result is the same or slightly worse** (the user, 2026-12-28, on `we.x.viaKeeps`, which makes the search count what the capacity check counts and
+  left the kept variant worse on four seeds of five): "things that fix code that is incorrect should go in, even if they perform the same or slightly worse than the baseline. This because we assume that code does what
+  it means to do, and that is part of all reasoning. If we allow that to lapse, just because things get a bit worse, we also reduce the quality of reasoning (and even new improvements) because we use a side effect of a
+  bug as a quality improvement. That leads to unpredictability. So, if a fix that provably corrects a flaw performs similar it should go in, if it performs (a lot) worse we should investigate why, because that points
+  to a more realistic thing to work on." So: a fix of a flaw is not judged by "no gain, out"; it is out only while a much worse result is being looked into, and what is found there is the next thing to work on.
+  A stricter or looser rule that is not the exact correction (a test that refuses what would have been taken after all) is not such a fix and is judged as any change of the routing.
+  **And the fix itself must be proven correct** (the user, the same morning: "a change that fixes an actual bug does of course need to be proven to be correct"): a test that fails without it and passes with it, and a
+  check over the boards that the property it restores holds and that it refuses or changes nothing else. Figures of boards coming out alike are not that proof.
 - **The router stays deterministic**, with no cut-off that depends on timing (2026-11-08). A change meant only for
   speed gives byte-identical SES on every bench board; a change of the routing is judged over perturbed runs.
 - **Results should not jump between runs** (2026-11-23, T1): "Lottery wise it would be ok if the run time would
@@ -68,6 +76,19 @@ the day has the reasons and the measurements.
   minutes each). The user: "we have other, way faster boards that should prove this, and i do not see what adding another 2 1/2 hour test would prove more", and in general: "we are trying to reduce time waiting for tests. Not
   everything needs to be proven by a set of mainboard runs. If needed do, but weight gain of the test against costs in time." So: before a run of more than about half an hour, say what it shows that the fast boards do not; a change
   that must leave the routing as it was is proven by the bench's sessions, byte for byte; and neither a merge nor the next step waits for a confirmation beyond that.
+- 2026-12-28, **large pages for the heap are the default of `tools/run_board.sh`** (`-XX:+UseTransparentHugePages`; the user: "Yes, keep it default."): the same bytes and the same memory,
+  3.5 % fewer cycles in a lone mainboard variant, 8 % less wall in one pair of heat-8 mainboards (the journal, 2026-12-28, 09:30 and 10:40).
+- 2026-12-28, **speed changes are decided one by one with the user and merged as one set** (the user: "We will ask the routing session to merge after we have decided on everything."): the four speed-only
+  changes are committed on the performance branch (be73c86); the router session merges when the whole set is decided, and checks once.
+- 2026-12-28, **how a trial is judged has to change, and the effort goes first into a cheaper or sharper test** (the performance session had shown that a kept variant by KiCad is the best of eight noisy results, that five
+  seeds show only changes of 13 to 18 % of the mean over the variants, and proposed ten seeds). The user: "If we judge on noise then results will be random. In that respect I understand that something needs to change,
+  and it is important. If there is REALLY no alternative then I will have to accept the 10 seeds, so it is not off the table. But I want to spend significant effort to either finding an alternative or making that a
+  whole lot cheaper." And before: "The speed of testing is the reason progress is slow ... The main reason for slowness is the mainboard." So: no trial is called on a difference inside the noise; ten seeds only when
+  nothing else is found (T95).
+- 2026-12-28, **a switch that becomes a default gets a proper name** (`we.x.unvia` renamed `we.unvia.limit`; the user: "Let's rename it as it's cheap; consistency helps").
+- 2026-12-28, **T72 is not called finished yet** although its aim is met (a lone mainboard variant under an hour; the user: "Congratulations, because that is nice work! Let's wait with calling it finished until the
+  dust settles on the remaining issues from tonight and take inventory of what remains"). **The Rust measurement (T90) stays wanted, not urgent**: "There are lots of reports nowadays around the efficacy of Rust
+  solutions, especially in the area of memory use. As a lot of our performance work showed using less memory also improves performance I'd still like to give it a try".
 
 ## The router's behaviour
 
@@ -106,6 +127,9 @@ the day has the reasons and the measurements.
   out. `channel` without `moveVias` costs the mainboard two pairs: never the one without the other.
 - **No comparisons with other programs or toolkits in the comments** (2026-12-07, of the Qt comparisons in `app`):
   "remove the Qt comparisons because that too has no bearing at all on the code base".
+- 2026-12-28, **the via-removing pass does less work by default** (`we.x.unvia=1:4` as judged: once over the connections, a try only where at most 4 wires are in the way, not in the pairs laid alone first).
+  The user, on 13 % fewer instructions for about 3 % more vias and a level result over five seeds (714 open over the variants for 695, KiCad 44 for 41): "I think taking 13% less time for a few more via's is
+  reasonable, so I'd make it a default." Owed: the default in the code with a switch that gives the old pass back, the bench reference recorded anew, and the five mainboards with the switch as the new baseline.
 
 ## The project
 

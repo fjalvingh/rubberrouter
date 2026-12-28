@@ -118,6 +118,45 @@ class CheckpointTest {
     assertThrows(to.etc.rr.board.BadInput.class, () -> Router.routeBoard(board, elsewhere));
   }
 
+  /**
+   * The checkpoints kept from where the repairs begin ({@link Checkpoint.Run#keepRepair}): one a
+   * variant, beside the run's own. A run that goes on from them makes only the repairs after the
+   * drawing and what follows, and ends as the run that wrote them.
+   */
+  @Test
+  @Tag("slow")
+  void aRunGoneOnFromWhereTheRepairsBeginEndsAsTheWholeRun(@TempDir Path tmp) throws Exception {
+    Board board = board();
+    Path dir = tmp.resolve("ck");
+    Router.Args first = args(board);
+    first.checkpoints = new Checkpoint.Run(dir, 2, null, true, "portfolio=2\n", "board juno-chorus");
+    first.checkpoints.keepRepair = true;
+    RoutingResult whole = Router.routeBoard(board, first);
+    Path kept = dir.resolve(Checkpoint.AT_REPAIR);
+    List<String> files;
+    try (var list = Files.list(kept)) {
+      files = list.map(f -> f.getFileName().toString()).sorted().toList();
+    }
+    assertEquals(List.of("routing1-variant0.ckpt", "routing1-variant1.ckpt"), files);
+    Router.Args then = args(board);
+    // (as --go-on-from takes them: another run's, on purpose)
+    then.checkpoints = new Checkpoint.Run(tmp.resolve("ck2"), 2, kept, false, "portfolio=2\n", "board juno-chorus");
+    RoutingResult goneOn = Router.routeBoard(board, then);
+    for (var r : goneOn.stats.race) {
+      assertTrue(
+          r.stages().stream()
+              .anyMatch(
+                  s ->
+                      s.startsWith("went on from the checkpoint at repair round 1")
+                          || s.startsWith("went on from the checkpoint after the repair")),
+          () -> "a variant did not go on from where its repairs begin: " + r.stages());
+    }
+    assertTrue(
+        goneOn.stats.race.stream().anyMatch(r -> r.stages().stream().anyMatch(s -> s.startsWith("went on from the checkpoint at repair round 1"))),
+        "no variant had a repair to make: the test shows nothing");
+    assertSame(whole, goneOn);
+  }
+
   /** The pair's own board of {@code PairRoutingTest}, with a net whose pads lie on either side of the pair. */
   private static Board pairBoard() {
     Board board = PairRoutingTest.pairBoard(false, false);
@@ -206,6 +245,8 @@ class CheckpointTest {
     to.etc.rr.cli.Cli.Args b = to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--go-on-from", "old"));
     assertEquals("old", b.goOnFrom);
     assertEquals("base", to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--pairs-from", "base")).pairsFrom);
+    assertTrue(to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoints", "ck", "--checkpoint-keep-repair")).checkpointKeepRepair);
+    assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoint-keep-repair")));
     assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoints", "ck", "--go-on", "--go-on-from", "old")));
     String one = to.etc.rr.cli.Cli.settingsOf(to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "-o", "a.ses", "--workers", "2", "--seed", "1")));
     String two = to.etc.rr.cli.Cli.settingsOf(to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "-o", "b.ses", "--workers", "8", "--seed", "1", "--checkpoints", "ck", "--pairs-from", "base")));

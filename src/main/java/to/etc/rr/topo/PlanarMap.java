@@ -269,6 +269,9 @@ public final class PlanarMap {
    */
   public final Map<String, Object> attached = new LinkedHashMap<>();
 
+  /** {@code Sites.vertexKeep} as last made (a cache; not copied). */
+  public volatile Sites.VertexKeep vertexKeep;
+
   /**
    * Everything {@code topo.Sites} did to the map since it was built ({@code Sites.log}).
    */

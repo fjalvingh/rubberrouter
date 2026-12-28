@@ -2229,10 +2229,15 @@ public final class Sites {
     for (int j = 0; j < 2; j++) {
       Site site = pmap.siteOfVertex.get(pmap.edgeV[2 * e + j]);
       if (site != null) {
-        keep += site.active() ? site.keep - atRule(pmap) : asleepKeep(pmap);
+        keep += keepOf(pmap, site);
       }
     }
     return pmap.capacity(e, pmap.edgeWidth[e] - keep);
+  }
+
+  /** What a gate that ends on a vertex of this site loses of its width: the site's keep-off, awake or asleep. */
+  static double keepOf(PlanarMap pmap, Site site) {
+    return site.active() ? site.keep - atRule(pmap) : asleepKeep(pmap);
   }
 
   /**
@@ -2281,6 +2286,28 @@ public final class Sites {
   public static double asleepKeep(PlanarMap pmap) {
     return pmap.pitch / 2.0 + SITE_RADIUS;
   }
+
+  /**
+   * Per vertex what {@link #capacityOf} takes off a gate that ends on it: the keep-off of its
+   * site, awake or asleep, and nothing for a vertex of no site. Made anew when the map has changed
+   * ({@code pmap.changes}, which every site made, taken out, woken or put to sleep counts).
+   */
+  public static double[] vertexKeep(PlanarMap pmap) {
+    VertexKeep had = pmap.vertexKeep;
+    long now = pmap.changes;
+    if (had == null || had.changes() != now || had.keep().length < pmap.numVertices) {
+      double[] keep = new double[pmap.vx.length];
+      for (var e : pmap.siteOfVertex.entrySet()) { // (as the gate's capacity finds a vertex's site, and with its figure)
+        keep[e.getKey()] = keepOf(pmap, e.getValue());
+      }
+      had = new VertexKeep(now, keep);
+      pmap.vertexKeep = had;
+    }
+    return had.keep();
+  }
+
+  /** {@link #vertexKeep} of the map when it had changed this often. */
+  public record VertexKeep(long changes, double[] keep) {}
 
   /** What {@link #keepAt} says of a vertex. */
   public record Keep(double keep, int net) {}

@@ -115,10 +115,10 @@ public final class PairsFirst {
       }
     }
     List<OtherLines.Line> others = OtherLines.of(board, pairNets);
-    Router.Args firstArgs = a;
+    Router.Args firstArgs = copy(a);
+    firstArgs.alone = true;
     double price = (a.options != null ? a.options : new Options()).pairsOthers;
     if (price > 0.0) {
-      firstArgs = copy(a);
       firstArgs.others = others;
       firstArgs.othersEach = price;
     }
@@ -1526,6 +1526,7 @@ public final class PairsFirst {
     c.overrides = a.overrides;
     c.others = a.others;
     c.othersEach = a.othersEach;
+    c.alone = a.alone;
     c.dropped = a.dropped; // (one list for the run)
     return c;
   }

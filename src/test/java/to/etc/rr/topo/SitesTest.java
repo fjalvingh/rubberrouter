@@ -1266,4 +1266,166 @@ class SitesTest {
     assertEquals(List.of(), mapErrors(pmap));
     assertEquals(List.of(), state.invariantErrors());
   }
+  /**
+   * The room the search reckons a via with beside another site is the room the gate between the
+   * two gets: {@link Kernel#roomy}, handed {@link Sites#vertexKeep}, takes off a corner that is a
+   * vertex of another site what {@link Sites#capacityOf} takes off the gate that will end on it.
+   *
+   * <p>A via is put at the five points the search tries in every triangle with such a corner, as a
+   * commit puts it (not settled, awake with its keep-off). For each of its spokes to that corner
+   * whose width is its length: the gate's capacity is its length less what the site at each end
+   * takes off, in pitches and one, and what the search is handed for the corner is exactly what
+   * the gate loses at that end. For the new via's own end the search takes the whole keep-off from
+   * the via's middle where the gate counts from the hole's vertex and leaves out what {@link
+   * Sites#atRule} says: so the search never offers a point for wires the gate does not hold, and
+   * refuses one the gate would hold only within that difference, a small part of a wire, as it did
+   * before for every corner. Without the corner's keep-off the search's figure is larger by that
+   * keep-off in pitches, and it offers the point for wires the gate does not hold: the flaw the
+   * switch {@code we.x.viaKeeps} mends.
+   */
+  @Test
+  void theSearchReckonsAGateBesideAnotherSiteAsItsCapacityWillBe() {
+    Board board = TestBoards.gridBoard(6, 10.0, 3, 1.0);
+    PlanarMap pmap = gridMap(board);
+    TopoState state = busyState(pmap, PAIRS);
+    double keep = Sites.keepOff(board.rules, -1);
+    double pitch = pmap.pitch;
+    double slack = Sites.SITE_RADIUS / pitch + 1e-9;
+    int stood = 0;
+    for (int t : roomyTriangles(pmap, 14, 0)) {
+      if (t < pmap.numTriangles && Sites.room(pmap, t, Sites.incentre(pmap, t)) > 0.3) {
+        Site s = Sites.create(pmap, state, t, Sites.incentre(pmap, t));
+        if (stood % 3 != 2 && Sites.fits(pmap, state, s, keep)) { // (every third stays asleep)
+          Sites.setNet(pmap, state, s, 500 + stood, keep);
+        }
+        stood++;
+      }
+    }
+    assertEquals(List.of(), mapErrors(pmap));
+    int awake = 0; // spokes checked that end on a via
+    int asleep = 0; // and on a sleeping site
+    int nearer = 0; // spokes left out: the corner's obstacle nearer than the corner
+    int agreed = 0; // counts of wires on which the search and the gate were compared
+    int edge = 0; // counts within the hole's radius of the gate's limit, not compared
+    int flawed = 0; // counts the search allows without the corner's keep-off and the gate does not hold
+    int triangles = pmap.numTriangles;
+    for (int t = 0; t < triangles; t++) {
+      int[] cor = Arrays.copyOfRange(pmap.triV, 3 * t, 3 * t + 3);
+      if (pmap.vx[cor[0]] >= Sites.FAR || pmap.vx[cor[1]] >= Sites.FAR || pmap.vx[cor[2]] >= Sites.FAR) {
+        continue; // (an unused slot)
+      }
+      if (!pmap.siteOfVertex.containsKey(cor[0]) && !pmap.siteOfVertex.containsKey(cor[1]) && !pmap.siteOfVertex.containsKey(cor[2])) {
+        continue;
+      }
+      double[] in = Sites.incentre(pmap, t);
+      List<double[]> points = new ArrayList<>(); // (the five Kernel.viaPoints tries)
+      points.add(in);
+      points.add(new double[] {(pmap.vx[cor[0]] + pmap.vx[cor[1]] + pmap.vx[cor[2]]) / 3.0, (pmap.vy[cor[0]] + pmap.vy[cor[1]] + pmap.vy[cor[2]]) / 3.0});
+      for (int k = 0; k < 3; k++) {
+        points.add(new double[] {(pmap.vx[cor[k]] + in[0]) / 2.0, (pmap.vy[cor[k]] + in[1]) / 2.0});
+      }
+      for (double[] point : points) {
+        double[] vKeep = Sites.vertexKeep(pmap).clone(); // (as the search is handed it, before the via is there)
+        int[] none = new int[state.corner.length];
+        if (!Kernel.roomy(pmap.triV, pmap.vx, pmap.vy, none, pitch, keep, Double.NEGATIVE_INFINITY, t, point[0], point[1], vKeep)) {
+          continue; // (too near a corner even with nothing cutting it)
+        }
+        // what the search says of n wires cutting each corner, with and without the corners' keep-off
+        int most = 0;
+        for (int k = 0; k < 3; k++) {
+          most = Math.max(most, (int) (Geo.hypot(pmap.vx[cor[k]] - point[0], pmap.vy[cor[k]] - point[1]) / pitch) + 3);
+        }
+        boolean[][] with = new boolean[3][most];
+        boolean[][] plain = new boolean[3][most];
+        for (int k = 0; k < 3; k++) {
+          for (int n = 0; n < most; n++) {
+            int[] cut = new int[state.corner.length];
+            cut[3 * t + k] = n;
+            with[k][n] = Kernel.roomy(pmap.triV, pmap.vx, pmap.vy, cut, pitch, keep, Double.NEGATIVE_INFINITY, t, point[0], point[1], vKeep);
+            plain[k][n] = Kernel.roomy(pmap.triV, pmap.vx, pmap.vy, cut, pitch, keep, Double.NEGATIVE_INFINITY, t, point[0], point[1], null);
+          }
+        }
+        int logMark = Sites.log(pmap).size();
+        int journalMark = Sites.journal(state).size();
+        Site made;
+        try {
+          made = Sites.create(pmap, state, t, point, null, Sites.SITE_RADIUS, false);
+        } catch (Sites.NoRoom e) {
+          continue;
+        }
+        Sites.setNet(pmap, state, made, 900, keep);
+        for (int e : made.spokes) {
+          int u = pmap.edgeV[2 * e];
+          int v = pmap.edgeV[2 * e + 1];
+          boolean first = false;
+          for (int p : made.verts) {
+            first |= p == u;
+          }
+          int top = first ? u : v;
+          int far = first ? v : u;
+          Site other = pmap.siteOfVertex.get(far);
+          if (other == null || other == made) {
+            continue;
+          }
+          int k = cor[0] == far ? 0 : cor[1] == far ? 1 : cor[2] == far ? 2 : -1;
+          assertTrue(k >= 0, "before it is settled every spoke goes to a corner of the via's triangle");
+          double length = Geo.hypot(pmap.vx[top] - pmap.vx[far], pmap.vy[top] - pmap.vy[far]);
+          if (Math.abs(pmap.edgeWidth[e] - length) > 1e-12) {
+            nearer++;
+            continue;
+          }
+          double off = Sites.keepOf(pmap, other);
+          assertTrue(off > 0.0);
+          assertEquals(off, vKeep[far], 0.0); // what the search is handed is what the gate loses
+          double cap = Sites.capacityOf(pmap, e);
+          assertEquals(cap, state.cap[e], 0.0);
+          // the gate, exactly: its width less what each end's site takes off, the far end's as the search has it
+          double mine = Sites.keepOf(pmap, made);
+          assertEquals((length - mine - vKeep[far]) / pitch + 1.0, cap, 1e-9);
+          double middle = Geo.hypot(point[0] - pmap.vx[far], point[1] - pmap.vy[far]);
+          // (the hole's vertex is within the hole's radius of the middle, nearer the corner or further)
+          assertTrue(Math.abs(middle - length) <= Sites.SITE_RADIUS + 1e-12, "length " + length + ", from the middle " + middle);
+          double reckoned = (middle - keep - vKeep[far]) / pitch + 1.0; // the search's figure
+          // For the new via itself the search takes the whole keep-off from the via's middle, the
+          // gate what counts of it from the hole's vertex: the search's figure is the lower one, by
+          // no more than that difference (it was so before the switch, for every corner).
+          double own = keep - mine;
+          assertTrue(own >= Sites.SITE_RADIUS - 1e-12, "the gate leaves the hole's radius out of a via's keep-off (Sites.atRule)");
+          assertTrue(
+              cap - reckoned >= (own - Sites.SITE_RADIUS) / pitch - 1e-9 && cap - reckoned <= (own + Sites.SITE_RADIUS) / pitch + 1e-9,
+              cap + " and " + reckoned);
+          assertEquals(off / pitch, (middle - keep) / pitch + 1.0 - reckoned, 1e-9); // without the corner's keep-off: that much more
+          double load = state.load[e];
+          for (int n = 0; n < most; n++) {
+            state.load[e] = n;
+            boolean holds = state.overflow(e) == 0; // (as the commit asks it of the gate)
+            assertTrue(!with[k][n] || holds, "triangle " + t + " corner " + k + ": offered for " + n + " wires, the gate holds " + cap);
+            if (with[k][n] == holds) {
+              agreed++;
+            } else { // (refused, and the gate would just hold them: within the new via's own difference)
+              assertTrue(n - reckoned <= (own + Sites.SITE_RADIUS) / pitch + 1e-9, "triangle " + t + " corner " + k + ", " + n + " wires: gate " + cap + ", search " + reckoned);
+              edge++;
+            }
+            if (plain[k][n] && !holds) {
+              flawed++;
+            }
+            assertTrue(plain[k][n] || !with[k][n]); // (the keep-off only takes away)
+          }
+          state.load[e] = load;
+          if (other.active()) {
+            awake++;
+          } else {
+            asleep++;
+          }
+        }
+        Sites.undo(pmap, state, logMark, journalMark);
+      }
+    }
+    assertEquals(List.of(), mapErrors(pmap));
+    assertEquals(List.of(), state.invariantErrors());
+    assertTrue(awake >= 40 && asleep >= 10, awake + " spokes to a via and " + asleep + " to a sleeping site were checked");
+    assertTrue(agreed > 2 * (awake + asleep), agreed + " counts compared, " + edge + " at the limit, " + nearer + " spokes left out");
+    assertTrue(flawed > (awake + asleep) / 2, flawed + " counts the search allows without the corner's keep-off that the gate does not hold");
+  }
+
 }

@@ -488,7 +488,7 @@ public final class Exits {
           if (cu.padId() == pad.padId || (cu.net() >= 0 && cu.net() == pad.netId)) {
             continue;
           }
-          if (line.distance(cu.shape()) < Drc.need(rules, stubHere, cu.side(), cu.own()) + halfHere - SLACK) {
+          if (Spatial.nearer(line, cu.shape(), Drc.need(rules, stubHere, cu.side(), cu.own()) + halfHere - SLACK)) {
             legal[i] = false;
             if (pad.facing != null && Boolean.getBoolean("we.pairs.debug")) {
               Pad by = cu.padId() >= 0 ? pads.get(cu.padId()) : null;

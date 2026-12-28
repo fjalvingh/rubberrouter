@@ -156,4 +156,33 @@ class SpatialTest {
       assertArrayEquals(after.stream().mapToInt(Integer::intValue).toArray(), tree.dwithin(l, d, i + 1));
     }
   }
+
+  /** {@link Spatial#nearer} and {@link Spatial#farther} are the measured distance's own answers, at the distance itself too. */
+  @Test
+  void nearerAndFartherAsMeasured() {
+    Random r = new Random(20261227);
+    int near = 0;
+    int far = 0;
+    for (int n = 0; n < 20000; n++) {
+      LineString a = line(r, 6.0, 2 + r.nextInt(3), 2.0);
+      Geometry b;
+      switch (r.nextInt(4)) {
+        case 0 -> b = line(r, 6.0, 2 + r.nextInt(4), 2.0);
+        case 1 -> b = Geo.buffer(Geo.point(r.nextInt(12) * 0.5, r.nextInt(12) * 0.5), 0.1 + r.nextInt(4) * 0.25); // a round pad
+        case 2 -> b = Geo.buffer(line(r, 6.0, 2, 2.0), 0.25); // a trace's copper
+        default -> b = Geo.difference(Geo.buffer(Geo.point(3, 3), 2.5), Geo.buffer(Geo.point(3, 3), 1.5)); // a ring
+      }
+      double d = a.distance(b);
+      double[] ts = {d, Math.nextUp(d), Math.nextDown(d), d * (1 + 1e-12), d * (1 - 1e-12), d + 0.01, d - 0.01, 0.2, 0.5, r.nextDouble() * 3.0, 0.0, -1.0};
+      for (double t : ts) {
+        LineString la = a;
+        Geometry gb = b;
+        assertEquals(d < t, Spatial.nearer(a, b, t), () -> "nearer than " + t + ": " + la + " and " + gb + ", apart " + d);
+        assertEquals(d > t, Spatial.farther(a, b, t), () -> "farther than " + t + ": " + la + " and " + gb + ", apart " + d);
+        near += d < t ? 1 : 0;
+        far += d > t ? 1 : 0;
+      }
+    }
+    assertTrue(near > 10000 && far > 10000, "both answers are tried");
+  }
 }

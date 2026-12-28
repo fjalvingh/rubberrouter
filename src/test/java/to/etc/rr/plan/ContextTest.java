@@ -22,6 +22,7 @@ import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
 import to.etc.rr.plan.Candidates.Candidate;
 import to.etc.rr.topo.CostParams;
+import to.etc.rr.topo.Kernel;
 import to.etc.rr.topo.PlanarMap;
 import to.etc.rr.topo.Search;
 import to.etc.rr.topo.Search.Route;
@@ -1241,4 +1242,220 @@ class ContextTest {
       }
     }
   }
+  /**
+   * What became of the via points one search offers, each committed alone and taken out again:
+   * {@code [0]} offered; {@code [1]} refused for a gate between the new via and another site, on
+   * the layer the search was on, that holds only the wires that cut that corner, each of the usual
+   * weight and none of the via's own net; {@code [2]} refused for anything else; {@code [3]}
+   * placed; {@code [4]} placed with a wire of the via's own net in a gate between it and another
+   * site.
+   */
+  private static void tryPoints(Context ctx, Connection of, int pad, int other, Layer layer, Search.Reach seen, Kernel.ViaPoints pts, int[] out) {
+    PlanarMap pmap = layer.pmap;
+    for (int k = 0; k < pts.x().length; k++) {
+      Route r = seen.routeTo(pts.tri()[k]);
+      if (r == null) {
+        continue;
+      }
+      r.layer = layer.index;
+      int t = pts.tri()[k];
+      int[] corners = {pmap.triV[3 * t], pmap.triV[3 * t + 1], pmap.triV[3 * t + 2]};
+      int[] cut = {layer.state.corner[3 * t], layer.state.corner[3 * t + 1], layer.state.corner[3 * t + 2]};
+      Plan part = Plan.onOneLayer(r);
+      List<Plan.Joint> joints = new ArrayList<>(part.joints);
+      joints.add(Plan.Joint.via(pts.x()[k], pts.y()[k]));
+      int id = ctx.nextWire;
+      Connection made = new Connection(id, of.netId, pad, other);
+      made.weight = of.weight;
+      ctx.nextWire = id + 1;
+      ctx.refusals = new ArrayList<>();
+      ctx.record();
+      boolean placed = ctx.commit(made, new Plan(part.routes, joints, r.cost, null));
+      boolean own = false;
+      if (placed) {
+        Site st = pmap.sites.get(made.sites[0]);
+        for (int e : st.spokes) {
+          Site a = pmap.siteOfVertex.get(pmap.edgeV[2 * e]);
+          Site b = pmap.siteOfVertex.get(pmap.edgeV[2 * e + 1]);
+          if (a != null && b != null) {
+            for (int w : layer.state.gateOrder.get(e).toArray()) {
+              own |= w < id && ctx.conns.get(w).netId == of.netId;
+            }
+          }
+        }
+      }
+      ctx.undo();
+      ctx.nextWire = id;
+      List<Context.Refusal> said = ctx.refusals;
+      ctx.refusals = null;
+      out[0]++;
+      if (placed) {
+        out[3]++;
+        out[4] += own ? 1 : 0;
+        continue;
+      }
+      boolean between = false;
+      for (Context.Refusal why : said) {
+        if (!why.why().equals("no room beside the via") || why.layer() != layer.index) {
+          continue;
+        }
+        int c = corners[0] == why.vertex() ? 0 : corners[1] == why.vertex() ? 1 : corners[2] == why.vertex() ? 2 : -1;
+        boolean plain = c >= 0 && pmap.siteOfVertex.get(why.vertex()) != null && why.wires().length == cut[c];
+        for (int w : why.wires()) {
+          plain &= w < id && ctx.conns.get(w).weight == 1.0 && ctx.conns.get(w).netId != of.netId;
+        }
+        between |= plain;
+      }
+      out[between ? 1 : 2]++;
+    }
+  }
+
+  /**
+   * The via points every pad of the routed connections reaches, as {@code Paths.viaPoints} asks for
+   * them without the other sites' keep-off ({@code without}) and with it ({@code with}), and those
+   * the keep-off takes away ({@code taken}), each tried by {@link #tryPoints}. {@code lifted}: the
+   * connection's own trace is taken out first, so that no wire of the via's own net is about.
+   */
+  private static void offered(Context routed, boolean lifted, int[] without, int[] with, int[] taken) {
+    Rules rules = routed.board.rules;
+    List<Integer> tops = new ArrayList<>();
+    for (Connection c : routed.conns.values()) {
+      if (c.parent == null && c.routed()) {
+        tops.add(c.wireId);
+      }
+    }
+    tops.sort(Integer::compare);
+    for (int top : tops) {
+      Context ctx = routed.copy();
+      Connection of = ctx.conns.get(top);
+      int[] ends = {of.src, of.dst};
+      if (lifted) {
+        ctx.rip(top);
+      }
+      for (int end = 0; end < 2; end++) {
+        int pad = ends[end];
+        int other = ends[1 - end];
+        double[] goal = ctx.padCentre(other);
+        double[][] vias = Paths.taken(ctx, List.of());
+        for (Layer layer : ctx.layers) {
+          if (!layer.pmap.padEdges.containsKey(pad)) {
+            continue;
+          }
+          Search.Found f =
+              Search.search(
+                  layer.pmap,
+                  layer.state,
+                  pad,
+                  other,
+                  Search.options().params(ctx.params).weight(of.weight).net(of.netId).reach(true).target(goal).through(false).hardCap(true));
+          Search.Reach seen = f.reach();
+          if (seen == null) {
+            continue;
+          }
+          PlanarMap pmap = layer.pmap;
+          Legal legal = ctx.legal(of.netId);
+          Kernel.ViaPoints[] pts = new Kernel.ViaPoints[2];
+          for (int v = 0; v < 2; v++) { // (as Paths.viaPoints asks: without the sites' keep-off, and with it)
+            pts[v] =
+                Kernel.viaPoints(
+                    seen.tris, seen.cost, seen.tris.length, 0.0, Double.POSITIVE_INFINITY, goal[0], goal[1], 1.0,
+                    pmap.triV, pmap.vx, pmap.vy, layer.state.corner, pmap.pitch, Sites.keepOff(rules, of.netId),
+                    Sites.MIN_ROOM * Sites.SITE_RADIUS, legal.grid, legal.nx, legal.ny, legal.x0, legal.y0, Legal.GRID,
+                    vias[0], vias[1], vias.length > 2 ? vias[2] : null,
+                    (rules.viaDiameter(of.netId) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02,
+                    v == 0 ? null : Sites.vertexKeep(pmap));
+          }
+          tryPoints(ctx, of, pad, other, layer, seen, pts[0], without);
+          tryPoints(ctx, of, pad, other, layer, seen, pts[1], with);
+          Set<List<Double>> kept = new HashSet<>();
+          for (int k = 0; k < pts[1].x().length; k++) {
+            kept.add(List.of(pts[1].x()[k], pts[1].y()[k]));
+          }
+          List<Integer> gone = new ArrayList<>();
+          for (int k = 0; k < pts[0].x().length; k++) {
+            if (!kept.contains(List.of(pts[0].x()[k], pts[0].y()[k]))) {
+              gone.add(k);
+            }
+          }
+          assertEquals(pts[0].x().length - pts[1].x().length, gone.size(), "the keep-off only takes points away");
+          double[] gx = new double[gone.size()];
+          double[] gy = new double[gone.size()];
+          double[] gc = new double[gone.size()];
+          int[] gt = new int[gone.size()];
+          for (int k = 0; k < gone.size(); k++) {
+            gx[k] = pts[0].x()[gone.get(k)];
+            gy[k] = pts[0].y()[gone.get(k)];
+            gc[k] = pts[0].cost()[gone.get(k)];
+            gt[k] = pts[0].tri()[gone.get(k)];
+          }
+          tryPoints(ctx, of, pad, other, layer, seen, new Kernel.ViaPoints(gx, gy, gc, gt), taken);
+        }
+      }
+    }
+  }
+
+  /**
+   * A via the search offers beside another site is not refused, when it is placed, for the gate
+   * between the two: the search takes the other site's keep-off from the room at that corner
+   * ({@code Sites.vertexKeep}, the switch {@code we.x.viaKeeps}), as the gate's capacity does.
+   * Without it the search offers points that the commit refuses for exactly that gate, with nothing
+   * in it but the wires the search counted at the corner. What the keep-off takes away the commit
+   * refuses as well, but for one kind: the search counts every wire that cuts a corner, the gate's
+   * load leaves out a wire of the via's own net beside it, so with the net's own trace about a
+   * point can be taken away that would have been placed. With that trace lifted there is none.
+   */
+  @Test
+  void aViaOfferedBesideAnotherSiteIsNotRefusedForTheGateBetweenThem() {
+    Context routed = routed(PlanBoards.crossingBoard(6));
+    int sites = 0;
+    for (Layer l : routed.layers) {
+      sites += new HashSet<>(l.pmap.siteOfVertex.values()).size();
+    }
+    assertTrue(sites >= 4, "the routed board has vias");
+    for (boolean lifted : new boolean[] {false, true}) {
+      int[] without = new int[5];
+      int[] with = new int[5];
+      int[] taken = new int[5];
+      offered(routed, lifted, without, with, taken);
+      assertTrue(without[1] > 0, "without the keep-off, points are refused for the gate between the two sites: " + without[1]);
+      assertEquals(0, with[1], "with it, none is");
+      assertEquals(without[0] - with[0], taken[0]);
+      assertEquals(without[1], taken[1], "all of those are among what the keep-off takes away");
+      assertEquals(taken[4], taken[3], "taken away and yet placed: only with a wire of the via's own net in the gate");
+      if (lifted) {
+        assertEquals(0, taken[3], "and with no such wire about, every point taken away is one the commit refuses");
+      }
+    }
+    if (Paths.X_VIA_KEEPS) { // (the finder itself, once the switch is on)
+      int[] with = new int[5];
+      Context ctx = routed.copy();
+      for (Connection of : new ArrayList<>(ctx.conns.values())) {
+        if (of.parent != null || !of.routed()) {
+          continue;
+        }
+        double[][] vias = Paths.taken(ctx, List.of());
+        for (Layer layer : ctx.layers) {
+          if (!layer.pmap.padEdges.containsKey(of.src)) {
+            continue;
+          }
+          double[] goal = ctx.padCentre(of.dst);
+          Search.Reach seen =
+              Search.search(
+                      layer.pmap,
+                      layer.state,
+                      of.src,
+                      of.dst,
+                      Search.options().params(ctx.params).weight(of.weight).net(of.netId).reach(true).target(goal).through(false).hardCap(true))
+                  .reach();
+          Paths.Points pts = seen == null ? null : Paths.viaPoints(ctx, of.netId, layer.index, seen, goal, Double.POSITIVE_INFINITY, vias, 0.0, 1.0);
+          if (pts != null) {
+            tryPoints(ctx, of, of.src, of.dst, layer, seen, new Kernel.ViaPoints(pts.x(), pts.y(), pts.cost(), pts.tri()), with);
+          }
+        }
+      }
+      assertTrue(with[0] > 0);
+      assertEquals(0, with[1], "the finder offers no point that is refused for the gate between the two sites");
+    }
+  }
+
 }

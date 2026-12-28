@@ -16,7 +16,7 @@ most of them cost time. The stage log is the place to start: it says, per varian
 | Switch | What it does |
 |---|---|
 | <a id="we-stopat"></a>`we.stopAt=drawn` | The first drawing is the result: no repair, no drop, no refine, no last fill; the SES may break rules. A test of the negotiation and the settle in a fraction of the time (the mainboard's settled count in 75 minutes, the same as the full run's). |
-| <a id="we-stagetimes"></a>`we.stageTimes=true` | Each stage line ends with the seconds since the JVM started. |
+| <a id="we-stagetimes"></a>`we.stageTimes=true` | Each stage line ends with the seconds since the JVM started; a run of one variant, which is in no race, says its stages on the error stream at its end. |
 
 ## Consistency checks (slow; for hunting a fault)
 

@@ -272,6 +272,9 @@ public final class Drc {
           }
           double need = need(rules, p.side(), copper.get(c).side(), copper.get(c).own()) + p.half() - less;
           Pad round = circles ? copper.get(c).pad() : null;
+          if ((round == null || round.radius == null) && !Spatial.nearer(p.line(), copper.get(c).shape(), need - slack)) {
+            continue; // (the distance itself is only wanted for a violation)
+          }
           double dist =
               round != null && round.radius != null
                   ? Math.max(0.0, p.line().distance(Geo.point(round.centre()[0], round.centre()[1])) - round.radius)
@@ -355,9 +358,9 @@ public final class Drc {
         if (wireNet.getOrDefault(pair[0], -1).equals(wireNet.getOrDefault(pair[1], -2))) {
           continue; // one net: its traces may touch, overlap and share a trunk
         }
-        if (a.line().crosses(b.line())) {
+        if (Spatial.near(a.line(), b.line(), 1e-6) >= 0 && a.line().crosses(b.line())) { // (surely apart: they do not cross)
           out.add(new Violation("crossing", pair, 0.0, need, crossingAt(a.line(), b.line()), layer));
-        } else {
+        } else if (Spatial.nearer(a.line(), b.line(), need - slack)) { // (the distance itself is only wanted for a violation)
           double dist = a.line().distance(b.line());
           if (dist < need - slack) {
             out.add(new Violation("spacing", pair, dist, need, closest(a.line(), b.line()), layer));
@@ -573,9 +576,9 @@ public final class Drc {
         if (wireNet.getOrDefault(pair[0], -1).equals(wireNet.getOrDefault(pair[1], -2))) {
           continue;
         }
-        if (a.line().crosses(b.line())) {
+        if (Spatial.near(a.line(), b.line(), 1e-6) >= 0 && a.line().crosses(b.line())) { // (surely apart: they do not cross)
           out.add(new Violation("crossing", pair, 0.0, need, crossingAt(a.line(), b.line()), layer));
-        } else {
+        } else if (Spatial.nearer(a.line(), b.line(), need)) {
           double dist = a.line().distance(b.line());
           if (dist < need) {
             out.add(new Violation("spacing", pair, dist, need, closest(a.line(), b.line()), layer));

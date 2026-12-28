@@ -979,7 +979,7 @@ The nine bench boards are routed byte for byte the same with them, and so are th
 
 <a id="we-pairs-joinnear"></a>**`pairs.joinNear` and `pairs.first`** are explained above, with the ports and with the negotiation.
 
-## <a id="we-x"></a>Corrections of stale state: `x.*`
+## <a id="we-x"></a>Corrections of stale state: six of `x.*`
 
 !i Six corrections from the code review of 2026-12-06. Four are the default since 2026-12-23 (`=false` goes back);
 !i `x.hist` and `x.viaApart` stay off, because the routing is worse with them.
@@ -1013,6 +1013,30 @@ connections where it counted 11.2. `x.hist` left 14 and 16 open there where 11 w
   then on every net's vias stand as far apart as if all were wide. With the switch each via counts by its
   own size. It changes nothing where all vias have one size. On Glasgow's corner at U8 with pairs it moved
   two connections of 194 in one run: not the cause of that corner's loss.
+
+## <a id="we-x-less"></a>The room beside another via: `x.viaKeeps`
+
+!i A switch of 2026-12-27, being judged and off. It does not act in
+!i [the pairs laid first](#we-pairs-alone): that stage stays as it is.
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| <a id="we-x-viakeeps"></a>`we.x.viaKeeps` | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
+
+The search offers a via point when the wires that pass the corners of its triangle have
+room beside the new via. It counted only the new via's keep-off; when the corner is a via too, the gate
+between the two loses that via's keep-off as well, the plan is refused when it is placed, and the
+connection is searched again without any via. On a large four-layer board 3958 of a variant's 6721 refusals were of
+that kind. With the switch the search takes off exactly what the gate will lose there: on two of the bench's
+boards those refusals went from 4899 to 0 and from 260 to 1 (the one under a local rule, where the search
+stays an approximation). It is half of the correction. The search still counts every wire that passes a
+corner, where the gate counts none of a via's own net beside that via and neighbours of one net once; so of
+the points the switch takes away a seventh to a third are points a via would fit at. Over five seeds of the
+large board the runs' variants left 684 open where 695 were, and KiCad counted 62 open over the five kept
+variants where it counted 41. It stays off until the count is the gate's too.
+
+!w Judge it on whole boards over several seeds. The bench's small boards, perturbed, do not tell it from
+!w no change at all: a set of runs with nothing changed but the seed differed from its twin by as much.
 
 ## The cost parameters: `--cost NAME=VALUE`
 

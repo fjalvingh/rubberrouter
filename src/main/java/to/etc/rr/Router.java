@@ -147,6 +147,9 @@ public final class Router {
 
     public double othersEach;
 
+    /** Whether this is the pairs laid alone first ({@code CostParams.alone}). */
+    public boolean alone;
+
     /**
      * A line for each variant that failed in any routing of the run (the pairs' stage lays them
      * several times over): shared by the arguments copied for a stage, emptied by {@link
@@ -576,6 +579,7 @@ public final class Router {
     List<Integer> buried = d.buried();
     CostParams runParams =
         a.params != null ? a.params.copy() : CostParams.forMap(layers.get(0).pmap, a.overrides);
+    runParams.alone = a.alone;
     if (a.params != null) {
       for (var e : a.overrides.entrySet()) {
         runParams.set(e.getKey(), e.getValue());
@@ -783,9 +787,17 @@ public final class Router {
     if (!dropped.isEmpty()) {
       List<Pad> pads = new ArrayList<>();
       for (Pad p : work.pads) {
-        if (!dropped.contains(p.padId)) {
-          pads.add(p);
+        if (dropped.contains(p.padId)) {
+          continue;
         }
+        if (p.boned >= 0 && dropped.contains(p.boned)) {
+          // (its way out went with the rest, so the ball names it no longer: no pad of the result
+          // refers to one that is not on it. A copy: the board that was routed is not changed.)
+          p = p.copy();
+          p.boned = -1;
+          byIdW.put(p.padId, p);
+        }
+        pads.add(p);
       }
       work.pads = pads;
     }
@@ -3032,7 +3044,14 @@ public final class Router {
     }
     int workers = Math.max(1, ctx.workers == null ? Parallel.cpuCount() : ctx.workers);
     if (count == 1 || Parallel.inside()) {
-      return new Portfolio(routeOnce(ctx, drcRounds, dropViolators, resumed), List.of(), List.of());
+      Realized one = routeOnce(ctx, drcRounds, dropViolators, resumed);
+      if (Context.STAGE_TIMES && !Parallel.inside()) {
+        // (a variant routed alone is in no race, whose lines would hold its stages: said here, for the one who times it)
+        for (String stage : ctx.stages) {
+          System.err.println("stage: " + stage);
+        }
+      }
+      return new Portfolio(one, List.of(), List.of());
     }
     boolean all = ctx.options.raceAll;
     Context given = ctx;

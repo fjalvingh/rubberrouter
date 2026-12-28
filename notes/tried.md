@@ -216,10 +216,13 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   `dev-turned`; `18-review-3.md` 2026-12-25, 17:35.
 
 ## The next node's rows of the map read ahead in the search (T72; 2026-12-27)
+- **The search's heap as one array, three values to an entry** (an experiment, no switch in `main`): the heap's estimate, cost and node side by side in one array of doubles in place of `heapF`, `heapG` and `heapN`; the same order of
+  taking off, the search's tests pass. Slower: sixteen mainboard variants at once on pere +2.1 % (seven of eight variants), on chatelet +3.4 % (two variants read). The sinking and rising compare estimates only, and those lie
+  closer in an array of their own. Patch: `runs/day27/x-heap3.patch`; the journal of 2026-12-27, 17:35.
 
 - **A gate's four values as one row for the search** (an experiment, no switch in `main`): `cap`, `load`, `hist` and `count` of a gate copied side by side into one array of the state, which the search read in place of the four, the copy
   kept at each of the sixteen places that write them and checked against the arrays by the search where assertions are on; no result changes. One lone mainboard variant on pere's fast cores: 370.0 s with it, 365.5 s without (two
-  passes). Sixteen variants at once: with it and the half-edge's record 461 s a variant against 476 s, of which the record alone is 1.3 %: under 2 % is the row's. Taken out for what it costs: a write of one of the four that forgets the
+  passes). Sixteen variants at once: with it and the half-edge's record 461 s a variant against 476 s (3.2 % less), and the record alone 3.6 % less than the head: nothing is left for the row beyond the timings' own spread of about 1 %. Taken out for what it costs: a write of one of the four that forgets the
   copy is a wrong price in a search, and only the tests' assertions would say so. Making the row the only place the four live would end that, and is some forty writes and every reader for the same 2 %. Never committed;
   `runs/day27/b-rowtr.patch` (both layouts, against 3617e61), the runs `runs/day27/ab-row`, `ab8-rowtr`, `ab8-tr`, in the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`; `20-days-from-2026-12-26.md`, 2026-12-27, 15:25.
 - **A read made one step early** (an experiment, no switch in `main`): the counters say the search waits for memory when it takes a node, at the first read of that node's rows of the map's tables (`Kernel.astar`, 27 % of the reads that go past
@@ -227,3 +230,37 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   variant each, side by side on pere's fast cores, the main negotiation's rounds 0 to 15 (`speed/ab.sh`): 374 s with it, 370 s without; reads past the last cache 0.39 a 1000 instructions with it, 0.35 without; the share of the capacity that
   waits for memory 40 % and 37 %. **One pass only** (the second was stopped to give the user the fast cores back), with nine other threads busy on the machine: enough to say it is no clear gain, not that it could never be one. Never
   committed; `runs/day27/x-ahead.patch` (against `Kernel.java` with the heap's change), the runs `runs/day27/ab-ahead`, in the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`; `20-days-from-2026-12-26.md`, 2026-12-27.
+
+## The search's test of a via's room made to foresee the site (T94's second trial) and the pad arrival (T91; 2026-12-27 and 28)
+
+- **`-Dwe.x.viaSpokes`** (a trial, never committed): on the mainboard every one of a variant's 5168 refusals "no room beside the via" was at a point the search's own test (`Kernel.roomy`) had passed; in 44 % the corner's
+  obstacle was nearer than the corner itself, in 42 % the gate was one made by a flip of the site's making. The trial made the test foresee both: each corner's distance taken to the two stretches of outline beside it, and for each
+  edge of the triangle that the site would flip, the gate to the corner beyond. One variant of km11g-big: the refusals 3025 without, 1367 with `we.x.viaKeeps` alone, 638 with this; stm32h7 no gain. **The perturbed bench said no**:
+  more routed / same / fewer 11 / 80 / 17 against off and 8 / 84 / 16 against `we.x.viaKeeps` alone (rp2040-devboard-locked 60 open over the nine for 53, ulx3s 70 for 62, km11g-big one open where none). A stricter test
+  refuses points that the commit would have taken after all. Patch: `runs/day27/finder/whole-tree-with-all-trials-0210.patch` (the tree with every trial of that night, against 4ecf76d; the parts are `Kernel.Spokes`,
+  `Sites.spokes`, `Paths.X_VIA_SPOKES`), the runs `runs/day27/perturb-sp`, `runs/day27/finder/perturb-compare-viaspokes.txt`, `spokes-*.txt`, in the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`;
+  `20-days-from-2026-12-26.md`, 2026-12-27, 23:45 and 2026-12-28, 00:47.
+- **`-Dwe.x.padArrival`** (T91; a trial, never committed): the search's arrival at a pad of the net it starts from. Three whole mainboards at heat 8 (chatelet, seeds 0, 3, 4; the baseline in brackets): KiCad 7 (7), 9 (3),
+  10 (9) open; over the 24 variants 139, 145, 153 (437 for 401). No gain, so nothing was built on top of it. Patch: `runs/day27/x-t91.patch` (against 4ecf76d), the runs on chatelet `~/git/routing/rr-perf/c-heat8/runs/t91`;
+  `20-days-from-2026-12-26.md`, 2026-12-28, 00:47.
+
+
+## The triangles where no via may be passed by in the search for via points (T72; 2026-12-28)
+
+- **What:** `Kernel.viaPoints` tries five points in every triangle a search reached; on the benchmark mainboard two thirds of the points fall where no via may be and 42 % of the triangles have no legal point at all
+  (counted over a whole lone variant). With a table of sums over the grid of legal cells, a triangle whose box covers no legal cell was passed by before its three roots and five points were worked out: speed only, the
+  same bytes on the twelve bench boards.
+- **Measured:** a lone variant, seed 0, with and without, each plain and with large pages (`runs/day27/thp`): instructions +0.4 % with it both times; cycles not less. The routine is a tenth of the profile, but that
+  tenth is in the points that pass (their room test, the vias near them, the reads of the corners); the skip's own divisions and reads for every triangle cost what it spares for the 42 %.
+- **Out** at 07:41. Patch of the tree with it: `runs/day27/x-whole-tree-0742-with-skip.patch` (worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git); the counting jar's source `runs/day27/vpcount-src`.
+  The journal, 2026-12-28, 06:02 and 07:42.
+
+## A shorter main negotiation, and the via-removing limit in the repairs only (T72; 2026-12-28)
+
+- **`-Dwe.x.stall=4`** (a trial, never committed): the main routing's negotiation stopped after four rounds without a better state where `we.neg.stall` says eight (the pairs laid first and the repairs kept theirs). Read
+  from the rounds of the baseline's forty variants it should have saved 8 % of a run. A lone mainboard variant took 2.8 % more instructions with it and routed eight fewer; three whole mainboards (seeds 0, 3, 4) left 461
+  open over their variants for 401, KiCad 33 for 19, in no less time: the settling and the repairs work longer from the worse state and do not make it up.
+- **`-Dwe.x.unvia=1:4:repairs`** (a trial, never committed): the limit of `we.x.unvia` only in the settlings of the repairs after the drawing. A lone variant took the same instructions to a hundredth of a percent: the
+  gain of `we.x.unvia=1:4` is all in the first settling. No mainboard was run for it.
+- Patch of the tree with both: `runs/day27/x-tree-with-stall-and-repairs-0905.patch` (against 4ecf76d; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git); the runs `runs/day27/lone9-s0` and on
+  chatelet `~/git/routing/rr-perf/c-heat8/runs/stall4`. The journal, 2026-12-28, 06:52, 08:35 and 09:05.

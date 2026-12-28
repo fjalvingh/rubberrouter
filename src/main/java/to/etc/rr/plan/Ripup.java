@@ -1427,6 +1427,12 @@ public final class Ripup {
             return c != 0 ? c : Integer.compare(a, b);
           });
       for (int x : back) {
+        // A wire put back takes no via away, so when no via is gone now none will be at the end,
+        // and the try is lost whatever the wires still out do: their searches are left out (they
+        // were a tenth to a third of the putting back on the bench boards; the same routing).
+        if (activeVias(ctx) >= viasBefore) {
+          break;
+        }
         Connection cx = ctx.conns.get(x);
         if (!Paths.place(
             ctx, cx, Paths.find(ctx, cx, Paths.how().hardCap(true)), Paths.how().hardCap(true))) {

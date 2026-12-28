@@ -2022,8 +2022,10 @@ public final class Relax {
     Locals.Side side = new Locals.Side(net, Locals.TRACK, layer, in, in, maybe);
     for (Pad p : vias) {
       if (p.netId != net
-          && seg.distance(p.shape)
-              < Drc.need(rules, side, Rules.side(p.netId, Locals.VIA, layer, rules.maskOf(p.shape, layer)), p.clearance) + half) {
+          && Spatial.nearer(
+              seg,
+              p.shape,
+              Drc.need(rules, side, Rules.side(p.netId, Locals.VIA, layer, rules.maskOf(p.shape, layer)), p.clearance) + half)) {
         return false;
       }
     }
@@ -2033,11 +2035,11 @@ public final class Relax {
       if (other == w || wireNet.get(other).equals(net) || e.getValue().size() < 2) {
         continue;
       }
-      if (Geo.line(e.getValue()).distance(seg) > reach) {
+      if (Spatial.farther(Geo.line(e.getValue()), seg, reach)) {
         continue;
       }
       for (Drc.Piece p : Drc.pieces(rules, other, wireNet.get(other), e.getValue(), layer)) {
-        if (seg.distance(p.line()) < rules.pair(side, p.side()) + half + p.half() - 1e-6) {
+        if (Spatial.nearer(seg, p.line(), rules.pair(side, p.side()) + half + p.half() - 1e-6)) {
           return false;
         }
       }

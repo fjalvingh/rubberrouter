@@ -144,8 +144,10 @@ public final class Paths {
   public static boolean checkLocate = Boolean.getBoolean("we.check.locate");
 
   /**
-   * What {@link #locate} keeps on the map: the triangles sorted into cells, each cell a chain of
-   * nodes. A triangle is in the cells it reaches into, not in all its corners span (a long thin one
+   * What {@link #locate} keeps on the map: the triangles sorted into cells, each cell a row of its
+   * triangles, the lowest number first (so that the first one a point is in is the answer, and a
+   * cell is read from one place in memory: walking chains of nodes scattered by the updates took 6 %
+   * of a mainboard variant, measured 2026-12-27). A triangle is in the cells it reaches into, not in all its corners span (a long thin one
    * across the board would be in every cell of the rectangle around it, and every point looked up
    * there walks past it). Kept up to date triangle by triangle: a via site made, moved or taken out changes a
    * handful of triangles, and sorting all of them again for that took a sixth of a run.
@@ -156,20 +158,20 @@ public final class Paths {
     double cell;
     int nx;
     int ny;
-    /** Per cell its first node (-1: none). */
-    int[] head;
+    /** Per cell its triangles, the lowest number first (null: it never had one), and how many. */
+    int[][] cellTri;
 
-    /** Per node the next of its cell, and its triangle; {@code free}: the chain of unused nodes. */
-    int[] next = new int[0];
+    int[] cellN;
 
-    int[] tri = new int[0];
-    int free = -1;
-    int used = 0;
-
-    /** Per node its cell, and the next node of its triangle. */
+    /**
+     * A node is one cell of one triangle. Per node its cell, and the next node of its triangle (or,
+     * of an unused node, the next unused one: {@code free} is the first).
+     */
     int[] cellOf = new int[0];
 
     int[] triNext = new int[0];
+    int free = -1;
+    int used = 0;
 
     /** Per triangle the first of its nodes (-1: it is in no cell). */
     int[] triHead = new int[0];
@@ -231,19 +233,16 @@ public final class Paths {
       }
       for (int mine = triHead[t]; mine >= 0; ) {
         int c = cellOf[mine];
-        int before = -1;
-        int node = head[c];
-        while (node != mine) {
-          before = node;
-          node = next[node];
+        int[] row = cellTri[c];
+        int n = cellN[c];
+        int k = 0;
+        while (row[k] != t) {
+          k++;
         }
-        if (before < 0) {
-          head[c] = next[node];
-        } else {
-          next[before] = next[node];
-        }
+        System.arraycopy(row, k + 1, row, k, n - k - 1);
+        cellN[c] = n - 1;
         int after = triNext[mine];
-        next[mine] = free;
+        triNext[mine] = free;
         free = mine;
         mine = after;
       }
@@ -264,22 +263,31 @@ public final class Paths {
           }
           int node = free;
           if (node >= 0) {
-            free = next[node];
+            free = triNext[node];
           } else {
-            if (used >= next.length) {
-              int n = Math.max(1024, 2 * next.length);
-              next = Arrays.copyOf(next, n);
-              tri = Arrays.copyOf(tri, n);
+            if (used >= cellOf.length) {
+              int n = Math.max(1024, 2 * cellOf.length);
               cellOf = Arrays.copyOf(cellOf, n);
               triNext = Arrays.copyOf(triNext, n);
             }
             node = used++;
           }
           int c = i * ny + j;
-          tri[node] = t;
+          int[] row = cellTri[c];
+          int n = cellN[c];
+          if (row == null) {
+            row = cellTri[c] = new int[4];
+          } else if (n == row.length) {
+            row = cellTri[c] = Arrays.copyOf(row, 2 * n);
+          }
+          int k = n;
+          while (k > 0 && row[k - 1] > t) {
+            row[k] = row[k - 1];
+            k--;
+          }
+          row[k] = t;
+          cellN[c] = n + 1;
           cellOf[node] = c;
-          next[node] = head[c];
-          head[c] = node;
           triNext[node] = triHead[t];
           triHead[t] = node;
         }
@@ -287,6 +295,18 @@ public final class Paths {
     }
 
     private final int[] r = new int[4];
+
+    /** Whether cell c's row has triangle t, and is in order (for the check). */
+    private boolean inRow(int c, int t) {
+      boolean has = false;
+      for (int k = 0; k < cellN[c]; k++) {
+        has |= cellTri[c][k] == t;
+        if (k > 0 && cellTri[c][k - 1] >= cellTri[c][k]) {
+          return false;
+        }
+      }
+      return has;
+    }
 
     /** The cells as the map is now. */
     void update(PlanarMap pmap) {
@@ -337,7 +357,7 @@ public final class Paths {
       pmap.movedMany = false;
       if (checkLocate) {
         // Every triangle is in the cells a fresh sorting gives it: the same cells in the same order
-        // (a triangle's nodes are chained last first).
+        // (a triangle's nodes are chained last first), and each cell's row has it, lowest first.
         for (int t = 0; t < pmap.numTriangles; t++) {
           range(pmap, t, r);
           int node = t < triHead.length ? triHead[t] : -1;
@@ -346,7 +366,7 @@ public final class Paths {
               if (misses(pmap, t, i, j)) {
                 continue;
               }
-              if (node < 0 || cellOf[node] != i * ny + j || tri[node] != t) {
+              if (node < 0 || cellOf[node] != i * ny + j || !inRow(i * ny + j, t)) {
                 throw new IllegalStateException(
                     "the cells of triangle " + t + " are out of date: cell " + i + ", " + j + " of "
                         + Arrays.toString(r) + " is not kept");
@@ -380,12 +400,10 @@ public final class Paths {
       if (fi < 0 || fj < 0 || fi >= grid.nx || fj >= grid.ny) {
         continue;
       }
-      int best = Integer.MAX_VALUE;
-      for (int node = grid.head[(int) fi * grid.ny + (int) fj]; node >= 0; node = grid.next[node]) {
-        int t = grid.tri[node];
-        if (t >= best) {
-          continue;
-        }
+      int at = (int) fi * grid.ny + (int) fj;
+      int[] row = grid.cellTri[at];
+      for (int q = 0, m = grid.cellN[at]; q < m; q++) { // (lowest number first: the first it is in)
+        int t = row[q];
         boolean inside = true;
         for (int k = 0; k < 3; k++) {
           int a = triV[3 * t + (k + 1) % 3];
@@ -396,11 +414,9 @@ public final class Paths {
           }
         }
         if (inside) {
-          best = t;
+          out[n] = t;
+          break;
         }
-      }
-      if (best != Integer.MAX_VALUE) {
-        out[n] = best;
       }
     }
     return out;
@@ -457,8 +473,8 @@ public final class Paths {
               / Math.max(16.0, Math.sqrt(2.0 * pmap.numTriangles));
       grid.nx = (int) ((b[2] - b[0]) / grid.cell) + 1;
       grid.ny = (int) ((b[3] - b[1]) / grid.cell) + 1;
-      grid.head = new int[grid.nx * grid.ny];
-      Arrays.fill(grid.head, -1);
+      grid.cellTri = new int[grid.nx * grid.ny][];
+      grid.cellN = new int[grid.nx * grid.ny];
       pmap.attached.put("_locate_grid", grid);
       pmap.moved = true;
     }
@@ -610,6 +626,23 @@ public final class Paths {
   static final boolean X_VIA_APART = Boolean.getBoolean("we.x.viaApart");
 
   /**
+   * Being judged ({@code -Dwe.x.viaKeeps=true}; 2026-12-27): a point is offered for a via only if
+   * the wires that cut a corner of its triangle fit between the via and that corner when the
+   * corner is itself a via, whose own keep-off the gate between the two loses as well. Without it
+   * the search counts only the new via's keep-off, and the plan is refused when it is placed ("no
+   * room beside the via") and searched again without any of its vias: on the mainboard 3958 of the
+   * 6721 refusals of a variant were of that kind, on km11g-big and stm32h7-hdmi-sodimm about six in
+   * ten of those had another via at the corner.
+   *
+   * <p>Not in the pairs laid alone first ({@code CostParams.alone}): that stage stays as it is. One
+   * pair of the mainboard is laid there only at the stage's last resort, and with this switch in
+   * that stage the resort failed on two seeds of three (the pair routed as two loose nets, out of
+   * skew); a default would have to say what the pairs' stage does.
+   */
+  static final boolean X_VIA_KEEPS = Boolean.getBoolean("we.x.viaKeeps");
+
+
+  /**
    * Where a route that the search {@code seen} brought this far on layer {@code la} may change
    * layer: the points it reached where a via is legal and fits, each at its cost so far plus a via.
    * Points that cannot lead to a route cheaper than {@code bound} are left out. Returns null if
@@ -656,7 +689,8 @@ public final class Paths {
             taken[1],
             taken.length > 2 ? taken[2] : null,
             // (from the vias there, of any size: this one's radius and the largest's)
-            (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02);
+            (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02,
+            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null);
     if (v.x().length == 0) {
       return null;
     }
@@ -813,7 +847,8 @@ public final class Paths {
             Sites.MIN_ROOM * Sites.SITE_RADIUS,
             t1,
             x1,
-            y1);
+            y1,
+            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null);
     int kept = 0;
     for (boolean r : room) {
       if (r) {

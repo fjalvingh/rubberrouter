@@ -61,6 +61,9 @@ public final class Checkpoint {
   private static final int IN_NEGOTIATION = 0;
   private static final int IN_REPAIR = 1;
 
+  /** The directory, under a run's checkpoints, of those kept from where the repairs begin. */
+  public static final String AT_REPAIR = "at-repair";
+
   /**
    * The checkpoints of a run: where they go and how often, and where it goes on from.
    */
@@ -94,6 +97,16 @@ public final class Checkpoint {
      * goes on takes them, from {@link #from}.
      */
     public Path pairsFrom;
+
+    /**
+     * Whether each variant's first checkpoint of the repairs after the drawing (the state its
+     * repairs begin from) is also kept, in {@link #AT_REPAIR} under {@link #dir}, with the pairs as
+     * laid alone beside it: a run told to go on from that directory makes only the repairs and what
+     * follows them, so a change of those is tried from the very state the other run had there.
+     */
+    public boolean keepRepair;
+
+    private final Set<String> keptAtRepair = new LinkedHashSet<>();
 
     private int routings;
 
@@ -377,6 +390,22 @@ public final class Checkpoint {
         out.fields(own);
       }
       Files.move(part, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      if (stage == IN_REPAIR && at.run().keepRepair) {
+        // The variant's first of the repair: before its first round, or after the repair when the
+        // drawing left it nothing to do (not the first a run writes that itself went on from a
+        // later round).
+        Repair r = (Repair) own;
+        boolean begins = r.repaired ? at.run().from == null : r.fix == 0;
+        if (begins && at.run().keptAtRepair.add(file.getFileName().toString())) {
+          Path keep = at.run().dir.resolve(AT_REPAIR);
+          Files.createDirectories(keep);
+          Files.copy(file, keep.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+          Path pairs = at.run().dir.resolve("pairs.ckpt");
+          if (Files.exists(pairs) && !Files.exists(keep.resolve("pairs.ckpt"))) {
+            Files.copy(pairs, keep.resolve("pairs.ckpt"));
+          }
+        }
+      }
       { // (said on the error stream: the stages, which a run that goes on must give alike, have no times)
         System.err.printf(
             java.util.Locale.ROOT,
