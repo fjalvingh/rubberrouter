@@ -3,7 +3,8 @@
 #   BOARD: a board's name in boards-large/ or boards/, or the path of a .dsn
 #   PROPS: the -D switches of the run, in one argument ("-Dwe.check.local=true -Dwe.tidy=false")
 #   environment: X the heap (default 8g, omnibone-mainboard 12g), GC the collector's options (default: the parallel one with
-#   8 threads, which on the mainboard takes 3 s for 100 s of routing where Java's own choice took 47; T72), HEAT the --heat (default: the router's), SEED the --seed (default: the
+#   8 threads, which on the mainboard takes 3 s for 100 s of routing where Java's own choice took 47; T72; and large pages for the
+#   heap, 3 % of a mainboard variant's cycles, the same result: 2026-12-28), HEAT the --heat (default: the router's), SEED the --seed (default: the
 #   router's), WORKERS (default 4), JAVA (default java)
 # Routes one board whole and has KiCad check the result. In OUTDIR, which is made: rr.jar (a copy: a rebuild
 # during the run does not replace it), props.txt (the switches and arguments), commit.txt (the commit of the
@@ -21,7 +22,7 @@ else echo "run_board.sh: no $B.dsn in boards-large/ or boards/" >&2; exit 2; fi
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/rr.jar"
 ARGS=(--workers "${WORKERS:-4}" --portfolio 8)
 [ "$B" = omnibone-mainboard ] && X=${X:-12g}
-case " $P" in *" -XX:+Use"*GC*) GC= ;; *) GC=${GC--XX:+UseParallelGC -XX:ParallelGCThreads=8} ;; esac # (PROPS may name a collector itself)
+case " $P" in *" -XX:+Use"*GC*) GC= ;; *) GC=${GC--XX:+UseParallelGC -XX:ParallelGCThreads=8 -XX:+UseTransparentHugePages} ;; esac # (PROPS may name a collector itself)
 [ -n "$HEAT" ] && ARGS+=(--heat "$HEAT")
 [ -n "$SEED" ] && ARGS+=(--seed "$SEED")
 ARGS+=("$@")
