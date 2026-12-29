@@ -85,6 +85,9 @@ the day has the reasons and the measurements.
   and it is important. If there is REALLY no alternative then I will have to accept the 10 seeds, so it is not off the table. But I want to spend significant effort to either finding an alternative or making that a
   whole lot cheaper." And before: "The speed of testing is the reason progress is slow ... The main reason for slowness is the mainboard." So: no trial is called on a difference inside the noise; ten seeds only when
   nothing else is found (T95).
+- 2026-12-28, **a trial of the repairs or of anything after them is measured over all the variants, pair by pair** (the user, about 18:20: "Agreed"): both arms go on from the baseline's kept checkpoints
+  (`--checkpoint-keep-repair`, `--go-on-from`), so each of the forty variants of five seeds is a pair that shares everything before the tail; the measure is the mean difference a variant with its standard error, and
+  what difference the trial can show is said before it starts. KiCad's count of the kept variant (the best of eight) is the check that nothing broke, not the measure.
 - 2026-12-28, **a switch that becomes a default gets a proper name** (`we.x.unvia` renamed `we.unvia.limit`; the user: "Let's rename it as it's cheap; consistency helps").
 - 2026-12-28, **T72 is not called finished yet** although its aim is met (a lone mainboard variant under an hour; the user: "Congratulations, because that is nice work! Let's wait with calling it finished until the
   dust settles on the remaining issues from tonight and take inventory of what remains"). **The Rust measurement (T90) stays wanted, not urgent**: "There are lots of reports nowadays around the efficacy of Rust
@@ -92,6 +95,8 @@ the day has the reasons and the measurements.
 
 ## The router's behaviour
 
+- 2026-12-28, evening, **T72 stays open with its aim restated as the time of a trial** (the user: "I agree to keep T72 open restated as you said"; and before: "Core goal is definitely to reduce testing time, and that
+  can be done also by better using the available possibilities"): open until each remaining gain is in use or ruled out (`todo.md`, T72).
 - **Widths** (2026-11-22): "Trace widths cannot be reduced except as defined earlier, as a single trace to a single
   component, or as part of a rule." "Narrowing inside a courtyard is fine, as long as it ends in there; a 2mm trace
   should not narrow there, pass through, and widen to 2mm." The trunk keeps its width; a branch to one component
@@ -127,6 +132,9 @@ the day has the reasons and the measurements.
   out. `channel` without `moveVias` costs the mainboard two pairs: never the one without the other.
 - **No comparisons with other programs or toolkits in the comments** (2026-12-07, of the Qt comparisons in `app`):
   "remove the Qt comparisons because that too has no bearing at all on the code base".
+- 2026-12-28, **a repair after the drawing negotiates only while that helps: `we.repair.negotiate=adapt` is the default** (tried as `we.x.repNeg`; the user, about 20:55, on the summary and the question whether it
+  becomes the default under a proper name: "Yes"). Over the baseline's five mainboard seeds, each variant gone on from the start of its repairs: all five results the baseline's bytes, 39 variants of 40 the same, the
+  time after the first repair's start a fifth less (a tenth of a run). The twelve bench boards keep the reference's bytes; in the perturbed set 4 runs of 63 differ, the two devboards', level; `-Dwe.repair.negotiate=always` gives the repairs as they were.
 - 2026-12-28, **the via-removing pass does less work by default** (`we.x.unvia=1:4` as judged: once over the connections, a try only where at most 4 wires are in the way, not in the pairs laid alone first).
   The user, on 13 % fewer instructions for about 3 % more vias and a level result over five seeds (714 open over the variants for 695, KiCad 44 for 41): "I think taking 13% less time for a few more via's is
   reasonable, so I'd make it a default." Owed: the default in the code with a switch that gives the old pass back, the bench reference recorded anew, and the five mainboards with the switch as the new baseline.

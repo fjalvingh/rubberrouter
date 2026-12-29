@@ -68,7 +68,14 @@ In the tree, off (`we.t1.*`, `we.t9.*`); all of them as one patch, `t1/night-t1-
   union subset.
 - **A via keeping a wire's room from every corner** (`viaRoom`): `level` 29 -> 13, but the perturbed bench loses
   (km11g-big 225 -> 284).
-- **The repair going back to its best round** (`bestRepair`): the bench loses on km11g-big.
+- **`-Dwe.x.repVias=none`** (a trial of 2026-12-29, never committed; worktree `~/git/routing/rr-repvias`): a repair round's settling with neither of its via passes (the via-removing pass, the planning again of the
+  connections through vias). The tail a third shorter (seed 4 alone: 5525 s for 7939), and over the baseline's five seeds from the kept checkpoints 1.59 more open a variant (standard error 0.67), the best of eight
+  60 summed for 49, KiCad 58 open for 43. The milder `replan` (only the via-removing pass left out) is level and waits for the user's word (`state.md`). Evidence: `runs/day29/repvias`, the journal of 2026-12-29,
+  01:55 to 05:05.
+- **The repair going back to its best round** (`bestRepair`): the bench loses on km11g-big (2026-11-22: 225 to 231 open summed, level by 2026-12-28's perturbed set). **With an exact score** (2026-12-28; what is open
+  once the dropping has taken out all it takes: `-Dwe.t1.bestRepair=exact`, the patch `runs/day28/best/best-exact.patch` on 1be3140, not in the code): over the baseline's five mainboard seeds from their kept checkpoints
+  the score is what the dropping leaves in 40 variants of 40, ten go back, and the end is -0.07 open a variant (standard error 0.26): nothing. The refining after the dropping gets more out of a late round's state
+  than out of an earlier one that scored better (one variant: 25 open for 17). Evidence: `runs/day28/best` (`read.py`, `log.txt`), the journal of 2026-12-28, 21:35 and 22:25.
 - **A via ripped that squeezes a wire alone on a gate for 3 rounds** (`squeeze`): the bench a little better, the
   mainboard over three seeds 321 against 317 per variant, a quarter slower.
 - **The price cap at 100 and history 3x** (`cap`, `hist`): the negotiation ends with fewer open, the result does
