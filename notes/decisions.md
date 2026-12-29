@@ -468,3 +468,13 @@ the day has the reasons and the measurements.
   level, KiCad 44 open for 38), and the proposal was changed after the user asked "what exactly got worse? Do we have any idea why": only the best variant of a run, which is the board that is kept (51 summed for 39),
   because no variant repairs down to no fault without the pass. The user: "Yes, leave replan off." So a change for speed that leaves the mean level and narrows the spread of a run's variants is judged by the board
   that is kept as well: the mean alone does not carry it (`tried.md`).
+- 2026-12-29, **T94 is the router session's alone, the cost of its check included.** The user, to the performance session, about 18:20: "you now both seem to be working on T94. I want the router session to take that,
+  so that you can work on something else." So the performance session hands over what it has (the fourth version's patch, test and recordings, the misses by line with the three ways it sees) and makes nothing more
+  in the room check or in what it reads; it goes on with T72's other points.
+- 2026-12-29, **the single-run speed work is parked after T63's check; what is left of T72 is the time of testing.** The performance session weighed where the mainboard stands (a lone variant about half of what it
+  took on 2026-12-26; the code changes still listed about a tenth more, the via points perhaps more) and proposed an order. The user, about 18:36: "I agree to finishing T63. I think we should then park the rest of
+  the single-run performance work; you did magnificent work so far. I would like to see what we can still do to improve testing performance, if there are steps left there to do." So the exact test of the via
+  points is finished (the same bytes); the end of a run, the via points tried, the wires' nets as an array and the search itself are parked, with what was measured of each in the journal (2026-12-29, 17:15, 18:21,
+  18:33); the steps for testing are put to the user as a list.
+- 2026-12-29, **the seed's turn of the weighting is left out.** The user, asked at 21:45 with the gain (one variant in twenty of a set twice) and the price (a step that works is about 0.2 % a seed; the baseline's
+  seeds 1 and up anew): "Leave it out". The router session was of the same mind. `tried.md`.
