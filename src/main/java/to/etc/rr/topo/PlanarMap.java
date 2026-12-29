@@ -551,7 +551,7 @@ public final class PlanarMap {
     pmap.open = board.rules.mapOpen();
     pmap.shift = board.rules.mapShift();
     pmap.ringAt = new int[pmap.numVertices];
-    if (Boolean.getBoolean("we.x.viaRoom")) {
+    if (!"false".equals(System.getProperty("we.viaRoom"))) {
       pmap.keepSpots();
     }
     if (pmap.view != null && fs.bases() != null) {

@@ -215,6 +215,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
 | `we.viaPoints.exact` | on | default | [routing](routing/index.md#we-viapoints-exact) |
 | `we.viaPitches.late` | 0 | out | [routing](routing/index.md#we-viapitches-late) |
+| `we.viaRoom` | on | default | [routing](routing/index.md#we-viaroom) |
 | `we.unvia.limit` | `1:4` | default | [routing](routing/index.md#we-unvia-limit) |
 | `we.layerDir` | 0 | out | [routing](routing/index.md#we-layerdir) |
 | `we.layerDir.layers` | (alternate) | knob | [routing](routing/index.md#we-layerdir-layers) |
@@ -293,7 +294,6 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
 | `we.x.viaKeeps` | off | candidate | [routing](routing/index.md#we-x-viakeeps) |
-| `we.x.viaRoom` | off | candidate | [routing](routing/index.md#we-x-viaroom) |
 | `rr.workers` |  |  | [tools](tools/index.md#outside-we) |
 | `sun.java2d.opengl` |  |  | [tools](tools/index.md#outside-we) |
 

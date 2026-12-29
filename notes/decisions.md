@@ -464,3 +464,11 @@ the day has the reasons and the measurements.
   commit goes in when the whole check has passed; it is not asked again unless the check shows something.
 - 2026-12-29, **T98 is the default** (`we.areaEdge`). The user: "yes, make it default. Do not run a separate mainboard check; if a mainboard run fails for some reason after we can probably determine that this could be a reason."
 - 2026-12-29, **T96 committed and merged**; **T97's three committed, and to be the default** once their tests are done ("Yes, commit, and you can also make it default"); **T94's faster check committed, the switch off**.
+- 2026-12-29, **T94 is to be the default** (`we.viaRoom`). The user, told that the search counts otherwise than the laying and that this can cost a connection: "Yes, it sounds like it must go in as default. Losing 13% is sad, but code that is wrong will never help with getting the best results. We should then do a follow-up on why it loses out in the end."
+- 2026-12-29, **how a change of the routing is judged** (put to the user in six points; "Yes"). With one and the same router two sets of five mainboards gave 43 and 51 open by KiCad, 49 and 56 for the best variants, 707 and 730 over the forty variants:
+  1. Before its runs a change says **which stage it should better, and is judged there first** (faults in the first drawing, refused plans, open after the negotiation).
+  2. Of the end result **the mean over all variants decides**, each copy once, always given with its standard error (about 1.2 open a variant for five boards against five).
+  3. **KiCad guards it:** no errors, and a count more than about 10 worse over five boards is looked into before anything goes in.
+  4. **"No difference shown" is an answer of its own**, not a small gain or loss.
+  5. **The mending of a plain mistake goes in all the same**, unless the result is clearly worse.
+  6. **More than five boards only where it matters:** ten see about 1.7 a variant where five see 2.5.

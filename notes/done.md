@@ -41,7 +41,8 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
 | [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
 | [T85](#t85) | 2026-12-26 | A place left with fewer vias than its width asks is told: a warning a place in the report and the notes |
-| T63 | 2026-12-29 | A net's vias keep their own clearance, not the widest class's, and a via's place is judged exactly (T18's): `we.ownClearance`, `.vias`, `we.viaPoints.exact`, the default. Five mainboards 596 open for 707, KiCad 38 for 43; the journal, 2026-12-28 and 29, 01:18. What is left: ulx3s (T99) |
+| T63 | 2026-12-29 | A net's vias keep their own clearance, not the widest class's, and a via's place is judged exactly (T18's): `we.ownClearance`, `.vias`, `we.viaPoints.exact`, the default. Five mainboards 596 open for 707, KiCad 38 for 43; the journal, 2026-12-28 and 29, 01:18. ulx3s: T99 |
+| T99 | 2026-12-29 | ulx3s with T63, 9 open for 7: chance. Nine shaken runs each, by KiCad: 60 open with it, 65 without (5 to 10 a run) |
 | T96 | 2026-12-29 | Every raced variant's open connections in the dump, with the rule broken, the place and the gap: `stats.race[].left`, `tools/open_tally.py` |
 | T98 | 2026-12-29 | A custom rule's area begins where KiCad has it begin, 0.5 um in, a courtyard 5 um: `we.areaEdge`, the default; the journal, 2026-12-29, 02:50 to 05:25 |
 

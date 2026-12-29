@@ -655,17 +655,17 @@ public final class Paths {
   static final boolean X_VIA_KEEPS = Boolean.getBoolean("we.x.viaKeeps");
 
   /**
-   * T94, being judged ({@code -Dwe.x.viaRoom=true}; 2026-12-28): a point is offered for a via if the gates from it to the
+   * T94, on since 2026-12-29 ({@code -Dwe.viaRoom=false} turns it off): a point is offered for a via if the gates from it to the
    * corners of its triangle will hold the wires that cut them, reckoned as the commit reckons them ({@link ViaRoom}).
    * Without it the search has an estimate: it counts every wire as one, also those that take no room there, and leaves out
    * another via's keep-off, the copper that is nearer than the corner, and the local rules. In the place of {@link
    * #X_VIA_KEEPS}, which mends the keep-off alone; like it not in the pairs laid alone first.
    */
-  static final boolean X_VIA_ROOM = Boolean.getBoolean("we.x.viaRoom");
+  static final boolean VIA_ROOM = !"false".equals(System.getProperty("we.viaRoom"));
 
-  /** What says whether a via of {@code net} has room on a layer ({@link #X_VIA_ROOM}); null: the kernel's own estimate. */
+  /** What says whether a via of {@code net} has room on a layer ({@link #VIA_ROOM}); null: the kernel's own estimate. */
   private static ViaRoom gates(Context ctx, Layer layer, int net) {
-    return X_VIA_ROOM && !ctx.params.alone
+    return VIA_ROOM && !ctx.params.alone
         ? new ViaRoom(layer.pmap, layer.state, net, Sites.keepOff(ctx.board.rules, net), Sites.MIN_ROOM * Sites.SITE_RADIUS)
         : null;
   }

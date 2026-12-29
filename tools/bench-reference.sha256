@@ -1,14 +1,14 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at bedf90a with 701f59d merged (2026-12-29; we.ownClearance, we.viaPoints.exact and we.areaEdge the default).
-e118e59056d2744e73d415fe080f7149454f49600f328aa604a0cce56b6bfdbf  ulx3s.ses
-36ab1d627015e021090f2040d27b2e33bb96c0b69da85c15c1098b3ac635c2ab  km11g-big.ses
-018637a1c2fd01088a80a9ca23c9cabf2ba1e4e72c7330a9b4e58f0f69f5558c  stm32h7-hdmi-sodimm.ses
-be88cda07530d9e56fd34511a4b7f71153eff936694104d1e883acf7b4f74570  rp2350-pico2-bb48.ses
-54b388ecd2c8e9a0722c615aec675bf704b176e8b585134cec5f5e8161476c26  km11g-small.ses
-a4a39e5d94b3439a6b28cee90e751a814b39708bb91545ea68d6660298eef562  rp2040-devboard.ses
-bca9f7645d194387de4b7758de81b9f06469edfd0a2a1a6ab91579c41edaf477  rp2040-devboard-locked.ses
-9273569bd6f2b3368aac5349866069f242865a3a525e2264a2dd752bc036a1aa  rp2040-minimal.ses
-0a0373cbaaaf09228eac3ee803c8c8d802fb9a9b1abfd697c804ee1a5924a54c  lily58-pro.ses
-88aee4860e8155f2ff57941da1899172667719c836974b131029bc51a3816188  juno-chorus.ses
+# Recorded at e2580fd with we.viaRoom the default (2026-12-29; routed on cite, runs/t94def/bench).
+306709b6ad9d5c94cd171ca91a6e8fd5757f9a093e27a61bb8d11cfd6be191c5  ulx3s.ses
+87420e999e865c3ebca42ce5498b0224908ca7df900a6cc30851bda8e7de6b31  km11g-big.ses
+2a4d15f6145598976a690364953ba2d5d75f7336ef4848847e4aa9c994bd2a5a  stm32h7-hdmi-sodimm.ses
+b975d8879bab0cd2de0fc82e2db3c9f34476c66ecc782fa482a516a11463b55b  rp2350-pico2-bb48.ses
+57c4fdeaadc6140b1f9005cde89b45ff683df76430ee583d4690d8c25235c30f  km11g-small.ses
+408ae585bd9e207deff62e9cfda7c023394bd59c365d2f74f1ea8de79b45ada2  rp2040-devboard.ses
+0c6611c2c2fb98ead0450a78780863f475467c76cbbfb6d1855097102fe74c90  rp2040-devboard-locked.ses
+d24e4070f555a081b7369ff255dbeeb4e3f6efa77714fd84a3ee333343a29e7e  rp2040-minimal.ses
+ae71236d97bd0871a0ceeda129d9cc739277108699d6ea24ad888d6cd0411d76  lily58-pro.ses
+cdcb1742ca434213521bf0ddb84317a0c8d39af60de0a4f10359efc85d603593  juno-chorus.ses
 ba5ed9a78e9237e13b8ddf6e0b728acc7a1f13b5414bbe3491bbcc122c7485c2  pico-vga.ses
 3625178ae3bf9ce9b6ad5d0543fabcbb1abadcb55193467a6608634285292fb6  pic-programmer.ses

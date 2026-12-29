@@ -1054,10 +1054,10 @@ connections where it counted 11.2. `x.hist` left 14 and 16 open there where 11 w
   own size. It changes nothing where all vias have one size. On Glasgow's corner at U8 with pairs it moved
   two connections of 194 in one run: not the cause of that corner's loss.
 
-## <a id="we-x-less"></a>Less work in a run: `unvia.limit`, `x.viaKeeps`, `x.viaRoom`
+## <a id="we-x-less"></a>Less work in a run: `unvia.limit`, `x.viaKeeps`, `viaRoom`
 
-!i Three switches of 2026-12-27 and 28. Each makes a run shorter and changes the routing. `unvia.limit` is the default at
-!i `1:4` since 2026-12-28; `x.viaKeeps` and `x.viaRoom` are being judged and are off. None acts in
+!i Three switches of 2026-12-27 and 28. Each was made to make a run shorter, and changes the routing. `unvia.limit` is the default at
+!i `1:4` since 2026-12-28; `viaRoom` is on since 2026-12-29, and `x.viaKeeps`, its first half, is off. None acts in
 !i [the pairs laid first](#we-pairs-alone): that stage stays as it is.
 
 A variant of a large board spends its time in three places: the negotiation, the settling after it, and up to
@@ -1070,7 +1070,7 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
 |---|---|---|---|
 | <a id="we-unvia-limit"></a>`we.unvia.limit` | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. `3:12` is the pass as it was before 2026-12-28. |
 | <a id="we-x-viakeeps"></a>`we.x.viaKeeps` | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
-| <a id="we-x-viaroom"></a>`we.x.viaRoom` | off | candidate | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
+| <a id="we-viaroom"></a>`we.viaRoom` | on | default | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
 
 - **`unvia.limit`**: the settle tries, connection by connection, a way with fewer vias, lifting the wires that
   are in its way and laying them again; it keeps the try if nothing is lost. The pass is a fifth of a variant's
@@ -1094,7 +1094,7 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
   the points the switch takes away a seventh to a third are points a via would fit at. Over five seeds of the
   large board the runs' variants left 684 open where 695 were, and KiCad counted 62 open over the five kept
   variants where it counted 41. It stays off until the count is the gate's too.
-- **`x.viaRoom`**: the whole of that correction. For each corner of the triangle the search works out what the gate
+- **`viaRoom`**: the whole of that correction. For each corner of the triangle the search works out what the gate
   from the via to that corner will carry and what it will hold, as the commit does when the via is there. What it
   carries: neighbours of one net count once, as the widest of them; a wire of the via's own net beside the via, or of
   the net of a via at the corner beside that one, counts nothing; a wide wire counts as wide as it is. What it holds:
@@ -1104,7 +1104,11 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
   would have held by less than a fiftieth of a wire. On a large board with many rule areas 2878, 197 and 4. It is
   asked very often, about 950 million times in ten minutes of a large board's routing, mostly the same questions: the
   answers are kept by point. A whole run of that board took about 40 % more processor time at first and a fifth less than that since
-  they are kept well. With it on, `x.viaKeeps` has no effect.
+  they are kept well. With it on, `x.viaKeeps` has no effect. On five routings of the mainboard 23.8
+  connections a variant are open after the negotiation for 28.3 without it; at the end 565 for 598 over the forty variants,
+  which is inside the chance of such runs. It is the default because the search was wrong without it: a
+  plan offered in error is refused, the places of its vias are struck out, also those that would do, and after eight such
+  plans the connection is given up for the time being.
 
 A shorter negotiation was tried as well and saves nothing: stopped after four rounds without a better state
 instead of [`neg.stall`](#we-neg-stall)'s eight, the settling and the repairs that follow work longer from the
