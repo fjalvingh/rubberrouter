@@ -308,3 +308,13 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   and the first showings here (a change at 1.50015 for 1.5) said too much. A showing of a variant is a race, with the pairs of a whole run (`--pairs-from`: `-Dwe.stopAt=drawn` ends the pairs' routings too).
 - Patch: `runs/day29/seeds/seed-turn.patch` (against 7372a4d, applies clean on dc79f43; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git); the runs `runs/day29/seeds` (`bench`, `bench2`,
   `bench3`, `lone`, `stopat`) and on chatelet `rr-perf/c-stage/runs/main3`, `seed3`. The journal, 2026-12-29, 18:41 to 21:44.
+
+## A part of the mainboard routed alone, as a quicker test (T72, testing; 2026-12-29)
+
+- **What:** only the nets with a pin on the FPGA (U1: 375 of the 1243 connections, which hold 56 % of the open connections over the baseline's 40 variants; with J1603's 432 and 68 %), by `bench.RouteSome`
+  with the plane pads' vias, heat 8; the other nets' pads stand as obstacles, their traces are absent.
+- **Result** (one seed, eight variants a part, pere): 45 % and 54 % of a whole race's computing, the whole board's memory, and 3.75 and 4.75 open a variant where the whole board leaves 7.9 on U1's nets
+  alone: the part shows 2.6 to 2.8 open connections per 1000 s of computing, the whole board 4.5. A loss before the question whether it predicts the mainboard; not calibrated.
+- **Why:** the hard zone is the slow zone, and half of what makes it hard is the traces of the nets left out.
+- **Not tried:** the other nets' traces as fixed copper from a routed baseline.
+- Evidence: `runs/day29/zone` (`where.py`, `density.py`, `sub.sh`, `u1-s0`, `u1j-s0`; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git). The journal, 2026-12-29, 22:36 and the entry after.

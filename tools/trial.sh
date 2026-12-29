@@ -20,6 +20,11 @@
 #   2026-12-29: 55 minutes for 2:42), read against the baseline's own stage lines: no run of the baseline for it (the
 #   baseline's jar gone on this way gives the baseline's stage lines, line for line); tools/trial_read.py says what
 #   such a reading is worth
+#   STOP=Z ends the set when the seeds still to come cannot turn it into a "yes": after each seed tools/trial_read.py
+#   reckons what the rest would have to average (its --planned, the seeds given here) and writes that line to
+#   OUTDIR/log.txt, always; with STOP, from the second seed on, when that is more than Z standard errors away (4 is
+#   the careful choice) no further seed is started, those running are ended and the log says STOPPED. Only ever
+#   for a "no"; without STOP the session reads the lines and decides.
 # A trial of a change against a baseline's runs, seed by seed, in the baseline's own form: the heap, the collector,
 # the heat, the workers and the switches of each run are read from BASE/mb-sN/props.txt, and PROPS is added. Each
 # run is tools/run_board.sh's, in OUTDIR/mb-sN. OUTDIR/log.txt gets a line when a run ends (read every line as it
@@ -47,8 +52,10 @@ for s in "$@"; do
   if [ $MODE = pairs ]; then [ -f "$ck/pairs.ckpt" ] || { echo "trial.sh: no pairs of seed $s in $ck" >&2; exit 2; }
   elif [ $MODE != whole ]; then ls "$ck"/routing*-variant0.ckpt > /dev/null 2>&1 || { echo "trial.sh: no kept checkpoints of seed $s in $ck" >&2; exit 2; }; fi
 done
-mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/trial.jar"; echo $$ > "$OUT/pid"; rm -f "$OUT/END"
-echo "$(date '+%F %T') start: jar $(sha256sum < "$OUT/trial.jar" | cut -c1-16), $MODE${UNTIL:+ until $UNTIL}, [$P], seeds $*, ${PAR:-3} at once; $(free -g | sed -n 2p | tr -s ' ')" >> "$OUT/log.txt"
+case ${STOP:-0} in *[!0-9.-]*) echo "trial.sh: STOP is a number of standard errors, not $STOP" >&2; exit 2 ;; esac
+N=$#
+mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/trial.jar"; echo $$ > "$OUT/pid"; rm -f "$OUT/END" "$OUT/STOP"
+echo "$(date '+%F %T') start: jar $(sha256sum < "$OUT/trial.jar" | cut -c1-16), $MODE${UNTIL:+ until $UNTIL}${STOP:+, STOP=$STOP}, [$P], seeds $*, ${PAR:-3} at once; $(free -g | sed -n 2p | tr -s ' ')" >> "$OUT/log.txt"
 one() { # seed
   local s=$1 o=$OUT/mb-s$1 b=$BASE/mb-s$1 n ck props heat workers x gc
   n=$(basename "$(ls "$b"/*.ses | grep -v tidied | head -1)" .ses)
@@ -64,12 +71,32 @@ one() { # seed
   X=$x GC=$gc HEAT=$heat WORKERS=$workers SEED=$s bash "$T/run_board.sh" "$OUT/trial.jar" "$o" "$n" "$props $P" "${from[@]}" > "$o.out" 2>&1
   rm -f "$o/rr.jar"   # (the same as OUTDIR/trial.jar)
   echo "$(date '+%F %T') seed $s: $(tr '\n' ' ' < "$o/result.txt" | cut -c1-330); session $(sha256sum < "$o/$n.ses" | cut -c1-16) (the baseline's $(sha256sum < "$b/$n.ses" | cut -c1-16)); $(grep -a Elapsed "$o/time.txt" | sed 's/.*): //'), processor $(grep -a 'User time' "$o/time.txt" | sed 's/.*: //') s" >> "$OUT/log.txt"
+  # what the seeds still to come would have to do for a "yes", and with STOP whether the set ends here
+  python3 -I "$T/trial_read.py" "$BASE" "$OUT" --planned "$N" ${STOP:+--stop "$STOP"} > "$o.read" 2>&1; local rc=$?
+  local line; line=$(grep '^after ' "$o.read")
+  # (two seeds that end together reckon the same line: once is enough)
+  [ -n "$line" ] && ! grep -qF "$line" "$OUT/log.txt" && echo "$(date '+%F %T') $line" >> "$OUT/log.txt"
+  [ $rc = 3 ] && touch "$OUT/STOP"
+}
+tree() { local c; echo "$1"; for c in $(pgrep -P "$1"); do tree "$c"; done; }
+ended() { # with STOP reached: the runs still going are ended, each with what it started
+  [ -f "$OUT/STOP" ] || return 1
+  [ -z "${SAID:-}" ] || return 0
+  SAID=1
+  local p all=
+  for p in $(jobs -rp); do all="$all $(tree "$p" | tr '\n' ' ')"; done
+  # shellcheck disable=SC2086
+  [ -n "${all// /}" ] && kill $all 2> /dev/null
+  echo "$(date '+%F %T') STOPPED: the seeds still to come cannot turn it into a \"yes\" (STOP=$STOP); the runs still going were ended, the seeds not begun are left" >> "$OUT/log.txt"
+  return 0
 }
 for s in "$@"; do
   [ -s "$OUT/mb-s$s/result.txt" ] && ! grep -q "no result" "$OUT/mb-s$s/result.txt" && continue
-  while [ "$(jobs -rp | wc -l)" -ge "${PAR:-3}" ]; do wait -n; done
+  while [ "$(jobs -rp | wc -l)" -ge "${PAR:-3}" ]; do wait -n; ended && break 2; done
+  [ -f "$OUT/STOP" ] && { ended; break; }
   one "$s" &
 done
+while [ -n "$(jobs -rp)" ]; do wait -n; ended && break; done
 wait
 date '+%F %T' > "$OUT/END"
 exit 0

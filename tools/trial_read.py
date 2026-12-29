@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""usage: trial_read.py BASE TRIAL [--control DIR] [SEED...]
+"""usage: trial_read.py BASE TRIAL [--control DIR] [--planned N [--stop Z]] [SEED...]
 A trial's runs against the baseline's (tools/trial.sh: BASE/mb-sN and TRIAL/mb-sN), read the way a trial is judged
 (notes/decisions.md, 2026-12-28 and 2026-12-29): the difference in open connections of each raced variant, the same
 seed and variant a pair, its mean over all pairs with the standard error. That mean decides. KiCad's count of the
@@ -16,6 +16,13 @@ verdict: over nine past trials read both ways (2026-12-29, 240 variant pairs) th
 the whole runs' sign wherever either was beyond its noise, and was about that large or larger (the repairs take part of a
 difference away); a single variant's difference there says little of its end (r = 0.45). So a "no" may be taken
 from it, and a "yes" goes on to whole runs. KiCad has nothing to check on a drawing.
+--planned N: the set is to have N seeds; while fewer have a result, a line says what the seeds still to come would
+have to average for a "yes" (the final mean below minus two standard errors) and how far that is from the seeds so
+far, in standard errors of the rest's mean. --stop Z: from the second seed on, if that is more than Z, the line says
+that the rest cannot turn it and the exit code is 3 (tools/trial.sh with STOP=Z then ends the set). Only ever for a
+"no": a "yes" that makes a default gets every seed. The variants of one seed are not independent draws, so the
+reckoning understates how far a next seed can move the mean: Z on the careful side (4; over nine past sets that
+ended five of the six that came to nothing after two seeds of five, and none of the three that came out better).
 SEED...: default every seed TRIAL has a result of."""
 import glob, json, os, re, sys
 
@@ -49,6 +56,11 @@ a = sys.argv[1:]
 control = None
 if '--control' in a:
     i = a.index('--control'); control = a[i + 1]; del a[i:i + 2]
+planned = stop = None
+if '--planned' in a:
+    i = a.index('--planned'); planned = int(a[i + 1]); del a[i:i + 2]
+if '--stop' in a:
+    i = a.index('--stop'); stop = float(a[i + 1]); del a[i:i + 2]
 if len(a) < 2:
     print(__doc__); sys.exit(2)
 base, trial = a[0], a[1]
@@ -106,6 +118,19 @@ for s in seeds:
 n = len(d)
 if n < 2:
     print('too few pairs to judge'); sys.exit(0)
+
+def rest():
+    """What the seeds still to come would have to do for a "yes": the line, and whether they cannot (see --stop)."""
+    got = len(bests); r = (planned - got) * (n_var // got) if got else 0
+    if r <= 0:
+        return None, False
+    sd = (sum((x - m) ** 2 for x in d) / (n - 1)) ** 0.5
+    if sd == 0:
+        return f"after {got} of {planned} seeds: no pair differs so far, nothing to reckon the rest from", False
+    need = (-2 * sd * (n + r) ** 0.5 - n * m) / r; z = (m - need) / (sd / r ** 0.5)
+    cannot = stop is not None and got >= 2 and z > stop
+    return (f"after {got} of {planned} seeds: for a \"yes\" the {r} variants still to come would have to average {need:+.1f} open against the baseline; those so far average {m:+.2f}, "
+            f"which is {z:.1f} standard errors of the rest's mean away" + (f": THE REST CANNOT TURN IT (more than {stop:g}; a \"no\")" if cannot else '')), cannot
 m = sum(d) / n; se = (sum((x - m) ** 2 for x in d) / (n - 1)) ** 0.5 / n ** 0.5
 for c in copies:
     print('counted once: ' + c)
@@ -121,6 +146,13 @@ if len(db) > 1 and spread[0]:
     sd = [(sum(v) / len(v)) ** 0.5 for v in spread]
     print(f"the best variant of each seed: {[b for b, _ in bests]} -> {[t for _, t in bests]} (summed {sum(b for b, _ in bests)} -> {sum(t for _, t in bests)}; a seed {mb:+.1f}, standard error {sb:.1f}); "
           f"the spread among a run's variants (standard deviation) {sd[0]:.2f} -> {sd[1]:.2f}")
+code = 0
+if planned:
+    line, cannot = rest()
+    if line:
+        print(line)
+    code = 3 if cannot else 0
 if staged:
-    print(f"violations drawn, all variants: {vb} -> {vt} (to know: the repairs and the drop turn them into rule-clean copper or open connections)"); sys.exit(0)
+    print(f"violations drawn, all variants: {vb} -> {vt} (to know: the repairs and the drop turn them into rule-clean copper or open connections)"); sys.exit(code)
 print(f"kept results: KiCad open {kb} -> {kt}" + (" (MORE THAN 10 WORSE: to be looked into)" if kt - kb > 10 else '') + f"; the same session in {same} of {len(bests)} seeds" + (f"; processor time {100 * (ut / ub - 1):+.1f} % over {timed} seeds" if timed else ''))
+sys.exit(code)
