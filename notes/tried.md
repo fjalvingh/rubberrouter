@@ -68,6 +68,10 @@ In the tree, off (`we.t1.*`, `we.t9.*`); all of them as one patch, `t1/night-t1-
   union subset.
 - **A via keeping a wire's room from every corner** (`viaRoom`): `level` 29 -> 13, but the perturbed bench loses
   (km11g-big 225 -> 284).
+- **The finder's bound, `-Dwe.x.deepen=4:60`** (T91's F2; out 2026-12-29, the user; never in `main`): the path finder's deepening stops at four times the first way's cost and sixty steps. Five whole mainboards
+  against the baseline of 2026-12-28: no difference shown in the mean (+0.51 open a variant, standard error 1.16), 7 % less processor time, but the kept results worse on four seeds of five (KiCad 65 open summed
+  for 43; the best of eight 10, 15, 15, 16, 11 for 12, 13, 10, 8, 6), because a run's variants come out closer together with it (spread 3.84 for 5.48); the unchanged baseline on seeds 5 to 9 gives 51, so the 65
+  is not the seeds'. The patch (applies on 1be3140): `runs/day28/deepen/deepen-on-1be3140.patch`, the runs beside it; the journal of 2026-12-28, 22:40 and 23:55, and 2026-12-29, 04:25.
 - **`-Dwe.x.repVias=none`** (a trial of 2026-12-29, never committed; worktree `~/git/routing/rr-repvias`): a repair round's settling with neither of its via passes (the via-removing pass, the planning again of the
   connections through vias). The tail a third shorter (seed 4 alone: 5525 s for 7939), and over the baseline's five seeds from the kept checkpoints 1.59 more open a variant (standard error 0.67), the best of eight
   60 summed for 49, KiCad 58 open for 43. The milder `replan` (only the via-removing pass left out) is level and waits for the user's word (`state.md`). Evidence: `runs/day29/repvias`, the journal of 2026-12-29,

@@ -170,7 +170,7 @@ Each is judged by runs on the old boards and the new.
   2026-12-28): the inventory of what remains comes when these have settled. The aim stays a mainboard under an hour.
 - **The aim restated** (the user, 2026-12-28, evening: "I agree to keep T72 open restated as you said"): what counts is the time of a trial, not of a lone variant; T72 stays open until each remaining gain is in use
   or ruled out. In use: late-stage trials from kept checkpoints (a five-seed trial of the repairs in about 1.5 hours of pere, four times as sharp as five whole runs), `we.repair.negotiate=adapt` (the default, not
-  yet committed). Ruled out, for the user's word: the finder's bound (level in the mean, the kept results worse). A candidate, for the user's word: a repair round's settling without the via-removing pass (`we.x.repVias=replan`: level over five seeds, 14 % off a tail). **Made in the night of 2026-12-28, not committed:** `tools/trial.sh` with `tools/trial_read.py`
+  yet committed). Out (the user, 2026-12-29): the finder's bound. A candidate: a repair round's settling without the via-removing pass (`we.x.repVias=replan`: level over five seeds of the old baseline, 14 % off a tail), judged again on the baseline of 2026-12-29 (chatelet, `rr-perf/c-repvias2`). **Made in the night of 2026-12-28, not committed:** `tools/trial.sh` with `tools/trial_read.py`
   (a trial against a baseline in one command: `tail`, `settle`, `pairs`, `whole`; read the agreed way), and `--checkpoint-keep-settle` (worktree `~/git/routing/rr-settle`: each variant's state kept as its
   negotiation left it). **Next:** the user's word on both; the next baseline made with both keeps, which is the mainboard's proof of the second.
 - **The aim** (the user, 2026-12-27, 16:20: "we should aim to get mainboard from 1:21 to under 1"): a whole lone variant of the benchmark mainboard (seed 0, `--portfolio 1 --workers 1`, pere, two fast cores). The 1:21 was a
@@ -443,7 +443,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Now:** built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
   but no board gains: perturbed 10 runs more routed, 71 the same, 14 fewer; three mainboards KiCad 7, 9, 10 open for 7, 3, 9, per variant 139, 145, 153 for 127, 109, 165; no KiCad error. **It stays off.** `we.x.deepen` is not judged again on top of it.
 - **Next:** why cheaper routes do not give more routed connections, before anything is taken out (`decisions.md`). A thought, not looked into: a cheaper way is often the one the others want too.
-- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, which waits for the user), `trace-net28.log` beside it.
+- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
 
 ### T92. A pair's two vias between the rows of a connector
 
