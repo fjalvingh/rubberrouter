@@ -3469,7 +3469,11 @@ public final class Router {
               + (taken.other() == null ? "" : " of another run: " + taken.other()));
       return joinPlanes(ctx, planeStubs(ctx, afterDrawn(ctx, taken.repair().now, drcRounds, dropViolators, taken.repair())));
     }
-    if (from != null) {
+    boolean negotiated = taken != null && taken.negotiated();
+    if (negotiated) {
+      // (the negotiation had ended, and its stage is among those taken up: the settling is next)
+      ctx.stages.add("went on from the checkpoint after the negotiation" + (taken.other() == null ? "" : " of another run: " + taken.other()));
+    } else if (from != null) {
       ctx.stages.add(
           "went on from the checkpoint at round " + ctx.rounds + (taken.other() == null ? "" : " of another run: " + taken.other()));
     } else if (!resumed) {
@@ -3496,10 +3500,15 @@ public final class Router {
     }
     // Phase 3: negotiated rip-up and reroute. (Going on from a routing: as many rounds again, at
     // the most.)
-    if (opts.ripup) {
-      Ripup.negotiate(ctx, resumed ? ctx.rounds + ctx.params.maxRounds : null, from);
+    if (!negotiated) {
+      if (opts.ripup) {
+        Ripup.negotiate(ctx, resumed ? ctx.rounds + ctx.params.maxRounds : null, from);
+      }
+      stage(ctx, "negotiated", null);
+      if (!resumed && Checkpoint.keepsNegotiated(ctx)) {
+        Checkpoint.writeNegotiated(ctx);
+      }
     }
-    stage(ctx, "negotiated", null);
     if ("try".equals(System.getProperty("we.t9.settleLegal", "rip"))) {
       // experiment: before the settle rips, an over-full gate first loses a wire that fits elsewhere
       int[] moved = Ripup.tryLegalise(ctx, Set.of());
