@@ -1062,8 +1062,10 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
   the way to the corner, or to the copper the corner belongs to where that is nearer, less the keep-off of both vias,
   in wires as the local rules at that place count them. Asked in the middle of two boards' routing, one point in 3000,
   with the via made there and its gates looked at: 12 721 points offered, none over; 3998 refused rightly, 12 refused that
-  would have held by less than a fiftieth of a wire. On a large board with many rule areas 2878, 197 and 4. It takes
-  7 % of a variant's time there. With it on, `x.viaKeeps` has no effect.
+  would have held by less than a fiftieth of a wire. On a large board with many rule areas 2878, 197 and 4. It is
+  asked very often, about 950 million times in ten minutes of a large board's routing, mostly the same questions: the
+  answers are kept by point. A whole run of that board took about 40 % more processor time at first and a fifth less than that since
+  they are kept well. With it on, `x.viaKeeps` has no effect.
 
 A shorter negotiation was tried as well and saves nothing: stopped after four rounds without a better state
 instead of [`neg.stall`](#we-neg-stall)'s eight, the settling and the repairs that follow work longer from the

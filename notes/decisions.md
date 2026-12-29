@@ -448,3 +448,8 @@ the day has the reasons and the measurements.
 - 2026-12-27, **`pairs.viaEnd` is the default at once** (T89: a pair's trace ends at its via, no more past it and back). The user, asked about whole mainboards first: "The original was wrong in two ways: both visually, but the extra copper will
   also have caused the skew to be wrong. That clearly needs a fix, so if it does have consequences on routing those are not a reason to switch this off." So the mending of a fault is not judged by the open count; whole mainboards
   after it are the new baseline.
+- 2026-12-28, **the order after T94**: every variant's open connections in the dump (T96), T63 (its five mainboards at once on chatelet, 9 GB each), then the connections open run after run, `EN_EXT` first (T97). The user, asked whether to put them on the list in that order: "Yes".
+- 2026-12-29, **T63 is the default** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`). The user: "Yes, commit it, and make it default. But the followup, finding out why ulx3s does worse, is important to at least investigate. Why would merging be a separate question?" So a merge into `main` that was put together with a
+  commit goes in when the whole check has passed; it is not asked again unless the check shows something.
+- 2026-12-29, **T98 is the default** (`we.areaEdge`). The user: "yes, make it default. Do not run a separate mainboard check; if a mainboard run fails for some reason after we can probably determine that this could be a reason."
+- 2026-12-29, **T96 committed and merged**; **T97's three committed, and to be the default** once their tests are done ("Yes, commit, and you can also make it default"); **T94's faster check committed, the switch off**.

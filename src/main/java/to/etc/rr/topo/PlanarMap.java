@@ -134,6 +134,19 @@ public final class PlanarMap {
   /** What {@link #outline} has worked out, by obstacle; the board's own copper only, which no copy of the map changes: they share it. */
   private Map<Integer, ViaRoom.Outline> outlines = new java.util.concurrent.ConcurrentHashMap<>();
 
+  /** What {@link ViaRoom} keeps of the points it was asked of; shared as {@link #outlines} is, every entry says what it is of. */
+  private ViaRoom.Spot[] spots;
+
+  /** {@link #spots}; null: nothing is kept. */
+  ViaRoom.Spot[] spots() {
+    return spots;
+  }
+
+  /** From now on {@link ViaRoom} keeps what it finds of a point, for this map and the copies made of it. */
+  public void keepSpots() {
+    spots = ViaRoom.spots(numTriangles);
+  }
+
   /** What {@link #placeOf} has worked out, by vertex; shared as {@link #outlines} is. */
   private java.util.concurrent.atomic.AtomicReferenceArray<Locals.Place> places;
 
@@ -387,6 +400,7 @@ public final class PlanarMap {
               new LinkedHashMap<>(freeSpace.obsGeom()), freeSpace.inflatedPads(), null);
     }
     m.outlines = outlines;
+    m.spots = spots;
     m.rings = rings;
     m.ringAt = ringAt;
     m.places = places;
@@ -537,6 +551,9 @@ public final class PlanarMap {
     pmap.open = board.rules.mapOpen();
     pmap.shift = board.rules.mapShift();
     pmap.ringAt = new int[pmap.numVertices];
+    if (Boolean.getBoolean("we.x.viaRoom")) {
+      pmap.keepSpots();
+    }
     if (pmap.view != null && fs.bases() != null) {
       pmap.vBase = new double[pmap.vx.length];
       for (int v = 0; v < pmap.vBase.length; v++) {

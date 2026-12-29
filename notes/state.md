@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-28, 14:30.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-29, 09:45.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -30,6 +30,8 @@ T18's `we.viaPoints.exact` on top of it. T18's gates, T91 and T93 later; T67, T6
 
 Under way on 2026-12-26:
 
+- **The mainboard's baseline is `rr-set1/runs/base/mb-s0` to `-s3` on chatelet and `mb-s4` on cite** (2026-12-28, `main` c4ce879 at its defaults, jar 94ee2a1026429243, `baseline.sh`: `--workers 8 --heat 8`, `-Xmx10g`). **KiCad no error, 12, 9, 9, 6, 7 open (43),
+  per variant 127, 138, 167, 120, 155 (707, a mean of 141, sd 19).** Against the one before it, seed by seed: 12 more over the forty variants (t 0.3), 2 more by KiCad: level. Four at once on chatelet 85 to 90 minutes each, 11.1 GB resident.
 - **The mainboard's baseline before set 1 is `chatelet:rr-perf/c-heat8/runs/heat8/mb-s0`, `-s3`, `-s4`** (2026-12-27; the performance session's trial of heat 8): the jar of b23b4c6 with the first speed set (`rr-main-packed.jar`, sha256 b82caae2...), every switch at its default,
   `--workers 8 --heat 8`. **KiCad no error, 7, 3 and 9 open (19), per variant 127, 109 and 165 (401)**, about 2 hours for the three at once. Nothing that came into `main` after it, up to 4334dd6, changes the routing. 
   **Seeds 1 and 2** (2026-12-28, `chatelet:rr-t93/runs/base/mb-s1`, `-s2`, the jar of da2883e): KiCad no error, 14 and 8 open, per variant 160 and 134. **So over five seeds (0, 1, 2, 3, 4): 7, 14, 8, 3, 9 open (41), per variant 127, 160, 134, 109, 165 (695, a mean of
@@ -45,7 +47,10 @@ Under way on 2026-12-26:
   (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
   passes on the worktree as it is (574 tests, the bench as the reference). **A whole mainboard with all four, seed 0, is a loss: KiCad 15 open for 11, per variant 199 for 160** (the journal, 23:31): the three stay off until it is known why. **`main` at its defaults, three seeds, is in (the baseline above): no loss to be seen with `neckPitch` and `viaEnd` on; the two were not judged apart.** Next: which of the three costs.
 - **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`).
-- **T63** (`we.ownClearance`, `.vias`): cm5io at today's `main` 43 open to 7 (seed 0). Six mainboards, each side alone at seeds 0, 3 and 4, are owed: two were begun on chatelet with the old jar (`rr-t43/t63.sh`) and stopped at 14:14, none on pere. To be started anew with the faster jar at heat 8 against the baseline above, when chatelet is given back; before T18's and before T60 is built (the user, 2026-12-26).
+- **T63** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`) **is the default since 2026-12-29** (the user): 596 open for 707 over the variants of five mainboards, KiCad 38 for 43, 8 % more processor time. ulx3s 9 open for 7, perhaps chance (T99). **T98** (`we.areaEdge`) **too**: a custom rule's area begins
+  where KiCad has it begin. **T96**: `stats.race[].left` in the dump. The bench's reference is recorded anew for them.
+- **T63's five mainboards (`rr-set1/runs/t63`) are what a trial is read against from here on**: 9, 7, 9, 6, 7 open by KiCad (38), per variant 110, 128, 122, 130, 106 (596). T98 is not in them; no mainboard is run for it alone (the user, 2026-12-29): where a later one does worse, T98 is one of the things to look at.
+- **T97**'s three (`../rr-t97`, committed off): to be the default when their tests are done (the user, 2026-12-29). **T94** (`we.x.viaRoom`): in `main`, off; no gain shown.
 - **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
   several seeds, against the baseline above, when chatelet has room (2026-12-27).
 - **The machines go off in the night of 2026-12-26** (the user; pere and chatelet, not the laptop). Every run on chatelet has checkpoints; the journal's entry of 19:10 has the commands that take them on.

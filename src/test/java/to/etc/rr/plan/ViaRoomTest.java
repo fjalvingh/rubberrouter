@@ -25,6 +25,7 @@ class ViaRoomTest {
       PlanarMap pmap = l.pmap;
       TopoState state = l.state;
       int triangles = pmap.numTriangles;
+      pmap.keepSpots();
       for (int net : new java.util.TreeSet<>(ctx.conns.values().stream().map(c -> c.netId).toList())) {
         double keep = Sites.keepOff(ctx.board.rules, net);
         for (int t = 0; t < triangles; t++) {
@@ -43,7 +44,10 @@ class ViaRoomTest {
             if (Sites.room(pmap, t, p) < least) {
               continue;
             }
-            boolean yes = new ViaRoom(pmap, state, net, keep, least).holds(t, p[0], p[1]);
+            ViaRoom room = new ViaRoom(pmap, state, net, keep, least);
+            boolean yes = room.reckoned(t, p[0], p[1]);
+            assertEquals(yes, room.holds(t, p[0], p[1]), "as it is worked out for the table");
+            assertEquals(yes, room.holds(t, p[0], p[1]), "as the table has it");
             boolean almost = yes || new ViaRoom(pmap, state, net, keep - hair, least).holds(t, p[0], p[1]);
             int log = Sites.log(pmap).size();
             int journal = Sites.journal(state).size();
