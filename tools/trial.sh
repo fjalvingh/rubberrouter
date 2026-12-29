@@ -12,7 +12,14 @@
 #   PROPS: the trial's own -D switches in one argument ("" for a control: MODE tail then gives the baseline's session
 #          byte for byte, which is the proof that the jar routes as the baseline's did)
 #   environment: PAR how many run at once (default 3); CK where seed N's kept checkpoints are, with %s for N, if they
-#   are not at BASE/mb-sN/ck/at-repair (at-settle for MODE settle); JAVA
+#   are not at BASE/mb-sN/ck/at-repair (at-settle for MODE settle); JAVA;
+#   UNTIL=drawn ends each variant at its first drawing (-Dwe.stopAt=drawn; not with MODE tail, which begins after it,
+#   nor with MODE whole: the switch ends the pairs' own routings at their first drawing too, and the mainboard then
+#   keeps 8 of its 9 pairs and is another routing from the start):
+#   a screen of a change to the negotiation or the settling in a third of a run's time with MODE pairs (the mainboard,
+#   2026-12-29: 55 minutes for 2:42), read against the baseline's own stage lines: no run of the baseline for it (the
+#   baseline's jar gone on this way gives the baseline's stage lines, line for line); tools/trial_read.py says what
+#   such a reading is worth
 # A trial of a change against a baseline's runs, seed by seed, in the baseline's own form: the heap, the collector,
 # the heat, the workers and the switches of each run are read from BASE/mb-sN/props.txt, and PROPS is added. Each
 # run is tools/run_board.sh's, in OUTDIR/mb-sN. OUTDIR/log.txt gets a line when a run ends (read every line as it
@@ -28,6 +35,10 @@ T=$(dirname "$(readlink -f "$0")")
 JAR=$(readlink -f "$1"); OUT=$2; BASE=$(readlink -f "$3"); MODE=$4; P=$5; shift 5
 case $MODE in tail|settle|pairs|whole) ;; *) echo "trial.sh: MODE is tail, settle, pairs or whole, not $MODE" >&2; exit 2 ;; esac
 AT=at-repair; [ $MODE = settle ] && AT=at-settle
+case ${UNTIL:-} in '') ;; drawn) [ $MODE != tail ] || { echo "trial.sh: UNTIL=drawn does not go with MODE tail: the tail begins after the drawing" >&2; exit 2; }
+    [ $MODE != whole ] || { echo "trial.sh: UNTIL=drawn does not go with MODE whole: -Dwe.stopAt=drawn would end the pairs' own routings at their first drawing too (use MODE pairs)" >&2; exit 2; }
+    P="$P -Dwe.stopAt=drawn" ;;
+  *) echo "trial.sh: UNTIL is drawn or not given, not $UNTIL" >&2; exit 2 ;; esac
 for s in "$@"; do
   [ -f "$BASE/mb-s$s/props.txt" ] || { echo "trial.sh: no $BASE/mb-s$s/props.txt" >&2; exit 2; }
   # shellcheck disable=SC2059
@@ -37,7 +48,7 @@ for s in "$@"; do
   elif [ $MODE != whole ]; then ls "$ck"/routing*-variant0.ckpt > /dev/null 2>&1 || { echo "trial.sh: no kept checkpoints of seed $s in $ck" >&2; exit 2; }; fi
 done
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/trial.jar"; echo $$ > "$OUT/pid"; rm -f "$OUT/END"
-echo "$(date '+%F %T') start: jar $(sha256sum < "$OUT/trial.jar" | cut -c1-16), $MODE, [$P], seeds $*, ${PAR:-3} at once; $(free -g | sed -n 2p | tr -s ' ')" >> "$OUT/log.txt"
+echo "$(date '+%F %T') start: jar $(sha256sum < "$OUT/trial.jar" | cut -c1-16), $MODE${UNTIL:+ until $UNTIL}, [$P], seeds $*, ${PAR:-3} at once; $(free -g | sed -n 2p | tr -s ' ')" >> "$OUT/log.txt"
 one() { # seed
   local s=$1 o=$OUT/mb-s$1 b=$BASE/mb-s$1 n ck props heat workers x gc
   n=$(basename "$(ls "$b"/*.ses | grep -v tidied | head -1)" .ses)
