@@ -282,9 +282,9 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | <a id="we-t9-replegal"></a>`we.t9.repLegal` | `try` | default | How the repair legalises. `try`: each wire of an over-full gate is first tried elsewhere with room on every gate, short wires and wires in no violation first; the first that fits stays. `rip`: ripped at once. The default is `rip` with `--fast`. Mainboard over three seeds 280 per variant against 299. `Ripup.tryLegalise`. |
 | <a id="we-t9-repsettle-row"></a>`we.t9.repSettle` | on (off with `--fast`) | default | A repair round ends with the whole settle (refine, untangle, vias planned again, rescue) in place of the plain legalise, so what the round rips is placed again where there is room before it is drawn. Default since 2026-12-16; `=false` to go back. [Explained below](#we-t9-repsettle). |
 | `we.repair.negotiate` | `adapt` | default | Which repair rounds negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `always`: every one (as it was until 2026-12-28). `clean`: only a round that begins with nothing open. `never`: none. [Explained below](#we-repair-negotiate). |
-| `we.keepFits` | off | candidate | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself: a net that is narrow near a pad and wide further on is then not held as wide in the gap ([below](#we-keepfits)). |
-| `we.capPiece` | off | candidate | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
-| `we.mendPlaces` | off | candidate | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
+| `we.keepFits` | on | default | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself: a net that is narrow near a pad and wide further on is then not held as wide in the gap ([below](#we-keepfits)). |
+| `we.capPiece` | on | default | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
+| `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
 | <a id="we-t9-reporder"></a>`we.t9.repOrder` | `as` | out | `viol`: the repair's negotiation routes the connections in a violation first. The union subset 205 -> 150, the mainboard identical. |
 | <a id="we-t9-repblk"></a>`we.t9.repBlk` | `all` | out | `new`: the repair rips the blockers only of what it opened itself, not of what the routing had left open. `level` worse, the mainboard byte-identical. |
@@ -467,10 +467,14 @@ nearer than the copper, and a mend with room enough was refused.
 The mainboard drawn again from kept states of five seeds, with `we.keepFits` on: 343 faults to 235 with `mendPlaces`,
 234 with both.
 
-Over whole routings of the mainboard the three together show no gain in connections yet. The first drawing has 57 faults
-a variant for 93, but after all the repairs the number is the same, 10. The two connections the mends were made for do
-get drawn (the enable signal failed in 3 of 40 variants for 23, the other in none for 15), while about as many others
-find no way: 598 open over five boards for 596, and KiCad counts 39 for 38. On five other boards it was 684 for 730.
-Both differences are inside the chance of such runs, so the three are off. On the small board the switches of the
-section before were made for, `keepFits` leaves more connections open unless `repair.tightest` is on, and that switch
-gains nothing on the mainboard (586 open for 565 over five boards, KiCad 51 for 33).
+!v The three are the default since 2026-12-29; `=false` gives each as it was.
+
+Over whole routings of the mainboard the first drawing has 57 faults a variant for 93. After all the repairs about one
+connection fewer is open a variant (over fifteen boards, a likely gain and not a proven one), and KiCad counts 120 open
+for 127. The two connections the mends were made for do get drawn: the enable signal failed in 3 of 40 variants for 23,
+the other in none for 15. On the twelve bench boards KiCad counts 36 open for 38, and the first drawings have a seventh
+fewer faults.
+
+!w On the small board the switches of the section before were made for, `keepFits` leaves more connections open unless
+!w `repair.tightest` is on. That switch gains nothing on the mainboard (586 open for 565 over five boards, KiCad 51 for
+!w 33) and is off.

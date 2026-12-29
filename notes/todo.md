@@ -7,7 +7,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T101**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T97** (taken up again, the user, 2026-12-29), then T68; T63, T78, T94, T96, T98 and T99 are done (2026-12-29).
+- **Next: T97's rest** (its three mends are the default since 2026-12-29), then T68; T63, T78, T94, T96, T98 and T99 are done (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
@@ -22,9 +22,8 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 ### T97. The connections the mainboard leaves open run after run
 - **What:** 25 connections are about half of all that stays open, several with the same figure at the same place every time: a mistake made again, not chance. Mended in the router, not for the board
-- **Taken up again** (the user, 2026-12-29; parked that afternoon on a trial that had T97's three on in both arms). Against the same states without them: 565 open for 635; over fifteen boards 1.1 fewer a variant, SE 0.6. All of it is on the branch `t97-keep`, off: `we.keepFits`, `we.capPiece`, `we.mendPlaces`, `we.repair.tightest`
-- **Now:** the twelve bench boards with the three, with and without the mended repair (on a small board made for it `keepFits` leaves 49 of 77 shapes with something open for 5; with the mended repair 5)
-- **Then:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
+- **Now:** the drawing's three mistakes are mended and the default since 2026-12-29 (`we.keepFits`, `we.capPiece`, `we.mendPlaces`): over fifteen mainboards 1.1 fewer open a variant, SE 0.6; `we.repair.tightest` is off
+- **Next:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
 - **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
 
 Each is judged by runs on the old boards and the new.

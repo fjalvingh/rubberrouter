@@ -18,8 +18,8 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.mendPlaces`](../drawing/index.md#we-mendplaces) | off | candidate | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer. |
-| [`we.capPiece`](../drawing/index.md#we-mendplaces) | off | candidate | How far a mend may move a trace is reckoned to the side of its corridor itself, not to the line it lies on. |
+| [`we.mendPlaces`](../drawing/index.md#we-mendplaces) | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer. |
+| [`we.capPiece`](../drawing/index.md#we-mendplaces) | on | default | How far a mend may move a trace is reckoned to the side of its corridor itself, not to the line it lies on. |
 | [`we.areaEdge`](../exact/index.md#we-areaedge) | on | default | An item is in a custom rule's area only where KiCad has it in: from 0.5 um on for a rule area, 5 um for a part's courtyard. |
 | [`we.check.viaRoom`](../tools/index.md#we-check-viaroom) | off | tool | Every kept answer of `viaRoom` a search uses is worked out again; one that differs stops the run. |
 
@@ -28,7 +28,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.viaPoints.exact`](../routing/index.md#we-viapoints-exact) | on | default | The search is offered a place for a via only where a via may stand: a point near other copper is judged itself, not by the 0.25 mm cell it lies in. |
-| [`we.keepFits`](../drawing/index.md#we-keepfits) | off | candidate | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself. |
+| [`we.keepFits`](../drawing/index.md#we-keepfits) | on | default | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself. |
 | [`we.repair.tightest`](../drawing/index.md#we-repair-tightest) | off | candidate | After a drawing that breaks a rule, the repair narrows the tightest gate near the place, not the nearest. |
 | [`we.repair.negotiate`](../drawing/index.md#we-repair-negotiate) | `adapt` | default | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `always`: every one, as before; `clean`: only with nothing open; `never`: none. (Tried as `we.x.repNeg`.) |
 

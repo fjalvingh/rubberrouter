@@ -479,3 +479,5 @@ the day has the reasons and the measurements.
   level, KiCad 44 open for 38), and the proposal was changed after the user asked "what exactly got worse? Do we have any idea why": only the best variant of a run, which is the board that is kept (51 summed for 39),
   because no variant repairs down to no fault without the pass. The user: "Yes, leave replan off." So a change for speed that leaves the mean level and narrows the spread of a run's variants is judged by the board
   that is kept as well: the mean alone does not carry it (`tried.md`).
+- 2026-12-29, 20:30, **T97's three are the default** (`we.keepFits`, `we.capPiece`, `we.mendPlaces`), merged and pushed after one whole check, no new mainboards for it; `we.repair.tightest` off. The user had it taken up again that evening ("Take it up, but finish the small things first"); told of the
+  gain (fifteen mainboards, likely and not proven) and of the small board where more stays open with it: "Yes".

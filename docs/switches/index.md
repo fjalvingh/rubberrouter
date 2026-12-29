@@ -91,7 +91,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
-| `we.capPiece` | off | candidate | [drawing](drawing/index.md#we-mendplaces) |
+| `we.capPiece` | on | default | [drawing](drawing/index.md#we-mendplaces) |
 | `we.check` | off | tool | [tools](tools/index.md#we-check) |
 | `we.check.local` | off | tool | [tools](tools/index.md#we-check-local) |
 | `we.check.locate` | off | tool | [tools](tools/index.md#we-check-locate) |
@@ -116,8 +116,8 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.exitEdge` | off | candidate | [pads](pads/index.md#we-exitedge) |
 | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
-| `we.keepFits` | off | candidate | [drawing](drawing/index.md#we-keepfits) |
-| `we.mendPlaces` | off | candidate | [drawing](drawing/index.md#we-mendplaces) |
+| `we.keepFits` | on | default | [drawing](drawing/index.md#we-keepfits) |
+| `we.mendPlaces` | on | default | [drawing](drawing/index.md#we-mendplaces) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
 | `we.lastTry` | on (since 2026-12-26) | default | [drawing](drawing/index.md#we-lasttry) |

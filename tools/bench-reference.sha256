@@ -1,13 +1,13 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at e2580fd with we.viaRoom the default (2026-12-29; routed on cite, runs/t94def/bench).
-306709b6ad9d5c94cd171ca91a6e8fd5757f9a093e27a61bb8d11cfd6be191c5  ulx3s.ses
-87420e999e865c3ebca42ce5498b0224908ca7df900a6cc30851bda8e7de6b31  km11g-big.ses
+# Recorded at 8157a97 with T97's three the default (2026-12-29).
+377d848b54589b8874661f8979ab750003989e4fc077e31686eaf45ef8a8875e  ulx3s.ses
+3be26518b3ba6d53ff53cae91b607b97f78bdb605a2c6ba393b88879263d1a73  km11g-big.ses
 2a4d15f6145598976a690364953ba2d5d75f7336ef4848847e4aa9c994bd2a5a  stm32h7-hdmi-sodimm.ses
 b975d8879bab0cd2de0fc82e2db3c9f34476c66ecc782fa482a516a11463b55b  rp2350-pico2-bb48.ses
-57c4fdeaadc6140b1f9005cde89b45ff683df76430ee583d4690d8c25235c30f  km11g-small.ses
-408ae585bd9e207deff62e9cfda7c023394bd59c365d2f74f1ea8de79b45ada2  rp2040-devboard.ses
-0c6611c2c2fb98ead0450a78780863f475467c76cbbfb6d1855097102fe74c90  rp2040-devboard-locked.ses
-d24e4070f555a081b7369ff255dbeeb4e3f6efa77714fd84a3ee333343a29e7e  rp2040-minimal.ses
+782e376b44e853e71e7c535fee3bb77183b2235b650f6a647c567aeb6a8e0404  km11g-small.ses
+3df26b9f4c8a572cb7b8de7536daa2007c9675f340e89be7d07be42f2c1bc456  rp2040-devboard.ses
+7b5193908e70f6d1a27f908eeb4ab2de632d4c52b8775326f18002a3c5c10bd1  rp2040-devboard-locked.ses
+40a1b6fab4abf88de93e8b1d31980399f36de13f5766190bef787052dbd2d0dc  rp2040-minimal.ses
 ae71236d97bd0871a0ceeda129d9cc739277108699d6ea24ad888d6cd0411d76  lily58-pro.ses
 cdcb1742ca434213521bf0ddb84317a0c8d39af60de0a4f10359efc85d603593  juno-chorus.ses
 ba5ed9a78e9237e13b8ddf6e0b728acc7a1f13b5414bbe3491bbcc122c7485c2  pico-vga.ses

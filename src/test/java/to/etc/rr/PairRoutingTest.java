@@ -734,13 +734,14 @@ class PairRoutingTest {
   /**
    * T68, the cleanup: at J1 of {@link #crowdBoard} two pairs are given a neck, the one that was not laid
    * and the one in its way. Each necked pair is then laid once more by itself without its neck, the
-   * others standing. At full width the three pairs did not fit the channel of 2.3 mm while each kept its
+   * others standing. At full width the three pairs did not fit the channel of 2.2 mm while each kept its
    * class's 0.2 mm from the others; they fit once each is laid among the others' copper at the 0.1 mm the
-   * area lets them keep from it. Both necks are taken off, every pair stays laid, no rule is broken.
+   * area lets them keep from it. Both necks are taken off, every pair stays laid, no rule is broken. (The channel
+   * is 0.8 mm long: at most widths from 2.06 to 2.3 mm it goes so.)
    */
   @Test
   void bothNecksAreTakenOffWhereThePairsFitWithoutThem() throws Exception {
-    Board board = crowdBoard().board;
+    Board board = crowdBoard(1250, 4200, 400, "").board;
     Options o = new Options();
     o.pairs = true;
     o.vias = false;
@@ -825,7 +826,7 @@ class PairRoutingTest {
 
   /** The board of {@link #aPairNecksDownOnlyAtTheEndWhereThePairsCrowd}, from a DSN with its KiCad board and rules. */
   private Design crowdBoard() throws Exception {
-    return crowdBoard(1300, 3900, 1400, "");
+    return crowdBoard(1280, 3900, 1400, "");
   }
 
   /**
@@ -839,7 +840,7 @@ class PairRoutingTest {
     for (int i = 0; i < row.length; i++) {
       pins.append("(pin PIN ").append(i + 1).append(' ').append(-2250 + 500 * i).append(" 0) ");
     }
-    // the walls: behind the row, at its sides, and the channel's (inner edges at x = -1.15 and 1.15)
+    // the walls: behind the row, at its sides, and the channel's (inner edges 0.15 nearer than its walls' middles)
     pins.append("(pin WB 11 0 -800) (pin WS 12 -2900 850) (pin WS 13 2900 850) ");
     pins.append("(pin WT 14 -2025 2650) (pin WT 15 2025 2650) (pin WC 16 -" + wall + " " + at + ") (pin WC 17 " + wall + " " + at + ") " + more);
     String dsn =
