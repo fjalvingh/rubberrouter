@@ -14,7 +14,7 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
 
 ## The phase
 
-The order of work is review 3's (`review-3.md` section 5, `todo.md`), changed by the user on 2026-12-24, 25 and 26: **T78,
+The order of work is review 3's (`review-3.md` section 5, `todo.md`), changed by the user on 2026-12-24, 25 and 26: **T97,
 T68, T60**, then T67, T69 and T51 to T58. **T72 is done by another session** (the user, 2026-12-26). T42 to T49 are done, T50 and T66 were tried and taken out
 (`done.md`, `tried.md`). The benchmark mainboard is fixed: everything is judged by it and it must not get worse
 (`decisions.md`). The findings on it are the reviewer's (`mainboard-findings-1.md`, MF1 to MF8; the second look, MF9 to
@@ -57,11 +57,11 @@ Under way on 2026-12-26:
 - **T63** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`) **is the default since 2026-12-29** (the user): 596 open for 707 over the variants of five mainboards, KiCad 38 for 43, 8 % more processor time. ulx3s no worse (T99: nine shaken runs, 60 open for 65). **T98** (`we.areaEdge`) **too**: a custom rule's area begins
   where KiCad has it begin. **T96**: `stats.race[].left` in the dump. The bench's reference is recorded anew for them.
 - **T63's five mainboards (`rr-set1/runs/t63`) are what a trial is read against from here on**: 9, 7, 9, 6, 7 open by KiCad (38), per variant 110, 128, 122, 130, 106 (596). T98 is not in them; no mainboard is run for it alone (the user, 2026-12-29): where a later one does worse, T98 is one of the things to look at.
-- **T97**'s three are on the branch `t97-keep`, off. Parked on a trial that had them on in both arms; since then 565 open for 635 against the same states without them (journal, 18:00): whether they are taken up again is the user's to say. **T94** (`we.viaRoom`) is the default since 2026-12-29: level at the end (1303 open for 1305 over the variants of ten mainboards, two sets), in because the search now counts what the laying counts; its check costs next to nothing since the answers are kept by triangle and cleared by what changes them (journal, 19:40). The baseline is to be run anew with it.
+- **T97**'s three are on the branch `t97-keep`, off. Parked on a trial that had them on in both arms; since then 565 open for 635 against the same states without them (journal, 18:00): taken up again (the user, 2026-12-29). **T94** (`we.viaRoom`) is the default since 2026-12-29: level at the end (1303 open for 1305 over the variants of ten mainboards, two sets), in because the search now counts what the laying counts; its check costs next to nothing since the answers are kept by triangle and cleared by what changes them (journal, 19:40). The baseline is to be run anew with it.
 - **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
   several seeds, against the baseline above, when chatelet has room (2026-12-27).
 - **The machines go off in the night of 2026-12-26** (the user; pere and chatelet, not the laptop). Every run on chatelet has checkpoints; the journal's entry of 19:10 has the commands that take them on.
-- **No new line of work is started until T78 and T18 are closed** (said to the user, 2026-12-26; T17 is closed); after T68 comes T60 (the user, 2026-12-26). The run time (T72) is another session's; the performance session's findings
+- **No new line of work is started until T18 is closed** (said to the user, 2026-12-26; T17 and T78 are closed); after T68 comes T60 (the user, 2026-12-26). The run time (T72) is another session's; the performance session's findings
   R10 to R22 are its material (the journal, 18:12 to 21:10). T68's pair artefacts are the exception the user asked for. T67's three mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
 
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.

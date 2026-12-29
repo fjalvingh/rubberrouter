@@ -4,15 +4,15 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T100**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T101**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T78's closing, then T68**, at the head of group 1; T97 is parked; T63, T94, T96, T98 and T99 are done (2026-12-29).
+- **Next: T97** (taken up again, the user, 2026-12-29), then T68; T63, T78, T94, T96, T98 and T99 are done (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
+| [1. In order](#1-in-order) | **T97** (the user, 2026-12-29), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
@@ -22,21 +22,10 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 ### T97. The connections the mainboard leaves open run after run
 - **What:** 25 connections are about half of all that stays open, several with the same figure at the same place every time: a mistake made again, not chance. Mended in the router, not for the board
-- **Parked** (the user, 2026-12-29) on a trial of the mended repair, which gained nothing (586 open for 565) but had T97's three on in both arms. Against the same states without them: 565 open for 635; over fifteen boards 1.1 fewer a variant, SE 0.6. All of it is on the branch `t97-keep`, off: `we.keepFits`, `we.capPiece`, `we.mendPlaces`, `we.repair.tightest`
-- **Asked of the user:** to take it up again, first the twelve bench boards with and without the mended repair (on a small board made for it `keepFits` leaves 49 of 77 shapes with something open for 5)
-- **Next, when taken up:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
+- **Taken up again** (the user, 2026-12-29; parked that afternoon on a trial that had T97's three on in both arms). Against the same states without them: 565 open for 635; over fifteen boards 1.1 fewer a variant, SE 0.6. All of it is on the branch `t97-keep`, off: `we.keepFits`, `we.capPiece`, `we.mendPlaces`, `we.repair.tightest`
+- **Now:** the twelve bench boards with the three, with and without the mended repair (on a small board made for it `keepFits` leaves 49 of 77 shapes with something open for 5; with the mended repair 5)
+- **Then:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
 - **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
-
-### T78. End areas at an upright fine-pitch chip make the router crawl
-
-- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same ring round the chip: rp2040-devboard with U1 turned upright
-  did not finish. A turned pad is measured by its upright box, so the bench's board, whose U1 stands at 45 degrees, has no end areas and does not show it.
-- **Now:** in `main` since 2026-12-25, two switches: `we.ends.toNeck` (a part most of whose pads are only pinched gets no end areas, the neck inside its courtyard does it;
-  **the default since 2026-12-26**) and `we.ends.shared` (nets whose areas are nearly the same share one; off). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
-  its own width was tried and taken out (`tried.md`).
-- **Next:** `ends.shared`: the mainboard with it on against the baseline at the same jar (chatelet, `rr-t78/mb.sh` and `rr-t43/runs-base`): three seeds are in (KiCad 37 open on both sides, per variant 388 for 472, 8 % less computing); cparti over three seeds is a draw. **The default since 2026-12-26** (the user).
-  And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly. Mended with its test (set 1, 2026-12-28); it changes one area on the mainboard (the user, 2026-12-28: a fix for a true defect must go in, its consequences are considered when they occur).
-- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
 
 Each is judged by runs on the old boards and the new.
 
@@ -467,6 +456,12 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   without, KiCad 12 and 15 for 7 and 10; two seeds, within what seeds swing.
 - **Next:** why the later finds are laid over others and stay there; after T94's second half (the search's room at a corner made the gate's), which decides which ways the search takes for free. It corrects a flaw, so it goes in once it is no longer much worse. Judged apart from T91.
 - **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`, F3; `runs/day27/t91` beside it (the counts).
+
+### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
+- **What:** km11g-small's J1-AC2 (GND; J1-BC2 at times) is cut off from the pour by traces in some runs, whatever is changed: KiCad counts it open, and the router's own report names it ("cut off")
+- **Now:** seen since 2026-12-22 in many changes' bench runs; 2 of 9 shaken runs with T94 and 2 of 9 without
+- **Next:** the fill is counted after the winner is chosen, so the race cannot see it: whether it can choose by it, and why the join of a cut-off group (`we.planes.join`) does not mend it
+- **See:** the journal, 2026-12-29, 11:30 and 13:40; `18-review-3.md`, line 746; `19-placement.md`, the edge connector's ground pads
 
 ## 4. Lower
 
