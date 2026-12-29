@@ -151,14 +151,19 @@ Each is judged by runs on the old boards and the new.
   11:40, has the commands): the handover of `--checkpoint-keep-settle` (done, in `main`), and `we.x.repVias=replan` judged on the new baseline (done: left off). **Then, in this order:**
 
   1. **Win back what T63 and T94 cost, with no routing changed:** profile a mainboard variant on the new `main`, make the new checks cheaper; each change judged by the bench's bytes alone.
-     **T94's check: made cheaper and proven** (answers kept by triangle: a whole lone variant 30 % less, the same bytes; a fourth version 5 % fewer instructions again, bench and suite passed). **Done:** a fifth
-     version went into `main` with T94 (-3.2 % on the one seed measured). **Next:** T63's checks (`Legal.stands` and the rule lookups of `Paths.viaPoints`,
-     5.6 % of a run by the recording: first measured by instruction).
-  2. **Trials of one stage only** (the first of the user's six points of 2026-12-29: a change is judged first on the stage it should better): a run that stops after a named stage, gone on from a kept state, and
-     a reading of that stage's measure (faults in the first drawing, refused plans, open after the negotiation); built on the router session's redraw script (`rr-redraw/redo.sh`), not beside it: ask it first.
-  3. **The end of a run:** what follows the last repair is a quarter to a third of a tail and was never looked at (a first reading: 290 s of passes on the kept board after the variant is finished); one repair round in seven changes nothing and takes 8 % of a tail (a rule that stops there
-     changes results: a judged trial).
-  4. **Seeds that repeat variants:** ten seeds gave 70 different variants of 80; the seed made to reach every variant's choices would end that, and changes what every baseline run gives.
+     **T94's check: closed**, in `main` with T94 (journal, 2026-12-29, 19:40). **T63's check: closed, 2026-12-29, 19:10.** The exact test of the via points is 11 % of the negotiation's cycles by
+     instruction; its cells in flat arrays gave the same bytes and no gain (`tried.md`); the rule lookup the recorder showed was not real.
+  **From 2026-12-29, 18:36 (the user; `decisions.md`): the single-run speed work is parked after T63's check (closed), and what is left is the time of testing, in the order the user agreed (18:41): the seeds, trials of one stage, a set that stops itself, how many runs at once, one queue, a small board.**
+  - **Testing, 1: the seeds that repeat variants: out** (the user, 2026-12-29; `tried.md`): one variant in twenty of a set is twice, and a step that parts them is too wide.
+  - **Testing, 2: a trial ended at the first drawing. In `main`.** `UNTIL=drawn tools/trial.sh ... pairs`, read by `tools/trial_read.py` against the baseline's whole runs with no control run (shown:
+    the baseline's jar gives its stage lines again), a third of a run's time. A screen: a "no" may be taken from it, a "yes" goes on to whole runs. Not with mode `whole`: `-Dwe.stopAt=drawn` ends the pairs'
+    own routings too.
+  - **Testing, 3: a set that stops itself. Looked at, not made:** a replay of nine past sets gives a rule (from the second seed on, stop when the rest would have to average more than four standard errors
+    better); the threshold is the user's to choose. **Then:** how many runs at once and at what heap, one queue over the machines, a small board cut from the mainboard's hard zone.
+  - **Known of the method (2026-12-29):** a lone run is variant 0 of its seed's race; no command line makes another variant (`--cost h_weight` acts on more than a variant's weighting does).
+  - **Parked, single run** (what was measured: the journal, 2026-12-29, 17:15, 18:21, 18:33): the end of a run (290 s of passes on the kept board after the variant is finished; the slide, fill and hooks after the
+    last repair, 14 % of a variant; one repair round in seven changes nothing, 8 % of a tail, a judged trial); what a find tries for a via (about 143 000 points for 1.2 vias used; `Kernel.viaPoints`' own lines 14 %
+    of the negotiation's cycles); the wires' nets as an array by wire (the router session's code); the search itself.
   The aim stays a mainboard under an hour, and what counts is the time of a trial. (The order of 2026-12-28 is closed: the repairs' rule is the default, the best state and the finder's bound are out, `tried.md`;
   the proof of `we.x.padArrival`, T91, stays open and is told to the router session before the finder is touched.)
 - **The aim restated** (the user, 2026-12-28, evening: "I agree to keep T72 open restated as you said"): what counts is the time of a trial, not of a lone variant; T72 stays open until each remaining gain is in use

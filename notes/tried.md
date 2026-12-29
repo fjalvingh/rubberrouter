@@ -283,3 +283,28 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   gain of `we.x.unvia=1:4` is all in the first settling. No mainboard was run for it.
 - Patch of the tree with both: `runs/day27/x-tree-with-stall-and-repairs-0905.patch` (against 4ecf76d; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git); the runs `runs/day27/lone9-s0` and on
   chatelet `~/git/routing/rr-perf/c-heat8/runs/stall4`. The journal, 2026-12-28, 06:52, 08:35 and 09:05.
+
+## The exact via-point test's cells in flat arrays (T72, T63's check; 2026-12-29)
+
+- **What:** `Legal.stands` (`we.viaPoints.exact`) asks, for a via point in a grid cell an outline passes through, the cell's slot and then by region a byte and an array of the outline's pieces, kept as arrays of
+  arrays. By instruction it is 11.4 % of the negotiation's cycles and 13.5 % of its last-cache misses on the mainboard. Tried: the cells' entries in one `int[]` and the pieces in one `double[]`, a region that holds
+  every point of the cell left out; the same answers by construction.
+- **Result:** the same bytes (five bench boards the reference's; a lone mainboard variant to the first drawing the same session), and **no gain: 13.118 for 13.086 x 10^12 instructions, 7.357 for 7.356 x 10^12 cycles,
+  44.0 for 44.2 x 10^9 last-cache misses.** So what costs is not the walk through a cell's lists but the first read by cell, a point at a scattered place in a grid that is a net's own: the same read whatever
+  lies behind it. What would spare it is the answer kept by triangle and net (as T94's room check keeps its own), a design with its own proof, parked with the single-run work (the user, 2026-12-29).
+- Patch: `runs/day29/t63/legal-flat-no-gain.patch` (against 7372a4d; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git); the runs `runs/day29/t63/perf` (the lines), `bench-flat5`, `main1`, `flat1`.
+  The journal, 2026-12-29, 18:33, 18:35 and 19:10.
+
+## The seed made to turn the search weighting, so that two seeds repeat no variant (T72, testing; 2026-12-29)
+
+- **What:** a seed reaches the routing only through the draws of the selection, and two seeds sometimes end alike: a five-seed mainboard set has 1 or 2 of its 32 to 40 variants twice (four sets counted),
+  computed twice and counted once by `tools/trial_read.py`. Tried: seed N routes the board's own routing at 1 + (N modulo 64) x 0.0001 of the weighting (`Router.seedTurn`, in the raced variant and in the lone
+  run; the pairs laid alone not turned).
+- **Result:** harmless at seed 0 (the twelve bench boards the reference's bytes on 7372a4d's source, 0b55a1e and dc79f43; the suite; the slow go-on tests at seed 4), and **too small to do its work**: on the
+  mainboard from the baseline's pairs, at seed 1 (x 1.0001) 2 of 8 variants are other routings and variant 6 stays seed 0's, at seed 4 (x 1.0004) 5 of 8. A step that leaves under one variant in a hundred is
+  about 0.2 % a seed (reckoned from those two points, not run), 2 % over ten seeds: the seeds of a set would differ in the setting as well as in the draw, and seeds 1 and up of every baseline would be run anew.
+- **Out** (the user, 2026-12-29: "Leave it out"; the router session of the same mind): the gain is a fortieth of a set's standard error.
+- **What not to conclude from a lone run:** a weighting given on the command line (`--cost h_weight`) reaches more searches than a variant's own does, so a lone run cannot stand for a variant other than 0,
+  and the first showings here (a change at 1.50015 for 1.5) said too much. A showing of a variant is a race, with the pairs of a whole run (`--pairs-from`: `-Dwe.stopAt=drawn` ends the pairs' routings too).
+- Patch: `runs/day29/seeds/seed-turn.patch` (against 7372a4d, applies clean on dc79f43; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git); the runs `runs/day29/seeds` (`bench`, `bench2`,
+  `bench3`, `lone`, `stopat`) and on chatelet `rr-perf/c-stage/runs/main3`, `seed3`. The journal, 2026-12-29, 18:41 to 21:44.

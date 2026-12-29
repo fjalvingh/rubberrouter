@@ -34,6 +34,8 @@ echo "$(date '+%F %T') $B start in $OUT"
   -cp "$OUT/rr.jar" to.etc.rr.bench.DumpRoute "$OUT/$B.json" "$DSN" -o "$OUT/$B.ses" "${ARGS[@]}" > "$OUT/$B.log" 2>&1 < /dev/null
 rc=$?
 PCB=${DSN%.dsn}.kicad_pcb
+# (a run ended at a stage, -Dwe.stopAt, has no board to check: its result is a drawing that may break rules)
+case " $P" in *" -Dwe.stopAt="*) PCB= ;; esac
 if [ -f "$OUT/$B.ses" ] && [ -f "$PCB" ]; then bash "$T/kicad_check.sh" "$OUT" "$OUT/$B.ses" "$PCB" > "$OUT/kicad_check.out" 2>&1; fi
 python3 -I - "$OUT" "$B" "$rc" <<'PY' | tee "$OUT/result.txt"
 import json, os, sys

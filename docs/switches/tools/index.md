@@ -15,7 +15,7 @@ most of them cost time. The stage log is the place to start: it says, per varian
 
 | Switch | What it does |
 |---|---|
-| <a id="we-stopat"></a>`we.stopAt=drawn` | The first drawing is the result: no repair, no drop, no refine, no last fill; the SES may break rules. A test of the negotiation and the settle in a fraction of the time (the mainboard's settled count in 75 minutes, the same as the full run's). |
+| <a id="we-stopat"></a>`we.stopAt=drawn` | The first drawing is the result: no repair, no drop, no refine, no last fill; the SES may break rules. A test of the negotiation and the settle in a fraction of the time (the mainboard's settled count in 75 minutes, the same as the full run's). **It ends every routing of the run there, the pairs laid alone first too**: on the mainboard a run that lays its own pairs under it keeps 8 of its 9 pairs where the full run keeps 9, and routes the rest round other pairs. Give such a run the pairs of a whole run with `--pairs-from`. |
 | <a id="we-stagetimes"></a>`we.stageTimes=true` | Each stage line ends with the seconds since the JVM started; a run of one variant, which is in no race, says its stages on the error stream at its end. |
 
 ## Consistency checks (slow; for hunting a fault)
