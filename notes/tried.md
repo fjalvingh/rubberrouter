@@ -74,8 +74,16 @@ In the tree, off (`we.t1.*`, `we.t9.*`); all of them as one patch, `t1/night-t1-
   is not the seeds'. The patch (applies on 1be3140): `runs/day28/deepen/deepen-on-1be3140.patch`, the runs beside it; the journal of 2026-12-28, 22:40 and 23:55, and 2026-12-29, 04:25.
 - **`-Dwe.x.repVias=none`** (a trial of 2026-12-29, never committed; worktree `~/git/routing/rr-repvias`): a repair round's settling with neither of its via passes (the via-removing pass, the planning again of the
   connections through vias). The tail a third shorter (seed 4 alone: 5525 s for 7939), and over the baseline's five seeds from the kept checkpoints 1.59 more open a variant (standard error 0.67), the best of eight
-  60 summed for 49, KiCad 58 open for 43. The milder `replan` (only the via-removing pass left out) is level and waits for the user's word (`state.md`). Evidence: `runs/day29/repvias`, the journal of 2026-12-29,
+  60 summed for 49, KiCad 58 open for 43. The milder `replan` (only the via-removing pass left out): the entry below. Evidence: `runs/day29/repvias`, the journal of 2026-12-29,
   01:55 to 05:05.
+- **`-Dwe.x.repVias=replan`** (the same trial; left off 2026-12-29, the user: "Yes, leave replan off."; never in `main`): a repair round's settling without the via-removing pass. By the agreed measure it
+  passed on the baseline of 2026-12-29 (five seeds from the states after the negotiation: the tails' processor time 8.7 % less, the mean +0.45 open a variant at a standard error of 0.75, KiCad 44 open for 38, no
+  error), and it is left off for what it does to the board that is kept: the average variant is the same and the best one is not (the best of eight 51 summed for 39; with the old baseline's five seeds 104 for 88,
+  +1.6 a seed, 1.5 standard errors; KiCad 91 for 81). Every variant followed through the tail (`runs/day29/repvias2/course.py`): the repairs end with 14.6 open and 9.4 faults a variant for 13.5 and 7.1, the dropping
+  evens that out; the control's two variants that repaired down to no fault at all (6 and 7 open) were the best boards of their seeds, and none of the 40 got there without the pass; six variants at 9 open or fewer
+  and five at 24 or more for two and none. The likely reason, not proven: the pass takes vias out round by round (1 to 2 % fewer at the end), which is the room a repair's last faults need. **Only the best of a run
+  is kept, so what narrows the spread at the same mean costs the kept board** (the finder's bound above went out for the same). The patches: `runs/day29/repvias/repvias-on-1be3140.patch`,
+  `runs/day29/repvias2/repvias-on-rr-all.patch`; the runs `runs/day29/repvias2/runs` (chatelet `rr-perf/c-repvias2`); the journal of 2026-12-29, 04:20, 16:10 and 16:50.
 - **The repair going back to its best round** (`bestRepair`): the bench loses on km11g-big (2026-11-22: 225 to 231 open summed, level by 2026-12-28's perturbed set). **With an exact score** (2026-12-28; what is open
   once the dropping has taken out all it takes: `-Dwe.t1.bestRepair=exact`, the patch `runs/day28/best/best-exact.patch` on 1be3140, not in the code): over the baseline's five mainboard seeds from their kept checkpoints
   the score is what the dropping leaves in 40 variants of 40, ten go back, and the end is -0.07 open a variant (standard error 0.26): nothing. The refining after the dropping gets more out of a late round's state

@@ -464,3 +464,7 @@ the day has the reasons and the measurements.
   commit goes in when the whole check has passed; it is not asked again unless the check shows something.
 - 2026-12-29, **T98 is the default** (`we.areaEdge`). The user: "yes, make it default. Do not run a separate mainboard check; if a mainboard run fails for some reason after we can probably determine that this could be a reason."
 - 2026-12-29, **T96 committed and merged**; **T97's three committed, and to be the default** once their tests are done ("Yes, commit, and you can also make it default"); **T94's faster check committed, the switch off**.
+- 2026-12-29, **`replan` stays off** (a repair round's settling without the via-removing pass, `we.x.repVias=replan`; the performance session's trial). It passed the measure agreed that morning (8.7 % of a tail, the mean
+  level, KiCad 44 open for 38), and the proposal was changed after the user asked "what exactly got worse? Do we have any idea why": only the best variant of a run, which is the board that is kept (51 summed for 39),
+  because no variant repairs down to no fault without the pass. The user: "Yes, leave replan off." So a change for speed that leaves the mean level and narrows the spread of a run's variants is judged by the board
+  that is kept as well: the mean alone does not carry it (`tried.md`).
