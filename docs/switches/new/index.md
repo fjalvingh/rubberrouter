@@ -14,11 +14,19 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-29
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.x.mendPlaces`](../drawing/index.md#we-x-mendplaces) | off | candidate | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer. |
+| [`we.x.capPiece`](../drawing/index.md#we-x-mendplaces) | off | candidate | How far a mend may move a trace is reckoned to the side of its corridor itself, not to the line it lies on. |
+
 ## 2026-12-28
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.x.repNeg`](../drawing/index.md#we-x-repneg) | `always` | candidate | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `clean`: only with nothing open; `never`: none. |
+| [`we.x.keepFits`](../drawing/index.md#we-x-keepfits) | off | candidate | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself. |
 
 ## 2026-12-27
 

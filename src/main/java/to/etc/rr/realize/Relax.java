@@ -519,8 +519,145 @@ public final class Relax {
       return slack <= 0.0 ? 0.0 : Math.min(wish, slack / (ku.length + 1));
     }
 
-    /** {@link #keep(int, int)} with the margin {@code mu} at the vertex (not remembered). */
+    /**
+     * {@link #keep(int, int)} with the margin {@code mu} at the vertex (not remembered). T97 ({@link #KEEP_FITS}): the
+     * most that is asked within reach of the vertex, but where that leaves a wire no place on the gate, what the rules
+     * at the gate itself ask (what its capacity counts), if there is room for that.
+     */
     double[] keepWith(int e, int vertex, double mu) {
+      double[] far = keepBy(e, vertex, mu, false);
+      if (!KEEP_FITS || view == null) {
+        return far;
+      }
+      double len = pmap.edgeLen[e];
+      double most = 0.0;
+      for (double v : far) {
+        most = Math.max(most, v);
+      }
+      if (most == 0.0) {
+        return far;
+      }
+      double[] nearO = keepBy(e, pmap.edgeV[2 * e] + pmap.edgeV[2 * e + 1] - vertex, mu, true);
+      boolean shut = false;
+      for (int k = 0; k < far.length; k++) {
+        shut |= far[k] + nearO[k] > len + KEEP_OVER;
+      }
+      if (!shut) {
+        return far;
+      }
+      double[] near = keepBy(e, vertex, mu, true);
+      for (int k = 0; k < far.length; k++) {
+        if (near[k] + nearO[k] > len) {
+          return far; // (no room by the gate's own rules either)
+        }
+      }
+      return near;
+    }
+
+    /** The place of gate e, as its capacity is counted with ({@code Locals.View.gate}). */
+    private Locals.Place atGate(int e) {
+      return view.gate(vxy(pmap.edgeV[2 * e]), vxy(pmap.edgeV[2 * e + 1]), pmap.layer);
+    }
+
+    /**
+     * T97 ({@link #KEEP_FITS}): an arc of {@code w} that covers all the room the rules at a gate itself leave it there,
+     * on a gate it crosses before or after the arc, becomes the least that the gates at its vertex ask by their own rules.
+     * What the arc kept on the gates at its vertex is kept there by a point on each. {@code step}: per arc the step it
+     * was made at.
+     */
+    private void letThrough(int w, List<Step> steps, List<Making> arcs, IntList step) {
+      double mu = open == 0.0 ? 0.0 : wish;
+      for (int i = 0; i < arcs.size(); i++) {
+        Making m = arcs.get(i);
+        if (m.vertex < 0 || m.r <= 0.0) {
+          continue;
+        }
+        if (!shuts(w, m, steps, step.get(i), 1) && !shuts(w, m, steps, step.get(i) - 1, -1)) {
+          continue;
+        }
+        double least = m.r;
+        boolean room = true;
+        List<Making> points = new ArrayList<>();
+        IntList at = new IntList();
+        for (int s = step.get(i); s < steps.size(); s++) {
+          int e = steps.get(s).edge();
+          if (pmap.edgeKind[e] == PlanarMap.TERMINAL || pmap.edgeV[2 * e] != m.vertex && pmap.edgeV[2 * e + 1] != m.vertex) {
+            break;
+          }
+          int k = order.get(e).index(w);
+          double[] near = keepBy(e, m.vertex, mu, true);
+          double[] nearO = keepBy(e, pmap.edgeV[2 * e] + pmap.edgeV[2 * e + 1] - m.vertex, mu, true);
+          for (int q = 0; q < near.length; q++) {
+            room &= near[q] + nearO[q] <= pmap.edgeLen[e];
+          }
+          least = Math.min(least, near[k]);
+          points.add(new Making(point(e, pmap.edgeV[2 * e] == m.vertex ? keep(e, m.vertex)[k] : pmap.edgeLen[e] - keep(e, m.vertex)[k]),
+              0.0, m.left, -1, e, k, 0.0, false));
+          at.add(s);
+        }
+        if (!room || least >= m.r) {
+          continue; // (a gate that is overfull by its own rules: its wires would give way each by another bit)
+        }
+        m.r = least;
+        int to = i + 1;
+        for (int q = 0; q < points.size(); q++) {
+          Making a = points.get(q);
+          int e = a.e;
+          boolean first = pmap.edgeV[2 * e] == m.vertex;
+          double r = keep(e, m.vertex)[a.k];
+          if (r <= m.r) {
+            continue;
+          }
+          // (from point to point the wire runs straight, the arc bent out: by that much further, where there is room)
+          double chord = 0.0;
+          for (int o = Math.max(0, q - 1); o <= Math.min(points.size() - 1, q + 1); o++) {
+            chord = Math.max(chord, Math.hypot(points.get(o).x - a.x, points.get(o).y - a.y));
+          }
+          double out = chord >= 2.0 * r ? r : r + r - Math.sqrt(r * r - chord * chord / 4.0);
+// (never past what the gate's other end leaves: between a point and an arc that overlap there is no way)
+          out = Math.min(out, pmap.edgeLen[e] - keep(e, pmap.edgeV[2 * e] + pmap.edgeV[2 * e + 1] - m.vertex)[a.k] - 1e-6);
+          if (out <= m.r) {
+            continue;
+          }
+          while (to < arcs.size() && step.get(to) <= at.get(q)) {
+            to++;
+          }
+          arcs.add(to, new Making(point(e, first ? out : pmap.edgeLen[e] - out), 0.0, m.left, -1, e, a.k, 0.0, false));
+          step.insert(to, at.get(q));
+          to++;
+        }
+      }
+    }
+
+    /** Whether arc m covers all the room w has by a gate's own rules, on one of the gates from step {@code s} on as far as it reaches. */
+    private boolean shuts(int w, Making m, List<Step> steps, int s, int by) {
+      double mu = open == 0.0 ? 0.0 : wish;
+      for (; s >= 0 && s < steps.size(); s += by) {
+        int e = steps.get(s).edge();
+        if (pmap.edgeKind[e] == PlanarMap.TERMINAL) {
+          return false;
+        }
+        int u = pmap.edgeV[2 * e];
+        int v = pmap.edgeV[2 * e + 1];
+        int k = order.get(e).index(w);
+        double lo = keepBy(e, u, mu, true)[k];
+        double hi = pmap.edgeLen[e] - keepBy(e, v, mu, true)[k];
+        double[] a = point(e, u == m.vertex ? hi : lo);
+        double[] b = point(e, v == m.vertex ? lo : hi);
+        boolean aIn = Math.hypot(a[0] - m.x, a[1] - m.y) < m.r - KEEP_OVER;
+        boolean bIn = Math.hypot(b[0] - m.x, b[1] - m.y) < m.r - KEEP_OVER;
+        if (aIn && bIn && lo <= hi) {
+          return true;
+        }
+        if (!aIn && !bIn && u != m.vertex && v != m.vertex) {
+          return false; // (past its reach)
+        }
+      }
+      return false;
+    }
+
+    /** What the wires of gate e keep from {@code vertex} by the rules at the gate itself ({@code only}), or within reach of the vertex. */
+    private double[] keepBy(int e, int vertex, double mu, boolean only) {
       double[] got;
       {
         IntList gate = order.get(e);
@@ -533,11 +670,11 @@ public final class Relax {
         Sites.Keep vk = viaKeep.get(vertex);
         double via = vk == null ? 0.0 : vk.keep();
         int net = vk == null ? -1 : vk.net();
-        Locals.Place p = view == null ? null : place(vertex);
+        Locals.Place p = view == null ? null : only ? atGate(e) : place(vertex);
         // (between two pads of its net a wire keeps nothing from either: PlanarMap.gapNet)
         boolean free = n > 0 && pmap.gapNet(e) >= 0 && pmap.gapNet(e) == wireNet.get(row[0]);
         double[] out = keep(row, vertex, via, net, p, free, mu);
-        if (view != null) {
+        if (view != null && !only) {
           // A wire that keeps r from the vertex runs up to r away from it, and other rules may hold
           // there than at the vertex (a via at the edge of a part's courtyard, the wires round its
           // far side): what the wires keep must do wherever within that they may be.
@@ -674,9 +811,13 @@ public final class Relax {
     List<Disc> sleeve(int w) {
       List<Step> steps = state.wirePath.get(w);
       List<Making> out = new ArrayList<>();
+      IntList madeAt = new IntList(); // (the step each was made at)
       int[] was = {-1, -1};
       int[] at = {-1, -1};
       for (int i = 0; i < steps.size(); i++) {
+        while (madeAt.size() < out.size()) {
+          madeAt.add(i - 1);
+        }
         int e = steps.get(i).edge();
         int t = steps.get(i).tri();
         int u = pmap.edgeV[2 * e];
@@ -765,6 +906,12 @@ public final class Relax {
           }
         }
         was = now;
+      }
+      while (madeAt.size() < out.size()) {
+        madeAt.add(steps.size() - 1);
+      }
+      if (KEEP_FITS && view != null) {
+        letThrough(w, steps, out, madeAt);
       }
       List<Disc> discs = new ArrayList<>(out.size());
       for (int i = 0; i < out.size(); i++) {
@@ -2162,6 +2309,7 @@ public final class Relax {
       CORRIDOR_CTX.set(new Object[] {state, board});
       java.util.Arrays.fill(CORRIDOR_COUNT.get(), 0L);
     }
+    List<Map<Integer, List<double[]>>> drawn = new ArrayList<>(); // (MEND_PLACES: every round's)
     Map<Integer, List<double[]>> lastLines = null;
     List<Drc.Violation> lastViolations = null;
     for (int round = 0; round < repairRounds + 1; round++) {
@@ -2220,6 +2368,9 @@ public final class Relax {
       double compensated = 0.0;
       for (Drc.Violation v : violations) {
         compensated += v.required - v.distance;
+      }
+      if (MEND_PLACES) {
+        drawn.add(lines);
       }
       double sum = compensated;
       if (bestLines == null
@@ -2305,10 +2456,82 @@ public final class Relax {
           .append(" by gate-not-crossed ").append(cc[4]).append(" (with wires ").append(cc[8]).append(" empty ").append(cc[9])
           .append(") gate-beyond ").append(cc[5]).append(" copper ").append(cc[6]).append(" fit-if-nothing-kept ").append(cc[7]);
     }
+    if (MEND_PLACES && drawn.size() > 1 && !bestViolations.isEmpty()) {
+      Map<Integer, List<double[]>> put = byPlace(board, bestLines, bestViolations, bestRound, drawn, wireNet, pmap.layer);
+      List<Drc.Violation> left = put == null ? null : Drc.check(board, put, wireNet, pmap.layer);
+      if (left != null && left.size() < bestCount) {
+        bestLines = put;
+        bestViolations = left;
+      }
+    }
     if (WHY && !bestViolations.isEmpty()) {
       why(state, cuts, lastLines, lastViolations, bestRound, rounds, perRound.toString());
     }
     return new Realized(bestLines, bestViolations, wireNet);
+  }
+
+  /**
+   * T97 trial ({@code -Dwe.x.mendPlaces}, off): what a layer's repair rounds mended is kept place by place. A round
+   * mends some places and makes others worse, and the round with the fewest violations over the whole layer, the one
+   * kept, is mostly the first drawing: with it on, the traces of each violation left in that round are taken from
+   * another round where they, and those then in their way, have fewer ({@link #byPlace}).
+   */
+  static final boolean MEND_PLACES = Boolean.getBoolean("we.x.mendPlaces");
+
+  /** With {@link #MEND_PLACES}: the most traces taken from another round together. */
+  static final int MOST_TOGETHER = 12;
+
+  /** The traces of {@code best} with those of its violations taken from other rounds where that leaves fewer; null if none was. */
+  private static Map<Integer, List<double[]>> byPlace(
+      Board board, Map<Integer, List<double[]>> best, List<Drc.Violation> violations, int bestRound,
+      List<Map<Integer, List<double[]>>> drawn, Map<Integer, Integer> wireNet, int layer) {
+    Map<Integer, List<double[]>> now = new LinkedHashMap<>(best);
+    Drc.Live live = new Drc.Live(board, now, wireNet, layer, Drc.fixed(board, layer));
+    boolean any = false;
+    for (Drc.Violation v : violations) {
+      Set<Integer> its = new java.util.TreeSet<>();
+      for (int w : v.wires) {
+        its.add(w);
+      }
+      if (live.check(its).isEmpty()) {
+        continue; // (gone with one before it)
+      }
+      boolean done = false;
+      for (int r = 0; r < drawn.size() && !done; r++) {
+        if (r == bestRound) {
+          continue;
+        }
+        Map<Integer, List<double[]>> there = drawn.get(r);
+        Set<Integer> take = new java.util.TreeSet<>(its);
+        while (take.size() <= MOST_TOGETHER) {
+          int had = live.check(take).size();
+          Map<Integer, List<double[]>> old = new HashMap<>();
+          for (int w : take) {
+            List<double[]> l = there.get(w);
+            if (l != null) {
+              old.put(w, now.put(w, l));
+            }
+          }
+          List<Drc.Violation> then = live.check(take);
+          if (then.size() < had) {
+            any = true;
+            done = true;
+            break;
+          }
+          now.putAll(old);
+          int size = take.size();
+          for (Drc.Violation x : then) {
+            for (int w : x.wires) {
+              take.add(w);
+            }
+          }
+          if (take.size() == size) {
+            break; // (nothing else in the way: this round is no better there)
+          }
+        }
+      }
+    }
+    return any ? now : null;
   }
 
   /** T9 measurement ({@code -Dwe.t1.relaxWhy}): why the repair left what it left. */
@@ -2587,7 +2810,9 @@ public final class Relax {
       double ex = pmap.vx[b] - pmap.vx[a];
       double ey = pmap.vy[b] - pmap.vy[a];
       double sin = Math.abs(dx * ey - dy * ex) / Geo.hypot(ex, ey);
-      double cap = Math.min(r, best - keep / Math.max(sin, 0.25));
+      double cap = CAP_PIECE
+          ? Math.min(r, firstMax(best - keep / Math.max(sin, 0.25), upTo(cx, cy, dx, dy, dist, best, keep, pmap.vx[a], pmap.vy[a], pmap.vx[b], pmap.vy[b])))
+          : Math.min(r, best - keep / Math.max(sin, 0.25));
       if (cap <= dist + 1e-6) {
         // why: 4 gate not crossed, 5 gate crossed beyond the way, 6 copper; 7 fits with nothing kept
         long[] cc = CORRIDOR_COUNT.get();
@@ -2610,6 +2835,43 @@ public final class Relax {
       return cap;
     }
     return r;
+  }
+
+  /**
+   * T97 trial ({@code -Dwe.x.capPiece}, off): how far a trace can be moved towards a side of its corridor is reckoned to
+   * the side itself, from corner to corner, not to the line it lies on: past the corner of a via's copper that the trace
+   * goes by at a slant there is more room than the line has.
+   */
+  static final boolean CAP_PIECE = Boolean.getBoolean("we.x.capPiece");
+
+  /**
+   * How far along the ray from (cx, cy) a point keeps {@code keep} from the piece a-b, which the ray meets at {@code
+   * hit}; {@code from} where it is nearer than that already. (On the way there the distance only gets less.)
+   */
+  static double upTo(double cx, double cy, double dx, double dy, double from, double hit, double keep, double ax, double ay, double bx, double by) {
+    double lo = from;
+    double hi = hit;
+    if (pieceAway(cx + lo * dx, cy + lo * dy, ax, ay, bx, by) < keep) {
+      return from;
+    }
+    for (int i = 0; i < 40; i++) {
+      double mid = (lo + hi) / 2.0;
+      if (pieceAway(cx + mid * dx, cy + mid * dy, ax, ay, bx, by) >= keep) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
+  }
+
+  /** The distance from (x, y) to the piece a-b. */
+  private static double pieceAway(double x, double y, double ax, double ay, double bx, double by) {
+    double ex = bx - ax;
+    double ey = by - ay;
+    double n2 = ex * ex + ey * ey;
+    double q = n2 == 0.0 ? 0.0 : firstMin(1.0, firstMax(0.0, ((x - ax) * ex + (y - ay) * ey) / n2));
+    return Geo.hypot(x - ax - q * ex, y - ay - q * ey);
   }
 
   /** Where the ray from (cx, cy) along (dx, dy) meets segment a-b, as distance along the ray; -1 if not. */
@@ -2675,6 +2937,20 @@ public final class Relax {
    * that come within it, and never gives a wire a disc on the other side of one it has there.
    */
   public static final boolean CUT_CAP = Boolean.getBoolean("we.t1.cutCap");
+
+  /**
+   * T97 trial ({@code -Dwe.x.keepFits}, off): at a gate that has no room for what its wires keep from its ends by the
+   * widest rule within reach of them, but has it by the rules at the gate itself (what its capacity counts), they keep
+   * the second. A net that is narrowed near a pad and wide a little further on is held as if it were wide on the gate
+   * beside the pad too, and the trace next to it is drawn over the pads.
+   */
+  static final boolean KEEP_FITS = Boolean.getBoolean("we.x.keepFits");
+
+  /**
+   * mm: by how much what is kept must be more than there is room for before {@link #KEEP_FITS} gives way. Less than
+   * that, half the narrowest trace, the wire is still drawn beside what it is held from, not over it.
+   */
+  static final double KEEP_OVER = 0.05;
 
   /**
    * T9 experiment ({@code -Dwe.t9.cutOpposite}): a disc the repair gives a wire is made no larger

@@ -282,11 +282,14 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.viaWideEnd` | on | default | [widths](widths/index.md#we-viawideend) |
 | `we.widen` | on | default | [widths](widths/index.md#we-widen) |
 | `we.wideNarrow` | 0 | knob | [widths](widths/index.md#we-widenarrow) |
+| `we.x.capPiece` | off | candidate | [drawing](drawing/index.md#we-x-mendplaces) |
 | `we.x.catchUp` | on | default | [routing](routing/index.md#we-x-catchup) |
 | `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |
 | `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |
+| `we.x.mendPlaces` | off | candidate | [drawing](drawing/index.md#we-x-mendplaces) |
 | `we.x.paths` | on | default | [routing](routing/index.md#we-x-paths) |
 | `we.x.readable` | off | candidate | [routing](routing/index.md#we-x-readable) |
+| `we.x.keepFits` | off | candidate | [drawing](drawing/index.md#we-x-keepfits) |
 | `we.x.repNeg` | `always` | candidate | [drawing](drawing/index.md#we-x-repneg) |
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
