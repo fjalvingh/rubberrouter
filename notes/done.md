@@ -1100,4 +1100,15 @@ judged on them and not fitted to them; the safety net makes a fault show before 
 
 `we.viaRoom`, the default since 2026-12-29 (0b55a1e): the search counts the room beside a via as the laying does. Level at the end (1303 open for 1305 over the variants of ten mainboards); its check a word a triangle, -3.2 % of processor time on the one
 seed measured. Several seeds were not measured: the figure decides nothing, and the next mainboard runs show the time by themselves. Journal, 2026-12-29, 19:40 and 19:50.
-Seen beside it, open and not begun: km11g-small's J1-AC2 (GND) is cut off from the fill in some runs, with T94 and without.
+Seen beside it: km11g-small's J1-AC2, now T100.
+
+## T78. End areas at an upright fine-pitch chip make the router crawl
+
+- **What:** a chip with fine pins standing upright gives every net an end area of its own, all nearly the same ring round the chip: rp2040-devboard with U1 turned upright
+  did not finish. A turned pad is measured by its upright box, so the bench's board, whose U1 stands at 45 degrees, has no end areas and does not show it.
+- **Now:** in `main` since 2026-12-25, two switches: `we.ends.toNeck` (a part most of whose pads are only pinched gets no end areas, the neck inside its courtyard does it;
+  **the default since 2026-12-26**) and `we.ends.shared` (nets whose areas are nearly the same share one; off). The cutting of traces by an area's outline, which took the time, is mended for every board. A pad measured by
+  its own width was tried and taken out (`tried.md`).
+- **Done 2026-12-29** (both switches the default; the turned board 21 s where it was not done in 12 minutes): `ends.shared`: the mainboard with it on against the baseline at the same jar (chatelet, `rr-t78/mb.sh` and `rr-t43/runs-base`): three seeds are in (KiCad 37 open on both sides, per variant 388 for 472, 8 % less computing); cparti over three seeds is a draw. **The default since 2026-12-26** (the user).
+  And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly. Mended with its test (set 1, 2026-12-28); it changes one area on the mainboard (the user, 2026-12-28: a fix for a true defect must go in, its consequences are considered when they occur).
+- **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
