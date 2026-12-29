@@ -903,7 +903,8 @@ public final class Kernel {
           continue;
         }
         // (sd, sa, sb are the sides in roomy's order, to the bit: the same squares under the root)
-        if (gates != null ? !gates.holds(t, x, y) : !roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb, vKeep)) {
+        // (the room at the gates, which costs more, after the distance from the vias)
+        if (gates == null && !roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb, vKeep)) {
           continue;
         }
         boolean free = true;
@@ -934,7 +935,7 @@ public final class Kernel {
             break;
           }
         }
-        if (free) {
+        if (free && (gates == null || gates.holds(t, x, y))) {
           px[n] = x;
           py[n] = y;
           cost[n] = c;

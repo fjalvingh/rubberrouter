@@ -35,12 +35,15 @@ public final class ViaRoom {
 
   private final double[] load = new double[3];
 
-  /** The place {@link #needs} was last asked of, with the corner's base; the room of its first wire and of each. */
-  private Locals.Place asked;
+  /** What is known of the points asked before, null: nothing is kept. */
+  private final Spot[] spots;
 
+  /** What {@link #coef} last gave, and what for: the place, the corner's base and what the map leaves open there. */
+  private Coef asked;
+
+  private Locals.Place askedAt;
   private double askedBase;
-  private double first;
-  private double each;
+  private double askedOff;
 
   /** {@code keep}: the via's keep-off; {@code least}: how far the point is from the triangle's edges at least. */
   public ViaRoom(PlanarMap pmap, TopoState state, int net, double keep, double least) {
@@ -52,6 +55,7 @@ public final class ViaRoom {
     this.mine = keep - Sites.atRule(pmap) + Sites.SITE_RADIUS;
     this.vKeep = Sites.vertexKeep(pmap);
     this.nets = pmap.vertexNets();
+    this.spots = pmap.spots();
   }
 
   /** {@link #holds} of each point in its triangle. */
@@ -63,8 +67,169 @@ public final class ViaRoom {
     return out;
   }
 
+  /** What a gate needs at a place for a load of w wires: w times each less first. */
+  private record Coef(double each, double first) {}
+
+  /**
+   * What is known of a point asked of, whatever the wires and the net: what its gates need for a load, and up to what need
+   * they are known to hold, as far as that was asked. The same points are asked again and again (four of five on a large
+   * board), and the local rules there and the way to the copper are most of the work. Threads and copies of the map share
+   * a table of them without a lock: a spot says itself what it is of, and each figure written later stands alone and is
+   * true whoever wrote it last (0: not known, or not seen yet by another thread).
+   */
+  static final class Spot {
+    final double x;
+    final double y;
+
+    /** The corners. */
+    final int a;
+    final int b;
+    final int c;
+
+    /** Bit k: corner k is a via site's; 8: the point is too near an edge. */
+    final int kind;
+
+    /** Where the corners stand, if one is a via site's: those come and go, the copper's do not (else null). */
+    private final double[] at;
+
+    /** By corner: what its gate needs (for one point always the same). */
+    private Coef coef0;
+    private Coef coef1;
+    private Coef coef2;
+
+    /** By corner of copper: the gate holds for a need of this much, and does not for one of this much. */
+    private double ok0;
+    private double no0;
+    private double ok1;
+    private double no1;
+    private double ok2;
+    private double no2;
+
+    Spot(PlanarMap m, int t, double x, double y, int kind) {
+      a = m.triV[3 * t];
+      b = m.triV[3 * t + 1];
+      c = m.triV[3 * t + 2];
+      at = (kind & 7) == 0 ? null : new double[] {m.vx[a], m.vy[a], m.vx[b], m.vy[b], m.vx[c], m.vy[c]};
+      this.x = x;
+      this.y = y;
+      this.kind = kind;
+    }
+
+    /** Whether the corners still stand where they stood. */
+    boolean stands(double[] vx, double[] vy) {
+      return at == null || at[0] == vx[a] && at[1] == vy[a] && at[2] == vx[b] && at[3] == vy[b] && at[4] == vx[c] && at[5] == vy[c];
+    }
+
+    Coef coef(int k) {
+      return k == 0 ? coef0 : k == 1 ? coef1 : coef2;
+    }
+
+    void coef(int k, Coef c) {
+      if (k == 0) {
+        coef0 = c;
+      } else if (k == 1) {
+        coef1 = c;
+      } else {
+        coef2 = c;
+      }
+    }
+
+    double ok(int k) {
+      return k == 0 ? ok0 : k == 1 ? ok1 : ok2;
+    }
+
+    double no(int k) {
+      return k == 0 ? no0 : k == 1 ? no1 : no2;
+    }
+
+    /** The gate at corner k was found to hold, or not, for a need of so much. */
+    void found(int k, double need, boolean holds) {
+      if (holds) {
+        if (k == 0) {
+          ok0 = need;
+        } else if (k == 1) {
+          ok1 = need;
+        } else {
+          ok2 = need;
+        }
+      } else {
+        if (k == 0) {
+          no0 = need;
+        } else if (k == 1) {
+          no1 = need;
+        } else {
+          no2 = need;
+        }
+      }
+    }
+  }
+
+  /** The table for a map of so many triangles: some fifty places to a triangle (the variants of a race share it), and at most two million. */
+  static Spot[] spots(int triangles) {
+    return new Spot[Math.min(1 << 21, Integer.highestOneBit(Math.max(triangles, 128)) << 6)];
+  }
+
   /** Whether a via at x y, in triangle t, has every gate to the triangle's corners within its capacity. */
   public boolean holds(int t, double x, double y) {
+    if (spots == null) {
+      return reckoned(t, x, y);
+    }
+    int a = pmap.triV[3 * t];
+    int b = pmap.triV[3 * t + 1];
+    int c = pmap.triV[3 * t + 2];
+    double[] vx = pmap.vx;
+    double[] vy = pmap.vy;
+    int sites = (vKeep[a] > 0.0 ? 1 : 0) | (vKeep[b] > 0.0 ? 2 : 0) | (vKeep[c] > 0.0 ? 4 : 0);
+    // (the triangle too: the variants of a race have different triangles round one point)
+    long h = Double.doubleToLongBits(x) * 0x9E3779B97F4A7C15L + Double.doubleToLongBits(y) * 0xBF58476D1CE4E5B9L + ((a * 31L + b) * 0x100000001B3L + c) * 0xC2B2AE3D27D4EB4FL;
+    int slot = (int) ((h ^ (h >>> 32)) * 0x94D049BB133111EBL >>> 40) & (spots.length - 1);
+    Spot s = spots[slot];
+    if (s == null || s.x != x || s.y != y || s.a != a || s.b != b || s.c != c || (s.kind & 7) != sites
+        || !s.stands(vx, vy)) {
+      s = new Spot(pmap, t, x, y, nearEdge(t, x, y) ? sites | 8 : sites);
+      spots[slot] = s;
+    }
+    if ((s.kind & 8) != 0) {
+      return false;
+    }
+    if (of != t) {
+      loads(t);
+    }
+    return corner(s, 0, a, x, y) && corner(s, 1, b, x, y) && corner(s, 2, c, x, y);
+  }
+
+  /** {@link #reckoned}'s test of corner k, vertex a, with what is known of the point. */
+  private boolean corner(Spot s, int k, int a, double x, double y) {
+    if (load[k] < 0.0) {
+      return true;
+    }
+    Coef c = s.coef(k);
+    if (c == null) {
+      c = coef(a, x, y, pmap.view == null ? null : pmap.view.at(x, y, pmap.layer));
+      s.coef(k, c);
+    }
+    double need = load[k] * c.each - c.first + mine + vKeep[a];
+    boolean copper = (s.kind & 1 << k) == 0;
+    if (copper) {
+      if (need <= s.ok(k)) {
+        return true; // (as it is for a need of nothing)
+      }
+      double no = s.no(k);
+      if (no > 0.0 && need >= no) {
+        return false;
+      }
+    }
+    double dx = pmap.vx[a] - x;
+    double dy = pmap.vy[a] - y;
+    boolean holds = !(dx * dx + dy * dy < need * need && need > 0.0) && clear(a, x, y, need - Sites.SITE_RADIUS);
+    if (copper) {
+      s.found(k, need, holds);
+    }
+    return holds;
+  }
+
+  /** Whether x y is nearer than {@link #least} to an edge of triangle t. */
+  private boolean nearEdge(int t, double x, double y) {
     double[] vx = pmap.vx;
     double[] vy = pmap.vy;
     int[] triV = pmap.triV;
@@ -74,15 +239,32 @@ public final class ViaRoom {
       double ex = vx[b] - vx[a];
       double ey = vy[b] - vy[a];
       if ((ex * (y - vy[a]) - ey * (x - vx[a])) / Math.max(Math.sqrt(ex * ex + ey * ey), 1e-12) < least) {
-        return false;
+        return true;
       }
     }
+    return false;
+  }
+
+  /** {@link #load} of triangle t. */
+  private void loads(int t) {
+    int[] triV = pmap.triV;
+    for (int k = 0; k < 3; k++) {
+      int cnt = state.corner[3 * t + k];
+      load[k] = cnt == 0 && !(net >= 0 && nets[triV[3 * t + k]] == net) ? 0.0 : state.tallyCut(pmap.triE[3 * t + (k + 2) % 3], triV[3 * t + k], cnt, net);
+    }
+    of = t;
+  }
+
+  /** {@link #holds} without what is kept: what the kept figures stand for, and what says it where they cannot. */
+  public boolean reckoned(int t, double x, double y) {
+    if (nearEdge(t, x, y)) {
+      return false;
+    }
+    double[] vx = pmap.vx;
+    double[] vy = pmap.vy;
+    int[] triV = pmap.triV;
     if (of != t) {
-      for (int k = 0; k < 3; k++) {
-        int cnt = state.corner[3 * t + k];
-        load[k] = cnt == 0 && !(net >= 0 && nets[triV[3 * t + k]] == net) ? 0.0 : state.tallyCut(pmap.triE[3 * t + (k + 2) % 3], triV[3 * t + k], cnt, net);
-      }
-      of = t;
+      loads(t);
     }
     Locals.Place here = pmap.view == null ? null : pmap.view.at(x, y, pmap.layer);
     for (int k = 0; k < 3; k++) {
@@ -90,7 +272,8 @@ public final class ViaRoom {
         continue; // (its net's own wires, between two pieces of its net's copper)
       }
       int a = triV[3 * t + k];
-      double need = needs(a, x, y, here, load[k]) + mine + vKeep[a];
+      Coef c = coef(a, x, y, here);
+      double need = load[k] * c.each - c.first + mine + vKeep[a];
       double dx = vx[a] - x;
       double dy = vy[a] - y;
       if (dx * dx + dy * dy < need * need && need > 0.0) {
@@ -103,25 +286,29 @@ public final class ViaRoom {
     return true;
   }
 
-  /** The width, less the keep-offs at its ends, that a gate from corner a to a via at x y has to have for this load. */
-  private double needs(int a, double x, double y, Locals.Place here, double load) {
+  /** What the gate from corner a to a via at x y needs of width, less the keep-offs at its ends, for its load. */
+  private Coef coef(int a, double x, double y, Locals.Place here) {
     boolean site = vKeep[a] > 0.0; // (awake or asleep: a vertex of no site has nothing)
     double off = pmap.open != 0.0 && !site && pmap.vObs[a] >= 0 ? pmap.open - PlanarMap.SNAP : 0.0; // (PlanarMap.atRule: the via awake)
     if (pmap.view == null) {
-      return (load - 1.0) * pmap.pitch + off;
+      if (asked == null || askedOff != off) {
+        asked = new Coef(pmap.pitch, pmap.pitch - off);
+        askedOff = off;
+      }
+      return asked;
     }
     Locals.View view = pmap.view;
     Locals.Place place = view.gate(pmap.vx[a], pmap.vy[a], site ? view.at(pmap.vx[a], pmap.vy[a], pmap.layer) : pmap.placeOf(a), x, y, here, pmap.layer);
     double base = pmap.vBase == null ? Double.NaN : pmap.vBase[a];
     // (what the place gives is asked of the view once for the same place and base after one another, as they mostly are)
-    if (asked == null || !asked.equals(place) || Double.compare(base, askedBase) != 0) {
+    if (asked == null || !askedAt.equals(place) || Double.compare(base, askedBase) != 0 || askedOff != off) {
       double via = pmap.vBase == null ? Double.NaN : pmap.siteBase;
-      first = -view.widthFor(0.0, place, pmap.pitch, base, via);
-      each = view.scale(place) * pmap.pitch;
-      asked = place;
+      asked = new Coef(view.scale(place) * pmap.pitch, -view.widthFor(0.0, place, pmap.pitch, base, via) - off);
+      askedAt = place;
       askedBase = base;
+      askedOff = off;
     }
-    return load * each - first + off;
+    return asked;
   }
 
   /** Whether the copper corner a is of is nowhere nearer to x y than {@code far}. */
@@ -133,19 +320,22 @@ public final class ViaRoom {
       Site site = pmap.siteOfVertex.get(a); // (no more than the hole's radius about its middle)
       return Geo.hypot(site.centre[0] - x, site.centre[1] - y) - Sites.SITE_RADIUS >= far;
     }
-    int[] at = pmap.ringAt;
-    int pos = at != null && a < at.length ? at[a] : NOWHERE;
+    int pos = place(a);
     if (pos != NOWHERE) {
-      double[] ring = pmap.ring(pmap.vObs[a]);
-      if (pos == 0) {
-        pos = position(ring, pmap.vx[a], pmap.vy[a]);
-        at[a] = pos;
-      }
-      if (pos != NOWHERE) {
-        return walk(ring, pos - 1, x, y) >= far * far;
-      }
+      return walk(pmap.ring(pmap.vObs[a]), pos - 1, x, y) >= far * far;
     }
     return pmap.outline(pmap.vObs[a]).clear(x, y, far);
+  }
+
+  /** Where corner a stands in the convex outline it is of, + 1, or {@link #NOWHERE}. */
+  private int place(int a) {
+    int[] at = pmap.ringAt;
+    int pos = at != null && a < at.length ? at[a] : NOWHERE;
+    if (pos == 0) {
+      pos = position(pmap.ring(pmap.vObs[a]), pmap.vx[a], pmap.vy[a]);
+      at[a] = pos;
+    }
+    return pos;
   }
 
   /**
@@ -188,23 +378,27 @@ public final class ViaRoom {
 
     /** Whether it is nowhere nearer to x y than {@code far}. */
     boolean clear(double x, double y, double far) {
-      if (least != null && x >= x0 && y >= y0) {
-        int i = (int) ((x - x0) / cell);
-        int j = (int) ((y - y0) / cell);
-        if (i < nx && j < ny) {
-          float bound = least[i * ny + j];
-          if (bound == 0.0f) {
-            // (the middle's distance less half the cell's diagonal, and a hair for the rounding to float)
-            double d = Math.sqrt(near2(chunks, x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell)) - 0.7072 * cell - 1e-4;
-            bound = d > 0.0 ? (float) d : -1.0f;
-            least[i * ny + j] = bound;
-          }
-          if (bound - 1e-5 >= far) {
-            return true;
-          }
-        }
+      return bound(x, y) - 1e-5 >= far || ViaRoom.clear(chunks, x, y, far * far);
+    }
+
+    /** What it is off at the least everywhere in the cell of x y (negative: not known). */
+    private double bound(double x, double y) {
+      if (least == null || !(x >= x0) || !(y >= y0)) {
+        return -1.0;
       }
-      return ViaRoom.clear(chunks, x, y, far * far);
+      int i = (int) ((x - x0) / cell);
+      int j = (int) ((y - y0) / cell);
+      if (i >= nx || j >= ny) {
+        return -1.0;
+      }
+      float bound = least[i * ny + j];
+      if (bound == 0.0f) {
+        // (the middle's distance less half the cell's diagonal, and a hair for the rounding to float)
+        double d = Math.sqrt(near2(chunks, x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell)) - 0.7072 * cell - 1e-4;
+        bound = d > 0.0 ? (float) d : -1.0f;
+        least[i * ny + j] = bound;
+      }
+      return bound;
     }
   }
 

@@ -41,6 +41,9 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
 | [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
 | [T85](#t85) | 2026-12-26 | A place left with fewer vias than its width asks is told: a warning a place in the report and the notes |
+| T63 | 2026-12-29 | A net's vias keep their own clearance, not the widest class's, and a via's place is judged exactly (T18's): `we.ownClearance`, `.vias`, `we.viaPoints.exact`, the default. Five mainboards 596 open for 707, KiCad 38 for 43; the journal, 2026-12-28 and 29, 01:18. What is left: ulx3s (T99) |
+| T96 | 2026-12-29 | Every raced variant's open connections in the dump, with the rule broken, the place and the gap: `stats.race[].left`, `tools/open_tally.py` |
+| T98 | 2026-12-29 | A custom rule's area begins where KiCad has it begin, 0.5 um in, a courtyard 5 um: `we.areaEdge`, the default; the journal, 2026-12-29, 02:50 to 05:25 |
 
 ### T1
 
@@ -1061,3 +1064,33 @@ judged on them and not fitted to them; the safety net makes a fault show before 
    after that; T34 later (the user, 2026-12-15); T10, T8b and T23 parked; T59 (the plugin on Windows and macOS)
    not for now, the community's; in T8 Glasgow's J6, `pairs.neck`,
    Bank C's Vin and a sweep of the price parked.
+
+## T94, the earlier notes (moved from `todo.md`, 2026-12-29)
+
+- **What:** most plans that are refused are refused for "no room beside the via" (59 % on a lone mainboard variant, 74 % on the bench): `Kernel.roomy` counts the new via's keep-off at a corner of its triangle, not that of a
+  via standing there, which `Sites.capacityOf` does take off. Planning again after a refusal is 20 % of a lone mainboard variant's time. Found by the performance session (F4, 2026-12-27), which has it in hand.
+- **Now:** a trial, `we.x.viaKeeps` (off, that session's working tree). One run each: stm32h7 all routed for 2 open, refusals a third, 182 s for 326; km11g-big all routed both, 12 more vias. The perturbed bench: 13 runs more
+  routed, 85 the same, 10 fewer, fewer vias on most boards, no violation. Three mainboards: KiCad 12, 12, 9 open for
+  7, 3, 9, per variant 140, 123, 116 (379) for 127, 109, 165 (401); one `skew_out_of_range` error at seeds 0 and 4, which the baseline has not. Seeds 0 and 4 again with the pairs' stage left as it is: 9 of 9 pairs, no error, 15 and 12 open, per variant 137 and 148; seeds 1 and 2: 11 and 12 open, per variant 129 and 147. **Five seeds: per variant 684 for 695, no difference; but KiCad 15, 11, 12, 12, 12 open (62) for 7, 14, 8, 3, 9 (41):** its variants lie closer together and none is under 11,
+  where the baseline has 3, 7, 8 and 9. Not shown to be more than chance, not to be ignored. **Not proposed.**
+  **Where it goes:** after the negotiation fewer connections are open (1195 for 1358 over the forty variants) but more gates are over-full (5795 for 5103): by the key it judges by it ends worse on every seed (7746 for 7109). The settling takes the overfill
+  out and ends level (766 for 779). Its time: the walls were read against an older jar and say nothing; lone variants of one jar 20 and 6 % fewer
+  instructions, and 9 % more, at seeds 3, 4 and 1. A second trial that foresees more refusals, `we.x.viaSpokes`, showed no gain (within what the bench swings by itself: 11 more, 80 the same, 17 fewer;
+  ulx3s 70 open for 62): it takes away via points the commit would have taken.
+  **The whole correction** (`we.x.viaRoom`, off, 2026-12-28, `../rr-t94`): the search reckons the gates as the commit does, load, nearer copper and local rules; checked by vias made in the middle of three boards' routing: none offered that does not hold. Its five mainboards: KiCad 54 open for 43, per variant 738 for 707 (t 0.6): no difference shown. It took about 40 % more processor time: the check itself, mostly repeated questions (not the 7 % said first). Mended: the same bytes, 36 568 s to 29 453 s at seed 4 on pere.
+- **Next:** the user's word on the commit and on the default (a proper name then, `we.x.viaKeeps` out). Then T63 with T18's `we.viaPoints.exact`.
+- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`, F4.
+
+## T63, the earlier notes (moved from `todo.md`, 2026-12-29)
+
+- **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
+  1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
+- **Now:** built, in `main`; cm5io over six seeds a clear gain, most with `.vias`; at today's `main` 43 open to 7 (2026-12-26). **The mainboard, seeds 0, 3 and 4 against the baseline of
+  2026-12-27** (2026-12-28, 9 of 9 pairs and no KiCad error on all): over the variants 387 with `ownClearance`, 397 with both, 401 without; KiCad's count of the best variant 12, 8, 6 (26) and 10, 11, 9 (30) for 7, 3, 9 (19).
+  After the negotiation the key it judges by is 15 and 17 % lower (3642 and 3561 for 4295), better on every seed. So level over the variants. **The best variant is not only luck with both switches:** with
+  the three older mainboards (2026-12-24: 15, 15, 14 for 11, 13, 13) it is worse in five of six and level in one, 3 more a board (t 2.6); `ownClearance` alone 5, 5 and -3. Why the best variant loses while the sum does not is not known.
+  **The proof** (2026-12-28, every asked via point against the rule itself): of the points where a via holds, today's search can use 35 % on cm5io, 76 % with `ownClearance`, 87 % with both; on the mainboard 73, 79 and 81 %. The suite passes with either.
+  **Mended and complete** (2026-12-28, `../rr-t63v`, branch `t63-room`, not committed): the region of a via where local rules hold is reckoned from the copper itself (`geom.ViaRegion`), T18's exact points in it, out of the pairs' stage. **Five mainboards: 596 open for 707 over the variants, KiCad 38 for 43, no error, 8 % more
+  processor time.** Suite passes on and off; the bench nothing new to KiCad.
+- **Next:** the user's word on the commit and on the default (proper names, T18's switch with it).
+- **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 16:31, 21:39; `20-days-from-2026-12-26.md` 22:50, 22:53; `cite:rr-night/runs/night`.
