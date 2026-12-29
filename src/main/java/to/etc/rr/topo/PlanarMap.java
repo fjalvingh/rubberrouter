@@ -131,6 +131,64 @@ public final class PlanarMap {
 
   public FreeSpace freeSpace;
 
+  /** What {@link #outline} has worked out, by obstacle; the board's own copper only, which no copy of the map changes: they share it. */
+  private Map<Integer, ViaRoom.Outline> outlines = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** What {@link ViaRoom} keeps of the points it was asked of; shared as {@link #outlines} is, every entry says what it is of. */
+  private ViaRoom.Spot[] spots;
+
+  /** {@link #spots}; null: nothing is kept. */
+  ViaRoom.Spot[] spots() {
+    return spots;
+  }
+
+  /** From now on {@link ViaRoom} keeps what it finds of a point, for this map and the copies made of it. */
+  public void keepSpots() {
+    spots = ViaRoom.spots(numTriangles);
+  }
+
+  /** What {@link #placeOf} has worked out, by vertex; shared as {@link #outlines} is. */
+  private java.util.concurrent.atomic.AtomicReferenceArray<Locals.Place> places;
+
+  /** The local rules' place of vertex v ({@code view} is there), which is of no via site: those come and go. */
+  Locals.Place placeOf(int v) {
+    if (places == null || v >= places.length() || vObs[v] < 0) {
+      return view.at(vx[v], vy[v], layer);
+    }
+    Locals.Place got = places.get(v);
+    if (got == null) {
+      got = view.at(vx[v], vy[v], layer);
+      places.set(v, got);
+    }
+    return got;
+  }
+
+  /** By vertex, where it stands in its outline if that is convex ({@link ViaRoom}); shared as {@link #outlines} is. */
+  int[] ringAt;
+
+  private Map<Integer, double[]> rings = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** The outline of a piece of the board's copper if it is one convex ring, else an empty one. */
+  double[] ring(int obstacle) {
+    double[] got = rings.get(obstacle);
+    if (got == null) {
+      // (0 is the board's edge: the points are inside it)
+      got = obstacle == 0 || freeSpace == null ? new double[0] : ViaRoom.convex(freeSpace.obsGeom(), obstacle);
+      rings.put(obstacle, got);
+    }
+    return got;
+  }
+
+  /** The outline of a piece of the board's copper (not of a via site) as {@link ViaRoom} measures to it. */
+  ViaRoom.Outline outline(int obstacle) {
+    ViaRoom.Outline got = outlines.get(obstacle);
+    if (got == null) {
+      got = new ViaRoom.Outline(ViaRoom.chunks(freeSpace == null ? Map.of() : freeSpace.obsGeom(), obstacle));
+      outlines.put(obstacle, got);
+    }
+    return got;
+  }
+
   /** Base trace width + clearance. */
   public double pitch = 1.0;
 
@@ -341,6 +399,11 @@ public final class PlanarMap {
           new FreeSpace(freeSpace.free(), freeSpace.rings(), freeSpace.ringObs(), freeSpace.ringOwner(),
               new LinkedHashMap<>(freeSpace.obsGeom()), freeSpace.inflatedPads(), null);
     }
+    m.outlines = outlines;
+    m.spots = spots;
+    m.rings = rings;
+    m.ringAt = ringAt;
+    m.places = places;
     m.pitch = pitch;
     m.open = open;
     m.shift = shift;
@@ -487,6 +550,10 @@ public final class PlanarMap {
     pmap.view = board.rules.view(board.routedNets());
     pmap.open = board.rules.mapOpen();
     pmap.shift = board.rules.mapShift();
+    pmap.ringAt = new int[pmap.numVertices];
+    if (Boolean.getBoolean("we.x.viaRoom")) {
+      pmap.keepSpots();
+    }
     if (pmap.view != null && fs.bases() != null) {
       pmap.vBase = new double[pmap.vx.length];
       for (int v = 0; v < pmap.vBase.length; v++) {
@@ -501,6 +568,7 @@ public final class PlanarMap {
       }
     }
     if (pmap.view != null) {
+      pmap.places = new java.util.concurrent.atomic.AtomicReferenceArray<>(pmap.numVertices);
       pmap.edgeMix = new int[pmap.edgeLen.length];
       pmap.mixes.add(null);
       pmap.kindShare = new double[pmap.view.kinds()][];

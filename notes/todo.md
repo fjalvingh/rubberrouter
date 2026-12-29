@@ -4,20 +4,33 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T96**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T100**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
+- **Next: T97** (made the default), **T99** (ulx3s), at the head of group 1; T63, T96 and T98 are done (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T78** (its last point: `endZone`), **T68** (going), **T63** (its mainboards going, before T18's: the user, 2026-12-26), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
+| [1. In order](#1-in-order) | **T97, T99** (the user, 2026-12-29), then **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T63, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27), T94 (the room beside a via that is there, 2026-12-27) |
+| [3. No place set yet](#3-no-place-set-yet) | T94 (open point: why it does not help), T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
 ## 1. In order
+
+### T97. The connections the mainboard leaves open run after run
+- **What:** 25 connections are about half of all that stays open, several with the same figure at the same place every time: a mistake made again, not chance. Mended in the router, not for the board
+- **Now:** three faults of the drawing found by the first two (`EN_EXT`, `SD_QOD`) and mended: `we.x.keepFits`, `we.x.capPiece`, `we.x.mendPlaces`, committed off on `t97-keep` (fb2b67e). No gain shown in the count (684 open for 730, on top of T63 598 for 596). **To be the default** (the user, 2026-12-29)
+- **Next:** the two boards of `PairRoutingTest` made tighter, a test of each switch, proper names, the default. Then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`; `EN_EXT` with T63 on goes another way and breaks another rule
+- **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
+
+### T99. ulx3s with T63: worse, or chance?
+- **What:** KiCad counts 9 open for 7 with T63 on (one run). The user, 2026-12-29: finding out why "is important to at least investigate"
+- **Now:** it is `we.viaPoints.exact` alone (the two of `ownClearance` give the same session as before). Without T63 nine shaken runs give 5 to 10 open, 7.2 on average, so one 9 says little; the same nine with T63 run on chatelet (`rr-ulx`)
+- **Next:** those nine by KiCad; if worse, the cause. Apart from it: ball U1-H13 is shut in by four of the router's own plane vias, with T63 and without
+- **See:** the journal, 2026-12-29, 09:40
 
 ### T78. End areas at an upright fine-pitch chip make the router crawl
 
@@ -209,6 +222,12 @@ The order from before the review. Where these fall among group 1 is not set.
 
 ## 3. No place set yet
 
+### T94. The search does not count the room another via takes
+- **What:** most plans that are refused are refused for "no room beside the via": the search does not take off, at a corner of a triangle, what a via standing there keeps. Nothing wrong gets on the board by it, it is searching for nothing
+- **Now:** `we.x.viaRoom` counts it by the gate; committed with its faster check, off (the user, 2026-12-29). Five mainboards: no gain shown (738 open for 707, KiCad 54 for 43), about 13 % dearer (reckoned)
+- **Next:** why plans that are refused less often do not give a better board; not tried on top of T63
+- **See:** the journal, 2026-12-28; the earlier trial `we.x.viaKeeps` in `done.md`, "T94, the earlier notes"
+
 Open, but the agreed order does not name them.
 
 ### T80. Open connections that had a way, and pins left with nothing
@@ -369,20 +388,6 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   pairs ended 18 and 22 open: too noisy), to see that it costs no connections; then done.
 - **See:** `notes/18-review-3.md` 2026-12-23, "T62, the two causes".
 
-### T63. A net's vias keep their own clearance, not the widest class's
-
-- **What:** where a via may stand is reckoned with the widest clearance of any class, for every net; one class of
-  1 mm takes the room from all (cm5io). `-Dwe.ownClearance`, `-Dwe.ownClearance.vias`, off.
-- **Now:** built, in `main`; cm5io over six seeds a clear gain, most with `.vias`; at today's `main` 43 open to 7 (2026-12-26). **The mainboard, seeds 0, 3 and 4 against the baseline of
-  2026-12-27** (2026-12-28, 9 of 9 pairs and no KiCad error on all): over the variants 387 with `ownClearance`, 397 with both, 401 without; KiCad's count of the best variant 12, 8, 6 (26) and 10, 11, 9 (30) for 7, 3, 9 (19).
-  After the negotiation the key it judges by is 15 and 17 % lower (3642 and 3561 for 4295), better on every seed. So level over the variants. **The best variant is not only luck with both switches:** with
-  the three older mainboards (2026-12-24: 15, 15, 14 for 11, 13, 13) it is worse in five of six and level in one, 3 more a board (t 2.6); `ownClearance` alone 5, 5 and -3. Why the best variant loses while the sum does not is not known.
-  **The proof** (2026-12-28, every asked via point against the rule itself): of the points where a via holds, today's search can use 35 % on cm5io, 76 % with `ownClearance`, 87 % with both; on the mainboard 73, 79 and 81 %. The suite passes with either.
-- **Next:** set 2, after T94: together with T18's `we.viaPoints.exact`, since with T63 the commit refuses 13 % of what the search offers on cm5io (2 % today), the coarse map's doing. First one point: on the mainboard 15 of 117 048 asked points
-  (1 today) are nearer to fixed copper than the rule by up to 0.08 mm and the commit's test takes them (nets of 0.15 mm, vias of 0.45): either `Legal.exactly` misses a rule there or the count's yardstick (`Room`) is too strict. Then the largest via's size taken
-  for every via (some 2800 of the mainboard's points, 2600 of cm5io's). If it goes in, T60 has at most some 4 connections left to win on cm5io.
-- **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 16:31, 21:39; `20-days-from-2026-12-26.md` 22:50, 22:53; `cite:rr-night/runs/night`.
-
 ### T86. KiCad's mask-bridge errors at ulx3s' jumpers, and the kind the bench's cap hides
 
 - **What:** KiCad counts six `solder_mask_bridge` errors against the routing of ulx3s, all at its six normally-closed jumpers, whose footprints open the mask over two pads of two
@@ -463,22 +468,6 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   without, KiCad 12 and 15 for 7 and 10; two seeds, within what seeds swing.
 - **Next:** why the later finds are laid over others and stay there; after T94's second half (the search's room at a corner made the gate's), which decides which ways the search takes for free. It corrects a flaw, so it goes in once it is no longer much worse. Judged apart from T91.
 - **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`, F3; `runs/day27/t91` beside it (the counts).
-
-### T94. The search does not count the room another via takes
-
-- **What:** most plans that are refused are refused for "no room beside the via" (59 % on a lone mainboard variant, 74 % on the bench): `Kernel.roomy` counts the new via's keep-off at a corner of its triangle, not that of a
-  via standing there, which `Sites.capacityOf` does take off. Planning again after a refusal is 20 % of a lone mainboard variant's time. Found by the performance session (F4, 2026-12-27), which has it in hand.
-- **Now:** a trial, `we.x.viaKeeps` (off, that session's working tree). One run each: stm32h7 all routed for 2 open, refusals a third, 182 s for 326; km11g-big all routed both, 12 more vias. The perturbed bench: 13 runs more
-  routed, 85 the same, 10 fewer, fewer vias on most boards, no violation. Three mainboards: KiCad 12, 12, 9 open for
-  7, 3, 9, per variant 140, 123, 116 (379) for 127, 109, 165 (401); one `skew_out_of_range` error at seeds 0 and 4, which the baseline has not. Seeds 0 and 4 again with the pairs' stage left as it is: 9 of 9 pairs, no error, 15 and 12 open, per variant 137 and 148; seeds 1 and 2: 11 and 12 open, per variant 129 and 147. **Five seeds: per variant 684 for 695, no difference; but KiCad 15, 11, 12, 12, 12 open (62) for 7, 14, 8, 3, 9 (41):** its variants lie closer together and none is under 11,
-  where the baseline has 3, 7, 8 and 9. Not shown to be more than chance, not to be ignored. **Not proposed.**
-  **Where it goes:** after the negotiation fewer connections are open (1195 for 1358 over the forty variants) but more gates are over-full (5795 for 5103): by the key it judges by it ends worse on every seed (7746 for 7109). The settling takes the overfill
-  out and ends level (766 for 779). Its time: the walls were read against an older jar and say nothing; lone variants of one jar 20 and 6 % fewer
-  instructions, and 9 % more, at seeds 3, 4 and 1. A second trial that foresees more refusals, `we.x.viaSpokes`, showed no gain (within what the bench swings by itself: 11 more, 80 the same, 17 fewer;
-  ulx3s 70 open for 62): it takes away via points the commit would have taken.
-- **Next:** why the settling gains less with it (`we.x.viaKeeps=negotiate`, on in the negotiation only, is dropped); then together with T18's `we.viaPoints.exact`, which mends the other kind of refusal (a point where no via may stand), and T18's `we.atRule.gates`, which changes what `capacityOf` takes off (the two
-  must take off the same). The other causes in F4.
-- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`, F4.
 
 ## 4. Lower
 

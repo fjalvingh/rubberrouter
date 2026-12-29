@@ -208,6 +208,44 @@ public final class TopoState {
   }
 
   /**
+   * What the first {@code cnt} wires of an edge, counted from its end {@code a}, will put on a gate from that corner to a new
+   * via of {@code net} ({@link #tally} of that gate, which carries exactly the wires that cut the corner): a run of one net
+   * counts once, one of the via's net beside the via nothing, one of the net of the via that stands at the corner nothing.
+   * -1: they are all of {@code net} and so is the corner's copper, so the gate is never over capacity ({@link #ownGap}).
+   */
+  public double tallyCut(int edgeId, int a, int cnt, int net) {
+    IntList row = gateOrder.get(edgeId);
+    int n = row.size();
+    boolean fromU = a == map.edgeU(edgeId);
+    Site at = map.siteOfVertex.get(a);
+    int own = at == null ? -1 : at.net;
+    double sum = 0.0;
+    double run = 0.0;
+    int last = -1;
+    boolean first = true;
+    boolean mine = net >= 0 && map.vertexNets()[a] == net;
+    for (int i = 0; i < Math.min(cnt, n); i++) {
+      int w = row.get(fromU ? i : n - 1 - i);
+      int its = netOf(w);
+      if (i > 0 && (its < 0 || its != last)) {
+        sum += first && own >= 0 && own == last ? 0.0 : run;
+        first = false;
+        run = 0.0;
+      }
+      run = Math.max(run, map.on(edgeId, weight.get(w), its));
+      last = its;
+      mine &= its == net;
+    }
+    if (mine) {
+      return -1.0;
+    }
+    if (!(net >= 0 && last == net) && !(first && own >= 0 && own == last)) {
+      sum += run; // (the run beside the via)
+    }
+    return sum;
+  }
+
+  /**
    * Gate -> the places on it that are beside copper of {@code net} (bit p set): a wire put in at
    * place p has a wire of the net as its neighbour, or lies against a via of the net.
    */

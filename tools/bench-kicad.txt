@@ -3,12 +3,12 @@
 juno-chorus 0 none
 km11g-big 0 none
 km11g-small 0 none
-lily58-pro 2 starved_thermal=2
+lily58-pro 2 none
 pic-programmer 0 none
 pico-vga 0 starved_thermal=1
 rp2040-devboard-locked 6 none
-rp2040-devboard 7 none
+rp2040-devboard 6 none
 rp2040-minimal 0 none
-rp2350-pico2-bb48 20 none
+rp2350-pico2-bb48 14 none
 stm32h7-hdmi-sodimm 0 none
-ulx3s 7 starved_thermal=9
+ulx3s 9 starved_thermal=9

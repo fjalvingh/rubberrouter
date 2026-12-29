@@ -116,7 +116,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   (the user: "You can take 45gb on pere, shared"; 33 GB from 2026-12-23; **the figure that holds is the row in `~/RUNS.md`**; `TOGETHER=1 tools/check.sh` takes up to 28). When that period ends, the rule is again: while the user works, all runs
   together "not more than about 16GB": two 6 GB runs, or PCBWorld at 4 jobs (`pw.sh JAR RUN 4`); no perturbed
   set, no mainboard, no `bench2.sh` (5 x 6 GB) without asking. Every run gets at most `-Xmx8g`, subset runs
-  `-Xmx4g`; a mainboard at `--heat 8` takes `-Xmx16g` and only with memory free (`free -g` first). Nights and agreed
+  `-Xmx4g`; a mainboard at `--heat 8` takes `-Xmx10g`, 11 GB resident (2026-12-28; 9 GB is to be tried), and only with memory free (`free -g` first). Nights and agreed
   windows are as agreed then. Claude Code stops background commands when memory runs low. (Measurements:
   `notes/10-days-2026-11-22-to-12-03.md`, "Memory".)
 - **Heap dump on out-of-memory (the user's requirement):** every test and every routing run gets
@@ -148,7 +148,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
        -o OUT/NAME.ses --workers 4 --portfolio 8 --quiet > OUT/NAME.log 2>&1
   ```
 
-- **Mainboard run** (`--heat 4` under `-Xmx8g` about 3:45; `--workers 8 --heat 8` under `-Xmx16g` about half that
+- **Mainboard run** (`--heat 4` under `-Xmx8g` about 3:45; `--workers 8 --heat 8` under `-Xmx10g` about half that
   (since R3, 34a6330, the workers cap how many of a heat run at once: `--workers 4 --heat 8` is no faster than
   heat 4), the same result on a board no variant completes; on a board the first heat completes a larger heat can change the result,
   so bench comparisons keep the default):
@@ -163,5 +163,5 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   groups and the SES measure. `local state check on: ...` comes from `-Dwe.check.local` and is not an error. The
   measure that counts is KiCad's (`tools/kicad_check.sh OUTDIR SES [BOARD]`; `tools/run_board.sh JAR OUTDIR BOARD` does the run
   (with the parallel collector, the mainboard in 12 GB: T72)
-  and the check and writes the switches, the commit, time and memory beside them: `X=16g HEAT=8 WORKERS=8 tools/run_board.sh JAR
+  and the check and writes the switches, the commit, time and memory beside them: `X=10g HEAT=8 WORKERS=8 tools/run_board.sh JAR
   runs/NAME omnibone-mainboard "-Dwe.check.local=true"`).

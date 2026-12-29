@@ -21,7 +21,7 @@ public final class Switches {
   /** Every switch the code reads. */
   public static final Set<String> NAMES =
       Set.of(
-          "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
+          "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
           "we.bridge.merged", "we.check", "we.check.local", "we.check.locate", "we.check.vias",
           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
@@ -55,8 +55,9 @@ public final class Switches {
           "we.t9.ownVias", "we.t9.redraw", "we.t9.redraw.net", "we.t9.redraw.out", "we.t9.repBlk",
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
-          "we.viaPitches", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
-          "we.x.paths", "we.x.readable", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
+          "we.viaPitches", "we.viaPoints.exact", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
+          "we.x.paths", "we.x.readable", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps",
+          "we.x.viaRoom");
 
   /** Those that were taken out: still in the documentation, read by nothing. */
   public static final Set<String> OUT =

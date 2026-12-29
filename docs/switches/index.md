@@ -84,6 +84,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 
 | Switch | Default | Status | Page |
 |---|---|---|---|
+| `we.areaEdge` | on | default | [exact](exact/index.md#we-areaedge) |
 | `we.arrayMarks` | on | default | [pads](pads/index.md#we-arraymarks) |
 | `we.asDrawn` | off | tool | [tools](tools/index.md#we-asdrawn) |
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
@@ -212,6 +213,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
+| `we.viaPoints.exact` | on | default | [routing](routing/index.md#we-viapoints-exact) |
 | `we.viaPitches.late` | 0 | out | [routing](routing/index.md#we-viapitches-late) |
 | `we.unvia.limit` | `1:4` | default | [routing](routing/index.md#we-unvia-limit) |
 | `we.layerDir` | 0 | out | [routing](routing/index.md#we-layerdir) |
@@ -270,8 +272,8 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.ownVias` | on | default | [routing](routing/index.md#we-t9-ownvias) |
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
-| `we.ownClearance` | off | candidate | [routing](routing/index.md#we-ownclearance) |
-| `we.ownClearance.vias` | off | candidate | [routing](routing/index.md#we-ownclearance-vias) |
+| `we.ownClearance` | on | default | [routing](routing/index.md#we-ownclearance) |
+| `we.ownClearance.vias` | on | default | [routing](routing/index.md#we-ownclearance-vias) |
 | `we.t9.repLegal` | `try` (`rip` with `--fast`) | default | [drawing](drawing/index.md#we-t9-replegal) |
 | `we.t9.repSettle` | on (off with `--fast`) | default | [drawing](drawing/index.md#we-t9-repsettle) |
 | `we.t9.repRip` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-reprip) |
@@ -291,6 +293,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
 | `we.x.viaKeeps` | off | candidate | [routing](routing/index.md#we-x-viakeeps) |
+| `we.x.viaRoom` | off | candidate | [routing](routing/index.md#we-x-viaroom) |
 | `rr.workers` |  |  | [tools](tools/index.md#outside-we) |
 | `sun.java2d.opengl` |  |  | [tools](tools/index.md#outside-we) |
 

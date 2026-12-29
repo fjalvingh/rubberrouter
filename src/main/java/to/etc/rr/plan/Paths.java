@@ -17,6 +17,7 @@ import to.etc.rr.topo.Search.Reach;
 import to.etc.rr.topo.Search.Route;
 import to.etc.rr.topo.Site;
 import to.etc.rr.topo.Sites;
+import to.etc.rr.topo.ViaRoom;
 
 /**
  * Routes that may change layer.
@@ -557,12 +558,17 @@ public final class Paths {
 
   /**
    * The same for a via of {@code net} (-1: of any): with {@code Rules.OWN_CLEARANCE_VIAS} the third
-   * row says by how much less than the largest clearance of any class it keeps from each.
+   * row says by how much less than the largest clearance of any class it keeps from each, and by how
+   * much the radius of each is less than the largest via's.
    */
   static double[][] taken(Context ctx, List<double[]> struck, int net) {
+    return taken(ctx, struck, net, ctx.ownVias() && net >= 0 && !X_VIA_APART);
+  }
+
+  /** The same; {@code own}: by what the two nets ask and the vias' own sizes (a test sets it). */
+  static double[][] taken(Context ctx, List<double[]> struck, int net, boolean own) {
     List<double[]> pts = new ArrayList<>();
     ViaPads vias = viaPads(ctx);
-    boolean own = to.etc.rr.board.Rules.OWN_CLEARANCE_VIAS && net >= 0 && !X_VIA_APART;
     if (X_VIA_APART) {
       // {x, y, by how much its radius is less than the largest via's}: a via of a net whose via is
       // the default's stands nearer to another than the wide via of a pair may.
@@ -585,14 +591,17 @@ public final class Paths {
     } else if (own) {
       Rules rules = ctx.board.rules;
       double widest = rules.widestAny();
+      double largest = rules.largestVia();
       for (Site s : ctx.layers.get(0).pmap.sites.values()) {
         if (s.active()) {
-          pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, widest - rules.viaPair(net, s.net))});
+          pts.add(new double[] {s.centre[0], s.centre[1], Math.max(0.0, widest - rules.viaPair(net, s.net)) + Math.max(0.0, (largest - rules.viaDiameter(s.net)) / 2.0)});
         }
       }
       for (int i = 0; i < vias.pad().length; i++) {
         double[] c = vias.centre()[i];
-        pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, vias.pad()[i].netId))});
+        Pad p = vias.pad()[i];
+        double smaller = p.radius == null ? 0.0 : Math.max(0.0, largest / 2.0 - p.radius); // (its size not known as a circle: taken for the largest)
+        pts.add(new double[] {c[0], c[1], Math.max(0.0, widest - rules.viaPair(net, p.netId)) + smaller});
       }
       for (double[] s : struck) {
         pts.add(new double[] {s[0], s[1], 0.0});
@@ -645,6 +654,22 @@ public final class Paths {
    */
   static final boolean X_VIA_KEEPS = Boolean.getBoolean("we.x.viaKeeps");
 
+  /**
+   * T94, being judged ({@code -Dwe.x.viaRoom=true}; 2026-12-28): a point is offered for a via if the gates from it to the
+   * corners of its triangle will hold the wires that cut them, reckoned as the commit reckons them ({@link ViaRoom}).
+   * Without it the search has an estimate: it counts every wire as one, also those that take no room there, and leaves out
+   * another via's keep-off, the copper that is nearer than the corner, and the local rules. In the place of {@link
+   * #X_VIA_KEEPS}, which mends the keep-off alone; like it not in the pairs laid alone first.
+   */
+  static final boolean X_VIA_ROOM = Boolean.getBoolean("we.x.viaRoom");
+
+  /** What says whether a via of {@code net} has room on a layer ({@link #X_VIA_ROOM}); null: the kernel's own estimate. */
+  private static ViaRoom gates(Context ctx, Layer layer, int net) {
+    return X_VIA_ROOM && !ctx.params.alone
+        ? new ViaRoom(layer.pmap, layer.state, net, Sites.keepOff(ctx.board.rules, net), Sites.MIN_ROOM * Sites.SITE_RADIUS)
+        : null;
+  }
+
 
   /**
    * Where a route that the search {@code seen} brought this far on layer {@code la} may change
@@ -683,7 +708,7 @@ public final class Paths {
             pmap.pitch,
             Sites.keepOff(rules, net),
             Sites.MIN_ROOM * Sites.SITE_RADIUS,
-            legal.grid,
+            legal.offered,
             legal.nx,
             legal.ny,
             legal.x0,
@@ -694,7 +719,35 @@ public final class Paths {
             taken.length > 2 ? taken[2] : null,
             // (from the vias there, of any size: this one's radius and the largest's)
             (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02,
-            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null);
+            X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null,
+            gates(ctx, ctx.layers.get(la), net));
+    if (legal.cut != null) { // (Legal.EXACT_POINTS: the kernel knows the cells; the points of a cell an outline cuts are asked one by one)
+      int m = v.x().length;
+      int kept = 0;
+      boolean[] ok = new boolean[m];
+      for (int i = 0; i < m; i++) {
+        ok[i] = legal.stands(v.x()[i], v.y()[i]);
+        if (ok[i]) {
+          kept++;
+        }
+      }
+      if (kept < m) {
+        double[] x = new double[kept];
+        double[] y = new double[kept];
+        double[] c = new double[kept];
+        int[] tr = new int[kept];
+        for (int i = 0, j = 0; i < m; i++) {
+          if (ok[i]) {
+            x[j] = v.x()[i];
+            y[j] = v.y()[i];
+            c[j] = v.cost()[i];
+            tr[j] = v.tri()[i];
+            j++;
+          }
+        }
+        v = new Kernel.ViaPoints(x, y, c, tr);
+      }
+    }
     if (v.x().length == 0) {
       return null;
     }
@@ -840,8 +893,9 @@ public final class Paths {
         k++;
       }
     }
+    ViaRoom gates = gates(ctx, onto, net);
     boolean[] room =
-        Kernel.rooms(
+        gates != null ? gates.hold(t1, x1, y1) : Kernel.rooms(
             pmap.triV,
             pmap.vx,
             pmap.vy,
