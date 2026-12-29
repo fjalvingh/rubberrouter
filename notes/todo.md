@@ -167,10 +167,12 @@ Each is judged by runs on the old boards and the new.
   (reckoned) and **T94 1.78 times a run** (measured 2026-12-29; it waits out of `main` until that is mended: the user), against `adapt`'s tenth of a run; 64 % of a run is the repairs and what follows. **First what is in flight** (the journal, 2026-12-29,
   11:40, has the commands): the handover of `--checkpoint-keep-settle` (done, in `main`), and `we.x.repVias=replan` judged on the new baseline (done: left off). **Then, in this order:**
   1. **Win back what T63 and T94 cost, with no routing changed:** profile a mainboard variant on the new `main`, make the new checks cheaper; each change judged by the bench's bytes alone.
-     **T94's check: made cheaper, being proven** (answers kept by triangle; to the first drawing 4.5 % above a run without T94 where it was 59 %; the patch is with the router session to read). T63's checks: after it.
+     **T94's check: made cheaper and proven** (answers kept by triangle: a whole lone variant 30 % less, the same bytes; a fourth version 5 % fewer instructions again, bench and suite passed). **Now:** the router
+     session measures what it still costs over a whole run, against its limit of about 10 %, and commits the fourth version with T94. **Next:** T63's checks (`Legal.stands` and the rule lookups of `Paths.viaPoints`,
+     5.6 % of a run by the recording: first measured by instruction).
   2. **Trials of one stage only** (the first of the user's six points of 2026-12-29: a change is judged first on the stage it should better): a run that stops after a named stage, gone on from a kept state, and
      a reading of that stage's measure (faults in the first drawing, refused plans, open after the negotiation); built on the router session's redraw script (`rr-redraw/redo.sh`), not beside it: ask it first.
-  3. **The end of a run:** what follows the last repair is a quarter to a third of a tail and was never looked at; one repair round in seven changes nothing and takes 8 % of a tail (a rule that stops there
+  3. **The end of a run:** what follows the last repair is a quarter to a third of a tail and was never looked at (a first reading: 290 s of passes on the kept board after the variant is finished); one repair round in seven changes nothing and takes 8 % of a tail (a rule that stops there
      changes results: a judged trial).
   4. **Seeds that repeat variants:** ten seeds gave 70 different variants of 80; the seed made to reach every variant's choices would end that, and changes what every baseline run gives.
   The aim stays a mainboard under an hour, and what counts is the time of a trial. (The order of 2026-12-28 is closed: the repairs' rule is the default, the best state and the finder's bound are out, `tried.md`;
