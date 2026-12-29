@@ -141,6 +141,10 @@ public final class DumpRoute {
     stats.put("time_total", s.timeTotal);
     stats.put("triangles", s.triangles);
     stats.put("edges", s.edges);
+    Map<Integer, String> padName = new LinkedHashMap<>();
+    for (Pad p : result.board.pads) {
+      padName.put(p.padId, p.name);
+    }
     List<Object> race = new ArrayList<>();
     for (Router.Raced r : s.race) {
       Map<String, Object> m = new LinkedHashMap<>();
@@ -151,6 +155,25 @@ public final class DumpRoute {
       m.put("vias", r.key().vias());
       m.put("seconds", r.seconds());
       m.put("stages", r.stages());
+      List<Object> left = new ArrayList<>(); // (what this variant leaves open, before the last try)
+      for (Router.Left l : r.left()) {
+        Map<String, Object> o1 = new LinkedHashMap<>();
+        o1.put("wire", l.wire());
+        o1.put("net", result.board.netNames.getOrDefault(l.net(), String.valueOf(l.net())));
+        o1.put("src", padName.getOrDefault(l.src(), String.valueOf(l.src())));
+        o1.put("dst", padName.getOrDefault(l.dst(), String.valueOf(l.dst())));
+        if (l.broke() != null) {
+          o1.put("broke", l.broke().kind);
+          o1.put("has", l.broke().distance);
+          o1.put("asked", l.broke().required);
+          if (l.broke().at != null) {
+            o1.put("layer", l.broke().layer);
+            o1.put("at", List.of(l.broke().at[0], l.broke().at[1]));
+          }
+        }
+        left.add(o1);
+      }
+      m.put("left", left);
       race.add(m);
     }
     stats.put("race", race);
@@ -194,10 +217,6 @@ public final class DumpRoute {
     dump.put("vias", vias);
     dump.put("unrouted", result.unrouted);
     // why each is open, and each plane pad left (plan.Diagnosis)
-    Map<Integer, String> padName = new LinkedHashMap<>();
-    for (Pad p : result.board.pads) {
-      padName.put(p.padId, p.name);
-    }
     List<Object> why = new ArrayList<>();
     for (Diagnosis.Open w : result.why) {
       Map<String, Object> m = new LinkedHashMap<>();

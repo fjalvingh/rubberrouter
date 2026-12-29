@@ -44,6 +44,7 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `mbeval.sh RUNDIR [CONTROLDIR]` | A mainboard run's figures beside a control's |
 | `stages.py RUNDIR...` | The open connections stage by stage, summed over the raced variants |
 | `psum.py SET_A SET_B`, `pall.py SET...` | Perturbed sets compared: summed per board, and over all raced variants |
+| `open_tally.py RESULT.json... [-- RESULT.json...]` | Which connections stay open, over all raced variants of one set of results, or of two side by side (T96) |
 | `diag.py RUNDIR [RUNDIR2]`, `cell.py RUNDIR X0 X1 Y0 Y1` | The first drawing's violations of a diagnostic run (`-Dwe.t1.kinds=true -Dwe.t1.split=true -Dwe.t1.splitList=N`), by kind and place |
 | `near3.py SES CLEARANCE` | Traces of two nets drawn nearer than the clearance |
 | `exits.py SES [ring...]` | How the mainboard's balls of U1 leave the array |

@@ -2978,9 +2978,25 @@ public final class Router {
    * One raced variant as it finished ({@link #routePortfolio}): its index into {@link #VARIANTS},
    * its key (its vias counted before {@link #redundant} takes out the wires nothing needs, and
    * without the vias to planes), the seconds it took, and what stood after each stage of its
-   * routing ({@link Context#stages}).
+   * routing ({@link Context#stages}), and the connections it leaves open.
    */
-  public record Raced(int variant, Key key, double seconds, List<String> stages) {}
+  public record Raced(int variant, Key key, double seconds, List<String> stages, List<Left> left) {}
+
+  /**
+   * A connection a raced variant leaves open, before the last try ({@link LastTry}): its wire, net and pads, and the rule its
+   * trace broke where it was taken out for that (else null). Why each is open is only worked out for the variant kept ({@link
+   * Diagnosis}).
+   */
+  public record Left(int wire, int net, int src, int dst, to.etc.rr.realize.Drc.Violation broke) {
+    static List<Left> of(Context ctx) {
+      List<Left> out = new ArrayList<>();
+      for (int w : new java.util.TreeSet<>(ctx.unrouted)) {
+        Connection c = ctx.conns.get(w);
+        out.add(c == null ? new Left(w, -1, -1, -1, null) : new Left(w, c.netId, c.src, c.dst, ctx.broke.get(w)));
+      }
+      return List.copyOf(out);
+    }
+  }
 
   /**
    * What {@link #routePortfolio} gives: the routing kept, every variant raced for it, and a line
@@ -3163,7 +3179,7 @@ public final class Router {
       Realized r = routeOnce(ctx, drcRounds, dropViolators, resumed);
       Kept kept = keep(ctx, r.polylines(), r.violations(), r.wireNet(), null);
       Raced raced =
-          new Raced(index, kept.key, (System.nanoTime() - t0) / 1e9, List.copyOf(ctx.stages));
+          new Raced(index, kept.key, (System.nanoTime() - t0) / 1e9, List.copyOf(ctx.stages), Left.of(ctx));
       return new Outcome(raced, kept);
     } catch (Parallel.Stopped e) {
       return null; // the run was stopped
