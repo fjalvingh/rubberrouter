@@ -19,6 +19,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.areaEdge`](../exact/index.md#we-areaedge) | on | default | An item is in a custom rule's area only where KiCad has it in: from 0.5 um on for a rule area, 5 um for a part's courtyard. |
+| [`we.check.viaRoom`](../tools/index.md#we-check-viaroom) | off | tool | Every kept answer of `viaRoom` a search uses is worked out again; one that differs stops the run. |
 
 ## 2026-12-28
 

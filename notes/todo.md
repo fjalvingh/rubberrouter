@@ -31,6 +31,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **What:** with `we.viaRoom` the search counts the room as the laying does, the default since 2026-12-29. It is ahead after the negotiation (23.8 open a variant for 28.3) and hardly after the settling (15.2 for 16.1)
 - **Now:** five mainboards 565 open for 598, KiCad 33 for 39 (no difference shown at the end)
 - **Next:** why the settling loses the lead, from the kept states after the negotiation (chatelet, `rr-all/runs/all/mb-sN/ck/at-settle`), judged by the stages (`decisions.md`, 2026-12-29)
+- **Owed:** the processor time with and without it over several seeds (one seed measured). **Seen beside it:** km11g-small's J1-AC2 (GND) is cut off from the fill in some runs, with T94 and without: an open point of its own, not begun
 - **See:** the journal, 2026-12-29, 12:35; the earlier trial `we.x.viaKeeps` in `done.md`, "T94, the earlier notes"
 
 ### T78. End areas at an upright fine-pitch chip make the router crawl
@@ -165,19 +166,23 @@ Each is judged by runs on the old boards and the new.
   holds two fifths less), the heap's smaller child without a branch; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. On the branch since (3be0c89, 537dde1; the whole check passed, 2026-12-27 15:20): the pairs laid alone kept with the checkpoints (`pairs.ckpt`; `--go-on` takes them up, `--pairs-from DIR` takes another run's: a candidate that leaves the pairs as they
   were skips the pairs' stage), and the ways of a pair's lead tried by the run's workers at once (the start of a mainboard run 482 s where it took 645 on pere). All five bench boards with pairs gave the same session laid, taken and gone on. Read ahead in the search gained nothing (`tried.md`).
 - **Next: the direction from 2026-12-29** (put to the user as the order of work; the user: "Write this down as the next direction for the performance process"). Runs have become slower: T63 costs about 8 %
-  and T94 next to nothing (journal, 2026-12-29, 19:40), against `adapt`'s tenth of a run; 64 % of a run is the repairs and what follows. **First what is in flight** (the journal, 2026-12-29,
-  11:40, has the commands): the handover of `--checkpoint-keep-settle`, and `we.x.repVias=replan` judged on the new baseline (chatelet). **Then, in this order:**
+  (reckoned) and T94 next to nothing since its check is kept by triangle (journal, 2026-12-29, 19:40), against `adapt`'s tenth of a run; 64 % of a run is the repairs and what follows. **First what is in flight** (the journal, 2026-12-29,
+  11:40, has the commands): the handover of `--checkpoint-keep-settle` (done, in `main`), and `we.x.repVias=replan` judged on the new baseline (done: left off). **Then, in this order:**
+
   1. **Win back what T63 and T94 cost, with no routing changed:** profile a mainboard variant on the new `main`, make the new checks cheaper; each change judged by the bench's bytes alone.
+     **T94's check: made cheaper and proven** (answers kept by triangle: a whole lone variant 30 % less, the same bytes; a fourth version 5 % fewer instructions again, bench and suite passed). **Done:** a fifth
+     version went into `main` with T94 (-3.2 % on the one seed measured; several seeds owed, the router session). **Next:** T63's checks (`Legal.stands` and the rule lookups of `Paths.viaPoints`,
+     5.6 % of a run by the recording: first measured by instruction).
   2. **Trials of one stage only** (the first of the user's six points of 2026-12-29: a change is judged first on the stage it should better): a run that stops after a named stage, gone on from a kept state, and
      a reading of that stage's measure (faults in the first drawing, refused plans, open after the negotiation); built on the router session's redraw script (`rr-redraw/redo.sh`), not beside it: ask it first.
-  3. **The end of a run:** what follows the last repair is a quarter to a third of a tail and was never looked at; one repair round in seven changes nothing and takes 8 % of a tail (a rule that stops there
+  3. **The end of a run:** what follows the last repair is a quarter to a third of a tail and was never looked at (a first reading: 290 s of passes on the kept board after the variant is finished); one repair round in seven changes nothing and takes 8 % of a tail (a rule that stops there
      changes results: a judged trial).
   4. **Seeds that repeat variants:** ten seeds gave 70 different variants of 80; the seed made to reach every variant's choices would end that, and changes what every baseline run gives.
   The aim stays a mainboard under an hour, and what counts is the time of a trial. (The order of 2026-12-28 is closed: the repairs' rule is the default, the best state and the finder's bound are out, `tried.md`;
   the proof of `we.x.padArrival`, T91, stays open and is told to the router session before the finder is touched.)
 - **The aim restated** (the user, 2026-12-28, evening: "I agree to keep T72 open restated as you said"): what counts is the time of a trial, not of a lone variant; T72 stays open until each remaining gain is in use
   or ruled out. In use: late-stage trials from kept checkpoints (a five-seed trial of the repairs in about 1.5 hours of pere, four times as sharp as five whole runs), `we.repair.negotiate=adapt` (the default, not
-  yet committed). Out (the user, 2026-12-29): the finder's bound. A candidate: a repair round's settling without the via-removing pass (`we.x.repVias=replan`: level over five seeds of the old baseline, 14 % off a tail), judged again on the baseline of 2026-12-29 (chatelet, `rr-perf/c-repvias2`). **Made in the night of 2026-12-28, not committed:** `tools/trial.sh` with `tools/trial_read.py`
+  yet committed). Out (the user, 2026-12-29): the finder's bound. Out too (the user, 2026-12-29): a repair round's settling without the via-removing pass (`we.x.repVias=replan`: the mean level, the kept board worse; `tried.md`). **Made in the night of 2026-12-28, not committed:** `tools/trial.sh` with `tools/trial_read.py`
   (a trial against a baseline in one command: `tail`, `settle`, `pairs`, `whole`; read the agreed way), and `--checkpoint-keep-settle` (worktree `~/git/routing/rr-settle`: each variant's state kept as its
   negotiation left it). **Next:** the user's word on both; the next baseline made with both keeps, which is the mainboard's proof of the second.
 - **The aim** (the user, 2026-12-27, 16:20: "we should aim to get mainboard from 1:21 to under 1"): a whole lone variant of the benchmark mainboard (seed 0, `--portfolio 1 --workers 1`, pere, two fast cores). The 1:21 was a
