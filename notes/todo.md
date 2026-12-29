@@ -7,12 +7,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T100**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T94** (where its lead is lost), at the head of group 1; T97 is parked; T63, T96, T98 and T99 are done (2026-12-29).
+- **Next: T78's closing, then T68**, at the head of group 1; T97 is parked; T63, T94, T96, T98 and T99 are done (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T94** (the user, 2026-12-29), then **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
+| [1. In order](#1-in-order) | **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
@@ -26,13 +26,6 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **Asked of the user:** to take it up again, first the twelve bench boards with and without the mended repair (on a small board made for it `keepFits` leaves 49 of 77 shapes with something open for 5)
 - **Next, when taken up:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
 - **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
-
-### T94. The search's room beside a via: where its lead is lost
-- **What:** with `we.viaRoom` the search counts the room as the laying does, the default since 2026-12-29. It is ahead after the negotiation (23.8 open a variant for 28.3) and hardly after the settling (15.2 for 16.1)
-- **Now:** five mainboards 565 open for 598, KiCad 33 for 39 (no difference shown at the end)
-- **Next:** why the settling loses the lead, from the kept states after the negotiation (chatelet, `rr-all/runs/all/mb-sN/ck/at-settle`), judged by the stages (`decisions.md`, 2026-12-29)
-- **Owed:** the processor time with and without it over several seeds (one seed measured). **Seen beside it:** km11g-small's J1-AC2 (GND) is cut off from the fill in some runs, with T94 and without: an open point of its own, not begun
-- **See:** the journal, 2026-12-29, 12:35; the earlier trial `we.x.viaKeeps` in `done.md`, "T94, the earlier notes"
 
 ### T78. End areas at an upright fine-pitch chip make the router crawl
 
@@ -171,7 +164,7 @@ Each is judged by runs on the old boards and the new.
 
   1. **Win back what T63 and T94 cost, with no routing changed:** profile a mainboard variant on the new `main`, make the new checks cheaper; each change judged by the bench's bytes alone.
      **T94's check: made cheaper and proven** (answers kept by triangle: a whole lone variant 30 % less, the same bytes; a fourth version 5 % fewer instructions again, bench and suite passed). **Done:** a fifth
-     version went into `main` with T94 (-3.2 % on the one seed measured; several seeds owed, the router session). **Next:** T63's checks (`Legal.stands` and the rule lookups of `Paths.viaPoints`,
+     version went into `main` with T94 (-3.2 % on the one seed measured). **Next:** T63's checks (`Legal.stands` and the rule lookups of `Paths.viaPoints`,
      5.6 % of a run by the recording: first measured by instruction).
   2. **Trials of one stage only** (the first of the user's six points of 2026-12-29: a change is judged first on the stage it should better): a run that stops after a named stage, gone on from a kept state, and
      a reading of that stage's measure (faults in the first drawing, refused plans, open after the negotiation); built on the router session's redraw script (`rr-redraw/redo.sh`), not beside it: ask it first.

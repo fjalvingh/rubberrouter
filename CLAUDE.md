@@ -71,9 +71,9 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The order of work** (the user, 2026-12-24 to 29): T94 (why its lead after the negotiation is lost in the settling), T78, T68, T60, then T67, T69, T51 to T58. Whether T97 is taken up again waits for the user.
+- **The order of work** (the user, 2026-12-24 to 29): T78, T68, T60, then T67, T69, T51 to T58. Whether T97 is taken up again waits for the user.
   T72 is done by the performance session. The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way:** T94's follow-up. T97 on the branch `t97-keep` (`../rr-t97`), its switches off. T72 (the performance session, `rr-performance`: the performance paragraph of `notes/state.md`,
+- **Under way:** T78's closing, then T68. T97 on the branch `t97-keep` (`../rr-t97`), its switches off. T72 (the performance session, `rr-performance`: the performance paragraph of `notes/state.md`,
   T72's "Next" in `notes/todo.md`).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs on both machines and the memory the user allows (pere
   45 GB for both sessions together since 2026-12-29, 12:38). The machines may be off at night: every long run gets checkpoints,
