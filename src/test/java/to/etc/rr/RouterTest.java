@@ -1375,6 +1375,7 @@ class RouterTest {
     for (Router.Raced r : raced.stats.race) {
       best = r.key().compareTo(best) < 0 ? r.key() : best;
       assertTrue(r.key().vias() >= 0);
+      assertEquals(r.key().open(), r.left().size()); // (T96: every variant says what it leaves open)
     }
     assertEquals(best, raced.kept.key);
     assertClean(board, raced);
