@@ -84,6 +84,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 
 | Switch | Default | Status | Page |
 |---|---|---|---|
+| `we.areaEdge` | on | default | [exact](exact/index.md#we-areaedge) |
 | `we.arrayMarks` | on | default | [pads](pads/index.md#we-arraymarks) |
 | `we.asDrawn` | off | tool | [tools](tools/index.md#we-asdrawn) |
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
