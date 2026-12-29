@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-29
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.areaEdge`](../exact/index.md#we-areaedge) | on | default | An item is in a custom rule's area only where KiCad has it in: from 0.5 um on for a rule area, 5 um for a part's courtyard. |
+
 ## 2026-12-28
 
 | Switch | Default | Status | What it does |

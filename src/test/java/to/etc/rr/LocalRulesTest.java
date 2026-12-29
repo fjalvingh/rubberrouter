@@ -15,14 +15,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.locationtech.jts.geom.Envelope;
+import org.locationtech.jts.geom.Geometry;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Locals;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Rules;
+import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Dru;
 import to.etc.rr.io.Dsn;
+import to.etc.rr.io.Kicad;
 import to.etc.rr.io.Ses;
 import to.etc.rr.realize.Drc;
 
@@ -32,6 +36,26 @@ import to.etc.rr.realize.Drc;
  */
 class LocalRulesTest {
   @TempDir Path tmp;
+
+  /** T98: a trace that only just reaches into a part's courtyard is not in it for KiCad (10.0.9: in from 5 um, a rule area from 0.5). */
+  @Test
+  void aTraceThatOnlyJustReachesInIsNotInTheArea() {
+    Geometry square = Geo.F.toGeometry(new Envelope(0.0, 10.0, 0.0, 10.0));
+    double[] ums = {0.4, 0.6, 4.9, 5.1};
+    boolean[][] in = {{false, true, true, true}, {false, false, false, true}};
+    double[] by = {Kicad.AREA_WITHIN, Kicad.YARD_WITHIN};
+    for (int k = 0; k < 2; k++) {
+      Locals l = new Locals();
+      int bit = l.area("a", Kicad.within(square, by[k]), null);
+      l.prepare(0.5);
+      for (int i = 0; i < ums.length; i++) {
+        double x = 10.0 + 0.1 - ums[i] / 1000.0; // (a trace 0.2 wide: its round end, then its side)
+        for (double[][] s : new double[][][] {{{x, 5.0}, {x + 3.0, 5.0}}, {{x, 4.0}, {x, 6.0}}}) {
+          assertEquals(in[k][i], (l.ofSegment(s[0], s[1], 0.1, 0)[0] >> bit & 1L) != 0, by[k] + " mm, " + ums[i] + " um");
+        }
+      }
+    }
+  }
 
   @Test
   void theRulesFileIsReadWithItsUnitsAndConditions() {

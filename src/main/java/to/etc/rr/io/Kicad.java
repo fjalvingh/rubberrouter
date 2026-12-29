@@ -2075,6 +2075,29 @@ public final class Kicad {
   // -- custom rules -------------------------------------------------------------------
 
   /**
+   * T98 ({@code -Dwe.areaEdge=false} turns it off): the areas of the custom rules as KiCad asks for them. {@code intersectsArea} and
+   * {@code intersectsCourtyard} do not take an item that only just reaches in: KiCad makes the outline smaller first, a
+   * rule area by {@link #AREA_WITHIN}, a courtyard by {@link #YARD_WITHIN} (measured with KiCad 10.0.9, tracks and vias at
+   * graded depths). Without it a trace that reaches less than that into a courtyard with a smaller clearance is held to the
+   * smaller one here and to its class's by KiCad.
+   */
+  static final boolean AREA_EDGE = !"false".equals(System.getProperty("we.areaEdge"));
+
+  /** mm: how far into a rule area an item must reach to be in it, for KiCad. */
+  public static final double AREA_WITHIN = 0.0005;
+
+  /** mm: how far into a part's courtyard an item must reach to be in it, for KiCad. */
+  public static final double YARD_WITHIN = 0.005;
+
+  /** {@code shape} made smaller by {@code by} all round, its corners kept (as it is where nothing would be left). */
+  public static Geometry within(Geometry shape, double by) {
+    Geometry in = org.locationtech.jts.operation.buffer.BufferOp.bufferOp(shape, -by,
+        new org.locationtech.jts.operation.buffer.BufferParameters(8, org.locationtech.jts.operation.buffer.BufferParameters.CAP_ROUND,
+            org.locationtech.jts.operation.buffer.BufferParameters.JOIN_MITRE, 5.0));
+    return in.isEmpty() ? shape : in;
+  }
+
+  /**
    * The custom rules ({@code .kicad_dru}) and the courtyards, as {@link Locals} on the board's
    * rules (none: left null). Returns what was taken, or "". Each rule the router does not keep to is
    * a warning ({@link Design#kicadProblems}).
@@ -2742,7 +2765,7 @@ public final class Kicad {
                   layers.add(i);
                 }
               }
-              mask |= 1L << l.area(arg, area.shape(), all ? null : layers);
+              mask |= 1L << l.area(arg, AREA_EDGE && what.equals("area") ? within(area.shape(), AREA_WITHIN) : area.shape(), all ? null : layers);
             }
           }
           if (mask == 0) {
@@ -2753,7 +2776,7 @@ public final class Kicad {
           for (int side = 0; side < 2; side++) {
             boolean wanted = what.equals("courtyard") || what.equals(side == 0 ? "front" : "back");
             if (wanted && yard != null && yard[side] != null) {
-              mask |= 1L << l.area("courtyard of " + arg + (side == 0 ? " (front)" : " (back)"), yard[side], null);
+              mask |= 1L << l.area("courtyard of " + arg + (side == 0 ? " (front)" : " (back)"), AREA_EDGE ? within(yard[side], YARD_WITHIN) : yard[side], null);
             }
           }
           if (mask == 0) {
