@@ -793,6 +793,15 @@ public final class Locals {
     return s.toString();
   }
 
+  /** What tells a net apart for the rules between a via of it and other copper: its class, the names it matches, its pair. */
+  public String viaSignature(int net) {
+    StringBuilder s = new StringBuilder(classOf(net)).append('|');
+    for (String p : names) {
+      s.append(to.etc.rr.io.Dru.matches(p, nameOf(net)) ? '1' : '0');
+    }
+    return paired.containsKey(nameOf(net)) ? s.append("|p").append(nameOf(net)).toString() : s.toString();
+  }
+
   static int and(int a, int b) {
     if (a == F || b == F) {
       return F;

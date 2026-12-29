@@ -397,20 +397,20 @@ public final class Rules {
   }
 
   /**
-   * Being judged ({@code -Dwe.ownClearance=true}): where a net's via may stand goes by the net's own
+   * On since 2026-12-29 ({@code -Dwe.ownClearance=false} turns it off): where a net's via may stand goes by the net's own
    * clearance ({@code plan.Legal}; the copper there is grown by what its own class asks already), and
    * the copper keeps from the board's edge what the project asks, at least the board's clearance.
    * Without it both go by the largest clearance of any class: four nets that ask 1 mm (cm5io's
    * power over Ethernet) kept the vias of all nets 1 mm from everything, and all copper 1 mm from the
    * edge, where the project asks 0.01.
    */
-  public static final boolean OWN_CLEARANCE = Boolean.getBoolean("we.ownClearance");
+  public static final boolean OWN_CLEARANCE = !"false".equals(System.getProperty("we.ownClearance"));
 
   /**
-   * Being judged ({@code -Dwe.ownClearance.vias=true}): two routed vias keep the clearance their two
+   * On since 2026-12-29 ({@code -Dwe.ownClearance.vias=false} turns it off): two routed vias keep the clearance their two
    * nets ask, not the largest of any class ({@link #viaPair}).
    */
-  public static final boolean OWN_CLEARANCE_VIAS = Boolean.getBoolean("we.ownClearance.vias");
+  public static final boolean OWN_CLEARANCE_VIAS = !"false".equals(System.getProperty("we.ownClearance.vias"));
 
   /**
    * What the copper of two routed vias keeps: the larger of their nets' clearances, what the hole
@@ -426,11 +426,6 @@ public final class Rules {
       }
     }
     return m;
-  }
-
-  /** What a routed via keeps from another: {@link #viaPair}, or without {@link #OWN_CLEARANCE_VIAS} the most of any class. */
-  public double viaKeeps(int netA, int netB) {
-    return OWN_CLEARANCE_VIAS ? viaPair(netA, netB) : widestAny();
   }
 
   /** Largest clearance of any net. */
