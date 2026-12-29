@@ -75,4 +75,23 @@ class OwnClearanceTest {
     rules.viaClearance = 0.19; // (what the hole clearance asks of a narrow ring)
     assertEquals(0.19, rules.viaPair(0, 1), 1e-12);
   }
+
+  /**
+   * A new via keeps from each via there by that one's own size and what the two nets ask, not by the largest via and the
+   * strictest net of the board.
+   */
+  @Test
+  void aViaKeepsFromEachViaByItsOwnSize() {
+    Context ctx = context();
+    Rules rules = ctx.board.rules;
+    rules.netVia.put(2, new double[] {0.8, 0.4});
+    ctx.board.pads.add(Pad.circle(3, 5, 5, R, 1, "via", Set.of(0, 1), true)); // (net 1's, the ordinary size)
+    ctx.board.pads.add(Pad.circle(4, 25, 5, 0.4, 2, "via", Set.of(0, 1), true)); // (the strict net's, the largest)
+    ctx.viaPads = null;
+    double most = (rules.viaDiameter(0) + rules.largestVia()) / 2.0 + rules.widestAny();
+    double[][] taken = Paths.taken(ctx, List.of(), 0, true);
+    assertEquals(2, taken[0].length);
+    assertEquals(R + R + 0.125, most - taken[2][0], 1e-9, "from an ordinary via");
+    assertEquals(R + 0.4 + 1.0, most - taken[2][1], 1e-9, "from the strict net's");
+  }
 }

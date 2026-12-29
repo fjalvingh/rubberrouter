@@ -2978,9 +2978,25 @@ public final class Router {
    * One raced variant as it finished ({@link #routePortfolio}): its index into {@link #VARIANTS},
    * its key (its vias counted before {@link #redundant} takes out the wires nothing needs, and
    * without the vias to planes), the seconds it took, and what stood after each stage of its
-   * routing ({@link Context#stages}).
+   * routing ({@link Context#stages}), and the connections it leaves open.
    */
-  public record Raced(int variant, Key key, double seconds, List<String> stages) {}
+  public record Raced(int variant, Key key, double seconds, List<String> stages, List<Left> left) {}
+
+  /**
+   * A connection a raced variant leaves open, before the last try ({@link LastTry}): its wire, net and pads, and the rule its
+   * trace broke where it was taken out for that (else null). Why each is open is only worked out for the variant kept ({@link
+   * Diagnosis}).
+   */
+  public record Left(int wire, int net, int src, int dst, to.etc.rr.realize.Drc.Violation broke) {
+    static List<Left> of(Context ctx) {
+      List<Left> out = new ArrayList<>();
+      for (int w : new java.util.TreeSet<>(ctx.unrouted)) {
+        Connection c = ctx.conns.get(w);
+        out.add(c == null ? new Left(w, -1, -1, -1, null) : new Left(w, c.netId, c.src, c.dst, ctx.broke.get(w)));
+      }
+      return List.copyOf(out);
+    }
+  }
 
   /**
    * What {@link #routePortfolio} gives: the routing kept, every variant raced for it, and a line
@@ -3163,7 +3179,7 @@ public final class Router {
       Realized r = routeOnce(ctx, drcRounds, dropViolators, resumed);
       Kept kept = keep(ctx, r.polylines(), r.violations(), r.wireNet(), null);
       Raced raced =
-          new Raced(index, kept.key, (System.nanoTime() - t0) / 1e9, List.copyOf(ctx.stages));
+          new Raced(index, kept.key, (System.nanoTime() - t0) / 1e9, List.copyOf(ctx.stages), Left.of(ctx));
       return new Outcome(raced, kept);
     } catch (Parallel.Stopped e) {
       return null; // the run was stopped
@@ -4904,6 +4920,14 @@ public final class Router {
   }
 
   /**
+   * T97, being judged ({@code -Dwe.repair.tightest=true}; 2026-12-29): {@link #penalise} narrows, of the gates the wires of
+   * a violation share, the one with the least room left among those near it (up to three times the distance the rule asks
+   * further off than the nearest), not the nearest. A trace that comes through a tight gap may break the rule only just past
+   * it, in the open, and narrowing a gate there sends no wire another way: the same violation stood round after round.
+   */
+  static final boolean NARROW_TIGHTEST = Boolean.getBoolean("we.repair.tightest");
+
+  /**
    * Capacity was only an estimate: lower it on the gate nearest each violation and add history, so
    * Phase 3 moves a wire away. Returns false if there was nothing to adjust.
    */
@@ -4979,6 +5003,17 @@ public final class Router {
         if (d < best) {
           best = d;
           g = pool.get(k);
+        }
+      }
+      if (NARROW_TIGHTEST) {
+        double reach = best + 3.0 * v.required;
+        double least = Double.MAX_VALUE;
+        for (int q : pool) { // (the pool is in the order of the gates' numbers: of equals the lowest)
+          double room = Sites.capacityOf(pmap, q) - state.load[q];
+          if (room < least && distToEdge(pmap, q, v.at) <= reach) {
+            least = room;
+            g = q;
+          }
         }
       }
       ctx.narrowed.add(

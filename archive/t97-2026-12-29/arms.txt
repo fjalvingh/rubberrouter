@@ -1,0 +1,8 @@
+none|-Dwe.keepFits=false -Dwe.capPiece=false -Dwe.mendPlaces=false
+keep|-Dwe.capPiece=false -Dwe.mendPlaces=false
+cap|-Dwe.keepFits=false -Dwe.mendPlaces=false
+mend|-Dwe.keepFits=false -Dwe.capPiece=false
+keep+cap|-Dwe.mendPlaces=false
+keep+mend|-Dwe.capPiece=false
+cap+mend|-Dwe.keepFits=false
+all|-Dx=1

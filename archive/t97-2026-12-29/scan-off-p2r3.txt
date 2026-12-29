@@ -1,0 +1,4 @@
+boards 77 open 10 faults drawn 185
+  3 x clearance [1] has 0.000 asks 0.300 at 11.75 -6.56
+  1 x clearance [1] has 0.000 asks 0.300 at 11.85 -6.49
+  1 x clearance [1] has 0.000 asks 0.300 at 11.95 -6.43

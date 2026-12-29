@@ -448,3 +448,16 @@ the day has the reasons and the measurements.
 - 2026-12-27, **`pairs.viaEnd` is the default at once** (T89: a pair's trace ends at its via, no more past it and back). The user, asked about whole mainboards first: "The original was wrong in two ways: both visually, but the extra copper will
   also have caused the skew to be wrong. That clearly needs a fix, so if it does have consequences on routing those are not a reason to switch this off." So the mending of a fault is not judged by the open count; whole mainboards
   after it are the new baseline.
+- 2026-12-28, **the order after T94**: every variant's open connections in the dump (T96), T63 (its five mainboards at once on chatelet, 9 GB each), then the connections open run after run, `EN_EXT` first (T97). The user, asked whether to put them on the list in that order: "Yes".
+- 2026-12-29, **T63 is the default** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`). The user: "Yes, commit it, and make it default. But the followup, finding out why ulx3s does worse, is important to at least investigate. Why would merging be a separate question?" So a merge into `main` that was put together with a
+  commit goes in when the whole check has passed; it is not asked again unless the check shows something.
+- 2026-12-29, **T98 is the default** (`we.areaEdge`). The user: "yes, make it default. Do not run a separate mainboard check; if a mainboard run fails for some reason after we can probably determine that this could be a reason."
+- 2026-12-29, **T96 committed and merged**; **T97's three committed, and to be the default** once their tests are done ("Yes, commit, and you can also make it default"); **T94's faster check committed, the switch off**.
+- 2026-12-29, **T94 is to be the default** (`we.viaRoom`), with T97. The user, told that the search counts otherwise than the laying and that this can cost a connection: "Yes, it sounds like it must go in as default. Losing 13% is sad, but code that is wrong will never help with getting the best results. We should then do a follow-up on why it loses out in the end."
+- 2026-12-29, **how a change of the routing is judged** (put to the user in six points; "Yes"). With one and the same router two sets of five mainboards gave 43 and 51 open by KiCad, 49 and 56 for the best variants, 707 and 730 over the forty variants:
+  1. Before its runs a change says **which stage it should better, and is judged there first** (faults in the first drawing, refused plans, open after the negotiation).
+  2. Of the end result **the mean over all variants decides**, each copy once, always given with its standard error (about 1.2 open a variant for five boards against five).
+  3. **KiCad guards it:** no errors, and a count more than about 10 worse over five boards is looked into before anything goes in.
+  4. **"No difference shown" is an answer of its own**, not a small gain or loss.
+  5. **The mending of a plain mistake goes in all the same**, unless the result is clearly worse.
+  6. **More than five boards only where it matters:** ten see about 1.7 a variant where five see 2.5.

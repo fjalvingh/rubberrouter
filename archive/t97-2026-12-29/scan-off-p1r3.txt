@@ -1,0 +1,2 @@
+boards 77 open 13 faults drawn 185
+  8 x clearance [1] has 0.074 asks 0.300 at 9.54 -9.10

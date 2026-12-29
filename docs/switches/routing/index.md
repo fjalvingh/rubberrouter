@@ -19,8 +19,9 @@ that a later change can be measured against them again.
 | <a id="we-neg-longfirst"></a>`we.neg.longFirst` | off | out | The main negotiation reroutes the longer connections first. PocketBeagle 172 open over three seeds against 153. |
 | `we.holesApart` | on | default | A via's hole keeps the hole-to-hole distance from the holes of other nets' vias, where their rings are so narrow that the copper's clearance does not ([see below](#we-holesapart)). |
 | `we.holesMoved` | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does ([see below](#we-holesmoved)). |
-| `we.ownClearance` | off | candidate | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
-| `we.ownClearance.vias` | off | candidate | Two routed vias keep the clearance their two nets ask, not the largest of any net class ([see below](#we-ownclearance)). |
+| `we.ownClearance` | on | default | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
+| `we.ownClearance.vias` | on | default | Two routed vias keep the clearance their two nets ask, not the largest of any net class ([see below](#we-ownclearance)). |
+| `we.viaPoints.exact` | on | default | The search is offered a place for a via only where a via may stand: a point near other copper is judged itself, not by the 0.25 mm cell it lies in ([see below](#we-viapoints-exact)). |
 | <a id="we-t9-ownvias"></a>`we.t9.ownVias` | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). `plan.Context`. |
 | `we.pairs` | on | default | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
@@ -225,6 +226,31 @@ enough the routing is the same byte for byte. `-Dwe.holesMoved=false` gives the 
 Since 2026-12-23 the step that slides a via along to straighten its traces looks at the holes as well when it
 decides whether the via must go back; it had looked at the copper only (two of Glasgow's holes 0.239 mm apart).
 
+## <a id="we-viapoints-exact"></a>A place for a via judged where it is: `viaPoints.exact`
+
+Where a via may stand is an area: the free room of every layer, drawn in by the via's radius and clearance, less the
+areas that forbid vias and the room round other vias' holes. The search does not ask that area for every point it
+considers. It has a grid of 0.25 mm over the board, each cell marked by what its middle is, and takes a point as its
+cell says. When a plan is laid on the board, the via's place is asked exactly.
+
+Between the pads of a fine array the two disagree. A cell whose middle is free can lie half under a pad's clearance, and
+a point in that half is offered to the search, chosen because it is the shortest way, and refused when the plan is laid.
+The point is then struck out and the search runs again, to choose the next point of the same cell. The other way round, a
+cell whose middle is not free can hold the only place between four balls where a via fits, and that place is never
+offered.
+
+!w With the switch off, a connection can stay open with "no via may stand there" although a place for its via exists.
+
+With `viaPoints.exact` the cells are of two kinds. A cell that no edge of the area passes through is free or not as a
+whole, and is taken by its middle as before. A cell that an edge passes through keeps the pieces of edge that lie in it,
+and a point of it is judged itself: it is on the same side as the middle unless the straight line between the two crosses
+those pieces an odd number of times. The answer is the one that laying the plan gives, so a point that is offered is not
+refused for this reason, and a place in a cell with a blocked middle is found. The cost is a few comparisons for the
+points of the cells at the edges; the cells in the open, which are most, cost what they did.
+
+It was made for the bench's ulx3s, where two supply balls deep in the array stayed open because every plan of theirs went
+to a place where no via may stand. It is judged together with [`ownClearance`](#we-ownclearance).
+
 ## <a id="we-ownclearance"></a>One strict net class and everyone's vias: `ownClearance`
 
 A net class may ask far more room than the rest of the board: on one of the test boards four nets of a
@@ -239,12 +265,25 @@ With `ownClearance` each class has a map of its own, drawn for its own clearance
 holds: its copper is that much larger in every map, and its own vias have the map of 1 mm. The edge keeps what the
 project asks, and at least the board's ordinary clearance.
 
+Where the board has custom rules the map of each class is drawn from the copper itself, with what the rules ask of a
+via of that class and each piece of copper at that place. The free space the traces are routed in cannot say it there:
+near an area whose rules let traces be narrower or nearer, the copper is drawn smaller for those traces, and a via drawn
+from it came out up to 0.08 mm too near.
+
 <a id="we-ownclearance-vias"></a>**`ownClearance.vias`** does the same between two routed vias: they keep the larger of their two
 nets' clearances (or what the hole clearance or a custom rule asks, if that is more), not the largest of any class.
+And each via there counts by its own size, not by the largest via of any net (as [`x.viaApart`](#we-x-viaapart) does).
+
+`ownClearance`, `ownClearance.vias` and [`viaPoints.exact`](#we-viapoints-exact) do not act in [the pairs laid
+first](#we-pairs-alone). That stage finds a way for the last pair only at its last resort, and any change of the search
+there can cost one: with the three, a large board had six of its nine pairs.
 
 On a board whose classes all ask about the same, neither changes much.
 
-!i Both are off: they are being measured (2026-12-23).
+Judged together with `viaPoints.exact` on five routings of the mainboard, eight variants each: 596 connections open for
+707, KiCad counts 38 for 43 on the five results and finds no error; about 8 % more processor time. On the bench boards
+KiCad counts 14 open for 20 on rp2350-pico2-bb48, 6 for 7 on rp2040-devboard, and 9 for 7 on ulx3s, whose cause is being
+looked for. All three are on since 2026-12-29.
 
 ## <a id="we-pairs"></a>Differential pairs as pairs: `pairs`
 
@@ -1015,10 +1054,10 @@ connections where it counted 11.2. `x.hist` left 14 and 16 open there where 11 w
   own size. It changes nothing where all vias have one size. On Glasgow's corner at U8 with pairs it moved
   two connections of 194 in one run: not the cause of that corner's loss.
 
-## <a id="we-x-less"></a>Less work in a run: `unvia.limit`, `x.viaKeeps`
+## <a id="we-x-less"></a>Less work in a run: `unvia.limit`, `x.viaKeeps`, `x.viaRoom`
 
-!i Two switches of 2026-12-27. Each makes a run shorter and changes the routing. `unvia.limit` is the default at
-!i `1:4` since 2026-12-28; `x.viaKeeps` is being judged and is off. Neither acts in
+!i Three switches of 2026-12-27 and 28. Each makes a run shorter and changes the routing. `unvia.limit` is the default at
+!i `1:4` since 2026-12-28; `x.viaKeeps` and `x.viaRoom` are being judged and are off. None acts in
 !i [the pairs laid first](#we-pairs-alone): that stage stays as it is.
 
 A variant of a large board spends its time in three places: the negotiation, the settling after it, and up to
@@ -1031,6 +1070,7 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
 |---|---|---|---|
 | <a id="we-unvia-limit"></a>`we.unvia.limit` | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. `3:12` is the pass as it was before 2026-12-28. |
 | <a id="we-x-viakeeps"></a>`we.x.viaKeeps` | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
+| <a id="we-x-viaroom"></a>`we.x.viaRoom` | off | candidate | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
 
 - **`unvia.limit`**: the settle tries, connection by connection, a way with fewer vias, lifting the wires that
   are in its way and laying them again; it keeps the try if nothing is lost. The pass is a fifth of a variant's
@@ -1054,6 +1094,17 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
   the points the switch takes away a seventh to a third are points a via would fit at. Over five seeds of the
   large board the runs' variants left 684 open where 695 were, and KiCad counted 62 open over the five kept
   variants where it counted 41. It stays off until the count is the gate's too.
+- **`x.viaRoom`**: the whole of that correction. For each corner of the triangle the search works out what the gate
+  from the via to that corner will carry and what it will hold, as the commit does when the via is there. What it
+  carries: neighbours of one net count once, as the widest of them; a wire of the via's own net beside the via, or of
+  the net of a via at the corner beside that one, counts nothing; a wide wire counts as wide as it is. What it holds:
+  the way to the corner, or to the copper the corner belongs to where that is nearer, less the keep-off of both vias,
+  in wires as the local rules at that place count them. Asked in the middle of two boards' routing, one point in 3000,
+  with the via made there and its gates looked at: 12 721 points offered, none over; 3998 refused rightly, 12 refused that
+  would have held by less than a fiftieth of a wire. On a large board with many rule areas 2878, 197 and 4. It is
+  asked very often, about 950 million times in ten minutes of a large board's routing, mostly the same questions: the
+  answers are kept by point. A whole run of that board took about 40 % more processor time at first and a fifth less than that since
+  they are kept well. With it on, `x.viaKeeps` has no effect.
 
 A shorter negotiation was tried as well and saves nothing: stopped after four rounds without a better state
 instead of [`neg.stall`](#we-neg-stall)'s eight, the settling and the repairs that follow work longer from the

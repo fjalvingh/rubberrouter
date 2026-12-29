@@ -29,5 +29,19 @@ on, for shortfalls up to 5 um), and once on the kept routing after smoothing (`e
 | <a id="we-exact-chain"></a>`we.exact.chain` | on | knob | A trace squeezed between one that cannot move and a third: the push passed on along the chain. |
 | <a id="we-exact-live"></a>`we.exact.live` | on | knob | The check's indexes kept between pushes (`Drc.Live`). Off: each check from scratch (RAM Selector Tree 374 s against 4643 s; the SES byte-identical). |
 | <a id="we-exact-debug"></a>`we.exact.debug` | off | tool | Each edge violation seen, with the trace's corners near it, printed. |
+| `we.areaEdge` | on | default | An item is in a rule area from 0.5 um on and in a part's courtyard from 5 um on, as KiCad has it ([below](#we-areaedge)). |
 
 Evidence: `notes/09-stock-taking.md`, "The night of 2026-11-28" and the sections after it.
+
+## <a id="we-areaedge"></a>Where a custom rule's area begins: `we.areaEdge`
+
+A custom rule in the board's `.kicad_dru` can ask for less clearance inside a part's courtyard or a rule area
+(`A.intersectsCourtyard('U1304')`, `A.intersectsArea('U1_ESCAPE')`). KiCad does not count a trace that only just reaches
+in: it makes the outline a little smaller first. Measured with KiCad 10.0.9, by tracks and vias at graded depths, a trace
+is in a rule area from 0.5 um on, and in a courtyard from 5 um on.
+
+The router used to take the outline as drawn. A trace that reached 0.4 um into a courtyard was held to the smaller clearance by the
+router and to its class's by KiCad: on 2 of 19 mainboards KiCad reported gaps down to 0.175 mm where 0.2 is asked, and
+the router's own check found nothing. Now the router makes the outlines smaller by the same
+amounts, and its check finds the errors KiCad finds on those boards and no others. `-Dwe.areaEdge=false` takes the outline as
+drawn. On since 2026-12-29; the bench boards are routed the same with it.

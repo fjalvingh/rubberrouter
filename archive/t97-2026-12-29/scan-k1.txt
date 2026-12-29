@@ -1,0 +1,24 @@
+boards 77 open 28 faults drawn 132
+  1 x spacing [1, 2] has 1.017 asks 1.300 at 13.98 -7.99
+  1 x spacing [1, 2] has 1.025 asks 1.300 at 13.98 -7.99
+  1 x spacing [1, 2] has 1.032 asks 1.300 at 13.89 -7.92
+  1 x spacing [1, 2] has 1.034 asks 1.300 at 13.98 -7.98
+  1 x spacing [1, 2] has 1.037 asks 1.300 at 14.11 -7.95
+  1 x spacing [1, 2] has 1.040 asks 1.300 at 13.89 -7.93
+  1 x spacing [1, 2] has 1.043 asks 1.300 at 13.98 -7.98
+  1 x spacing [1, 2] has 1.047 asks 1.300 at 13.90 -7.94
+  1 x spacing [1, 2] has 1.048 asks 1.300 at 13.93 -8.00
+  1 x spacing [1, 2] has 1.054 asks 1.300 at 13.91 -7.95
+  1 x spacing [1, 2] has 1.057 asks 1.300 at 13.93 -7.99
+  1 x spacing [1, 2] has 1.062 asks 1.300 at 13.92 -7.96
+  1 x spacing [1, 2] has 1.065 asks 1.300 at 13.93 -7.99
+  1 x spacing [1, 2] has 1.069 asks 1.300 at 13.92 -7.97
+  1 x spacing [1, 2] has 1.073 asks 1.300 at 13.93 -7.98
+  1 x spacing [1, 2] has 1.077 asks 1.300 at 13.93 -7.98
+  1 x spacing [1, 2] has 1.158 asks 1.300 at 14.28 -8.08
+  1 x spacing [1, 2] has 1.250 asks 1.300 at 13.94 -7.73
+  1 x spacing [1, 2] has 1.264 asks 1.300 at 13.96 -7.73
+  1 x spacing [1, 2] has 1.265 asks 1.300 at 13.73 -7.73
+  1 x spacing [1, 2] has 1.278 asks 1.300 at 13.98 -7.74
+  1 x spacing [1, 2] has 1.290 asks 1.300 at 13.74 -7.74
+  1 x spacing [1, 2] has 1.292 asks 1.300 at 14.00 -7.74

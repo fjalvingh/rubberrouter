@@ -1,0 +1,2 @@
+package to.etc.rr;
+public class KeepMain { public static void main(String[] a) throws Exception { KeepScanTest t = new KeepScanTest(); t.tmp = java.nio.file.Files.createTempDirectory(java.nio.file.Path.of("."), "k"); t.scan(); } }

@@ -282,9 +282,9 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | <a id="we-t9-replegal"></a>`we.t9.repLegal` | `try` | default | How the repair legalises. `try`: each wire of an over-full gate is first tried elsewhere with room on every gate, short wires and wires in no violation first; the first that fits stays. `rip`: ripped at once. The default is `rip` with `--fast`. Mainboard over three seeds 280 per variant against 299. `Ripup.tryLegalise`. |
 | <a id="we-t9-repsettle-row"></a>`we.t9.repSettle` | on (off with `--fast`) | default | A repair round ends with the whole settle (refine, untangle, vias planned again, rescue) in place of the plain legalise, so what the round rips is placed again where there is room before it is drawn. Default since 2026-12-16; `=false` to go back. [Explained below](#we-t9-repsettle). |
 | `we.x.repNeg` | `always` | candidate | Which repair rounds negotiate. `always`: every one. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `clean`: only a round that begins with nothing open. `never`: none. [Explained below](#we-x-repneg). |
-| `we.x.keepFits` | off | candidate | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself: a net that is narrow near a pad and wide further on is then not held as wide in the gap ([below](#we-x-keepfits)). |
-| `we.x.capPiece` | off | candidate | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-x-mendplaces)). |
-| `we.x.mendPlaces` | off | candidate | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-x-mendplaces)). |
+| `we.keepFits` | off | candidate | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself: a net that is narrow near a pad and wide further on is then not held as wide in the gap ([below](#we-keepfits)). |
+| `we.capPiece` | off | candidate | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
+| `we.mendPlaces` | off | candidate | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
 | <a id="we-t9-reporder"></a>`we.t9.repOrder` | `as` | out | `viol`: the repair's negotiation routes the connections in a violation first. The union subset 205 -> 150, the mainboard identical. |
 | <a id="we-t9-repblk"></a>`we.t9.repBlk` | `all` | out | `new`: the repair rips the blockers only of what it opened itself, not of what the routing had left open. `level` worse, the mainboard byte-identical. |
@@ -418,7 +418,7 @@ board a second is raced, so the run takes longer.
 
 !i A candidate: off (`always`). Owed before it can be a default: whole mainboards beside the baseline.
 
-### <a id="we-x-keepfits"></a>A net that is wide a little further on (`we.x.keepFits`)
+### <a id="we-keepfits"></a>A net that is wide a little further on (`we.keepFits`)
 
 A power net of 2 mm is narrowed where it reaches the pads of a small chip. Whether a trace fits beside it in a gap
 there is counted with the narrow width. The drawing asks more: it takes the widest a net may be anywhere within the
@@ -426,7 +426,7 @@ distance kept from the corner, and that distance grows with the width it finds. 
 it reaches the area where the net is 2 mm wide, and the trace beside it is held 2.25 mm from a corner in a gap of
 1.3 mm. There is no such place, and the trace is drawn over the pads on the other side. The repair then takes it out.
 
-With `-Dwe.x.keepFits=true` a distance that leaves a trace no place in a gap, by more than 0.05 mm, gives way to
+With `keepFits` a distance that leaves a trace no place in a gap, by more than 0.05 mm, gives way to
 what the rules ask in the gap itself, if there is room for that. Gaps at the same corner that do have the room keep
 the large distance.
 
@@ -434,7 +434,13 @@ On the mainboard, drawn again from kept states of five seeds: the enable signal 
 a fault on the four seeds that had it over the pads; all faults together 369 to 343, none new. What the three
 switches of this and the next section do to a whole routing is told there.
 
-### <a id="we-x-mendplaces"></a>Mends kept place by place (`we.x.mendPlaces`, `we.x.capPiece`)
+A trace that keeps its distance in the gap may still come too near just past it, where the net is wide again. The
+repair then narrowed the gate nearest to that place, in the open, which sends no wire another way, and the same rule
+stood broken round after round. <a id="we-repair-tightest"></a>`we.repair.tightest` (off) narrows, of the
+gates near the place that both wires pass, the one with the least room left. On a small board made for this case, in 77
+shapes, 49 kept a connection open without it and 5 with it.
+
+### <a id="we-mendplaces"></a>Mends kept place by place (`we.mendPlaces`, `we.capPiece`)
 
 After a layer is drawn, up to four rounds mend it: where two traces came too close, each is told to stay clear of what
 the other bends round, and the layer is drawn again. Of these drawings the one with the fewest faults over the whole
@@ -442,19 +448,21 @@ layer is kept. A round mends some places and spoils others, and on a full board 
 layer of the mainboard had 61, 75, 118, 170 and 120 faults in its five drawings, so the first one was kept and every
 mend was lost.
 
-With `-Dwe.x.mendPlaces=true` the best drawing is still the start, but for each fault left in it the traces concerned are
+With `mendPlaces` the best drawing is still the start, but for each fault left in it the traces concerned are
 taken from another round, together with those that are then in their way (at most 12), where that leaves fewer faults.
 The whole layer is checked at the end, and the result is used only if it has fewer faults than the best round.
 
-`-Dwe.x.capPiece=true` corrects how far a mend may move a trace. The limit is the side of its corridor, and it was
+`capPiece` corrects how far a mend may move a trace. The limit is the side of its corridor, and it was
 reckoned to the endless line that side lies on. Where a trace goes past the corner of a via at a slant, the line is much
 nearer than the copper, and a mend with room enough was refused.
 
-The mainboard drawn again from kept states of five seeds, with `we.x.keepFits` on: 343 faults to 235 with `mendPlaces`,
+The mainboard drawn again from kept states of five seeds, with `we.keepFits` on: 343 faults to 235 with `mendPlaces`,
 234 with both.
 
 Over whole routings of the mainboard the three together show no gain in connections yet. The first drawing has 57 faults
 a variant for 93, but after all the repairs the number is the same, 10. The two connections the mends were made for do
 get drawn (the enable signal failed in 3 of 40 variants for 23, the other in none for 15), while about as many others
 find no way: 598 open over five boards for 596, and KiCad counts 39 for 38. On five other boards it was 684 for 730.
-Both differences are inside the chance of such runs, so the switches are off.
+Both differences are inside the chance of such runs, so the three are off. On the small board the switches of the
+section before were made for, `keepFits` leaves more connections open unless `repair.tightest` is on, and that switch
+gains nothing on the mainboard (586 open for 565 over five boards, KiCad 51 for 33).

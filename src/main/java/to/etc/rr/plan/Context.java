@@ -187,7 +187,7 @@ public final class Context {
      * (diameter, what it asks beyond the clearance, drill) of a class's own via -> its region; with
      * {@link Rules#OWN_CLEARANCE} of every via, its net's clearance too.
      */
-    private final Map<List<Double>, Legal> sized = new HashMap<>();
+    private final Map<List<?>, Legal> sized = new HashMap<>();
 
     synchronized Legal get(Context ctx) {
       if (legal == null) {
@@ -198,17 +198,18 @@ public final class Context {
 
     synchronized Legal get(Context ctx, int net) {
       Rules rules = ctx.board.rules;
-      if (Rules.OWN_CLEARANCE) {
+      if (Rules.OWN_CLEARANCE && !ctx.params.alone) {
+        // (where local rules hold also by what tells the net apart for them)
         return sized.computeIfAbsent(
-            List.of(rules.viaDiameter(net), rules.viaClearance(net), rules.viaDrill(net), rules.clearance(net)),
-            k -> new Legal(ctx, k.get(0), k.get(1), k.get(2), k.get(3)));
+            List.of(rules.viaDiameter(net), rules.viaClearance(net), rules.viaDrill(net), rules.clearance(net), rules.local() ? rules.locals.viaSignature(net) : ""),
+            k -> new Legal(ctx, rules.viaDiameter(net), rules.viaClearance(net), rules.viaDrill(net), rules.clearance(net), net));
       }
       if (!rules.netVia.containsKey(net)) {
         return get(ctx);
       }
       return sized.computeIfAbsent(
           List.of(rules.viaDiameter(net), rules.viaClearance(net), rules.viaDrill(net)),
-          k -> new Legal(ctx, k.get(0), k.get(1), k.get(2)));
+          k -> new Legal(ctx, rules.viaDiameter(net), rules.viaClearance(net), rules.viaDrill(net)));
     }
   }
 
@@ -1081,6 +1082,16 @@ public final class Context {
     return options.vias && layers.size() > 1;
   }
 
+  /**
+   * Whether two vias keep what their two nets ask ({@link Rules#OWN_CLEARANCE_VIAS}). That switch, {@link
+   * Rules#OWN_CLEARANCE} and {@link Legal#EXACT_POINTS} do not act in the pairs laid alone first ({@code
+   * CostParams.alone}): any change of the search there can cost a pair (with the three the mainboard had six of its nine,
+   * 2026-12-28), and that stage is to be made steady by itself.
+   */
+  boolean ownVias() {
+    return Rules.OWN_CLEARANCE_VIAS && !params.alone;
+  }
+
   /** Where a via may be ({@link Legal}); worked out once. */
   public Legal legal() {
     return legal.get(this);
@@ -1157,7 +1168,7 @@ public final class Context {
         if (s.active() && s.pad != pad) {
           others.add(s.centre);
           radii.add(rules.viaDiameter(s.net) / 2.0);
-          keeps.add(Rules.OWN_CLEARANCE_VIAS ? rules.viaPair(net, s.net) : widest);
+          keeps.add(ownVias() ? rules.viaPair(net, s.net) : widest);
           holes.add(HOLES_MOVED ? Legal.holesApart(rules, 2.0 * mine, myDrill, rules.viaDiameter(s.net), rules.viaDrill(s.net)) : 0.0);
         }
       }
@@ -1165,7 +1176,7 @@ public final class Context {
         if (p.isVia) {
           others.add(p.centre());
           radii.add(p.radius != null ? p.radius : rules.viaDiameter(p.netId) / 2.0);
-          keeps.add(Rules.OWN_CLEARANCE_VIAS ? rules.viaPair(net, p.netId) : widest);
+          keeps.add(ownVias() ? rules.viaPair(net, p.netId) : widest);
           holes.add(0.0); // (the board's own vias: out of the legal region already)
         }
       }

@@ -1,0 +1,12 @@
+553a554,558
+>       if (KTRY >= 1) {
+>         for (int k = 0; k < far.length; k++) {
+>           near[k] = Math.max(near[k], Math.min(far[k], len - nearO[k]));
+>         }
+>       }
+593c598
+<           least = Math.min(least, near[k]);
+---
+>           least = Math.min(least, KTRY >= 2 ? keep(e, m.vertex)[k] : near[k]);
+2953a2959
+>   static final int KTRY = Integer.getInteger("ktry", 0);

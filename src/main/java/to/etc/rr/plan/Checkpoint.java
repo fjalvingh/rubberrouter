@@ -595,7 +595,7 @@ public final class Checkpoint {
    * not the map's own (the free space, the view, the others' lines, what is attached to it) not.
    */
   private static final Set<String> NOT_TABLES =
-      Set.of("freeSpace", "view", "others", "attached", "siteLog", "freeSlots", "sites", "siteOfVertex");
+      Set.of("freeSpace", "outlines", "spots", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "freeSlots", "sites", "siteOfVertex");
 
   private static List<java.lang.reflect.Field> tableFields() {
     List<java.lang.reflect.Field> out = new ArrayList<>();

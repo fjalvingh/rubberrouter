@@ -2471,18 +2471,18 @@ public final class Relax {
   }
 
   /**
-   * T97 trial ({@code -Dwe.x.mendPlaces}, off): what a layer's repair rounds mended is kept place by place. A round
+   * T97, parked since 2026-12-29 ({@code -Dwe.mendPlaces=true}): what a layer's repair rounds mended is kept place by place. A round
    * mends some places and makes others worse, and the round with the fewest violations over the whole layer, the one
    * kept, is mostly the first drawing: with it on, the traces of each violation left in that round are taken from
    * another round where they, and those then in their way, have fewer ({@link #byPlace}).
    */
-  static final boolean MEND_PLACES = Boolean.getBoolean("we.x.mendPlaces");
+  static final boolean MEND_PLACES = Boolean.getBoolean("we.mendPlaces");
 
   /** With {@link #MEND_PLACES}: the most traces taken from another round together. */
   static final int MOST_TOGETHER = 12;
 
   /** The traces of {@code best} with those of its violations taken from other rounds where that leaves fewer; null if none was. */
-  private static Map<Integer, List<double[]>> byPlace(
+  static Map<Integer, List<double[]>> byPlace(
       Board board, Map<Integer, List<double[]>> best, List<Drc.Violation> violations, int bestRound,
       List<Map<Integer, List<double[]>>> drawn, Map<Integer, Integer> wireNet, int layer) {
     Map<Integer, List<double[]>> now = new LinkedHashMap<>(best);
@@ -2838,11 +2838,11 @@ public final class Relax {
   }
 
   /**
-   * T97 trial ({@code -Dwe.x.capPiece}, off): how far a trace can be moved towards a side of its corridor is reckoned to
+   * T97, parked since 2026-12-29 ({@code -Dwe.capPiece=true}): how far a trace can be moved towards a side of its corridor is reckoned to
    * the side itself, from corner to corner, not to the line it lies on: past the corner of a via's copper that the trace
    * goes by at a slant there is more room than the line has.
    */
-  static final boolean CAP_PIECE = Boolean.getBoolean("we.x.capPiece");
+  static final boolean CAP_PIECE = Boolean.getBoolean("we.capPiece");
 
   /**
    * How far along the ray from (cx, cy) a point keeps {@code keep} from the piece a-b, which the ray meets at {@code
@@ -2939,12 +2939,12 @@ public final class Relax {
   public static final boolean CUT_CAP = Boolean.getBoolean("we.t1.cutCap");
 
   /**
-   * T97 trial ({@code -Dwe.x.keepFits}, off): at a gate that has no room for what its wires keep from its ends by the
+   * T97, parked since 2026-12-29 ({@code -Dwe.keepFits=true}): at a gate that has no room for what its wires keep from its ends by the
    * widest rule within reach of them, but has it by the rules at the gate itself (what its capacity counts), they keep
    * the second. A net that is narrowed near a pad and wide a little further on is held as if it were wide on the gate
    * beside the pad too, and the trace next to it is drawn over the pads.
    */
-  static final boolean KEEP_FITS = Boolean.getBoolean("we.x.keepFits");
+  static final boolean KEEP_FITS = Boolean.getBoolean("we.keepFits");
 
   /**
    * mm: by how much what is kept must be more than there is room for before {@link #KEEP_FITS} gives way. Less than

@@ -1,0 +1,4 @@
+off|-Dwe.keepFits=false
+k0|-Dktry=0
+k1|-Dktry=1
+k2|-Dktry=2

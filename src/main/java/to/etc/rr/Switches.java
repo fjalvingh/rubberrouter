@@ -21,14 +21,14 @@ public final class Switches {
   /** Every switch the code reads. */
   public static final Set<String> NAMES =
       Set.of(
-          "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
-          "we.bridge.merged", "we.check", "we.check.local", "we.check.locate", "we.check.vias",
+          "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
+          "we.bridge.merged", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.vias",
           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
-          "we.inflateRoundOther", "we.inflateTangent", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mitreLimit",
+          "we.inflateRoundOther", "we.inflateTangent", "we.keepFits", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mendPlaces", "we.mitreLimit",
           "we.neckShut", "we.neg.longFirst", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
           "we.pairs.channel", "we.pairs.channelVias", "we.pairs.check", "we.pairs.cleanup", "we.pairs.cleanup.slack", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit",
@@ -42,7 +42,7 @@ public final class Switches {
           "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.join", "we.planes.joinNear",
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
-          "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.replan.more",
+          "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.tightest", "we.replan.more",
           "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
           "we.stopAt", "we.t1.apex", "we.t1.bestRepair", "we.t1.blockers", "we.t1.cap", "we.t1.corridor",
           "we.t1.corridorDebug", "we.t1.corridorEmpty", "we.t1.cutCap", "we.t1.cutRoom", "we.t1.drawDump",
@@ -55,8 +55,9 @@ public final class Switches {
           "we.t9.ownVias", "we.t9.redraw", "we.t9.redraw.net", "we.t9.redraw.out", "we.t9.repBlk",
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
-          "we.viaPitches", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.capPiece", "we.x.catchUp", "we.x.hist", "we.x.hold",
-          "we.x.keepFits", "we.x.mendPlaces", "we.x.paths", "we.x.readable", "we.x.repNeg", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
+          "we.viaPitches", "we.viaPoints.exact", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
+          "we.x.paths", "we.x.readable", "we.x.repNeg", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps",
+          "we.x.viaRoom");
 
   /** Those that were taken out: still in the documentation, read by nothing. */
   public static final Set<String> OUT =

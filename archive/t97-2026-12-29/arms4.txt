@@ -1,0 +1,10 @@
+keep-p0r3| -Dptry=0 -Dpreach=3
+keep-p1r1.5| -Dptry=1 -Dpreach=1.5
+keep-p1r3| -Dptry=1 -Dpreach=3
+keep-p2r3| -Dptry=2 -Dpreach=3
+keep-p3r3| -Dptry=3 -Dpreach=3
+off-p0r3|-Dwe.keepFits=false -Dptry=0 -Dpreach=3
+off-p1r1.5|-Dwe.keepFits=false -Dptry=1 -Dpreach=1.5
+off-p1r3|-Dwe.keepFits=false -Dptry=1 -Dpreach=3
+off-p2r3|-Dwe.keepFits=false -Dptry=2 -Dpreach=3
+off-p3r3|-Dwe.keepFits=false -Dptry=3 -Dpreach=3

@@ -84,12 +84,14 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 
 | Switch | Default | Status | Page |
 |---|---|---|---|
+| `we.areaEdge` | on | default | [exact](exact/index.md#we-areaedge) |
 | `we.arrayMarks` | on | default | [pads](pads/index.md#we-arraymarks) |
 | `we.asDrawn` | off | tool | [tools](tools/index.md#we-asdrawn) |
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
+| `we.capPiece` | off | candidate | [drawing](drawing/index.md#we-mendplaces) |
 | `we.check` | off | tool | [tools](tools/index.md#we-check) |
 | `we.check.local` | off | tool | [tools](tools/index.md#we-check-local) |
 | `we.check.locate` | off | tool | [tools](tools/index.md#we-check-locate) |
@@ -113,6 +115,8 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.exitEdge` | off | candidate | [pads](pads/index.md#we-exitedge) |
 | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
+| `we.keepFits` | off | candidate | [drawing](drawing/index.md#we-keepfits) |
+| `we.mendPlaces` | off | candidate | [drawing](drawing/index.md#we-mendplaces) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
 | `we.lastTry` | on (since 2026-12-26) | default | [drawing](drawing/index.md#we-lasttry) |
@@ -208,9 +212,11 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.stubs.tries` | 8 | knob | [planes](planes/index.md#we-planes-stubs-tries) |
 | `we.pours.join` | off | candidate | [planes](planes/index.md#we-pours-join) |
 | `we.pours.overlap` | on | default | [planes](planes/index.md#we-pours-overlap) |
+| `we.repair.tightest` | off | candidate | [drawing](drawing/index.md#we-repair-tightest) |
 | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
+| `we.viaPoints.exact` | on | default | [routing](routing/index.md#we-viapoints-exact) |
 | `we.viaPitches.late` | 0 | out | [routing](routing/index.md#we-viapitches-late) |
 | `we.unvia.limit` | `1:4` | default | [routing](routing/index.md#we-unvia-limit) |
 | `we.layerDir` | 0 | out | [routing](routing/index.md#we-layerdir) |
@@ -269,8 +275,8 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.ownVias` | on | default | [routing](routing/index.md#we-t9-ownvias) |
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
-| `we.ownClearance` | off | candidate | [routing](routing/index.md#we-ownclearance) |
-| `we.ownClearance.vias` | off | candidate | [routing](routing/index.md#we-ownclearance-vias) |
+| `we.ownClearance` | on | default | [routing](routing/index.md#we-ownclearance) |
+| `we.ownClearance.vias` | on | default | [routing](routing/index.md#we-ownclearance-vias) |
 | `we.t9.repLegal` | `try` (`rip` with `--fast`) | default | [drawing](drawing/index.md#we-t9-replegal) |
 | `we.t9.repSettle` | on (off with `--fast`) | default | [drawing](drawing/index.md#we-t9-repsettle) |
 | `we.t9.repRip` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-reprip) |
@@ -279,17 +285,15 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.repOld` | `all`, `as`, `all`, `route` | out | [drawing](drawing/index.md#we-t9-repold) |
 | `we.t9.replay` | off | tool | [drawing](drawing/index.md#the-replay) |
 | `we.t9.settleLegal` | `rip` | out | [routing](routing/index.md#we-t9-settlelegal) |
+| `we.x.viaRoom` | off | candidate | [routing](routing/index.md#we-x-viaroom) |
 | `we.viaWideEnd` | on | default | [widths](widths/index.md#we-viawideend) |
 | `we.widen` | on | default | [widths](widths/index.md#we-widen) |
 | `we.wideNarrow` | 0 | knob | [widths](widths/index.md#we-widenarrow) |
-| `we.x.capPiece` | off | candidate | [drawing](drawing/index.md#we-x-mendplaces) |
 | `we.x.catchUp` | on | default | [routing](routing/index.md#we-x-catchup) |
 | `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |
 | `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |
-| `we.x.mendPlaces` | off | candidate | [drawing](drawing/index.md#we-x-mendplaces) |
 | `we.x.paths` | on | default | [routing](routing/index.md#we-x-paths) |
 | `we.x.readable` | off | candidate | [routing](routing/index.md#we-x-readable) |
-| `we.x.keepFits` | off | candidate | [drawing](drawing/index.md#we-x-keepfits) |
 | `we.x.repNeg` | `always` | candidate | [drawing](drawing/index.md#we-x-repneg) |
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |

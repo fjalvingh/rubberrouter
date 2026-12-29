@@ -1,0 +1,69 @@
+package to.etc.rr;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import to.etc.rr.io.Design;
+import to.etc.rr.io.Dsn;
+
+class KeepScanTest {
+  @TempDir Path tmp;
+
+  Design board(int gap, int ox, int cy, int wide, int cr) throws Exception {
+    Path dir = Files.createDirectories(tmp.resolve("k" + gap + "_" + ox + "_" + cy + "_" + wide + "_" + cr));
+    // the row: pads 0.3 x 1.2 at 0.65 from x = 10; S on 1, W on 2; a wall left of it and under it; the obstacle over it
+    StringBuilder pins = new StringBuilder();
+    for (int i = 0; i < 6; i++) pins.append("(pin P ").append(i + 1).append(' ').append(i * 650).append(" 0) ");
+    int oy = -10000 + 600 + gap + 500;
+    String dsn = """
+        (pcb k
+          (parser (host_cad weaveengine)) (resolution um 10) (unit um)
+          (structure (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 30000 0 30000 -20000 0 -20000 0 0))
+            (keepout "" (polygon F.Cu 0 9000 -3000 9500 -3000 9500 -12000 9000 -12000))
+            (keepout "" (polygon F.Cu 0 9500 -11200 20000 -11200 20000 -11700 9500 -11700))
+            (keepout "" (polygon F.Cu 0 9500 -3000 %d -3000 %d -3500 9500 -3500))
+            (keepout "" (circle F.Cu 1000 %d %d))
+            (keepout "" (polygon F.Cu 0 %d -3000 %d -3000 %d %d %d %d))
+            (rule (width 200) (clearance 200)))
+          (placement (component U (place U1 10000 -10000 front 0)) (component T (place J1 26000 -6000 front 0)) (component B (place J2 26000 -12000 front 0)))
+          (library
+            (image U %s) (image T (pin SQ 1 0 0)) (image B (pin BIG 1 0 0))
+            (padstack P (shape (polygon F.Cu 0 -150 -600 150 -600 150 600 -150 600 -150 -600)) (attach off))
+            (padstack SQ (shape (polygon F.Cu 0 -400 -400 400 -400 400 400 -400 400 -400 -400)) (attach off))
+            (padstack BIG (shape (polygon F.Cu 0 -1500 -1500 1500 -1500 1500 1500 -1500 1500 -1500 -1500)) (attach off)))
+          (network (net S (pins U1-1 J1-1)) (net W (pins U1-2 J2-1))
+            (net A (pins U1-3)) (net B (pins U1-4)) (net C (pins U1-5)) (net D (pins U1-6))
+            (class kicad_default S A B C D (rule (width 200) (clearance 200)))
+            (class pw W (rule (width %d) (clearance 200))))
+          (wiring))
+        """.formatted(ox, ox, ox, oy, ox - 250, ox + 250, ox + 250, oy, ox - 250, oy, pins, wide);
+    Files.writeString(dir.resolve("k.dsn"), dsn, StandardCharsets.UTF_8);
+    Files.writeString(dir.resolve("k.kicad_pcb"), """
+        (kicad_pcb (version 20240108) (generator "test") (layers (0 "F.Cu" signal))
+          (footprint "U" (layer "F.Cu") (at 10 10) (property "Reference" "U1" (at 0 0) (layer "F.SilkS"))
+            (fp_rect (start -0.6 -%s) (end %s 0.9) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))))
+        """.formatted(cy / 1000.0, cr / 1000.0), StandardCharsets.UTF_8);
+    return Dsn.readDsn(dir.resolve("k.dsn").toString());
+  }
+
+  @Test
+  void scan() throws Exception {
+    StringBuilder b = new StringBuilder();
+    int open = 0; int faults = 0; int n = 0;
+    java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+    for (int gap = 1100; gap <= 1200; gap += 10) for (int ox = 11700; ox <= 12300; ox += 100) {
+      Design d = board(gap, ox, 2000, 2000, 3900);
+      RoutingResult r = Router.routeBoard(d.board);
+      open += r.unrouted.size(); n++;
+      var v = r.stats.race.isEmpty() ? null : r.stats.race.get(0);
+      if (v != null) for (String q : v.stages()) if (q.startsWith("drawn")) { faults += Integer.parseInt(q.replaceAll(".*violations (\\d+).*", "$1")); break; }
+      if (v != null) for (var l : v.left()) if (l.broke() != null) kinds.merge(String.format("%s %s has %.3f asks %.3f at %.2f %.2f", l.broke().kind, java.util.Arrays.toString(l.broke().wires), l.broke().distance, l.broke().required, l.broke().at[0], l.broke().at[1]), 1, Integer::sum);
+    }
+    b.append("boards " + n + " open " + open + " faults drawn " + faults + "\n");
+    kinds.forEach((k, c) -> b.append("  " + c + " x " + k + "\n"));
+    Files.writeString(Path.of("scan.txt"), b.toString());
+  }
+}

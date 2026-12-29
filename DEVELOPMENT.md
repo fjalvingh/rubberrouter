@@ -221,6 +221,9 @@ The router's own count leaves the plane pads out.
 ./gradlew test --tests 'to.etc.rr.topo.*'
 ```
 
+The suite with a switch on is `JAVA_TOOL_OPTIONS=-Dwe.name=true ./gradlew test --rerun`: a `-Dwe.*` given to Gradle itself
+does not reach the tests, and the suite then passes at the defaults without a word about it.
+
 A test class is run by one JVM, so a class whose tests take minutes is split (the `RouterBga*` tests are for that
 reason not in `RouterTest`).
 
