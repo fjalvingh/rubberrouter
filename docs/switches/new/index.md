@@ -21,15 +21,16 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.mendPlaces`](../drawing/index.md#we-mendplaces) | off | candidate | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer. |
 | [`we.capPiece`](../drawing/index.md#we-mendplaces) | off | candidate | How far a mend may move a trace is reckoned to the side of its corridor itself, not to the line it lies on. |
 | [`we.areaEdge`](../exact/index.md#we-areaedge) | on | default | An item is in a custom rule's area only where KiCad has it in: from 0.5 um on for a rule area, 5 um for a part's courtyard. |
+| [`we.check.viaRoom`](../tools/index.md#we-check-viaroom) | off | tool | Every kept answer of `viaRoom` a search uses is worked out again; one that differs stops the run. |
 
 ## 2026-12-28
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.viaPoints.exact`](../routing/index.md#we-viapoints-exact) | on | default | The search is offered a place for a via only where a via may stand: a point near other copper is judged itself, not by the 0.25 mm cell it lies in. |
-| [`we.x.repNeg`](../drawing/index.md#we-x-repneg) | `always` | candidate | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `clean`: only with nothing open; `never`: none. |
 | [`we.keepFits`](../drawing/index.md#we-keepfits) | off | candidate | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself. |
 | [`we.repair.tightest`](../drawing/index.md#we-repair-tightest) | off | candidate | After a drawing that breaks a rule, the repair narrows the tightest gate near the place, not the nearest. |
+| [`we.repair.negotiate`](../drawing/index.md#we-repair-negotiate) | `adapt` | default | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `always`: every one, as before; `clean`: only with nothing open; `never`: none. (Tried as `we.x.repNeg`.) |
 
 ## 2026-12-27
 
@@ -38,7 +39,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.pairs.channelVias`](../routing/index.md#we-pairs-channelvias) | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there. |
 | [`we.unvia.limit`](../routing/index.md#we-unvia-limit) | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. The default since 2026-12-28; `3:12` is the pass as it was. |
 | [`we.x.viaKeeps`](../routing/index.md#we-x-viakeeps) | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
-| [`we.x.viaRoom`](../routing/index.md#we-x-viaroom) | off | candidate | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
+| [`we.viaRoom`](../routing/index.md#we-viaroom) | on | default | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
 | [`we.pairs.viaEnd`](../routing/index.md#we-pairs-viaend) | on | default | With `pairs`: a trace of the pair that would run past its own via and come back to it is cut at the via's ring and goes from there straight to the centre. |
 | [`we.x.readable`](../routing/index.md#we-x-readable) | off | candidate | The finder takes a route as its best only when the whole way to it can be laid; without it a search whose cheapest route cannot be laid ends with none, whatever else it had found. |
 

@@ -115,6 +115,16 @@ RR_OPTS=-Dwe.some.switch=true rr board.dsn -o try.ses --go-on-from board.ck/at-r
 The same command as the first with `--go-on-from board.ck/at-repair` and no change gives the first run's result,
 byte for byte: the reference a trial is read against.
 
+<a id="keep-settle"></a>
+With `--checkpoint-keep-settle` a run **keeps each variant's state one stage earlier, as its negotiation left it**:
+before the settling, the drawing and the repairs. They go to `DIR/at-settle`, one a variant, with `pairs.ckpt`
+beside them. A change to the settling or the drawing is tried from there in the same way
+(`--go-on-from board.ck/at-settle`), every variant from the very negotiation the other run had. The two options
+go together: one run can keep both.
+
+!i These are not the run's own checkpoints: a stopped run goes on (`--go-on`) from `DIR` itself, never from
+!i `DIR/at-settle`.
+
 <a id="pairs-from"></a>
 ### The pairs of another run, the rest from the start
 

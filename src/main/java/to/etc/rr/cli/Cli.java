@@ -252,6 +252,9 @@ public final class Cli {
     /** Keep each variant's checkpoint from where its repairs begin ({@code Checkpoint.Run.keepRepair}). */
     public boolean checkpointKeepRepair;
 
+    /** Keep each variant's state as its negotiation left it ({@code Checkpoint.Run.keepSettle}). */
+    public boolean checkpointKeepSettle;
+
     /**
      * Where the notes on the result go, as JSON ({@link Notes}); null: beside the session, its name
      * with {@code .notes.json} for {@code .ses} ({@link #notesBeside}), unless {@link #noNotes}.
@@ -445,7 +448,8 @@ public final class Cli {
           "--go-on",
           "--go-on-from",
           "--pairs-from",
-          "--checkpoint-keep-repair");
+          "--checkpoint-keep-repair",
+          "--checkpoint-keep-settle");
 
   /** A {@code -Dwe.*} the router does not have is a wrong command ({@link to.etc.rr.Switches}). */
   private static void checkSwitches() {
@@ -625,6 +629,7 @@ public final class Cli {
         case "--go-on-from" -> a.goOnFrom = one.get();
         case "--pairs-from" -> a.pairsFrom = one.get();
         case "--checkpoint-keep-repair" -> a.checkpointKeepRepair = true;
+        case "--checkpoint-keep-settle" -> a.checkpointKeepSettle = true;
         default -> throw error("unrecognized arguments: " + arg);
       }
       if (given != null
@@ -667,6 +672,9 @@ public final class Cli {
     if (a.checkpointKeepRepair && a.checkpoints == null) {
       throw error("argument --checkpoint-keep-repair: among which checkpoints? (--checkpoints DIR)");
     }
+    if (a.checkpointKeepSettle && a.checkpoints == null) {
+      throw error("argument --checkpoint-keep-settle: among which checkpoints? (--checkpoints DIR)");
+    }
     if (a.margin < 0) {
       throw error("argument --margin: not less than 0, not " + Num.g(a.margin));
     }
@@ -703,7 +711,7 @@ public final class Cli {
         continue;
       }
       String n = f.getName();
-      if (List.of("output", "svg", "workers", "quiet", "checkpoints", "checkpointEvery", "goOn", "goOnFrom", "pairsFrom", "checkpointKeepRepair", "dsn", "kicadPro")
+      if (List.of("output", "svg", "workers", "quiet", "checkpoints", "checkpointEvery", "goOn", "goOnFrom", "pairsFrom", "checkpointKeepRepair", "checkpointKeepSettle", "dsn", "kicadPro")
           .contains(n)) {
         continue;
       }
@@ -1391,6 +1399,7 @@ public final class Cli {
               boardOf(args));
       routerArgs.checkpoints.pairsFrom = args.pairsFrom != null ? java.nio.file.Path.of(args.pairsFrom) : null;
       routerArgs.checkpoints.keepRepair = args.checkpointKeepRepair;
+      routerArgs.checkpoints.keepSettle = args.checkpointKeepSettle;
     }
     tune.accept(routerArgs);
     RoutingResult result;

@@ -456,6 +456,7 @@ public final class Sites {
     }
     pmap.triCen[2 * t] = centroidX(pmap, verts);
     pmap.triCen[2 * t + 1] = centroidY(pmap, verts);
+    pmap.roomGone(t);
   }
 
   /** Triangle {@code t} from its row in a log entry's numbers: its vertices, edges and neighbours from {@code at}. */
@@ -468,6 +469,7 @@ public final class Sites {
     // (as centroidX and centroidY: the sum of the three, then divided)
     pmap.triCen[2 * t] = (pmap.vx[row[at]] + pmap.vx[row[at + 1]] + pmap.vx[row[at + 2]]) / 3.0;
     pmap.triCen[2 * t + 1] = (pmap.vy[row[at]] + pmap.vy[row[at + 1]] + pmap.vy[row[at + 2]]) / 3.0;
+    pmap.roomGone(t);
   }
 
   /** Triangle {@code t} and its row into a log entry's numbers at {@code at}: ten of them. */
@@ -580,6 +582,7 @@ public final class Sites {
       }
       pmap.stale.add(e);
       pmap.edgeChanged[e] = pmap.changes;
+      pmap.roomGoneAt(e);
       if (PlanarMap.TRACK) {
         pmap.touched.add(e);
       }
@@ -969,11 +972,15 @@ public final class Sites {
           for (int w : gn.row()) {
             row.add(w);
           }
+          pmap.roomGoneAt(gn.e());
           state.load[gn.e()] = gn.load();
           state.cap[gn.e()] = gn.cap();
           state.count[gn.e()] = gn.row().length;
         }
-        case CntNote cn -> System.arraycopy(cn.cnt(), 0, state.corner, 3 * cn.t(), 3);
+        case CntNote cn -> {
+          System.arraycopy(cn.cnt(), 0, state.corner, 3 * cn.t(), 3);
+          pmap.roomGone(cn.t());
+        }
       }
     }
     rewind(pmap, logLength);
@@ -988,6 +995,7 @@ public final class Sites {
     for (Slot s : freeSlots(pmap)) {
       for (int e : s.edges()) {
         state.gateOrder.get(e).clear();
+        pmap.roomGoneAt(e);
         state.load[e] = 0.0;
         state.cap[e] = 0.0;
         state.count[e] = 0;
@@ -996,6 +1004,7 @@ public final class Sites {
         state.corner[3 * t] = 0;
         state.corner[3 * t + 1] = 0;
         state.corner[3 * t + 2] = 0;
+        pmap.roomGone(t);
       }
     }
   }
@@ -1026,10 +1035,14 @@ public final class Sites {
     state.corner[3 * t] = c0;
     state.corner[3 * t + 1] = c1;
     state.corner[3 * t + 2] = c2;
+    state.map.roomGone(t);
   }
 
-  private static void setRow(IntList row, List<Integer> values) {
+  /** The wires on gate e are these from now on. */
+  private static void setRow(TopoState state, int e, List<Integer> values) {
+    IntList row = state.gateOrder.get(e);
     row.clear();
+    state.map.roomGoneAt(e);
     for (int w : values) {
       row.add(w);
     }
@@ -1087,7 +1100,7 @@ public final class Sites {
       int first = site.spokes.get(2 * i);
       int second = site.spokes.get(2 * i + 1);
       for (int e : new int[] {first, second}) { // nearest a_i first, whichever end of the spoke a_i is
-        setRow(state.gateOrder.get(e), pmap.edgeV[2 * e] == a[i] ? nested.get(i) : reversed(nested.get(i)));
+        setRow(state, e, pmap.edgeV[2 * e] == a[i] ? nested.get(i) : reversed(nested.get(i)));
         state.load[e] = state.tally(e);
         state.count[e] = nested.get(i).size();
       }
@@ -1376,7 +1389,7 @@ public final class Sites {
       steps.addAll(out);
     }
     pmap.movedWires.addAll(wireSet);
-    setRow(state.gateOrder.get(e), row);
+    setRow(state, e, row);
     state.load[e] = state.tally(e);
     state.count[e] = row.size();
     setCapacity(pmap, state, e);
@@ -1527,6 +1540,7 @@ public final class Sites {
       int[] tv = Arrays.copyOfRange(pmap.triV, 3 * t, 3 * t + 3);
       pmap.triCen[2 * t] = centroidX(pmap, tv);
       pmap.triCen[2 * t + 1] = centroidY(pmap, tv);
+      pmap.roomGone(t);
     }
     refresh(pmap, ar[1]); // the way across a triangle is measured between the middles of its edges
   }
@@ -2067,7 +2081,7 @@ public final class Sites {
       count.put(f.tri(), new int[3]);
     }
     for (int e : diagonals.values()) {
-      order.get(e).clear();
+      setRow(state, e, List.of());
     }
     Map<Integer, List<Integer>> rowsByEdge = new HashMap<>();
     for (var de : diagonals.entrySet()) {
@@ -2075,7 +2089,7 @@ public final class Sites {
       int e = de.getValue();
       List<Integer> row = rows.get(d);
       rowsByEdge.put(e, row);
-      setRow(order.get(e), pmap.edgeV[2 * e] == ring.get(d.i()) ? row : reversed(row));
+      setRow(state, e, pmap.edgeV[2 * e] == ring.get(d.i()) ? row : reversed(row));
       state.load[e] = state.tally(e);
       state.count[e] = row.size();
       setCapacity(pmap, state, e);
@@ -2204,6 +2218,7 @@ public final class Sites {
     // what passes it keeps another distance, what ends on it is of another net
     for (int e : edges) {
       pmap.edgeChanged[e] = pmap.changes;
+      pmap.roomGoneAt(e);
     }
     for (int e : edges) {
       // the traces of its net that lie against it count while it sleeps, and not while it is a via

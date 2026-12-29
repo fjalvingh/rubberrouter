@@ -2355,7 +2355,7 @@ public final class Context {
       Sites.clearFree(layer.pmap, layer.state);
       for (Site site : layer.pmap.sites.values()) {
         ViaNet v = snap.vias().getOrDefault(site.pad, new ViaNet(-1, 0.0));
-        if (X_RESTORE && site.net != v.net()) {
+        if (X_RESTORE && (site.net != v.net() || site.keep != v.keep())) {
           layer.pmap.changes++;
         }
         site.net = v.net();

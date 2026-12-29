@@ -68,7 +68,26 @@ In the tree, off (`we.t1.*`, `we.t9.*`); all of them as one patch, `t1/night-t1-
   union subset.
 - **A via keeping a wire's room from every corner** (`viaRoom`): `level` 29 -> 13, but the perturbed bench loses
   (km11g-big 225 -> 284).
-- **The repair going back to its best round** (`bestRepair`): the bench loses on km11g-big.
+- **The finder's bound, `-Dwe.x.deepen=4:60`** (T91's F2; out 2026-12-29, the user; never in `main`): the path finder's deepening stops at four times the first way's cost and sixty steps. Five whole mainboards
+  against the baseline of 2026-12-28: no difference shown in the mean (+0.51 open a variant, standard error 1.16), 7 % less processor time, but the kept results worse on four seeds of five (KiCad 65 open summed
+  for 43; the best of eight 10, 15, 15, 16, 11 for 12, 13, 10, 8, 6), because a run's variants come out closer together with it (spread 3.84 for 5.48); the unchanged baseline on seeds 5 to 9 gives 51, so the 65
+  is not the seeds'. The patch (applies on 1be3140): `runs/day28/deepen/deepen-on-1be3140.patch`, the runs beside it; the journal of 2026-12-28, 22:40 and 23:55, and 2026-12-29, 04:25.
+- **`-Dwe.x.repVias=none`** (a trial of 2026-12-29, never committed; worktree `~/git/routing/rr-repvias`): a repair round's settling with neither of its via passes (the via-removing pass, the planning again of the
+  connections through vias). The tail a third shorter (seed 4 alone: 5525 s for 7939), and over the baseline's five seeds from the kept checkpoints 1.59 more open a variant (standard error 0.67), the best of eight
+  60 summed for 49, KiCad 58 open for 43. The milder `replan` (only the via-removing pass left out): the entry below. Evidence: `runs/day29/repvias`, the journal of 2026-12-29,
+  01:55 to 05:05.
+- **`-Dwe.x.repVias=replan`** (the same trial; left off 2026-12-29, the user: "Yes, leave replan off."; never in `main`): a repair round's settling without the via-removing pass. By the agreed measure it
+  passed on the baseline of 2026-12-29 (five seeds from the states after the negotiation: the tails' processor time 8.7 % less, the mean +0.45 open a variant at a standard error of 0.75, KiCad 44 open for 38, no
+  error), and it is left off for what it does to the board that is kept: the average variant is the same and the best one is not (the best of eight 51 summed for 39; with the old baseline's five seeds 104 for 88,
+  +1.6 a seed, 1.5 standard errors; KiCad 91 for 81). Every variant followed through the tail (`runs/day29/repvias2/course.py`): the repairs end with 14.6 open and 9.4 faults a variant for 13.5 and 7.1, the dropping
+  evens that out; the control's two variants that repaired down to no fault at all (6 and 7 open) were the best boards of their seeds, and none of the 40 got there without the pass; six variants at 9 open or fewer
+  and five at 24 or more for two and none. The likely reason, not proven: the pass takes vias out round by round (1 to 2 % fewer at the end), which is the room a repair's last faults need. **Only the best of a run
+  is kept, so what narrows the spread at the same mean costs the kept board** (the finder's bound above went out for the same). The patches: `runs/day29/repvias/repvias-on-1be3140.patch`,
+  `runs/day29/repvias2/repvias-on-rr-all.patch`; the runs `runs/day29/repvias2/runs` (chatelet `rr-perf/c-repvias2`); the journal of 2026-12-29, 04:20, 16:10 and 16:50.
+- **The repair going back to its best round** (`bestRepair`): the bench loses on km11g-big (2026-11-22: 225 to 231 open summed, level by 2026-12-28's perturbed set). **With an exact score** (2026-12-28; what is open
+  once the dropping has taken out all it takes: `-Dwe.t1.bestRepair=exact`, the patch `runs/day28/best/best-exact.patch` on 1be3140, not in the code): over the baseline's five mainboard seeds from their kept checkpoints
+  the score is what the dropping leaves in 40 variants of 40, ten go back, and the end is -0.07 open a variant (standard error 0.26): nothing. The refining after the dropping gets more out of a late round's state
+  than out of an earlier one that scored better (one variant: 25 open for 17). Evidence: `runs/day28/best` (`read.py`, `log.txt`), the journal of 2026-12-28, 21:35 and 22:25.
 - **A via ripped that squeezes a wire alone on a gate for 3 rounds** (`squeeze`): the bench a little better, the
   mainboard over three seeds 321 against 317 per variant, a quarter slower.
 - **The price cap at 100 and history 3x** (`cap`, `hist`): the negotiation ends with fewer open, the result does

@@ -60,9 +60,13 @@ public final class Checkpoint {
 
   private static final int IN_NEGOTIATION = 0;
   private static final int IN_REPAIR = 1;
+  private static final int AFTER_NEGOTIATION = 2;
 
   /** The directory, under a run's checkpoints, of those kept from where the repairs begin. */
   public static final String AT_REPAIR = "at-repair";
+
+  /** The directory, under a run's checkpoints, of those kept from where each variant's negotiation ended. */
+  public static final String AT_SETTLE = "at-settle";
 
   /**
    * The checkpoints of a run: where they go and how often, and where it goes on from.
@@ -105,6 +109,15 @@ public final class Checkpoint {
      * follows them, so a change of those is tried from the very state the other run had there.
      */
     public boolean keepRepair;
+
+    /**
+     * Whether each variant's state as its negotiation left it (before the settling and the drawing)
+     * is kept, in {@link #AT_SETTLE} under {@link #dir}, with the pairs as laid alone beside it: a
+     * run told to go on from that directory makes the settling, the drawing, the repairs and what
+     * follows, so a change of those is tried from the very state the other run had there. It is not
+     * one of the run's own checkpoints: a stopped run goes on from those.
+     */
+    public boolean keepSettle;
 
     private final Set<String> keptAtRepair = new LinkedHashSet<>();
 
@@ -197,18 +210,22 @@ public final class Checkpoint {
     public Set<Integer> openAtDrawn;
 
     /**
-     * A negotiation of an earlier repair went back to where it began ({@code we.x.repNeg=adapt}
+     * A negotiation of an earlier repair went back to where it began ({@code we.repair.negotiate=adapt}
      * goes by it). A checkpoint written before this was kept reads as false, which is right where
      * the repairs begin.
      */
     public boolean negotiationLost;
   }
 
+  /** What a checkpoint written when the negotiation has ended carries of its own: nothing. */
+  public static final class Negotiated {}
+
   /**
-   * What a checkpoint gives back: where the negotiation stood, or where the repair stood; {@code
-   * other}, if not null, what was another in the run that wrote it (the program, settings, classes).
+   * What a checkpoint gives back: where the negotiation stood, or where the repair stood, or,
+   * {@code negotiated}, that the negotiation had ended; {@code other}, if not null, what was
+   * another in the run that wrote it (the program, settings, classes).
    */
-  public record Taken(Loop loop, Repair repair, String other) {}
+  public record Taken(Loop loop, Repair repair, boolean negotiated, String other) {}
 
   /**
    * The pairs as a run laid them alone, taken up: {@code kept} what {@link #writePairs} was given,
@@ -334,6 +351,19 @@ public final class Checkpoint {
     write(ctx, IN_REPAIR, repair);
   }
 
+  /** Whether {@code ctx}'s run keeps each variant's state as its negotiation left it ({@link Run#keepSettle}). */
+  public static boolean keepsNegotiated(Context ctx) {
+    return writes(ctx) && ctx.checkpoint.run().keepSettle;
+  }
+
+  /**
+   * Writes where {@code ctx} stands when the negotiation of its routing has ended, to {@link
+   * #AT_SETTLE} under the run's checkpoints (the run's own checkpoint of the variant stays as it is).
+   */
+  public static void writeNegotiated(Context ctx) {
+    write(ctx, AFTER_NEGOTIATION, new Negotiated());
+  }
+
   /**
    * One variant writes at a time: a checkpoint takes a copy of the variant's states for as long as
    * it is written, and a large board's raced variants fill the heap between them already.
@@ -350,9 +380,12 @@ public final class Checkpoint {
     long t0 = System.nanoTime();
     At at = ctx.checkpoint;
     Path file = at.file(ctx.variant);
+    if (stage == AFTER_NEGOTIATION) {
+      file = at.run().dir.resolve(AT_SETTLE).resolve(file.getFileName());
+    }
     Path part = file.resolveSibling(file.getFileName() + ".part");
     try {
-      Files.createDirectories(at.run().dir);
+      Files.createDirectories(file.getParent());
       try (OutputStream os = Files.newOutputStream(part);
           DataOutputStream data = new DataOutputStream(new BufferedOutputStream(os, 1 << 20))) {
         data.writeUTF(MAGIC);
@@ -397,6 +430,12 @@ public final class Checkpoint {
         out.fields(own);
       }
       Files.move(part, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      if (stage == AFTER_NEGOTIATION) {
+        Path pairs = at.run().dir.resolve("pairs.ckpt");
+        if (Files.exists(pairs) && !Files.exists(file.resolveSibling("pairs.ckpt"))) {
+          Files.copy(pairs, file.resolveSibling("pairs.ckpt"));
+        }
+      }
       if (stage == IN_REPAIR && at.run().keepRepair) {
         // The variant's first of the repair: before its first round, or after the repair when the
         // drawing left it nothing to do (not the first a run writes that itself went on from a
@@ -421,7 +460,9 @@ public final class Checkpoint {
             ctx.variant,
             stage == IN_NEGOTIATION
                 ? "round " + ctx.rounds
-                : ((Repair) own).repaired ? "after the repair" : "repair round " + (((Repair) own).fix + 1),
+                : stage == AFTER_NEGOTIATION
+                    ? "after the negotiation"
+                    : ((Repair) own).repaired ? "after the repair" : "repair round " + (((Repair) own).fix + 1),
             Files.size(file) / 1e6,
             (System.nanoTime() - t0) / 1e9);
       }
@@ -564,7 +605,10 @@ public final class Checkpoint {
       ctx.rounds = rounds;
       Loop loop = null;
       Repair repair = null;
-      if (stage == IN_REPAIR) {
+      boolean negotiated = stage == AFTER_NEGOTIATION;
+      if (negotiated) {
+        in.fields(new Negotiated());
+      } else if (stage == IN_REPAIR) {
         repair = new Repair();
         in.fields(repair);
       } else {
@@ -581,7 +625,7 @@ public final class Checkpoint {
       if (said != null) {
         System.err.println("checkpoint: " + file + " taken up from another run: " + said);
       }
-      return new Taken(loop, repair, said);
+      return new Taken(loop, repair, negotiated, said);
     } catch (IOException e) {
       throw new UncheckedIOException("the checkpoint " + file + " could not be read", e);
     }
@@ -595,7 +639,7 @@ public final class Checkpoint {
    * not the map's own (the free space, the view, the others' lines, what is attached to it) not.
    */
   private static final Set<String> NOT_TABLES =
-      Set.of("freeSpace", "outlines", "spots", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "freeSlots", "sites", "siteOfVertex");
+      Set.of("freeSpace", "outlines", "spots", "tris", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "freeSlots", "sites", "siteOfVertex");
 
   private static List<java.lang.reflect.Field> tableFields() {
     List<java.lang.reflect.Field> out = new ArrayList<>();

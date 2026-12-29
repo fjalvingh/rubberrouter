@@ -158,6 +158,52 @@ class CheckpointTest {
   }
 
   /**
+   * The states kept from where each variant's negotiation ended ({@link Checkpoint.Run#keepSettle}):
+   * one a variant, in a directory of their own, the run's own checkpoints as they were. A run that
+   * goes on from them makes the settling, the drawing, the repairs and what follows, and ends as
+   * the run that wrote them.
+   */
+  @Test
+  @Tag("slow")
+  void aRunGoneOnFromWhereTheNegotiationEndedEndsAsTheWholeRun(@TempDir Path tmp) throws Exception {
+    Board board = board();
+    Path dir = tmp.resolve("ck");
+    Router.Args first = args(board);
+    first.checkpoints = new Checkpoint.Run(dir, 2, null, true, "portfolio=2\n", "board juno-chorus");
+    first.checkpoints.keepSettle = true;
+    RoutingResult whole = Router.routeBoard(board, first);
+    Path kept = dir.resolve(Checkpoint.AT_SETTLE);
+    List<String> files;
+    try (var list = Files.list(kept)) {
+      files = list.map(f -> f.getFileName().toString()).sorted().toList();
+    }
+    assertEquals(List.of("routing1-variant0.ckpt", "routing1-variant1.ckpt"), files);
+    Router.Args then = args(board);
+    // (as --go-on-from takes them: another run's, on purpose)
+    then.checkpoints = new Checkpoint.Run(tmp.resolve("ck2"), 2, kept, false, "portfolio=2\n", "board juno-chorus");
+    RoutingResult goneOn = Router.routeBoard(board, then);
+    for (var r : goneOn.stats.race) {
+      List<String> stages = r.stages().stream().map(String::strip).toList();
+      assertTrue(
+          stages.stream().anyMatch(s -> s.startsWith("went on from the checkpoint after the negotiation")),
+          () -> "a variant did not go on from where its negotiation ended: " + r.stages());
+      assertEquals(1, stages.stream().filter(s -> s.startsWith("negotiated ")).count(), "the negotiation's stage is there once");
+      assertTrue(stages.stream().anyMatch(s -> s.startsWith("settled ")), "the settling was made");
+    }
+    assertSame(whole, goneOn);
+    // and the stages of the two runs are the same but for the line that says where it went on
+    for (int v = 0; v < whole.stats.race.size(); v++) {
+      List<String> a = whole.stats.race.get(v).stages().stream().map(s -> s.replaceAll(" @[0-9.]+s$", "")).toList();
+      List<String> b =
+          goneOn.stats.race.get(v).stages().stream()
+              .filter(s -> !s.strip().startsWith("went on from the checkpoint"))
+              .map(s -> s.replaceAll(" @[0-9.]+s$", ""))
+              .toList();
+      assertEquals(a, b, "variant " + v);
+    }
+  }
+
+  /**
    * A run stopped inside the repairs after the drawing, at a variant's second repair round, goes on
    * with what the rounds before it left ({@link Checkpoint.Repair}: the best state, what was open
    * as drawn, whether a negotiation was lost) and ends as the run that was not stopped.
@@ -278,6 +324,7 @@ class CheckpointTest {
     assertEquals("old", b.goOnFrom);
     assertEquals("base", to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--pairs-from", "base")).pairsFrom);
     assertTrue(to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoints", "ck", "--checkpoint-keep-repair")).checkpointKeepRepair);
+    assertTrue(to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoints", "ck", "--checkpoint-keep-settle")).checkpointKeepSettle);
     assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoint-keep-repair")));
     assertThrows(IllegalArgumentException.class, () -> to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "--checkpoints", "ck", "--go-on", "--go-on-from", "old")));
     String one = to.etc.rr.cli.Cli.settingsOf(to.etc.rr.cli.Cli.parse(List.of("boards/juno-chorus.dsn", "-o", "a.ses", "--workers", "2", "--seed", "1")));

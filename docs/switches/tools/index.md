@@ -25,6 +25,7 @@ most of them cost time. The stage log is the place to start: it says, per varian
 | <a id="we-check"></a>`we.check=true` | After each step, every layer's state is compared with its map; a state that has come apart throws. |
 | <a id="we-check-local"></a>`we.check.local=true` | The wires on the map's edges that changed since they were last checked are checked again. Prints a line `local state check on: N wires checked ...` at the end, which is no error. |
 | <a id="we-check-locate"></a>`we.check.locate=true` | After every update the cells of the point index are compared with a fresh sort of all triangles. |
+| <a id="we-check-viaroom"></a>`we.check.viaRoom=true` | Every kept answer of [`viaRoom`](../routing/index.md#we-viaroom) a search uses is worked out again from the map and the wires; one that differs stops the run. At the end the number compared is printed. Much slower. |
 | <a id="we-check-vias"></a>`we.check.vias=true` | After every change, two vias of different nets nearer than their clearance are printed once, with the change that brought them there. |
 | <a id="we-asdrawn"></a>`we.asDrawn=true` | At six points after the first drawing, the state is drawn again from a copy and compared with the drawing in hand: is the drawing still the state's? The state is put back. (Found the fault that `giveBack.drawn` mends.) |
 

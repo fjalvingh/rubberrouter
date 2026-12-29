@@ -85,6 +85,9 @@ the day has the reasons and the measurements.
   and it is important. If there is REALLY no alternative then I will have to accept the 10 seeds, so it is not off the table. But I want to spend significant effort to either finding an alternative or making that a
   whole lot cheaper." And before: "The speed of testing is the reason progress is slow ... The main reason for slowness is the mainboard." So: no trial is called on a difference inside the noise; ten seeds only when
   nothing else is found (T95).
+- 2026-12-28, **a trial of the repairs or of anything after them is measured over all the variants, pair by pair** (the user, about 18:20: "Agreed"): both arms go on from the baseline's kept checkpoints
+  (`--checkpoint-keep-repair`, `--go-on-from`), so each of the forty variants of five seeds is a pair that shares everything before the tail; the measure is the mean difference a variant with its standard error, and
+  what difference the trial can show is said before it starts. KiCad's count of the kept variant (the best of eight) is the check that nothing broke, not the measure.
 - 2026-12-28, **a switch that becomes a default gets a proper name** (`we.x.unvia` renamed `we.unvia.limit`; the user: "Let's rename it as it's cheap; consistency helps").
 - 2026-12-28, **T72 is not called finished yet** although its aim is met (a lone mainboard variant under an hour; the user: "Congratulations, because that is nice work! Let's wait with calling it finished until the
   dust settles on the remaining issues from tonight and take inventory of what remains"). **The Rust measurement (T90) stays wanted, not urgent**: "There are lots of reports nowadays around the efficacy of Rust
@@ -92,6 +95,8 @@ the day has the reasons and the measurements.
 
 ## The router's behaviour
 
+- 2026-12-28, evening, **T72 stays open with its aim restated as the time of a trial** (the user: "I agree to keep T72 open restated as you said"; and before: "Core goal is definitely to reduce testing time, and that
+  can be done also by better using the available possibilities"): open until each remaining gain is in use or ruled out (`todo.md`, T72).
 - **Widths** (2026-11-22): "Trace widths cannot be reduced except as defined earlier, as a single trace to a single
   component, or as part of a rule." "Narrowing inside a courtyard is fine, as long as it ends in there; a 2mm trace
   should not narrow there, pass through, and widen to 2mm." The trunk keeps its width; a branch to one component
@@ -127,6 +132,12 @@ the day has the reasons and the measurements.
   out. `channel` without `moveVias` costs the mainboard two pairs: never the one without the other.
 - **No comparisons with other programs or toolkits in the comments** (2026-12-07, of the Qt comparisons in `app`):
   "remove the Qt comparisons because that too has no bearing at all on the code base".
+- 2026-12-28, **a repair after the drawing negotiates only while that helps: `we.repair.negotiate=adapt` is the default** (tried as `we.x.repNeg`; the user, about 20:55, on the summary and the question whether it
+  becomes the default under a proper name: "Yes"). Over the baseline's five mainboard seeds, each variant gone on from the start of its repairs: all five results the baseline's bytes, 39 variants of 40 the same, the
+  time after the first repair's start a fifth less (a tenth of a run). The twelve bench boards keep the reference's bytes; in the perturbed set 4 runs of 63 differ, the two devboards', level; `-Dwe.repair.negotiate=always` gives the repairs as they were.
+- 2026-12-29, **the `adapt` default goes into `main`** (asked whether it may be committed, merged with the router session's `main` and passed on once the whole check has passed: "Yes"). **The finder's bound stays out**
+  (asked whether it stays out, not committed, with its patch and evidence in the tried list: "Yes"). **The via-removing pass left out of the repair rounds is judged on the new baseline** before it is put to the
+  user as a default (asked whether to run that judgement: "Yes"): as a change for speed, by the time of the repairs' stage, with no difference shown in the mean and KiCad inside its guard.
 - 2026-12-28, **the via-removing pass does less work by default** (`we.x.unvia=1:4` as judged: once over the connections, a try only where at most 4 wires are in the way, not in the pairs laid alone first).
   The user, on 13 % fewer instructions for about 3 % more vias and a level result over five seeds (714 open over the variants for 695, KiCad 44 for 41): "I think taking 13% less time for a few more via's is
   reasonable, so I'd make it a default." Owed: the default in the code with a switch that gives the old pass back, the bench reference recorded anew, and the five mainboards with the switch as the new baseline.
@@ -453,7 +464,7 @@ the day has the reasons and the measurements.
   commit goes in when the whole check has passed; it is not asked again unless the check shows something.
 - 2026-12-29, **T98 is the default** (`we.areaEdge`). The user: "yes, make it default. Do not run a separate mainboard check; if a mainboard run fails for some reason after we can probably determine that this could be a reason."
 - 2026-12-29, **T96 committed and merged**; **T97's three committed, and to be the default** once their tests are done ("Yes, commit, and you can also make it default"); **T94's faster check committed, the switch off**.
-- 2026-12-29, **T94 is to be the default** (`we.viaRoom`), with T97. The user, told that the search counts otherwise than the laying and that this can cost a connection: "Yes, it sounds like it must go in as default. Losing 13% is sad, but code that is wrong will never help with getting the best results. We should then do a follow-up on why it loses out in the end."
+- 2026-12-29, **T94 is to be the default** (`we.viaRoom`). The user, told that the search counts otherwise than the laying and that this can cost a connection: "Yes, it sounds like it must go in as default. Losing 13% is sad, but code that is wrong will never help with getting the best results. We should then do a follow-up on why it loses out in the end."
 - 2026-12-29, **how a change of the routing is judged** (put to the user in six points; "Yes"). With one and the same router two sets of five mainboards gave 43 and 51 open by KiCad, 49 and 56 for the best variants, 707 and 730 over the forty variants:
   1. Before its runs a change says **which stage it should better, and is judged there first** (faults in the first drawing, refused plans, open after the negotiation).
   2. Of the end result **the mean over all variants decides**, each copy once, always given with its standard error (about 1.2 open a variant for five boards against five).
@@ -461,3 +472,10 @@ the day has the reasons and the measurements.
   4. **"No difference shown" is an answer of its own**, not a small gain or loss.
   5. **The mending of a plain mistake goes in all the same**, unless the result is clearly worse.
   6. **More than five boards only where it matters:** ten see about 1.7 a variant where five see 2.5.
+- 2026-12-29, **T94 goes into `main` when its loss of time is dealt with** (the user, on the measured 1.78 times: "Before merging T94 we need to address the performance loss if it cannot be explained by some other cause"). How much may remain was left to the router session ("Pick what you find reasonable considering what it does/gains"): **up to 10 % over a whole run it is merged**; above that the check is made cheaper first. (It mends a wrong count and is ahead after the negotiation, but its gain at the end is not shown; 13 % had been accepted for it, on a wrong figure.)
+- 2026-12-29, 18:25, **T94 goes in, whatever remains of its cost; it may take more time to make it as cheap as can be done** (the user: "I think we need to fix T94. So a fix WILL need to go in. The effort now is to make it as cheap as can be done, and that is allowed to take more time; to me the bug does seem important to fix."). So the 10 % no longer decides whether, and T94 with its check is the router session's alone.
+- 2026-12-29, **T97 is parked if the last two of its five mainboards show no gain either** (the user: "agreed"). The faults left at the end of the repairs cost about 2.4 of 13.6 open connections a variant, so no more than that is to be won. When it is taken up again, first: why `we.repair.tightest` helps on the small board and not on the mainboard.
+- 2026-12-29, **`replan` stays off** (a repair round's settling without the via-removing pass, `we.x.repVias=replan`; the performance session's trial). It passed the measure agreed that morning (8.7 % of a tail, the mean
+  level, KiCad 44 open for 38), and the proposal was changed after the user asked "what exactly got worse? Do we have any idea why": only the best variant of a run, which is the board that is kept (51 summed for 39),
+  because no variant repairs down to no fault without the pass. The user: "Yes, leave replan off." So a change for speed that leaves the mean level and narrows the spread of a run's variants is judged by the board
+  that is kept as well: the mean alone does not carry it (`tried.md`).

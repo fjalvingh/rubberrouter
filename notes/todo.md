@@ -7,12 +7,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T100**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T97** (made the default), **T94** (where its lead is lost), at the head of group 1; T63, T96, T98 and T99 are done (2026-12-29).
+- **Next: T78's closing, then T68**, at the head of group 1; T97 is parked; T63, T94, T96, T98 and T99 are done (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T97, T94** (the user, 2026-12-29), then **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
+| [1. In order](#1-in-order) | **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
@@ -22,15 +22,10 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 ### T97. The connections the mainboard leaves open run after run
 - **What:** 25 connections are about half of all that stays open, several with the same figure at the same place every time: a mistake made again, not chance. Mended in the router, not for the board
-- **Parked** (the user, 2026-12-29): no gain on five mainboards, with the repair mended too (586 open for 565); at most 2.4 of 13.7 open a variant are to be won. All of it is on the branch `t97-keep`, off: `we.keepFits`, `we.capPiece`, `we.mendPlaces`, `we.repair.tightest`
+- **Parked** (the user, 2026-12-29) on a trial of the mended repair, which gained nothing (586 open for 565) but had T97's three on in both arms. Against the same states without them: 565 open for 635; over fifteen boards 1.1 fewer a variant, SE 0.6. All of it is on the branch `t97-keep`, off: `we.keepFits`, `we.capPiece`, `we.mendPlaces`, `we.repair.tightest`
+- **Asked of the user:** to take it up again, first the twelve bench boards with and without the mended repair (on a small board made for it `keepFits` leaves 49 of 77 shapes with something open for 5)
 - **Next, when taken up:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
 - **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
-
-### T94. The search's room beside a via: where its lead is lost
-- **What:** with `we.viaRoom` the search counts the room as the laying does. It is ahead after the negotiation (28.6 open a variant for 34.6) and behind after the settling (21.3 for 19.1)
-- **Now:** on by default on `t97-keep`, with T97 (the user, 2026-12-29); five mainboards with everything on run (chatelet, `rr-all`), to be read against `rr-both/runs/both` (598, KiCad 39)
-- **Next:** those five; then why the settling loses it, judged by the stages (`decisions.md`, 2026-12-29)
-- **See:** the journal, 2026-12-28, 20:50
 
 ### T78. End areas at an upright fine-pitch chip make the router crawl
 
@@ -163,11 +158,26 @@ Each is judged by runs on the old boards and the new.
 - **Now:** the parallel collector (`tools/run_board.sh`, the mainboard in 12 GB) took most of it. In `main`'s way (checked, the router session merges it): the search's two table commits, the map's log packed (a variant
   holds two fifths less), the heap's smaller child without a branch; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. On the branch since (3be0c89, 537dde1; the whole check passed, 2026-12-27 15:20): the pairs laid alone kept with the checkpoints (`pairs.ckpt`; `--go-on` takes them up, `--pairs-from DIR` takes another run's: a candidate that leaves the pairs as they
   were skips the pairs' stage), and the ways of a pair's lead tried by the run's workers at once (the start of a mainboard run 482 s where it took 645 on pere). All five bench boards with pairs gave the same session laid, taken and gone on. Read ahead in the search gained nothing (`tried.md`).
-- **Next** (2026-12-28, evening; the performance session's branch is `worktree-drifting-spinning-beaver`, head 7151772 on top of main c4ce879, not pushed): set 1 is in main (the speed-only changes, large pages,
-  `we.unvia.limit=1:4`, `--checkpoint-keep-repair`, `we.x.viaKeeps` off). **Open, in this order:** (1) the repairs (T95 has it: `we.x.repNeg=adapt`, committed off, its mainboard check running on pere); (2) the best
-  state kept over the repairs (`we.t1.bestRepair`) and a settling local to what a repair round changed, both tried from the new baseline's kept checkpoints; (3) the proof of `we.x.padArrival` (T91, reopened as a
-  fix; tell the router session before touching the finder); (4) the finder's bound (`we.x.deepen`, set 2). The room test made the gate's (T94's second half) is the router session's. **Not called finished** (the user,
-  2026-12-28): the inventory of what remains comes when these have settled. The aim stays a mainboard under an hour.
+- **Next: the direction from 2026-12-29** (put to the user as the order of work; the user: "Write this down as the next direction for the performance process"). Runs have become slower: T63 costs about 8 %
+  (reckoned) and T94 next to nothing since its check is kept by triangle (journal, 2026-12-29, 19:40), against `adapt`'s tenth of a run; 64 % of a run is the repairs and what follows. **First what is in flight** (the journal, 2026-12-29,
+  11:40, has the commands): the handover of `--checkpoint-keep-settle` (done, in `main`), and `we.x.repVias=replan` judged on the new baseline (done: left off). **Then, in this order:**
+
+  1. **Win back what T63 and T94 cost, with no routing changed:** profile a mainboard variant on the new `main`, make the new checks cheaper; each change judged by the bench's bytes alone.
+     **T94's check: made cheaper and proven** (answers kept by triangle: a whole lone variant 30 % less, the same bytes; a fourth version 5 % fewer instructions again, bench and suite passed). **Done:** a fifth
+     version went into `main` with T94 (-3.2 % on the one seed measured). **Next:** T63's checks (`Legal.stands` and the rule lookups of `Paths.viaPoints`,
+     5.6 % of a run by the recording: first measured by instruction).
+  2. **Trials of one stage only** (the first of the user's six points of 2026-12-29: a change is judged first on the stage it should better): a run that stops after a named stage, gone on from a kept state, and
+     a reading of that stage's measure (faults in the first drawing, refused plans, open after the negotiation); built on the router session's redraw script (`rr-redraw/redo.sh`), not beside it: ask it first.
+  3. **The end of a run:** what follows the last repair is a quarter to a third of a tail and was never looked at (a first reading: 290 s of passes on the kept board after the variant is finished); one repair round in seven changes nothing and takes 8 % of a tail (a rule that stops there
+     changes results: a judged trial).
+  4. **Seeds that repeat variants:** ten seeds gave 70 different variants of 80; the seed made to reach every variant's choices would end that, and changes what every baseline run gives.
+  The aim stays a mainboard under an hour, and what counts is the time of a trial. (The order of 2026-12-28 is closed: the repairs' rule is the default, the best state and the finder's bound are out, `tried.md`;
+  the proof of `we.x.padArrival`, T91, stays open and is told to the router session before the finder is touched.)
+- **The aim restated** (the user, 2026-12-28, evening: "I agree to keep T72 open restated as you said"): what counts is the time of a trial, not of a lone variant; T72 stays open until each remaining gain is in use
+  or ruled out. In use: late-stage trials from kept checkpoints (a five-seed trial of the repairs in about 1.5 hours of pere, four times as sharp as five whole runs), `we.repair.negotiate=adapt` (the default, not
+  yet committed). Out (the user, 2026-12-29): the finder's bound. Out too (the user, 2026-12-29): a repair round's settling without the via-removing pass (`we.x.repVias=replan`: the mean level, the kept board worse; `tried.md`). **Made in the night of 2026-12-28, not committed:** `tools/trial.sh` with `tools/trial_read.py`
+  (a trial against a baseline in one command: `tail`, `settle`, `pairs`, `whole`; read the agreed way), and `--checkpoint-keep-settle` (worktree `~/git/routing/rr-settle`: each variant's state kept as its
+  negotiation left it). **Next:** the user's word on both; the next baseline made with both keeps, which is the mainboard's proof of the second.
 - **The aim** (the user, 2026-12-27, 16:20: "we should aim to get mainboard from 1:21 to under 1"): a whole lone variant of the benchmark mainboard (seed 0, `--portfolio 1 --workers 1`, pere, two fast cores). The 1:21 was a
   loaded afternoon's; in a quiet hour the branch as committed takes 1:01 and the working tree's speed-only set 0:56, so the aim's quarter less is about 0:46. On a machine that is otherwise idle the working tree's variant takes 0:53, with the three switches judged 0:43 to 0:45. **A lone
   variant's time moves by a tenth with what else runs: compare by perf's instruction count** (`runs/day27/lone8.sh`; the same jar twice differs by half a percent), large pages by its cycles.
@@ -216,6 +226,8 @@ The order from before the review. Where these fall among group 1 is not set.
 - **Next:** judge it over perturbed runs, or leave it. The rest of T45 is done.
 
 ## 3. No place set yet
+
+Open, but the agreed order does not name them.
 
 ### T80. Open connections that had a way, and pins left with nothing
 
@@ -400,8 +412,11 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   T93), and boards without its features show nothing; of the bench only ulx3s moves the mainboard's way (the calibration, ended). Of the repairs: a negotiation that begins with connections open is thrown away on
   the boards that leave connections open and kept on the boards that route nearly in full; `we.x.repNeg=adapt` (a trial switch, not committed: negotiate until one of the variant's negotiations is put back, then only
   with at most two open; **committed, off: c759044**) leaves the second kind byte for byte as it is (59 of 63 perturbed runs, ulx3s and km11g-big all 18) and takes 11.5 % off a mainboard variant with the same
-  routing. The first kept-checkpoint trials on the mainboard reproduce the whole run. **Running (pere, to about 20:00):** the new baseline's seeds 0 to 3 gone on from their kept checkpoints, seed 0 also unchanged
-  as the control (`runs/day28/goon`; the journal's entry "Where this session stands" has what it decides and how it is taken on).
+  routing. The first kept-checkpoint trials on the mainboard reproduce the whole run. **Running (pere, to about 20:30):** the new baseline's seeds 0 to 4 gone on from their kept checkpoints, seed 0 also unchanged
+  as the control (`runs/day28/goon/goon2.sh`; the journal's entry of 18:49 has how it is read and taken on). **The measure of such a trial is agreed** (`decisions.md`, 2026-12-28): the difference a variant over all
+  forty, pair by pair. **The night of 2026-12-28:** a trial from kept checkpoints is four times as sharp as whole runs (it shows 0.6 open a variant in 1.5 hours of pere); `tools/trial.sh` and
+  `tools/trial_read.py` run and read one; `--checkpoint-keep-settle` gives the settling and the drawing the same; the mean a variant does not see a narrower spread, which costs the best of eight (the
+  finder's bound), so the reader prints both; the unchanged baseline on seeds 5 to 9 is not shown to differ from seeds 0 to 4; a seed is a weak source of difference (70 different variants in ten seeds). **Owed to the user:** a region of the mainboard proposed as a small test board, with a scripted way to cut it.
 - **Next, in this order:** (1) the repairs made cheaper and steadier, which cuts a variant's cost and its noise: `adapt`'s mainboard check read (`runs/day28/goon/cmp.py`), then the user's word on a default; the best state kept
   (`we.t1.bestRepair`: level on the bench, three connections on one mainboard variant) from the new baseline's kept checkpoints; the whole-board settling; (2) a trial that
   changes only a late stage started from the baseline's checkpoints of the stage before, so that only the tail is run and the two arms share everything before it (`--checkpoint-keep-repair` keeps each variant's state at the start of its repairs: built 2026-12-28, the next baseline runs get it); (3) a board with the mainboard's features that runs in
@@ -427,7 +442,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Now:** built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
   but no board gains: perturbed 10 runs more routed, 71 the same, 14 fewer; three mainboards KiCad 7, 9, 10 open for 7, 3, 9, per variant 139, 145, 153 for 127, 109, 165; no KiCad error. **It stays off.** `we.x.deepen` is not judged again on top of it.
 - **Next:** why cheaper routes do not give more routed connections, before anything is taken out (`decisions.md`). A thought, not looked into: a cheaper way is often the one the others want too.
-- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, which waits for the user), `trace-net28.log` beside it.
+- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
 
 ### T92. A pair's two vias between the rows of a connector
 

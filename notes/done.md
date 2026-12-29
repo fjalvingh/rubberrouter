@@ -42,9 +42,9 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
 | [T85](#t85) | 2026-12-26 | A place left with fewer vias than its width asks is told: a warning a place in the report and the notes |
 | T63 | 2026-12-29 | A net's vias keep their own clearance, not the widest class's, and a via's place is judged exactly (T18's): `we.ownClearance`, `.vias`, `we.viaPoints.exact`, the default. Five mainboards 596 open for 707, KiCad 38 for 43; the journal, 2026-12-28 and 29, 01:18. ulx3s: T99 |
+| T99 | 2026-12-29 | ulx3s with T63, 9 open for 7: chance. Nine shaken runs each, by KiCad: 60 open with it, 65 without (5 to 10 a run) |
 | T96 | 2026-12-29 | Every raced variant's open connections in the dump, with the rule broken, the place and the gap: `stats.race[].left`, `tools/open_tally.py` |
 | T98 | 2026-12-29 | A custom rule's area begins where KiCad has it begin, 0.5 um in, a courtyard 5 um: `we.areaEdge`, the default; the journal, 2026-12-29, 02:50 to 05:25 |
-| T99 | 2026-12-29 | ulx3s with T63, 9 open for 7: chance. Nine shaken runs each, by KiCad: 60 open with it, 65 without (5 to 10 a run) |
 
 ### T1
 
@@ -1095,3 +1095,9 @@ judged on them and not fitted to them; the safety net makes a fault show before 
   processor time.** Suite passes on and off; the bench nothing new to KiCad.
 - **Next:** the user's word on the commit and on the default (proper names, T18's switch with it).
 - **See:** `notes/18-review-3.md` 2026-12-23, "T63"; 2026-12-24 16:31, 21:39; `20-days-from-2026-12-26.md` 22:50, 22:53; `cite:rr-night/runs/night`.
+
+## T94. The search's room beside a via (done 2026-12-29)
+
+`we.viaRoom`, the default since 2026-12-29 (0b55a1e): the search counts the room beside a via as the laying does. Level at the end (1303 open for 1305 over the variants of ten mainboards); its check a word a triangle, -3.2 % of processor time on the one
+seed measured. Several seeds were not measured: the figure decides nothing, and the next mainboard runs show the time by themselves. Journal, 2026-12-29, 19:40 and 19:50.
+Seen beside it, open and not begun: km11g-small's J1-AC2 (GND) is cut off from the fill in some runs, with T94 and without.
