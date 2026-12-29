@@ -448,6 +448,55 @@ stood broken round after round. <a id="we-repair-tightest"></a>`we.repair.tighte
 gates near the place that both wires pass, the one with the least room left. On a small board made for this case, in 77
 shapes, 49 kept a connection open without it and 5 with it.
 
+### <a id="we-capempty"></a>A push that stops only at something real (`we.capEmpty`)
+
+The drawing's repair pushes a trace away from what it is too near to, as far as [its corridor](#we-t1-corridor) lets it
+go. Beyond the corridor lie triangles no wire crosses, and the trace may bulge into those, but only past three of the
+edges between them (`t1.corridorEmpty`). At the next one it kept half its width and spacing from the edge, as if a trace
+ran there. For a wide trace that is much: the mainboard's 2 mm trace of `BUS_5V` was held 0.23 mm too near a foreign
+via, with free board beside it, in every drawing of every repair round.
+
+With `capEmpty` the push goes on through such triangles until a wire, copper or the board's edge is in the way, or the
+trace has all the distance it asks. Off: it is being judged.
+
+### <a id="we-cutline"></a>A push from the other trace itself (`we.cutLine`)
+
+Where two traces are drawn too near each other, the drawing's repair pushes each away from what the other bends round:
+that is where the other will stay. A trace that runs straight into its pad bends round nothing there. The one beside it
+keeps its distance from the corner of the pad's opening, the first runs a hundredth of a millimetre beside that corner,
+and the two are that much too near. There was nothing to push from, so no push was made, and the fault stood through every
+round of the repair.
+
+With `cutLine`, where that rule pushes neither of the two, one of them is pushed away from the nearest point of the other's
+line, as far as [its corridor](#we-t1-corridor) lets it go. In the first drawings of five mainboards 223 faults for 257.
+Off: it is being judged.
+
+### <a id="we-repair-floor"></a>A gap narrowed to nothing at the least (`we.repair.floor`)
+
+The repair narrows a gap to one trace less than it carries. A trace a little narrower than the usual counts for 0.9,
+and a gap with that one trace was left with a room of -0.1. The trace went elsewhere, and the empty gap still counted
+as over-full, in every round after. That did more harm than it seems: planning a connection again, one of the steps
+that place what is open, accepts nothing while any gap of the board is over-full.
+
+With `floor` the least a gap is narrowed to is nothing. Off: it is being judged.
+
+### <a id="we-repair-replan"></a>No planning again between two repairs (`we.repair.replan=false`)
+
+Each repair round ends with a settling, and one of its steps plans connections again: it places some that are open, and
+moves many that stand. Every trace that moves can break a rule in the next drawing, so the repairs chase new faults
+instead of finishing the old. With `=false` that step waits: the settling after the last repair, when the board is
+clean, does it. On (as it was): it is being judged.
+
+### <a id="we-repair-holds"></a>A narrowed gap that stays narrow (`we.repair.holds`)
+
+After a drawing that breaks a rule, the repair narrows a gap at that place by one trace, so that a trace goes another
+way. The narrowing was forgotten as soon as anything reckoned the gap's room anew: a via at one of its ends that is
+put, moved, taken into use or left. The settling at the end of the same round then found the gap wide open and laid the
+trace back where it had just been moved from. On the mainboard the same faults stood in the same places in all eight rounds.
+
+With `holds` a narrowed gap keeps its narrowing for as long as it is the same gap (the same two ends, in the same place), until
+the last repair is done. Off: it is being judged.
+
 ### <a id="we-mendplaces"></a>Mends kept place by place (`we.mendPlaces`, `we.capPiece`)
 
 After a layer is drawn, up to four rounds mend it: where two traces came too close, each is told to stay clear of what

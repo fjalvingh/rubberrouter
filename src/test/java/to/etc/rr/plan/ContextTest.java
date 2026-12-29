@@ -698,6 +698,7 @@ class ContextTest {
     to.etc.rr.realize.Relax.Realized now = Router.realize(ctx);
     int tried = 0;
     int held = 0;
+    int further = 0;
     for (Layer layer : ctx.layers) {
       var pmap = layer.pmap;
       for (int w : layer.state.wirePath.keySet()) {
@@ -722,6 +723,19 @@ class ContextTest {
                 to.etc.rr.realize.Relax.corridorCap(layer.state, ctx.board, w, foot, cx, cy, r);
             tried++;
             assertTrue(cap <= r);
+            // going on through every gate no wire crosses (we.capEmpty): never less, and as much inside the free space
+            double far = to.etc.rr.realize.Relax.corridorCap(layer.state, ctx.board, w, foot, cx, cy, r, Integer.MAX_VALUE);
+            double none = to.etc.rr.realize.Relax.corridorCap(layer.state, ctx.board, w, foot, cx, cy, r, 0);
+            assertTrue(far <= r && far >= none - 1e-9, "wire " + w + ": " + far + " for " + none);
+            further += far > none + 1e-9 ? 1 : 0;
+            if (far < r) {
+              double[] q = {cx + far * (foot[0] - cx) / 0.05, cy + far * (foot[1] - cy) / 0.05};
+              boolean in = false;
+              for (int t = 0; t < pmap.triV.length / 3 && !in; t++) {
+                in = to.etc.rr.realize.Relax.inTriangle(pmap, t, q[0], q[1], 1e-9);
+              }
+              assertTrue(in, "pushed out of the free space: wire " + w + " to " + q[0] + "," + q[1]);
+            }
             if (cap >= r) {
               continue; // (out of its corridor already, or nothing to hold to)
             }
@@ -739,6 +753,7 @@ class ContextTest {
       }
     }
     assertTrue(held > 0 && held <= tried, held + " of " + tried);
+    assertTrue(further > 0, "no push went on past an empty gate");
   }
 
   /**

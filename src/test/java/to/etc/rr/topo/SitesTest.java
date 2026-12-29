@@ -364,6 +364,46 @@ class SitesTest {
   }
 
   /**
+   * A gate the repair holds narrowed ({@code Context.holdNarrowed}) keeps its narrowing when the via at its end is woken and put to
+   * sleep, in a copy too; a gate elsewhere with its number does not get it, and without the hold its room is by its width again.
+   */
+  @Test
+  void aGateHeldNarrowedStaysSoWhenAViaBesideItChanges() {
+    Board board = TestBoards.gridBoard();
+    PlanarMap pmap = grid(board);
+    TopoState state = new TopoState(pmap);
+    int t = roomiest(pmap);
+    Site site = Sites.create(pmap, state, t, Sites.incentre(pmap, t));
+    double keep = Sites.keepOff(board.rules, -1);
+    int e = site.spokes.get(0);
+    double full = Sites.capacityOf(pmap, e);
+    double most = full - 10.0;
+    double x = pmap.edgeMid[2 * e];
+    double y = pmap.edgeMid[2 * e + 1];
+    state.held = Map.of(e, new TopoState.Held(pmap.edgeV[2 * e], pmap.edgeV[2 * e + 1], x, y, most));
+    PlanarMap mapCopy = pmap.copy();
+    TopoState copy = state.copy(mapCopy);
+    for (int net : new int[] {3, -1}) {
+      Sites.setNet(pmap, state, site, net, net < 0 ? 0.0 : keep);
+      assertEquals(most, state.cap[e], 0.0);
+      for (int other : site.spokes) {
+        if (other != e) {
+          assertEquals(Sites.capacityOf(pmap, other), state.cap[other], 0.0);
+        }
+      }
+    }
+    Sites.setNet(mapCopy, copy, mapCopy.sites.get(site.pad), 3, keep);
+    assertEquals(most, copy.cap[e], 0.0);
+
+    state.held = Map.of(e, new TopoState.Held(pmap.edgeV[2 * e], pmap.edgeV[2 * e + 1], x + 1.0, y, most)); // another place
+    Sites.setCapacity(pmap, state, e);
+    assertEquals(full, state.cap[e], 0.0);
+    state.held = null;
+    Sites.setCapacity(pmap, state, e);
+    assertEquals(full, state.cap[e], 0.0);
+  }
+
+  /**
    * The via keeps its room clear for foreign traces; a trace of its own net that lies against it
    * is the via's copper.
    */

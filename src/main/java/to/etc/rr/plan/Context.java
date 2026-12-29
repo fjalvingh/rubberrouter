@@ -95,9 +95,52 @@ public final class Context {
   /**
    * A gate whose capacity was lowered after a rule was broken beside it ({@code Router.penalise}):
    * its layer, its ends as they were, and what its room was by its width then ({@code
-   * Sites.capacityOf}).
+   * Sites.capacityOf}); the most it was left, and where its middle was ({@link #holdNarrowed}).
    */
-  public record Narrowed(int layer, int edge, int u, int v, double room) {}
+  public record Narrowed(int layer, int edge, int u, int v, double room, double most, double x, double y) {
+    /** One whose narrowing is not held ({@link #holdNarrowed}). */
+    public Narrowed(int layer, int edge, int u, int v, double room) {
+      this(layer, edge, u, v, room, Double.POSITIVE_INFINITY, 0.0, 0.0);
+    }
+  }
+
+  /**
+   * T97, being judged ({@code -Dwe.repair.holds=true}; 2026-12-29): a gate narrowed by the repair stays narrowed while it is there, until
+   * the repairs are over ({@link #releaseNarrowed}). Without it the narrowing went as soon as anything reckoned the gate's room anew, as a via that is put, moved,
+   * woken or put to sleep at one of its ends does: the settling of the same round then laid the wire back where it had just been moved
+   * from, and the same rule stood broken in every round.
+   */
+  public static final boolean REPAIR_HOLDS = Boolean.getBoolean("we.repair.holds");
+
+  /**
+   * The repairs are over: the gates narrowed keep the room they have now, and get their own back when it is next reckoned (or from
+   * {@code Router.giveBack}). What is settled and placed after the repairs is checked by its drawing, and wants the room.
+   */
+  public void releaseNarrowed() {
+    if (!REPAIR_HOLDS) {
+      return;
+    }
+    narrowed.replaceAll(n -> new Narrowed(n.layer(), n.edge(), n.u(), n.v(), n.room()));
+    holdNarrowed();
+  }
+
+  /** Tells the states which gates are held narrowed: to be called whenever {@link #narrowed} has changed. */
+  public void holdNarrowed() {
+    if (!REPAIR_HOLDS) {
+      return;
+    }
+    for (Layer layer : layers) {
+      Map<Integer, TopoState.Held> held = new HashMap<>();
+      for (Narrowed n : narrowed) {
+        if (n.layer() == layer.index && n.most() < Double.POSITIVE_INFINITY) {
+          // (narrowed more than once: the least; of another gate that had the number before, the last)
+          held.merge(n.edge(), new TopoState.Held(n.u(), n.v(), n.x(), n.y(), n.most()),
+              (a, b) -> a.sameGate(b) && a.most() < b.most() ? a : b);
+        }
+      }
+      layer.state.held = held.isEmpty() ? null : held;
+    }
+  }
 
   /** Where this routing writes its checkpoints and goes on from them ({@link Checkpoint}); null: none. */
   public Checkpoint.At checkpoint;

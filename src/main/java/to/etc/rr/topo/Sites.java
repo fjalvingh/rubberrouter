@@ -2235,7 +2235,14 @@ public final class Sites {
    * keep-off: it is not counted in the gate's load, {@link TopoState#tally}.)
    */
   public static void setCapacity(PlanarMap pmap, TopoState state, int e) {
-    state.cap[e] = capacityOf(pmap, e);
+    double room = capacityOf(pmap, e);
+    if (state.held != null) {
+      TopoState.Held h = state.held.get(e);
+      if (h != null && h.most() < room && h.is(pmap, e)) {
+        room = h.most();
+      }
+    }
+    state.cap[e] = room;
   }
 
   /** What {@link #setCapacity} sets: the room of gate e by its width and the sites at its ends. */

@@ -562,6 +562,7 @@ public final class Checkpoint {
       ctx.unrouted = new LinkedHashSet<>(unrouted);
       ctx.broke = new LinkedHashMap<>(broke);
       ctx.narrowed = new ArrayList<>(narrowed);
+      ctx.holdNarrowed();
       ctx.stages = Context.stageList(stages);
       ctx.joined = new LinkedHashSet<>(joined);
       @SuppressWarnings("unchecked")

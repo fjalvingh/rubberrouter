@@ -121,11 +121,33 @@ public final class TopoState {
       s.byNet.put(e.getKey(), new TreeSet<>(e.getValue()));
     }
     s.hist = hist.clone();
+    s.held = held;
     s.epoch = epoch;
     s.stamp = stamp.clone();
     s.journal = journal == null ? null : new ArrayList<>(journal); // (notes are not changed once made)
     return s;
   }
+
+  /**
+   * A gate held narrowed: its ends, where its middle is, and the most it may hold. The place because the numbers of gates and vertices are
+   * used again: a via put elsewhere may get those of one that went, and its gates are other gaps.
+   */
+  public record Held(int u, int v, double x, double y, double most) {
+    public boolean sameGate(Held h) {
+      return u == h.u && v == h.v && x == h.x && y == h.y;
+    }
+
+    /** Is gate {@code e} of the map, as it is now, this one? */
+    public boolean is(PlanarMap pmap, int e) {
+      return u == pmap.edgeV[2 * e] && v == pmap.edgeV[2 * e + 1] && x == pmap.edgeMid[2 * e] && y == pmap.edgeMid[2 * e + 1];
+    }
+  }
+
+  /**
+   * The gates the repair holds narrowed, by number (null: none), {@code Context.holdNarrowed}. Never changed once set, only replaced:
+   * copies share it. {@link Sites#setCapacity} gives a gate no more than this while it is the same gate.
+   */
+  public Map<Integer, Held> held;
 
   private double capOf(int e) {
     return map.edgeKind[e] == PlanarMap.WALL_EDGE ? 0.0 : map.capacity(e, map.edgeWidth[e]);

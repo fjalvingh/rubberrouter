@@ -2396,6 +2396,7 @@ public final class Relax {
       for (Drc.Violation v : NEAR == 1 ? List.<Drc.Violation>of() : violations) {
         if (v.kind.equals("spacing")) {
           // Each of the two keeps clear of what the other is pulled against there.
+          boolean pushed = false;
           for (int pass = 0; pass < 2; pass++) {
             int a = v.wires[pass];
             int b = v.wires[1 - pass];
@@ -2414,10 +2415,16 @@ public final class Relax {
                 if (CUT_BEYOND && t.r() > 0.0) {
                   want = beyond(state.map, report.spacing, touched, wireNet, a, t, want);
                 }
-                more |= cutAll(state, report.spacing, cuts, touched, a, v.at, t.x(), t.y(), want);
+                pushed |= cutAll(state, report.spacing, cuts, touched, a, v.at, t.x(), t.y(), want);
               }
             }
           }
+          for (int pass = 0; CUT_LINE && pass < 2 && !pushed; pass++) {
+            // Nothing the one is pulled against pushes the other: it keeps clear of the line itself.
+            double[] c = foot(touched.get(v.wires[1 - pass]), v.at).foot();
+            pushed = cutAll(state, report.spacing, cuts, touched, v.wires[pass], v.at, c[0], c[1], v.required);
+          }
+          more |= pushed;
         } else if (v.kind.equals("clearance")) {
           for (Pad p : vias) {
             // (T18: the via as its circle, as the check measures it then)
@@ -2469,6 +2476,14 @@ public final class Relax {
     }
     return new Realized(bestLines, bestViolations, wireNet);
   }
+
+  /**
+   * T97 ({@code -Dwe.cutLine=true}): two traces too near each other where neither is pulled against anything that
+   * pushes the other (the one runs straight into its pad, and the other goes round a corner the first does not touch)
+   * got no disc at all, and the fault stood through every repair round. With it on, one of the two then gets a disc
+   * at the nearest point of the other's line, held to its corridor like every other.
+   */
+  static final boolean CUT_LINE = Boolean.getBoolean("we.cutLine");
 
   /**
    * T97, the default since 2026-12-29 ({@code -Dwe.mendPlaces=false} goes back): what a layer's repair rounds mended is kept place by place. A round
@@ -2713,6 +2728,11 @@ public final class Relax {
    * centre through the foot and stay in its corridor: at most r.
    */
   public static double corridorCap(TopoState state, Board board, int w, double[] foot, double cx, double cy, double r) {
+    return corridorCap(state, board, w, foot, cx, cy, r, CAP_EMPTY ? Integer.MAX_VALUE : CORRIDOR_EMPTY);
+  }
+
+  /** The same, going on through at most {@code empty} gates no wire crosses. */
+  public static double corridorCap(TopoState state, Board board, int w, double[] foot, double cx, double cy, double r, int empty) {
     PlanarMap pmap = state.map;
     List<Step> steps = state.wirePath.get(w);
     if (steps == null || steps.size() < 2) {
@@ -2786,7 +2806,10 @@ public final class Relax {
         from = e;
         continue;
       }
-      if (CORRIDOR_EMPTY > spill && pmap.edgeKind[e] == PlanarMap.GATE && !crossed.contains(e)
+      if (empty == Integer.MAX_VALUE && best >= r + 4.0 * firstMax(halfSpace, beside)) {
+        return r; // (whatever side is there, and at whatever slant, it leaves the trace all it asks)
+      }
+      if (empty > spill && pmap.edgeKind[e] == PlanarMap.GATE && !crossed.contains(e)
           && other >= 0 && state.gateOrder.get(e).size() == 0) {
         // a gate no wire crosses: the triangle beyond is free for the trace to bulge into
         spill++;
@@ -2836,6 +2859,14 @@ public final class Relax {
     }
     return r;
   }
+
+  /**
+   * T97, being judged ({@code -Dwe.capEmpty=true}; 2026-12-29): a trace pushed away from something may go on through triangles no wire
+   * crosses until something is in its way, a wire, copper or the board's edge, or it has all it asks. Without it the third empty gate was
+   * the last ({@link #CORRIDOR_EMPTY}), and the trace kept half its width and spacing from the fourth with nothing there: the mainboard's 2 mm
+   * trace from C78 stood 0.23 mm too near a via in every drawing, with the room beside it free.
+   */
+  static final boolean CAP_EMPTY = Boolean.getBoolean("we.capEmpty");
 
   /**
    * T97, the default since 2026-12-29 ({@code -Dwe.capPiece=false} goes back): how far a trace can be moved towards a side of its corridor is reckoned to

@@ -22,8 +22,8 @@ public final class Switches {
   public static final Set<String> NAMES =
       Set.of(
           "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
-          "we.bridge.merged", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
-          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
+          "we.bridge.merged", "we.capEmpty", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
+          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
@@ -42,7 +42,7 @@ public final class Switches {
           "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.join", "we.planes.joinNear",
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
-          "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.negotiate", "we.repair.tightest", "we.replan.more",
+          "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.floor", "we.repair.holds", "we.repair.negotiate", "we.repair.replan", "we.repair.tightest", "we.replan.more",
           "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
           "we.stopAt", "we.t1.apex", "we.t1.bestRepair", "we.t1.blockers", "we.t1.cap", "we.t1.corridor",
           "we.t1.corridorDebug", "we.t1.corridorEmpty", "we.t1.cutCap", "we.t1.cutRoom", "we.t1.drawDump",

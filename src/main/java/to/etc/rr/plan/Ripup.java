@@ -789,6 +789,14 @@ public final class Ripup {
    * final places. The connections in {@code hold} are left exactly as they are.
    */
   public static void settle(Context ctx, Set<Integer> hold, boolean vias) {
+    settle(ctx, hold, vias, vias);
+  }
+
+  /**
+   * The same; with {@code again} false no connection is planned again ({@link #replan}). That step moves much, and between two drawings of
+   * the repair each move is a chance of a new broken rule ({@code -Dwe.repair.replan=false}).
+   */
+  public static void settle(Context ctx, Set<Integer> hold, boolean vias, boolean again) {
     legalise(ctx, X_HOLD ? hold : Set.of());
     if (ctx.options.refine) {
       ctx.report("refinement");
@@ -811,7 +819,7 @@ public final class Ripup {
         refine(ctx, 2, hold);
         fill(ctx, hold);
       }
-      for (int i = 0; i < (vias ? 3 : 0); i++) { // (what is filled after may go through vias again)
+      for (int i = 0; i < (again ? 3 : 0); i++) { // (what is filled after may go through vias again)
         if (replan(ctx, 3, hold) == 0) {
           break;
         }

@@ -4036,6 +4036,7 @@ public final class Router {
     ctx.restore(s.snap());
     ctx.broke = new LinkedHashMap<>(s.broke());
     ctx.narrowed = new ArrayList<>(s.narrowed());
+    ctx.holdNarrowed();
     ctx.rounds = s.rounds();
     ctx.params = s.params().copy();
     ctx.seed = s.seed();
@@ -4371,7 +4372,7 @@ public final class Router {
         ctx.stages.add("  repair " + (fix + 1) + ": " + moved[2] + " gates over-full, " + moved[1] + " tries, moved " + moved[0] + " wires where they fit before legalising");
       }
       if (repSettle(ctx)) {
-        Ripup.settle(ctx, Set.of(), true);
+        Ripup.settle(ctx, Set.of(), true, REPAIR_REPLAN);
       } else {
         Ripup.legalise(ctx);
       }
@@ -4425,6 +4426,7 @@ public final class Router {
       now = realize(ctx);
       stage(ctx, "back to repair " + bestFix, now);
     }
+    ctx.releaseNarrowed();
     if (Checkpoint.writes(ctx) && !repaired) {
       Checkpoint.Repair here = new Checkpoint.Repair();
       here.repaired = true;
@@ -4547,6 +4549,7 @@ public final class Router {
             boolean more = GIVE_BACK_REST && keep.addAll(narrowedAt(ctx, again.violations(), narrowed));
             ctx.restore(before);
             ctx.narrowed = new ArrayList<>(narrowed);
+            ctx.holdNarrowed();
             ctx.stages.add(
                 "  the narrowed gates keep their narrowing: with their room back the drawing breaks " + again.violations().size() + " rules"
                     + (GIVE_BACK_REST ? " (the first: " + again.violations().get(0) + "; " + given + " given back, " + keep.size() + " to be kept)" : ""));
@@ -4943,6 +4946,26 @@ public final class Router {
    */
   static final boolean PEN_LOAD = Boolean.parseBoolean(System.getProperty("we.t1.penLoad", "true"));
 
+  /**
+   * T97, being judged ({@code -Dwe.repair.floor=true}; 2026-12-29): a gate is not narrowed below nothing. One with a single wire that counts
+   * for less than one (0.9) was left -0.1, and stood over-full from then on with no wire on it, which nothing can mend; and {@code
+   * Ripup.replan} takes no plan while any gate of the board is over-full, so that it did nothing in the repair rounds after.
+   */
+  static final boolean NARROW_FLOOR = Boolean.getBoolean("we.repair.floor");
+
+  /**
+   * T97, being judged ({@code -Dwe.repair.replan=false}; 2026-12-29): whether the settling of a repair round plans the connections again
+   * ({@code Ripup.replan}). It places some that are open and moves many that stand, and the drawing after it breaks new rules; an over-full
+   * empty gate ({@link #NARROW_FLOOR}) kept it from working in most rounds. The settling after the repairs plans again in either case.
+   */
+  static final boolean REPAIR_REPLAN = !"false".equals(System.getProperty("we.repair.replan"));
+
+  /** What a gate of room {@code cap} that carries {@code load} is narrowed to: a wire's room less than it carries. */
+  static double narrowTo(double cap, double load, boolean floor) {
+    double to = firstMin(cap, load - 1.0);
+    return floor && to < 0.0 ? firstMin(cap, 0.0) : to;
+  }
+
   public static boolean penalise(Context ctx, List<Drc.Violation> violations) {
     boolean changed = false;
     for (Drc.Violation v : violations) {
@@ -5026,12 +5049,14 @@ public final class Router {
           }
         }
       }
+      state.cap[g] = narrowTo(state.cap[g], state.load[g], NARROW_FLOOR);
       ctx.narrowed.add(
-          new Context.Narrowed(v.layer, g, pmap.edgeV[2 * g], pmap.edgeV[2 * g + 1], Sites.capacityOf(pmap, g)));
-      state.cap[g] = firstMin(state.cap[g], state.load[g] - 1.0);
+          new Context.Narrowed(v.layer, g, pmap.edgeV[2 * g], pmap.edgeV[2 * g + 1], Sites.capacityOf(pmap, g), state.cap[g],
+              pmap.edgeMid[2 * g], pmap.edgeMid[2 * g + 1]));
       state.hist[g] += ctx.params.histInc;
       changed = true;
     }
+    ctx.holdNarrowed();
     return changed;
   }
 
@@ -5096,6 +5121,7 @@ public final class Router {
       }
     }
     ctx.narrowed.retainAll(keep);
+    ctx.holdNarrowed();
     if (given > 0) {
       ctx.rebuildBarrier();
     }
