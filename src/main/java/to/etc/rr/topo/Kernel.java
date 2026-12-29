@@ -873,6 +873,11 @@ public final class Kernel {
         continue;
       }
       int t = tris[ti];
+      // (what is known of its five points already: what has no room needs no further look)
+      long word = gates == null ? 0L : gates.word(t);
+      if (word == ViaRoom.Words.NONE) {
+        continue;
+      }
       int a = triV[3 * t];
       int b = triV[3 * t + 1];
       int d = triV[3 * t + 2];
@@ -883,6 +888,10 @@ public final class Kernel {
       double ix = (vx[a] * sa + vx[b] * sb + vx[d] * sd) / (sa + sb + sd);
       double iy = (vy[a] * sa + vy[b] * sb + vy[d] * sd) / (sa + sb + sd);
       for (int k = 0; k < 5; k++) {
+        int known = (int) (word >>> 2 * k) & 3;
+        if (known == 2) {
+          continue;
+        }
         double x;
         double y;
         if (k == 0) {
@@ -906,6 +915,13 @@ public final class Kernel {
         // (the room at the gates, which costs more, after the distance from the vias)
         if (gates == null && !roomy(triV, vx, vy, corner, pitch, keep, least, t, x, y, sd, sa, sb, vKeep)) {
           continue;
+        }
+        // (what the triangle's entry has needs no walk over the vias either)
+        if (known == 0 && gates != null) {
+          known = gates.known(t, k);
+          if (known == 2) {
+            continue;
+          }
         }
         boolean free = true;
         int q0;
@@ -935,7 +951,7 @@ public final class Kernel {
             break;
           }
         }
-        if (free && (gates == null || gates.holds(t, x, y))) {
+        if (free && (gates == null || known == 1 || gates.holds(t, k, x, y))) {
           px[n] = x;
           py[n] = y;
           cost[n] = c;

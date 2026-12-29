@@ -142,9 +142,117 @@ public final class PlanarMap {
     return spots;
   }
 
+  /**
+   * What {@link ViaRoom} keeps by triangle of the points a search asks of every triangle it reached ({@link ViaRoom.Tri});
+   * null: nothing is kept. A copy of the map begins with the entries of the map it was made of and goes its own way from
+   * there: an entry says what it is of, and the wires of a copy are not the wires of the map.
+   */
+  private ViaRoom.Tri[] tris;
+
+  /** The same of the nets that have copper or a wire at the triangle themselves; the others' answers are not theirs. */
+  private ViaRoom.Tri[] ownTris;
+
+  /** {@link #ownTris}, as {@link #tris()}. */
+  ViaRoom.Tri[] ownTris() {
+    ViaRoom.Tri[] kept = ownTris;
+    if (kept != null && kept.length < triV.length / 3) {
+      kept = Arrays.copyOf(kept, triV.length / 3);
+      ownTris = kept;
+    }
+    return kept;
+  }
+
+  /**
+   * {@link #tris}, as long as the triangles' tables are now; null: nothing is kept. (Searches on several threads may each
+   * make the longer one: one of them stays, and what the others wrote into theirs is only not kept.)
+   */
+  ViaRoom.Tri[] tris() {
+    ViaRoom.Tri[] kept = tris;
+    if (kept != null && kept.length < triV.length / 3) {
+      kept = Arrays.copyOf(kept, triV.length / 3);
+      tris = kept;
+    }
+    return kept;
+  }
+
+  /**
+   * By kind of via (what it takes of a gate, {@link ViaRoom}), a word a triangle: the answers for its five points and whose
+   * copper and wires are at it ({@link ViaRoom#word}), 0 where nothing is known. What an answer rests on is not looked at
+   * again when it is asked: whoever changes it calls {@link #roomGone}. The list is replaced, never written in.
+   */
+  private volatile ViaRoom.Words[] words = {};
+
+  /** The words for a via of this kind, as long as the triangles' tables are now; null: nothing is kept. */
+  ViaRoom.Words words(double mine, double least) {
+    if (tris == null) {
+      return null;
+    }
+    for (ViaRoom.Words w : words) {
+      if (w.mine == mine && w.least == least && w.by.length >= triV.length / 3) {
+        return w;
+      }
+    }
+    return wordsAnew(mine, least);
+  }
+
+  private synchronized ViaRoom.Words wordsAnew(double mine, double least) {
+    ViaRoom.Words[] had = words;
+    int nt = triV.length / 3;
+    for (int i = 0; i < had.length; i++) {
+      ViaRoom.Words w = had[i];
+      if (w.mine == mine && w.least == least) {
+        if (w.by.length < nt) {
+          had = had.clone();
+          w = had[i] = new ViaRoom.Words(mine, least, Arrays.copyOf(w.by, nt));
+          words = had;
+        }
+        return w;
+      }
+    }
+    if (had.length >= ViaRoom.Words.MOST) {
+      return null;
+    }
+    ViaRoom.Words w = new ViaRoom.Words(mine, least, new long[nt]);
+    had = Arrays.copyOf(had, had.length + 1);
+    had[had.length - 1] = w;
+    words = had;
+    return w;
+  }
+
+  /**
+   * Triangle t, a corner of it, or what cuts its corners has changed: what is known of the room for a via there is no longer
+   * so. Everything an answer of {@link ViaRoom} rests on is written by {@link Sites} and {@link TopoState} alone, and each
+   * such write comes with this, {@link #roomGoneAt} or {@link #roomGoneEverywhere}.
+   */
+  void roomGone(int t) {
+    if (t >= 0) {
+      for (ViaRoom.Words w : words) {
+        if (t < w.by.length) {
+          w.by[t] = 0L;
+        }
+      }
+    }
+  }
+
+  /** {@link #roomGone} for the triangles on both sides of gate e: the wires on it, or what is at an end of it, changed. */
+  void roomGoneAt(int e) {
+    roomGone(edgeT[2 * e]);
+    roomGone(edgeT[2 * e + 1]);
+  }
+
+  /** {@link #roomGone} for every triangle: another state's wires are put in. */
+  public void roomGoneEverywhere() {
+    for (ViaRoom.Words w : words) {
+      Arrays.fill(w.by, 0L);
+    }
+  }
+
   /** From now on {@link ViaRoom} keeps what it finds of a point, for this map and the copies made of it. */
   public void keepSpots() {
     spots = ViaRoom.spots(numTriangles);
+    tris = new ViaRoom.Tri[triV.length / 3];
+    ownTris = new ViaRoom.Tri[triV.length / 3];
+    words = new ViaRoom.Words[0];
   }
 
   /** What {@link #placeOf} has worked out, by vertex; shared as {@link #outlines} is. */
@@ -401,6 +509,13 @@ public final class PlanarMap {
     }
     m.outlines = outlines;
     m.spots = spots;
+    m.tris = tris == null ? null : tris.clone();
+    m.ownTris = ownTris == null ? null : ownTris.clone();
+    ViaRoom.Words[] known = words.clone();
+    for (int i = 0; i < known.length; i++) {
+      known[i] = new ViaRoom.Words(known[i].mine, known[i].least, known[i].by.clone());
+    }
+    m.words = known;
     m.rings = rings;
     m.ringAt = ringAt;
     m.places = places;

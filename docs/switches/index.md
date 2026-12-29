@@ -94,6 +94,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.check` | off | tool | [tools](tools/index.md#we-check) |
 | `we.check.local` | off | tool | [tools](tools/index.md#we-check-local) |
 | `we.check.locate` | off | tool | [tools](tools/index.md#we-check-locate) |
+| `we.check.viaRoom` | off | tool | [tools](tools/index.md#we-check-viaroom) |
 | `we.check.vias` | off | tool | [tools](tools/index.md#we-check-vias) |
 | `we.cornerCut` | on | default | [map](map/index.md#we-cornercut) |
 | `we.cutBones` | on | default | [drawing](drawing/index.md#we-cutbones) |

@@ -22,7 +22,7 @@ public final class Switches {
   public static final Set<String> NAMES =
       Set.of(
           "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
-          "we.bridge.merged", "we.check", "we.check.local", "we.check.locate", "we.check.vias",
+          "we.bridge.merged", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",

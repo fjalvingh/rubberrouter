@@ -7,12 +7,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T100**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T97** (made the default), **T94** (where its lead is lost), at the head of group 1; T63, T96, T98 and T99 are done (2026-12-29).
+- **Next: T94** (where its lead is lost), at the head of group 1; T97 is parked; T63, T96, T98 and T99 are done (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T97, T94** (the user, 2026-12-29), then **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
+| [1. In order](#1-in-order) | **T94** (the user, 2026-12-29), then **T78** (its last point: `endZone`), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
@@ -22,9 +22,9 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 ### T97. The connections the mainboard leaves open run after run
 - **What:** 25 connections are about half of all that stays open, several with the same figure at the same place every time: a mistake made again, not chance. Mended in the router, not for the board
-- **Now:** three faults of the drawing found by the first two (`EN_EXT`, `SD_QOD`) and mended: `we.x.keepFits`, `we.x.capPiece`, `we.x.mendPlaces`, committed off on `t97-keep` (fb2b67e). No gain shown in the count (684 open for 730, on top of T63 598 for 596). **To be the default** (the user, 2026-12-29)
-- **Held back** (2026-12-29, 10:20): on a small board made for it `keepFits` leaves more connections open; the repair's side of it mended on the branch (`we.repair.tightest`), being tried on the mainboard
-- **Next:** the two boards of `PairRoutingTest` made tighter, a test of each switch, proper names, the default. Then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`; `EN_EXT` with T63 on goes another way and breaks another rule
+- **Parked** (the user, 2026-12-29) on a trial of the mended repair, which gained nothing (586 open for 565) but had T97's three on in both arms. Against the same states without them: 565 open for 635; over fifteen boards 1.1 fewer a variant, SE 0.6. All of it is on the branch `t97-keep`, off: `we.keepFits`, `we.capPiece`, `we.mendPlaces`, `we.repair.tightest`
+- **Asked of the user:** to take it up again, first the twelve bench boards with and without the mended repair (on a small board made for it `keepFits` leaves 49 of 77 shapes with something open for 5)
+- **Next, when taken up:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
 - **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
 
 ### T94. The search's room beside a via: where its lead is lost
@@ -165,7 +165,7 @@ Each is judged by runs on the old boards and the new.
   holds two fifths less), the heap's smaller child without a branch; with them three runs at heat 8 take 0.6 to 0.7 of the time of two heats of four. On the branch since (3be0c89, 537dde1; the whole check passed, 2026-12-27 15:20): the pairs laid alone kept with the checkpoints (`pairs.ckpt`; `--go-on` takes them up, `--pairs-from DIR` takes another run's: a candidate that leaves the pairs as they
   were skips the pairs' stage), and the ways of a pair's lead tried by the run's workers at once (the start of a mainboard run 482 s where it took 645 on pere). All five bench boards with pairs gave the same session laid, taken and gone on. Read ahead in the search gained nothing (`tried.md`).
 - **Next: the direction from 2026-12-29** (put to the user as the order of work; the user: "Write this down as the next direction for the performance process"). Runs have become slower: T63 costs about 8 %
-  and T94 about 13 % (the router session's reckoning, not measured), against `adapt`'s tenth of a run; 64 % of a run is the repairs and what follows. **First what is in flight** (the journal, 2026-12-29,
+  and T94 next to nothing (journal, 2026-12-29, 19:40), against `adapt`'s tenth of a run; 64 % of a run is the repairs and what follows. **First what is in flight** (the journal, 2026-12-29,
   11:40, has the commands): the handover of `--checkpoint-keep-settle`, and `we.x.repVias=replan` judged on the new baseline (chatelet). **Then, in this order:**
   1. **Win back what T63 and T94 cost, with no routing changed:** profile a mainboard variant on the new `main`, make the new checks cheaper; each change judged by the bench's bytes alone.
   2. **Trials of one stage only** (the first of the user's six points of 2026-12-29: a change is judged first on the stage it should better): a run that stops after a named stage, gone on from a kept state, and

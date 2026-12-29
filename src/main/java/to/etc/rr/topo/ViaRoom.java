@@ -5,6 +5,7 @@ import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import to.etc.rr.board.Locals;
 import to.etc.rr.geom.Geo;
+import to.etc.rr.util.IntList;
 
 /**
  * Whether a new via has room at a point of a triangle, reckoned as the gates it makes there will be: the gate from the via
@@ -38,6 +39,23 @@ public final class ViaRoom {
   /** What is known of the points asked before, null: nothing is kept. */
   private final Spot[] spots;
 
+  /** What is known by triangle of a search's points, null: nothing is kept. */
+  private final Tri[] tris;
+
+  /** The same for the nets that have copper or a wire at the triangle themselves. */
+  private final Tri[] ownTris;
+
+  /** The words for this kind of via, null: nothing is kept. */
+  private final long[] words;
+
+  /** The bit of this net in a word, 0 for no net. */
+  private final long netBit;
+
+  /** The entry {@link #entry} last gave, and its triangle. */
+  private Tri last;
+
+  private int lastOf = -1;
+
   /** What {@link #coef} last gave, and what for: the place, the corner's base and what the map leaves open there. */
   private Coef asked;
 
@@ -56,13 +74,168 @@ public final class ViaRoom {
     this.vKeep = Sites.vertexKeep(pmap);
     this.nets = pmap.vertexNets();
     this.spots = pmap.spots();
+    this.tris = pmap.tris();
+    this.ownTris = pmap.ownTris();
+    Words w = pmap.words(mine, least);
+    this.words = w == null ? null : w.by;
+    this.netBit = net < 0 ? 0L : bit(net);
+  }
+
+  /**
+   * What is known by triangle for one kind of via, a word each: two bits for each of its five points (0 not known, 1 it
+   * holds, 2 it does not), a bit for every net that has copper or a wire at a corner of it (some nets share one), and
+   * {@link #MADE}. The answers are those of a net that has nothing there: for all but the few that have, they are the
+   * same. A word stands until something at its triangle changes ({@link PlanarMap#roomGone}), so that a search, which asks
+   * of every triangle it reached and changes nothing, has five answers for one read. (On a large board about 145,000
+   * points are asked of for every via that is made, and between two connections almost nothing changes: to look at each
+   * asking whether an answer still held was a quarter of a run, 2026-12-29.) The threads of a search share the words
+   * without a lock: two that write one at once may lose the answers of one of them, which are then found once more.
+   */
+  static final class Words {
+    /** As many kinds of via as are kept. */
+    static final int MOST = 8;
+
+    /** The five answers of a word. */
+    static final long ANSWERS = 0x3FFL;
+
+    /** All five answers are no. */
+    static final long NONE = 0x2AAL;
+
+    /** The word holds the nets at the triangle. */
+    static final long MADE = 1L << 63;
+
+    /** The triangle's {@link Tri} of a net that has nothing there was made, or compared with the wires, since something changed. */
+    static final long STANDS = 1L << 62;
+
+    private static final int NETS = 52;
+
+    final double mine;
+    final double least;
+    final long[] by;
+
+    Words(double mine, double least, long[] by) {
+      this.mine = mine;
+      this.least = least;
+      this.by = by;
+    }
+  }
+
+  private static final java.lang.invoke.VarHandle WORD = java.lang.invoke.MethodHandles.arrayElementVarHandle(long[].class);
+
+  /** The bit of a net in a word. */
+  private static long bit(int net) {
+    return 1L << 10 + (int) ((net * 0x9E3779B9L & 0xFFFFFFFFL) * Words.NETS >>> 32);
+  }
+
+  /**
+   * The five answers of triangle t, two bits each ({@link Words}), as far as they are known without looking at anything else;
+   * 0 where they are not or this net has something there itself.
+   */
+  public long word(int t) {
+    long[] words = this.words;
+    if (words == null || t >= words.length) {
+      return 0L;
+    }
+    long w = (long) WORD.getAcquire(words, t);
+    if ((w & netBit) != 0L) {
+      return 0L;
+    }
+    if (CHECK && (w & Words.ANSWERS) != 0L) {
+      check(t, w);
+    }
+    return w & Words.ANSWERS;
+  }
+
+  /** For finding faults ({@code -Dwe.check.viaRoom=true}): every answer of a word is worked out again; one that differs stops the run. */
+  static final boolean CHECK = Boolean.getBoolean("we.check.viaRoom");
+
+  /** How many answers {@link #CHECK} has compared. */
+  static final java.util.concurrent.atomic.LongAdder CHECKED = new java.util.concurrent.atomic.LongAdder();
+
+  static {
+    if (CHECK) {
+      Runtime.getRuntime().addShutdownHook(new Thread(() -> System.err.println("we.check.viaRoom: " + CHECKED.sum() + " kept answers worked out again, no difference")));
+    }
+  }
+
+  private void check(int t, long w) {
+    ViaRoom anew = new ViaRoom(pmap, state, net, 0.0, least, mine);
+    for (int k = 0; k < 5; k++) {
+      long known = w >>> 2 * k & 3L;
+      if (known != 0L) {
+        double[] p = point(t, k);
+        CHECKED.increment();
+        if (anew.reckoned(t, p[0], p[1]) != (known == 1L)) {
+          throw new IllegalStateException("the kept room at point " + k + " of triangle " + t + " for net " + net + " is not what it is now");
+        }
+      }
+    }
+  }
+
+  /** Point k of triangle t, as {@link Kernel#viaPoints} has it. */
+  private double[] point(int t, int k) {
+    double[] vx = pmap.vx;
+    double[] vy = pmap.vy;
+    int a = pmap.triV[3 * t];
+    int b = pmap.triV[3 * t + 1];
+    int d = pmap.triV[3 * t + 2];
+    if (k == 1) {
+      return new double[] {(vx[a] + vx[b] + vx[d]) / 3.0, (vy[a] + vy[b] + vy[d]) / 3.0};
+    }
+    double[] in = Sites.incentre(pmap, t);
+    if (k == 0) {
+      return in;
+    }
+    int v = pmap.triV[3 * t + k - 2];
+    return new double[] {(vx[v] + in[0]) / 2.0, (vy[v] + in[1]) / 2.0};
+  }
+
+  /** For {@link #check}: nothing kept is used. */
+  private ViaRoom(PlanarMap pmap, TopoState state, int net, double unused, double least, double mine) {
+    this.pmap = pmap;
+    this.state = state;
+    this.net = net;
+    this.least = least;
+    this.mine = mine;
+    this.vKeep = Sites.vertexKeep(pmap);
+    this.nets = pmap.vertexNets();
+    this.spots = null;
+    this.tris = null;
+    this.ownTris = null;
+    this.words = null;
+    this.netBit = 0L;
+  }
+
+  /** The nets at triangle t, a bit each: of the copper of its corners and of the wires that cut them. */
+  private long netsAt(int t) {
+    long bits = 0L;
+    for (int k = 0; k < 3; k++) {
+      int a = pmap.triV[3 * t + k];
+      if (nets[a] >= 0) {
+        bits |= bit(nets[a]);
+      }
+      int cnt = state.corner[3 * t + k];
+      if (cnt > 0) {
+        int e = pmap.triE[3 * t + (k + 2) % 3];
+        IntList row = state.gateOrder.get(e);
+        int n = row.size();
+        boolean fromU = a == pmap.edgeU(e);
+        for (int i = 0; i < Math.min(cnt, n); i++) {
+          int its = state.netOf(row.get(fromU ? i : n - 1 - i));
+          if (its >= 0) {
+            bits |= bit(its);
+          }
+        }
+      }
+    }
+    return bits;
   }
 
   /** {@link #holds} of each point in its triangle. */
   public boolean[] hold(int[] tris, double[] px, double[] py) {
     boolean[] out = new boolean[tris.length];
     for (int i = 0; i < tris.length; i++) {
-      out[i] = holds(tris[i], px[i], py[i]);
+      out[i] = holdsMore(tris[i], px[i], py[i]);
     }
     return out;
   }
@@ -162,6 +335,288 @@ public final class ViaRoom {
         }
       }
     }
+  }
+
+  /**
+   * The answers for the points asked of one triangle, for one net's via and the wires as they cut its corners: the same few
+   * points are asked of every triangle a search reached, find after find ({@link Kernel#viaPoints}: five that follow from
+   * the corners; {@link #hold}: the points of the other layers that fall in it), and all an answer is made of besides the
+   * point is the corners, the three loads and what the via takes. So a triangle whose loads are as they were answers at
+   * once, from one entry that lies with the map's own tables, where {@link Spot} has an entry a point at a scattered place
+   * (the reads of those were two fifths of a large board's run, measured 2026-12-29). The corners of copper do not move; of
+   * a corner that is a via site's the entry holds all that is read of it. The threads of a search share the entries without
+   * a lock: what an entry is of is never written again, and each answer written later stands alone and is true whoever
+   * wrote it.
+   */
+  static final class Tri {
+    /** The points of a triangle {@link Kernel#viaPoints} asks of. */
+    static final int POINTS = 5;
+
+    /** What is kept of a via site's corner: where it stands, its keep-off, its base, its obstacle and its site's middle. */
+    static final int AT = 7;
+
+    final int a;
+    final int b;
+    final int c;
+    final double mine;
+    final double load0;
+    final double load1;
+    final double load2;
+
+    /** Bit k: corner k is a via site's. */
+    final int sites;
+
+    /** {@link #AT} figures for each corner that is a via site's, in the corners' order; null: all are of copper. */
+    final double[] at;
+
+    /** By point of the five: 0 not known, 1 it holds, 2 it does not. */
+    private byte p0;
+    private byte p1;
+    private byte p2;
+    private byte p3;
+    private byte p4;
+
+    /** The other points asked of it, null: none yet. */
+    private More more;
+
+    Tri(int a, int b, int c, double mine, double[] load, int sites, double[] at) {
+      this.a = a;
+      this.b = b;
+      this.c = c;
+      this.mine = mine;
+      this.load0 = load[0];
+      this.load1 = load[1];
+      this.load2 = load[2];
+      this.sites = sites;
+      this.at = at;
+    }
+
+    /** What is known of the five, two bits each ({@link Words}). */
+    long answers() {
+      return p0 | p1 << 2 | p2 << 4 | p3 << 6 | p4 << 8;
+    }
+
+    byte known(int k) {
+      return k == 0 ? p0 : k == 1 ? p1 : k == 2 ? p2 : k == 3 ? p3 : p4;
+    }
+
+    void found(int k, boolean holds) {
+      byte v = (byte) (holds ? 1 : 2);
+      if (k == 0) {
+        p0 = v;
+      } else if (k == 1) {
+        p1 = v;
+      } else if (k == 2) {
+        p2 = v;
+      } else if (k == 3) {
+        p3 = v;
+      } else {
+        p4 = v;
+      }
+    }
+  }
+
+  /**
+   * Points of a triangle other than its five, with the answer for each (0 not known, 1 it holds, 2 it does not). The points
+   * are never written again: one more point is a new list (two threads that each add one may lose one of the two, which
+   * is then only asked the long way once more).
+   */
+  static final class More {
+    /** As many points as a triangle keeps: the few that other layers' searches bring again and again. */
+    static final int MOST = 24;
+
+    final double[] xy;
+    final byte[] known;
+
+    More(More had, double x, double y) {
+      int n = had == null ? 0 : had.known.length;
+      xy = new double[2 * n + 2];
+      known = new byte[n + 1];
+      if (had != null) {
+        System.arraycopy(had.xy, 0, xy, 0, 2 * n);
+        System.arraycopy(had.known, 0, known, 0, n);
+      }
+      xy[2 * n] = x;
+      xy[2 * n + 1] = y;
+    }
+  }
+
+  /** What is read of corner v, a via site's, into at from o on ({@link Tri#AT} figures). */
+  private void siteAt(int v, double[] at, int o) {
+    Site site = pmap.siteOfVertex.get(v);
+    at[o] = pmap.vx[v];
+    at[o + 1] = pmap.vy[v];
+    at[o + 2] = vKeep[v];
+    at[o + 3] = pmap.vBase == null ? 0.0 : pmap.vBase[v];
+    at[o + 4] = pmap.vObs[v];
+    at[o + 5] = site.centre[0];
+    at[o + 6] = site.centre[1];
+  }
+
+  /** Whether corner v, a via site's, is as at holds it from o on. */
+  private boolean siteIs(int v, double[] at, int o) {
+    if (at[o] != pmap.vx[v] || at[o + 1] != pmap.vy[v] || at[o + 2] != vKeep[v] || at[o + 4] != pmap.vObs[v]
+        || pmap.vBase != null && Double.doubleToLongBits(at[o + 3]) != Double.doubleToLongBits(pmap.vBase[v])) {
+      return false;
+    }
+    Site site = pmap.siteOfVertex.get(v);
+    return at[o + 5] == site.centre[0] && at[o + 6] == site.centre[1];
+  }
+
+  /**
+   * The entry of triangle t, corners a b c, for this via and the wires as they are, made anew if the one there is of
+   * another state of it; {@link #load} is of t after it.
+   */
+  private Tri entry(Tri[] tris, int t, int a, int b, int c) {
+    if (t == lastOf) {
+      return last; // (the points of one triangle are asked one after the other, and nothing changes under a search)
+    }
+    Tri r;
+    long[] words = this.words;
+    if (words == null || t >= words.length) {
+      r = entryNow(tris, t, a, b, c);
+    } else {
+      long w = (long) WORD.getAcquire(words, t);
+      if (w == 0L) {
+        w = Words.MADE | netsAt(t);
+        WORD.setRelease(words, t, w);
+      }
+      if ((w & netBit) != 0L) {
+        r = entryNow(ownTris, t, a, b, c); // (its loads are this net's alone: kept apart, so that no other net takes it for its own)
+      } else {
+        r = (w & Words.STANDS) == 0L ? null : tris[t];
+        if (r == null || r.mine != mine) { // (the other kinds of via have their entry in the same place)
+          r = entryNow(tris, t, a, b, c);
+          WORD.setRelease(words, t, w | Words.STANDS | r.answers()); // (after the entry, for the threads beside this one)
+        }
+      }
+    }
+    last = r;
+    lastOf = t;
+    return r;
+  }
+
+  private Tri entryNow(Tri[] tris, int t, int a, int b, int c) {
+    if (of != t) {
+      loads(t);
+    }
+    int sites = (vKeep[a] > 0.0 ? 1 : 0) | (vKeep[b] > 0.0 ? 2 : 0) | (vKeep[c] > 0.0 ? 4 : 0);
+    Tri r = tris[t];
+    if (r != null && r.a == a && r.b == b && r.c == c && r.sites == sites && r.mine == mine && r.load0 == load[0] && r.load1 == load[1]
+        && r.load2 == load[2]) {
+      if (sites == 0) {
+        return r;
+      }
+      int o = 0;
+      boolean same = true;
+      if ((sites & 1) != 0) {
+        same = siteIs(a, r.at, o);
+        o += Tri.AT;
+      }
+      if (same && (sites & 2) != 0) {
+        same = siteIs(b, r.at, o);
+        o += Tri.AT;
+      }
+      if (same && (sites & 4) != 0) {
+        same = siteIs(c, r.at, o);
+      }
+      if (same) {
+        return r;
+      }
+    }
+    double[] at = null;
+    if (sites != 0) {
+      at = new double[Tri.AT * Integer.bitCount(sites)];
+      int o = 0;
+      if ((sites & 1) != 0) {
+        siteAt(a, at, o);
+        o += Tri.AT;
+      }
+      if ((sites & 2) != 0) {
+        siteAt(b, at, o);
+        o += Tri.AT;
+      }
+      if ((sites & 4) != 0) {
+        siteAt(c, at, o);
+      }
+    }
+    r = new Tri(a, b, c, mine, load, sites, at);
+    tris[t] = r;
+    return r;
+  }
+
+  /**
+   * What is known of point k of triangle t ({@link #holds(int, int, double, double)}) without working it out: 1 it holds,
+   * 2 it does not, 0 not known. For a caller with other tests to make, to make the dearer ones only where they can still
+   * matter.
+   */
+  public int known(int t, int k) {
+    Tri[] tris = this.tris;
+    if (tris == null || t >= tris.length) {
+      return 0;
+    }
+    return entry(tris, t, pmap.triV[3 * t], pmap.triV[3 * t + 1], pmap.triV[3 * t + 2]).known(k);
+  }
+
+  /**
+   * {@link #holds} for point k of triangle t as {@link Kernel#viaPoints} numbers a triangle's points: x y must be that point,
+   * which the corners alone decide.
+   */
+  public boolean holds(int t, int k, double x, double y) {
+    Tri[] tris = this.tris;
+    if (tris == null || t >= tris.length) {
+      return holds(t, x, y);
+    }
+    Tri r = entry(tris, t, pmap.triV[3 * t], pmap.triV[3 * t + 1], pmap.triV[3 * t + 2]);
+    byte known = r.known(k);
+    if (known != 0) {
+      return known == 1;
+    }
+    boolean holds = holds(t, x, y);
+    r.found(k, holds);
+    long[] words = this.words;
+    if (words != null && t < words.length) {
+      long w = (long) WORD.getAcquire(words, t);
+      if ((w & Words.STANDS) != 0L && (w & netBit) == 0L) {
+        WORD.setRelease(words, t, w | (holds ? 1L : 2L) << 2 * k);
+      }
+    }
+    return holds;
+  }
+
+  /** {@link #holds} of a point of triangle t that is not one of its five: kept with the triangle's entry while it has room. */
+  private boolean holdsMore(int t, double x, double y) {
+    Tri[] tris = this.tris;
+    if (tris == null || t >= tris.length) {
+      return holds(t, x, y);
+    }
+    Tri r = entry(tris, t, pmap.triV[3 * t], pmap.triV[3 * t + 1], pmap.triV[3 * t + 2]);
+    More more = r.more;
+    int n = more == null ? 0 : more.known.length;
+    for (int i = 0; i < n; i++) {
+      if (more.xy[2 * i] == x && more.xy[2 * i + 1] == y) {
+        byte known = more.known[i];
+        if (CHECK && known != 0) {
+          CHECKED.increment();
+          if (new ViaRoom(pmap, state, net, 0.0, least, mine).reckoned(t, x, y) != (known == 1)) {
+            throw new IllegalStateException("the kept room at " + x + " " + y + " in triangle " + t + " for net " + net + " is not what it is now");
+          }
+        }
+        if (known != 0) {
+          return known == 1;
+        }
+        boolean holds = holds(t, x, y);
+        more.known[i] = (byte) (holds ? 1 : 2);
+        return holds;
+      }
+    }
+    boolean holds = holds(t, x, y);
+    if (n < More.MOST) {
+      more = new More(more, x, y);
+      more.known[n] = (byte) (holds ? 1 : 2);
+      r.more = more;
+    }
+    return holds;
   }
 
   /** The table for a map of so many triangles: some fifty places to a triangle (the variants of a race share it), and at most two million. */

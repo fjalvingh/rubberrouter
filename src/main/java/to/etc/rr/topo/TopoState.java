@@ -396,6 +396,8 @@ public final class TopoState {
       int slot = s.slot();
       IntList row = gateOrder.get(edgeId);
       row.insert(slot, wireId);
+      map.roomGoneAt(edgeId);
+      map.roomGone(s.tri());
       slot = Math.max(0, Math.min(slot, row.size() - 1)); // (where the insert put it)
       stamp[edgeId] = epoch;
       // Its two neighbours: beside one of its own net it joins that run; between two of one net it
@@ -513,6 +515,8 @@ public final class TopoState {
       IntList row = gateOrder.get(edgeId);
       int i = row.index(wireId);
       row.removeAt(i);
+      map.roomGoneAt(edgeId);
+      map.roomGone(s.tri());
       stamp[edgeId] = epoch;
       // Its two neighbours now meet. Only if one of them is of its net, or they are of one net
       // themselves, or the gate is at a via, is there a run to count again.
@@ -565,6 +569,7 @@ public final class TopoState {
   }
 
   public void restore(Snapshot snap) {
+    map.roomGoneEverywhere();
     net.putAll(snap.nets());
     epoch++;
     stamp = new long[snap.order().size()];

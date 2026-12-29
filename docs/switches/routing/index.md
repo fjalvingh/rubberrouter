@@ -1102,9 +1102,12 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
   in wires as the local rules at that place count them. Asked in the middle of two boards' routing, one point in 3000,
   with the via made there and its gates looked at: 12 721 points offered, none over; 3998 refused rightly, 12 refused that
   would have held by less than a fiftieth of a wire. On a large board with many rule areas 2878, 197 and 4. It is
-  asked very often, about 950 million times in ten minutes of a large board's routing, mostly the same questions: the
-  answers are kept by point. A whole run of that board took about 40 % more processor time at first and a fifth less than that since
-  they are kept well. With it on, `x.viaKeeps` has no effect. On five routings of the mainboard 23.8
+  asked very often: a search asks it of five points in every triangle it reached, on the large board about 145,000 for
+  every via that is made. So the answers are kept, a word a triangle with its five, and whatever changes a wire or a via
+  clears the words round it ([`check.viaRoom`](../tools/index.md#we-check-viaroom) works every kept answer out again); a
+  point known to have no room is passed over before anything else is asked of it. A variant of the large board then takes
+  about as much processor time as without the switch (3 % less on the one measured side by side), where it took 1.8 times
+  as much at first. With it on, `x.viaKeeps` has no effect. On five routings of the mainboard 23.8
   connections a variant are open after the negotiation for 28.3 without it; at the end 565 for 598 over the forty variants,
   which is inside the chance of such runs. It is the default because the search was wrong without it: a
   plan offered in error is refused, the places of its vias are struck out, also those that would do, and after eight such
