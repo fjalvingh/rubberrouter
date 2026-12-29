@@ -197,7 +197,7 @@ public final class Checkpoint {
     public Set<Integer> openAtDrawn;
 
     /**
-     * A negotiation of an earlier repair went back to where it began ({@code we.x.repNeg=adapt}
+     * A negotiation of an earlier repair went back to where it began ({@code we.repair.negotiate=adapt}
      * goes by it). A checkpoint written before this was kept reads as false, which is right where
      * the repairs begin.
      */

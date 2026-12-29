@@ -42,7 +42,7 @@ public final class Switches {
           "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.join", "we.planes.joinNear",
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
-          "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.replan.more",
+          "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.negotiate", "we.replan.more",
           "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
           "we.stopAt", "we.t1.apex", "we.t1.bestRepair", "we.t1.blockers", "we.t1.cap", "we.t1.corridor",
           "we.t1.corridorDebug", "we.t1.corridorEmpty", "we.t1.cutCap", "we.t1.cutRoom", "we.t1.drawDump",
@@ -56,7 +56,7 @@ public final class Switches {
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
           "we.viaPitches", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
-          "we.x.paths", "we.x.readable", "we.x.repNeg", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
+          "we.x.paths", "we.x.readable", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
 
   /** Those that were taken out: still in the documentation, read by nothing. */
   public static final Set<String> OUT =

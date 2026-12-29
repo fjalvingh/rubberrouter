@@ -18,7 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.x.repNeg`](../drawing/index.md#we-x-repneg) | `always` | candidate | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `clean`: only with nothing open; `never`: none. |
+| [`we.repair.negotiate`](../drawing/index.md#we-repair-negotiate) | `adapt` | default | Which repair rounds after the drawing negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `always`: every one, as before; `clean`: only with nothing open; `never`: none. (Tried as `we.x.repNeg`.) |
 
 ## 2026-12-27
 

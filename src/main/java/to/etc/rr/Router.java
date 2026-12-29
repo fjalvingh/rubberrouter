@@ -4282,7 +4282,7 @@ public final class Router {
       // other run kept no best state and no list of what was open if its settings asked for none.)
     }
     boolean repaired = from != null && from.repaired;
-    // (we.x.repNeg=adapt: a negotiation of these repairs went back to where it began)
+    // (we.repair.negotiate=adapt: a negotiation of these repairs went back to where it began)
     boolean negotiationLost = from != null && from.fix > 0 && from.negotiationLost;
     if (REDRAW && from != null && !repaired) {
       redraw(ctx, now, first);
@@ -4323,9 +4323,9 @@ public final class Router {
       // (replay negRounds=0: no negotiation, the repair is penalise + legalise)
       boolean negotiates = opts.ripup && !T9_GENTLE && !"0".equals(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds()));
       if (negotiates
-          && ("never".equals(X_REP_NEG)
-              || "clean".equals(X_REP_NEG) && !ctx.unrouted.isEmpty()
-              || "adapt".equals(X_REP_NEG) && negotiationLost && ctx.unrouted.size() > 2)) {
+          && ("never".equals(REPAIR_NEGOTIATE)
+              || "clean".equals(REPAIR_NEGOTIATE) && !ctx.unrouted.isEmpty()
+              || "adapt".equals(REPAIR_NEGOTIATE) && negotiationLost && ctx.unrouted.size() > 2)) {
         negotiates = false;
         ctx.stages.add("  repair " + (fix + 1) + ": no negotiation (" + ctx.unrouted.size() + " connections open)");
       }
@@ -4637,15 +4637,16 @@ public final class Router {
   static final boolean T1_BEST_REPAIR = Boolean.getBoolean("we.t1.bestRepair");
 
   /**
-   * Trial ({@code -Dwe.x.repNeg}): when a repair after the drawing negotiates before it legalises.
-   * {@code always} (as it is): every repair. {@code clean}: only a repair that begins with nothing
-   * open. {@code adapt}: every repair until one of the variant's negotiations goes back to where it
-   * began, and after that only a repair that begins with at most two connections open. {@code
-   * never}: none. The negotiation takes up the open connections with the violators,
-   * rips what is in their way, and where connections are open it ends worse than it began and is put
-   * back: on the benchmark mainboard all but two of 302, a sixth of the variants' time.
+   * When a repair after the drawing negotiates before it legalises ({@code -Dwe.repair.negotiate}).
+   * {@code adapt} (the default): every repair until one of the variant's negotiations goes back to
+   * where it began, and after that only a repair that begins with at most two connections open.
+   * {@code always}: every repair (as it was until 2026-12-28). {@code clean}: only a repair that
+   * begins with nothing open. {@code never}: none. The negotiation takes up the open connections
+   * with the violators, rips what is in their way, and where connections are open that cannot be
+   * routed it ends worse than it began and is put back: on the benchmark mainboard all but two of
+   * 302, a sixth of the variants' time. (Tried as {@code we.x.repNeg}.)
    */
-  static final String X_REP_NEG = System.getProperty("we.x.repNeg", "always");
+  static final String REPAIR_NEGOTIATE = System.getProperty("we.repair.negotiate", "adapt");
 
   /** T1 experiment: open now, and as many again as {@link #drop}'s first pass would take out. */
   private static int dropScore(Context ctx, Realized now) {
