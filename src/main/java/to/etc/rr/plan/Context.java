@@ -823,7 +823,7 @@ public final class Context {
    * reached. (A via the router put down for a ball, standing on a pad of its net on the far side
    * and between the stubs of its neighbours on the near one.)
    */
-  static boolean shutIn(Board board, List<Layer> layers, int pad, int net) {
+  public static boolean shutIn(Board board, List<Layer> layers, int pad, int net) {
     for (Layer layer : layers) {
       PlanarMap pmap = layer.pmap;
       List<Integer> edges = board.traces(layer.index, net) ? pmap.padEdges.get(pad) : null;

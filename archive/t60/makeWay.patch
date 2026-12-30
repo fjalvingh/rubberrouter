@@ -1,0 +1,122 @@
+diff --git a/src/main/java/to/etc/rr/PairsFirst.java b/src/main/java/to/etc/rr/PairsFirst.java
+index 0a14404..221d1b0 100644
+--- a/src/main/java/to/etc/rr/PairsFirst.java
++++ b/src/main/java/to/etc/rr/PairsFirst.java
+@@ -162,6 +162,11 @@ public final class PairsFirst {
+       first = t.result();
+       necked += t.said();
+     }
++    if (MAKE_WAY) {
++      Necked t = crossedLaidAgain(board, alone, firstArgs, first, others, pairNets);
++      first = t.result();
++      necked += t.said();
++    }
+     if ((a.options != null ? a.options : new Options()).pairsCleanup && !necks.isEmpty()) {
+       Necked t = necksTakenOff(board, alone, firstArgs, first, necks, others, pairNets);
+       first = t.result();
+@@ -905,6 +910,49 @@ public final class PairsFirst {
+         + " (" + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+   }
+ 
++  /**
++   * T60 ({@code -Dwe.pairs.makeWay=true}, off): a laid pair that many lines of the other nets cross is laid once more by itself
++   * among the others as they lie, at the full price of a line, and kept if it is better by its length and the lines it
++   * crosses. The pairs are laid together, and one takes the way that is left to it then; nothing looked at it again.
++   * cm5io's USB3-1-RX (2026-12-30): 52 mm on the front before the pins of the module's connector, crossed by 38 lines, where
++   * USB3-1-TX beside it goes on the back and is crossed by one; without the three USB3 pairs 2 connections stay open for 13.
++   */
++  public static final boolean MAKE_WAY = Boolean.getBoolean("we.pairs.makeWay");
++
++  /** The lines of other nets from which on a pair is laid again by {@link #crossedLaidAgain}. */
++  static final int WAY_LINES = 8;
++
++  static Necked crossedLaidAgain(Board board, Board alone, Router.Args args, RoutingResult first, List<OtherLines.Line> others, Set<Integer> pairNets) {
++    long t0 = System.nanoTime();
++    Options options = args.options != null ? args.options : new Options();
++    RoutingResult cur = first;
++    List<String> said = new ArrayList<>();
++    for (int round = 0; round < LONG_ROUNDS; round++) {
++      Map<Pair, Integer> lines = new LinkedHashMap<>();
++      for (Pair p : board.pairs) {
++        int k = laid(cur, p) ? crossing(board, others, Copper.of(cur, nets(List.of(p)))) : 0;
++        if (k >= WAY_LINES) {
++          lines.put(p, k);
++        }
++      }
++      List<Pair> most = new ArrayList<>(lines.keySet());
++      most.sort(java.util.Comparator.comparingInt((Pair p) -> -lines.get(p))); // (stable: the board's order)
++      boolean changed = false;
++      for (Pair p : most) {
++        RoutingResult t = laidTogether(board, alone, args, cur, List.of(p), others, options, pairNets, said, "", LONG_LEAST, 1.0, 1.0);
++        if (t != null) {
++          cur = t;
++          changed = true;
++        }
++      }
++      if (!changed) {
++        break;
++      }
++    }
++    return new Necked(cur, said.isEmpty() ? "" : "; laid again for the lines they cross: " + String.join("; ", said)
++        + " (" + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
++  }
++
+   /**
+    * mm, a line of another net crossed at {@link #LONG_PRICE} of its price, as the laying itself counts it (the user,
+    * 2026-12-30; at the full price, 10 mm on the mainboard, one line more was too much whatever the length): by how much a pair may come out worse without a neck and be
+@@ -1054,6 +1102,13 @@ public final class PairsFirst {
+   private static RoutingResult laidTogether(
+       Board board, Board alone, Router.Args args, RoutingResult cur, List<Pair> set, List<OtherLines.Line> others, Options options,
+       Set<Integer> pairNets, List<String> said, String how, double least, double part) {
++    return laidTogether(board, alone, args, cur, set, others, options, pairNets, said, how, least, part, LONG_PRICE);
++  }
++
++  /** The same; {@code price}: the part of the price on the other nets' lines at which the pairs are laid. */
++  private static RoutingResult laidTogether(
++      Board board, Board alone, Router.Args args, RoutingResult cur, List<Pair> set, List<OtherLines.Line> others, Options options,
++      Set<Integer> pairNets, List<String> said, String how, double least, double part, double price) {
+     Set<Integer> own = nets(set);
+     Set<Integer> kept = new HashSet<>();
+     for (Pair q : board.pairs) {
+@@ -1064,7 +1119,7 @@ public final class PairsFirst {
+     Copper rest = Copper.of(cur, kept);
+     List<double[]> keep = alone.planeViaKeep;
+     alone.planeViaKeep = placeKept(board, cur, own, keep);
+-    RoutingResult r = laidAmong(board, alone, args, set, rest, pairNets);
++    RoutingResult r = laidAmong(board, alone, args, set, rest, pairNets, price);
+     alone.planeViaKeep = keep;
+     double was = 0.0;
+     double now = 0.0;
+@@ -1176,6 +1231,10 @@ public final class PairsFirst {
+ 
+   /** The pairs of {@code set} routed by themselves among {@code rest}, locked. */
+   private static RoutingResult laidAmong(Board board, Board alone, Router.Args args, List<Pair> set, Copper rest, Set<Integer> pairNets) {
++    return laidAmong(board, alone, args, set, rest, pairNets, LONG_PRICE);
++  }
++
++  private static RoutingResult laidAmong(Board board, Board alone, Router.Args args, List<Pair> set, Copper rest, Set<Integer> pairNets, double price) {
+     Set<Integer> own = nets(set);
+     Set<Integer> kept = new HashSet<>();
+     for (int w : rest.wires()) {
+@@ -1197,7 +1256,7 @@ public final class PairsFirst {
+       }
+     }
+     Router.Args low = copy(args);
+-    low.othersEach = args.othersEach * LONG_PRICE;
++    low.othersEach = args.othersEach * price;
+     low.options = (args.options != null ? args.options : new Options()).copy();
+     low.options.portfolio = low.options.portfolio > 0 ? Math.min(low.options.portfolio, LONG_VARIANTS) : LONG_VARIANTS;
+     return Router.routeOnce(one, low);
+diff --git a/src/main/java/to/etc/rr/Switches.java b/src/main/java/to/etc/rr/Switches.java
+index 1012a35..d78101b 100644
+--- a/src/main/java/to/etc/rr/Switches.java
++++ b/src/main/java/to/etc/rr/Switches.java
+@@ -33,7 +33,7 @@ public final class Switches {
+           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
+           "we.pairs.channel", "we.pairs.channelVias", "we.pairs.check", "we.pairs.cleanup", "we.pairs.cleanup.slack", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit", "we.pairs.fanTurn",
+           "we.pairs.first", "we.pairs.joinNear", "we.pairs.keepExits", "we.pairs.leadsFree", "we.pairs.leadsWide", "we.pairs.leaveWays",
+-          "we.pairs.locals", "we.pairs.loose", "we.pairs.moveVias", "we.pairs.neck", "we.pairs.neckNeeded", "we.pairs.neckPitch",
++          "we.pairs.locals", "we.pairs.loose", "we.pairs.makeWay", "we.pairs.moveVias", "we.pairs.neck", "we.pairs.neckNeeded", "we.pairs.neckPitch",
+           "we.pairs.noTurnBack", "we.pairs.only", "we.pairs.others", "we.pairs.outward", "we.pairs.portLeads",
+           "we.pairs.portReach", "we.pairs.ports", "we.pairs.short", "we.pairs.shorten", "we.pairs.startTurn", "we.pairs.stop",
+           "we.pairs.swap", "we.pairs.takeBack", "we.pairs.trimVia", "we.pairs.tune", "we.pairs.tune.high",

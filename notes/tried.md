@@ -5,6 +5,9 @@ what it was, what it gave, where the patch and the evidence are. The patches are
 (tracked since 2026-12-22; the paths given here are under it; before that day in `build/eval-2026-11-17/`); "in the tree" means the code is there behind an experiment switch that is off. Journal files
 are in `notes/`; "plan 2.x" is `improvement-plan-1.md`, removed on 2026-12-03 (git has it, e.g. at 445c0ca).
 
+**Where an entry names the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`:** it went when its session ended (2026-12-30, about 12:16). Its `runs/`
+(day27 to day30) are back from that day's backup, without checkpoints and heap dumps, in `~/git/routing/restored-spinning-beaver/runs`, under the same names.
+
 ## Vias and the plan (2026-11-08)
 
 - **A layer-aware spanning tree** (a penalty on pad pairs that share no layer): blinkSP1's vias are top-to-top
@@ -318,3 +321,14 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
 - **Why:** the hard zone is the slow zone, and half of what makes it hard is the traces of the nets left out.
 - **Not tried:** the other nets' traces as fixed copper from a routed baseline.
 - Evidence: `runs/day29/zone` (`where.py`, `density.py`, `sub.sh`, `u1-s0`, `u1j-s0`; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git). The journal, 2026-12-29, 22:36 and the entry after.
+
+## The pairs (2026-12-30)
+
+- **The plane vias moved before a neck or a turn is tried** (T68, `we.pairs.viasFirst`): ETH_TRD2 is laid at once and at full width, but the lack of room at the jack goes on to ETH_TRD1 and ETH_TRD3; more narrow trace with it alone, with `cleanup` and with all three of T68's switches
+  (57.7, 33.3 and 20.9 mm for 53.5, 27.7 and 13.0). `rr-t68b/runs/viasFirst.patch`; the journal, 2026-12-30, 10:00.
+
+## The search's way through one gate twice (2026-12-27 to 30)
+
+- **`we.x.readable=true`** (T93): it took the next route that could be read and left the search as it was. On the mainboard 13 % more open over the variants (2026-12-28). Taken out for `we.gateOnce`, which
+  mends the search itself. The journal, 2026-12-27 and 28; `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H2.
+- **`we.pairs.makeWay`** (T60, 2026-12-30): a laid pair crossed by 8 lines or more laid again by itself: nothing better for the worst of them, the others stand in the way. `archive/t60/makeWay.patch`.

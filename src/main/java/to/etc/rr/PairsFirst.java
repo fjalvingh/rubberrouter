@@ -906,7 +906,8 @@ public final class PairsFirst {
   }
 
   /**
-   * mm, a line of another net crossed at its full price: by how much a pair may come out worse without a neck and be
+   * mm, a line of another net crossed at {@link #LONG_PRICE} of its price, as the laying itself counts it (the user,
+   * 2026-12-30; at the full price, 10 mm on the mainboard, one line more was too much whatever the length): by how much a pair may come out worse without a neck and be
    * kept so ({@code -Dwe.pairs.cleanup.slack}, 10: the user, 2026-12-26). What a longer way costs is delay and loss, which
    * go by its millimetres, not by the part of the pair it is: 10 mm is some 65 ps. The mainboard's one case is 6.8 mm
    * longer for 9.1 mm of trace at 0.1 mm gone on each side.
@@ -920,7 +921,7 @@ public final class PairsFirst {
    * when a later laying went another way. So each laid pair that has one is laid once more by itself,
    * among the copper of the others as it stands, without its necks, and where it has them at several
    * parts and that is not kept, without each in turn. A laying is kept if the pair is laid, is not
-   * more than {@link #CLEAN_SLACK} worse by the router's own measure (its length, and the full price
+   * more than {@link #CLEAN_SLACK} worse (its length, and {@link #LONG_PRICE} of the price
    * for each line of another net crossed) and shuts in no more balls. In the board's order of pairs:
    * of two that crowd, the first laid at its full width leaves the other its neck. So no pair is lost.
    */
@@ -962,7 +963,7 @@ public final class PairsFirst {
         Map<String, Geometry> had = alone.pairNecks;
         alone.pairNecks = necks(without);
         RoutingResult t =
-            laidTogether(board, alone, args, cur, List.of(p), others, options, pairNets, said, " without its neck at " + String.join(" and ", off), -CLEAN_SLACK);
+            laidTogether(board, alone, args, cur, List.of(p), others, options, pairNets, said, " without its neck at " + String.join(" and ", off), -CLEAN_SLACK, LONG_PRICE);
         if (t == null) {
           alone.pairNecks = had;
           continue;
@@ -1003,7 +1004,7 @@ public final class PairsFirst {
         alone.pairNecks = necks(near);
         RoutingResult t =
             laidTogether(
-                board, alone, args, cur, List.of(p), others, options, pairNets, said, " with its neck within " + Num.fixed(r, 1) + " mm of its pads", -CLEAN_SLACK);
+                board, alone, args, cur, List.of(p), others, options, pairNets, said, " with its neck within " + Num.fixed(r, 1) + " mm of its pads", -CLEAN_SLACK, LONG_PRICE);
         if (t == null) {
           alone.pairNecks = had;
           continue;
@@ -1043,16 +1044,16 @@ public final class PairsFirst {
   private static RoutingResult laidTogether(
       Board board, Board alone, Router.Args args, RoutingResult cur, List<Pair> set, List<OtherLines.Line> others, Options options,
       Set<Integer> pairNets, List<String> said) {
-    return laidTogether(board, alone, args, cur, set, others, options, pairNets, said, "", LONG_LEAST);
+    return laidTogether(board, alone, args, cur, set, others, options, pairNets, said, "", LONG_LEAST, 1.0);
   }
 
   /**
    * The same; {@code how} is said after each pair's name, and the laying is kept if it gains at least {@code least} (mm, a
-   * line of another net crossed at its full price; negative: it may be that much worse).
+   * line of another net crossed at {@code part} of its full price; negative: it may be that much worse).
    */
   private static RoutingResult laidTogether(
       Board board, Board alone, Router.Args args, RoutingResult cur, List<Pair> set, List<OtherLines.Line> others, Options options,
-      Set<Integer> pairNets, List<String> said, String how, double least) {
+      Set<Integer> pairNets, List<String> said, String how, double least, double part) {
     Set<Integer> own = nets(set);
     Set<Integer> kept = new HashSet<>();
     for (Pair q : board.pairs) {
@@ -1061,7 +1062,10 @@ public final class PairsFirst {
       }
     }
     Copper rest = Copper.of(cur, kept);
+    List<double[]> keep = alone.planeViaKeep;
+    alone.planeViaKeep = placeKept(board, cur, own, keep);
     RoutingResult r = laidAmong(board, alone, args, set, rest, pairNets);
+    alone.planeViaKeep = keep;
     double was = 0.0;
     double now = 0.0;
     boolean all = true;
@@ -1074,7 +1078,7 @@ public final class PairsFirst {
         each.add(q.name() + how + " " + Num.fixed(before, 1) + " mm to " + Num.fixed(length(r, q), 1) + " mm");
       } else {
         all = false;
-        each.add(q.name() + how + " " + Num.fixed(before, 1) + " mm: not laid again");
+        each.add(q.name() + how + " " + Num.fixed(before, 1) + " mm: not laid again" + whyNot(r, q));
       }
     }
     String what = String.join(" with ", each);
@@ -1085,7 +1089,7 @@ public final class PairsFirst {
     int crossed = crossing(board, others, Copper.of(cur, own));
     int crosses = crossing(board, others, Copper.of(r, own));
     what += ", " + crossed + " lines crossed to " + crosses;
-    if (was - now + lineWorth(board, args) * (crossed - crosses) < least) {
+    if (was - now + part * lineWorth(board, args) * (crossed - crosses) < least) {
       said.add(what + ": not kept");
       return null;
     }
@@ -1106,8 +1110,57 @@ public final class PairsFirst {
       said.add(what + ": not kept, it shuts a ball in");
       return null;
     }
+    List<String> pins = pinsShut(board, cur, with, options, pairNets, args);
+    if (!pins.isEmpty()) {
+      said.add(what + ": not kept, it shuts in " + names(pins, 4));
+      return null;
+    }
     said.add(what + ": kept");
     return with;
+  }
+
+  /**
+   * T68: {@code keep} (see {@link Board#planeViaKeep}) and the place of the copper of {@code own} as it lies in {@code
+   * cur}: a pair laid again is taken off first, and the vias to the planes are placed anew before it is routed. One
+   * then took the place the pair left, and no pair could be laid again where it had been (the mainboard, 2026-12-30:
+   * /mpu/ETH_TRD0, "not laid again" with nothing changed, for a ground via where its N had left J1603).
+   */
+  static List<double[]> placeKept(Board board, RoutingResult cur, Set<Integer> own, List<double[]> keep) {
+    List<double[]> out = new ArrayList<>(keep);
+    Copper its = Copper.of(cur, own);
+    for (Pad v : its.vias()) {
+      double[] c = v.centre();
+      for (int l = 0; l < board.layers.size(); l++) {
+        if (v.on(l)) {
+          out.add(new double[] {l, c[0], c[1], v.radius, v.netId});
+        }
+      }
+    }
+    for (int wire : its.wires()) {
+      int net = cur.wireNet.get(wire);
+      double w = board.rules.width(net);
+      List<double[]> line = cur.polylines.get(wire);
+      for (int i = 0; i + 1 < line.size(); i++) {
+        double[] a = line.get(i);
+        double[] b = line.get(i + 1);
+        int n = Math.max(1, (int) Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / w));
+        for (int k = 0; k <= n; k++) { // (a disc a width, each reaching half a width past the trace)
+          out.add(new double[] {cur.wireLayer.get(wire), a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, w, net});
+        }
+      }
+    }
+    return List.copyOf(out);
+  }
+
+  /** Why pair {@code p} is not laid in {@code r}, by the first of its connections left open: " (...)", or "" if nothing says. */
+  private static String whyNot(RoutingResult r, Pair p) {
+    PairNets.Laid l = r.pairLaid.get(p.name());
+    for (Diagnosis.Open o : r.why) {
+      if (!o.planePad() && (o.net() == p.p() || o.net() == p.n() || l != null && (o.net() == l.net() || l.leads().contains(o.net())))) {
+        return " (" + to.etc.rr.cli.Cli.whyNote(o, r.board) + ")";
+      }
+    }
+    return "";
   }
 
   /** mm: what a line of another net crossed costs while the pairs are laid ({@link Router.Args#othersEach}). */
@@ -1310,8 +1363,57 @@ public final class PairsFirst {
     return out;
   }
 
+  /**
+   * T68: the pads no trace gets away from any more ({@link to.etc.rr.plan.Context#shutIn}), nor a via to their plane
+   * ({@link to.etc.rr.plan.Fanout#before}), with the pairs as {@code now} lays them, where one did with {@code was}. {@link WaysLeft} asks of the balls of area arrays only; the mainboard's
+   * J1603-2, a ground pin of a connector, stood between the two leads of ETH_TRD1 laid again without its neck, and its
+   * two connections were open in all forty variants (2026-12-30); J1603-1 beside it kept the place of its via, and was not.
+   */
+  static List<String> pinsShut(Board board, RoutingResult was, RoutingResult now, Options options, Set<Integer> pairNets, Router.Args args) {
+    Set<Integer> before = shutPads(withPairs(board, was, options)[1], was, pairNets, args);
+    List<String> out = new ArrayList<>();
+    Board with = withPairs(board, now, options)[1];
+    Set<Integer> after = shutPads(with, now, pairNets, args);
+    for (Pad p : with.pads) {
+      if (after.contains(p.padId) && !before.contains(p.padId)) {
+        out.add(p.name);
+      }
+    }
+    return out;
+  }
+
+  private static Set<Integer> shutPads(Board with, RoutingResult r, Set<Integer> pairNets, Router.Args args) {
+    return shutPads(with, laidAsPairs(with.pairs, r.pairLaid, pairNets), args);
+  }
+
+  /** The pads of {@code with}, but those of the nets {@code not}, that neither a trace nor a via to their plane gets away from. */
+  static Set<Integer> shutPads(Board with, Set<Integer> not, Router.Args args) {
+    Set<Integer> down = new HashSet<>();
+    for (to.etc.rr.plan.Dogbone.Bone b : to.etc.rr.plan.Fanout.before(with).bones()) {
+      down.add(b.ball());
+    }
+    List<to.etc.rr.plan.Layer> layers = Router.layers(with, args.workers, args.maps);
+    Set<Integer> out = new HashSet<>();
+    for (Pad p : with.pads) {
+      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && to.etc.rr.plan.Context.shutIn(with, layers, p.padId, p.netId)) {
+        out.add(p.padId);
+      }
+    }
+    return out;
+  }
+
+  private static String names(List<String> pins, int most) {
+    return String.join(", ", pins.subList(0, Math.min(most, pins.size()))) + (pins.size() > most ? " and " + (pins.size() - most) + " more" : "");
+  }
+
   /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */
   private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets) {
+    Board[] b = withPairs(board, r, options);
+    return WaysLeft.shut(b[0], b[1], options, laidAsPairs(board.pairs, r.pairLaid, pairNets));
+  }
+
+  /** The board as the second stage would have it, without the pairs {@code r} laid and with their copper on it. */
+  private static Board[] withPairs(Board board, RoutingResult r, Options options) {
     Set<Integer> nets = new HashSet<>();
     for (Pair p : board.pairs) {
       PairNets.Laid l = r.pairLaid.get(p.name());
@@ -1330,8 +1432,7 @@ public final class PairsFirst {
     Board with = ready.shallowCopy();
     with.obstacles = new ArrayList<>(ready.obstacles);
     with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
-    Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
-    return WaysLeft.shut(ready, with, options, not);
+    return new Board[] {ready, with};
   }
 
   /**

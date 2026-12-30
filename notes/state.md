@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-30, 09:30.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-30, 11:20.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -21,7 +21,7 @@ T60** (T97 is done, 2026-12-30), then T67, T69 and T51 to T58. **T72 is done by 
 MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 
 **Set 1 (2026-12-28; the user: finish and merge what is in flight before anything new is started):** the performance session's four speed-only changes, the quick refusal of a pair's lead, `we.unvia.limit=1:4` (the default), large pages in
-`tools/run_board.sh`, `--checkpoint-keep-repair`; T78's rounding at an end area; T69's narrow strip of a pour; `we.x.viaKeeps` (T94) and `we.x.readable` (T93), both off. It changes the routing, so the bench reference is recorded anew and **the
+`tools/run_board.sh`, `--checkpoint-keep-repair`; T78's rounding at an end area; T69's narrow strip of a pour; `we.x.viaKeeps` (T94), off, and `we.x.readable` (T93), out since 2026-12-30. It changes the routing, so the bench reference is recorded anew and **the
 mainboard's baseline is to be run anew, seeds 0 to 4**; until that is in, the baseline below is of the code before it. **Set 2 after it, one at a time against the new baseline:** T94 whole (the search's room at a corner made the gate's), then T63 with
 T18's `we.viaPoints.exact` on top of it. T18's gates, T91 and T93 later; T67, T68's three switches, T60 and `we.x.deepen` wait.
 **The performance session's part of set 2:** `we.x.repNeg=adapt` (off, in `main` since 1be3140; T95: a repair negotiates until one of the variant's negotiations ends no better than it began, then only with at most two
@@ -49,17 +49,16 @@ Under way on 2026-12-26:
 - **T78, `we.ends.shared`** (the default since 2026-12-26, the user): three against three at the jar of fb42610, KiCad 37 open on both sides, per variant 388 against 472, 8 % less computing (the journal, 2026-12-26, 23:20). **The three mainboards of `main` at its defaults that were owed are in**
   (the baseline above): per variant 401 against its 388, within the seeds' noise; KiCad 19 open against 37, of which the last try laid 4.
 - **T89, `we.pairs.viaEnd`** (the default since 2026-12-27): a pair's trace ends at its via. It is in the baseline above.
-- **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:29; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
-  with its limit of 10 mm (the user, 2026-12-26), `pairs.leadsFree`, `pairs.leadsWide` (all off). With all four: nine of nine pairs, KiCad no error, 24.8 mm of trace at 0.1 mm where 34.4 without `leadsWide`
-  (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
-  passes on the worktree as it is (574 tests, the bench as the reference). **A whole mainboard with all four, seed 0, is a loss: KiCad 15 open for 11, per variant 199 for 160** (the journal, 23:31): the three stay off until it is known why. **`main` at its defaults, three seeds, is in (the baseline above): no loss to be seen with `neckPitch` and `viaEnd` on; the two were not judged apart.** Next: which of the three costs.
+- **T68, the pairs at the Ethernet jack**: `we.pairs.cleanup`, `leadsFree`, `leadsWide` and `fanTurn` are the default since 2026-12-30 (the user). Five mainboards (`chatelet:rr-t68j/runs/turn`) 378 open for 366, SE 0.83 a variant: level; KiCad 18 for 22; no Ethernet trace at 0.1 mm for 53.5 mm;
+  processor time +8.8 %. cm5io over three seeds KiCad 6, 7, 19 for 12, 14, 14.
+- **T93, `we.gateOnce`** is the default since 2026-12-30: five mainboards (`chatelet:rr-t93f/runs/t93/hard-settle`, gone on from the baseline's settle states) -0.95 a variant, SE 0.86: level; KiCad 22 for 22. `we.x.readable` is out. **A new baseline of `main` with both is to be made; until then the one of 1a6e702 holds.**
 - **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`).
 - **T63** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`) **is the default since 2026-12-29** (the user): 596 open for 707 over the variants of five mainboards, KiCad 38 for 43, 8 % more processor time. ulx3s no worse (T99: nine shaken runs, 60 open for 65). **T98** (`we.areaEdge`) **too**: a custom rule's area begins
   where KiCad has it begin. **T96**: `stats.race[].left` in the dump. The bench's reference is recorded anew for them.
 - **T63's five mainboards (`rr-set1/runs/t63`) are what a trial is read against from here on**: 9, 7, 9, 6, 7 open by KiCad (38), per variant 110, 128, 122, 130, 106 (596). T98 is not in them; no mainboard is run for it alone (the user, 2026-12-29): where a later one does worse, T98 is one of the things to look at.
 - **T97's last four are the default since 2026-12-30** (the user): `we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`. Five mainboards from the baseline's states before the drawing: **366 open for 565 over 40 variants (-4.66 a variant, SE 0.83), KiCad 22 for 33** (4, 6, 3, 4, 5;
-  per variant 78, 83, 61, 64, 80; `chatelet:rr-t97h/runs/six`). The bench 36 for 36. **The mainboard's baseline must be run anew from the beginning** (the four act in every drawing, so possibly in the pairs' stage too): the performance session does it, five seeds on chatelet, in the form of
-  `rr-all/runs/all`. Until it is in, `runs/six` is the nearest there is, and `rr-all/runs/all` is the baseline of the code before.
+  per variant 78, 83, 61, 64, 80; `chatelet:rr-t97h/runs/six`). The bench 36 for 36. **The mainboard's baseline is `chatelet:rr-perf/c-base/runs/base/mb-s0` to `-s4`** (2026-12-30, `main` 1a6e702 at its defaults, jar 616e677569e02898, heat 8, `-Xmx9g`; from the beginning): **366 open over 40 variants (78, 83, 61, 64, 80), KiCad 22 (4, 6, 3, 4, 5), no error, nine of nine pairs on
+  all**; 1:38 to 1:49 each, five at once; `ck/pairs.ckpt` and `ck/at-settle` kept. The same figures as `rr-t97h/runs/six`, gone on from the states of the code before. The baselines named below are of earlier code.
 - **T97**'s three (`we.keepFits`, `we.capPiece`, `we.mendPlaces`) are the default since 2026-12-29 (the user): over fifteen mainboards 1.1 fewer open a variant (SE 0.6), KiCad 120 for 127; the bench 36 for 38. `we.repair.tightest` stays off (KiCad 51 for 33 on five mainboards, though it mends the small board). **T94** (`we.viaRoom`) is the default since 2026-12-29: level at the end (1303 open for 1305 over the variants of ten mainboards, two sets), in because the search now counts what the laying counts; its check costs next to nothing since the answers are kept by triangle and cleared by what changes them (journal, 19:40). **The baseline** of `main` with T94 and T97 is likely there already: `chatelet:rr-all/runs/all` had both on; since then came only `adapt`, which gave the same bytes on those five seeds with T97 off, and T94's check, which changes no byte. Not shown with T97 on: the first trial gone on from its states shows it by its control.
 - **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
   several seeds, against the baseline above, when chatelet has room (2026-12-27).

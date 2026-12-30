@@ -756,6 +756,41 @@ class PairRoutingTest {
   }
 
   /**
+   * T68: a pair laid again leaves its place to no via of a plane. Such a via is placed before the pair is routed, and
+   * keeps the net's clearance from what {@code planeViaKeep} holds: all along each trace of the pair, half a trace's width past
+   * it on its own layer, and at its vias; nothing of a pair that is not laid again, and what was held before stays.
+   */
+  @Test
+  void thePlaceOfAPairLaidAgainIsKeptFromThePlanesVias() throws Exception {
+    Board board = crowdBoard(1250, 4200, 400, "").board;
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    RoutingResult r = RouterTest.route(board, o);
+    to.etc.rr.board.Pair p = board.pairs.get(0);
+    double[] had = {0, 1.0, 2.0, 0.3, 7};
+    List<double[]> keep = PairsFirst.placeKept(board, r, Set.of(p.p(), p.n()), List.of(had));
+    assertTrue(keep.get(0) == had, "what was held before stays");
+    int points = 0;
+    for (var e : r.polylines.entrySet()) {
+      int net = r.wireNet.get(e.getKey());
+      boolean its = net == p.p() || net == p.n();
+      double w = board.rules.width(net);
+      List<double[]> line = e.getValue();
+      for (int i = 0; i + 1 < line.size(); i++) {
+        for (double t = 0.0; t <= 1.0; t += 0.05) {
+          double x = line.get(i)[0] + t * (line.get(i + 1)[0] - line.get(i)[0]);
+          double y = line.get(i)[1] + t * (line.get(i + 1)[1] - line.get(i)[1]);
+          boolean held = keep.stream().skip(1).anyMatch(k -> k[4] == net && k[0] == r.wireLayer.get(e.getKey()) && Math.hypot(k[1] - x, k[2] - y) <= k[3] - w / 2.0 + 1e-9);
+          assertEquals(its, held, "net " + net + " at " + x + "," + y);
+          points++;
+        }
+      }
+    }
+    assertTrue(points > 100, "points " + points);
+  }
+
+  /**
    * T68, the cleanup's last step: the channel of {@link #crowdBoard} is 2.0 mm wide and only 0.3 mm long, 2.1 mm from
    * J1's pads, and J1 has two pins more at its sides 5 mm on, so that a neck at J1 reaches 6.2 mm. Three pairs at full
    * width do not fit the channel: one neck has to stay, and it is made shorter, to the pair's own pads' end.
@@ -822,6 +857,58 @@ class PairRoutingTest {
     assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted);
     assertTrue(r.stats.paired.contains("turned where needed: X (laid) (the pairs laid again 1 time"), r.stats.paired);
     assertApart(board, r);
+  }
+
+  /**
+   * T68: a pair laid again must not shut in a pin of any part, not only a ball (the mainboard's J1603-2, a ground pin
+   * between the two leads of ETH_TRD1, 2026-12-30). Here A_P's copper goes round J4, whose pins are C's.
+   */
+  @Test
+  void aPinShutInByAPairLaidAgainIsSeen() throws Exception {
+    Board board = crowdBoard(1250, 4200, 400, "").board;
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    Router.Args args = new Router.Args();
+    RoutingResult was = RouterTest.route(board, o);
+    RoutingResult now = RouterTest.route(board, o);
+    to.etc.rr.board.Pair a = board.pairs.stream().filter(p -> p.name().startsWith("A")).findFirst().orElseThrow();
+    to.etc.rr.board.Pair b = board.pairs.stream().filter(p -> p.name().startsWith("B")).findFirst().orElseThrow();
+    Set<Integer> pairNets = Set.of(a.p(), a.n(), b.p(), b.n());
+    assertEquals(to.etc.rr.plan.PairNets.Outcome.LAID, now.pairLaid.get(a.name()).outcome());
+    assertEquals(List.of(), PairsFirst.pinsShut(board, was, now, o, pairNets, args), "nothing changed");
+    int wire = now.wireNet.entrySet().stream().filter(e -> e.getValue() == a.p()).findFirst().orElseThrow().getKey();
+    double[] at = board.pads.stream().filter(p -> p.name.equals("J4-1")).findFirst().orElseThrow().centre();
+    double x = at[0] + 0.25;
+    double y = at[1];
+    List<double[]> line = new ArrayList<>(now.polylines.get(wire));
+    for (double[] c : new double[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {-1, -1}}) {
+      line.add(new double[] {x + c[0], y + c[1]});
+    }
+    now.polylines.put(wire, line);
+    assertEquals(List.of("J4-1", "J4-2"), PairsFirst.pinsShut(board, was, now, o, pairNets, args));
+    assertEquals(List.of(), PairsFirst.pinsShut(board, now, now, o, pairNets, args), "shut in before as well");
+  }
+
+  /**
+   * T68: a pad of a plane net that no trace gets away from is not shut in while a via to its plane has its place in there
+   * (the mainboard's J1603-1): copper of another net round it, 2.0 mm and then 0.6 mm from its middle.
+   */
+  @Test
+  void aPadShutInThatKeepsThePlaceOfItsViaIsNotCounted() {
+    for (double r : new double[] {2.0, 0.6}) {
+      Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+      board.pads.add(Pad.rect(0, 10, 10, 0.4, 0.4, 0, 0, "", Set.of(0)));
+      board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
+      board.pours = new ArrayList<>(List.of(new to.etc.rr.board.Pour(0, 1, Geo.box(1, 1, 29, 19))));
+      for (double[] b : new double[][] {{-1, -1, 1, -0.9}, {-1, 0.9, 1, 1}, {-1, -0.9, -0.9, 0.9}, {0.9, -0.9, 1, 0.9}}) {
+        board.obstacles.add(
+            new Obstacle((org.locationtech.jts.geom.Polygon) Geo.box(10 + r * b[0], 10 + r * b[1], 10 + r * b[2], 10 + r * b[3]), 1, Set.of(0)));
+      }
+      assertEquals(r > 1.0 ? Set.of() : Set.of(0), PairsFirst.shutPads(board, Set.of(), new Router.Args()), "at " + r);
+      board.pours = new ArrayList<>();
+      assertEquals(Set.of(0), PairsFirst.shutPads(board, Set.of(), new Router.Args()), "no plane to go to, at " + r);
+    }
   }
 
   /** The board of {@link #aPairNecksDownOnlyAtTheEndWhereThePairsCrowd}, from a DSN with its KiCad board and rules. */
