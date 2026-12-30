@@ -352,7 +352,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** `Paths.find` goes a change of layer at a time, and a pad of the net that was reached is a start of the next searches. When such a search comes to the same pad again for less, that is not noted, so the
   route found depends on the hop in which a pad first became a start (found by the performance session, 2026-12-27; one find with the trace: 87.6 where 77.1 was there).
-- **Now:** built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
+- **Now:** **the session `rr-helper` has it, with T93** (the user, 2026-12-30). Built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
   but no board gains: perturbed 10 runs more routed, 71 the same, 14 fewer; three mainboards KiCad 7, 9, 10 open for 7, 3, 9, per variant 139, 145, 153 for 127, 109, 165; no KiCad error. **It stays off.** `we.x.deepen` is not judged again on top of it.
 - **Next:** why cheaper routes do not give more routed connections, before anything is taken out (`decisions.md`). A thought, not looked into: a cheaper way is often the one the others want too.
 - **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
@@ -368,7 +368,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T93. A find ends with none though it had found a route
 
 - **What:** `Paths.find` keeps the cheapest route only, and gives nothing when the way to it cannot be read back on an earlier layer. A dearer route it had is lost: 0.1 to 4 % of the finds.
-- **Now:** `we.x.readable` (off, branch `t93-readable`): a route becomes the best only when its whole chain reads back. Five mainboards before T94 and T97: 784 open for 695, KiCad 61 for 41, so it stays off. A find that gave nothing left its connection open; now it lays it over others, and they stay there.
+- **Now:** **the session `rr-helper` has it, with T91** (the user, 2026-12-30). `we.x.readable` (off, in `main`): a route becomes the best only when its whole chain reads back. Five mainboards before T94 and T97: 784 open for 695, KiCad 61 for 41, so it stays off. A find that gave nothing left its connection open; now it lays it over others, and they stay there.
 - **Next:** T94, which it waited for, is in. Measure it again on today's `main`; if it still loses, why the later finds are laid over others and stay there. It corrects a flaw, so it goes in once it is no longer much worse. Judged apart from T91.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-28; the performance session's findings, F3 (`rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`); the earlier text in `done.md`.
 
