@@ -206,6 +206,7 @@ public final class Fanout {
       return new Result(List.of(), List.of(), List.of(), List.of());
     }
     Room room = new Room(board);
+    Map<Pad, double[]> centres = new java.util.IdentityHashMap<>(); // (the vias' middles: worked out once each)
     java.util.function.IntToDoubleFunction keepOf = room::keepOf;
     boolean local = rules.local();
     double edge = rules.edgeClearanceOrDefault();
@@ -388,9 +389,10 @@ public final class Fanout {
               return false;
             }
             for (Pad v : vias) {
-              double[] vc = v.centre();
-              double apart = room.viaApart(pad.netId, disc, v.netId, v.shape);
-              if (Geo.hypot(x - vc[0], y - vc[1]) < r + v.radius + apart - 1e-9) {
+              double[] vc = centres.computeIfAbsent(v, Pad::centre);
+              double far = Geo.hypot(x - vc[0], y - vc[1]);
+              if (far < r + v.radius + room.mostApart(pad.netId, v.netId)
+                  && far < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - 1e-9) {
                 return false;
               }
             }
@@ -485,9 +487,10 @@ public final class Fanout {
             by.add(theEdge);
           }
           for (Pad v : vias) {
-            double[] vc = v.centre();
-            double apart = room.viaApart(pad.netId, disc, v.netId, v.shape);
-            if (Geo.hypot(x - vc[0], y - vc[1]) < r + v.radius + apart - 1e-9) {
+            double[] vc = centres.computeIfAbsent(v, Pad::centre);
+            double away = Geo.hypot(x - vc[0], y - vc[1]);
+            if (away < r + v.radius + room.mostApart(pad.netId, v.netId)
+                && away < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - 1e-9) {
               by.add(own(served.get(v.padId)));
             }
           }
