@@ -2419,10 +2419,8 @@ public final class Relax {
               }
             }
           }
-          for (int pass = 0; CUT_LINE && round == 0 && v.required - v.distance <= CUT_LINE_MOST && pass < 2 && !pushed; pass++) {
-            // Nothing the one is pulled against pushes the other: it keeps clear of the line itself.
-            double[] c = foot(touched.get(v.wires[1 - pass]), v.at).foot();
-            pushed = cutAll(state, report.spacing, cuts, touched, v.wires[pass], v.at, c[0], c[1], v.required);
+          if (CUT_LINE && round == 0 && !pushed) {
+            pushed = cutLine(state, report.spacing, cuts, touched, v);
           }
           more |= pushed;
         } else if (v.kind.equals("clearance")) {
@@ -2488,6 +2486,20 @@ public final class Relax {
 
   /** With {@link #CUT_LINE}: the most (mm) the two may lack for a push from the line itself. */
   static final double CUT_LINE_MOST = 0.05;
+
+  /** The push of {@link #CUT_LINE}: gives one of the two traces of v a disc at the other's line; false if neither took one. */
+  static boolean cutLine(TopoState state, Spacing spacing, Map<Integer, Map<CutKey, Cut>> cuts, Map<Integer, List<Touch>> touched, Drc.Violation v) {
+    if (v.required - v.distance > CUT_LINE_MOST) {
+      return false;
+    }
+    for (int pass = 0; pass < 2; pass++) {
+      double[] c = foot(touched.get(v.wires[1 - pass]), v.at).foot();
+      if (cutAll(state, spacing, cuts, touched, v.wires[pass], v.at, c[0], c[1], v.required)) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   /**
    * T97, the default since 2026-12-29 ({@code -Dwe.mendPlaces=false} goes back): what a layer's repair rounds mended is kept place by place. A round

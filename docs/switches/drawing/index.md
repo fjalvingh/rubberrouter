@@ -471,7 +471,12 @@ round of the repair.
 With `cutLine`, where that rule pushes neither of the two, one of them is pushed away from the nearest point of the other's
 line, as far as [its corridor](#we-t1-corridor) lets it go. Only in the first round, and only where the two lack 0.05 mm
 or less: the other's line moves from round to round, and pushing from it in each of them gave more faults every round,
-up to thousands. In the first drawings of five mainboards 229 faults for 257. Off: it is being judged.
+up to thousands. In the first drawings of five mainboards 229 faults for 257.
+
+On five mainboards (40 variants), with [`we.repair.floor`](#we-repair-floor), [`we.capEmpty`](#we-capempty) and
+[`we.repair.holds`](#we-repair-holds) on: 366 connections open for 418 without the push, and 565 with none of the four; KiCad
+counts 22 open on the kept boards for 28 and 33. Connections left open because two traces were less than 0.03 mm too near
+each other: 8 for 52. Off: whether it becomes the default is not decided.
 
 ### <a id="we-repair-floor"></a>A gap narrowed to nothing at the least (`we.repair.floor`)
 
