@@ -5,7 +5,8 @@
 #   JAR       the router's jar; it is copied into OUTDIR first, so a rebuild during the run does no harm
 #   OUTDIR    gets NAME.ses, NAME.json, NAME.log a board, and ses.sha256
 #   --record  writes OUTDIR/ses.sha256 over the reference, tools/bench-reference.sha256, then KiCad's part of it (tools/bench_kicad.sh)
-# environment: BENCH_PAR boards at once (default 2: each run may take 6 GB), JAVA the java to use (default: java),
+# environment: BENCH_PAR boards at once at most (default: as many as the machine has room for, tools/room.py, a board asking 4 GB
+#   and 4 threads; 2 with ROOM=off), JAVA the java to use (default: java),
 #   BENCH_PROPS -D switches for every board (a run with any is not compared with the reference),
 #   BENCH_ONLY only the boards named ("km11g-small pico-vga"), for a quick look: not with --record
 #
@@ -43,17 +44,21 @@ if [ -n "${BENCH_ONLY:-}" ]; then
   [ $RECORD = 0 ] || { echo "BENCH_ONLY does not go with --record: the reference is of every board" >&2; exit 2; }
   BOARDS=$(for b in $BENCH_ONLY; do echo "$BOARDS" | grep "^$b|" || { echo "no bench board $b" >&2; exit 2; }; done) || exit 2
 fi
-export ROOT OUT ARGS JAVA=${JAVA:-java} BENCH_PROPS=${BENCH_PROPS:-}
+export ROOT OUT ARGS BOARDS JAVA=${JAVA:-java} BENCH_PROPS=${BENCH_PROPS:-}
 run() {
   IFS='|' read -r n props <<< "$1"
   own=$(cat "$ROOT/boards/$n.args" 2>/dev/null)
-  cd "$ROOT" && /usr/bin/time -f "%e s wall, %M kB" -o "$OUT/$n.time" "$JAVA" $props $BENCH_PROPS -Xmx6g -XX:+HeapDumpOnOutOfMemoryError \
+  # (the boards ask for room in the order of the list: the long ones first)
+  [ "${ROOM:-}" = off ] || sleep "$(echo "$BOARDS" | awk -F'|' -v n="$n" '$1 == n { print (NR - 1) * 0.3 }')"
+  # (4 GB: at -Xmx6g the boards took 1.2 to 2.9 on 2026-12-30)
+  cd "$ROOT" && tools/room.py --mem 4 --cpu 4 --name "bench $n $OUT" --waited "$OUT/$n.wait" -- /usr/bin/time -f "%e s wall, %M kB" -o "$OUT/$n.time" "$JAVA" $props $BENCH_PROPS -Xmx6g -XX:+HeapDumpOnOutOfMemoryError \
     -XX:HeapDumpPath="$OUT" -cp "$OUT/rr.jar" to.etc.rr.bench.DumpRoute "$OUT/$n.json" "boards/$n.dsn" -o "$OUT/$n.ses" \
     --workers 4 --portfolio 8 --quiet $own $ARGS > "$OUT/$n.log" 2>&1
   echo $? > "$OUT/$n.exit"
 }
 export -f run
-echo "$BOARDS" | xargs -P "${BENCH_PAR:-2}" -d '\n' -I{} bash -c 'run "{}"'
+[ "${ROOM:-}" = off ] && PAR=2 || PAR=12
+echo "$BOARDS" | xargs -P "${BENCH_PAR:-$PAR}" -d '\n' -I{} bash -c 'run "{}"'
 ( cd "$OUT" && : > ses.sha256 && for n in $(echo "$BOARDS" | cut -d'|' -f1); do [ -f "$n.ses" ] && sha256sum "$n.ses" >> ses.sha256; done )
 bad=0
 compare=1; [ -n "$BENCH_PROPS$ARGS" ] && compare=0

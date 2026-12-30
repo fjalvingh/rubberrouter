@@ -39,6 +39,8 @@ PY
   python3 kicad-plugin/test_core.py > "$OUT/plugin.log" 2>&1; echo $? > "$OUT/plugin.exit"
 }
 echo "the suite ... (log: $OUT/suite.log)"
+# (the suite has no ticket of tools/room.py, as Gradle leaves a daemon: beside it the bench keeps to two boards)
+[ "${TOGETHER:-0}" = 1 ] && export BENCH_PAR=${BENCH_PAR:-2}
 if [ "${TOGETHER:-0}" = 1 ]; then suite & else suite; cat "$OUT/suite.txt"; fi
 echo "the bench ... ($JAR)"
 bash "$ROOT/tools/bench.sh" "$JAR" "$OUT" | tee "$OUT/bench.txt"; bench=${PIPESTATUS[0]}
