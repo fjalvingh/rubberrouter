@@ -36,8 +36,9 @@ Each is judged by runs on the old boards and the new.
 ### T60. Pairs that shut in the pins of a plain part
 
 - **What:** the pairs, laid first and locked, take room the other connections need. `pairs.leaveWays` looks at the balls of grids only.
-- **Now:** begun (2026-12-26; next after T68, the user). cm5io at `main`: 43 open. 19 of them at two lanes at the module's connector that pairs' copper narrows, 16 shut in (J7 nine, J11 six), 8 others. A place kept free for
-  each shut-in pin was tried and lost (`pairs.leavePads`, `tried.md`). With both of T63's switches: going (`runs/day26/t60/own`; 7 open on 2026-12-23).
+- **Now:** cm5io's 43 open of 2026-12-26 are out of date: T63, the default since 2026-12-29, brought it to 7 there, against 3 with no pairs at all. Counted anew at today's defaults, three seeds with the pairs and three without (`cite:rr-t60/runs`, from 2026-12-30, 16:52). A place kept free for
+  each shut-in pin was tried and lost (`pairs.leavePads`, `tried.md`). T68 mended the like in the pairs' clean-up only: a laying that leaves a pin neither a trace nor a via is not kept (`PairsFirst.pinsShut`).
+- **Then:** if the pairs cost a connection or two there, this is parked, or no more than `pinsShut` asked of every laying of a pair. If they cost more:
 - **Next:** after the pairs a short routing of the rest (five rounds and the settle, 2 to 3 minutes: T64's score); by `Diagnosis` which pairs bound the lanes and rooms of what is open; those laid again
   elsewhere; kept if fewer are open. First on stored layings, whether the short routing names the same pairs as the whole run.
 - **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
