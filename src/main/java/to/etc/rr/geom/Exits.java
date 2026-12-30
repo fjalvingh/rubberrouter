@@ -467,6 +467,13 @@ public final class Exits {
       double vy = pmap.vy[v];
       double[] c =
           pmap.padAnchor.containsKey(pad.padId) ? pmap.padAnchor.get(pad.padId) : pad.centre();
+      // (what may be near any of the ways out of this edge, and what its stub keeps from each: asked once for all of them, T72)
+      org.locationtech.jts.geom.Envelope box = new org.locationtech.jts.geom.Envelope(ux, vx, uy, vy);
+      box.expandToInclude(c[0], c[1]);
+      box.expandBy(reachAll + 1e-6);
+      int[] about = tree.candidates(box);
+      double[] needs = new double[about.length];
+      java.util.Arrays.fill(needs, Double.NaN);
       for (int s = 0; s < SAMPLES; s++) {
         double f = fractions[s];
         double[] q = {ux + f * (vx - ux), uy + f * (vy - uy)};
@@ -483,16 +490,24 @@ public final class Exits {
           line = Geo.line(new double[] {q[0] + (c[0] - q[0]) * in / Math.max(d, 1e-9), q[1] + (c[1] - q[1]) * in / Math.max(d, 1e-9)}, q);
         }
         int i = n * SAMPLES + s;
-        for (int ci : tree.dwithin(line, reachAll)) {
-          Copper cu = copper.get(ci);
+        for (int k = 0; k < about.length; k++) {
+          Copper cu = copper.get(about[k]);
           if (cu.padId() == pad.padId || (cu.net() >= 0 && cu.net() == pad.netId)) {
             continue;
           }
-          if (Spatial.nearer(line, cu.shape(), Drc.need(rules, stubHere, cu.side(), cu.own()) + halfHere - SLACK)) {
+          double need = needs[k];
+          if (stubHere != stub[n]) {
+            need = Drc.need(rules, stubHere, cu.side(), cu.own());
+          } else if (Double.isNaN(need)) {
+            need = Drc.need(rules, stubHere, cu.side(), cu.own());
+            needs[k] = need;
+          }
+          double least = need + halfHere - SLACK;
+          if (Spatial.nearer(line, cu.shape(), least) && (least <= reachAll || line.isWithinDistance(cu.shape(), reachAll))) {
             legal[i] = false;
             if (pad.facing != null && Boolean.getBoolean("we.pairs.debug")) {
               Pad by = cu.padId() >= 0 ? pads.get(cu.padId()) : null;
-              shutBy.computeIfAbsent(pad.padId, k -> new java.util.TreeMap<>())
+              shutBy.computeIfAbsent(pad.padId, id -> new java.util.TreeMap<>())
                   .merge((by == null ? "copper" : "pad '" + by.name + "'") + " of net " + cu.net() + " at " + cu.shape().getEnvelopeInternal() + " asking "
                       + Drc.need(rules, stub[n], cu.side(), cu.own()) + " + " + half[n], 1, Integer::sum);
             }
