@@ -446,7 +446,8 @@ A trace that keeps its distance in the gap may still come too near just past it,
 repair then narrowed the gate nearest to that place, in the open, which sends no wire another way, and the same rule
 stood broken round after round. <a id="we-repair-tightest"></a>`we.repair.tightest` (off) narrows, of the
 gates near the place that both wires pass, the one with the least room left. On a small board made for this case, in 77
-shapes, 49 kept a connection open without it and 5 with it.
+shapes, 49 kept a connection open without it and 5 with it. On a full board it costs more than it gives: the tightest gap
+is the one other connections need as well.
 
 ### <a id="we-capempty"></a>A push that stops only at something real (`we.capEmpty`)
 
@@ -468,8 +469,9 @@ and the two are that much too near. There was nothing to push from, so no push w
 round of the repair.
 
 With `cutLine`, where that rule pushes neither of the two, one of them is pushed away from the nearest point of the other's
-line, as far as [its corridor](#we-t1-corridor) lets it go. In the first drawings of five mainboards 223 faults for 257.
-Off: it is being judged.
+line, as far as [its corridor](#we-t1-corridor) lets it go. Only in the first round, and only where the two lack 0.05 mm
+or less: the other's line moves from round to round, and pushing from it in each of them gave more faults every round,
+up to thousands. In the first drawings of five mainboards 229 faults for 257. Off: it is being judged.
 
 ### <a id="we-repair-floor"></a>A gap narrowed to nothing at the least (`we.repair.floor`)
 
