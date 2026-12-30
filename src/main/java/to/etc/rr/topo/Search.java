@@ -170,6 +170,33 @@ public final class Search {
       return back(r.node(), r.cost());
     }
 
+    /**
+     * This reach without the triangles that are a seed's own (the way to one has no gate, and a route cannot be read
+     * from that: {@link #routeTo} gives null); itself where there is none.
+     */
+    public Reach led() {
+      int keep = 0;
+      for (int at : node) {
+        if (at >= 0) {
+          keep++;
+        }
+      }
+      if (relaxed || keep == tris.length) {
+        return this;
+      }
+      int[] t2 = new int[keep];
+      double[] c2 = new double[keep];
+      int[] n2 = new int[keep];
+      for (int i = 0, j = 0; i < tris.length; i++) {
+        if (node[i] >= 0) {
+          t2[j] = tris[i];
+          c2[j] = cost[i];
+          n2[j++] = node[i];
+        }
+      }
+      return new Reach(pmap, state, relaxed, t2, c2, n2, nodeOf, parent, parentTr, pads);
+    }
+
     private Route back(int n0, double cost) {
       if (n0 < 0) {
         return null;
@@ -201,6 +228,9 @@ public final class Search {
 
     /** Forbids exceeding capacity instead of pricing it. */
     public boolean hardCap;
+
+    /** With {@link #hardCap}: no way that crosses a gate twice within a piece ({@link Search#GATE_ONCE}). */
+    public boolean gateOnce = GATE_ONCE;
 
     /** The load the wire puts on a gate (1 for a base-width trace). */
     public double weight = 1.0;
@@ -252,6 +282,11 @@ public final class Search {
 
     public Options hardCap(boolean h) {
       hardCap = h;
+      return this;
+    }
+
+    public Options gateOnce(boolean g) {
+      gateOnce = g;
       return this;
     }
 
@@ -355,6 +390,17 @@ public final class Search {
     }
     return new Far(d, nx, ny, x0, y0, cell);
   }
+
+  /**
+   * T93, the default since 2026-12-30 ({@code -Dwe.gateOnce=false} goes back): a search that keeps to capacity, the kind
+   * that lays a route to stay, takes no way that crosses a gate twice within a piece (in through a gate on one side of a
+   * wire, round the pad the wire ends on, and out through the same gate on its other side). Such a way cannot be put in:
+   * {@link #read} gives nothing for it, so the search ended with no route though there was one, and a search of the
+   * next layer started from places that no route could be led to. {@code Paths.find} then also leaves a seed's own
+   * triangle out of what such a search reached. Not in the negotiation's searches, which may overfill a gate: there the
+   * same mend makes the negotiation end worse (T101).
+   */
+  public static final boolean GATE_ONCE = !"false".equals(System.getProperty("we.gateOnce"));
 
   /**
    * The default since 2026-12-23 ({@code -Dwe.x.catchUp=false} without; review of 2026-12-06, T5): a route read back from an
@@ -560,6 +606,7 @@ public final class Search {
     q.seedY = seeds.ys();
     q.dstPad = dstPad;
     q.relaxed = relaxed;
+    q.noTwice = o.gateOnce && o.hardCap && !relaxed;
     q.pres = o.congestion ? params.presFac : 0.0;
     q.useHist = o.congestion;
     q.crossPen = params.crossPenalty;

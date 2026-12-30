@@ -116,6 +116,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.exact.chain` | on | knob | [exact](exact/index.md#we-exact-chain) |
 | `we.exact.debug` | off | tool | [exact](exact/index.md#we-exact-debug) |
 | `we.exitEdge` | off | candidate | [pads](pads/index.md#we-exitedge) |
+| `we.gateOnce` | on | default | [routing](routing/index.md#we-gateonce) |
 | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
 | `we.keepFits` | on | default | [drawing](drawing/index.md#we-keepfits) |
@@ -301,7 +302,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |
 | `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |
 | `we.x.paths` | on | default | [routing](routing/index.md#we-x-paths) |
-| `we.x.readable` | off | candidate | [routing](routing/index.md#we-x-readable) |
+| `we.x.readable` | off | out | [routing](routing/index.md#we-x-readable) |
 | `we.x.restore` | on | default | [routing](routing/index.md#we-x-restore) |
 | `we.x.viaApart` | off | out | [routing](routing/index.md#we-x-viaapart) |
 | `we.x.viaKeeps` | off | candidate | [routing](routing/index.md#we-x-viakeeps) |

@@ -22,6 +22,7 @@ that a later change can be measured against them again.
 | `we.ownClearance` | on | default | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
 | `we.ownClearance.vias` | on | default | Two routed vias keep the clearance their two nets ask, not the largest of any net class ([see below](#we-ownclearance)). |
 | `we.viaPoints.exact` | on | default | The search is offered a place for a via only where a via may stand: a point near other copper is judged itself, not by the 0.25 mm cell it lies in ([see below](#we-viapoints-exact)). |
+| `we.gateOnce` | on | default | A search that lays a route to stay takes no way that crosses one gap twice: such a way cannot be laid, and the search ended with nothing for it ([see below](#we-gateonce)). |
 | <a id="we-t9-ownvias"></a>`we.t9.ownVias` | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). `plan.Context`. |
 | `we.pairs` | on | default | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
@@ -251,6 +252,33 @@ points of the cells at the edges; the cells in the open, which are most, cost wh
 
 It was made for the bench's ulx3s, where two supply balls deep in the array stayed open because every plan of theirs went
 to a place where no via may stand. It is judged together with [`ownClearance`](#we-ownclearance).
+
+## <a id="we-gateonce"></a>A way that crosses a gap once: `gateOnce`
+
+A route is kept as the list of gaps it passes, in order, and a gap can be in that list once. The search knew no such
+limit. Where a trace ends on a pad, the search could go in through a gap on one side of the trace, round the pad, and out
+through the same gap on the trace's other side. That is a real way on the board, but it cannot be kept, so when the
+search's cheapest way to its goal was one of these, it ended with no route at all, though a dearer one that can be kept
+lay beside it. And a search does not only find a route: what it reached is where the search of the next layer starts its
+vias from. The places behind such a turn were reached by a way that cannot be kept, so a plan with a via there was
+offered at a price it could not be had for, and came to nothing when it was read back.
+
+!i On the two bench boards that leave connections open, 6 % of what a search reached lay behind such a turn, and
+!i 1.5 to 4 % of the finds ended with nothing though a route had been found.
+
+With `gateOnce` a search that keeps to the room there is, the kind that lays a route to stay (the settle, the repairs,
+the last tries), takes no step through a gap its way already passes. What it reaches can then all be led to, and it ends
+with nothing only when there is no way. The searches of the negotiation, which may overfill a gap for a round, are left
+as they were: with the same limit there the negotiation ends with more gaps too full, because a connection whose plan is
+refused is then given a second and a third plan in the same round, with more vias, that the next round takes out again.
+
+Over the twelve bench boards, each routed nine times with small changes of its settings, the result was better on 12
+runs, the same on 90 and worse on 6, with no error and every board that routes in full still doing so. Routed once and
+checked by KiCad, six of the twelve come out differently and none worse: km11g-small has no connection open where it
+had one, rp2350-pico2-bb48 15 for 17, ulx3s 5 for 6 (`=false` goes back).
+
+The switch it replaces, [`x.readable`](#we-x-readable), only took the next route that could be kept when the best one
+could not; it left the search as it was.
 
 ## <a id="we-ownclearance"></a>One strict net class and everyone's vias: `ownClearance`
 
@@ -1055,7 +1083,7 @@ connections where it counted 11.2. `x.hist` left 14 and 16 open there where 11 w
 | <a id="we-x-hist"></a>`we.x.hist` | off | out | A new via site's gates start without the history price of the site that had their numbers before (T1). |
 | <a id="we-x-hold"></a>`we.x.hold` | on | default | The settle's first legalising leaves the connections it was told to hold open too (N1) (the default since 2026-12-23). |
 | <a id="we-x-paths"></a>`we.x.paths` | on | default | Undoing a commit that made a via works out again the stored gate paths of the other wires that via had moved (C1) (the default since 2026-12-23). |
-| <a id="we-x-readable"></a>`we.x.readable` | off | candidate | The finder takes a route as its best only when the whole way to it can be put into the board. A route over several layers is found from its end; on an earlier layer its way may cross one gap twice (along one side of a trace, round its end and back along the other), and such a way cannot be laid. Without the switch a search whose cheapest route has one ends with no route at all, though it had found a dearer one that could be laid. On two of the bench's boards 3.6 and 4 % of the searches end so (2026-12-27); on the large test board it leaves more connections open (five runs, 13 % more over all variants), since the routes it saves are laid over others and the negotiation ends with more gaps too full. |
+| <a id="we-x-readable"></a>`we.x.readable` | off | out | The finder took a route as its best only when the whole way to it could be put into the board. A route over several layers is found from its end; on an earlier layer its way may cross one gap twice (along one side of a trace, round its end and back along the other), and such a way cannot be laid. Without the switch a search whose cheapest route has one ends with no route at all, though it had found a dearer one that could be laid. On two of the bench's boards 3.6 and 4 % of the searches end so (2026-12-27); on the large test board it leaves more connections open (five runs, 13 % more over all variants), since the routes it saves are laid over others and the negotiation ends with more gaps too full. Taken out 2026-12-30: [`gateOnce`](#we-gateonce) mends the search itself, where a route is laid to stay. |
 | <a id="we-x-restore"></a>`we.x.restore` | on | default | A restore that gives a via site another net counts as a change of the map, for the caches kept by that count (C5) (the default since 2026-12-23). |
 | <a id="we-x-catchup"></a>`we.x.catchUp` | on | default | A route read back from an earlier search's reach first brings the map's transitions up to date (T5) (the default since 2026-12-23). |
 | <a id="we-x-viaapart"></a>`we.x.viaApart` | off | out | A new via keeps from each via there is by that via's own size, not by the largest via of any net (X2). |
