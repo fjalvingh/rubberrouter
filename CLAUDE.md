@@ -72,11 +72,10 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The order of work** (the user, 2026-12-24 to 29): T68, T60, then T67, T69, T51 to T58 (T97 is done, 2026-12-30).
-  T72 is done by the performance session. The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way:** T68 (the pairs at the Ethernet jack). The mainboard's new baseline, after T97's last four switches (the performance session). T72 (the performance session, `rr-performance`: the performance paragraph of `notes/state.md`,
-  T72's "Next" in `notes/todo.md`).
-- **Runs and memory:** `~/RUNS.md` lists every session's runs on both machines and the memory the user allows (pere
-  45 GB for both sessions together since 2026-12-29, 12:38). The machines may be off at night: every long run gets checkpoints,
+  T72 (speed) is parked, its session has stopped (2026-12-30). The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
+- **Under way:** T68 (the pairs at the Ethernet jack), on branch `t68-jack` in `../rr-t68b`. The mainboard's baseline is that of 2026-12-30 (`notes/state.md`).
+- **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
+  processes alone (pere 32 GB since 2026-12-30, 09:30). `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
 - **Other sessions** work beside this one (the placement mode, the reviewer on the omnibone board, the comparison
   pages). Unfinished work stands in a worktree of its own (`../rr-tNN`), so that `main` stays clean; `notes/state.md`
@@ -109,8 +108,8 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 - **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
   in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
   chatelet is used as well, driven from here (`ssh chatelet.local`; the worktrees there are under `~/git/routing/`).
-- **Memory:** the machine has 60 GB; the IDE and browsers take 30 to 42 GB. **Since 2026-12-26 all sessions' runs together may take 45 GB on pere**
-  (the user: "You can take 45gb on pere, shared"; 33 GB from 2026-12-23; **the figure that holds is the row in `~/RUNS.md`**; `TOGETHER=1 tools/check.sh` takes up to 28). When that period ends, the rule is again: while the user works, all runs
+- **Memory:** the machine has 60 GB; the IDE and browsers take 30 to 42 GB. **Since 2026-12-30, 09:30 all sessions' runs together may take 32 GB on pere**, the user's own programs not counted
+  (45 GB from 2026-12-26; **the figure that holds is the row in `~/RUNS.md`**; `TOGETHER=1 tools/check.sh` takes up to 28). When that period ends, the rule is again: while the user works, all runs
   together "not more than about 16GB": two 6 GB runs, or PCBWorld at 4 jobs (`pw.sh JAR RUN 4`); no perturbed
   set, no mainboard, no `bench2.sh` (5 x 6 GB) without asking. Every run gets at most `-Xmx8g`, subset runs
   `-Xmx4g`; a mainboard at `--heat 8` takes `-Xmx10g`, 11 GB resident (2026-12-28; 9 GB is to be tried), and only with memory free (`free -g` first). Nights and agreed
