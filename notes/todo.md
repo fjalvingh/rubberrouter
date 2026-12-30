@@ -372,8 +372,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
 
 - **What:** T93's mend in the negotiation's searches too (`-Dwe.gateOnce=all`). By itself it ends a negotiation worse, so with it the rule: one plan a round, the next plan in the next round (`-Dwe.neg.onePlan=true`).
-- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on cabc098, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the perturbed bench level, no violation.
-- **Next:** the same five on cabc098 against the new baseline; five with the rule alone (chatelet, 2026-12-30, evening); then the rule's memory into the checkpoint, its switch pages and test, the whole check; T91 on top.
+- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on 54652e4, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the perturbed bench level, no violation.
+- **Next:** the same five on 54652e4 against the new baseline, from its pairs; five with the rule alone (chatelet, 2026-12-30, evening); then the whole check on 54652e4 (it passed on cabc098; the rule's memory is in the checkpoint, its test and switch pages are written); T91 on top.
 - **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7d to H7i.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
