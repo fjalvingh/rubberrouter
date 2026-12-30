@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T72** (next: a mainboard run is at its limit), **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T72** (next), **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
@@ -24,11 +24,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T72. The time of a mainboard run, held under its limit
 
-- **What:** the limits and the rule are in `decisions.md` (the user, 2026-12-30): one variant by itself on pere 45 minutes, 60 at most; five whole runs at once on chatelet 1:42, 2 hours at most. T68 costs a run 16 to 19 minutes: the set is at 2:01.
-- **Next, the pairs' stage first** (1400 s for 455 before T68, and it runs before the race, so every second counts whole): 816 s of it is `we.pairs.cleanup`, of which PCIE_MPU_TX's six tries give nothing; then the necks given, the turn and the vias, each laying all pairs anew (480 s).
-- **Then, the largest first:** a repair round legalises and draws the whole board for a few moved wires (rounds 4 to 8 are 20 % of a variant for about 20 wires); the passes after the last repair; what a find tries for a via; the wires' nets as an array.
-- **Under way:** one variant by itself with and without T68 (`rr-room/runs/lone`); the pairs' stage profiled (`runs/prof`): laying one pair again takes 68 s, about what all nine take, so it is likely the board's preparing.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20 and 18:40; the earlier text in `done.md`.
+- **What:** the limits (the user, 2026-12-30, `decisions.md`): one variant by itself on pere 60 minutes, a run in a set of five on chatelet 2:20. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
+- **Now, the pairs' stage** (branch `t72-pairs`, `../rr-t72`; each step gives the same session byte for byte): the clean-up laid one pair again some twelve times and prepared the whole board each time. Mended: what the standing laying shuts in, once; the vias to the planes (far ones not asked, the tree kept); the pads' exits; the via grid by rows.
+- **Next:** the union of the grown copper, the most of a map; then one whole check of the set and `main`. After that a repair round, which legalises and draws the whole board for a few moved wires (rounds 4 to 8 are 20 % of a variant for about 20 wires); the passes after the last repair; what a find tries for a via; the wires' nets as an array.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20, 18:40 and 21:15; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
 
