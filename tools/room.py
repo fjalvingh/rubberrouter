@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S python3 -I
 """Lets a run start when its machine has room for it, by what the run says it needs.
 
 usage: room.py --mem GB --cpu THREADS [--alone] [--name TEXT] [--waited FILE] -- COMMAND [ARGS...]
@@ -11,12 +11,14 @@ served: nothing starts before a run that came earlier and still waits. A run sta
     what it has taken if that is more).
 --alone: it starts when no other run is registered, and none starts beside it (a run whose time is measured). What runs
 without a ticket it cannot wait for (it may never end): how many threads were busy at the start is told and logged.
---waited FILE: how long it waited is written there, so that the times COMMAND measures of itself are its own.
+--waited FILE: how long it waited is written there, so that the times COMMAND measures of itself are its own, and with it
+everything else room.py says, so that COMMAND's output stays its own (else it goes to stderr). A run that waits says why
+at once and again every ten minutes.
 A run that asks more than the machine's limits ever give is refused (exit 2).
 
 The state is one directory a machine, ~/.run-room (ROOM_DIR), shared by every checkout and session. Its file `limits`
 holds lines like `mem = 53`, `cpu = 48`, `used = 56` (GB, threads, GB; `#` begins a comment), read anew at every look, so
-a change acts at once on the runs that wait; without it: the machine's memory less 4 GB, its threads, its memory less 3 GB.
+a change acts at once on the runs that wait (one that cannot be read leaves them the limits they had); without it: the machine's memory less 4 GB, its threads, its memory less 3 GB.
 A ticket is held by a lock on its file that COMMAND inherits, so it is gone when the last of its programs is, however it
 ended (so give no ticket to what leaves a daemon behind, as ./gradlew does). A run ended by a signal: all its programs get
 it. A run inside a run that has a ticket takes none of its own. ROOM=off: no tickets, COMMAND runs at once.
@@ -26,6 +28,7 @@ import argparse, fcntl, json, os, signal, subprocess, sys, time
 
 DIR = os.environ.get("ROOM_DIR") or os.path.expanduser("~/.run-room")
 LOOK = float(os.environ.get("ROOM_LOOK", "2"))  # s between two looks
+AGAIN = float(os.environ.get("ROOM_AGAIN", "600"))  # s after which a run that waits says so again
 GB = 1024.0 * 1024.0  # kB in a GB
 
 
@@ -36,6 +39,10 @@ def meminfo():
             k, v = line.split(":")
             m[k] = int(v.split()[0]) / GB
     return m
+
+
+class Unreadable(Exception):
+    pass
 
 
 def limits():
@@ -53,7 +60,7 @@ def limits():
     except FileNotFoundError:
         pass
     except ValueError as e:
-        sys.exit(f"room: {DIR}/limits cannot be read: {e}")
+        raise Unreadable(f"{DIR}/limits cannot be read: {e}")
     return out
 
 
@@ -190,6 +197,16 @@ def main():
     if o.mem > min(lim["mem"], lim["used"]) or o.cpu > lim["cpu"]:
         print(f"room: refused: {o.mem:g} GB and {o.cpu:g} threads asked, this machine gives at most {min(lim['mem'], lim['used']):.1f} GB and {lim['cpu']:g}", file=sys.stderr)
         return 2
+    if o.waited:
+        open(o.waited, "w").close()
+
+    def say(text):
+        if o.waited:
+            with open(o.waited, "a") as f:
+                f.write(text + "\n")
+        else:
+            print("room: " + text, file=sys.stderr, flush=True)
+
     name = (o.name or " ".join(cmd))[:120].replace("\n", " ")
 
     child, got = None, []
@@ -212,7 +229,11 @@ def main():
 
     with Locked():
         path = os.path.join(DIR, "seq")
-        seq = int(open(path).read()) + 1 if os.path.exists(path) else 1
+        try:
+            with open(path) as f:
+                seq = int(f.read()) + 1
+        except (FileNotFoundError, ValueError):  # (the first one, or a write cut off)
+            seq = max([int(x) for x in os.listdir(os.path.join(DIR, "tickets"))], default=0) + 1
         with open(path, "w") as f:
             f.write(str(seq))
         me = {"seq": seq, "pid": os.getpid(), "name": name, "mem": o.mem, "cpu": o.cpu, "alone": o.alone, "runs": False, "since": time.time()}
@@ -226,11 +247,16 @@ def main():
             mine.flush()
 
         write()
-    said = None
+    said, last, bad = None, 0.0, None
     while True:
         if got:
             return 128 + got[0]
-        lim = limits()
+        try:
+            lim, bad = limits(), None
+        except Unreadable as e:
+            if str(e) != bad:
+                bad = str(e)
+                say(f"{time.strftime('%T')} {bad}; the limits as they were hold")
         with Locked():
             why = why_not(me, tickets(), lim)
             if why is None:
@@ -238,17 +264,15 @@ def main():
                 me.update(runs=True, since=time.time())
                 write()
                 break
-        if why.split(":")[0] != said:
-            said = why.split(":")[0]
-            print(f"room: {time.strftime('%T')} {name} waits: {why}", file=sys.stderr, flush=True)
+        if why.split(":")[0] != said or time.time() - last >= AGAIN:
+            said, last = why.split(":")[0], time.time()
+            say(f"{time.strftime('%T')} {name} waits: {why}")
         time.sleep(LOOK)
     peak, beside = 0.0, ""
     if o.alone:
         beside = f"; alone, {busy(1.0):.1f} threads of the machine busy at its start"
-        print(f"room: {name}{beside}", file=sys.stderr, flush=True)
-    if o.waited:
-        with open(o.waited, "w") as f:
-            f.write(f"waited {waited:.0f} s for room{beside}\n")
+    if o.waited or o.alone:
+        say(f"waited {waited:.0f} s for room{beside}")
     if got:
         return 128 + got[0]
     try:
@@ -269,9 +293,12 @@ def main():
     with Locked(), open(os.path.join(DIR, "log"), "a") as f:
         f.write(f"{time.strftime('%F %T')}  asked {o.mem:.1f} GB {o.cpu:g} threads, took {peak:.1f} GB{over}; waited {waited:.0f} s{beside}, ran {time.time() - me['since']:.0f} s, exit {rc}: {name}\n")
     if over:
-        print(f"room: {name} took {peak:.1f} GB and had asked {o.mem:g}", file=sys.stderr)
+        say(f"{name} took {peak:.1f} GB and had asked {o.mem:g}")
     return rc
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Unreadable as e:
+        sys.exit(f"room: {e}")

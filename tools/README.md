@@ -40,7 +40,10 @@ end of the set before it: start it behind it, and its first run takes the first 
   from as comments; what holds is the machine's row in `~/RUNS.md`, and a change there is to be made here too. The room
   replaces neither a run's row in `~/RUNS.md` nor the asking before a long run on pere.
 - **A run whose time is measured** gets `--alone` (`ALONE=1` with `run_board.sh`); how busy the machine was at its start is
-  in `wait.txt`.
+  in `wait.txt`. While it waits nothing that came after it starts: behind five mainboards on chatelet that is up to 1:45,
+  so do not put a timed run behind a set without meaning to.
+- **What `room.py` says** (why a run waits, again every ten minutes; how long it waited; that it took more than it asked) is
+  in `wait.txt`, for the bench in `NAME.wait`.
 - The tests: `python3 tools/room_test.py`.
 
 ## KiCad's verdict

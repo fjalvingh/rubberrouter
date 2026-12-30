@@ -75,6 +75,8 @@ for n in $(echo "$BOARDS" | cut -d'|' -f1); do
     if grep -q "^$(sha256sum "$OUT/$n.ses" | cut -c1-64)  $n.ses\$" "$REF"; then s=same; else s=DIFF; bad=1; fi
   fi
   [ "$left" != 0 ] && { s="$s, $left VARIANT(S) LEFT OUT"; bad=1; }
+  # (a changed router may take more than the 4 GB a board asks)
+  took=$(grep -o "took .* and had asked .*" "$OUT/$n.wait" 2>/dev/null) && s="$s, MEMORY: $took GB"
   grep -q "^STOPPED" "$OUT/$n.log" && { s="$s, STOPPED AFTER THE PAIRS"; bad=1; }
   printf "%-20s %-9s %-9s %6ss  %-12s %s\n" "$n" "${r:-?}" "${v:--}" "${t:-?}" "${m:-?}" "$s"
 done

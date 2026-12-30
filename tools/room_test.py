@@ -90,7 +90,29 @@ class RoomTest(unittest.TestCase):
         self.assertIn("the test's words", self.list())
         a, b = self.run_("a", 9, 1, 1.2), self.run_("b", 9, 1, 0.1, "--waited", self.dir + "/w")
         self.ended(a, b)
-        self.assertRegex(self.text("w"), r"^waited [12] s for room")
+        self.assertRegex(self.text("w"), r"(?s)^\S+ b waits: memory: .*\nwaited [12] s for room\n$")
+        self.assertEqual("", b.stderr.read())
+
+    def test_a_limits_file_that_cannot_be_read_ends_no_run_that_waits(self):
+        a, b = self.run_("a", 9, 1, 1.2), self.run_("b", 9, 1, 0.1)
+        self.limits("mem = 10\ncpu =")
+        self.ended(a, b)
+        self.assertEqual(1, b.stderr.read().count("cannot be read"))
+        r = subprocess.run([ROOM, "--mem", "1", "--cpu", "1", "--", "true"], env=self.env, capture_output=True, text=True)
+        self.assertEqual(1, r.returncode)
+        self.assertIn("cannot be read", r.stderr)
+
+    def test_a_run_that_waits_long_says_so_again(self):
+        a, b = self.run_("a", 9, 1, 1.5), self.run_("b", 9, 1, 0.1, env={**self.env, "ROOM_AGAIN": "0.4"})
+        self.ended(a, b)
+        self.assertGreaterEqual(b.stderr.read().count("b waits: memory"), 3)
+
+    def test_a_counter_cut_off_is_made_anew(self):
+        a = self.run_("a", 9, 1, 0.8)
+        open(self.dir + "/seq", "w").close()
+        b = self.run_("b", 9, 1, 0.1)
+        self.ended(a, b)
+        self.assertEqual(["+a", "-a", "+b", "-b"], self.seen())
 
     def test_what_other_programs_use_counts(self):
         self.limits("mem = 10\ncpu = 8\nused = 5.0\n")  # (less than any machine that runs this has in use)
