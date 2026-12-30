@@ -7,20 +7,28 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T102**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T68**; T97 is done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
+- **Next: T72**; T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (next), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T72** (next: a mainboard run is over an hour), **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
-| [5. Parked](#5-parked) | T8, T8b, T10, T23, T59, T72 (the speed of a run and of the tests; the user, 2026-12-30), T87 |
+| [5. Parked](#5-parked) | T8, T8b, T10, T23, T59, T87 |
 
 ## 1. In order
 
 Each is judged by runs on the old boards and the new.
+
+### T72. A mainboard run under an hour
+
+- **What:** a run over an hour makes this the next thing (the user, 2026-12-30: `decisions.md`). A whole mainboard takes 1:57 to 2:11 with T68, five at once on chatelet, 10.6 GB each; 1:38 to 1:49 before it.
+- **Next, the pairs' stage first** (1400 s for 455 before T68, and it runs before the race, so every second counts whole): 816 s of it is `we.pairs.cleanup`, of which PCIE_MPU_TX's six tries give nothing; then the necks given, the turn and the vias, each laying all pairs anew (480 s).
+- **Then, the largest first:** a repair round legalises and draws the whole board for a few moved wires (rounds 4 to 8 are 20 % of a variant for about 20 wires); the passes after the last repair; what a find tries for a via; the wires' nets as an array.
+- **Also to know:** what a run takes with the machine to itself, at today's `main`.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20 and 18:40; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
 
@@ -474,13 +482,6 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
   only; a report from a user on those systems is where it starts.
 - **Not known there:** finding Python and Java, paths with spaces, line endings, and whether another processor gives
   the same session byte for byte (P1).
-
-### T72. Why a mainboard run costs half as much computing again
-
-- **Parked** (the user, 2026-12-29 and 2026-12-30: the performance session has stopped). What counts is the time of a trial, not of a lone run; the aim stays a mainboard under an hour.
-- **Now:** a whole mainboard takes 1:38 to 1:49 with five at once on chatelet, 10.6 GB each. In `main`: trials from kept checkpoints, ended at the first drawing or by themselves (`tools/trial.sh`), and runs that start when there is room (`tools/room.py`). The baseline every trial is read against is in `state.md`.
-- **What is left, the largest first:** a repair round legalises and draws the whole board for a few moved wires (rounds 4 to 8 are 20 % of a variant for about 20 wires); the passes after the last repair; what a find tries for a via; the wires' nets as an array.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20; the earlier text in `done.md`.
 
 ### T87. `bench.DumpRoute` leaves an empty directory in `/tmp` on every run
 

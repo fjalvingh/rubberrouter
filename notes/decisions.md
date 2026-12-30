@@ -503,3 +503,6 @@ the day has the reasons and the measurements.
 - 2026-12-30, about 16:50, **T93: the small mend goes in if its five mainboards are level or better, the present switch goes out, the full mend is an item of its own (T101).** The user, to `rr-helper`'s three proposals: "I agree with the proposals. The full mend can be
   continued to be tested/studied/repaired tonight when all machines can be fully used."
 - 2026-12-30, 12:24, **T93 and T91 go to the session `rr-helper`**, beside T68, T93 measured first on today's `main`. The user: "The new session can take T93 and T91."
+- 2026-12-30, about 20:10, **T68's four switches are the default**, merged and pushed with T93's mend, though one of cm5io's three seeds came out worse (KiCad 6, 7, 19 open for 12, 14, 14). The user: "Yes, let's merge, you cannot win them all."
+- 2026-12-30, about 20:16, **a mainboard run over an hour makes work on speed the next thing.** The user, told that T68 makes the mainboard 16 minutes slower: "Let's add a new rule, because that kind of thing will get us back to 4 hour mainboard runs if we do nothing.
+  Whenever a single mainboard run exceeds an hour, we have a mandatory session to improve performance." It holds at once: 1:57 to 2:11 a run with T68, five at once on chatelet, 1:38 to 1:49 before it. So T72 comes back from the parked items, to the first place.
