@@ -1,0 +1,310 @@
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index bcb40f6..b2b94f4 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -4341,6 +4341,7 @@ public final class Router {
+           }
+         }
+       }
++      if (fix == first && to.etc.rr.topo.Again.ON) System.err.println("before the repairs:" + to.etc.rr.topo.Again.at().said());
+       if (!penalise(ctx, now.violations())) {
+         break;
+       }
+@@ -4378,6 +4379,10 @@ public final class Router {
+       }
+       now = realize(ctx);
+       stage(ctx, "repaired " + (fix + 1), now);
++      if (to.etc.rr.topo.Again.ON) {
++        ctx.stages.add(to.etc.rr.topo.Again.at().said());
++        System.err.println(ctx.stages.get(ctx.stages.size() - 1));
++      }
+       if (NEW_OPEN) {
+         int opened = 0;
+         int openedViolators = 0;
+diff --git a/src/main/java/to/etc/rr/Switches.java b/src/main/java/to/etc/rr/Switches.java
+index ea94bdf..6c586d0 100644
+--- a/src/main/java/to/etc/rr/Switches.java
++++ b/src/main/java/to/etc/rr/Switches.java
+@@ -43,7 +43,7 @@ public final class Switches {
+           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
+           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
+           "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.floor", "we.repair.holds", "we.repair.negotiate", "we.repair.replan", "we.repair.tightest", "we.replan.more",
+-          "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
++          "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes", "we.again", "we.again.cell",
+           "we.stopAt", "we.t1.apex", "we.t1.bestRepair", "we.t1.blockers", "we.t1.cap", "we.t1.corridor",
+           "we.t1.corridorDebug", "we.t1.corridorEmpty", "we.t1.cutCap", "we.t1.cutRoom", "we.t1.drawDump",
+           "we.t1.drawDumpMost", "we.t1.drcRounds", "we.t1.dump", "we.t1.gentle", "we.t1.hist", "we.t1.judge",
+diff --git a/src/main/java/to/etc/rr/plan/Context.java b/src/main/java/to/etc/rr/plan/Context.java
+index 0e8fa9d..a126af7 100644
+--- a/src/main/java/to/etc/rr/plan/Context.java
++++ b/src/main/java/to/etc/rr/plan/Context.java
+@@ -2220,6 +2220,14 @@ public final class Context {
+    * logs had got.
+    */
+   public Lifted lift(Connection conn) {
++    if (to.etc.rr.topo.Again.ON) {
++      for (int q : conn.pieces) {
++        Connection z = conns.get(q);
++        if (z != null && z.layer != null && layers.get(z.layer).state.wirePath.get(q) != null) {
++          for (Step st : layers.get(z.layer).state.wirePath.get(q)) to.etc.rr.topo.Again.at().gate(z.layer, st.edge());
++        }
++      }
++    }
+     checkTouched("before lift of " + conn.wireId);
+     List<LiftedPiece> pieces = new ArrayList<>();
+     int[] wires = conn.pieces.length > 0 ? conn.pieces : new int[] {conn.wireId};
+diff --git a/src/main/java/to/etc/rr/plan/Ripup.java b/src/main/java/to/etc/rr/plan/Ripup.java
+index 57c7654..2d40a67 100644
+--- a/src/main/java/to/etc/rr/plan/Ripup.java
++++ b/src/main/java/to/etc/rr/plan/Ripup.java
+@@ -740,7 +740,26 @@ public final class Ripup {
+    * settles which connections share a layer, and an open connection that could go round by vias
+    * keeps asking for the gate instead.
+    */
++  private static void again(Context ctx) {
++    if (!to.etc.rr.topo.Again.ON) return;
++    var a = to.etc.rr.topo.Again.at();
++    a.maps(ctx.layers.stream().map(l -> l.pmap).toArray(to.etc.rr.topo.PlanarMap[]::new), ctx.layers.stream().map(l -> l.state).toArray(TopoState[]::new));
++    a.changed();
++  }
++
++  private static void again(String key) {
++    if (to.etc.rr.topo.Again.ON) to.etc.rr.topo.Again.at().begin(key);
++  }
++
++  private static void won(boolean won) {
++    if (to.etc.rr.topo.Again.ON) {
++      if (won) to.etc.rr.topo.Again.at().win();
++      to.etc.rr.topo.Again.at().close();
++    }
++  }
++
+   public static int fill(Context ctx, Set<Integer> hold) {
++    again(ctx);
+     int placed = 0;
+     while (true) {
+       int before = ctx.unrouted.size();
+@@ -761,8 +780,9 @@ public final class Ripup {
+           });
+       for (int w : open) {
+         Connection conn = ctx.conns.get(w);
+-        Paths.place(
+-            ctx, conn, Paths.find(ctx, conn, Paths.how().hardCap(true)), Paths.how().hardCap(true));
++        again("fill " + w);
++        won(Paths.place(
++            ctx, conn, Paths.find(ctx, conn, Paths.how().hardCap(true)), Paths.how().hardCap(true)));
+       }
+       if (ctx.unrouted.size() == before) {
+         return placed;
+@@ -903,6 +923,7 @@ public final class Ripup {
+    * less by a pitch; otherwise the board is restored exactly. Returns the number kept.
+    */
+   public static int untangle(Context ctx, Set<Integer> hold, int sweeps) {
++    again(ctx);
+     double pitch = ctx.layers.get(0).pmap.pitch;
+     double worth = viaWorth(ctx);
+     Map<Integer, Double> lone = alone(ctx);
+@@ -926,6 +947,7 @@ public final class Ripup {
+         if (!conn.routed()) {
+           continue;
+         }
++        again("untangle " + w + " " + was.get(w));
+         Context.Lifted saved = ctx.lift(conn);
+         Plan shortWay = Paths.find(ctx, conn, Paths.how().mode("relaxed").congestion(false));
+         ctx.putBack(conn, saved);
+@@ -1021,6 +1043,7 @@ public final class Ripup {
+             && noWorse) {
+           ctx.trail = null;
+           changed++;
++          won(true);
+         } else {
+           failed.add(new Try(w, Set.copyOf(move)));
+           ctx.undo();
+@@ -1032,6 +1055,7 @@ public final class Ripup {
+           }
+         }
+       }
++      if (to.etc.rr.topo.Again.ON) to.etc.rr.topo.Again.at().close();
+       ctx.rebuildBarrier();
+       kept += changed;
+       if (changed == 0) {
+@@ -1056,6 +1080,7 @@ public final class Ripup {
+    * the number of tries kept.
+    */
+   public static int unvia(Context ctx, Set<Integer> hold, int sweeps) {
++    again(ctx);
+     if (!ctx.params.alone) {
+       sweeps = Math.min(sweeps, X_UNVIA[0]);
+     }
+@@ -1092,7 +1117,9 @@ public final class Ripup {
+           continue; // (moved by an earlier try of this sweep)
+         }
+         for (int fewer = 0; fewer < t[1]; fewer++) {
++          again("unvia " + conn.wireId + " " + fewer);
+           Boolean done = unviaOnce(ctx, conn, fewer, hold, failed, worth, trade);
++          won(done != null && done);
+           if (done != null) {
+             if (done) {
+               changed++;
+@@ -1653,6 +1680,7 @@ public final class Ripup {
+    * the number moved. Connections through vias are left to {@link #replan}.
+    */
+   public static int refine(Context ctx, int passes, Set<Integer> hold) {
++    again(ctx);
+     int moved = 0;
+     for (int pass = 0; pass < passes; pass++) {
+       Map<Integer, Double> was = ctx.copper();
+@@ -1668,7 +1696,10 @@ public final class Ripup {
+                   ctx.conns.get(a).airLen - was.get(a), ctx.conns.get(b).airLen - was.get(b)));
+       int changed = 0;
+       for (int w : plain) {
+-        if (replan(ctx, ctx.conns.get(w), was.get(w), 0, 1e-6)) {
++        again("refine " + w + " " + was.get(w));
++        boolean re = replan(ctx, ctx.conns.get(w), was.get(w), 0, 1e-6);
++        won(re);
++        if (re) {
+           changed++;
+         }
+       }
+@@ -1711,6 +1742,7 @@ public final class Ripup {
+    * while any does. Returns the number of times a connection came out better.
+    */
+   public static int replan(Context ctx, int passes, Set<Integer> hold) {
++    again(ctx);
+     int moved = 0;
+     double pitch = ctx.layers.get(0).pmap.pitch;
+     for (int pass = 0; pass < passes; pass++) {
+@@ -1732,7 +1764,10 @@ public final class Ripup {
+       for (int w : through) {
+         // better by a pitch at least: less is not worth moving a via for
+         Connection c = ctx.conns.get(w);
+-        if (replan(ctx, c, was.get(w), c.sites.length + REPLAN_MORE, pitch)) {
++        again("replan " + w + " " + c.sites.length + " " + was.get(w));
++        boolean re = replan(ctx, c, was.get(w), c.sites.length + REPLAN_MORE, pitch);
++        won(re);
++        if (re) {
+           changed++;
+         }
+       }
+diff --git a/src/main/java/to/etc/rr/topo/Again.java b/src/main/java/to/etc/rr/topo/Again.java
+new file mode 100644
+index 0000000..7dadd66
+--- /dev/null
++++ b/src/main/java/to/etc/rr/topo/Again.java
+@@ -0,0 +1,102 @@
++package to.etc.rr.topo;
++
++import java.util.*;
++
++/** Scratch (T72, 2026-12-30): how much of the settling's tries come round again with nothing changed that they read. Skips nothing. */
++public final class Again {
++  public static final boolean ON = Boolean.getBoolean("we.again");
++  static final double CELL = Double.parseDouble(System.getProperty("we.again.cell", "1.0"));
++  static final class Rec { long[] now; BitSet read; }
++  static final class Sum { long tries, wins, seen, same, wrong; double t, tSame, tWin; }
++  final Map<String, Rec> had = new HashMap<>();
++  final Map<String, Sum> sums = new TreeMap<>();
++  PlanarMap[] maps; TopoState[] states;
++  double x0, y0; int nx, ny;
++  long[] cells; boolean dirty = true;
++  String key; BitSet read; long t0; boolean win;
++  double hashing;
++  static final ThreadLocal<Again> AT = ThreadLocal.withInitial(Again::new);
++  public static Again at() { return AT.get(); }
++
++  public void maps(PlanarMap[] m, TopoState[] s) {
++    if (maps == null || maps.length != m.length || maps[0] != m[0]) {
++      had.clear();
++      x0 = y0 = 1e30; double x1 = -1e30, y1 = -1e30;
++      for (PlanarMap p : m) for (int e = 0; e < p.numEdges; e++) if (p.edgeT[2 * e] >= 0 || p.edgeT[2 * e + 1] >= 0) {
++        x0 = Math.min(x0, p.edgeMid[2 * e]); x1 = Math.max(x1, p.edgeMid[2 * e]); y0 = Math.min(y0, p.edgeMid[2 * e + 1]); y1 = Math.max(y1, p.edgeMid[2 * e + 1]);
++      }
++      nx = (int) ((x1 - x0) / CELL) + 3; ny = (int) ((y1 - y0) / CELL) + 3;
++    }
++    maps = m; states = s;
++  }
++  int cell(int l, double x, double y) {
++    int i = Math.max(0, Math.min(nx - 1, (int) ((x - x0) / CELL) + 1)), j = Math.max(0, Math.min(ny - 1, (int) ((y - y0) / CELL) + 1));
++    return (l * nx + i) * ny + j;
++  }
++  static long mix(long h, long v) { h = (h ^ v) * 0x9E3779B97F4A7C15L; return h ^ (h >>> 31); }
++  void hash() {
++    if (!dirty) return;
++    long t = System.nanoTime();
++    long[] c = new long[maps.length * nx * ny];
++    for (int l = 0; l < maps.length; l++) {
++      PlanarMap p = maps[l]; TopoState s = states[l];
++      for (int e = 0; e < p.numEdges; e++) {
++        if (p.edgeT[2 * e] < 0 && p.edgeT[2 * e + 1] < 0) continue;
++        double x = p.edgeMid[2 * e], y = p.edgeMid[2 * e + 1];
++        long h = mix(Double.doubleToLongBits(x), Double.doubleToLongBits(y));
++        h = mix(h, Double.doubleToLongBits(s.cap[e])); h = mix(h, Double.doubleToLongBits(s.hist[e])); h = mix(h, p.edgeOwner[e] * 31L + p.edgeKind[e]);
++        for (int w : s.gateOrder.get(e).toArray()) h = mix(h, w);
++        c[cell(l, x, y)] += h;
++      }
++    }
++    cells = c; dirty = false; hashing += (System.nanoTime() - t) / 1e9;
++  }
++  /** What stands may have changed outside a try. */
++  public void changed() { close(); dirty = true; }
++  public void begin(String k) {
++    close(); hash(); key = k; read = new BitSet(cells.length); win = false; t0 = System.nanoTime();
++  }
++  public void win() { win = true; }
++  public void close() {
++    if (key == null) return;
++    double t = (System.nanoTime() - t0) / 1e9;
++    String kind = key.substring(0, key.indexOf(' '));
++    Sum s = sums.computeIfAbsent(kind, k -> new Sum());
++    s.tries++; s.t += t; if (win) { s.wins++; s.tWin += t; }
++    Rec r = had.get(key);
++    if (r != null) {
++      s.seen++;
++      boolean same = true;
++      if (r.now != cells) for (int i = r.read.nextSetBit(0); i >= 0 && same; i = r.read.nextSetBit(i + 1)) same = r.now[i] == cells[i];
++      if (same) { s.same++; s.tSame += t; if (win) s.wrong++; }
++    }
++    if (win) { had.remove(key); dirty = true; }
++    else {
++      BitSet wide = new BitSet(cells.length);
++      for (int i = read.nextSetBit(0); i >= 0; i = read.nextSetBit(i + 1)) for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
++        int q = i + a * ny + b; if (q >= 0 && q < cells.length) wide.set(q);
++      }
++      r = new Rec(); r.now = cells; r.read = wide; had.put(key, r);
++    }
++    key = null;
++  }
++  public static void reached(PlanarMap m, Kernel.Workspace w) {
++    Again a = AT.get();
++    if (a.key == null) return;
++    int l = 0; while (l < a.maps.length && a.maps[l] != m) l++;
++    if (l == a.maps.length) return;
++    for (int i = 0, n = (m.numTriangles + 63) >> 6; i < n; i++) for (long b = w.reached[i]; b != 0; b &= b - 1) {
++      int t = (i << 6) + Long.numberOfTrailingZeros(b);
++      for (int k = 0; k < 3; k++) { int e = m.triE[3 * t + k]; if (e >= 0) a.read.set(a.cell(l, m.edgeMid[2 * e], m.edgeMid[2 * e + 1])); }
++    }
++  }
++  public void gate(int l, int e) { if (key != null) read.set(cell(l, maps[l].edgeMid[2 * e], maps[l].edgeMid[2 * e + 1])); }
++  public String said() {
++    close();
++    StringBuilder b = new StringBuilder("  again");
++    for (var e : sums.entrySet()) { Sum s = e.getValue();
++      b.append(String.format(Locale.ROOT, " | %s %d tries %.1f s, kept %d %.1f s, seen before %d, unchanged %d %.1f s, wrong %d", e.getKey(), s.tries, s.t, s.wins, s.tWin, s.seen, s.same, s.tSame, s.wrong)); }
++    b.append(String.format(Locale.ROOT, " | hashing %.1f s", hashing));
++    sums.clear(); hashing = 0; return b.toString();
++  }
++}
+diff --git a/src/main/java/to/etc/rr/topo/Search.java b/src/main/java/to/etc/rr/topo/Search.java
+index d0726fc..dc296e1 100644
+--- a/src/main/java/to/etc/rr/topo/Search.java
++++ b/src/main/java/to/etc/rr/topo/Search.java
+@@ -669,6 +669,9 @@ public final class Search {
+         seen = new Reach(pmap, state, relaxed, tris, cost, node, idx, par, ptr, reached);
+       }
+     } finally {
++      if (Again.ON) {
++        Again.reached(pmap, w);
++      }
+       w.resetReached();
+       for (int e : own.rideAt()) {
+         w.ride[e] = 0;

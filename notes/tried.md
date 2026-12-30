@@ -332,3 +332,13 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
 - **`we.x.readable=true`** (T93): it took the next route that could be read and left the search as it was. On the mainboard 13 % more open over the variants (2026-12-28). Taken out for `we.gateOnce`, which
   mends the search itself. The journal, 2026-12-27 and 28; `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H2.
 - **`we.pairs.makeWay`** (T60, 2026-12-30): a laid pair crossed by 8 lines or more laid again by itself: nothing better for the worst of them, the others stand in the way. `archive/t60/makeWay.patch`.
+
+## Tries of the settling left out where nothing they read has changed (T72, 2026-12-30)
+
+- **What:** each repair round settles the whole board again (`Ripup.settle`: 63 % of what follows the first drawing), though it moved a few wires. A try (a connection planned again, a detour or a via undone) that failed would be left
+  out when nothing in the cells its searches reached has changed since. Only counted, nothing skipped (`-Dwe.again` of the patch).
+- **Result** (one mainboard variant from its settling, the laptop): of 306 s of tries before the repairs 7 s could have gone, of 150 s in the first round 7, of 113 in the second 25, of 301 in the third 43 (that one short of memory, its times not to be
+  trusted); and in the third 3 tries came out otherwise than foretold.
+- **Why:** a search that finds nothing reaches much of the board, so hardly any stands where nothing has changed (of 736 vias tried again in the second round none); and the passes keep moving wires: 100 to 700 connections planned again are kept each round.
+- `archive/t72/again.patch`, `again-counts.txt`.
+
