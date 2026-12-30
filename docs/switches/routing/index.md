@@ -59,6 +59,7 @@ that a later change can be measured against them again.
 | `we.pairs.turn` | off | candidate | With `pairs`: a trial. Where a fanned-in end's pads stand in the other order than the pair asks there, one lead goes round the other net's pad ([see below](#we-pairs-turn)). |
 | `we.pairs.turnSide` | 6 | knob | With `pairs.turn`: how many steps of 0.25 mm to either side of the line out of the middle of the two pads the turned end's place is looked for. |
 | `we.pairs.fanExit` | 1.0 | knob | With `pairs`: how far ahead of a fan-in place the way must be free for the wide trace, in its width (was 0.5; at 1.0 mainboard ETH_TRD0 no longer faces the 0.74 mm gap between two pins of the jack's next row). |
+| `we.pairs.fanTurn` | off | candidate | With `pairs`: a fan-in place whose way ahead is not free that far serves too where the pair can turn off at once: half that way ahead free, and to one side the whole of it ([see below](#we-pairs-fanturn)). |
 | `we.pairs.check` | on | default | With `pairs`: a pair's copper as it will be drawn is measured against all other copper by the rules where it is (the custom rules, the classes) before the pair is kept; a pair that breaks one is left open and reported. |
 | `we.pairs.locals` | on | default | With `pairs`: the nets made for the routing of a pair (its wide net, the leads to its ports) are to the custom rules of the class and name of the net they stand for (mainboard: a pair's leads keep the pairs' 0.2 mm in the U1 escape area, where every other net may come to 0.15). |
 | `we.pairs.noTurnBack` | on | default | With `pairs`: a pair's route may not turn by more than 90 degrees at a via (the sharpest turn its two vias are spaced for), judged by the trace pulled taut through the route's gates; the search plans again without that via. |
@@ -478,6 +479,16 @@ to go. At half a width ahead (the first value), ETH_TRD0's place on the mainboar
 Ethernet jack's next row 0.85 mm ahead and the route could not leave. At a whole width the place is chosen
 past the row.
 
+<a id="we-pairs-fanturn"></a>**`pairs.fanTurn` (off, a trial): a pair that comes out before a wall may turn off there.** The width ahead that
+`pairs.fanExit` asks is asked straight ahead. A connector with two rows of pins has a space between the rows: a pair may come out of
+its pins into it and turn along it at once, and needs no more than its own width there. The mainboard's ETH_TRD1 has its
+pins, the second and the third of a row, on such a space of 1.43 mm, where the pair needs 1.02; but ETH_TRD3 comes out of the row
+across, and stood in the width ahead. So ETH_TRD1 met past the end of the row, one trace on each side of the
+ground pin that stands there, and that pin had neither a trace nor a via left.
+
+With the switch such a place serves too where half that way is free ahead, and the whole of it to the left or to the right, at the
+wide trace's width. Of the places that serve, the one with the shortest leads is taken as before. Off until whole boards have been routed with it.
+
 <a id="we-pairs-wayon"></a>**`pairs.wayOn` (on): a fan-in place must not be shut in.** `pairs.fanExit` looks one width ahead of the place
 where a fanned-in pair meets. Among the balls of an array that is not enough: a place between two columns of
 balls has the room for the pair to start and the width ahead of it free, and every gap round it may still be
@@ -741,8 +752,8 @@ mainboard), then 4, then 8, and the shortest that is kept stays. A neck belongs 
 pins are; along its way through a part's field the pair is to have its full width.
 
 A laying is kept if the pair is laid, is not more than 10 mm worse (its length, and for each line of another net it
-crosses three tenths of the usual price, 3 mm on the mainboard; `-Dwe.pairs.cleanup.slack` sets the 10 mm) and shuts in no more
-balls. The limit is in millimetres and not a part of the pair's length, because what a longer way costs, delay and
+crosses three tenths of the usual price, 3 mm on the mainboard; `-Dwe.pairs.cleanup.slack` sets the 10 mm), shuts in no more
+balls, and leaves every pin of the other parts a way out: a trace, or a via to its plane. The limit is in millimetres and not a part of the pair's length, because what a longer way costs, delay and
 loss, goes by its millimetres: 10 mm is some 65 ps. A pair that cannot be laid with less
 neck keeps what it has, so no pair is lost. The pairs are taken in the board's order: of two that crowd at a
 connector, the first laid at its full width leaves the other its neck. The line on the pairs in the report says what

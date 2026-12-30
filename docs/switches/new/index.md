@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-30
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.fanTurn`](../routing/index.md#we-pairs-fanturn) | off | candidate | A pair may come out of its pins before a wall where it can turn off at once: into the space between a connector's two rows. |
+
 ## 2026-12-29
 
 | Switch | Default | Status | What it does |

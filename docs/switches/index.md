@@ -174,6 +174,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.startTurn` | -0.5 | knob | [routing](routing/index.md#we-pairs-startturn) |
 | `we.pairs.check` | on | default | [routing](routing/index.md#we-pairs-check) |
 | `we.pairs.fanExit` | 1.0 | knob | [routing](routing/index.md#we-pairs-fanexit) |
+| `we.pairs.fanTurn` | off | candidate | [routing](routing/index.md#we-pairs-fanturn) |
 | `we.pairs.wayOn` | on | default | [routing](routing/index.md#we-pairs-wayon) |
 | `we.pairs.turn` | off | candidate | [routing](routing/index.md#we-pairs-turn) |
 | `we.pairs.turnSide` | 6 | knob | [routing](routing/index.md#we-pairs-turn) |

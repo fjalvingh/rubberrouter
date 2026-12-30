@@ -108,4 +108,35 @@ class PairFanInTest {
     }
     assertTrue(behind, "one lead goes round behind the other pad");
   }
+
+  /**
+   * T68: the last two pins of a row, the pin of another net at its end beside them, and a wall ahead (the mainboard's
+   * ETH_TRD1 at J1603). With the wall 1.0 mm from the pins' front the pair has no whole width ahead, and meets
+   * elsewhere; with {@code FAN_TURN} it meets in front of its pins and turns off there. With the wall nearer it does not.
+   */
+  @Test
+  void aPairMeetsBeforeAWallWhereItCanTurnOffAtOnce() {
+    boolean was = PairNets.FAN_TURN;
+    try {
+      for (double wall : new double[] {1.25, 0.8}) {
+        Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+        for (int k = 0; k < 6; k++) { // (P and N the second and the third from the top)
+          int net = k == 1 ? 0 : k == 2 ? 1 : k + 2;
+          board.netNames.put(net, "S" + k);
+          board.pads.add(Pad.rect(k, 15, 10 - 0.4 * k, 0.7, 0.2, net, 0, "J1-" + k, FRONT));
+        }
+        board.obstacles.add(
+            new to.etc.rr.board.Obstacle((org.locationtech.jts.geom.Polygon) Geo.box(14.65 - wall - 0.2, 6, 14.65 - wall, 12), 40, FRONT));
+        for (boolean turn : new boolean[] {false, true}) {
+          PairNets.FAN_TURN = turn;
+          PairNets.Fanned fd =
+              PairNets.fanIn(board, board.pads.get(1), board.pads.get(2), FRONT, -1, false, new double[] {-1, 0}, 0.2, 0.2, 0.2, 0.195, false);
+          boolean before = fd != null && fd.end().facing()[0] < -0.99;
+          org.junit.jupiter.api.Assertions.assertEquals(turn && wall > 1.0, before, "wall " + wall + ", turn " + turn + ": " + (fd == null ? "none" : fd.end().facing()[0] + " " + fd.end().facing()[1]));
+        }
+      }
+    } finally {
+      PairNets.FAN_TURN = was;
+    }
+  }
 }

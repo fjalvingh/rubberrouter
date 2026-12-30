@@ -5,6 +5,9 @@ what it was, what it gave, where the patch and the evidence are. The patches are
 (tracked since 2026-12-22; the paths given here are under it; before that day in `build/eval-2026-11-17/`); "in the tree" means the code is there behind an experiment switch that is off. Journal files
 are in `notes/`; "plan 2.x" is `improvement-plan-1.md`, removed on 2026-12-03 (git has it, e.g. at 445c0ca).
 
+**Where an entry names the worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`:** it went when its session ended (2026-12-30, about 12:16). Its `runs/`
+(day27 to day30) are back from that day's backup, without checkpoints and heap dumps, in `~/git/routing/restored-spinning-beaver/runs`, under the same names.
+
 ## Vias and the plan (2026-11-08)
 
 - **A layer-aware spanning tree** (a penalty on pad pairs that share no layer): blinkSP1's vias are top-to-top

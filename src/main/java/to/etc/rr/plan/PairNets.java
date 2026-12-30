@@ -1956,7 +1956,8 @@ public final class PairNets {
         // (a way out a wide trace's width long: a fan-in place facing a gap too narrow a little
         // ahead, between two pins of a connector's next row, leaves the pair no way: mainboard ETH_TRD0)
         Geometry out = exitOf(anchor0, f, half, width, FAN_EXIT);
-        if ((inside != null && !inside.covers(out)) || between(board, pads, obstacles, out, p, n, layers) != null) {
+        if (((inside != null && !inside.covers(out)) || between(board, pads, obstacles, out, p, n, layers) != null)
+            && !(FAN_TURN && turnsOff(board, pads, obstacles, inside, anchor0, f, l, half, width, p, n, layers))) {
           no[3]++;
           continue;
         }
@@ -2019,6 +2020,32 @@ public final class PairNets {
    * left open, as one whose sides do not fit.
    */
   static final boolean CHECK = !"false".equals(System.getProperty("we.pairs.check"));
+
+  /**
+   * T68: a fan-in place whose way ahead is not free as far as {@link #FAN_EXIT} serves too where the pair can turn off at
+   * once ({@code -Dwe.pairs.fanTurn=true}, off): half that way ahead free, and to the left or to the right the whole of it.
+   * The mainboard's ETH_TRD1 at J1603: out into the space between the connector's two rows, 1.43 mm wide where the
+   * pair needs 1.02, but with ETH_TRD3 straight ahead; it met beyond the row's end instead, its two leads round the
+   * ground pin there (2026-12-30).
+   */
+  public static boolean FAN_TURN = Boolean.getBoolean("we.pairs.fanTurn"); // (not final: a test sets it)
+
+  /** Whether the wide trace can turn off to a side right at a fan-in place ({@link #FAN_TURN}). */
+  private static boolean turnsOff(
+      Board board, List<Pad> pads, List<Obstacle> obstacles, Geometry inside, double[] anchor, double[] f, double[] l, double half, double width, Pad p, Pad n,
+      Set<Integer> layers) {
+    Geometry ahead = exitOf(anchor, f, half, width, FAN_EXIT / 2.0);
+    if ((inside != null && !inside.covers(ahead)) || between(board, pads, obstacles, ahead, p, n, layers) != null) {
+      return false;
+    }
+    for (double side : new double[] {1.0, -1.0}) {
+      Geometry off = exitOf(anchor, new double[] {side * l[0], side * l[1]}, half, width, FAN_EXIT);
+      if ((inside == null || inside.covers(off)) && between(board, pads, obstacles, off, p, n, layers) == null) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   /** How far ahead of a fan-in place the way must be free, in the wide trace's width ({@code -Dwe.pairs.fanExit}). */
   static final double FAN_EXIT = Double.parseDouble(System.getProperty("we.pairs.fanExit", "1.0"));
