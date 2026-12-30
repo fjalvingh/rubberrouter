@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T101**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T102**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: T68**; T97 is done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T68** (next), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59, T72 (the speed of a run and of the tests; the user, 2026-12-30), T87 |
 
@@ -353,7 +353,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** `Paths.find` goes a change of layer at a time, and a pad of the net that was reached is a start of the next searches. When such a search comes to the same pad again for less, that is not noted, so the
   route found depends on the hop in which a pad first became a start (found by the performance session, 2026-12-27; one find with the trace: 87.6 where 77.1 was there).
-- **Now:** **the session `rr-helper` has it, with T93** (the user, 2026-12-30). Built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
+- **Now:** **the session `rr-helper` has it, with T93** (the user, 2026-12-30), after T101. Built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
   but no board gains: perturbed 10 runs more routed, 71 the same, 14 fewer; three mainboards KiCad 7, 9, 10 open for 7, 3, 9, per variant 139, 145, 153 for 127, 109, 165; no KiCad error. **It stays off.** `we.x.deepen` is not judged again on top of it.
 - **Next:** why cheaper routes do not give more routed connections, before anything is taken out (`decisions.md`). A thought, not looked into: a cheaper way is often the one the others want too.
 - **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
@@ -368,10 +368,17 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 ### T93. A find ends with none though it had found a route
 
-- **What:** `Paths.find` keeps the cheapest route only, and gives nothing when the way to it cannot be read back on an earlier layer. A dearer route it had is lost: 0.1 to 4 % of the finds.
-- **Now:** **the session `rr-helper` has it, with T91** (the user, 2026-12-30). `we.x.readable` (off, in `main`): a route becomes the best only when its whole chain reads back. Five mainboards before T94 and T97: 784 open for 695, KiCad 61 for 41, so it stays off. A find that gave nothing left its connection open; now it lays it over others, and they stay there.
-- **Next:** T94, which it waited for, is in. Measure it again on today's `main`; if it still loses, why the later finds are laid over others and stay there. It corrects a flaw, so it goes in once it is no longer much worse. Judged apart from T91.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-28; the performance session's findings, F3 (`rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md`); the earlier text in `done.md`.
+- **What:** the finder follows ways that go in and out through one gate round a pad, which cannot be stored; what it reaches over them is lost, or priced too low.
+- **Now:** the user, 2026-12-30, agreed: the mended search **where a route is laid to stay** (the settling, the repairs) goes in **if its five mainboards are level or better**, and `we.x.readable` as it is in `main` goes out. Bench level, no violation. `rr-helper` makes the clean change on a branch of its own.
+- **Next:** the five (`chatelet:rr-t93f/runs/t93/hard-settle`), then merge, with the bench recorded anew. Then T93 is done; the rest is T101.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, `t93-pros-and-cons.md` beside it.
+
+### T101. The search mended everywhere, with one via plan a round in the negotiation
+
+- **What:** T93's mend in the whole search. By itself it lays worse: a refused connection then gets its second and third via plan in the same round, over-full. The rule: one plan a round, the next plan in the next round.
+- **Now:** the session `rr-helper` has it, for tonight too (the user, 2026-12-30: "The full mend can be continued to be tested/studied/repaired tonight when all machines can be fully used."). Branch `t93-finder` (330298c), off. Level on the two small boards; it lays rp2040-minimal's USB pair, which `main` does in one run of nine.
+- **Next:** the whole perturbed bench and five mainboards. Measures: the end figures, and the negotiations that end frozen with something open (`frozen.py` beside the findings).
+- **See:** as T93.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
 - **What:** km11g-small's J1-AC2 (GND; J1-BC2 at times) is cut off from the pour by traces in some runs, whatever is changed: KiCad counts it open, and the router's own report names it ("cut off")
