@@ -7,14 +7,14 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T101**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T68**; T97 is done (2026-12-30), T63, T78, T94, T96, T98 and T99 too (2026-12-29).
+- **Next: T68**; T97 is done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
 | [1. In order](#1-in-order) | **T68** (next), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27), T95 (a cheaper or sharper test, 2026-12-28), T100 (a ground pin cut off from the fill, 2026-12-29) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59, T72 (the speed of a run and of the tests; the user, 2026-12-30), T87 |
 
@@ -336,13 +336,6 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** the mainboard's pictures show pairs whose traces run past their vias, as they were laid until 2026-12-27 (`we.pairs.viaEnd`, the default since; mended).
 - **Next:** from the first whole mainboard at the defaults with it: `pcie-pairs.svg`, `eth-pairs.svg`, and the mainboard's of `docs/examples/`.
 - **See:** `20-days-from-2026-12-26.md`, "a pair's trace ran past its via"; the commands: `tools/pictures/README.md`.
-
-### T95. A cheaper or sharper test than five or ten whole mainboards
-
-- **What:** judging on noise makes the results random, so the test has to change (the user, 2026-12-28).
-- **Now:** a trial is read variant by variant over the 40 of five seeds, the mean with its standard error, KiCad as the guard (`decisions.md`, 2026-12-29); T97 was judged so: -4.66 a variant, standard error 0.83. A whole set takes under two hours on chatelet, one from kept checkpoints less. A small part of the mainboard as the test: tried, a loss (`tried.md`).
-- **Next:** the user: is this enough to close it? It is done when a trial of the usual size gives an answer that is not noise in a few hours of one machine.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-28, 11:20 to 18:49, and 2026-12-29, 22:36 and 23:13; the earlier text in `done.md`.
 
 ### T90. The search's loop in Rust, measured against the Java
 
