@@ -36,8 +36,8 @@ end of the set before it: start it behind it, and its first run takes the first 
 - **What runs without a ticket** (other programs, `./gradlew`, runs started by hand) is seen only by the memory it holds now:
   leave room for what it will still take.
 - **First come, first served**: a small run waits behind a large one that came earlier, also if it would fit.
-- **The limits** are in `~/.run-room/limits` on each machine (`mem`, `cpu`, `used`), with the date and the words they come
-  from as comments; what holds is the machine's row in `~/RUNS.md`, and a change there is to be made here too. The room
+- **The limits** are in `~/.run-room/limits` on each machine (`mem` and `cpu` for the runs together, `used` for all
+  that is in use on the machine, so that it does not run full), with the date and the words they come from as comments; what holds is the machine's row in `~/RUNS.md`, and a change there is to be made here too. The room
   replaces neither a run's row in `~/RUNS.md` nor the asking before a long run on pere.
 - **A run whose time is measured** gets `--alone` (`ALONE=1` with `run_board.sh`); how busy the machine was at its start is
   in `wait.txt`. While it waits nothing that came after it starts: behind five mainboards on chatelet that is up to 1:45,
