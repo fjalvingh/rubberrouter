@@ -313,7 +313,7 @@ public final class Inflate {
             org.locationtech.jts.operation.buffer.BufferParameters.CAP_ROUND,
             org.locationtech.jts.operation.buffer.BufferParameters.JOIN_MITRE,
             5.0);
-    Geometry free = inflated.isEmpty() ? region : region.difference(UnaryUnionOp.union(inflated));
+    Geometry free = inflated.isEmpty() ? region : region.difference(Unions.of(inflated));
     free = Geo.setPrecision(free, Geo.EPS);
     // Long walls get intermediate vertices (still on the obstacle, so every gate stays a choke
     // between two boundaries). Without them the only gates from a pad to a long wall run to its
