@@ -417,8 +417,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** on cm5io the laying of the pairs decides the end (9 to 51 open a variant). Lay them a few times, score each by a
   short routing of the rest, go on with the best; pairs laid count first, the score only between layings with about as many.
 - **Now:** the score is found (what is open after five rounds and the settle, two to three minutes; it tells the bad layings on cm5io).
-  Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike.
-- **Next:** only if another board with many pairs varies so: kintex-pcie over a few seeds.
+  Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike, and **kintex-pcie has one too** (seeds 0, 1, 2 byte for byte, 36 of 38 pairs, 2026-12-30). So cm5io is the only board known that would gain.
+- **Next:** the condition set for it (another board that varies so) is not met. For the user: leave it, or build it for boards like cm5io.
 - **See:** `notes/18-review-3.md` 2026-12-23, "can a bad laying of the pairs be told early"; the tool in `archive/eval-2026-11-17/day23/score`.
 
 ### T3. Later: `Stitch`'s count by equal copper cross-section
