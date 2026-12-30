@@ -71,7 +71,7 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The order of work** (the user, 2026-12-24 to 30): **T72 (speed: a mainboard run takes two hours, the limit is one)**, T60, then T67, T69, T51 to T58 (T68 and T93 are in `main`, 2026-12-30).
+- **The order of work** (the user, 2026-12-24 to 30): **T72 (speed: T68 costs a run 16 to 19 minutes, which brings it to the limit)**, T60, then T67, T69, T51 to T58 (T68 and T93 are in `main`, 2026-12-30).
   The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
 - **Under way:** the baseline of `main` at cabc098 (`../rr-room/runs/base-cabc098`); T60's scores of a laying of the pairs; T101 with the session `rr-helper`. Until that baseline is in, the one of 2026-12-30 (1a6e702) holds (`notes/state.md`).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
@@ -105,8 +105,9 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   before the set starts what it decides and by what measure, read every result as it comes (a waiter on each result
   line, not only on the end file), and stop the rest when they cannot turn it; the room goes to the next thing.
   **Early only for a "no"**: a "yes" that makes a default gets every seed agreed.
-- **A mainboard run over an hour: work on speed comes first** (the user, 2026-12-30): "Whenever a single mainboard run exceeds an hour, we have a mandatory session to improve performance." Each baseline's times
-  are read for it, and a change that makes a run slower says by how many minutes when it is proposed. It holds now: about two hours (T72).
+- **The time of a mainboard run has a limit; over it, work on speed comes first** (the user, 2026-12-30): "Whenever a single mainboard run exceeds an hour, we have a mandatory session to improve performance." Two measures, both to be held:
+  one variant by itself on pere (`--portfolio 1 --workers 1`, two fast cores; about 45 minutes, 60 at most), and a whole run in a set of five at once (chatelet: about 1:42, 2 hours at most; provisional, `notes/decisions.md`). Every baseline is read
+  for it, and a change proposed as a default says how many minutes it costs a run.
 - **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
   in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
   chatelet is used as well, driven from here (`ssh chatelet.local`; the worktrees there are under `~/git/routing/`).
