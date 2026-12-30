@@ -28,7 +28,8 @@ Each is judged by runs on the old boards and the new.
   (the user, 2026-12-25) a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch.
 - **Now:** on branch `t68-jack` (`../rr-t68b`): with `we.pairs.cleanup`, `leadsFree` and `leadsWide` (all off) no Ethernet pair is narrow anywhere on the mainboard; the clean-up is mended (a plane via took the place a pair had left), and a
   crossed line counts as 3 mm there (the user, 2026-12-30). Suite and bench pass with the three on. `we.pairs.shorten` (off): one laying is one draw, to be judged on perturbed runs.
-- **Next:** five whole mainboards with the three against the new baseline, running since 2026-12-30, 11:17 (`chatelet:rr-t68j/runs/three`). A loss: which of the three. No loss: to the user as defaults. **Before a mainboard's figures are read, look whether its log says "kept: 9 of 9".**
+- **2026-12-30, the five mainboards with the three: 441 open for 366, all of it one ground pin, J1603-2, that ETH_TRD1 laid again shut in (without it 361).** Mended: a laying that leaves a pin neither a trace nor a via is not kept; the Ethernet pairs have 18 mm at 0.1 mm then, for 53.
+- **Next:** the five again with that (`chatelet:rr-t68j/runs/pins`). No loss: suite and bench, then to the user as defaults. Then leads that do not go round another net's pin, for ETH_TRD1. **Before a mainboard's figures are read, look whether its log says "kept: 9 of 9".**
 - **Not looked into:** why a pair laid with no neck is not laid with a larger one; the thin, wide, thin sequence along an area's edge; why the detours arise; what a pair's way closes for others (TF1).
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-26, 15:00 to 19:15, and 2026-12-30; `mainboard-findings-1.md` MF1, D1, R5; the earlier text in `done.md`.
 

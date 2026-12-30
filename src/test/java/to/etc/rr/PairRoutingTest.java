@@ -859,6 +859,58 @@ class PairRoutingTest {
     assertApart(board, r);
   }
 
+  /**
+   * T68: a pair laid again must not shut in a pin of any part, not only a ball (the mainboard's J1603-2, a ground pin
+   * between the two leads of ETH_TRD1, 2026-12-30). Here A_P's copper goes round J4, whose pins are C's.
+   */
+  @Test
+  void aPinShutInByAPairLaidAgainIsSeen() throws Exception {
+    Board board = crowdBoard(1250, 4200, 400, "").board;
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    Router.Args args = new Router.Args();
+    RoutingResult was = RouterTest.route(board, o);
+    RoutingResult now = RouterTest.route(board, o);
+    to.etc.rr.board.Pair a = board.pairs.stream().filter(p -> p.name().startsWith("A")).findFirst().orElseThrow();
+    to.etc.rr.board.Pair b = board.pairs.stream().filter(p -> p.name().startsWith("B")).findFirst().orElseThrow();
+    Set<Integer> pairNets = Set.of(a.p(), a.n(), b.p(), b.n());
+    assertEquals(to.etc.rr.plan.PairNets.Outcome.LAID, now.pairLaid.get(a.name()).outcome());
+    assertEquals(List.of(), PairsFirst.pinsShut(board, was, now, o, pairNets, args), "nothing changed");
+    int wire = now.wireNet.entrySet().stream().filter(e -> e.getValue() == a.p()).findFirst().orElseThrow().getKey();
+    double[] at = board.pads.stream().filter(p -> p.name.equals("J4-1")).findFirst().orElseThrow().centre();
+    double x = at[0] + 0.25;
+    double y = at[1];
+    List<double[]> line = new ArrayList<>(now.polylines.get(wire));
+    for (double[] c : new double[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {-1, -1}}) {
+      line.add(new double[] {x + c[0], y + c[1]});
+    }
+    now.polylines.put(wire, line);
+    assertEquals(List.of("J4-1", "J4-2"), PairsFirst.pinsShut(board, was, now, o, pairNets, args));
+    assertEquals(List.of(), PairsFirst.pinsShut(board, now, now, o, pairNets, args), "shut in before as well");
+  }
+
+  /**
+   * T68: a pad of a plane net that no trace gets away from is not shut in while a via to its plane has its place in there
+   * (the mainboard's J1603-1): copper of another net round it, 2.0 mm and then 0.6 mm from its middle.
+   */
+  @Test
+  void aPadShutInThatKeepsThePlaceOfItsViaIsNotCounted() {
+    for (double r : new double[] {2.0, 0.6}) {
+      Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+      board.pads.add(Pad.rect(0, 10, 10, 0.4, 0.4, 0, 0, "", Set.of(0)));
+      board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
+      board.pours = new ArrayList<>(List.of(new to.etc.rr.board.Pour(0, 1, Geo.box(1, 1, 29, 19))));
+      for (double[] b : new double[][] {{-1, -1, 1, -0.9}, {-1, 0.9, 1, 1}, {-1, -0.9, -0.9, 0.9}, {0.9, -0.9, 1, 0.9}}) {
+        board.obstacles.add(
+            new Obstacle((org.locationtech.jts.geom.Polygon) Geo.box(10 + r * b[0], 10 + r * b[1], 10 + r * b[2], 10 + r * b[3]), 1, Set.of(0)));
+      }
+      assertEquals(r > 1.0 ? Set.of() : Set.of(0), PairsFirst.shutPads(board, Set.of(), new Router.Args()), "at " + r);
+      board.pours = new ArrayList<>();
+      assertEquals(Set.of(0), PairsFirst.shutPads(board, Set.of(), new Router.Args()), "no plane to go to, at " + r);
+    }
+  }
+
   /** The board of {@link #aPairNecksDownOnlyAtTheEndWhereThePairsCrowd}, from a DSN with its KiCad board and rules. */
   private Design crowdBoard() throws Exception {
     return crowdBoard(1280, 3900, 1400, "");

@@ -1110,6 +1110,11 @@ public final class PairsFirst {
       said.add(what + ": not kept, it shuts a ball in");
       return null;
     }
+    List<String> pins = pinsShut(board, cur, with, options, pairNets, args);
+    if (!pins.isEmpty()) {
+      said.add(what + ": not kept, it shuts in " + names(pins, 4));
+      return null;
+    }
     said.add(what + ": kept");
     return with;
   }
@@ -1358,8 +1363,57 @@ public final class PairsFirst {
     return out;
   }
 
+  /**
+   * T68: the pads no trace gets away from any more ({@link to.etc.rr.plan.Context#shutIn}), nor a via to their plane
+   * ({@link to.etc.rr.plan.Fanout#before}), with the pairs as {@code now} lays them, where one did with {@code was}. {@link WaysLeft} asks of the balls of area arrays only; the mainboard's
+   * J1603-2, a ground pin of a connector, stood between the two leads of ETH_TRD1 laid again without its neck, and its
+   * two connections were open in all forty variants (2026-12-30); J1603-1 beside it kept the place of its via, and was not.
+   */
+  static List<String> pinsShut(Board board, RoutingResult was, RoutingResult now, Options options, Set<Integer> pairNets, Router.Args args) {
+    Set<Integer> before = shutPads(withPairs(board, was, options)[1], was, pairNets, args);
+    List<String> out = new ArrayList<>();
+    Board with = withPairs(board, now, options)[1];
+    Set<Integer> after = shutPads(with, now, pairNets, args);
+    for (Pad p : with.pads) {
+      if (after.contains(p.padId) && !before.contains(p.padId)) {
+        out.add(p.name);
+      }
+    }
+    return out;
+  }
+
+  private static Set<Integer> shutPads(Board with, RoutingResult r, Set<Integer> pairNets, Router.Args args) {
+    return shutPads(with, laidAsPairs(with.pairs, r.pairLaid, pairNets), args);
+  }
+
+  /** The pads of {@code with}, but those of the nets {@code not}, that neither a trace nor a via to their plane gets away from. */
+  static Set<Integer> shutPads(Board with, Set<Integer> not, Router.Args args) {
+    Set<Integer> down = new HashSet<>();
+    for (to.etc.rr.plan.Dogbone.Bone b : to.etc.rr.plan.Fanout.before(with).bones()) {
+      down.add(b.ball());
+    }
+    List<to.etc.rr.plan.Layer> layers = Router.layers(with, args.workers, args.maps);
+    Set<Integer> out = new HashSet<>();
+    for (Pad p : with.pads) {
+      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && to.etc.rr.plan.Context.shutIn(with, layers, p.padId, p.netId)) {
+        out.add(p.padId);
+      }
+    }
+    return out;
+  }
+
+  private static String names(List<String> pins, int most) {
+    return String.join(", ", pins.subList(0, Math.min(most, pins.size()))) + (pins.size() > most ? " and " + (pins.size() - most) + " more" : "");
+  }
+
   /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */
   private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets) {
+    Board[] b = withPairs(board, r, options);
+    return WaysLeft.shut(b[0], b[1], options, laidAsPairs(board.pairs, r.pairLaid, pairNets));
+  }
+
+  /** The board as the second stage would have it, without the pairs {@code r} laid and with their copper on it. */
+  private static Board[] withPairs(Board board, RoutingResult r, Options options) {
     Set<Integer> nets = new HashSet<>();
     for (Pair p : board.pairs) {
       PairNets.Laid l = r.pairLaid.get(p.name());
@@ -1378,8 +1432,7 @@ public final class PairsFirst {
     Board with = ready.shallowCopy();
     with.obstacles = new ArrayList<>(ready.obstacles);
     with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
-    Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
-    return WaysLeft.shut(ready, with, options, not);
+    return new Board[] {ready, with};
   }
 
   /**
