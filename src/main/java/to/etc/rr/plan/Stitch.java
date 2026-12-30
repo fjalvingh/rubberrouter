@@ -416,7 +416,9 @@ public final class Stitch {
     boolean ok = true;
     for (Pad o : others) { // (another net's via: what the two keep apart by the rules)
       double[] oc = o.centre();
-      if (Geo.hypot(x - oc[0], y - oc[1]) < r + o.radius + room.viaApart(v.netId, disc, o.netId, o.shape) - 1e-9) {
+      double away = Geo.hypot(x - oc[0], y - oc[1]);
+      if (away < r + o.radius + room.mostApart(v.netId, o.netId)
+          && away < r + o.radius + room.viaApart(v.netId, disc, o.netId, o.shape) - 1e-9) {
         if (ways == null) {
           return false;
         }

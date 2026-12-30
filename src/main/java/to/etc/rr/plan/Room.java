@@ -67,6 +67,9 @@ final class Room {
   /** mm: the largest drill of the board's kept vias, whose sizes are not the rules'. */
   private double keptDrill;
 
+  /** mm: the largest clearance of any class or rule ({@link #mostApart}). */
+  private final double widestRule;
+
   /** mm: the most anything asks (what a test looks round a shape for). */
   double widest;
 
@@ -76,6 +79,8 @@ final class Room {
     local = rules.local();
     nlayers = board.layers.size();
     stale = new boolean[nlayers];
+    inTree = new int[nlayers];
+    widestRule = rules.widestAny();
     for (int i = 0; i < nlayers; i++) {
       things.add(new ArrayList<>());
       trees.add(null);
@@ -216,6 +221,55 @@ final class Room {
     widest = w;
   }
 
+  /** How many of a layer's things its tree holds, the first ones; {@link #near} asks the others one by one. */
+  private final int[] inTree;
+
+  /** The most things of a layer that stand outside its tree before {@link #near} builds it anew. */
+  private static final int LOOSE = 64;
+
+  /**
+   * The things of {@code layer} within {@code look} of {@code shape}, by their index, ascending: what {@code
+   * tree(layer).dwithin} gives. Vias are placed one by one with a question between any two, and the tree of a whole
+   * layer was built anew for each; a few new things are asked by themselves (T72).
+   */
+  private int[] near(Geometry shape, double look, int layer) {
+    List<Thing> ts = things.get(layer);
+    if (trees.get(layer) == null || ts.size() - inTree[layer] > LOOSE) {
+      if (tree(layer) == null) {
+        return new int[0];
+      }
+    }
+    int[] in = trees.get(layer).dwithin(shape, look);
+    int from = inTree[layer];
+    if (from == ts.size()) {
+      return in;
+    }
+    org.locationtech.jts.geom.Envelope box = new org.locationtech.jts.geom.Envelope(shape.getEnvelopeInternal());
+    box.expandBy(look);
+    int[] out = java.util.Arrays.copyOf(in, in.length + ts.size() - from);
+    int n = in.length;
+    for (int i = from; i < ts.size(); i++) {
+      Geometry g = ts.get(i).shape();
+      if (g != null && !g.isEmpty() && box.intersects(g.getEnvelopeInternal()) && shape.isWithinDistance(g, look)) {
+        out[n++] = i;
+      }
+    }
+    return java.util.Arrays.copyOf(out, n);
+  }
+
+  /**
+   * No less than {@link #viaApart} gives for vias of these two nets, wherever they stand: two farther apart than this
+   * need not be asked. Where local rules hold, the areas of both and every rule are gone through for the answer itself.
+   */
+  double mostApart(int net, int other) {
+    if (other == net) {
+      return 0.0;
+    }
+    return local
+        ? Math.max(widestRule, Math.max(rules.viaClearance(net), rules.viaClearance(other)) + rules.margin)
+        : Math.max(keepOf(net), keepOf(other));
+  }
+
   /** The tree of a layer's things (null: none). */
   Spatial.Tree tree(int layer) {
     if (stale[layer]) {
@@ -229,6 +283,7 @@ final class Room {
         }
         trees.set(layer, new Spatial.Tree(g));
       }
+      inTree[layer] = ts.size();
       stale[layer] = false;
     }
     return trees.get(layer);
@@ -262,14 +317,13 @@ final class Room {
   private Thing refuser(Geometry shape, int net, int layer, double need, boolean drilled, List<Thing> all) {
     Locals.Side mine =
         local ? Rules.side(net, drilled ? Locals.VIA : Locals.TRACK, layer, rules.maskOf(shape, layer)) : null;
-    Spatial.Tree t = tree(layer);
-    if (t == null) {
+    if (things.get(layer).isEmpty()) {
       return null;
     }
     Coordinate at = drilled ? shape.getEnvelopeInternal().centre() : null;
     double drill = drilled ? rules.viaDrill(net) : 0.0;
     double look = Math.max(widest + need, drilled ? (drill + biggestDrill()) / 2.0 + rules.holeToHole : 0.0);
-    for (int i : t.dwithin(shape, look)) {
+    for (int i : near(shape, look, layer)) {
       Thing th = things.get(layer).get(i);
       if (drilled
           && vias.containsKey(th.shape())

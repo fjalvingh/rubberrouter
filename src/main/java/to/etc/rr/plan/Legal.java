@@ -13,6 +13,7 @@ import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Rules;
 import to.etc.rr.geom.Geo;
+import to.etc.rr.geom.Rows;
 import to.etc.rr.geom.ViaRegion;
 
 /**
@@ -170,16 +171,9 @@ public final class Legal {
     grid = new boolean[nx * ny];
     java.util.Arrays.fill(grid, true);
     Coordinate c = new Coordinate();
-    for (IndexedPointInAreaLocator loc : locators) {
-      for (int i = 0; i < nx; i++) {
-        c.x = x0 + (i + 0.5) * GRID;
-        for (int j = 0; j < ny; j++) {
-          if (grid[i * ny + j]) {
-            c.y = y0 + (j + 0.5) * GRID;
-            grid[i * ny + j] = loc.locate(c) == Location.INTERIOR;
-          }
-        }
-      }
+    for (int r = 0; r < regions.size(); r++) {
+      Rows.keepInside(regions.get(r), x0, y0, GRID, nx, ny, grid);
+      locators.get(r).locate(new Coordinate(x0, y0)); // (its index is made here, before the region is shared)
     }
     if (!exact) {
       cut = null;
