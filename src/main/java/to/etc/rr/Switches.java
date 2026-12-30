@@ -26,7 +26,7 @@ public final class Switches {
           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
-          "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
+          "we.gateOnce", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
           "we.inflateRoundOther", "we.inflateTangent", "we.keepFits", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mendPlaces", "we.mitreLimit",
           "we.neckShut", "we.neg.longFirst", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
@@ -56,7 +56,7 @@ public final class Switches {
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
           "we.viaPitches", "we.viaPoints.exact", "we.viaRoom", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
-          "we.x.paths", "we.x.readable", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
+          "we.x.paths", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
 
   /** Those that were taken out: still in the documentation, read by nothing. */
   public static final Set<String> OUT =
@@ -66,7 +66,8 @@ public final class Switches {
           "we.pairs.leavePads",
           "we.pairs.leftLoose",
           "we.pairs.waysFirst",
-          "we.viaPitches.late");
+          "we.viaPitches.late",
+          "we.x.readable");
 
   /** The {@code -Dwe.*} properties this program was given, by name. */
   public static Map<String, String> given() {

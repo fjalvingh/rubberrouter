@@ -244,6 +244,37 @@ public final class Kernel {
     }
 
     /**
+     * Whether the way to the node at place {@code at} crosses gate {@code b} already, in the piece it is in: asked
+     * before a step across {@code b} onto half-edge {@code to} ({@link Query#noTwice}). It can only when the search has
+     * come to the gate before, from either side, and then only at a node no cheaper than the cheapest place it has
+     * there, so the walk back ends where the cost falls below that (at once, for a step that is not such a one).
+     */
+    boolean crossed(int at, int b, int to, int nb) {
+      double least = Double.POSITIVE_INFINITY;
+      for (int h = to & ~1; h <= (to | 1); h++) {
+        int hb = slot[h];
+        if (hb < used && node[hb] == h * SLOTS) {
+          for (int p = 0; p <= nb; p++) {
+            if (g[hb + p] < least) {
+              least = g[hb + p];
+            }
+          }
+        }
+      }
+      for (int a = at; g[a] >= least; ) {
+        if ((node[a] / SLOTS) >> 1 == b) {
+          return true;
+        }
+        int prev = parent[a];
+        if (prev < 0 || parentTr[a] == THROUGH) {
+          return false;
+        }
+        a = prev;
+      }
+      return false;
+    }
+
+    /**
      * Where the places of half-edge {@code h} begin in the tables; {@code n}: the wires on its
      * gate, so it has places 0 to n. Given out, each at infinite cost, when the search first comes
      * to the half-edge.
@@ -288,6 +319,13 @@ public final class Kernel {
     public boolean[] corridor;
 
     public boolean relaxed;
+
+    /**
+     * The search takes no step across a gate that the way to the node already crosses in its piece ({@code
+     * Search.GATE_ONCE}). Such a way cannot be put in ({@code Search.read}), and left in the tables it stands for every
+     * node behind it, in place of the ways there that can be.
+     */
+    public boolean noTwice;
     public double pres;
     public boolean useHist;
     public double crossPen;
@@ -457,6 +495,7 @@ public final class Kernel {
     final boolean[] corridor = q.corridor;
     final boolean useCorridor = corridor != null;
     final boolean relaxed = q.relaxed;
+    final boolean noTwice = q.noTwice;
     final double pres = q.pres;
     final boolean useHist = q.useHist;
     final double crossPen = q.crossPen;
@@ -679,6 +718,9 @@ public final class Kernel {
         }
         if (pb < 0 || pb > nb) {
           throw new IllegalStateException("a place off the gate: " + pb + " of " + nb);
+        }
+        if (noTwice && w.crossed(node, b, nxt >= 0 ? nxt : 2 * b + 1, nb)) {
+          continue;
         }
         int nn = w.base(nxt >= 0 ? nxt : 2 * b + 1, nb) + pb;
         if (c < g[nn]) {

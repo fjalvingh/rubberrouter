@@ -549,7 +549,10 @@ class RouterTest {
             length += Relax.polylineLength(e.getValue());
           }
         }
-        assertEquals(length, h.length(), 1e-9);
+        // The report's length is KiCad's: a trace's part inside a via of its own counts straight from the centre.
+        // So it is the drawn length or a little less, where a trace bends inside its via (0.0002 mm on this board).
+        assertTrue(h.length() <= length + 1e-9, "the report's length " + h.length() + " over the drawn " + length);
+        assertEquals(length, h.length(), 1e-3);
         assertEquals(List.of(0, 1), h.layers());
         assertEquals(2, h.vias());
         assertEquals(2, result.vias.stream().filter(v -> v.netId == h.net()).count());

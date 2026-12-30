@@ -1,12 +1,12 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit f8371c6 with uncommitted changes of the source.
-138e31e6f26c8389f7e1f8cfc7f55fe50c584fb1252d6a4e38336214b74779a4  ulx3s.ses
-0283cb713b6776f227d0952c0d2dce8cb4fdccfb9104f8dd1e22082631bdb8dc  km11g-big.ses
-67633e73f05b5d539a73d39dbea857ee0dac1a3bddaf2d3c477e22f91cd29252  stm32h7-hdmi-sodimm.ses
-b975d8879bab0cd2de0fc82e2db3c9f34476c66ecc782fa482a516a11463b55b  rp2350-pico2-bb48.ses
-724e86a7649cad87642ea9a9c1be9d5a9192d3857e92eff8adb257a85d2c4658  km11g-small.ses
+# Recorded at commit 70a0ea4 with uncommitted changes of the source.
+7895925cd40584fc091c6b72134ddf226ba89e8e5281da3a5b2c485255a51cde  ulx3s.ses
+2313df4cf1d684befb67857745f5b9970e9f7c30345054fe52ce05c0d8447683  km11g-big.ses
+37d6948a714037590491ec39182ea083d6e1fac3712370ce120c21f287a814b7  stm32h7-hdmi-sodimm.ses
+946e75ee2333412a665d0a149d7a9bb755d73c4c95a6d7d75b8decba81e51055  rp2350-pico2-bb48.ses
+6ebb8f2c2ae4886e2b8eebc5fe01fd6154f4e44f49d8534873990cbf0ecd86d7  km11g-small.ses
 f5b63c2a2cd8127677f883ab11643537fdd302666c9b55a9069e9f881eea22df  rp2040-devboard.ses
-a45dbd295de2e5e85c020c33c217ff02645606de140aa9b1fe38753a79c6b4b1  rp2040-devboard-locked.ses
+4449e20942a3df1d2b63c6fcc6de7aa844c8c03a20581c116cac233940fec202  rp2040-devboard-locked.ses
 40a1b6fab4abf88de93e8b1d31980399f36de13f5766190bef787052dbd2d0dc  rp2040-minimal.ses
 a1e99a90c2d5a3a91ca9bba3e7139e70a74b98639e129ce0621bcc6fda171118  lily58-pro.ses
 cdcb1742ca434213521bf0ddb84317a0c8d39af60de0a4f10359efc85d603593  juno-chorus.ses

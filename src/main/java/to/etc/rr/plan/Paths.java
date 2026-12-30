@@ -71,8 +71,8 @@ public final class Paths {
     public boolean hardCap;
     public boolean congestion = true;
 
-    /** T93: a route is the best only when the whole way to it can be read back ({@link Paths#READABLE}). */
-    public boolean readable = READABLE;
+    /** With {@link #hardCap}: the searches take no way that crosses a gate twice within a piece ({@code Search.GATE_ONCE}). */
+    public boolean gateOnce = Search.GATE_ONCE;
 
     public How copy() {
       How h = new How();
@@ -85,8 +85,8 @@ public final class Paths {
       h.through = through;
       h.mode = mode;
       h.hardCap = hardCap;
+      h.gateOnce = gateOnce;
       h.congestion = congestion;
-      h.readable = readable;
       return h;
     }
 
@@ -1061,6 +1061,7 @@ public final class Paths {
         .through(how.through)
         .mode(how.mode)
         .hardCap(how.hardCap)
+        .gateOnce(how.gateOnce)
         .congestion(how.congestion);
   }
 
@@ -1110,7 +1111,7 @@ public final class Paths {
                 search(ctx, conn, goal, how).penalty(penalty.get(layer.index)).bound(how.bound));
       }
       fromPad.put(layer.index, f);
-      reached.put(layer.index, new Reached(changes > 0 ? f.reach() : null, null, Map.of()));
+      reached.put(layer.index, new Reached(changes > 0 ? led(f.reach(), how) : null, null, Map.of()));
       Route r = f.route();
       if (r != null && (best == null || r.cost < best.cost())) {
         best = new Best(r.cost, 0, layer.index, r);
@@ -1212,13 +1213,10 @@ public final class Paths {
                 .bound(limit)
                 .penalty(penalty.get(layer.index));
         Search.Found f = Search.search(layer.pmap, layer.state, null, conn.dst, o);
-        reached.put(layer.index, new Reached(hop < changes ? f.reach() : null, seeds, padLayer));
+        reached.put(layer.index, new Reached(hop < changes ? led(f.reach(), how) : null, seeds, padLayer));
         Route r = f.route();
         if (r != null && (best == null || r.cost < best.cost())) {
-          Best found = new Best(r.cost, hop, layer.index, r);
-          if (!how.readable || chain(ctx, found, hops, null) != null) {
-            best = found;
-          }
+          best = new Best(r.cost, hop, layer.index, r);
         }
       }
       if (reached.isEmpty()) {
@@ -1229,12 +1227,12 @@ public final class Paths {
   }
 
   /**
-   * T93, off, a trial ({@code -Dwe.x.readable=true}): {@link #find} takes a route as its best only when the whole way to it
-   * can be read back. A way that crosses a gate twice cannot be inserted, and without this a find whose cheapest route has
-   * one on an earlier layer ends with nothing, though it had found a dearer route that could be: and the cheapest one's
-   * cost was the bound of every search after it.
+   * What a search reached, as the search of the next layer may start from it: with {@link How#gateOnce}, in a find
+   * that keeps to capacity, without a seed's own triangles ({@link Search.Reach#led}).
    */
-  static final boolean READABLE = Boolean.getBoolean("we.x.readable");
+  private static Search.Reach led(Search.Reach seen, How how) {
+    return seen != null && how.gateOnce && how.hardCap ? seen.led() : seen;
+  }
 
   /** The plan that ends with {@code best}, read back change of layer by change of layer; null if a way crosses a gate twice. */
   private static Plan chain(Context ctx, Best best, List<Map<Integer, Reached>> hops, Map<Integer, Search.Found> fromPad) {

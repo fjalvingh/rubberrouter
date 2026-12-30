@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-30
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.gateOnce`](../routing/index.md#we-gateonce) | on | default | A search that lays a route to stay takes no way that crosses one gap twice: such a way cannot be laid, and the search ended with nothing for it. |
+
 ## 2026-12-29
 
 | Switch | Default | Status | What it does |
@@ -46,7 +52,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.x.viaKeeps`](../routing/index.md#we-x-viakeeps) | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
 | [`we.viaRoom`](../routing/index.md#we-viaroom) | on | default | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
 | [`we.pairs.viaEnd`](../routing/index.md#we-pairs-viaend) | on | default | With `pairs`: a trace of the pair that would run past its own via and come back to it is cut at the via's ring and goes from there straight to the centre. |
-| [`we.x.readable`](../routing/index.md#we-x-readable) | off | candidate | The finder takes a route as its best only when the whole way to it can be laid; without it a search whose cheapest route cannot be laid ends with none, whatever else it had found. |
+| [`we.x.readable`](../routing/index.md#we-x-readable) | off | out | The finder took a route as its best only when the whole way to it could be put into the board. Taken out 2026-12-30: [`gateOnce`](../routing/index.md#we-gateonce) mends the search itself. |
 
 ## 2026-12-26
 
