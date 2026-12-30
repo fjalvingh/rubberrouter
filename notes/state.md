@@ -21,7 +21,7 @@ T60** (T97 is done, 2026-12-30), then T67, T69 and T51 to T58. **T72 is done by 
 MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
 
 **Set 1 (2026-12-28; the user: finish and merge what is in flight before anything new is started):** the performance session's four speed-only changes, the quick refusal of a pair's lead, `we.unvia.limit=1:4` (the default), large pages in
-`tools/run_board.sh`, `--checkpoint-keep-repair`; T78's rounding at an end area; T69's narrow strip of a pour; `we.x.viaKeeps` (T94) and `we.x.readable` (T93), both off. It changes the routing, so the bench reference is recorded anew and **the
+`tools/run_board.sh`, `--checkpoint-keep-repair`; T78's rounding at an end area; T69's narrow strip of a pour; `we.x.viaKeeps` (T94), off, and `we.x.readable` (T93), out since 2026-12-30. It changes the routing, so the bench reference is recorded anew and **the
 mainboard's baseline is to be run anew, seeds 0 to 4**; until that is in, the baseline below is of the code before it. **Set 2 after it, one at a time against the new baseline:** T94 whole (the search's room at a corner made the gate's), then T63 with
 T18's `we.viaPoints.exact` on top of it. T18's gates, T91 and T93 later; T67, T68's three switches, T60 and `we.x.deepen` wait.
 **The performance session's part of set 2:** `we.x.repNeg=adapt` (off, in `main` since 1be3140; T95: a repair negotiates until one of the variant's negotiations ends no better than it began, then only with at most two
@@ -49,10 +49,9 @@ Under way on 2026-12-26:
 - **T78, `we.ends.shared`** (the default since 2026-12-26, the user): three against three at the jar of fb42610, KiCad 37 open on both sides, per variant 388 against 472, 8 % less computing (the journal, 2026-12-26, 23:20). **The three mainboards of `main` at its defaults that were owed are in**
   (the baseline above): per variant 401 against its 388, within the seeds' noise; KiCad 19 open against 37, of which the last try laid 4.
 - **T89, `we.pairs.viaEnd`** (the default since 2026-12-27): a pair's trace ends at its via. It is in the baseline above.
-- **T68, the pairs at the Ethernet jack** (in `main` since 2026-12-26, 20:29; worktree `../rr-necks`; judged by the pairs' stage alone on the mainboard, `runs/day26/necks`): the width rule (`pairs.neckPitch`, on), `pairs.cleanup`
-  with its limit of 10 mm (the user, 2026-12-26), `pairs.leadsFree`, `pairs.leadsWide` (all off). With all four: nine of nine pairs, KiCad no error, 24.8 mm of trace at 0.1 mm where 34.4 without `leadsWide`
-  (`wide3`; its two faults are mended, the journal, 19:25 to 20:20). What is left thin at the jack is ETH_TRD0's leads (5.8 and 7.3 mm), though most of their way has room; PCIE_MPU_TX has 4.6 mm more than before. The whole check
-  passes on the worktree as it is (574 tests, the bench as the reference). **A whole mainboard with all four, seed 0, is a loss: KiCad 15 open for 11, per variant 199 for 160** (the journal, 23:31): the three stay off until it is known why. **`main` at its defaults, three seeds, is in (the baseline above): no loss to be seen with `neckPitch` and `viaEnd` on; the two were not judged apart.** Next: which of the three costs.
+- **T68, the pairs at the Ethernet jack**: `we.pairs.cleanup`, `leadsFree`, `leadsWide` and `fanTurn` are the default since 2026-12-30 (the user). Five mainboards (`chatelet:rr-t68j/runs/turn`) 378 open for 366, SE 0.83 a variant: level; KiCad 18 for 22; no Ethernet trace at 0.1 mm for 53.5 mm;
+  processor time +8.8 %. cm5io over three seeds KiCad 6, 7, 19 for 12, 14, 14.
+- **T93, `we.gateOnce`** is the default since 2026-12-30: five mainboards (`chatelet:rr-t93f/runs/t93/hard-settle`, gone on from the baseline's settle states) -0.95 a variant, SE 0.86: level; KiCad 22 for 22. `we.x.readable` is out. **A new baseline of `main` with both is to be made; until then the one of 1a6e702 holds.**
 - **T17** is done: `we.lastTry` is the default in `main` (2a2b179, the user's word of 2026-12-26; `done.md`).
 - **T63** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`) **is the default since 2026-12-29** (the user): 596 open for 707 over the variants of five mainboards, KiCad 38 for 43, 8 % more processor time. ulx3s no worse (T99: nine shaken runs, 60 open for 65). **T98** (`we.areaEdge`) **too**: a custom rule's area begins
   where KiCad has it begin. **T96**: `stats.race[].left` in the dump. The bench's reference is recorded anew for them.

@@ -326,3 +326,9 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
 
 - **The plane vias moved before a neck or a turn is tried** (T68, `we.pairs.viasFirst`): ETH_TRD2 is laid at once and at full width, but the lack of room at the jack goes on to ETH_TRD1 and ETH_TRD3; more narrow trace with it alone, with `cleanup` and with all three of T68's switches
   (57.7, 33.3 and 20.9 mm for 53.5, 27.7 and 13.0). `rr-t68b/runs/viasFirst.patch`; the journal, 2026-12-30, 10:00.
+
+## The search's way through one gate twice (2026-12-27 to 30)
+
+- **`we.x.readable=true`** (T93): it took the next route that could be read and left the search as it was. On the mainboard 13 % more open over the variants (2026-12-28). Taken out for `we.gateOnce`, which
+  mends the search itself. The journal, 2026-12-27 and 28; `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H2.
+- **`we.pairs.makeWay`** (T60, 2026-12-30): a laid pair crossed by 8 lines or more laid again by itself: nothing better for the worst of them, the others stand in the way. `archive/t60/makeWay.patch`.

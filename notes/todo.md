@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T68** (next), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27) (a find that ends with none though it had a route, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59, T72 (the speed of a run and of the tests; the user, 2026-12-30), T87 |
 
@@ -26,23 +26,18 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** small changes of the board decide which pairs are laid (MF1), and with the pairs on one layer some go far round. Nothing mends a pair later: it is locked copper for the rest of the run. And
   (the user, 2026-12-25) a pair keeps its full width and spacing up to its pads, narrower only where there is no room, both traces over the same stretch.
-- **Now:** on branch `t68-jack` (`../rr-t68b`): with `we.pairs.cleanup`, `leadsFree` and `leadsWide` (all off) no Ethernet pair is narrow anywhere on the mainboard; the clean-up is mended (a plane via took the place a pair had left), and a
-  crossed line counts as 3 mm there (the user, 2026-12-30). Suite and bench pass with the three on. `we.pairs.shorten` (off): one laying is one draw, to be judged on perturbed runs.
-- **2026-12-30, the five mainboards with the three: 441 open for 366, all of it one ground pin, J1603-2, that ETH_TRD1 laid again shut in (without it 361).** Mended: a laying that leaves a pin neither a trace nor a via is not kept; the Ethernet pairs have 18 mm at 0.1 mm then, for 53.
-- **Next:** the five again with that (`chatelet:rr-t68j/runs/pins`). No loss: suite and bench, then to the user as defaults. **`we.pairs.fanTurn` (off, 2026-12-30)** gives ETH_TRD1 its full width as well (the Ethernet pairs 0 mm at 0.1 mm): five mainboards with it on top of the three. **Before a mainboard's figures are read, look whether its log says "kept: 9 of 9".**
+- **Now:** `we.pairs.cleanup`, `leadsFree`, `leadsWide` and `fanTurn` are the default (2026-12-30): no Ethernet pair is narrow anywhere on the mainboard, five mainboards level. `we.pairs.shorten` (off): one laying is one draw, to be judged on perturbed runs.
+- **Next:** the pairs' stage takes 1400 s on the mainboard for 455, 820 s of it the clean-up, which lays PCIE_MPU_TX again six times for nothing. **Before a mainboard's figures are read, look whether its log says "kept: 9 of 9".**
 - **Not looked into:** why a pair laid with no neck is not laid with a larger one; the thin, wide, thin sequence along an area's edge; why the detours arise; what a pair's way closes for others (TF1).
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-26, 15:00 to 19:15, and 2026-12-30; `mainboard-findings-1.md` MF1, D1, R5; the earlier text in `done.md`.
 
 ### T60. Pairs that shut in the pins of a plain part
 
 - **What:** the pairs, laid first and locked, take room the other connections need. `pairs.leaveWays` looks at the balls of grids only.
-- **Now:** cm5io's 43 open of 2026-12-26 are out of date: T63, the default since 2026-12-29, brought it to 7 there, against 3 with no pairs at all. Counted anew at today's defaults, three seeds with the pairs and three without (`cite:rr-t60/runs`, from 2026-12-30, 16:52). A place kept free for
-  each shut-in pin was tried and lost (`pairs.leavePads`, `tried.md`). T68 mended the like in the pairs' clean-up only: a laying that leaves a pin neither a trace nor a via is not kept (`PairsFirst.pinsShut`).
-- **Then:** if the pairs cost a connection or two there, this is parked, or no more than `pinsShut` asked of every laying of a pair. If they cost more:
-- **Next:** after the pairs a short routing of the rest (five rounds and the settle, 2 to 3 minutes: T64's score); by `Diagnosis` which pairs bound the lanes and rooms of what is open; those laid again
-  elsewhere; kept if fewer are open. First on stored layings, whether the short routing names the same pairs as the whole run.
-- **Odds:** not known. At most about 16 open to win on cm5io (35.3 against 18.8), little expected on the
-  mainboard. Judge it on other boards too: cm5io is of the set never tuned on.
+- **Now:** counted anew (2026-12-30): cm5io has KiCad 12, 14, 14 open with the pairs and 2, 2, 2 without. No single pair is the cause: the three USB3 pairs together cost the most. With T68's four switches each seed has a laying of its own, all of 19 pairs, and **6, 7 and 19 open: which laying is drawn decides**, and the count of lines crossed does not tell the good from the bad.
+  Tried and lost: a place kept free for each shut-in pin (`pairs.leavePads`, `tried.md`); a pair crossed by many lines laid again by itself (`archive/t60/makeWay.patch`).
+- **Next:** several layings of the pairs, each scored by a short routing of the rest (`archive/t60/Score.java`, 4 to 8 minutes on the laptop), the best kept: that is T64. First whether the score puts stored layings in the order the whole runs do.
+- **Odds:** not known. Judge it on other boards too: cm5io is of the set never tuned on.
 - **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
   second place beside J7.
 - **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
@@ -367,19 +362,12 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Next:** seeds 3 and 4 with it on, against the baseline of 2026-12-30 (`state.md`); if they lose too, why, before anything is taken out. Not a default until then. (It was T90 on its branch until the merge.)
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
-### T93. A find ends with none though it had found a route
-
-- **What:** the finder follows ways that go in and out through one gate round a pad, which cannot be stored; what it reaches over them is lost, or priced too low.
-- **Now:** the user, 2026-12-30, agreed: the mended search **where a route is laid to stay** (the settling, the repairs) goes in **if its five mainboards are level or better**, and `we.x.readable` as it is in `main` goes out. Bench level, no violation. `rr-helper` makes the clean change on a branch of its own.
-- **Next:** the five (`chatelet:rr-t93f/runs/t93/hard-settle`), then merge, with the bench recorded anew. Then T93 is done; the rest is T101.
-- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, `t93-pros-and-cons.md` beside it.
-
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
 
-- **What:** T93's mend in the whole search. By itself it lays worse: a refused connection then gets its second and third via plan in the same round, over-full. The rule: one plan a round, the next plan in the next round.
-- **Now:** the session `rr-helper` has it, for tonight too (the user, 2026-12-30: "The full mend can be continued to be tested/studied/repaired tonight when all machines can be fully used."). Branch `t93-finder` (330298c), off. Level on the two small boards; it lays rp2040-minimal's USB pair, which `main` does in one run of nine.
-- **Next:** the whole perturbed bench and five mainboards. Measures: the end figures, and the negotiations that end frozen with something open (`frozen.py` beside the findings).
-- **See:** as T93.
+- **What:** T93's mend in the negotiation's searches too (`-Dwe.gateOnce=all`). By itself it ends a negotiation worse, so with it the rule: one plan a round, the next plan in the next round (`-Dwe.neg.onePlan=true`).
+- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, not committed). The perturbed bench is level with `main` and has no violation, rp2040-minimal completes in 9 of 9; against it the repairs on the two km11g boards (cause not known) and 6 % processor time.
+- **Next:** its five mainboards (chatelet, 2026-12-30, evening), read against `chatelet:rr-t93f/runs/t93/hard-settle`; five with the rule alone; the rule's memory into the checkpoint before it could go in; T91 on top.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7d to H7i.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
 - **What:** km11g-small's J1-AC2 (GND; J1-BC2 at times) is cut off from the pour by traces in some runs, whatever is changed: KiCad counts it open, and the router's own report names it ("cut off")

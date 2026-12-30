@@ -47,6 +47,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | T96 | 2026-12-29 | Every raced variant's open connections in the dump, with the rule broken, the place and the gap: `stats.race[].left`, `tools/open_tally.py` |
 | T98 | 2026-12-29 | A custom rule's area begins where KiCad has it begin, 0.5 um in, a courtyard 5 um: `we.areaEdge`, the default; the journal, 2026-12-29, 02:50 to 05:25 |
 | T97 | 2026-12-30 | The connections the mainboard leaves open run after run: seven mistakes of the drawing and the repair mended, the default (`we.keepFits`, `we.capPiece`, `we.mendPlaces`; `we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`). The last four: five mainboards 366 open for 565, KiCad 22 for 33 |
+| T93 | 2026-12-30 | A find that ended with none though it had found a route: a way in through a gate on one side of a trace, round the pad, out through the same gate cannot be kept as a route, and stood for everything behind it. Mended where a route is laid to stay: `we.gateOnce`, the default (9fc6a72). Bench 12 better, 90 the same, 6 worse of 108 perturbed runs, no violation; KiCad's bench km11g-small 1 to 0, rp2350 17 to 15, ulx3s 6 to 5; five mainboards level (-0.95 a variant, SE 0.86; KiCad 22 for 22). The negotiation's searches: T101 |
 
 ### T1
 
