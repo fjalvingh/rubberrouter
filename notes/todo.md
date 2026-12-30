@@ -7,24 +7,18 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T101**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T97's rest** (its three mends are the default since 2026-12-29), then T68; T63, T78, T94, T96, T98 and T99 are done (2026-12-29).
+- **Next: T68**; T97 is done (2026-12-30), T63, T78, T94, T96, T98 and T99 too (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T97** (the user, 2026-12-29), **T68** (going), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
+| [1. In order](#1-in-order) | **T68** (next), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58; **T72 is done by another session** (the user, 2026-12-26) |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T87, T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T93 (a find that ends with none though it had a route, 2026-12-27) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59 |
 
 ## 1. In order
-
-### T97. The connections the mainboard leaves open run after run
-- **What:** 25 connections are about half of all that stays open, several with the same figure at the same place every time: a mistake made again, not chance. Mended in the router, not for the board
-- **Now:** the drawing's three mistakes are mended and the default since 2026-12-29 (`we.keepFits`, `we.capPiece`, `we.mendPlaces`): over fifteen mainboards 1.1 fewer open a variant, SE 0.6; `we.repair.tightest` is off
-- **Next:** why `repair.tightest` helps on the small board (49 of 77 with something open, then 5) and not on the mainboard; then `JTAG_TDI`, `FPGA-TS4-L`, `/level/Q-S4-4`
-- **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15; docs `switches/drawing`, "keepFits" and "mendPlaces"
 
 Each is judged by runs on the old boards and the new.
 
@@ -158,7 +152,7 @@ Each is judged by runs on the old boards and the new.
   - **Testing, 2: a trial ended at the first drawing. In `main`.** `UNTIL=drawn tools/trial.sh ... pairs`, read by `tools/trial_read.py` against the baseline's whole runs with no control run (shown:
     the baseline's jar gives its stage lines again), a third of a run's time. A screen: a "no" may be taken from it, a "yes" goes on to whole runs. Not with mode `whole`: `-Dwe.stopAt=drawn` ends the pairs'
     own routings too.
-  - **Testing, 3: a set that stops itself. Made, not committed** (the user, 2026-12-29: the reckoning always, the stop on request). After every seed `tools/trial.sh` logs what the seeds still to come
+  - **Testing, 3: a set that stops itself. In `main`** (the user, 2026-12-29: the reckoning always, the stop on request). After every seed `tools/trial.sh` logs what the seeds still to come
     would have to average for a "yes"; `STOP=4` ends the set when that is more than four standard errors from the seeds so far, not before the second seed. Only for a "no". Its first uses are to be watched
     (a seed's variants are not independent draws) before it becomes the habit.
   - **Testing, 4: how many at once: answered, nothing to make.** A whole race at heat 8 keeps 7.0 GB alive of the 7.5 GB a 9 GB heap gives its old generation, so the heap is at its floor: chatelet

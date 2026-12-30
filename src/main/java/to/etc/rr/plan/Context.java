@@ -105,12 +105,12 @@ public final class Context {
   }
 
   /**
-   * T97, being judged ({@code -Dwe.repair.holds=true}; 2026-12-29): a gate narrowed by the repair stays narrowed while it is there, until
+   * T97, the default since 2026-12-30 ({@code -Dwe.repair.holds=false} goes back): a gate narrowed by the repair stays narrowed while it is there, until
    * the repairs are over ({@link #releaseNarrowed}). Without it the narrowing went as soon as anything reckoned the gate's room anew, as a via that is put, moved,
    * woken or put to sleep at one of its ends does: the settling of the same round then laid the wire back where it had just been moved
    * from, and the same rule stood broken in every round.
    */
-  public static final boolean REPAIR_HOLDS = Boolean.getBoolean("we.repair.holds");
+  public static final boolean REPAIR_HOLDS = !"false".equals(System.getProperty("we.repair.holds"));
 
   /**
    * The repairs are over: the gates narrowed keep the room they have now, and get their own back when it is next reckoned (or from

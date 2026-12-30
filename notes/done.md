@@ -45,6 +45,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | T99 | 2026-12-29 | ulx3s with T63, 9 open for 7: chance. Nine shaken runs each, by KiCad: 60 open with it, 65 without (5 to 10 a run) |
 | T96 | 2026-12-29 | Every raced variant's open connections in the dump, with the rule broken, the place and the gap: `stats.race[].left`, `tools/open_tally.py` |
 | T98 | 2026-12-29 | A custom rule's area begins where KiCad has it begin, 0.5 um in, a courtyard 5 um: `we.areaEdge`, the default; the journal, 2026-12-29, 02:50 to 05:25 |
+| T97 | 2026-12-30 | The connections the mainboard leaves open run after run: seven mistakes of the drawing and the repair mended, the default (`we.keepFits`, `we.capPiece`, `we.mendPlaces`; `we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`). The last four: five mainboards 366 open for 565, KiCad 22 for 33 |
 
 ### T1
 
@@ -1112,3 +1113,13 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **Done 2026-12-29** (both switches the default; the turned board 21 s where it was not done in 12 minutes): `ends.shared`: the mainboard with it on against the baseline at the same jar (chatelet, `rr-t78/mb.sh` and `rr-t43/runs-base`): three seeds are in (KiCad 37 open on both sides, per variant 388 for 472, 8 % less computing); cparti over three seeds is a draw. **The default since 2026-12-26** (the user).
   And `endZone`'s "beside the pad", which falls by rounding where a row's gap is the trace's width exactly. Mended with its test (set 1, 2026-12-28); it changes one area on the mainboard (the user, 2026-12-28: a fix for a true defect must go in, its consequences are considered when they occur).
 - **See:** `18-review-3.md` 2026-12-25, 16:45 to 20:57; `20-days-from-2026-12-26.md` (cparti's three seeds); `docs/switches/widths`.
+
+## T97. The connections the mainboard leaves open run after run (done 2026-12-30)
+
+- **What:** 25 connections were about half of all that stayed open, several with the same figure at the same place every time: a mistake made again, not chance.
+- **The first three** (2026-12-29): `we.keepFits`, `we.capPiece`, `we.mendPlaces`. **The last four** (2026-12-30): `we.repair.holds` (a gap the repair narrowed was wide again at the next via that changed; this is what gains), `we.repair.floor`, `we.capEmpty`, `we.cutLine`.
+- **Why `we.repair.tightest` helps the small board and not the mainboard:** on a full board the tightest gap is the one others need as well. It stays off.
+- **`FPGA-TS4-L` and `/level/Q-S4-4`** were open in none of 80 variants, `JTAG_TDI` in 1 of 40.
+- **Left, no item of its own:** `SB15` is open in 17 of 40 variants (8 before): four times too near its neighbour at 138.2 -148.7, twelve times with no way, not looked into; `/power/EN_EXT` at U10 is a lack of room;
+  the faults grow in the later rounds of the drawing's repair (the journal, 2026-12-30, 02:50).
+- **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15, and 2026-12-29, 22:20 to 2026-12-30, 04:10.

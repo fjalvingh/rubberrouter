@@ -91,7 +91,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
-| `we.capEmpty` | off | candidate | [drawing](drawing/index.md#we-capempty) |
+| `we.capEmpty` | on | default | [drawing](drawing/index.md#we-capempty) |
 | `we.capPiece` | on | default | [drawing](drawing/index.md#we-mendplaces) |
 | `we.check` | off | tool | [tools](tools/index.md#we-check) |
 | `we.check.local` | off | tool | [tools](tools/index.md#we-check-local) |
@@ -101,7 +101,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.cornerCut` | on | default | [map](map/index.md#we-cornercut) |
 | `we.cutBones` | on | default | [drawing](drawing/index.md#we-cutbones) |
 | `we.cutBones.whole` | on | default | [drawing](drawing/index.md#we-cutbones-whole) |
-| `we.cutLine` | off | candidate | [drawing](drawing/index.md#we-cutline) |
+| `we.cutLine` | on | default | [drawing](drawing/index.md#we-cutline) |
 | `we.edgeAnchor` | on | default | [pads](pads/index.md#we-edgeanchor) |
 | `we.ends.shared` | on (since 2026-12-26) | default | [widths](widths/index.md#we-ends-shared) |
 | `we.ends.toNeck` | on | default | [widths](widths/index.md#we-ends-toneck) |
@@ -215,8 +215,8 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.stubs.tries` | 8 | knob | [planes](planes/index.md#we-planes-stubs-tries) |
 | `we.pours.join` | off | candidate | [planes](planes/index.md#we-pours-join) |
 | `we.pours.overlap` | on | default | [planes](planes/index.md#we-pours-overlap) |
-| `we.repair.floor` | off | candidate | [drawing](drawing/index.md#we-repair-floor) |
-| `we.repair.holds` | off | candidate | [drawing](drawing/index.md#we-repair-holds) |
+| `we.repair.floor` | on | default | [drawing](drawing/index.md#we-repair-floor) |
+| `we.repair.holds` | on | default | [drawing](drawing/index.md#we-repair-holds) |
 | `we.repair.negotiate` | `adapt` | default | [drawing](drawing/index.md#we-repair-negotiate) |
 | `we.repair.replan` | on | candidate | [drawing](drawing/index.md#we-repair-replan) |
 | `we.repair.tightest` | off | candidate | [drawing](drawing/index.md#we-repair-tightest) |

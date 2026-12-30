@@ -285,6 +285,10 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | `we.keepFits` | on | default | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself: a net that is narrow near a pad and wide further on is then not held as wide in the gap ([below](#we-keepfits)). |
 | `we.capPiece` | on | default | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
 | `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
+| `we.capEmpty` | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates ([below](#we-capempty)). |
+| `we.cutLine` | on | default | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself ([below](#we-cutline)). |
+| `we.repair.floor` | on | default | The repair narrows a gap to nothing at the least, not below ([below](#we-repair-floor)). |
+| `we.repair.holds` | on | default | A gap the repair narrowed stays narrowed until the repairs are over ([below](#we-repair-holds)). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
 | <a id="we-t9-reporder"></a>`we.t9.repOrder` | `as` | out | `viol`: the repair's negotiation routes the connections in a violation first. The union subset 205 -> 150, the mainboard identical. |
 | <a id="we-t9-repblk"></a>`we.t9.repBlk` | `all` | out | `new`: the repair rips the blockers only of what it opened itself, not of what the routing had left open. `level` worse, the mainboard byte-identical. |
@@ -458,7 +462,9 @@ ran there. For a wide trace that is much: the mainboard's 2 mm trace of `BUS_5V`
 via, with free board beside it, in every drawing of every repair round.
 
 With `capEmpty` the push goes on through such triangles until a wire, copper or the board's edge is in the way, or the
-trace has all the distance it asks. Off: it is being judged.
+trace has all the distance it asks.
+
+!v The default since 2026-12-30, with the three below it; `=false` gives each as it was. [What they did](#we-repair-holds).
 
 ### <a id="we-cutline"></a>A push from the other trace itself (`we.cutLine`)
 
@@ -476,7 +482,9 @@ up to thousands. In the first drawings of five mainboards 229 faults for 257.
 On five mainboards (40 variants), with [`we.repair.floor`](#we-repair-floor), [`we.capEmpty`](#we-capempty) and
 [`we.repair.holds`](#we-repair-holds) on: 366 connections open for 418 without the push, and 565 with none of the four; KiCad
 counts 22 open on the kept boards for 28 and 33. Connections left open because two traces were less than 0.03 mm too near
-each other: 8 for 52. Off: whether it becomes the default is not decided.
+each other: 8 for 52.
+
+!v The default since 2026-12-30.
 
 ### <a id="we-repair-floor"></a>A gap narrowed to nothing at the least (`we.repair.floor`)
 
@@ -485,7 +493,9 @@ and a gap with that one trace was left with a room of -0.1. The trace went elsew
 as over-full, in every round after. That did more harm than it seems: planning a connection again, one of the steps
 that place what is open, accepts nothing while any gap of the board is over-full.
 
-With `floor` the least a gap is narrowed to is nothing. Off: it is being judged.
+With `floor` the least a gap is narrowed to is nothing.
+
+!v The default since 2026-12-30.
 
 ### <a id="we-repair-replan"></a>No planning again between two repairs (`we.repair.replan=false`)
 
@@ -502,7 +512,21 @@ put, moved, taken into use or left. The settling at the end of the same round th
 trace back where it had just been moved from. On the mainboard the same faults stood in the same places in all eight rounds.
 
 With `holds` a narrowed gap keeps its narrowing for as long as it is the same gap (the same two ends, in the same place), until
-the last repair is done. Off: it is being judged.
+the last repair is done.
+
+On five mainboards (40 variants), open connections and what KiCad counts open on the kept boards:
+
+| On | Open | KiCad |
+|---|---|---|
+| none of the four | 565 | 33 |
+| `repair.floor`, `capEmpty` | 606 | 39 |
+| those and `repair.holds` | 418 | 28 |
+| those and `cutLine` | 366 | 22 |
+
+So holding the narrowed gaps is what gains; the first two mend mistakes of their own. The faults left after the last repair
+went from 9.8 a variant to 2.8. On the twelve bench boards KiCad counts 36 open for 36.
+
+!v The default since 2026-12-30.
 
 ### <a id="we-mendplaces"></a>Mends kept place by place (`we.mendPlaces`, `we.capPiece`)
 

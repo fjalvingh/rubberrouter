@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2026-12-29, 09:45.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2026-12-30, 09:30.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -14,8 +14,8 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
 
 ## The phase
 
-The order of work is review 3's (`review-3.md` section 5, `todo.md`), changed by the user on 2026-12-24, 25 and 26: **T97,
-T68, T60**, then T67, T69 and T51 to T58. **T72 is done by another session** (the user, 2026-12-26). T42 to T49 are done, T50 and T66 were tried and taken out
+The order of work is review 3's (`review-3.md` section 5, `todo.md`), changed by the user on 2026-12-24, 25 and 26: **T68,
+T60** (T97 is done, 2026-12-30), then T67, T69 and T51 to T58. **T72 is done by another session** (the user, 2026-12-26). T42 to T49 are done, T50 and T66 were tried and taken out
 (`done.md`, `tried.md`). The benchmark mainboard is fixed: everything is judged by it and it must not get worse
 (`decisions.md`). The findings on it are the reviewer's (`mainboard-findings-1.md`, MF1 to MF8; the second look, MF9 to
 MF16, and the reviewer's own board, TF1 to TF5: `todo.md`'s head says where).
@@ -57,6 +57,9 @@ Under way on 2026-12-26:
 - **T63** (`we.ownClearance`, `.vias`, `we.viaPoints.exact`) **is the default since 2026-12-29** (the user): 596 open for 707 over the variants of five mainboards, KiCad 38 for 43, 8 % more processor time. ulx3s no worse (T99: nine shaken runs, 60 open for 65). **T98** (`we.areaEdge`) **too**: a custom rule's area begins
   where KiCad has it begin. **T96**: `stats.race[].left` in the dump. The bench's reference is recorded anew for them.
 - **T63's five mainboards (`rr-set1/runs/t63`) are what a trial is read against from here on**: 9, 7, 9, 6, 7 open by KiCad (38), per variant 110, 128, 122, 130, 106 (596). T98 is not in them; no mainboard is run for it alone (the user, 2026-12-29): where a later one does worse, T98 is one of the things to look at.
+- **T97's last four are the default since 2026-12-30** (the user): `we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`. Five mainboards from the baseline's states before the drawing: **366 open for 565 over 40 variants (-4.66 a variant, SE 0.83), KiCad 22 for 33** (4, 6, 3, 4, 5;
+  per variant 78, 83, 61, 64, 80; `chatelet:rr-t97h/runs/six`). The bench 36 for 36. **The mainboard's baseline must be run anew from the beginning** (the four act in every drawing, so possibly in the pairs' stage too): the performance session does it, five seeds on chatelet, in the form of
+  `rr-all/runs/all`. Until it is in, `runs/six` is the nearest there is, and `rr-all/runs/all` is the baseline of the code before.
 - **T97**'s three (`we.keepFits`, `we.capPiece`, `we.mendPlaces`) are the default since 2026-12-29 (the user): over fifteen mainboards 1.1 fewer open a variant (SE 0.6), KiCad 120 for 127; the bench 36 for 38. `we.repair.tightest` stays off (KiCad 51 for 33 on five mainboards, though it mends the small board). **T94** (`we.viaRoom`) is the default since 2026-12-29: level at the end (1303 open for 1305 over the variants of ten mainboards, two sets), in because the search now counts what the laying counts; its check costs next to nothing since the answers are kept by triangle and cleared by what changes them (journal, 19:40). **The baseline** of `main` with T94 and T97 is likely there already: `chatelet:rr-all/runs/all` had both on; since then came only `adapt`, which gave the same bytes on those five seeds with T97 off, and T94's check, which changes no byte. Not shown with T97 on: the first trial gone on from its states shows it by its control.
 - **T18**: nothing runs. The perturbed bench is in for all four sides (the candidates' table): `viaPoints.exact` with `atRule.gates` is the best side (open 385 to 342). Next: the mainboard with both,
   several seeds, against the baseline above, when chatelet has room (2026-12-27).

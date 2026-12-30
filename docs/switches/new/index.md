@@ -20,11 +20,11 @@ A new switch gets its line here, under its day, as well as its row and explanati
 |---|---|---|---|
 | [`we.mendPlaces`](../drawing/index.md#we-mendplaces) | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer. |
 | [`we.capPiece`](../drawing/index.md#we-mendplaces) | on | default | How far a mend may move a trace is reckoned to the side of its corridor itself, not to the line it lies on. |
-| [`we.capEmpty`](../drawing/index.md#we-capempty) | off | candidate | A trace pushed away from something may go on until something real is in its way, not only past three empty gates. |
-| [`we.cutLine`](../drawing/index.md#we-cutline) | off | candidate | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself. |
-| [`we.repair.floor`](../drawing/index.md#we-repair-floor) | off | candidate | The repair narrows a gap to nothing at the least, not below: an empty gap no longer counts as over-full. |
+| [`we.capEmpty`](../drawing/index.md#we-capempty) | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates. |
+| [`we.cutLine`](../drawing/index.md#we-cutline) | on | default | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself. |
+| [`we.repair.floor`](../drawing/index.md#we-repair-floor) | on | default | The repair narrows a gap to nothing at the least, not below: an empty gap no longer counts as over-full. |
 | [`we.repair.replan`](../drawing/index.md#we-repair-replan) | on | candidate | Whether a repair round plans connections again; with `=false` that waits until the repairs are over. |
-| [`we.repair.holds`](../drawing/index.md#we-repair-holds) | off | candidate | A gap the repair narrowed stays narrowed until the repairs are over, also when a via beside it changes. |
+| [`we.repair.holds`](../drawing/index.md#we-repair-holds) | on | default | A gap the repair narrowed stays narrowed until the repairs are over, also when a via beside it changes. |
 | [`we.areaEdge`](../exact/index.md#we-areaedge) | on | default | An item is in a custom rule's area only where KiCad has it in: from 0.5 um on for a rule area, 5 um for a part's courtyard. |
 | [`we.check.viaRoom`](../tools/index.md#we-check-viaroom) | off | tool | Every kept answer of `viaRoom` a search uses is worked out again; one that differs stops the run. |
 

@@ -4947,11 +4947,11 @@ public final class Router {
   static final boolean PEN_LOAD = Boolean.parseBoolean(System.getProperty("we.t1.penLoad", "true"));
 
   /**
-   * T97, being judged ({@code -Dwe.repair.floor=true}; 2026-12-29): a gate is not narrowed below nothing. One with a single wire that counts
+   * T97, the default since 2026-12-30 ({@code -Dwe.repair.floor=false} goes back): a gate is not narrowed below nothing. One with a single wire that counts
    * for less than one (0.9) was left -0.1, and stood over-full from then on with no wire on it, which nothing can mend; and {@code
    * Ripup.replan} takes no plan while any gate of the board is over-full, so that it did nothing in the repair rounds after.
    */
-  static final boolean NARROW_FLOOR = Boolean.getBoolean("we.repair.floor");
+  static final boolean NARROW_FLOOR = !"false".equals(System.getProperty("we.repair.floor"));
 
   /**
    * T97, being judged ({@code -Dwe.repair.replan=false}; 2026-12-29): whether the settling of a repair round plans the connections again

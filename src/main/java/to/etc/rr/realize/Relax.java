@@ -2476,13 +2476,13 @@ public final class Relax {
   }
 
   /**
-   * T97 ({@code -Dwe.cutLine=true}): two traces too near each other where neither is pulled against anything that
+   * T97, the default since 2026-12-30 ({@code -Dwe.cutLine=false} goes back): two traces too near each other where neither is pulled against anything that
    * pushes the other (the one runs straight into its pad, and the other goes round a corner the first does not touch)
    * got no disc at all, and the fault stood through every repair round. With it on, one of the two then gets a disc
    * at the nearest point of the other's line, held to its corridor like every other. Only in the first round, and
    * only for a little: the other's line moves, and a push from it in every round gave thousands of faults in the fifth.
    */
-  static final boolean CUT_LINE = Boolean.getBoolean("we.cutLine");
+  static final boolean CUT_LINE = !"false".equals(System.getProperty("we.cutLine"));
 
   /** With {@link #CUT_LINE}: the most (mm) the two may lack for a push from the line itself. */
   static final double CUT_LINE_MOST = 0.05;
@@ -2877,12 +2877,12 @@ public final class Relax {
   }
 
   /**
-   * T97, being judged ({@code -Dwe.capEmpty=true}; 2026-12-29): a trace pushed away from something may go on through triangles no wire
+   * T97, the default since 2026-12-30 ({@code -Dwe.capEmpty=false} goes back): a trace pushed away from something may go on through triangles no wire
    * crosses until something is in its way, a wire, copper or the board's edge, or it has all it asks. Without it the third empty gate was
    * the last ({@link #CORRIDOR_EMPTY}), and the trace kept half its width and spacing from the fourth with nothing there: the mainboard's 2 mm
    * trace from C78 stood 0.23 mm too near a via in every drawing, with the room beside it free.
    */
-  static final boolean CAP_EMPTY = Boolean.getBoolean("we.capEmpty");
+  static final boolean CAP_EMPTY = !"false".equals(System.getProperty("we.capEmpty"));
 
   /**
    * T97, the default since 2026-12-29 ({@code -Dwe.capPiece=false} goes back): how far a trace can be moved towards a side of its corridor is reckoned to

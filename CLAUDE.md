@@ -64,16 +64,16 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-29)
+## Now (2026-12-30)
 
 Kept short on purpose (the user, 2026-12-10: the tokens). It says where to read and what is under way, nothing more:
 where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Replace this list, do not append.
 
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The order of work** (the user, 2026-12-24 to 29): T97 (its three mends are the default; the rest), T68, T60, then T67, T69, T51 to T58.
+- **The order of work** (the user, 2026-12-24 to 29): T68, T60, then T67, T69, T51 to T58 (T97 is done, 2026-12-30).
   T72 is done by the performance session. The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way:** T97's rest: why `we.repair.tightest` mends the small board and gains nothing on the mainboard, then the connections still open run after run. T72 (the performance session, `rr-performance`: the performance paragraph of `notes/state.md`,
+- **Under way:** T68 (the pairs at the Ethernet jack). The mainboard's new baseline, after T97's last four switches (the performance session). T72 (the performance session, `rr-performance`: the performance paragraph of `notes/state.md`,
   T72's "Next" in `notes/todo.md`).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs on both machines and the memory the user allows (pere
   45 GB for both sessions together since 2026-12-29, 12:38). The machines may be off at night: every long run gets checkpoints,
@@ -127,7 +127,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 ## Build and check
 
 - **The whole check of a change: `tools/check.sh [OUTDIR]`** (the suite, the jar, the bench against the reference, KiCad's check of the bench; `TOGETHER=1` sooner, up to 28 GB).
-- `./gradlew -q test fatJar` runs the tests (527 at the last whole run, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
+- `./gradlew -q test fatJar` runs the tests (620 at the last whole run, all passing; about 3:30 on pere) and builds the jar. Gradle skips tests whose inputs it holds as up to date (a run of 3 seconds):
   `./gradlew -q test --rerun` forces them.
 - **Copy the jar before a long run**: a rebuild during the run would otherwise replace it.
 - **Scratch tools:** the `javac` on the PATH is Java 21, the jar is built for Java 25: compile with

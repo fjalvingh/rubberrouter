@@ -491,3 +491,5 @@ the day has the reasons and the measurements.
   18:33); the steps for testing are put to the user as a list.
 - 2026-12-29, **the seed's turn of the weighting is left out.** The user, asked at 21:45 with the gain (one variant in twenty of a set twice) and the price (a step that works is about 0.2 % a seed; the baseline's
   seeds 1 and up anew): "Leave it out". The router session was of the same mind. `tried.md`.
+- 2026-12-30, 09:20, **T97's last four are the default** (`we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`), the bench's reference recorded anew, merged into `main` and pushed; `we.repair.tightest` stays off. The user, given the five mainboards (366 open for 565,
+  KiCad 22 for 33), that `we.cutLine`'s share is likely and not proven, and that `SB15` is open more often: "Yes to both questions."
