@@ -65,6 +65,10 @@ public final class Locals {
     public final String name;
     public final Geometry shape;
     public final Set<Integer> layers;
+
+    /** {@link #layers} below 64, a bit each: asked for every gate of every map (T72: the set itself was 7 % of a settling). */
+    private final long layerBits;
+
     final PreparedGeometry exact;
     PreparedGeometry core;
     PreparedGeometry halo;
@@ -84,6 +88,13 @@ public final class Locals {
       this.shape = shape;
       // (in layer order whenever it is walked, as Pad.layers)
       this.layers = layers == null ? null : java.util.Collections.unmodifiableSet(new java.util.TreeSet<>(layers));
+      long bits = 0L;
+      if (layers != null) {
+        for (int l : layers) {
+          bits |= l >= 0 && l < 64 ? 1L << l : 0L;
+        }
+      }
+      this.layerBits = bits;
       this.exact = PreparedGeometryFactory.prepare(shape);
       this.edges = edges(shape);
     }
@@ -165,7 +176,7 @@ public final class Locals {
     }
 
     public boolean on(int layer) {
-      return layers == null || layers.contains(layer);
+      return layers == null || (layer >= 0 && layer < 64 ? (layerBits >>> layer & 1L) != 0L : layers.contains(layer));
     }
   }
 
