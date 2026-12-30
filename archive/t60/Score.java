@@ -26,7 +26,7 @@ public class Score {
     b = Dogbone.place(b, opt.dogboneDepth).board();
     List<Diagnosis.Open> none = new ArrayList<>();
     b = Fanout.before(b, none).board();
-    Context ctx = ContextTest.context(b, opt);
+    Context ctx = ContextTest.context(b, opt); ctx.seed += Integer.getInteger("score.seed", 0); // (as a raced variant has it: Router, "ctx.seed += index")
     StringBuilder out = new StringBuilder(new File(a[1]).getName().replace(".cu", ""));
     out.append(" conns ").append(ctx.conns.size()).append(" noplane ").append(none.size());
     Map<String, Integer> by = new TreeMap<>(); int narrow = 0; List<String> shut = new ArrayList<>();

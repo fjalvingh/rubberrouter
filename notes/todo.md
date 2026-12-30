@@ -44,7 +44,7 @@ Each is judged by runs on the old boards and the new.
 - **What:** the pairs, laid first and locked, take room the other connections need. `pairs.leaveWays` looks at the balls of grids only.
 - **Now:** counted anew (2026-12-30): cm5io has KiCad 12, 14, 14 open with the pairs and 2, 2, 2 without. No single pair is the cause: the three USB3 pairs together cost the most. With T68's four switches each seed has a laying of its own, all of 19 pairs, and **6, 7 and 19 open: which laying is drawn decides**, and the count of lines crossed does not tell the good from the bad.
   Tried and lost: a place kept free for each shut-in pin (`pairs.leavePads`, `tried.md`); a pair crossed by many lines laid again by itself (`archive/t60/makeWay.patch`).
-- **Next:** several layings of the pairs, each scored by a short routing of the rest (`archive/t60/Score.java`, 4 to 8 minutes on the laptop), the best kept: that is T64. First whether the score puts stored layings in the order the whole runs do.
+- **Next:** several layings of the pairs, each scored a few times by a short routing of the rest, the best kept: that is T64. The score holds on cm5io: the mean of five puts four stored layings in the order of the whole runs, but for the two best, which lie close together (2026-12-30, 20:26). After T72, as it costs time.
 - **Odds:** not known. Judge it on other boards too: cm5io is of the set never tuned on.
 - **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
   second place beside J7.
