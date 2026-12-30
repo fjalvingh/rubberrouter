@@ -161,8 +161,8 @@ Each is judged by runs on the old boards and the new.
     tenths of chatelet at night.
   - **Testing, 6: a part of the mainboard: a loss as tried** (`tried.md`): the FPGA's nets alone take 45 % of a race's computing and its whole memory and show half the open connections a second that the
     whole board shows. Not tried: the other nets' traces as fixed copper (a day; the user's word first).
-  - **Next:** the user's word on committing step 3, and on what this session takes after the six steps.
-  - **Known of the method (2026-12-29):** a lone run is variant 0 of its seed's race; no command line makes another variant (`--cost h_weight` acts on more than a variant's weighting does).
+  - **Next:** nothing: this session's work stops here (the user, 2026-12-30: "Yes"; `decisions.md`). **The trial baseline is in** (2026-12-30): `chatelet:~/git/routing/rr-perf/c-base/runs/base`, `main` 1a6e702, the BASE of every trial (`state.md` has its figures). A whole five-seed set is 1:38 to 1:49 on chatelet. The one large piece left in a variant is the repair rounds' legalising and drawing of the whole board for a few moved wires (the journal, 2026-12-30): parked with the rest.
+  - **Known of the method (2026-12-29):** a lone run is variant 0 of its seed's race, and five variants 0 are not a sample of a race's eight (the router session's lone tails said the opposite of its set); no command line makes another variant (`--cost h_weight` acts on more than a variant's weighting does).
   - **Parked, single run** (what was measured: the journal, 2026-12-29, 17:15, 18:21, 18:33): the end of a run (290 s of passes on the kept board after the variant is finished; the slide, fill and hooks after the
     last repair, 14 % of a variant; one repair round in seven changes nothing, 8 % of a tail, a judged trial); what a find tries for a via (about 143 000 points for 1.2 vias used; `Kernel.viaPoints`' own lines 14 %
     of the negotiation's cycles); the wires' nets as an array by wire (the router session's code); the search itself.
