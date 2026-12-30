@@ -41,6 +41,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T73](#t73) | 2026-12-24 | The holes of the vias after the plugin's import |
 | [T77](#t77) | 2026-12-24 | Vias kept on the board join a pour to its plane |
 | [T85](#t85) | 2026-12-26 | A place left with fewer vias than its width asks is told: a warning a place in the report and the notes |
+| [T95](#t95-a-cheaper-or-sharper-test-than-five-or-ten-whole-mainboards-done-2026-12-30) | 2026-12-30 | A test that is not decided by noise: five mainboards read variant by variant, under two hours |
 | T63 | 2026-12-29 | A net's vias keep their own clearance, not the widest class's, and a via's place is judged exactly (T18's): `we.ownClearance`, `.vias`, `we.viaPoints.exact`, the default. Five mainboards 596 open for 707, KiCad 38 for 43; the journal, 2026-12-28 and 29, 01:18. ulx3s: T99 |
 | T99 | 2026-12-29 | ulx3s with T63, 9 open for 7: chance. Nine shaken runs each, by KiCad: 60 open with it, 65 without (5 to 10 a run) |
 | T96 | 2026-12-29 | Every raced variant's open connections in the dump, with the rule broken, the place and the gap: `stats.race[].left`, `tools/open_tally.py` |
@@ -1235,3 +1236,10 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **Left, no item of its own:** `SB15` is open in 17 of 40 variants (8 before): four times too near its neighbour at 138.2 -148.7, twelve times with no way, not looked into; `/power/EN_EXT` at U10 is a lack of room;
   the faults grow in the later rounds of the drawing's repair (the journal, 2026-12-30, 02:50).
 - **See:** the journal, 2026-12-28, 22:20 to 2026-12-29, 07:15, and 2026-12-29, 22:20 to 2026-12-30, 04:10.
+
+## T95. A cheaper or sharper test than five or ten whole mainboards (done 2026-12-30)
+
+- **What:** judging on noise makes the results random, so the test has to change (the user, 2026-12-28).
+- **Now:** a trial is read variant by variant over the 40 of five seeds, the mean with its standard error, KiCad as the guard (`decisions.md`, 2026-12-29); T97 was judged so: -4.66 a variant, standard error 0.83. A whole set takes under two hours on chatelet, one from kept checkpoints less. A small part of the mainboard as the test: tried, a loss (`tried.md`).
+- **Closed** by the user, 2026-12-30: a set of five gives an answer that is not noise in under two hours of one machine (T97: more than five standard errors).
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-28, 11:20 to 18:49, and 2026-12-29, 22:36 and 23:13; the earlier text in `done.md`.
