@@ -1,0 +1,155 @@
+diff --git a/src/main/java/to/etc/rr/Router.java b/src/main/java/to/etc/rr/Router.java
+index bcb40f6..68a7653 100644
+--- a/src/main/java/to/etc/rr/Router.java
++++ b/src/main/java/to/etc/rr/Router.java
+@@ -4341,6 +4341,7 @@ public final class Router {
+           }
+         }
+       }
++      if (fix == first) ctx.stages.add("before:" + Ripup.doomSaid());
+       if (!penalise(ctx, now.violations())) {
+         break;
+       }
+@@ -4378,6 +4379,7 @@ public final class Router {
+       }
+       now = realize(ctx);
+       stage(ctx, "repaired " + (fix + 1), now);
++      ctx.stages.add(Ripup.doomSaid());
+       if (NEW_OPEN) {
+         int opened = 0;
+         int openedViolators = 0;
+diff --git a/src/main/java/to/etc/rr/plan/Ripup.java b/src/main/java/to/etc/rr/plan/Ripup.java
+index 57c7654..9fa94be 100644
+--- a/src/main/java/to/etc/rr/plan/Ripup.java
++++ b/src/main/java/to/etc/rr/plan/Ripup.java
+@@ -902,6 +902,45 @@ public final class Ripup {
+    * no gate is over-full, and the copper (vias at their worth, as {@link #replan} counts them) is
+    * less by a pitch; otherwise the board is restored exactly. Returns the number kept.
+    */
++  static final long[] DOOM = new long[1]; // (scratch: one variant, one thread)
++  static final double[][] DS = new double[2][8]; // tries, kept, secs, doomed, secs after, wrong, asking secs
++
++  static void doom(int k, Context ctx, Set<Integer> nets, double worth, List<Integer> back, int at, double most) {
++    if (DOOM[0] != 0) return;
++    long t = System.nanoTime();
++    double has = total(ctx, nets, worth);
++    for (int i = at; i < back.size(); i++) {
++      Connection c = ctx.conns.get(back.get(i));
++      if (ctx.pairs.contains(c.netId)) has += c.airLen;
++    }
++    long n = System.nanoTime();
++    DS[k][6] += (n - t) / 1e9;
++    if (has >= most + 1e-6) DOOM[0] = n;
++  }
++
++  static void doomed(int k, long began, boolean kept) {
++    long n = System.nanoTime();
++    double[] d = DS[k];
++    d[0]++;
++    d[2] += (n - began) / 1e9;
++    if (kept) d[1]++;
++    if (DOOM[0] != 0) {
++      d[3]++;
++      d[4] += (n - DOOM[0]) / 1e9;
++      if (kept) d[5]++;
++    }
++  }
++
++  public static String doomSaid() {
++    StringBuilder b = new StringBuilder("  doom");
++    for (int k = 0; k < 2; k++) {
++      double[] d = DS[k];
++      b.append(String.format(java.util.Locale.ROOT, " | %s %.0f tries %.1f s, kept %.0f, doomed %.0f, after it %.1f s, wrong %.0f, asking %.1f s", k == 0 ? "untangle" : "unvia", d[0], d[2], d[1], d[3], d[4], d[5], d[6]));
++      java.util.Arrays.fill(d, 0.0);
++    }
++    return b.toString();
++  }
++
+   public static int untangle(Context ctx, Set<Integer> hold, int sweeps) {
+     double pitch = ctx.layers.get(0).pmap.pitch;
+     double worth = viaWorth(ctx);
+@@ -986,18 +1025,24 @@ public final class Ripup {
+             lifted.add(new Object[] {c, ctx.lift(c)});
+           }
+         }
++        List<Integer> back0 = List.of();
++        DOOM[0] = 0;
++        long began = System.nanoTime();
+         ctx.record();
+         Plan plan = Paths.find(ctx, conn, Paths.how().hardCap(true).congestion(false));
+         if (plan != null && ctx.commit(conn, plan)) {
+           // What was moved goes back where it now fits, shortest first; the first that does not
+           // fit ends the try (it would be left open).
+           List<Integer> back = new ArrayList<>(move);
++          back0 = back;
+           back.sort(
+               (a, b) -> {
+                 int c = Double.compare(ctx.conns.get(a).airLen, ctx.conns.get(b).airLen);
+                 return c != 0 ? c : Integer.compare(a, b);
+               });
++          int at = 0;
+           for (int x : back) {
++            doom(0, ctx, nets, worth, back, at++, before - pitch);
+             Connection cx = ctx.conns.get(x);
+             if (!Paths.place(
+                 ctx,
+@@ -1008,6 +1053,9 @@ public final class Ripup {
+             }
+           }
+         }
++        if (!back0.isEmpty() && conn.routed() && ctx.conns.get(back0.get(back0.size() - 1)).routed()) {
++          doom(0, ctx, nets, worth, back0, back0.size(), before - pitch);
++        }
+         Map<Long, Integer> after = over(ctx);
+         boolean noWorse = true; // (no gate over-full that was not, or more)
+         for (var e : after.entrySet()) {
+@@ -1021,7 +1069,9 @@ public final class Ripup {
+             && noWorse) {
+           ctx.trail = null;
+           changed++;
++          doomed(0, began, true);
+         } else {
++          doomed(0, began, false);
+           failed.add(new Try(w, Set.copyOf(move)));
+           ctx.undo();
+           for (int i = lifted.size() - 1; i >= 0; i--) {
+@@ -1457,6 +1507,8 @@ public final class Ripup {
+         lifted.add(new Object[] {c, ctx.lift(c)});
+       }
+     }
++    DOOM[0] = 0;
++    long began = System.nanoTime();
+     ctx.record();
+     Plan plan =
+         Paths.find(
+@@ -1468,6 +1520,7 @@ public final class Ripup {
+             int c = Double.compare(ctx.conns.get(a).airLen, ctx.conns.get(b).airLen);
+             return c != 0 ? c : Integer.compare(a, b);
+           });
++      int at = 0;
+       for (int x : back) {
+         // A wire put back takes no via away, so when no via is gone now none will be at the end,
+         // and the try is lost whatever the wires still out do: their searches are left out (they
+@@ -1475,6 +1528,7 @@ public final class Ripup {
+         if (activeVias(ctx) >= viasBefore) {
+           break;
+         }
++        doom(1, ctx, nets, 0.0, back, at++, copperBefore + trade * (viasBefore - activeVias(ctx)));
+         Connection cx = ctx.conns.get(x);
+         if (!Paths.place(
+             ctx, cx, Paths.find(ctx, cx, Paths.how().hardCap(true)), Paths.how().hardCap(true))) {
+@@ -1494,9 +1548,11 @@ public final class Ripup {
+         && noWorse
+         && gone > 0
+         && total(ctx, nets, 0.0) < copperBefore + trade * gone) {
++      doomed(1, began, true);
+       ctx.trail = null;
+       return true;
+     }
++    doomed(1, began, false);
+     failed.add(new Try(w, Set.copyOf(move)));
+     ctx.undo();
+     for (int i = lifted.size() - 1; i >= 0; i--) {
+diff --git a/src/main/java/to/etc/rr/topo/Again.java b/src/main/java/to/etc/rr/topo/Again.java
+new file mode 100644
+index 0000000..e69de29

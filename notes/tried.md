@@ -341,4 +341,6 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
   trusted); and in the third 3 tries came out otherwise than foretold.
 - **Why:** a search that finds nothing reaches much of the board, so hardly any stands where nothing has changed (of 736 vias tried again in the second round none); and the passes keep moving wires: 100 to 700 connections planned again are kept each round.
 - `archive/t72/again.patch`, `again-counts.txt`.
+- **A try of `untangle` or `unvia` ended as soon as it has more copper than it may** (the same day; only timed): of `untangle`'s 88 s before the repairs 3.1 come after that point, of its 10 to 20 s a round about 1, of `unvia`'s nothing; and 6 of some 700 were
+  kept in spite of it (a wire put back can be less than its straight line by what the last measure counts). The wires that go back are few, and the time is in the first of them. `archive/t72/doom.patch`.
 
