@@ -6,6 +6,9 @@
 #   8 threads, which on the mainboard takes 3 s for 100 s of routing where Java's own choice took 47; T72; and large pages for the
 #   heap, 3 % of a mainboard variant's cycles, the same result: 2026-12-28), HEAT the --heat (default: the router's), SEED the --seed (default: the
 #   router's), WORKERS (default 4), JAVA (default java)
+#   The router starts when the machine has room for it (tools/room.py; wait.txt says how long it waited, time.txt is the run's
+#   own): it asks MEM GB (default: the heap and 1.7, what a mainboard takes) and WORKERS threads; ALONE=1 for a run whose
+#   time is measured; ROOM=off starts it at once
 # Routes one board whole and has KiCad check the result. In OUTDIR, which is made: rr.jar (a copy: a rebuild
 # during the run does not replace it), props.txt (the switches and arguments), commit.txt (the commit of the
 # tree), time.txt (time and memory), gc.log, NAME.log, NAME.json (the dump), NAME.ses, NAME.notes.json (the notes on the result), kicad_check.out and kicad/
@@ -29,8 +32,9 @@ ARGS+=("$@")
 echo "$P | ${ARGS[*]} | -Xmx${X:-8g} $GC" > "$OUT/props.txt"
 { git -C "$ROOT" log --oneline -1; git -C "$ROOT" status --porcelain --untracked-files=no | sed 's/^/  changed: /'; } > "$OUT/commit.txt" 2>/dev/null
 echo "$(date '+%F %T') $B start in $OUT"
+MEM=${MEM:-$(python3 -I -c 'import sys; x = sys.argv[1].lower(); print(float(x[:-1]) / {"g": 1, "m": 1024}[x[-1]] + 1.7)' "${X:-8g}")} || exit 2
 # shellcheck disable=SC2086
-/usr/bin/time -v -o "$OUT/time.txt" "${JAVA:-java}" $P $GC "-Xmx${X:-8g}" -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=$OUT" "-Xlog:gc:file=$OUT/gc.log" \
+"$T/room.py" --mem "$MEM" --cpu "${WORKERS:-4}" ${ALONE:+--alone} --name "$B $OUT" --waited "$OUT/wait.txt" -- /usr/bin/time -v -o "$OUT/time.txt" "${JAVA:-java}" $P $GC "-Xmx${X:-8g}" -XX:+HeapDumpOnOutOfMemoryError "-XX:HeapDumpPath=$OUT" "-Xlog:gc:file=$OUT/gc.log" \
   -cp "$OUT/rr.jar" to.etc.rr.bench.DumpRoute "$OUT/$B.json" "$DSN" -o "$OUT/$B.ses" "${ARGS[@]}" > "$OUT/$B.log" 2>&1 < /dev/null
 rc=$?
 PCB=${DSN%.dsn}.kicad_pcb

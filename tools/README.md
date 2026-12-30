@@ -15,6 +15,7 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `bench_kicad.sh OUTDIR [--record]` | KiCad's check of what `bench.sh` left in OUTDIR: what the routing adds to the bare board's errors and what is open, against `bench-kicad.txt` |
 | `wide.sh fetch`, `wide.sh run JAR OUTDIR` | The wide set, four boards never tuned on: fetched from their pinned sources (`wide-boards.sha256`), routed and checked by KiCad |
 | `run_board.sh JAR OUTDIR BOARD ["PROPS"] [ARGS...]` | One board whole, then KiCad's check; the jar copied, the switches, commit, time and memory written beside the result. `X`, `GC`, `HEAT`, `SEED`, `WORKERS` in the environment |
+| `room.py --mem GB --cpu THREADS [--alone] -- COMMAND` | **Starts a run when its machine has room for it**, by what the run says it needs, first come, first served; `room.py --list` shows what runs, what waits and the limits (`~/.run-room/limits`). `run_board.sh`, `trial.sh` and `bench.sh` use it by themselves (`ROOM=off`: not). See [Room](#room) |
 | `trial.sh JAR OUTDIR BASE MODE "PROPS" SEED...` | **A trial against a baseline's runs**, seed by seed, in the baseline's own form (heap, collector, heat, workers and switches from each run's `props.txt`): `tail` goes on from the baseline's kept checkpoints and runs only each variant's repairs and what follows, `settle` goes on from each variant's state as its negotiation left it, `pairs` routes whole with the pairs as the baseline laid them, `whole` everything. `UNTIL=drawn` ends each variant at its first drawing (with `pairs` or `settle` only: under that switch a run would lay its own pairs otherwise than a whole run does): a screen of a change to the negotiation or the settling in a third of a run's time (with `pairs`), with no run of the baseline for it. `PAR` at once; a line in `OUTDIR/log.txt` as each run ends; started again it leaves what has a result. After every seed the log gets `trial_read.py`'s line on what the seeds still to come would have to do for a "yes"; **`STOP=Z` ends the set when they cannot** (more than Z standard errors away, not before the second seed; 4 is the careful choice): no further seed is started, the runs going are ended, the log says STOPPED. Only ever for a "no"; the same command without `STOP` takes the set on |
 | `trial_read.py BASE TRIAL [--control DIR] [--planned N [--stop Z]] [SEED...]` | How a trial is judged: the open connections of every raced variant, the same seed and variant a pair, the mean difference with its standard error and what the set can show; a variant that is another seed's over again counted once; KiCad's count of the kept results and the processor time beside it. A trial ended at the first drawing is read there, against the same stage line of the baseline's whole runs, and says so: a "no" may be taken from it, a "yes" goes on to whole runs. With `--planned N`, while fewer seeds have a result: what the seeds still to come would have to average for a "yes", and how far that is from the seeds so far; with `--stop Z` the exit code is 3 when, from the second seed on, that is more than Z standard errors |
 | `pw.sh JAR OUTDIR [PAR] [ARGS...]` | The 109 small boards of PCBWorld-Bench, scored by the benchmark's own script (`PCBWORLD`: its checkout) |
@@ -23,6 +24,27 @@ KiCad's `pcbnew` module; some need `shapely` or `PIL`.
 | `compare_table.py OUTDIR [--json FILE]`, `compare_table.py --page FILE.json...` | What `compare.sh` left, measured; and the tables of `docs/comparison/` from it |
 | `java -cp JAR to.etc.rr.bench.Perturb` | The perturbed set of the bench boards (`DEVELOPMENT.md`) |
 | `java -cp JAR to.etc.rr.bench.RouteSome OUT.ses NETS.txt BOARD.dsn` | Only the nets named in a file, on a real board |
+
+## Room
+
+Every run of `run_board.sh`, `trial.sh` and `bench.sh` takes a ticket with `room.py` and starts as soon as the memory and
+the threads it asks are free, whichever set or session the runs before it belong to. A set therefore need not wait for the
+end of the set before it: start it behind it, and its first run takes the first place that comes free.
+
+- **A run counts for what it asked**, not for what it holds: a mainboard holds 6 GB for its first twenty minutes and 10.6
+  at the end. A run that took more than it asked is marked in `~/.run-room/log`.
+- **What runs without a ticket** (other programs, `./gradlew`, runs started by hand) is seen only by the memory it holds now:
+  leave room for what it will still take.
+- **First come, first served**: a small run waits behind a large one that came earlier, also if it would fit.
+- **The limits** are in `~/.run-room/limits` on each machine (`mem` and `cpu` for the runs together, `used` for all
+  that is in use on the machine, so that it does not run full), with the date and the words they come from as comments; what holds is the machine's row in `~/RUNS.md`, and a change there is to be made here too. The room
+  replaces neither a run's row in `~/RUNS.md` nor the asking before a long run on pere.
+- **A run whose time is measured** gets `--alone` (`ALONE=1` with `run_board.sh`); how busy the machine was at its start is
+  in `wait.txt`. While it waits nothing that came after it starts: behind five mainboards on chatelet that is up to 1:45,
+  so do not put a timed run behind a set without meaning to.
+- **What `room.py` says** (why a run waits, again every ten minutes; how long it waited; that it took more than it asked) is
+  in `wait.txt`, for the bench in `NAME.wait`.
+- The tests: `python3 tools/room_test.py`.
 
 ## KiCad's verdict
 

@@ -11,7 +11,7 @@
 #         whole  everything
 #   PROPS: the trial's own -D switches in one argument ("" for a control: MODE tail then gives the baseline's session
 #          byte for byte, which is the proof that the jar routes as the baseline's did)
-#   environment: PAR how many run at once (default 3); CK where seed N's kept checkpoints are, with %s for N, if they
+#   environment: PAR how many run at once at most (default: as many as the machine has room for, tools/room.py; 3 with ROOM=off); CK where seed N's kept checkpoints are, with %s for N, if they
 #   are not at BASE/mb-sN/ck/at-repair (at-settle for MODE settle); JAVA;
 #   UNTIL=drawn ends each variant at its first drawing (-Dwe.stopAt=drawn; not with MODE tail, which begins after it,
 #   nor with MODE whole: the switch ends the pairs' own routings at their first drawing too, and the mainboard then
@@ -32,8 +32,8 @@
 # Started again it leaves the seeds that have a result. Read it with tools/trial_read.py BASE OUTDIR.
 # The baseline for it: SEED=N X=10g HEAT=8 WORKERS=8 tools/run_board.sh JAR BASE/mb-sN BOARD "PROPS" --checkpoints BASE/mb-sN/ck
 # --checkpoint-every 5 --checkpoint-keep-repair [--checkpoint-keep-settle] (a run of `whole` writes no checkpoints: its time is under the baseline's by what those cost).
-# Before it starts: PAR times the baseline's heap must fit the machine (free -g, ~/RUNS.md); with large pages a run
-# stands at its whole heap from the start.
+# Each seed starts when the machine has room for it. With ROOM=off PAR times the baseline's heap must fit the machine
+# (free -g, ~/RUNS.md).
 { # (read whole before it starts: an edit of this file during a run does not reach the run)
 T=$(dirname "$(readlink -f "$0")")
 [ $# -ge 6 ] || { sed -n 2,15p "$0"; exit 2; }
@@ -54,8 +54,9 @@ for s in "$@"; do
 done
 case ${STOP:-0} in *[!0-9.-]*) echo "trial.sh: STOP is a number of standard errors, not $STOP" >&2; exit 2 ;; esac
 N=$#
+[ "${ROOM:-}" = off ] && PAR=${PAR:-3}; PAR=${PAR:-$N}
 mkdir -p "$OUT"; OUT=$(readlink -f "$OUT"); cp "$JAR" "$OUT/trial.jar"; echo $$ > "$OUT/pid"; rm -f "$OUT/END" "$OUT/STOP"
-echo "$(date '+%F %T') start: jar $(sha256sum < "$OUT/trial.jar" | cut -c1-16), $MODE${UNTIL:+ until $UNTIL}${STOP:+, STOP=$STOP}, [$P], seeds $*, ${PAR:-3} at once; $(free -g | sed -n 2p | tr -s ' ')" >> "$OUT/log.txt"
+echo "$(date '+%F %T') start: jar $(sha256sum < "$OUT/trial.jar" | cut -c1-16), $MODE${UNTIL:+ until $UNTIL}${STOP:+, STOP=$STOP}, [$P], seeds $*, at most $PAR at once; $(free -g | sed -n 2p | tr -s ' ')" >> "$OUT/log.txt"
 one() { # seed
   local s=$1 o=$OUT/mb-s$1 b=$BASE/mb-s$1 n ck props heat workers x gc
   n=$(basename "$(ls "$b"/*.ses | grep -v tidied | head -1)" .ses)
@@ -92,9 +93,10 @@ ended() { # with STOP reached: the runs still going are ended, each with what it
 }
 for s in "$@"; do
   [ -s "$OUT/mb-s$s/result.txt" ] && ! grep -q "no result" "$OUT/mb-s$s/result.txt" && continue
-  while [ "$(jobs -rp | wc -l)" -ge "${PAR:-3}" ]; do wait -n; ended && break 2; done
+  while [ "$(jobs -rp | wc -l)" -ge "$PAR" ]; do wait -n; ended && break 2; done
   [ -f "$OUT/STOP" ] && { ended; break; }
   one "$s" &
+  sleep 0.5   # (they ask for room in the order given)
 done
 while [ -n "$(jobs -rp)" ]; do wait -n; ended && break; done
 wait

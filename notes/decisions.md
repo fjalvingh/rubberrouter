@@ -495,3 +495,4 @@ the day has the reasons and the measurements.
   KiCad 22 for 33), that `we.cutLine`'s share is likely and not proven, and that `SB15` is open more often: "Yes to both questions."
 - 2026-12-30, 10:44, **in the pairs' clean-up a crossed line of another net counts as 3 mm, not 10** (three tenths of its price, as while a pair is laid again; the 10 mm limit of 2026-12-26 stays). The user, "Yes", told that ETH_TRD0 without its neck is 1.1 mm longer and crosses one line more,
   so 11.1 mm worse by the old count, and that PCIE_MPU_TX keeps its neck either way (14 lines more). Committed with the mend on T68's branch, not on `main`.
+- 2026-12-30, 11:45, **a memory limit the user gives for a machine is for RubberRouter's processes together**, not for all that is in use there: "when I tell to use max 32GB it means the rubberrouter processes. The others can use the remainder."
