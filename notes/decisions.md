@@ -478,3 +478,5 @@ the day has the reasons and the measurements.
   18:33); the steps for testing are put to the user as a list.
 - 2026-12-29, **the seed's turn of the weighting is left out.** The user, asked at 21:45 with the gain (one variant in twenty of a set twice) and the price (a step that works is about 0.2 % a seed; the baseline's
   seeds 1 and up anew): "Leave it out". The router session was of the same mind. `tried.md`.
+- 2026-12-30, **the performance session stops after the trial baseline.** The user, to "Shall I commit the staged notes on my branch (journal, `state.md`, `todo.md`) and stop this session's work there?": "Yes". The baseline on `main` 1a6e702 is in (`state.md`); the single-run items stay parked (2026-12-29), the largest of them the repair rounds' legalising and drawing of the whole board for a few moved wires (20 % of a variant in rounds 4 to 8; the journal, 2026-12-30). T72 stays in `todo.md` as parked, for whoever takes it up.
+- 2026-12-30, **what a memory figure for a machine covers.** The user (to the router session, in pere's row of `~/RUNS.md`): "when I tell to use max 32GB it means the rubberrouter processes. The others can use the remainder."
