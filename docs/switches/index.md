@@ -152,11 +152,11 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.channelVias` | off | candidate | [routing](routing/index.md#we-pairs-channelvias) |
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
-| `we.pairs.leadsFree` | off | candidate | [routing](routing/index.md#we-pairs-leadsfree) |
-| `we.pairs.leadsWide` | off | candidate | [routing](routing/index.md#we-pairs-leadswide) |
+| `we.pairs.leadsFree` | on | default | [routing](routing/index.md#we-pairs-leadsfree) |
+| `we.pairs.leadsWide` | on | default | [routing](routing/index.md#we-pairs-leadswide) |
 | `we.pairs.moveVias` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-movevias) |
 | `we.pairs.shorten` | off | candidate | [routing](routing/index.md#we-pairs-shorten) |
-| `we.pairs.cleanup` | off | candidate | [routing](routing/index.md#we-pairs-cleanup) |
+| `we.pairs.cleanup` | on | default | [routing](routing/index.md#we-pairs-cleanup) |
 | `we.pairs.cleanup.slack` | 10 | knob | [routing](routing/index.md#we-pairs-cleanup) |
 | `we.pairs.neckPitch` | on | default | [routing](routing/index.md#we-pairs-neckpitch) |
 | `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
@@ -174,7 +174,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.startTurn` | -0.5 | knob | [routing](routing/index.md#we-pairs-startturn) |
 | `we.pairs.check` | on | default | [routing](routing/index.md#we-pairs-check) |
 | `we.pairs.fanExit` | 1.0 | knob | [routing](routing/index.md#we-pairs-fanexit) |
-| `we.pairs.fanTurn` | off | candidate | [routing](routing/index.md#we-pairs-fanturn) |
+| `we.pairs.fanTurn` | on | default | [routing](routing/index.md#we-pairs-fanturn) |
 | `we.pairs.wayOn` | on | default | [routing](routing/index.md#we-pairs-wayon) |
 | `we.pairs.turn` | off | candidate | [routing](routing/index.md#we-pairs-turn) |
 | `we.pairs.turnSide` | 6 | knob | [routing](routing/index.md#we-pairs-turn) |

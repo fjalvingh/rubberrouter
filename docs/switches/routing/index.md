@@ -35,12 +35,12 @@ that a later change can be measured against them again.
 | `we.pairs.channelVias` | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there ([see below](#we-pairs-channelvias)). |
 | `we.pairs.outward` | on | default | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
 | `we.pairs.portLeads` | on | default | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
-| `we.pairs.leadsFree` | off | candidate | With `pairs.others`: the leads from a pair's port to its pads do not pay for the other nets' lines they cross ([see below](#we-pairs-leadsfree)). |
-| `we.pairs.leadsWide` | off | candidate | With `pairs.neckNeeded`: the single traces from a pair's port to its pads take a rule area's narrow width only at a part where the pair was given a neck; elsewhere they have the pair's width. |
+| `we.pairs.leadsFree` | on | default | With `pairs.others`: the leads from a pair's port to its pads do not pay for the other nets' lines they cross ([see below](#we-pairs-leadsfree)). |
+| `we.pairs.leadsWide` | on | default | With `pairs.neckNeeded`: the single traces from a pair's port to its pads take a rule area's narrow width only at a part where the pair was given a neck; elsewhere they have the pair's width. |
 | `we.pairs.moveVias` | on | default | With `pairs.alone`: a pair not laid because one of the router's own vias to a plane left a gap too narrow is laid again with the vias to the planes kept off that gap ([see below](#we-pairs-movevias)). |
 | `we.pairs.takeBack` | off | candidate | With `pairs.neckNeeded`: when a pair is still not laid at the end of the pairs' stage, the necks that laid pairs were given for another pair's sake are taken back and the pairs laid once more; that laying is kept if it lays more pairs ([see below](#we-pairs-takeback)). |
 | `we.pairs.shorten` | off | candidate | With `pairs.alone`: a pair that came out far longer than the way between its ends is laid once more, with the pairs that stand in its short way, at a lower `pairs.others`; kept if it gains by length and lines crossed ([see below](#we-pairs-shorten)). |
-| `we.pairs.cleanup` | off | candidate | With `pairs.neckNeeded`: once the pairs are laid, each pair that was given a neck is laid once more by itself without it, the others standing; kept if it is laid so and is no worse ([see below](#we-pairs-cleanup)). |
+| `we.pairs.cleanup` | on | default | With `pairs.neckNeeded`: once the pairs are laid, each pair that was given a neck is laid once more by itself without it, the others standing; kept if it is laid so and is no worse ([see below](#we-pairs-cleanup)). |
 | `we.pairs.cleanup.slack` | 10 | knob | With `pairs.cleanup`: by how many mm a pair may come out worse with less neck and be kept so. A large figure leaves a neck only where the pair cannot be laid without it. |
 | `we.pairs.neckPitch` | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch, so both traces are narrow over the same stretch ([see below](#we-pairs-neckpitch)). |
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
@@ -59,7 +59,7 @@ that a later change can be measured against them again.
 | `we.pairs.turn` | off | candidate | With `pairs`: a trial. Where a fanned-in end's pads stand in the other order than the pair asks there, one lead goes round the other net's pad ([see below](#we-pairs-turn)). |
 | `we.pairs.turnSide` | 6 | knob | With `pairs.turn`: how many steps of 0.25 mm to either side of the line out of the middle of the two pads the turned end's place is looked for. |
 | `we.pairs.fanExit` | 1.0 | knob | With `pairs`: how far ahead of a fan-in place the way must be free for the wide trace, in its width (was 0.5; at 1.0 mainboard ETH_TRD0 no longer faces the 0.74 mm gap between two pins of the jack's next row). |
-| `we.pairs.fanTurn` | off | candidate | With `pairs`: a fan-in place whose way ahead is not free that far serves too where the pair can turn off at once: half that way ahead free, and to one side the whole of it ([see below](#we-pairs-fanturn)). |
+| `we.pairs.fanTurn` | on | default | With `pairs`: a fan-in place whose way ahead is not free that far serves too where the pair can turn off at once: half that way ahead free, and to one side the whole of it ([see below](#we-pairs-fanturn)). |
 | `we.pairs.check` | on | default | With `pairs`: a pair's copper as it will be drawn is measured against all other copper by the rules where it is (the custom rules, the classes) before the pair is kept; a pair that breaks one is left open and reported. |
 | `we.pairs.locals` | on | default | With `pairs`: the nets made for the routing of a pair (its wide net, the leads to its ports) are to the custom rules of the class and name of the net they stand for (mainboard: a pair's leads keep the pairs' 0.2 mm in the U1 escape area, where every other net may come to 0.15). |
 | `we.pairs.noTurnBack` | on | default | With `pairs`: a pair's route may not turn by more than 90 degrees at a via (the sharpest turn its two vias are spaced for), judged by the trace pulled taut through the route's gates; the search plans again without that via. |
@@ -479,7 +479,7 @@ to go. At half a width ahead (the first value), ETH_TRD0's place on the mainboar
 Ethernet jack's next row 0.85 mm ahead and the route could not leave. At a whole width the place is chosen
 past the row.
 
-<a id="we-pairs-fanturn"></a>**`pairs.fanTurn` (off, a trial): a pair that comes out before a wall may turn off there.** The width ahead that
+<a id="we-pairs-fanturn"></a>**`pairs.fanTurn` (on): a pair that comes out before a wall may turn off there.** The width ahead that
 `pairs.fanExit` asks is asked straight ahead. A connector with two rows of pins has a space between the rows: a pair may come out of
 its pins into it and turn along it at once, and needs no more than its own width there. The mainboard's ETH_TRD1 has its
 pins, the second and the third of a row, on such a space of 1.43 mm, where the pair needs 1.02; but ETH_TRD3 comes out of the row
@@ -487,7 +487,12 @@ across, and stood in the width ahead. So ETH_TRD1 met past the end of the row, o
 ground pin that stands there, and that pin had neither a trace nor a via left.
 
 With the switch such a place serves too where half that way is free ahead, and the whole of it to the left or to the right, at the
-wide trace's width. Of the places that serve, the one with the shortest leads is taken as before. Off until whole boards have been routed with it.
+wide trace's width. Of the places that serve, the one with the shortest leads is taken as before.
+
+Together with [`pairs.cleanup`](#we-pairs-cleanup), [`pairs.leadsFree`](#we-pairs-leadsfree) and
+[`pairs.leadsWide`](#we-pairs-leadswide) it leaves the mainboard's Ethernet pairs no trace at 0.1 mm, where they had 53.5 mm.
+Over five whole mainboards the four leave as many connections open as before (378 for 366 over 40 variants, within the
+noise; 18 for 22 by KiCad), and laying the pairs takes about 16 minutes longer. `-Dwe.pairs.fanTurn=false` is the way back.
 
 <a id="we-pairs-wayon"></a>**`pairs.wayOn` (on): a fan-in place must not be shut in.** `pairs.fanExit` looks one width ahead of the place
 where a fanned-in pair meets. Among the balls of an array that is not enough: a place between two columns of
@@ -738,7 +743,7 @@ changes: the bench boards are byte for byte the same with it, and Glasgow and ul
 !i lost a pair and stopped. In three runs of the whole mainboard with the two together it took the neck back each
 !i time and all nine pairs were laid. Without that switch no board tried gives it anything to do, so it stays a trial.
 
-<a id="we-pairs-cleanup"></a>**`pairs.cleanup` (off, a trial): a neck the pairs no longer need is taken off.**
+<a id="we-pairs-cleanup"></a>**`pairs.cleanup` (on): a neck the pairs no longer need is taken off.**
 A pair is given a neck at a part when a pair could not be laid there at its full width: the pair itself, and each pair
 that stood in its way ([`pairs.neckNeeded`](#we-pairs-neckneeded)). A neck once given holds over the part's whole pin
 field inside the rule area, and it stays when the next laying takes another way. So a finished board can show a pair
@@ -770,7 +775,7 @@ again even with nothing changed, and its neck looked needed when it was not.
 On a test board (three pairs through a channel 2.3 mm wide at a connector) the two necks given both come off and all
 three pairs are laid at full width. On the mainboard's nine pairs, laid by themselves, three had necks: two come off
 altogether (one pair so loses 7.5 mm of trace at 0.1 mm and 0.8 mm of length); the third loses them too and is then 6.8 mm longer, for 9.1 mm less trace at 0.1 mm on each
-side. Off until a whole board has been routed with it.
+side. What it did on whole boards: [`pairs.fanTurn`](#we-pairs-fanturn). `-Dwe.pairs.cleanup=false` is the way back.
 
 <a id="we-pairs-neckpitch"></a>**`pairs.neckPitch` (on): both traces of a pair are narrow over the same stretch.**
 In a neck's area the wide trace that stands for the pair is routed narrow only in the area's core, a band's depth inside
@@ -781,7 +786,7 @@ full width, 0.4 mm apart: on the mainboard 2.2 mm of ETH_TRD1 at the Ethernet ja
 the pair has its narrow pitch, the core and the move in and out, which is the same stretch for both. The band was
 routed at the pair's full width, so the room is there. `-Dwe.pairs.neckPitch=false` is the way back.
 
-<a id="we-pairs-leadsfree"></a>**`pairs.leadsFree` (off, a trial): the leads of a pair do not pay for the lines they cross.**
+<a id="we-pairs-leadsfree"></a>**`pairs.leadsFree` (on): the leads of a pair do not pay for the lines they cross.**
 While the pairs are laid first, every way pays for each line of another net it crosses
 ([`pairs.others`](#we-pairs-others)), so that a pair does not shut the other nets in. The two leads from a pair's
 port to its pads are routed in that same stage and pay the same. But a lead is a few millimetres among the pins of
@@ -793,10 +798,10 @@ in length has to be made up with bumps elsewhere.
 
 With the switch the leads are routed without that price; the pair itself pays as before. On the mainboard's pairs,
 laid by themselves, the loop round the pad is gone: one lead goes between the two rows of pads and the other under
-one pad, the pair is 3.5 mm shorter, and as many lines of the other nets cross each pair as without the switch. Off
-until a whole board has been routed with it.
+one pad, the pair is 3.5 mm shorter, and as many lines of the other nets cross each pair as without the switch.
+`-Dwe.pairs.leadsFree=false` is the way back.
 
-<a id="we-pairs-leadswide"></a>**`pairs.leadsWide` (off, a trial): the single traces of a pair are narrow only where the pair is.**
+<a id="we-pairs-leadswide"></a>**`pairs.leadsWide` (on): the single traces of a pair are narrow only where the pair is.**
 A pair that ends at a port has a single trace from each side of the port to its pad. For the routing each is a net
 of its own with the pair's rules, and so far it also took the pair's place in the rule areas: wherever it lay inside
 an area that lets the pair's class be narrow, it was drawn narrow, room or no room. On the mainboard one Ethernet
@@ -808,6 +813,7 @@ With the switch such a trace takes the area's width only at a part where the pai
 the pair is not laid there and gets its neck as any pair does, at the end where the single trace stayed open. The
 necks are given once more after the leads turned and the plane vias moved, for a pair lost by those. Only
 the width is its own: whatever else the area's rule says, the smaller clearance first, holds for it as for the pair.
+`-Dwe.pairs.leadsWide=false` is the way back.
 
 <a id="we-pairs-shorten"></a>**`pairs.shorten` (off, a trial): a pair that went far round is laid again.**
 While the pairs are laid first, [`pairs.others`](#we-pairs-others) makes them pay for each line of the other nets

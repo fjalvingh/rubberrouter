@@ -77,13 +77,13 @@ import to.etc.rr.util.Num;
  */
 public final class Router {
   /**
-   * T68 ({@code -Dwe.pairs.leadsFree}, off, a trial): while the pairs are laid first, the leads from a pair's port to
+   * T68 ({@code -Dwe.pairs.leadsFree}, the default since 2026-12-30, the user; {@code =false} is the way back): while the pairs are laid first, the leads from a pair's port to
    * its pads do not pay for the lines of the other nets they cross ({@code pairs.others}). That price keeps the long
    * way of a pair out of the other nets' way; a lead is a few millimetres among the pins of its own part, where every
    * way crosses the neighbours' lines, and the price there sends it round instead (the mainboard's ETH_TRD0 at J1601:
    * P's lead 10.9 mm round a pad where 3.8 mm between the two rows of pads would do).
    */
-  static final boolean LEADS_FREE = Boolean.getBoolean("we.pairs.leadsFree");
+  static final boolean LEADS_FREE = Boolean.parseBoolean(System.getProperty("we.pairs.leadsFree", "true"));
 
   /**
    * Settings of the raced variants: (search weighting, growth of the price of an over-full gate per

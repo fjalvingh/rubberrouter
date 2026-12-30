@@ -1184,14 +1184,14 @@ public final class PairNets {
   }
 
   /**
-   * T68 ({@code -Dwe.pairs.leadsWide}, off, a trial): the leads from a port to the pads of its side take a rule area's
+   * T68 ({@code -Dwe.pairs.leadsWide}, the default since 2026-12-30, the user; {@code =false} is the way back): the leads from a port to the pads of its side take a rule area's
    * narrow width only at a part where the pair was given a neck ({@link Board#pairNecks}); elsewhere they are routed
    * at the pair's own width, as the pair is; the rest of the area's rule, its clearance first, holds for them all the
    * same ({@link Locals#ownWidth}). A lead is a net of its own for the routing, and as a net of the pair's
    * class it was drawn at the area's width wherever it lay inside one: the mainboard's ETH_TRD0, which never needed
    * a neck, had 8 and 11 mm of its two traces at 0.1 mm, all of it leads.
    */
-  public static boolean LEADS_WIDE = Boolean.getBoolean("we.pairs.leadsWide"); // (not final: a test sets it)
+  public static boolean LEADS_WIDE = Boolean.parseBoolean(System.getProperty("we.pairs.leadsWide", "true")); // (not final: a test sets it)
 
   /** Whether the pair has a neck at the part these pads of its two nets belong to. */
   static boolean neckedAt(Board board, Pair pair, List<Pad> ps, List<Pad> ns) {
@@ -2023,12 +2023,12 @@ public final class PairNets {
 
   /**
    * T68: a fan-in place whose way ahead is not free as far as {@link #FAN_EXIT} serves too where the pair can turn off at
-   * once ({@code -Dwe.pairs.fanTurn=true}, off): half that way ahead free, and to the left or to the right the whole of it.
+   * once ({@code -Dwe.pairs.fanTurn}, the default since 2026-12-30, the user; {@code =false} is the way back): half that way ahead free, and to the left or to the right the whole of it.
    * The mainboard's ETH_TRD1 at J1603: out into the space between the connector's two rows, 1.43 mm wide where the
    * pair needs 1.02, but with ETH_TRD3 straight ahead; it met beyond the row's end instead, its two leads round the
    * ground pin there (2026-12-30).
    */
-  public static boolean FAN_TURN = Boolean.getBoolean("we.pairs.fanTurn"); // (not final: a test sets it)
+  public static boolean FAN_TURN = Boolean.parseBoolean(System.getProperty("we.pairs.fanTurn", "true")); // (not final: a test sets it)
 
   /** Whether the wide trace can turn off to a side right at a fan-in place ({@link #FAN_TURN}). */
   private static boolean turnsOff(

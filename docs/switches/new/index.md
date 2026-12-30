@@ -18,7 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.pairs.fanTurn`](../routing/index.md#we-pairs-fanturn) | off | candidate | A pair may come out of its pins before a wall where it can turn off at once: into the space between a connector's two rows. |
+| [`we.pairs.fanTurn`](../routing/index.md#we-pairs-fanturn) | on | default | A pair may come out of its pins before a wall where it can turn off at once: into the space between a connector's two rows. |
 
 ## 2026-12-29
 
@@ -58,11 +58,11 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.pairs.cleanup`](../routing/index.md#we-pairs-cleanup) | off | candidate | Once the pairs are laid, each pair that was given a neck is laid once more by itself without it; kept if it is laid so and is no worse. |
+| [`we.pairs.cleanup`](../routing/index.md#we-pairs-cleanup) | on | default | Once the pairs are laid, each pair that was given a neck is laid once more by itself without it; kept if it is laid so and is no worse. |
 | [`we.pairs.cleanup.slack`](../routing/index.md#we-pairs-cleanup) | 10 | knob | By how many mm a pair may come out worse with less neck and be kept so. |
 | [`we.pairs.neckPitch`](../routing/index.md#we-pairs-neckpitch) | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch: both traces narrow over the same stretch. |
-| [`we.pairs.leadsFree`](../routing/index.md#we-pairs-leadsfree) | off | candidate | The leads from a pair's port to its pads do not pay for the other nets' lines they cross. |
-| [`we.pairs.leadsWide`](../routing/index.md#we-pairs-leadswide) | off | candidate | The single traces from a pair's port to its pads are narrow only at a part where the pair was given a neck. |
+| [`we.pairs.leadsFree`](../routing/index.md#we-pairs-leadsfree) | on | default | The leads from a pair's port to its pads do not pay for the other nets' lines they cross. |
+| [`we.pairs.leadsWide`](../routing/index.md#we-pairs-leadswide) | on | default | The single traces from a pair's port to its pads are narrow only at a part where the pair was given a neck. |
 
 ## 2026-12-25
 
