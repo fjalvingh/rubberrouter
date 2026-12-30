@@ -740,13 +740,17 @@ reaching no farther than 2 widths of the pair from its own pads (the two traces 
 mainboard), then 4, then 8, and the shortest that is kept stays. A neck belongs at the very end of a pair, where the
 pins are; along its way through a part's field the pair is to have its full width.
 
-A laying is kept if the pair is laid, is not more than 10 mm worse by the router's own measure (its length, and the
-full price for each line of another net it crosses; `-Dwe.pairs.cleanup.slack` sets the 10 mm) and shuts in no more
+A laying is kept if the pair is laid, is not more than 10 mm worse (its length, and for each line of another net it
+crosses three tenths of the usual price, 3 mm on the mainboard; `-Dwe.pairs.cleanup.slack` sets the 10 mm) and shuts in no more
 balls. The limit is in millimetres and not a part of the pair's length, because what a longer way costs, delay and
 loss, goes by its millimetres: 10 mm is some 65 ps. A pair that cannot be laid with less
 neck keeps what it has, so no pair is lost. The pairs are taken in the board's order: of two that crowd at a
 connector, the first laid at its full width leaves the other its neck. The line on the pairs in the report says what
 was tried and what was kept.
+
+While a pair is laid again, the place its copper had is kept free of new vias to the planes. Those are placed before the
+pair is routed, and one of them took the place the pair had just left: the mainboard's ETH_TRD0 could then not be laid
+again even with nothing changed, and its neck looked needed when it was not.
 
 !i A pair laid again this way keeps from the other pairs' copper what the rule area lets it keep (on the
 !i mainboard 0.1 mm), where the first laying of all pairs together keeps its class's clearance (0.2 mm) between two

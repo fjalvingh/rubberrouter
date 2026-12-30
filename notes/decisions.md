@@ -493,3 +493,5 @@ the day has the reasons and the measurements.
   seeds 1 and up anew): "Leave it out". The router session was of the same mind. `tried.md`.
 - 2026-12-30, 09:20, **T97's last four are the default** (`we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`), the bench's reference recorded anew, merged into `main` and pushed; `we.repair.tightest` stays off. The user, given the five mainboards (366 open for 565,
   KiCad 22 for 33), that `we.cutLine`'s share is likely and not proven, and that `SB15` is open more often: "Yes to both questions."
+- 2026-12-30, 10:44, **in the pairs' clean-up a crossed line of another net counts as 3 mm, not 10** (three tenths of its price, as while a pair is laid again; the 10 mm limit of 2026-12-26 stays). The user, "Yes", told that ETH_TRD0 without its neck is 1.1 mm longer and crosses one line more,
+  so 11.1 mm worse by the old count, and that PCIE_MPU_TX keeps its neck either way (14 lines more). Committed with the mend on T68's branch, not on `main`.

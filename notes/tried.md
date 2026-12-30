@@ -318,3 +318,8 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
 - **Why:** the hard zone is the slow zone, and half of what makes it hard is the traces of the nets left out.
 - **Not tried:** the other nets' traces as fixed copper from a routed baseline.
 - Evidence: `runs/day29/zone` (`where.py`, `density.py`, `sub.sh`, `u1-s0`, `u1j-s0`; worktree `rr-1/.claude/worktrees/drifting-spinning-beaver`, not in git). The journal, 2026-12-29, 22:36 and the entry after.
+
+## The pairs (2026-12-30)
+
+- **The plane vias moved before a neck or a turn is tried** (T68, `we.pairs.viasFirst`): ETH_TRD2 is laid at once and at full width, but the lack of room at the jack goes on to ETH_TRD1 and ETH_TRD3; more narrow trace with it alone, with `cleanup` and with all three of T68's switches
+  (57.7, 33.3 and 20.9 mm for 53.5, 27.7 and 13.0). `rr-t68b/runs/viasFirst.patch`; the journal, 2026-12-30, 10:00.
