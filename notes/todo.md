@@ -116,9 +116,8 @@ Each is judged by runs on the old boards and the new.
 
 ### T57. The smaller hazards, as they are met
 
-- one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11);
-- the checkpoint's hand-mirrored locals (C16).
-- **Now:** C12, C14 and C18 are mended (2026-12-31, in `night-1231`, waits to be merged).
+- one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11): one of the three is the search's inner loop.
+- **Now:** C12, C14 and C18 are mended (2026-12-31, in `night-1231`, waits to be merged). C16 (the checkpoint's hand-mirrored locals): nothing is missing, ten runs gone on with ended as those left alone; to be run again when such a local is added.
 
 ### T58. A pass that spreads traces into free room
 
