@@ -129,6 +129,9 @@ public record PairTrouble(
       for (Diagnosis.Blocker b : o.blockers()) {
         if (b.kind() == Diagnosis.Kind.WIRE && b.net() != wide && b.net() != p.p() && b.net() != p.n()) {
           Pair q = pairOf(first, b.net());
+          if (q != null && q.name().equals(p.name())) {
+            continue; // (its own trace to its pads)
+          }
           others.add(q == null ? first.board.netNames.getOrDefault(b.net(), String.valueOf(b.net())) : q.name());
         }
       }
@@ -152,11 +155,17 @@ public record PairTrouble(
     return then.trim();
   }
 
-  /** The pair that {@code net} is of: one of its two nets, or the net it was routed as; null if none. */
+  /**
+   * The pair that {@code net} is of: one of its two nets, the net it was routed as, or one made for its traces from there to its
+   * pads ({@code PairNets.join}: the side's name with "(to a)" or "(to b)" after it); null if none.
+   */
   public static Pair pairOf(RoutingResult first, int net) {
+    String name = first.board.netNames.getOrDefault(net, "");
+    String side = name.endsWith(" (to a)") || name.endsWith(" (to b)") ? name.substring(0, name.length() - " (to a)".length()) : null;
     for (Pair q : first.board.pairs) {
       PairNets.Laid l = first.pairLaid.get(q.name());
-      if (net >= 0 && (q.p() == net || q.n() == net || l != null && l.net() == net)) {
+      if (net >= 0 && (q.p() == net || q.n() == net || l != null && l.net() == net)
+          || side != null && (side.equals(first.board.netNames.get(q.p())) || side.equals(first.board.netNames.get(q.n())))) {
         return q;
       }
     }

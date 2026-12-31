@@ -1685,7 +1685,8 @@ public final class PairsFirst {
       }
     }
     if (!where.isEmpty()) {
-      b.append("; open where: ").append(String.join("; ", where));
+      // (a net made for a side's trace to its pads is no net of the board: said as what it is)
+      b.append("; open where: ").append(String.join("; ", where).replace(" (to a)", " (at its pads)").replace(" (to b)", " (at its pads)"));
     }
     return b.toString();
   }
