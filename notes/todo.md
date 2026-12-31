@@ -100,7 +100,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** it exists about eight times (`Drc`, `Drc.Live`, `Check`, `Smooth`, `Teardrop`, `Relax`, `Peephole`),
   with different tolerances and models of a round pad (C8).
-- **Now:** the gaps of the checks (K2 to K5) are closed (2026-12-31, `../rr-t54`, branch `t54-gaps`, waits to be merged): a via's hole against the board's own holes, two very wide traces, and KiCad's own tolerance of half a micron in place of 1.1.
+- **Now:** the gaps of the checks (K2 to K5) are closed (2026-12-31, `../rr-t54`, in `night-1231`, waits to be merged): a via's hole against the board's own holes, two very wide traces, and KiCad's own tolerance of half a micron in place of 1.1.
 - **Next:** the one implementation itself: large, and no fault known that it would mend. Each of the eight is in a loop that was made fast for itself.
 
 ### T55. Switches read once a run, not at class load
@@ -118,7 +118,7 @@ Each is judged by runs on the old boards and the new.
 
 - one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11);
 - the checkpoint's hand-mirrored locals (C16).
-- **Now:** C12, C14 and C18 are mended (2026-12-31, branch `t54-gaps`, waits to be merged).
+- **Now:** C12, C14 and C18 are mended (2026-12-31, in `night-1231`, waits to be merged).
 
 ### T58. A pass that spreads traces into free room
 
