@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T103**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T104**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: T60**; T51 and T52 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
@@ -12,11 +12,11 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T18 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T18, T103 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T102 (the user, 2026-12-31), T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
-| [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
-| [5. Parked](#5-parked) | T8, T8b, T67, T10, T23, T59, T87 |
+| [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
+| [5. Parked](#5-parked) | T8, T8b, T64, T67, T10, T23, T59, T87 |
 
 ## 1. In order
 
@@ -43,7 +43,7 @@ Each is judged by runs on the old boards and the new.
 - **What:** the pairs, laid first and locked, take room the other connections need. `pairs.leaveWays` looks at the balls of grids only.
 - **Now:** counted anew (2026-12-30): cm5io has KiCad 12, 14, 14 open with the pairs and 2, 2, 2 without. No single pair is the cause: the three USB3 pairs together cost the most. With T68's four switches each seed has a laying of its own, all of 19 pairs, and **6, 7 and 19 open: which laying is drawn decides**, and the count of lines crossed does not tell the good from the bad.
   Tried and lost: a place kept free for each shut-in pin (`pairs.leavePads`, `tried.md`); a pair crossed by many lines laid again by itself (`archive/t60/makeWay.patch`).
-- **Next:** several layings of the pairs, each scored a few times by a short routing of the rest, the best kept: that is T64. The score holds on cm5io: the mean of five puts four stored layings in the order of the whole runs, but for the two best, which lie close together (2026-12-30, 20:26). After T72, as it costs time.
+- **Next:** T103, which may lay more of cm5io's pairs. Several layings, the best kept (T64), is parked (2026-12-31).
 - **Odds:** not known. Judge it on other boards too: cm5io is of the set never tuned on.
 - **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
   second place beside J7.
@@ -55,6 +55,13 @@ Each is judged by runs on the old boards and the new.
 - **Now:** `we.pours.join` (off, in `main`): such pads are cut out of the pour with their clearance, the rest is copper to end on; with it the trial of 2026-12-25 (an island's edge is judged where the trace comes in). On 2026-12-26 a draw, EN_EXT open in the lane beside C52-1. On today's `main` the nets round U10 are all joined in the small test.
 - **Next:** five whole mainboards with it, queued on chatelet behind T101's (`rr-t69c/runs/five`). Then the suite with it on and the bench. Left over: a trace that ends on a zone runs on to the zone's middle.
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50; `20-days-from-2026-12-26.md` 2026-12-26, 13:27 to 14:27, and 2026-12-31, 10:50 and 11:05.
+
+### T103. Pairs that cannot cross under a connector
+
+- **What:** cm5io lays 19 of its 32 pairs. Nine of the thirteen others have to get to the other side of the module's connector, and only two pairs fit between its rows.
+- **Now:** the router's own ground vias stand in a line there, 1.2 mm apart: 0.75 mm between them, where a pair with its clearances needs 0.767 (100 ohm) or 0.807 (90 ohm). So there is hardly a way for a pair under the connector, on the back.
+- **Next:** a trial that moves such a via a little farther out along its stub while the pairs are laid; then the other boards with pairs.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38.
 
 ### T18. Several traces in a gap that is exactly the rule
 
@@ -383,16 +390,6 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** km11g-big 6 to 9 % more with `padArcs` at 0.003 to 0.001. Find which variant is kept and why, and
   whether `padArcs` or the margin does it.
 
-### T64. The best of several layings of the pairs
-
-- **What:** on cm5io the laying of the pairs decides the end (9 to 51 open a variant). Lay them a few times, score each by a
-  short routing of the rest, go on with the best; pairs laid count first, the score only between layings with about as many.
-- **Now:** the score is found (what is open after five rounds and the settle, two to three minutes; it tells the bad layings on cm5io).
-  Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike, and **kintex-pcie has one too** (seeds 0, 1, 2 byte for byte, 36 of 38 pairs, 2026-12-30). So cm5io is the only board known that would gain.
-- **Next (the user, 2026-12-31):** first a test on every board with pairs: the short routing with the pairs and without them, side by side. If the difference tells cm5io from all the others, the layings are tried again by themselves, on such a board alone; no other board may
-  pay for it. If it does not, it becomes a switch, shown in the plugin too, and advised when the router stops with pairs not laid. The same test says what T8b could win on each board.
-- **See:** `notes/18-review-3.md` 2026-12-23, "can a bad laying of the pairs be told early"; the tool in `archive/eval-2026-11-17/day23/score`.
-
 ### T3. Later: `Stitch`'s count by equal copper cross-section
 
 - **What:** trace width x thickness against pi x drill x plating, from the stackup.
@@ -433,7 +430,14 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
 - **Now:** the stage-1 form gave nothing (`tried.md`); the stage-2 form (balls walled in by locked pairs: ulx3s,
   Glasgow's U8) is not begun.
 - **Why parked:** the mainboard about 0 and Glasgow at most about 8 to win, against about a week (2026-12-13). **Since then** cm5io: 6 to 19 open with its pairs locked and 2 without (2026-12-30), the case the user asked for on 2026-12-10 ("built only if locked pairs cost connections").
-- **Next:** the user brought it up again on 2026-12-31. What it could win on each board: T64's test. Then whether to build it.
+- **Parked again (the user, 2026-12-31)**, with T64's test: what the pairs cost the rest is not measurable on the mainboard, kintex-pcie and rp2040-devboard, 4 connections on Glasgow, 2 on ulx3s; the last two stop after their pairs by default.
+
+### T64. The best of several layings of the pairs
+
+- **What:** where the laying of the pairs decides the end (cm5io: 6 to 19 open), lay them a few times, score each by a short routing of the rest, go on with the best.
+- **Now:** the test of 2026-12-31 on six boards with pairs: cm5io can be told from the others by what the short routing leaves open per 100 connections (7.5; the others 0 to 3.6), so no other board would pay for it.
+- **Why parked (the user, 2026-12-31):** it lays no more pairs, only another nineteen of the 32; the router stops on such a board by default; and cm5io is the only board known that would gain. T103 goes for the cause instead.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:22; the tool in `archive/t64`.
 
 ### T67. A way out for a pair that cannot change layer
 
