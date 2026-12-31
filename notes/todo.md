@@ -51,17 +51,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T69. A pour on a trace layer as a target
 
-- **What:** neighbouring pins that stick 0.06 mm over the border of U10's two pours made the router leave both out; so U10-6 of EXT_5V stayed open, and
-  U10-5 was called unreachable though its pour joins it (MF5). T5 names the same place.
-- **Now:** `we.pours.join` (off, in `main`): such pads are cut out of the pour with their clearance, what is left is copper to end on. On the mainboard a draw and not a default as
-  it is: U10-6 is joined, but EXT_IN falls apart at C52 in two of three runs. The cause is found (a zone's edges are judged as ways out by a stub from its middle) and a trial behind
-  the switch judges the edge where the trace comes in (`Pad.island`); it costs a lane at the chip. `we.pours.overlap` (MF11, **the default since 2026-12-26**): a trace that only touches a zone of
-  its net gets a piece of its own width into it; verified by the reviewer.
-- **Next:** the two whole mainboards with `pours.join` and the trial are in (2026-12-26, `runs/day25/isle`; seed 4 stopped, the user): EXT_IN whole, EN_EXT left open at the lane beside
-  C52-1, the board level with the baseline. So the lane is next: what the island takes from the three signals there. A trace that
-  ends on a zone stops at its edge instead of running on to the zone's middle.
-  A pour drawn with a strip narrower than its least width counts as two pieces: mended with its test (set 1, 2026-12-28; R7).
-- **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
+- **What:** neighbouring pins that stick 0.06 mm over the border of U10's two pours make the router leave both pours out: U10-5 (EXT_IN) and U10-6 (EXT_5V) are called unreachable though their pour touches them. **8 of the 23 connections open on `main`'s five mainboards stand at U10** (2026-12-31).
+- **Now:** `we.pours.join` (off, in `main`): such pads are cut out of the pour with their clearance, the rest is copper to end on; with it the trial of 2026-12-25 (an island's edge is judged where the trace comes in). On 2026-12-26 a draw, EN_EXT open in the lane beside C52-1. On today's `main` the nets round U10 are all joined in the small test.
+- **Next:** five whole mainboards with it, queued on chatelet behind T101's (`rr-t69c/runs/five`). Then the suite with it on and the bench. Left over: a trace that ends on a zone runs on to the zone's middle.
+- **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50; `20-days-from-2026-12-26.md` 2026-12-26, 13:27 to 14:27, and 2026-12-31, 10:50 and 11:05.
 
 ### T18. Several traces in a gap that is exactly the rule
 
