@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2027-01-01
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | off | candidate | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
+
 ## 2026-12-31
 
 | Switch | Default | Status | What it does |
