@@ -24,6 +24,7 @@ gaps with nothing to spare (to-do item T18, "exact against the rule").
 | `we.grownBase` | on | default | Near the edge of a rule area, a gate's room, and what a drawn wire keeps from a vertex, are counted for the trace width the copper there was in fact grown for. See below. `board.Locals`, `PlanarMap.vBase`. |
 | <a id="we-grownsites"></a>`we.grownSites` | off | out | With `grownBase`: a via site's vertices carry the board's base width. PCBWorld unchanged, the mainboard's U1 subset worse (121 open per variant against 64). |
 | `we.atRule` | on | default | A passage exactly as wide as the rules ask takes its trace: the map, the capacity, the drawing and the routed vias at the rule itself. See below. `board.Rules`. |
+| `we.atRule.gates` | off | candidate | With `atRule`: several traces fit through a gap that is exactly their widths and clearances; the margin between them is not counted. |
 | <a id="we-atrule-open"></a>`we.atRule.open` | 0.0005 | knob | With `atRule`: by how much (mm) the map's copper is grown less than the rule. |
 
 ## <a id="we-cornercut"></a>Corners: `cornerCut`
@@ -65,6 +66,20 @@ km11g-big (4.8 open a variant against 4.4) and the mainboard (33.0 against 31.5,
 noise, the mainboard's variants a little more spread (its best and its worst variant both with `atRule`); the
 bench's ulx3s copy, which has no planes and never completes, 0.4 more open of 136. **On by default since
 2026-12-05**; `-Dwe.atRule=false` is the way back.
+
+### <a id="we-atrule-gates"></a>Several traces in such a gap: `atRule.gates`
+
+`atRule` takes the margin off at the copper on the two sides of a gap, not between the traces in it. For one trace that
+is all there is. Two traces of 0.1 mm with 0.1 mm clearance between balls that leave 0.5 mm were counted as 0.501 mm,
+with the margin once between them, and only one of them fitted; with n traces it is n - 1 times the margin. Such a fit is
+no rare chance: a grid of 1 mm with balls of 0.5 mm holds exactly two traces under rules of 0.1 and 0.1.
+
+With `atRule.gates` a trace is counted in a gap at its width and clearance by the rule itself. Only the counting changes.
+The drawing shares out whatever room a gap has, up to the whole margin, between the copper and all its traces, so two
+traces come as near as the rule only where there is no more room.
+
+Measured on a small board, one to five traces through one lane: each number fits the lane that is exactly the rule for it,
+and none fits one half a micrometre narrower. Off until it is judged on whole boards.
 
 ## <a id="we-grownbase"></a>Where the base width changes: `grownBase`
 

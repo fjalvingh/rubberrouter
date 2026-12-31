@@ -319,7 +319,7 @@ public final class Context {
     Rules rules = board.rules;
     Connection c = new Connection(id, np.net(), np.a(), np.b());
     c.airLen = Geo.hypot(a[0] - b[0], a[1] - b[1]);
-    c.weight = 1.0 + 2.0 * (rules.extra(np.net()) + rules.clearanceExtra(np.net())) / rules.pitch();
+    c.weight = 1.0 + 2.0 * (rules.extra(np.net()) + rules.clearanceExtra(np.net())) / rules.gatePitch();
     IntList on = new IntList();
     for (Layer l : layers) {
       if (board.traces(l.index, np.net())

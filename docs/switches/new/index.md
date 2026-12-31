@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.atRule.gates`](../map/index.md#we-atrule-gates) | off | candidate | Several traces fit through a gap that is exactly their widths and clearances: the margin between them is not counted. |
 | [`we.pairs.tune.low`](../routing/index.md#we-pairs-tune-low) | on | default | A pair's meander has low and long bumps and stands where the two lengths come apart, not one high bump on the first stretch with room. |
 
 ## 2026-12-30

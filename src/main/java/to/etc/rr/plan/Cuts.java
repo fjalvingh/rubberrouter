@@ -499,10 +499,10 @@ public final class Cuts {
   private static PlaceCap capacity(Layer layer, Coordinate q1, Coordinate q2, double len) {
     var pm = layer.pmap;
     if (pm.view == null) {
-      return new PlaceCap(len / pm.pitch + 1.0, null, null);
+      return new PlaceCap(len / pm.gatePitch + 1.0, null, null);
     }
     var place = pm.view.gate(new double[] {q1.x, q1.y}, new double[] {q2.x, q2.y}, pm.layer);
-    return new PlaceCap(pm.view.capacity(len, place, pm.pitch), pm.view.shares(place), pm.view);
+    return new PlaceCap(pm.view.capacity(len, place, pm.gatePitch), pm.view.shares(place), pm.view);
   }
 
   private static double[] nearest(Geometry g, double[] p) {
