@@ -85,7 +85,7 @@ public final class PairPicture {
           Pair q = PairTrouble.pairOf(laid, b.net());
           if (q == null) {
             by.add(b.net());
-          } else {
+          } else if (!q.name().equals(pair.name())) { // (its own trace to its pads is not in its way)
             by.add(q.p());
             by.add(q.n());
           }
