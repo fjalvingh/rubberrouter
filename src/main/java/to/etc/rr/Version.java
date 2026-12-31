@@ -6,7 +6,7 @@ import java.io.PrintStream;
 
 /** The version and home page. */
 public final class Version {
-  public static final String VERSION = "0.1.0";
+  public static final String VERSION = "0.2.0";
   public static final String HOME = "https://github.com/fjalvingh/rubberrouter";
 
   /** The commit the jar was built from ("... with changes" if the source had any), or "unknown". */

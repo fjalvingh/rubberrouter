@@ -59,6 +59,7 @@ The source code and the releases are on GitHub:
 - [Using the router](using/index.md): getting started, reading the result; and under it the KiCad plugin,
   the router's window, differential pairs, planes, ball-grid arrays and widths, the design rules, large boards,
   placing parts, and the reference of every option.
+- [What has changed](changes/index.md): the releases, and what is new in each.
 - [Routed boards](examples/index.md): pictures of real boards as the router leaves them, with their
   figures, among them a 484-ball BGA.
 - [Compared with Freerouting](comparison/index.md): fifteen boards routed by both programs, with what each leaves open, the

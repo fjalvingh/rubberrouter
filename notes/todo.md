@@ -317,11 +317,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 ### T89. The documentation's pictures, all drawn again
 
-- **What:** every picture of a routed board is replaced by a new one the next time its board is routed with the router as it then is (the user, 2026-12-31; no hurry). The present ones are of older states: pairs whose traces run past
-  their vias (until 2026-12-27), high meanders (until 2026-12-31), the Ethernet pairs from before T68.
-- **Next:** the mainboard's from the baseline that holds T51 and T101: `pcie-pairs.svg`, `eth-pairs.svg`, `mainboard.svg`, `mainboard-eth.svg`, `mainboard-pcie.svg`, and `sw-meander-round.svg` where the pairs' page uses it. The other boards' when they are routed whole.
-  Pictures of a switch's before and after stay as they are, but for a before that is no longer named as one. Then tell the user: the site is rebuilt by them.
-- **See:** the commands: `tools/pictures/README.md`; `20-days-from-2026-12-26.md`, "a pair's trace ran past its via".
+- **What:** every picture of a routed board is replaced by a new one the next time its board is routed with the router as it then is (the user, 2026-12-31).
+- **Now:** done for release 0.2.0: the mainboard (seed 2 of the baseline), km11g-big, pico-vga, ulx3s, the router's window, its settings, the plugin's routing and notes windows. Pictures of a switch's before and after stay as they are.
+- **Next:** what is left: the comparison's (`docs/comparison/`, with its figures: all boards routed again by `tools/compare.sh`), `gnd-plane.png`, `placing-routed.svg`.
+- **See:** `tools/pictures/README.md`.
 
 ### T90. The search's loop in Rust, measured against the Java
 

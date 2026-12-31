@@ -74,7 +74,7 @@ patch beside it): that is what stops the same experiment being run twice.
 
 ```
 ./gradlew fatJar
-JAR=build/libs/rr-0.1.0-all.jar
+JAR=build/libs/rr-0.2.0-all.jar
 java -cp $JAR to.etc.rr.bench.DumpRoute out/lily.json boards/lily58-pro.dsn --portfolio 1 --quiet
 java -cp $JAR to.etc.rr.bench.Run --write            # every board, the metrics, bench/results-run-java.md
 java -cp $JAR to.etc.rr.bench.Run --experiments      # the boards with one part of the method off at a time

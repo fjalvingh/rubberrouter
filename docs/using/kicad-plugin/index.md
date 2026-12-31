@@ -24,10 +24,10 @@ It needs Java 25 or later; the router itself comes with it.
 
 ## Installing
 
-!w Release 0.1.0 is for testing and experimenting only: check what the router lays with KiCad's design rule
+!w Release 0.2.0 is for testing and experimenting only: check what the router lays with KiCad's design rule
 !w check before a board is made.
 
-1. Download `rubberrouter-kicad-0.1.0.zip` from [the releases page](https://github.com/fjalvingh/rubberrouter/releases).
+1. Download `rubberrouter-kicad-0.2.0.zip` from [the releases page](https://github.com/fjalvingh/rubberrouter/releases).
 2. In KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip.
 
 The three buttons appear in the PCB editor. If they do not, choose **Tools → External Plugins → Refresh
@@ -110,7 +110,7 @@ your board. It asks whether to route and starts by itself unless you answer **No
 You see the traces take shape, how far each variant has got, and an estimate of the time left: on a large board,
 that is the difference between waiting and wondering.
 
-![The router's window halfway through a routing: the plugin opens it on your board and it starts by itself.](../router-window.png)
+![The router's window early in a routing, the traces still rough sketches of their way: the plugin opens it on your board and it starts by itself.](../router-window.png)
 
 When the routing is done (or you **Stop** it), it asks whether to bring the routing back:
 
@@ -128,7 +128,7 @@ Untick the window and the router runs in the background, its report scrolling by
 **Stop** ends it, and nothing changes on the board. At the end the plugin gives the router's verdict and offers
 **Import the traces**:
 
-![Routing unseen: the export, the router's progress and its report on a small board, two connections left open. "Import the traces" brings what was routed into the editor.](run.png)
+![Routing unseen: the export, the router's progress and its report on a small board, six connections left open. "Import the traces" brings what was routed into the editor.](run.png)
 
 - every connection routed and measured clean: import;
 - some connections open: import, and finish them by hand (the notes tell you where);
@@ -217,7 +217,7 @@ After the import the plugin opens a window with what the router said about its r
 
 Where there is nothing to look at, the window says so.
 
-![The notes of a small board: two connections left open where the via they need does not fit, one of them ticked off as done.](notes-window.png)
+![The notes of a small, very dense board. A USB pair could not be laid as a pair: its note says why, with a picture of the place beside it. What is only to know stands in groups of its own, ticked already.](notes-window.png)
 
 The window stays open beside the editor while you work:
 

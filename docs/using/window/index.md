@@ -8,7 +8,7 @@ menu:
 router as the command line, with a view of the board that changes as the routing goes: you see the traces find
 their way, the router's variants race each other, and the open connections go down.
 
-![The window when the routing is done: 244 of 244 connections routed in 32 seconds. A part (the mounting hole H1, top left) is selected, and the panel says what it is.](router-window-done.png)
+![The window when the routing is done: 248 of 248 connections routed in a minute. A part (the mounting hole H1, top left) is selected, and the panel says what it is.](router-window-done.png)
 
 [TOC hierarchy]
 
@@ -54,9 +54,9 @@ straighten out into proper traces, with rounded corners and teardrops.
 **Settings…** shows every setting with a line on what it does, in five tabs: Speed, Routing, Rules, Teardrops
 and View. The Rules tab also shows what was found in the board, and warns about what it does not give:
 
-![The Rules tab: the trace width, clearance and via taken from the DSN, in green, and a warning in orange that the copper-to-edge clearance is not in it (a DSN never carries it; the .kicad_pro beside it does).](settings-rules.png)
+![The Rules tab: in green what was found for this board, from the DSN and, for the copper-to-edge clearance, from the KiCad project beside it. Each value can be set by hand instead.](settings-rules.png)
 
-![The Speed tab: how many cores, how many variants raced, the seed, and "fast, not thorough".](settings-speed.png)
+![The Speed tab: how many cores, how many variants raced, the seed, "fast, not thorough", and how many variants are routed at once.](settings-speed.png)
 
 The settings are kept in `settings.json`: beside `settings.gradle` when run from the build, beside the
 installed program's `lib/` or jar, else in your configuration folder. The file is plain JSON and may be edited by
