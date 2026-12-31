@@ -500,6 +500,39 @@ class PairRoutingTest {
     assertPicture(t);
   }
 
+  /** A board without a KiCad project beside it gives its pairs no width, gap or skew limit: the picture is drawn all the same. */
+  @Test
+  void aPairWithoutAWidthOfItsOwnHasItsPicture() {
+    Board board = pairBoard(true, false);
+    var p = board.pairs.get(0);
+    board.pairs = new ArrayList<>(List.of(new to.etc.rr.board.Pair(p.name(), p.p(), p.n(), Double.NaN, Double.NaN, Double.NaN, Map.of())));
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    RoutingResult r = RouterTest.route(board, o);
+    assertTrue(r.stopped);
+    assertPicture(r.pairTroubles.get(0));
+  }
+
+  /** The words under the picture name pads of other nets: those are found, so that the picture can show which they are. */
+  @Test
+  void thePadsTheWordsNameAreShown() {
+    Board board = pairBoard(false, false);
+    int id = 1000;
+    for (String name : new String[] {"C1-1", "C1-2", "C1-12", "C2-1"}) {
+      board.pads.add(new to.etc.rr.board.Pad(++id, 7, board.pads.get(0).shape, name, Set.of(0)));
+    }
+    var pair = board.pairs.get(0);
+    assertEquals(List.of("C1-1"), told(board, pair, "C1-1 lies in the way out of J1-1 and J1-2."));
+    assertEquals(List.of("C1-2", "C2-1"), told(board, pair, "It has to pass on F.Cu between C2-1 and C1-2, at the pink arrow."));
+    assertEquals(List.of("C1-1", "C1-12"), told(board, pair, "beside C1-1/12."));
+    assertEquals(List.of(), told(board, pair, "No way was found that has room for it."));
+  }
+
+  private static List<String> told(Board board, to.etc.rr.board.Pair pair, String words) {
+    return to.etc.rr.viz.PairPicture.told(board, pair, words, 0.0, 0.0).stream().map(q -> q.name).toList();
+  }
+
   /** A pair that a rule keeps on one layer is told so first, with what would help; one that has a layer to go to is not. */
   @Test
   void aPairKeptOnOneLayerByARuleIsToldSo() {

@@ -58,19 +58,38 @@ public final class PairPicture {
   private static final String TIGHT = "#ff3fd0";
   private static final String WORDS = "#e8e4da";
 
+  /** The colour of a pad of another net that the words name. */
+  private static final String TOLD = "#d9a441";
+
   /** The colours of what is in the way, in their order: told apart, and all duller than the pair that was not laid. */
   private static final String[] THEIRS = {"#a06f3c", "#7d6a9e", "#94893f", "#96605a", "#4f857a", "#7f6f62"};
 
   /**
    * What is drawn, in both parts. {@code layer}: the trouble's (-1: none). {@code by}: the nets in the way, each with its colour (a
-   * pair's two have one). {@code zone}: the gap and the way on its layer, as wide as the pair. {@code body}: mm, the pair's width over both traces. {@code gate}: the gap without room, null if none.
+   * pair's two have one). {@code told}: the pads of other nets that the words under the picture name ({@link #told}). {@code zone}: the gap and the way on its layer, as wide as the pair. {@code body}: mm, the pair's width over both traces. {@code gate}: the gap without room, null if none.
    */
   private record Scene(
       Board board, RoutingResult laid, Pair pair, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open, int layer,
-      Map<Integer, String> by, double body, Gate gate, Geometry zone, boolean lead, String reason) {
+      Map<Integer, String> by, List<Pad> told, double body, Gate gate, Geometry zone, boolean lead, String reason) {
     /** Whether {@code shape} of {@code net} is drawn as in the way: any of a pair in the way, of another net only what lies on the gap or the way. */
     boolean blocks(int net, Geometry shape) {
       return by.containsKey(net) && (PairTrouble.pairOf(laid, net) != null || zone.intersects(shape));
+    }
+
+    Scene with(List<Pad> names) {
+      return new Scene(board, laid, pair, pads, named, open, layer, by, names, body, gate, zone, lead, reason);
+    }
+
+    /** What is shown of the pad {@code q} that the words name: itself, or where it is not on the trouble's layer the via that brings it there (itself if none). */
+    Pad shown(Pad q) {
+      if (layer >= 0 && !q.on(layer)) {
+        for (Pad v : laid.board.pads) {
+          if (v.boneOf == q.padId && v.on(layer)) {
+            return v;
+          }
+        }
+      }
+      return q;
     }
 
     /** Whether the wire lies on the trouble's layer (or that is not known). */
@@ -142,8 +161,11 @@ public final class PairPicture {
    * not laid, in the router's words. {@code layer} (-1: none), {@code x}, {@code y}: the place of the trouble.
    */
   public static String draw(
-      Board board, RoutingResult laid, Pair pair, int wide, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open,
+      Board board, RoutingResult laid, Pair asked, int wide, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open,
       boolean lead, String reason, int layer, double x, double y) {
+    // (without a KiCad project beside the board the pair has no width of its own: its traces are the net's, as PairNets.join takes them)
+    double each = Math.max(Math.max(board.rules.drawn(asked.p()), board.rules.drawn(asked.n())), Double.isNaN(asked.width()) ? 0.0 : asked.width());
+    Pair pair = new Pair(asked.name(), asked.p(), asked.n(), asked.gap(), each, asked.skew(), asked.areaGap());
     double body = 2.0 * pair.width() + (Double.isNaN(pair.gap()) ? board.rules.clearance(pair.p()) : pair.gap());
     Set<Integer> own = new LinkedHashSet<>(List.of(pair.p(), pair.n(), wide));
     Diagnosis.Tight tight = null;
@@ -193,7 +215,8 @@ public final class PairPicture {
         }
       }
     }
-    Scene s = new Scene(board, laid, pair, pads, named, open, layer, by, lead ? pair.width() : body, gate, org.locationtech.jts.operation.union.UnaryUnionOp.union(zone, GF), lead, reason);
+    Scene bare = new Scene(board, laid, pair, pads, named, open, layer, by, List.of(), lead ? pair.width() : body, gate, org.locationtech.jts.operation.union.UnaryUnionOp.union(zone, GF), lead, reason);
+    Scene s = bare.with(told(board, pair, String.join(" ", story(bare, colours.keySet())), x, y));
 
     Envelope whole = new Envelope(x, x, y, y);
     for (Pad q : pads) {
@@ -234,6 +257,30 @@ public final class PairPicture {
     }
     words(out, s, colours);
     return out.append("</svg>\n").toString();
+  }
+
+  /**
+   * The pads of other nets than the pair's that {@code words} name, in the board's order: "U1-A18", and "U1-A18/B18" for two of one part. Of
+   * several with one name the one nearest to ({@code x}, {@code y}).
+   */
+  public static List<Pad> told(Board board, Pair pair, String words, double x, double y) {
+    Set<String> names = new LinkedHashSet<>();
+    for (String word : words.split("[\\s,;:]+")) {
+      String w = word.endsWith(".") ? word.substring(0, word.length() - 1) : word;
+      names.add(w);
+      String[] of = w.split("/");
+      int cut = of.length == 0 ? -1 : of[0].lastIndexOf('-');
+      for (int i = 0; i < of.length && cut > 0; i++) {
+        names.add(i == 0 ? of[0] : of[0].substring(0, cut + 1) + of[i]);
+      }
+    }
+    Map<String, Pad> out = new LinkedHashMap<>();
+    for (Pad q : board.pads) {
+      if (q.name != null && !q.isVia && q.boneOf < 0 && q.netId != pair.p() && q.netId != pair.n() && names.contains(q.name)) {
+        out.merge(q.name, q, (a, b) -> Math.hypot(b.centre()[0] - x, b.centre()[1] - y) < Math.hypot(a.centre()[0] - x, a.centre()[1] - y) ? b : a);
+      }
+    }
+    return List.copyOf(out.values());
   }
 
   // ---- the two parts ----
@@ -291,6 +338,9 @@ public final class PairPicture {
       shape(out, p, window, q.shape, q.netId == s.pair().p() ? P : N, 1.0);
       clear.add(q.shape);
     }
+    for (Pad q : s.told()) {
+      clear.add(s.shown(q).shape);
+    }
     List<Geometry> way = way(out, s, p, (s.lead() ? 0.35 : 0.8) * s.body(), true);
     clear.addAll(way);
     List<Envelope> taken = new ArrayList<>();
@@ -317,6 +367,7 @@ public final class PairPicture {
       double[] a = s.named().get(0).centre();
       double[] b = s.named().get(s.named().size() - 1).centre();
       dashed(out, p, a[0], a[1], b[0], b[1], TIGHT, 2.5);
+      clear.add(piece(a, b).buffer(6.0 / p.scale()));
       label(out, p, new Coordinate((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0), "the pair cannot start here", TIGHT, taken, clear, 15.0);
     }
     // the names, the most telling first: they have the first choice of a place
@@ -358,6 +409,13 @@ public final class PairPicture {
         label(out, p, c, q.name, q.netId == s.pair().p() ? P : N, taken, clear, 14.0);
       }
     }
+    for (Pad q : s.told()) {
+      Pad drawn = s.shown(q);
+      Coordinate c = drawn.shape.getCentroid().getCoordinate();
+      if (p.holds(c.x, c.y)) {
+        label(out, p, c, drawn == q ? q.name : "via of " + q.name, TOLD, taken, clear, 14.0);
+      }
+    }
   }
 
   /** The board, its pads and the traces that do not matter here, all grey; in the close view only those on the trouble's layer. */
@@ -387,6 +445,9 @@ public final class PairPicture {
       if (q.netId != s.pair().p() && q.netId != s.pair().n() && (p.side() == SMALL || s.layer() < 0 || q.on(s.layer()))) {
         shape(out, p, window, q.shape, GREY, 0.55);
       }
+    }
+    for (Pad q : s.told()) {
+      shape(out, p, window, s.shown(q).shape, TOLD, p.side() == SMALL ? 0.8 : 1.0);
     }
     if (p.side() == SMALL) {
       for (Pad q : s.pads()) {
@@ -854,6 +915,10 @@ public final class PairPicture {
         }
       }
       y = said(out, x, y, "already laid, and in its way");
+    }
+    if (!s.told().isEmpty()) {
+      rect(out, x, y - 11.0, 12.0, 12.0, TOLD, null);
+      y = said(out, x, y, s.told().size() == 1 ? "the other pad named above" : "the other pads named above");
     }
     rect(out, x, y - 9.0, 26.0, 8.0, "#565b56", null);
     said(out, x, y, "all other pads and traces" + (here == null ? "" : " (large: on " + here + " only)"));
