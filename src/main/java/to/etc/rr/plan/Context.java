@@ -350,6 +350,9 @@ public final class Context {
   /** The joins that have been made connections, in the order they were. */
   public Set<Integer> joined = new LinkedHashSet<>();
 
+  /** The pairs routed as one wide net each ({@link PairNets#join}); empty where none are. */
+  public List<PairNets.Fat> fats = List.of();
+
   /**
    * Sets ids aside for {@code pairs}, after those of the connections: to be called before anything
    * is routed. A pair whose two pads share no layer that carries traces is left out.
@@ -442,6 +445,7 @@ public final class Context {
     c.given = given;
     c.joins = joins;
     c.joined = new LinkedHashSet<>(joined);
+    c.fats = fats;
     c.trail = null; // (a copy records nothing of what went in before it)
     c.alone = alone;
     c.checkpoint = checkpoint;

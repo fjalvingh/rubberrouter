@@ -4335,6 +4335,41 @@ public final class PairNets {
     return len < 1e-12 ? new double[] {0, 0} : new double[] {-dy / len, dx / len};
   }
 
+  /**
+   * The pairs whose wide net is routed from end to end, but so that {@link #split} leaves them open: P and N would
+   * cross at an end, or the pieces do not join up. By the lines as drawn, before they are split.
+   */
+  public static List<Pair> refused(
+      List<Fat> fats, Set<Integer> openNets, Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer, List<Pad> vias) {
+    List<Pair> out = new ArrayList<>();
+    for (Fat f : fats) {
+      if (openNets.contains(f.net())) {
+        continue;
+      }
+      List<Integer> mine = new ArrayList<>();
+      for (var e : wireNet.entrySet()) {
+        if (e.getValue() == f.net() && lines.containsKey(e.getKey())) {
+          mine.add(e.getKey());
+        }
+      }
+      if (mine.isEmpty()) {
+        continue; // (an end no trace can leave: counted as open by the routing)
+      }
+      List<Pad> its = new ArrayList<>();
+      for (Pad v : vias) {
+        if (v.netId == f.net()) {
+          its.add(v);
+        }
+      }
+      Chain c = chain(f, mine, lines, wireLayer, its);
+      if (c == null || c.pLeft() == 0) {
+        out.add(f.pair());
+      }
+    }
+    return out;
+  }
+
   /** The pieces of a pair's route put in order from end a (or b) to the other; null if they do not join up. */
   static Chain chain(Fat f, List<Integer> wires, Map<Integer, List<double[]>> polylines, Map<Integer, Integer> wireLayer, List<Pad> vias) {
     List<Integer> rest = new ArrayList<>(wires);
