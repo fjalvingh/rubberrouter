@@ -408,7 +408,7 @@ public final class Checkpoint {
         Plain.Out out = new Plain.Out(data);
         List<List<Sites.LogEntry>> logs = new ArrayList<>();
         for (Layer layer : ctx.layers) {
-          logs.add(Sites.log(layer.pmap));
+          logs.add(Sites.done(Sites.log(layer.pmap))); // (only ever done again)
         }
         out.write(logs);
         out.write(ctx.snapshot());
@@ -648,7 +648,7 @@ public final class Checkpoint {
    * not the map's own (the free space, the view, the others' lines, what is attached to it) not.
    */
   private static final Set<String> NOT_TABLES =
-      Set.of("freeSpace", "cornersOf", "outlines", "spots", "tris", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "freeSlots", "sites", "siteOfVertex");
+      Set.of("freeSpace", "cornersOf", "outlines", "spots", "tris", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "logForgotten", "freeSlots", "sites", "siteOfVertex");
 
   private static List<java.lang.reflect.Field> tableFields() {
     List<java.lang.reflect.Field> out = new ArrayList<>();

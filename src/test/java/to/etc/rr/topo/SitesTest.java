@@ -1046,6 +1046,39 @@ class SitesTest {
     assertEquals(fingerprint(third), fingerprint(mine));
   }
 
+  /** What nothing goes back before any more is kept in short: it can still be done again, and undone no further. */
+  @Test
+  void aForgottenLogIsStillDoneAgain() {
+    Board board = TestBoards.gridBoard(6, 10.0, 3, 1.0);
+    PlanarMap theirs = gridMap(board);
+    TopoState state = busyState(theirs, PAIRS);
+    List<Integer> pads = new ArrayList<>();
+    for (int t : roomyTriangles(theirs, 10, 4)) {
+      if (t < theirs.numTriangles && Sites.room(theirs, t, Sites.incentre(theirs, t)) > 0.3) {
+        Site made = Sites.create(theirs, state, t, Sites.incentre(theirs, t));
+        if (made != null) {
+          pads.add(made.pad);
+        }
+      }
+    }
+    int half = Sites.log(theirs).size() / 2;
+    PlanarMap there = gridMap(board);
+    Sites.replay(there, Sites.log(theirs).subList(0, half));
+    Sites.forget(theirs, half);
+    assertTrue(Sites.log(theirs).subList(0, half).stream().noneMatch(e -> e instanceof Sites.FlipEntry || e instanceof Sites.SiteEntry));
+    assertTrue(Sites.log(theirs).subList(half, Sites.log(theirs).size()).stream().anyMatch(e -> e instanceof Sites.FlipEntry));
+    PlanarMap mine = gridMap(board);
+    Sites.replay(mine, Sites.log(theirs));
+    assertEquals(fingerprint(theirs), fingerprint(mine));
+    Sites.rewind(mine, half); // (another copy has done them itself, and can undo them)
+    assertEquals(fingerprint(there), fingerprint(mine));
+    PlanarMap copy = theirs.copy();
+    Sites.rewind(theirs, half);
+    assertEquals(fingerprint(there), fingerprint(theirs));
+    assertThrows(IllegalStateException.class, () -> Sites.rewind(theirs, half - 1));
+    assertThrows(IllegalStateException.class, () -> Sites.rewind(copy, half - 1));
+  }
+
   /**
    * A search reports what it reached on the way, and another search can start from such a
    * point, as from a via. The way back costs what the way there did.

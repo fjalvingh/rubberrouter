@@ -2918,7 +2918,7 @@ public final class Router {
     for (Layer layer : ctx.layers) {
       k.caps.add(layer.state.cap.clone());
       k.hists.add(layer.state.hist.clone());
-      k.logs.add(List.copyOf(Sites.log(layer.pmap)));
+      k.logs.add(List.copyOf(Sites.done(Sites.log(layer.pmap)))); // (only ever done again)
     }
     k.pres = ctx.params.presFac;
     k.flags = new LinkedHashMap<>();
