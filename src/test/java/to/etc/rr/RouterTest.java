@@ -2609,6 +2609,29 @@ class RouterTest {
   }
 
   /**
+   * Two pads of a plane net close together, far from the plane: the router lays a bridge between them, a pad of its own
+   * to it, and joins them by traces. The bridge has no plane within reach either, but is joined as they are: it is not
+   * said to be left (cm5io's +5v at Module1, 2026-12-31).
+   */
+  @Test
+  void aBridgeBetweenPlanePadsJoinedByATraceIsNotLeft() {
+    Board board = Board.rectangle(40, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+    Set<Integer> front = Set.of(0);
+    board.pads.add(Pad.rect(0, 30, 10, 1.0, 1.4, 0, 0, "A", front));
+    board.pads.add(Pad.rect(1, 8, 10, 1.0, 1.4, 0, 0, "B", front));
+    board.pads.add(Pad.rect(2, 8, 11.7, 1.0, 1.4, 0, 0, "C", front));
+    board.pads.add(Pad.rect(3, 5, 16, 1.0, 1.0, 1, 0, "", front));
+    board.pads.add(Pad.rect(4, 35, 16, 1.0, 1.0, 1, 0, "", front));
+    board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(21, 1, 39, 19))));
+    RoutingResult result = route(board);
+    assertEquals(List.of(), result.unrouted);
+    assertTrue(result.board.pads.stream().anyMatch(p -> "bridge".equals(p.name)), "no bridge between B and C");
+    assertEquals(List.of(), result.stats.planeLeft);
+    assertEquals(List.of(), result.why);
+  }
+
+  /**
    * The one place for a pad's via lies where a trace would run straight past the pad (the pad is
    * at the board's edge, the plane begins at its other side, and the trace's pads are in line just
    * beyond that). The via is put

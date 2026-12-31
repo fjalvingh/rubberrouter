@@ -556,6 +556,7 @@ public final class Router {
     }
     // a pad no trace can leave, joined by a straight trace to one of its net beside it (-Dwe.bridge=false off)
     List<Exits.Bridge> bridged = List.of();
+    Set<Integer> bridgePads = new HashSet<>(); // (the bridges as pads of the routed board: no pads of the board itself)
     if (Exits.BRIDGE && (!d.buried().isEmpty() || Exits.BRIDGE_MERGED)) {
       bridged = d.buried().isEmpty() ? new ArrayList<>() : new ArrayList<>(Exits.bridges(board, d.buried()));
       if (Exits.BRIDGE_MERGED) { // pads of a net whose grown shapes meet, though a trace can leave them
@@ -577,6 +578,7 @@ public final class Router {
           org.locationtech.jts.geom.Polygon shape =
               g instanceof org.locationtech.jts.geom.Polygon poly ? poly : (org.locationtech.jts.geom.Polygon) g.convexHull();
           bb.pads.add(new Pad(++id, br.net(), shape, "bridge", new java.util.LinkedHashSet<>(List.of(br.layer()))));
+          bridgePads.add(id);
         }
         board = bb;
         layers = layers(board, workers, a.maps);
@@ -1068,7 +1070,8 @@ public final class Router {
       }
       Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined);
       planed = f.vias();
-      unplaned = f.left();
+      // (a bridge lies on two pads of the board, and is joined as they are: if they are not, they are told of themselves)
+      unplaned = f.left().stream().filter(p -> !bridgePads.contains(p.padId)).toList();
       // (a pad with no place on the empty board: what was in its way there is why, not the traces)
       Map<Integer, Diagnosis.Open> first = new HashMap<>();
       for (Diagnosis.Open o : whyFirst) {
@@ -1076,7 +1079,9 @@ public final class Router {
       }
       whyPlane = new ArrayList<>();
       for (Diagnosis.Open o : f.why()) {
-        whyPlane.add(first.getOrDefault(o.src(), o));
+        if (!bridgePads.contains(o.src())) {
+          whyPlane.add(first.getOrDefault(o.src(), o));
+        }
       }
       List<Pad> pads = new ArrayList<>(work.pads);
       pads.addAll(planed);
