@@ -194,7 +194,8 @@ public final class TopoState {
   /**
    * The load on a gate, from the wires on it: every run of neighbours of one net counts once, as
    * its widest wire. A run at an end of the gate that is a via of its own net counts nothing: there
-   * it is the via's copper, inside the room the via keeps clear.
+   * it is the via's copper, inside the room the via keeps clear. A wide wire beside a corner of a pad
+   * it ends on keeps its extra width from the gate's other side only ({@link #spared}).
    */
   public double tally(int edgeId) {
     IntList row = gateOrder.get(edgeId);
@@ -222,15 +223,14 @@ public final class TopoState {
         runs.set(0, 0.0);
       }
     }
-    if (OWN_END > 0.0 && !runs.isEmpty() && map.edgeKind[edgeId] == PlanarMap.GATE) { // (T106's trial: a trace beside a pad of its own net keeps no clearance from it)
-      int[] nets = map.vertexNets();
-      int u = map.edgeU(edgeId);
-      int v = map.edgeVv(edgeId);
-      if (!vias.containsKey(u) && nets[u] >= 0 && nets[u] == netOf(row.get(0))) {
-        runs.set(0, Math.max(0.0, runs.get(0) - OWN_END));
+    if (!runs.isEmpty()) {
+      double u = spared(edgeId, row.get(0), map.edgeU(edgeId));
+      if (u > 0.0) {
+        runs.set(0, Math.max(0.0, runs.get(0) - u));
       }
-      if (!vias.containsKey(v) && nets[v] >= 0 && nets[v] == netOf(row.at(-1))) {
-        runs.set(runs.size() - 1, Math.max(0.0, runs.get(runs.size() - 1) - OWN_END));
+      double v = spared(edgeId, row.at(-1), map.edgeVv(edgeId));
+      if (v > 0.0) {
+        runs.set(runs.size() - 1, Math.max(0.0, runs.get(runs.size() - 1) - v));
       }
     }
     double sum = 0.0;
@@ -240,8 +240,42 @@ public final class TopoState {
     return sum;
   }
 
-  /** T106's trial: base wires, what a trace beside a pad of its own net is counted less. */
-  static final double OWN_END = Double.parseDouble(System.getProperty("t106.credit", "0"));
+  /**
+   * What wire {@code w}, the outermost on its side of the gate, needs less of it because the gate's
+   * end {@code v} is a corner of a pad the wire ends on. The map's copper is grown for a trace of
+   * the base width; a wider one keeps the half of its extra width besides from every corner, but
+   * not from its own pad's ({@code Relax.keep}: it is not held away from them). Counted in full it
+   * closed gaps that had room (T106: three pairs fit between two rows of pins, and the third was
+   * refused because the second ended on the pins at the gap's edge). A trace of the base width is
+   * spared nothing. At a via of its net the whole run counts nothing ({@link #tally}).
+   */
+  double spared(int edgeId, int w, int v) {
+    double full = weight.getOrDefault(w, 1.0);
+    if (full <= 1.0 || map.edgeKind[edgeId] != PlanarMap.GATE) {
+      return 0.0;
+    }
+    return spared(map.on(edgeId, full, netOf(w)), endsAt(w, v));
+  }
+
+  /** {@link #spared(int, int, int)} for a wire that puts {@code on} on the gate; {@code own}: the corner is its own pad's. */
+  static double spared(double on, boolean own) {
+    return own && on > 1.0 ? (on - 1.0) / 2.0 : 0.0;
+  }
+
+  /** Whether vertex {@code v} is a corner of a pad of the board that the wire starts or ends on. */
+  private boolean endsAt(int w, int v) {
+    List<Step> path = wirePath.get(w);
+    return path != null
+        && !path.isEmpty()
+        && (map.cornerOf(map.edgeOwner[path.get(0).edge()], v)
+            || map.cornerOf(map.edgeOwner[path.get(path.size() - 1).edge()], v));
+  }
+
+  /** Whether the wire at place {@code i} of the gate is an outermost one that is spared something there. */
+  private boolean sparedAt(int edgeId, IntList row, int i) {
+    return i == 0 && !row.isEmpty() && spared(edgeId, row.get(0), map.edgeU(edgeId)) > 0.0
+        || i == row.size() - 1 && i >= 0 && spared(edgeId, row.at(-1), map.edgeVv(edgeId)) > 0.0;
+  }
 
   /**
    * What the first {@code cnt} wires of an edge, counted from its end {@code a}, will put on a gate from that corner to a new
@@ -257,6 +291,7 @@ public final class TopoState {
     int own = at == null ? -1 : at.net;
     double sum = 0.0;
     double run = 0.0;
+    double less = 0.0;
     int last = -1;
     boolean first = true;
     boolean mine = net >= 0 && map.vertexNets()[a] == net;
@@ -264,11 +299,14 @@ public final class TopoState {
       int w = row.get(fromU ? i : n - 1 - i);
       int its = netOf(w);
       if (i > 0 && (its < 0 || its != last)) {
-        sum += first && own >= 0 && own == last ? 0.0 : run;
+        sum += first && own >= 0 && own == last ? 0.0 : first ? Math.max(0.0, run - less) : run;
         first = false;
         run = 0.0;
       }
       run = Math.max(run, map.on(edgeId, weight.get(w), its));
+      if (i == 0) {
+        less = spared(edgeId, w, a);
+      }
       last = its;
       mine &= its == net;
     }
@@ -276,7 +314,7 @@ public final class TopoState {
       return -1.0;
     }
     if (!(net >= 0 && last == net) && !(first && own >= 0 && own == last)) {
-      sum += run; // (the run beside the via)
+      sum += first ? Math.max(0.0, run - less) : run; // (the run beside the via)
     }
     return sum;
   }
@@ -432,6 +470,7 @@ public final class TopoState {
     if (mine >= 0) {
       byNet.computeIfAbsent(mine, k -> new TreeSet<>()).add(wireId);
     }
+    wirePath.put(wireId, new ArrayList<>(steps)); // (first: a gate's tally asks where its wires end)
     // Slots come from one pre-insertion snapshot; gates are distinct, so the inserts are
     // independent of each other.
     Map<Integer, Site> vias = map.siteOfVertex;
@@ -439,6 +478,8 @@ public final class TopoState {
       int edgeId = s.edge();
       int slot = s.slot();
       IntList row = gateOrder.get(edgeId);
+      // (the wire it takes the place of beside a corner: what that was spared there it is no longer)
+      boolean wasSpared = slot == 0 && sparedAt(edgeId, row, 0) || slot == row.size() && sparedAt(edgeId, row, slot - 1);
       row.insert(slot, wireId);
       map.roomGoneAt(edgeId);
       map.roomGone(s.tri());
@@ -447,10 +488,12 @@ public final class TopoState {
       // splits theirs in two (`remove` has the converse); at a via, the via decides.
       int a = slot > 0 ? netOf(row.get(slot - 1)) : -1;
       int b = slot + 1 < row.size() ? netOf(row.get(slot + 1)) : -1;
-      if (OWN_END > 0.0 || (mine >= 0 && (a == mine || b == mine))
+      if ((mine >= 0 && (a == mine || b == mine))
           || (a >= 0 && a == b)
           || (!vias.isEmpty()
-              && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))) {
+              && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))
+          || wasSpared
+          || sparedAt(edgeId, row, slot)) {
         load[edgeId] = tally(edgeId);
       } else {
         load[edgeId] += map.on(edgeId, w, mine);
@@ -460,7 +503,6 @@ public final class TopoState {
         corner[3 * s.tri() + s.corner()]++;
       }
     }
-    wirePath.put(wireId, new ArrayList<>(steps));
   }
 
   /**
@@ -553,7 +595,16 @@ public final class TopoState {
     }
     double w = weight.get(wireId);
     Map<Integer, Site> vias = map.siteOfVertex;
-    for (Step s : wirePath.remove(wireId)) {
+    List<Step> path = wirePath.get(wireId);
+    boolean[] spared = new boolean[path.size()]; // (while its path and its weight are still known)
+    for (int k = 0; k < spared.length; k++) {
+      IntList row = gateOrder.get(path.get(k).edge());
+      spared[k] = w > 1.0 && sparedAt(path.get(k).edge(), row, row.index(wireId));
+    }
+    wirePath.remove(wireId);
+    int k = 0;
+    for (Step s : path) {
+      boolean wasSpared = spared[k++];
       int edgeId = s.edge();
       IntList row = gateOrder.get(edgeId);
       int i = row.index(wireId);
@@ -567,10 +618,13 @@ public final class TopoState {
       int b = i < row.size() ? netOf(row.get(i)) : -1;
       if (row.isEmpty()) {
         load[edgeId] = 0.0;
-      } else if (OWN_END > 0.0 || (mine >= 0 && (a == mine || b == mine))
+      } else if ((mine >= 0 && (a == mine || b == mine))
           || (a >= 0 && a == b)
           || (!vias.isEmpty()
-              && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))) {
+              && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))
+          || wasSpared
+          || i == 0 && sparedAt(edgeId, row, 0)
+          || i == row.size() && sparedAt(edgeId, row, i - 1)) {
         load[edgeId] = tally(edgeId);
       } else {
         load[edgeId] -= map.on(edgeId, w, mine);

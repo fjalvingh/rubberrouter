@@ -312,6 +312,9 @@ public final class Kernel {
     public double[] seedY = new double[0];
     public int dstPad;
 
+    /** The one pad the search starts from; -1: it starts from none, or from several. */
+    public int srcPad = -1;
+
     /** Per edge, or null: no penalty. */
     public double[] penalty;
 
@@ -529,6 +532,7 @@ public final class Kernel {
     final double fcell = q.fcell;
     final double bound = q.bound;
     final int dstPad = q.dstPad;
+    final int srcPad = q.srcPad;
     final double[] g = w.g;
     final int[] parent = w.parent;
     final byte[] parentTr = w.parentTr;
@@ -690,6 +694,12 @@ public final class Kernel {
         } else {
           c += dear * step;
           double over = load[b] + (share == null ? weight : weight * share[mix[b]]) - cap[b];
+          if (over > 1e-9 && weight > 1.0 && vertexNet != null && kind[b] == 0) {
+            // (beside a corner of the pad it ends on a wide wire keeps less: TopoState.spared)
+            boolean there = pb == 0 && vertexNet[edgeV[2 * b]] == net && (m.cornerOf(srcPad, edgeV[2 * b]) || m.cornerOf(dstPad, edgeV[2 * b]))
+                || pb == nb && vertexNet[edgeV[2 * b + 1]] == net && (m.cornerOf(srcPad, edgeV[2 * b + 1]) || m.cornerOf(dstPad, edgeV[2 * b + 1]));
+            over -= TopoState.spared(share == null ? weight : weight * share[mix[b]], there);
+          }
           if (over > 1e-9
               && (nb > 0 || nxt >= 0)
               // (alone between two pads of its net it keeps no clearance, and needs no room)

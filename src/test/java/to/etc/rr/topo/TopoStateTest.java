@@ -182,4 +182,115 @@ class TopoStateTest {
     assertTrue(state.fits(e, wide, 7));
     assertFalse(state.fits(e, wide, 8));
   }
+
+  /** The gates on which wire 1 lies beside a corner of a pad it ends on, each with how many of its ends are such corners. */
+  private static java.util.Map<Integer, Integer> besideItsPads(PlanarMap pmap, TopoState state, int from, int to) {
+    java.util.Map<Integer, Integer> out = new java.util.LinkedHashMap<>();
+    for (Step s : state.wirePath.get(1)) {
+      int e = s.edge();
+      int n = 0;
+      for (int v : new int[] {pmap.edgeU(e), pmap.edgeVv(e)}) {
+        for (int pad : new int[] {from, to}) {
+          for (int k : pmap.padEdges.get(pad)) {
+            if (pmap.edgeV[2 * k] == v) {
+              n++;
+            }
+          }
+        }
+      }
+      if (n > 0 && pmap.edgeKind[e] == PlanarMap.GATE) {
+        out.put(e, n);
+      }
+    }
+    return out;
+  }
+
+  /** T106: a wide wire keeps its extra width from the gate's other side only where the near corner is its own pad's; one of the base width puts the same on as ever. */
+  @Test
+  void aWideWireBesideItsOwnPadCountsHalfItsExtraWidthLess() {
+    PlanarMap pmap = SearchTest.grid();
+    for (double w : new double[] {1.0, 2.5}) {
+      TopoState state = new TopoState(pmap);
+      Search.Route r = Search.route(pmap, state, 0, 24);
+      state.insert(1, r.steps, w, pmap.padNet.getOrDefault(0, 7));
+      var beside = besideItsPads(pmap, state, 0, 24);
+      assertFalse(beside.isEmpty());
+      for (int e : r.gates()) {
+        if (pmap.edgeKind[e] == PlanarMap.GATE) {
+          assertEquals(w - beside.getOrDefault(e, 0) * (w - 1.0) / 2.0, state.load[e], 1e-12);
+        }
+      }
+      // a wire of another net between it and the pad: it is outermost no longer, and counts in full
+      int e = beside.keySet().iterator().next();
+      if (beside.get(e) == 1) {
+        boolean atU = pmap.cornerOf(0, pmap.edgeU(e)) || pmap.cornerOf(24, pmap.edgeU(e));
+        state.insert(2, List.of(new Step(e, -1, -1, atU ? 0 : 1)), 1.0, 99);
+        assertEquals(w + 1.0, state.load[e], 1e-12);
+        state.remove(2);
+        assertEquals(w - (w - 1.0) / 2.0, state.load[e], 1e-12);
+      }
+    }
+  }
+
+  /** The load kept by putting in and taking out is that of the wires there are, wide ones beside their own pads too. */
+  @Test
+  void theLoadKeptIsTheLoadCountedAnew() {
+    PlanarMap pmap = SearchTest.grid();
+    Rng rng = new Rng(3);
+    TopoState state = new TopoState(pmap);
+    int spared = 0;
+    for (int step = 0; step < 400; step++) {
+      int w = 1 + (int) (rng.random() * 14);
+      if (state.wirePath.containsKey(w)) {
+        state.remove(w);
+      } else {
+        int a = (int) (rng.random() * 25);
+        int b = (int) (rng.random() * 25);
+        Search.Route r = a == b ? null : Search.route(pmap, state, a, b);
+        if (r == null) {
+          continue;
+        }
+        state.insert(w, r.steps, new double[] {1.0, 1.7, 2.5}[w % 3], w % 5);
+      }
+      for (int e = 0; e < pmap.numEdges; e++) {
+        assertEquals(state.tally(e), state.load[e], 1e-9);
+        IntList row = state.gateOrder.get(e);
+        if (!row.isEmpty() && state.spared(e, row.get(0), pmap.edgeU(e)) > 0.0) {
+          spared++;
+        }
+      }
+    }
+    assertTrue(spared > 50, "gates with a wire beside its own pad: " + spared);
+  }
+
+  /** The search takes a gate for wide enough exactly where the state then holds it for not over-full. */
+  @Test
+  void theSearchCountsAWideWireAtItsOwnPadAsTheStateDoes() {
+    PlanarMap pmap = SearchTest.grid();
+    int net = 7; // (the grid's pads have nets of their own: the wire's two ends are one net)
+    pmap.padNet.put(0, net);
+    pmap.padNet.put(24, net);
+    double w = 2.5;
+    TopoState state = new TopoState(pmap);
+    Search.Route r = Search.route(pmap, state, 0, 24);
+    state.insert(1, r.steps, w, net);
+    double[] need = state.load.clone();
+    int[] gates = r.gates();
+    state.remove(1);
+    java.util.Arrays.fill(state.cap, 0.0);
+    for (int e : gates) {
+      state.cap[e] = need[e];
+    }
+    Search.Options o = Search.options().weight(w).net(net).hardCap(true);
+    Search.Found found = Search.search(pmap, state, 0, 24, o);
+    assertTrue(found.route() != null, "refused with just the room the state counts");
+    for (int e : gates) {
+      if (pmap.edgeKind[e] == PlanarMap.GATE) {
+        double had = state.cap[e];
+        state.cap[e] = had - 1e-6;
+        assertTrue(Search.search(pmap, state, 0, 24, o).route() == null, "let through a gate over its room");
+        state.cap[e] = had;
+      }
+    }
+  }
 }
