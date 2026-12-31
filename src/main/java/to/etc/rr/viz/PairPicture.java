@@ -4,16 +4,22 @@ import java.awt.Font;
 import java.awt.font.FontRenderContext;
 import java.awt.geom.PathIterator;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Polygon;
+import org.locationtech.jts.operation.distance.DistanceOp;
+import org.locationtech.jts.simplify.DouglasPeuckerSimplifier;
 import to.etc.rr.PairTrouble;
 import to.etc.rr.RoutingResult;
 import to.etc.rr.board.Board;
@@ -21,42 +27,67 @@ import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Pair;
 import to.etc.rr.plan.Diagnosis;
+import to.etc.rr.util.Num;
 
 /**
- * The picture of a differential pair that could not be laid (T102): on the left the whole way it wanted, on the right the place
- * of the trouble drawn large. It is shown in the window of notes, whose SVG reader knows no text, no titles and no clipping: so the
- * labels are drawn as outlines, and what reaches out of a part is cut by the geometry.
+ * The picture of a differential pair that could not be laid (T102, drawn anew in T105): on the left the whole way it looked for,
+ * and under it in words what went wrong; on the right that place, large. Only what matters there has a colour: the pair's own pads,
+ * the gap that has no room, and the traces that take it, each with its name in its colour and a line to it. The way is a band as
+ * wide as the pair is, so that one sees what it needs; on another layer than the trouble's it is a dashed line.
+ *
+ * <p>It is shown in the window of notes, whose SVG reader knows no text, no titles and no clipping: so the words are drawn as
+ * outlines, and what reaches out of a part is cut by the geometry.
  */
 public final class PairPicture {
   private PairPicture() {}
 
   private static final GeometryFactory GF = new GeometryFactory();
 
-  /** Pixels: a part's side, the edge round it, the line of words under it. */
-  private static final double SIDE = 560.0;
+  /** Pixels: the side of the whole view and of the close one, and the edge round them. */
+  private static final double SMALL = 400.0;
 
+  private static final double LARGE = 720.0;
   private static final double EDGE = 12.0;
-  private static final double FOOT = 64.0;
 
   private static final String GROUND = "#14181a";
   private static final String BOARD = "#1d2a22";
   private static final String KEEPOUT = "#4a2020";
-  private static final String PAD = "#7d7f78";
-  private static final String VIA = "#9aa4ad";
+  private static final String GREY = "#8b908a";
   private static final String P = "#b6f35a";
   private static final String N = "#4fc3ff";
   private static final String WAY = "#ffffff";
   private static final String TIGHT = "#ff3fd0";
   private static final String WORDS = "#e8e4da";
 
-  /** What is drawn, for both parts. {@code by}: the nets of the traces in the way. */
-  private record Scene(
-      Board board, RoutingResult laid, Pair pair, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open, Set<Integer> by) {}
+  /** The colours of what is in the way, in their order. */
+  private static final String[] THEIRS = {"#ff9d3c", "#c792ff", "#ffe14d", "#ff7a70", "#5fe0c0", "#d8a47a"};
 
-  /** A part of the picture: the board's area {@code of}, drawn from ({@code left}, {@code top}). */
-  private record Part(Envelope of, double left, double top) {
+  /**
+   * What is drawn, in both parts. {@code layer}: the trouble's (-1: none). {@code by}: the nets in the way, each with its colour (a
+   * pair's two have one). {@code body}: mm, the pair's width over both traces. {@code gate}: the gap without room, null if none.
+   */
+  private record Scene(
+      Board board, RoutingResult laid, Pair pair, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open, int layer,
+      Map<Integer, String> by, double body, Gate gate, boolean lead, String reason) {}
+
+  /**
+   * A gap with no room: from the copper at its one end to that at its other. {@code free}: mm, the widest stretch of it that nothing lies on.
+   * {@code owe}: the ends the pair keeps its clearance from (its own copper is none). {@code nets}: whose traces and vias lie on it.
+   */
+  private record Gate(Coordinate a, Coordinate b, String from, String to, int owe, double free, Set<Integer> nets) {
+    double length() {
+      return a.distance(b);
+    }
+
+    Coordinate middle() {
+      return new Coordinate((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+    }
+  }
+
+  /** A part of the picture: the board's area {@code of}, drawn {@code side} pixels wide from ({@code left}, {@code top}). */
+  private record Part(Envelope of, double left, double top, double side) {
     double scale() {
-      return SIDE / of.getWidth();
+      return side / of.getWidth();
     }
 
     double x(double x) {
@@ -70,31 +101,66 @@ public final class PairPicture {
     boolean holds(double x, double y) {
       return of.contains(x, y);
     }
+
+    Envelope frame() {
+      return new Envelope(left + 2.0, left + side - 2.0, top + 2.0, top + side - 2.0);
+    }
+
+    /** The board's area under a rectangle of the picture. */
+    Geometry under(Envelope e) {
+      double x0 = of.getMinX() + (e.getMinX() - left) / scale();
+      double x1 = of.getMinX() + (e.getMaxX() - left) / scale();
+      double y1 = of.getMaxY() - (e.getMinY() - top) / scale();
+      double y0 = of.getMaxY() - (e.getMaxY() - top) / scale();
+      return GF.toGeometry(new Envelope(x0, x1, y0, y1));
+    }
   }
 
   /**
    * The picture of {@code pair}, which {@code laid} (the routing of the pairs alone) left open. {@code pads}: all its pads; {@code named}: those
-   * the reason names. {@code layer} (-1: none), {@code x}, {@code y}: the place of the trouble.
+   * the reason names. {@code lead}: the pair has its way, and {@code open} are its traces from there to its pads. {@code reason}: why it was
+   * not laid, in the router's words. {@code layer} (-1: none), {@code x}, {@code y}: the place of the trouble.
    */
   public static String draw(
-      Board board, RoutingResult laid, Pair pair, int wide, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open, int layer, double x, double y) {
-    Set<Integer> by = new LinkedHashSet<>();
+      Board board, RoutingResult laid, Pair pair, int wide, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open,
+      boolean lead, String reason, int layer, double x, double y) {
+    double body = 2.0 * pair.width() + (Double.isNaN(pair.gap()) ? board.rules.clearance(pair.p()) : pair.gap());
+    Set<Integer> own = new LinkedHashSet<>(List.of(pair.p(), pair.n(), wide));
+    Diagnosis.Tight tight = null;
+    List<double[]> way = List.of();
+    for (Diagnosis.Open o : open) {
+      if (tight == null && !o.tight().isEmpty()) {
+        tight = PairTrouble.worst(o);
+        way = o.way();
+      }
+    }
+    Gate gate = tight == null ? null : gate(board, laid, pair, own, tight, way);
+    // what is in the way: what the reason names, and what lies on the gap
+    Set<Integer> nets = new LinkedHashSet<>(gate == null ? Set.of() : gate.nets());
     for (Diagnosis.Open o : open) {
       for (Diagnosis.Blocker b : o.blockers()) {
-        if (b.kind() == Diagnosis.Kind.WIRE && b.net() != wide && b.net() != pair.p() && b.net() != pair.n()) {
-          Pair q = PairTrouble.pairOf(laid, b.net());
-          if (q == null) {
-            by.add(b.net());
-          } else if (!q.name().equals(pair.name())) { // (its own trace to its pads is not in its way)
-            by.add(q.p());
-            by.add(q.n());
-          }
+        if (b.kind() == Diagnosis.Kind.WIRE) {
+          nets.add(b.net());
         }
       }
     }
-    Scene s = new Scene(board, laid, pair, pads, named, open, by);
+    Map<Integer, String> by = new LinkedHashMap<>();
+    Map<String, String> colours = new LinkedHashMap<>();
+    for (int net : nets) {
+      Pair q = PairTrouble.pairOf(laid, net);
+      if (own.contains(net) || q != null && q.name().equals(pair.name())) {
+        continue; // (its own trace to its pads is not in its way)
+      }
+      String c = colours.computeIfAbsent(name(laid, net), k -> THEIRS[colours.size() % THEIRS.length]);
+      by.put(net, c);
+      if (q != null) {
+        by.put(q.p(), c);
+        by.put(q.n(), c);
+      }
+    }
+    Scene s = new Scene(board, laid, pair, pads, named, open, layer, by, lead ? pair.width() : body, gate, lead, reason);
 
-    Envelope whole = new Envelope();
+    Envelope whole = new Envelope(x, x, y, y);
     for (Pad q : pads) {
       whole.expandToInclude(q.shape.getEnvelopeInternal());
     }
@@ -103,9 +169,12 @@ public final class PairPicture {
         whole.expandToInclude(p[1], p[2]);
       }
     }
-    whole.expandToInclude(x, y);
-    double body = 2.0 * pair.width() + (Double.isNaN(pair.gap()) ? board.rules.clearance(pair.p()) : pair.gap());
-    double half = Math.min(15.0, Math.max(2.0, 7.0 * body));
+    double half = Math.min(15.0, Math.max(2.0, 6.0 * body));
+    Coordinate at = new Coordinate(x, y);
+    if (gate != null) {
+      at = gate.middle();
+      half = Math.max(half, Math.min(15.0, 0.62 * gate.length()));
+    }
     if (open.isEmpty()) { // (the pads that cannot be brought together: all of them in it)
       Envelope e = new Envelope(x, x, y, y);
       for (Pad q : named.isEmpty() ? pads : named) {
@@ -113,116 +182,232 @@ public final class PairPicture {
       }
       half = Math.max(half, 0.6 * Math.max(e.getWidth(), e.getHeight()));
     }
-    Part left = new Part(square(whole, 1.08, 2.0 * half), EDGE, EDGE);
-    Part right = new Part(new Envelope(x - half, x + half, y - half, y + half), 2.0 * EDGE + SIDE, EDGE);
+    Part left = new Part(square(whole, 1.15, 2.0 * half), EDGE, EDGE, SMALL);
+    Part right = new Part(new Envelope(at.x - half, at.x + half, at.y - half, at.y + half), 2.0 * EDGE + SMALL, EDGE, LARGE);
 
-    double width = 2.0 * SIDE + 3.0 * EDGE;
-    double height = SIDE + EDGE + FOOT;
+    double width = SMALL + LARGE + 3.0 * EDGE;
+    double height = LARGE + 2.0 * EDGE;
     StringBuilder out = new StringBuilder();
     out.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(f(width)).append("\" height=\"").append(f(height))
         .append("\" viewBox=\"0 0 ").append(f(width)).append(' ').append(f(height)).append("\">\n");
     rect(out, 0, 0, width, height, GROUND, null);
-    part(out, s, left, false);
-    part(out, s, right, true);
-    // where the close view lies in the whole one
-    Envelope in = right.of().intersection(left.of());
-    if (in.getWidth() < 0.8 * left.of().getWidth()) {
-      double w = Math.max(10.0, in.getWidth() * left.scale());
-      double h = Math.max(10.0, in.getHeight() * left.scale());
-      rect(out, left.x(in.centre().x) - w / 2.0, left.y(in.centre().y) - h / 2.0, w, h, "none", TIGHT);
-    }
+    whole(out, s, left, right.of());
+    close(out, s, right);
     for (Part p : List.of(left, right)) {
-      rect(out, p.left(), p.top(), SIDE, SIDE, "none", "#5a625c");
+      rect(out, p.left(), p.top(), p.side(), p.side(), "none", "#5a625c");
       bar(out, p);
     }
-    double base = SIDE + EDGE + 20.0;
-    text(out, EDGE, base, 14.0, WORDS, pair.name() + (open.isEmpty() ? ": its pads" : ": the way it wanted"));
-    text(out, 2.0 * EDGE + SIDE, base, 14.0, WORDS, "The trouble, large" + (layer >= 0 && layer < board.layers.size() ? ": " + board.layers.get(layer) : ""));
-    double at = EDGE;
-    double low = base + 26.0;
-    at = key(out, at, low, P, "P");
-    at = key(out, at, low, N, "N");
-    for (int l : layersUsed(s)) {
-      at = key(out, at, low, colour(l), board.layers.get(l));
-    }
-    if (!open.isEmpty()) {
-      at = key(out, at, low, WAY, "the way");
-      key(out, at, low, TIGHT, "no room");
-    }
+    words(out, s, colours);
     return out.append("</svg>\n").toString();
   }
 
-  private static void part(StringBuilder out, Scene s, Part p, boolean large) {
+  // ---- the two parts ----
+
+  /** The whole way: the board and the other pairs faint, the way and the pair's ends clear, and where the close view lies. */
+  private static void whole(StringBuilder out, Scene s, Part p, Envelope close) {
     Geometry window = GF.toGeometry(p.of());
+    ground(out, s, p, window, 0.3);
+    way(out, s, p, 0.012 * p.of().getWidth(), false);
+    List<Envelope> taken = new ArrayList<>();
+    double w = Math.max(16.0, close.getWidth() * p.scale());
+    Envelope there = new Envelope(p.x(close.centre().x) - w / 2.0, p.x(close.centre().x) + w / 2.0, p.y(close.centre().y) - w / 2.0, p.y(close.centre().y) + w / 2.0);
+    boolean apart = close.getWidth() < 0.8 * p.of().getWidth();
+    if (apart) {
+      Envelope in = there.intersection(p.frame());
+      rect(out, in.getMinX(), in.getMinY(), in.getWidth(), in.getHeight(), "none", TIGHT);
+      taken.add(in);
+    }
+    List<Geometry> clear = new ArrayList<>();
+    for (Pad q : s.pads()) {
+      clear.add(q.shape);
+    }
+    for (List<Pad> end : ends(s.pads(), 0.06 * p.of().getWidth())) {
+      Envelope e = new Envelope();
+      end.forEach(q -> e.expandToInclude(q.shape.getEnvelopeInternal()));
+      circle(out, p, e.centre().x, e.centre().y, Math.max(6.0, 0.6 * p.scale() * Math.max(e.getWidth(), e.getHeight())), WORDS, 1.5);
+      label(out, p, e.centre(), padNames(end), WORDS, taken, clear, 13.0);
+    }
+    if (apart) {
+      label(out, p, close.centre(), "the trouble: see right", TIGHT, taken, clear, 13.0);
+    }
+  }
+
+  /** The place of the trouble. */
+  private static void close(StringBuilder out, Scene s, Part p) {
+    Geometry window = GF.toGeometry(p.of());
+    ground(out, s, p, window, 0.55);
+    way(out, s, p, 0.35 * s.body(), true);
+    // what is in the way, over the rest; on another layer than the trouble's faint
+    List<Geometry> clear = new ArrayList<>(); // (what no label should lie on)
+    for (int w : wires(s)) {
+      int net = s.laid().wireNet.getOrDefault(w, -1);
+      if (s.by().containsKey(net)) {
+        boolean here = s.layer() < 0 || s.laid().wireLayer.getOrDefault(w, 0) == s.layer();
+        double mm = s.laid().board.rules.drawn(net);
+        line(out, p, window, s.laid().polylines.get(w), mm, s.by().get(net), here ? 1.0 : 0.35);
+        if (here && s.laid().polylines.get(w).size() > 1) {
+          clear.add(string(s.laid().polylines.get(w)).buffer(mm / 2.0));
+        }
+      }
+    }
+    for (Pad v : s.laid().vias) {
+      if (s.by().containsKey(v.netId)) {
+        shape(out, p, window, v.shape, s.by().get(v.netId), 1.0);
+        clear.add(v.shape);
+      }
+    }
+    for (Pad q : s.pads()) {
+      shape(out, p, window, q.shape, q.netId == s.pair().p() ? P : N, 1.0);
+      clear.add(q.shape);
+    }
+    List<Envelope> taken = new ArrayList<>();
+    taken.add(new Envelope(p.left(), p.left() + 0.3 * p.side(), p.top() + p.side() - 40.0, p.top() + p.side())); // (the length to read by)
+    Gate g = s.gate();
+    if (g != null) {
+      gate(out, p, g);
+      for (Coordinate c : List.of(g.a(), g.b())) {
+        taken.add(new Envelope(p.x(c.x) - 10.0, p.x(c.x) + 10.0, p.y(c.y) - 10.0, p.y(c.y) + 10.0));
+      }
+      clear.add(GF.createLineString(new Coordinate[] {g.a(), g.b()}).buffer(6.0 / p.scale()));
+    }
+    for (Diagnosis.Open o : s.open()) {
+      if (g == null) {
+        for (Diagnosis.Tight t : o.tight()) {
+          circle(out, p, t.x(), t.y(), 14.0, TIGHT, 3.0);
+        }
+      }
+      if (o.layer() >= 0) {
+        circle(out, p, o.x(), o.y(), 14.0, TIGHT, 3.0);
+        label(out, p, new Coordinate(o.x(), o.y()), "a rule was broken here", TIGHT, taken, clear, 14.0);
+      }
+    }
+    if (s.open().isEmpty() && s.named().size() >= 2) {
+      double[] a = s.named().get(0).centre();
+      double[] b = s.named().get(s.named().size() - 1).centre();
+      dashed(out, p, a[0], a[1], b[0], b[1], TIGHT, 2.5);
+    }
+    // the names, the most telling first: they have the first choice of a place
+    if (g != null) {
+      String room = room(s);
+      label(out, p, g.middle(), room.isEmpty() ? "no room here" : room, TIGHT, taken, clear, 15.0);
+    }
+    Set<String> told = new LinkedHashSet<>();
+    for (int net : s.by().keySet()) {
+      String name = name(s.laid(), net);
+      Coordinate at = told.contains(name) ? null : longest(s, window, net);
+      if (at != null) {
+        told.add(name);
+        label(out, p, at, shortName(name), s.by().get(net), taken, clear, 15.0);
+      }
+    }
+    for (Pad q : s.pads()) {
+      Coordinate c = q.shape.getCentroid().getCoordinate();
+      if (p.holds(c.x, c.y) && q.name != null) {
+        label(out, p, c, q.name, q.netId == s.pair().p() ? P : N, taken, clear, 14.0);
+      }
+    }
+    if (g != null) {
+      for (int k = 0; k < 2; k++) {
+        Coordinate c = k == 0 ? g.a() : g.b();
+        String name = k == 0 ? g.from() : g.to();
+        if (!name.isEmpty() && p.holds(c.x, c.y)) {
+          label(out, p, c, name, WORDS, taken, clear, 13.0);
+        }
+      }
+    }
+  }
+
+  /** The board, its pads and the traces that do not matter here, all grey: those of the trouble's layer by {@code strength}, the others fainter. */
+  private static void ground(StringBuilder out, Scene s, Part p, Geometry window, double strength) {
     shape(out, p, window, s.board().outline, BOARD, 1.0);
     for (Obstacle o : s.board().obstacles) {
       if (o.netId < 0) {
         shape(out, p, window, o.shape, KEEPOUT, 0.7);
       }
     }
-    // the laid pairs, what is in the way clear and the rest faint; the front last, on top
-    List<Integer> wires = new ArrayList<>(s.laid().polylines.keySet());
-    wires.sort(java.util.Comparator.comparingInt((Integer w) -> -s.laid().wireLayer.getOrDefault(w, 0)).thenComparingInt(w -> w));
-    for (int w : wires) {
+    for (int w : wires(s)) {
       int net = s.laid().wireNet.getOrDefault(w, -1);
-      double mm = s.laid().board.rules.drawn(net);
-      line(out, p, window, s.laid().polylines.get(w), mm, colour(s.laid().wireLayer.getOrDefault(w, 0)), s.by().contains(net) ? 0.95 : 0.4);
+      Pair of = PairTrouble.pairOf(s.laid(), net);
+      if (of != null && of.name().equals(s.pair().name())) { // (what there is of the pair itself)
+        String c = name(s, net, s.pair().p()) ? P : name(s, net, s.pair().n()) ? N : WAY;
+        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), c, 0.7);
+      } else if (!s.by().containsKey(net) || p.side() == SMALL) {
+        boolean here = s.layer() < 0 || s.laid().wireLayer.getOrDefault(w, 0) == s.layer();
+        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), s.by().getOrDefault(net, GREY),
+            s.by().containsKey(net) ? 0.8 : here ? strength : 0.35 * strength);
+      }
     }
     for (Pad v : s.laid().vias) {
-      shape(out, p, window, v.shape, VIA, s.by().contains(v.netId) ? 1.0 : 0.6);
+      shape(out, p, window, v.shape, GREY, strength);
     }
     for (Pad q : s.board().pads) {
       if (q.netId != s.pair().p() && q.netId != s.pair().n()) {
-        shape(out, p, window, q.shape, q.isVia ? VIA : PAD, q.on(0) ? 0.75 : 0.35); // (a pad of the back alone: faint)
+        shape(out, p, window, q.shape, GREY, s.layer() < 0 || q.on(s.layer()) ? 0.75 : 0.25);
       }
     }
-    for (Pad q : s.pads()) {
-      shape(out, p, window, q.shape, q.netId == s.pair().p() ? P : N, 1.0);
+    if (p.side() == SMALL) {
+      for (Pad q : s.pads()) {
+        shape(out, p, window, q.shape, q.netId == s.pair().p() ? P : N, 1.0);
+      }
     }
+  }
+
+  /** Whether {@code net} is the pair's side {@code side}, or made for that side's trace to its pads. */
+  private static boolean name(Scene s, int net, int side) {
+    String real = s.laid().board.netNames.getOrDefault(side, "");
+    return net == side || !real.isEmpty() && s.laid().board.netNames.getOrDefault(net, "").startsWith(real + " (to ");
+  }
+
+  /** The laid wires, the trouble's layer last: it lies on top. */
+  private static List<Integer> wires(Scene s) {
+    List<Integer> out = new ArrayList<>(s.laid().polylines.keySet());
+    out.sort(
+        java.util.Comparator.comparing((Integer w) -> s.laid().wireLayer.getOrDefault(w, 0) == s.layer())
+            .thenComparingInt(w -> -s.laid().wireLayer.getOrDefault(w, 0))
+            .thenComparingInt(w -> w));
+    return out;
+  }
+
+  /**
+   * The way the pair looked for: on the trouble's layer a line, {@code band} in a band as wide as the pair; on another a dashed line; a ring
+   * where it changes. The points it was found by lie in the middle of each gap it passes: of those only the turns are kept that reach
+   * out further than {@code smooth} mm.
+   */
+  private static void way(StringBuilder out, Scene s, Part p, double smooth, boolean band) {
+    Geometry window = GF.toGeometry(p.of());
     for (Diagnosis.Open o : s.open()) {
       if (o.way().isEmpty()) { // (shut in: the straight line to where it had to go)
         straight(out, p, s, o);
       }
-      for (int i = 1; i < o.way().size(); i++) {
-        double[] a = o.way().get(i - 1);
-        double[] b = o.way().get(i);
-        dashed(out, p, a[1], a[2], b[1], b[2], WAY, 2.0);
-        if (a[0] != b[0]) { // (it changes its layer there)
-          ring(out, p, b[1], b[2], 5.0, WAY, 1.5);
+      int from = 0;
+      for (int i = 1; i <= o.way().size(); i++) {
+        if (i < o.way().size() && o.way().get(i)[0] == o.way().get(from)[0]) {
+          continue;
         }
-      }
-      for (Diagnosis.Tight t : o.tight()) {
-        ring(out, p, t.x(), t.y(), large ? 12.0 : 4.0, TIGHT, large ? 3.0 : 2.0);
-      }
-      if (o.layer() >= 0) {
-        ring(out, p, o.x(), o.y(), large ? 12.0 : 4.0, TIGHT, large ? 3.0 : 2.0);
-      }
-    }
-    if (s.open().isEmpty() && s.named().size() >= 2) {
-      double[] a = s.named().get(0).centre();
-      double[] b = s.named().get(s.named().size() - 1).centre();
-      dashed(out, p, a[0], a[1], b[0], b[1], TIGHT, 2.0);
-    }
-    // names: in the whole view the pair's own pads, in the close one also those of others that are large enough to hold one
-    List<Envelope> taken = new ArrayList<>();
-    List<Pad> own = new ArrayList<>(s.named()); // (those the reason names have the first choice of a place)
-    for (Pad q : s.pads()) {
-      if (!own.contains(q)) {
-        own.add(q);
-      }
-    }
-    for (Pad q : own) {
-      beside(out, p, q, taken);
-    }
-    if (large) {
-      for (Pad q : s.board().pads) {
-        if (!q.isVia && q.netId != s.pair().p() && q.netId != s.pair().n()) {
-          inside(out, p, q, taken);
+        List<double[]> run = new ArrayList<>();
+        for (double[] q : o.way().subList(from, i)) {
+          run.add(new double[] {q[1], q[2]});
         }
-      }
-      Set<String> told = new LinkedHashSet<>();
-      for (int net : s.by()) {
-        name(out, p, window, s, net, taken, told);
+        if (run.size() > 1) {
+          List<double[]> pts = new ArrayList<>();
+          for (Coordinate c : DouglasPeuckerSimplifier.simplify(string(run), smooth).getCoordinates()) {
+            pts.add(new double[] {c.x, c.y});
+          }
+          if (s.layer() < 0 || o.way().get(from)[0] == s.layer()) {
+            if (band) {
+              line(out, p, window, pts, s.body(), WAY, 0.22);
+            }
+            line(out, p, window, pts, 2.0 / p.scale(), WAY, 0.95);
+          } else {
+            for (int k = 1; k < pts.size(); k++) {
+              dashed(out, p, pts.get(k - 1)[0], pts.get(k - 1)[1], pts.get(k)[0], pts.get(k)[1], WAY, 1.5);
+            }
+          }
+        }
+        if (i < o.way().size()) { // (it changes its layer there)
+          circle(out, p, o.way().get(i)[1], o.way().get(i)[2], 5.0, WAY, 2.0);
+        }
+        from = i;
       }
     }
   }
@@ -239,98 +424,432 @@ public final class PairPicture {
     }
   }
 
-  /** The name of a trace in the way, at the middle of its longest piece in the view; a pair's two traces have the pair's name, once. */
-  private static void name(StringBuilder out, Part p, Geometry window, Scene s, int net, List<Envelope> taken, Set<String> told) {
-    double best = 0.0;
-    double[] at = null;
-    for (var e : s.laid().polylines.entrySet()) {
-      if (s.laid().wireNet.getOrDefault(e.getKey(), -1) != net) {
-        continue;
+  // ---- the gap ----
+
+  /** The gap {@code t}, and what lies on it; null where neither of its ends is a pad or via that is known. */
+  private static Gate gate(Board board, RoutingResult laid, Pair pair, Set<Integer> own, Diagnosis.Tight t, List<double[]> way) {
+    Map<Integer, Pad> pads = new LinkedHashMap<>();
+    laid.vias.forEach(v -> pads.put(v.padId, v));
+    laid.board.pads.forEach(q -> pads.put(q.padId, q));
+    Pad pa = pad(pads, t.a());
+    Pad pb = pad(pads, t.b());
+    Coordinate mid = new Coordinate(t.x(), t.y());
+    if (pa == null && pb == null) {
+      return null;
+    }
+    Coordinate a;
+    Coordinate b;
+    if (pa != null && pb != null && pa != pb) {
+      Coordinate[] near = DistanceOp.nearestPoints(pa.shape, pb.shape);
+      a = near[0];
+      b = near[1];
+      // (two pads side by side are as near all along: across it where the way passes)
+      Coordinate on = passes(way, t.layer(), mid, 2.0 * a.distance(b));
+      Coordinate c = DistanceOp.nearestPoints(pa.shape, GF.createPoint(on))[0];
+      Coordinate d = DistanceOp.nearestPoints(pb.shape, GF.createPoint(on))[0];
+      if (c.distance(d) < 1.15 * a.distance(b)) {
+        a = c;
+        b = d;
       }
-      List<double[]> pts = e.getValue();
-      for (int i = 1; i < pts.size(); i++) {
-        Geometry g = piece(pts.get(i - 1), pts.get(i)).intersection(window);
-        if (g.getLength() > best) {
-          best = g.getLength();
-          Coordinate c = g.getCentroid().getCoordinate();
-          at = new double[] {c.x, c.y};
+    } else { // (the middle is known: the other end lies as far from it as the one)
+      Coordinate c = DistanceOp.nearestPoints((pa != null ? pa : pb).shape, GF.createPoint(mid))[0];
+      Coordinate d = new Coordinate(2.0 * mid.x - c.x, 2.0 * mid.y - c.y);
+      a = pa != null ? c : d;
+      b = pa != null ? d : c;
+    }
+    if (a.distance(b) < 1e-6) {
+      return null;
+    }
+    // what lies on it, as stretches of its length
+    LineString across = GF.createLineString(new Coordinate[] {a, b});
+    List<double[]> on = new ArrayList<>();
+    Set<Integer> nets = new LinkedHashSet<>();
+    for (var e : laid.polylines.entrySet()) {
+      int net = laid.wireNet.getOrDefault(e.getKey(), -1);
+      if (laid.wireLayer.getOrDefault(e.getKey(), 0) == t.layer() && e.getValue().size() > 1 && !own.contains(net)) {
+        LineString l = string(e.getValue());
+        double half = laid.board.rules.drawn(net) / 2.0;
+        if (l.getEnvelopeInternal().distance(across.getEnvelopeInternal()) <= half && l.distance(across) < half && covers(on, across, l.buffer(half))) {
+          nets.add(net);
         }
       }
     }
-    Pair of = PairTrouble.pairOf(s.laid(), net);
-    String name = of != null ? of.name() : s.board().netNames.getOrDefault(net, String.valueOf(net));
-    if (at != null && told.add(name)) {
-      double size = 12.0;
-      double wide = 0.56 * size * name.length();
-      double left = Math.max(p.left() + 4.0, Math.min(p.left() + SIDE - wide - 4.0, p.x(at[0]) - wide / 2.0));
-      double y = Math.max(p.top() + size + 2.0, Math.min(p.top() + SIDE - 6.0, p.y(at[1])));
-      Envelope room = new Envelope(left - 3.0, left + wide + 3.0, y - size, y + 5.0);
-      for (int i = 0; i < 6 && hits(room, taken); i++) { // (below the names that are there)
-        y += y + 2.0 * size < p.top() + SIDE ? size + 6.0 : 0.0;
-        room = new Envelope(left - 3.0, left + wide + 3.0, y - size, y + 5.0);
-      }
-      taken.add(room);
-      rect(out, room.getMinX(), room.getMinY(), room.getWidth(), room.getHeight(), GROUND, null);
-      text(out, left, y, size, WORDS, name);
-    }
-  }
-
-  private static boolean hits(Envelope e, List<Envelope> taken) {
-    return taken.stream().anyMatch(t -> t.intersects(e));
-  }
-
-  /** The name of a pad of the pair beside it: right, left, above or below, the first that is free. */
-  private static void beside(StringBuilder out, Part p, Pad q, List<Envelope> taken) {
-    double[] c = q.centre();
-    if (q.name == null || !p.holds(c[0], c[1])) {
-      return;
-    }
-    double size = 13.0;
-    double wide = 0.6 * size * q.name.length();
-    Envelope e = q.shape.getEnvelopeInternal();
-    double x = p.x(c[0]);
-    double y = p.y(c[1]);
-    double w = e.getWidth() * p.scale() / 2.0 + 5.0;
-    double h = e.getHeight() * p.scale() / 2.0 + 4.0;
-    double[][] at = {{x + w, y + 0.35 * size}, {x - w - wide, y + 0.35 * size}, {x - wide / 2.0, y - h}, {x - wide / 2.0, y + h + 0.8 * size}};
-    Envelope frame = new Envelope(p.left(), p.left() + SIDE, p.top(), p.top() + SIDE);
-    for (double[] a : at) {
-      Envelope room = new Envelope(a[0] - 1.0, a[0] + wide + 1.0, a[1] - 0.85 * size, a[1] + 0.25 * size);
-      if (frame.contains(room) && !hits(room, taken)) {
-        taken.add(room);
-        rect(out, room.getMinX(), room.getMinY(), room.getWidth(), room.getHeight(), GROUND, null);
-        text(out, a[0], a[1], size, WORDS, q.name);
-        return;
+    for (Pad v : laid.vias) {
+      if (v != pa && v != pb && v.on(t.layer()) && v.shape.getEnvelopeInternal().intersects(across.getEnvelopeInternal()) && covers(on, across, v.shape)) {
+        nets.add(v.netId);
       }
     }
+    on.sort(java.util.Comparator.comparingDouble(d -> d[0]));
+    double at = 0.0;
+    double free = 0.0;
+    for (double[] d : on) {
+      free = Math.max(free, d[0] - at);
+      at = Math.max(at, d[1]);
+    }
+    free = Math.max(free, across.getLength() - at);
+    int owe = 2;
+    for (Diagnosis.Blocker e : java.util.Arrays.asList(t.a(), t.b())) {
+      owe -= e != null && own(laid, pair, own, e.net()) ? 1 : 0;
+    }
+    return new Gate(a, b, said(board, laid, pair, t.a(), pa), said(board, laid, pair, t.b(), pb), owe, free, nets);
   }
 
-  /** The name of another net's pad on it, where it has the room. */
-  private static void inside(StringBuilder out, Part p, Pad q, List<Envelope> taken) {
-    if (q.name == null) {
+  private static boolean own(RoutingResult laid, Pair pair, Set<Integer> own, int net) {
+    Pair of = net < 0 ? null : PairTrouble.pairOf(laid, net);
+    return net >= 0 && own.contains(net) || of != null && of.name().equals(pair.name());
+  }
+
+  /** The point of the way on {@code layer} nearest to {@code mid}; {@code mid} itself where it stays further off than {@code most}. */
+  private static Coordinate passes(List<double[]> way, int layer, Coordinate mid, double most) {
+    Coordinate best = mid;
+    double least = most;
+    for (int i = 1; i < way.size(); i++) {
+      double[] a = way.get(i - 1);
+      double[] b = way.get(i);
+      if (a[0] == layer && b[0] == layer) {
+        Coordinate c = DistanceOp.nearestPoints(piece(new double[] {a[1], a[2]}, new double[] {b[1], b[2]}), GF.createPoint(mid))[0];
+        if (c.distance(mid) < least) {
+          least = c.distance(mid);
+          best = c;
+        }
+      }
+    }
+    return best;
+  }
+
+  private static Pad pad(Map<Integer, Pad> pads, Diagnosis.Blocker b) {
+    if (b == null || b.kind() == Diagnosis.Kind.WIRE || b.kind() == Diagnosis.Kind.COPPER || b.kind() == Diagnosis.Kind.EDGE) {
+      return null;
+    }
+    Pad q = pads.get(b.id());
+    return q == null || q.shape == null || q.shape.isEmpty() ? null : q;
+  }
+
+  /** An end of a gap, for its label; {@code q}: its pad, if it has one. */
+  private static String said(Board board, RoutingResult laid, Pair pair, Diagnosis.Blocker b, Pad q) {
+    if (b != null && b.kind() == Diagnosis.Kind.PAD && q != null) { // (where a pair's traces come together, off its pads, is a pad to the routing only)
+      Pair of = PairTrouble.pairOf(laid, q.netId);
+      if (of != null && board.pads.stream().noneMatch(r -> (r.netId == of.p() || r.netId == of.n()) && r.shape.distance(q.shape) < 1e-3)) {
+        return of.name().equals(pair.name()) ? "its own start" : "the start of " + shortName(of.name());
+      }
+    }
+    return b == null ? "" : switch (b.kind()) {
+      case PAD -> padNames(List.of(b.name().split("/(?=[^/]*-[^/]*$)")), "");
+      case VIA -> {
+        Pair of = PairTrouble.pairOf(laid, b.net());
+        yield of == null ? "a via" : of.name().equals(pair.name()) ? "its own vias" : "vias of " + shortName(of.name());
+      }
+      case PLANE_VIA -> b.name().isEmpty() ? "a plane via" : "the plane via of " + b.name();
+      case DOGBONE, WAY_OUT -> "the via of " + b.name();
+      case EDGE -> "the board's edge";
+      case COPPER -> b.net() >= 0 ? "copper" : "a keepout";
+      default -> "";
+    };
+  }
+
+  /** Adds the stretch of {@code across} under {@code g}; whether there is one. */
+  private static boolean covers(List<double[]> on, LineString across, Geometry g) {
+    Geometry in = across.intersection(g);
+    if (in.getLength() < 1e-9) {
+      return false;
+    }
+    double lo = Double.POSITIVE_INFINITY;
+    double hi = 0.0;
+    for (Coordinate c : in.getCoordinates()) {
+      double d = c.distance(across.getCoordinateN(0));
+      lo = Math.min(lo, d);
+      hi = Math.max(hi, d);
+    }
+    on.add(new double[] {lo, hi});
+    return true;
+  }
+
+  /** mm: what the pair takes of a gap: its two traces, their gap, and its clearance on either side. */
+  private static double needs(Scene s) {
+    return s.body() + (s.gate() == null || !s.gate().nets().isEmpty() ? 2 : s.gate().owe()) * s.board().rules.clearance(s.pair().p()); // (body: of a trace to its pads the one trace)
+  }
+
+  /** The room there is and that it needs; empty where the straight measure across the gap does not show the lack of it. */
+  private static String room(Scene s) {
+    return s.gate().free() < needs(s) - 0.005 ? "free: " + Num.fixed(s.gate().free(), 2) + " mm, needed: " + Num.fixed(needs(s), 2) + " mm" : "";
+  }
+
+  private static void gate(StringBuilder out, Part p, Gate g) {
+    line(out, p, GF.toGeometry(p.of()), List.of(new double[] {g.a().x, g.a().y}, new double[] {g.b().x, g.b().y}), 4.0 / p.scale(), TIGHT, 1.0);
+    double dx = (g.b().x - g.a().x) / g.length();
+    double dy = (g.b().y - g.a().y) / g.length();
+    double r = 9.0 / p.scale();
+    for (Coordinate c : List.of(g.a(), g.b())) { // (a bar at either end, as a length is drawn)
+      line(out, p, GF.toGeometry(p.of()), List.of(new double[] {c.x - r * dy, c.y + r * dx}, new double[] {c.x + r * dy, c.y - r * dx}), 4.0 / p.scale(), TIGHT, 1.0);
+    }
+  }
+
+  // ---- the words ----
+
+  /** Under the whole view: what went wrong, and what the colours and lines mean. */
+  private static void words(StringBuilder out, Scene s, Map<String, String> colours) {
+    double x = EDGE + 2.0;
+    double y = 2.0 * EDGE + SMALL + 16.0;
+    text(out, x, y, 17.0, WORDS, shortName(s.pair().name()) + " was not laid");
+    y += 24.0;
+    for (String sentence : story(s, colours.keySet())) {
+      for (String l : wrap(sentence, 54)) {
+        text(out, x, y, 14.0, WORDS, l);
+        y += 19.0;
+      }
+      y += 5.0;
+    }
+    y += 6.0;
+    String here = s.layer() >= 0 && s.layer() < s.board().layers.size() ? s.board().layers.get(s.layer()) : null;
+    if (!s.open().isEmpty()) {
+      boolean ways = s.open().stream().anyMatch(o -> !o.way().isEmpty());
+      if (ways) {
+        rect(out, x, y - 11.0, 26.0, 12.0, "#5b625e", null);
+        rect(out, x, y - 6.0, 26.0, 2.0, WAY, null);
+        y = said(out, x, y, "the way it looked for" + (here == null ? "" : ", on " + here) + (s.lead() ? "" : ", as wide as the pair"));
+        Set<String> others = new TreeSet<>();
+        s.open().forEach(o -> o.way().forEach(q -> {
+          if (s.layer() >= 0 && q[0] != s.layer()) {
+            others.add(s.board().layers.get((int) q[0]));
+          }
+        }));
+        if (!others.isEmpty()) {
+          for (int k = 0; k < 3; k++) {
+            rect(out, x + 10.0 * k, y - 6.0, 6.0, 2.0, WAY, null);
+          }
+          y = said(out, x, y, "the same on " + String.join(", ", others) + "; a ring: it changes layer");
+        }
+      }
+    }
+    rect(out, x, y - 11.0, 12.0, 12.0, P, null);
+    rect(out, x + 14.0, y - 11.0, 12.0, 12.0, N, null);
+    y = said(out, x, y, "the pair's own pads: P and N");
+    if (!s.by().isEmpty()) {
+      double at = x;
+      for (String c : new LinkedHashSet<>(colours.values())) {
+        if (at < x + 26.0) {
+          rect(out, at, y - 11.0, 12.0, 12.0, c, null);
+          at += 14.0;
+        }
+      }
+      y = said(out, x, y, "in its way" + (here == null ? "" : " (faint: on another layer)"));
+    }
+    rect(out, x, y - 9.0, 26.0, 8.0, GREY, null);
+    said(out, x, y, "all other pads and pairs");
+  }
+
+  private static double said(StringBuilder out, double x, double y, String words) {
+    text(out, x + 34.0, y, 12.5, WORDS, words);
+    return y + 19.0;
+  }
+
+  /** What went wrong, in sentences. */
+  private static List<String> story(Scene s, Collection<String> inTheWay) {
+    List<String> out = new ArrayList<>();
+    String here = s.layer() >= 0 && s.layer() < s.board().layers.size() ? " on " + s.board().layers.get(s.layer()) : "";
+    if (s.open().isEmpty()) {
+      if (s.named().size() >= 2) {
+        out.add("Its two traces cannot start or end side by side at " + padNames(s.named()) + ".");
+      }
+      out.add("The router says: " + s.reason() + ".");
+      return out;
+    }
+    if (s.lead()) {
+      Set<String> to = new LinkedHashSet<>();
+      for (Diagnosis.Open o : s.open()) {
+        for (Pad q : s.pads()) {
+          if (q.padId == o.src() || q.padId == o.dst()) {
+            to.add(q.name);
+          }
+        }
+      }
+      out.add("The pair itself has its way, but its traces do not reach all of its pads" + (to.isEmpty() ? "" : ": see " + padNames(List.copyOf(to), "")) + ".");
+    }
+    boolean shut = s.open().stream().allMatch(o -> o.way().isEmpty());
+    Gate g = s.gate();
+    List<String> theirs = new ArrayList<>();
+    for (String n : inTheWay) {
+      theirs.add(shortName(n));
+    }
+    String by = theirs.size() > 3 ? String.join(", ", theirs.subList(0, 3)) + " and others" : join(theirs);
+    if (g != null) {
+      String ends = g.from().isEmpty() || g.to().isEmpty() ? (g.from() + g.to()).isEmpty() ? "" : " beside " + g.from() + g.to() : " between " + g.from() + " and " + g.to();
+      out.add(shut ? "It cannot get away from its pads: there is no room" + here + ends + "." : (s.lead() ? "One had" : "It had") + " to pass" + here + ends + ". " + (room(s).isEmpty() ? "The router finds no room there." : "There is no room."));
+      String room = room(s);
+      if (!room.isEmpty()) {
+        out.add(
+            (s.lead() ? "The trace needs " : "The pair needs ") + Num.fixed(needs(s), 2) + " mm there, with its clearance; "
+                + (g.nets().isEmpty() ? "the gap is " : "the widest place left is ") + Num.fixed(g.free(), 2) + " mm.");
+      }
+    } else if (s.open().stream().anyMatch(o -> o.layer() >= 0)) {
+      out.add("Its trace broke a rule at the pink ring" + here + ", and was taken out.");
+    } else {
+      out.add(shut ? "There is no way at all for it." : "No way was found that has room for it.");
+    }
+    if (!theirs.isEmpty()) {
+      out.add((g != null && g.nets().isEmpty() ? "Further along, in its way: " : "In its way: ") + by + ".");
+    }
+    return out;
+  }
+
+  private static String join(List<String> names) {
+    return names.size() < 2 ? String.join("", names) : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
+  }
+
+  static List<String> wrap(String s, int most) {
+    List<String> out = new ArrayList<>();
+    StringBuilder b = new StringBuilder();
+    for (String w : s.split(" ")) {
+      if (!b.isEmpty() && b.length() + 1 + w.length() > most) {
+        out.add(b.toString());
+        b.setLength(0);
+      }
+      b.append(b.isEmpty() ? "" : " ").append(w);
+    }
+    out.add(b.toString());
+    return out;
+  }
+
+  /** The name of a net in the way: of the pair it is a side of, else its own. */
+  private static String name(RoutingResult laid, int net) {
+    Pair of = PairTrouble.pairOf(laid, net);
+    return of != null ? of.name() : laid.board.netNames.getOrDefault(net, "net " + net);
+  }
+
+  /** The last piece of a net's name: a sheet's path before it says nothing at the place. */
+  private static String shortName(String name) {
+    int cut = name.lastIndexOf('/');
+    return cut >= 0 && cut < name.length() - 1 ? name.substring(cut + 1) : name;
+  }
+
+  /** The pads by the ends they lie at: those within {@code near} mm of one another. */
+  private static List<List<Pad>> ends(List<Pad> pads, double near) {
+    List<List<Pad>> out = new ArrayList<>();
+    for (Pad q : pads) {
+      List<Pad> into = null;
+      for (List<Pad> e : out) {
+        if (into == null && e.stream().anyMatch(r -> r.shape.distance(q.shape) <= near)) {
+          into = e;
+        }
+      }
+      if (into == null) {
+        out.add(into = new ArrayList<>());
+      }
+      into.add(q);
+    }
+    return out;
+  }
+
+  /** "J5-3, J5-2" as "J5-3/2". */
+  private static String padNames(List<Pad> pads) {
+    return padNames(pads.stream().filter(q -> q.name != null).map(q -> q.name).toList(), "");
+  }
+
+  private static String padNames(List<String> names, String none) {
+    if (names.isEmpty()) {
+      return none;
+    }
+    Map<String, List<String>> of = new LinkedHashMap<>();
+    for (String name : names) {
+      int cut = name.lastIndexOf('-');
+      of.computeIfAbsent(cut < 0 ? "" : name.substring(0, cut + 1), k -> new ArrayList<>()).add(name.substring(cut + 1));
+    }
+    List<String> out = new ArrayList<>();
+    of.forEach((part, numbers) -> out.add(part + String.join("/", numbers)));
+    return String.join(", ", out);
+  }
+
+  // ---- a name, with a line to what it names ----
+
+  /** The middle of the longest piece of {@code net} in the view, on the trouble's layer if it has one there. */
+  private static Coordinate longest(Scene s, Geometry window, int net) {
+    double best = 0.0;
+    Coordinate at = null;
+    for (int w : wires(s)) {
+      String of = name(s.laid(), s.laid().wireNet.getOrDefault(w, -1));
+      if (!of.equals(name(s.laid(), net))) {
+        continue;
+      }
+      double weight = s.laid().wireLayer.getOrDefault(w, 0) == s.layer() ? 1.0 : 0.01;
+      List<double[]> pts = s.laid().polylines.get(w);
+      for (int i = 1; i < pts.size(); i++) {
+        Geometry g = piece(pts.get(i - 1), pts.get(i)).intersection(window);
+        if (weight * g.getLength() > best) {
+          best = weight * g.getLength();
+          at = g.getCentroid().getCoordinate();
+        }
+      }
+    }
+    return at;
+  }
+
+  /**
+   * {@code words} near {@code at}, with a line and a dot there, all in {@code colour}: at the place, of those round it, that covers the least of
+   * {@code clear} and of no other label.
+   */
+  private static void label(StringBuilder out, Part p, Coordinate at, String words, String colour, List<Envelope> taken, List<Geometry> clear, double size) {
+    double wide = width(words, size) + 10.0;
+    double high = size + 8.0;
+    double x = p.x(at.x);
+    double y = p.y(at.y);
+    Envelope best = null;
+    double least = Double.POSITIVE_INFINITY;
+    for (double far : new double[] {22.0, 40.0, 65.0, 95.0, 130.0, 175.0, 230.0}) {
+      for (int k = 0; k < 16; k++) {
+        double dx = Math.cos(k * Math.PI / 8.0);
+        double dy = Math.sin(k * Math.PI / 8.0);
+        double cx = x + dx * (far + wide / 2.0 * Math.abs(dx));
+        double cy = y + dy * (far + high / 2.0 * Math.abs(dy));
+        Envelope e = new Envelope(cx - wide / 2.0, cx + wide / 2.0, cy - high / 2.0, cy + high / 2.0);
+        if (!p.frame().contains(e) || taken.stream().anyMatch(t -> t.intersects(e))) {
+          continue;
+        }
+        Geometry under = p.under(e);
+        double on = 0.0;
+        for (Geometry g : clear) {
+          if (g.getEnvelopeInternal().intersects(under.getEnvelopeInternal())) {
+            on += g.intersection(under).getArea();
+          }
+        }
+        double cost = far + 400.0 * on / under.getArea();
+        if (cost < least) {
+          least = cost;
+          best = e;
+        }
+      }
+    }
+    if (best == null) {
       return;
     }
-    double size = 11.0;
-    double wide = 0.6 * size * q.name.length();
-    double[] c = q.centre();
-    double x = p.x(c[0]);
-    double y = p.y(c[1]);
-    Envelope e = q.shape.getEnvelopeInternal();
-    Envelope room = new Envelope(x - wide / 2.0, x + wide / 2.0, y - size / 2.0, y + size / 2.0);
-    if (e.getWidth() * p.scale() > wide + 2.0 && e.getHeight() * p.scale() > size
-        && new Envelope(p.left(), p.left() + SIDE, p.top(), p.top() + SIDE).contains(room) && !hits(room, taken)) {
-      taken.add(room);
-      text(out, x - 0.47 * wide, y + 0.35 * size, size, "#0d0f0e", q.name);
+    taken.add(best);
+    double ex = Math.max(best.getMinX(), Math.min(best.getMaxX(), x));
+    double ey = Math.max(best.getMinY(), Math.min(best.getMaxY(), y));
+    for (String[] c : new String[][] {{GROUND, "4"}, {colour, "1.5"}}) { // (dark round it: it is seen on every ground)
+      out.append("<path d=\"M").append(f(x)).append(' ').append(f(y)).append('L').append(f(ex)).append(' ').append(f(ey))
+          .append("\" fill=\"none\" stroke=\"").append(c[0]).append("\" stroke-width=\"").append(c[1]).append("\"/>\n");
+    }
+    out.append("<circle cx=\"").append(f(x)).append("\" cy=\"").append(f(y)).append("\" r=\"3.5\" fill=\"").append(colour)
+        .append("\" stroke=\"").append(GROUND).append("\" stroke-width=\"1\"/>\n");
+    rect(out, best.getMinX(), best.getMinY(), best.getWidth(), best.getHeight(), GROUND, colour);
+    text(out, best.getMinX() + 5.0, best.getMinY() + 0.5 * high + 0.36 * size, size, WORDS, words);
+  }
+
+  /** How wide {@code words} are drawn, in pixels. */
+  private static double width(String words, double size) {
+    try {
+      return new Font(Font.SANS_SERIF, Font.PLAIN, 100)
+              .createGlyphVector(new FontRenderContext(null, true, true), words).getLogicalBounds().getWidth() * size / 100.0;
+    } catch (RuntimeException | LinkageError e) {
+      return 0.6 * size * words.length();
     }
   }
 
-  /** The layers the laid pairs run on. */
-  private static Set<Integer> layersUsed(Scene s) {
-    return new java.util.TreeSet<>(s.laid().wireLayer.values());
-  }
-
-  private static String colour(int layer) {
-    return Svg.LAYER_COLORS[Math.floorMod(layer, Svg.LAYER_COLORS.length)];
+  private static LineString string(List<double[]> pts) {
+    Coordinate[] c = new Coordinate[pts.size()];
+    for (int i = 0; i < c.length; i++) {
+      c[i] = new Coordinate(pts.get(i)[0], pts.get(i)[1]);
+    }
+    return GF.createLineString(c);
   }
 
   /** The square round {@code e}, {@code more} times its longer side and at least {@code least} wide. */
@@ -389,6 +908,10 @@ public final class PairPicture {
     if (!whole.getEnvelopeInternal().intersects(p.of())) {
       return;
     }
+    if (!p.of().contains(whole.getEnvelopeInternal()) && mm * p.scale() > 2.5) { // (cut as wide as it is: a line's end would stand out)
+      shape(out, p, window, whole.buffer(mm / 2.0), colour, opacity);
+      return;
+    }
     Geometry in = p.of().contains(whole.getEnvelopeInternal()) ? whole : whole.intersection(window);
     for (int i = 0; i < in.getNumGeometries(); i++) {
       if (in.getGeometryN(i) instanceof LineString l && l.getNumPoints() > 1) {
@@ -416,7 +939,7 @@ public final class PairPicture {
     }
   }
 
-  private static void ring(StringBuilder out, Part p, double x, double y, double r, String colour, double px) {
+  private static void circle(StringBuilder out, Part p, double x, double y, double r, String colour, double px) {
     if (p.holds(x, y)) {
       out.append("<circle cx=\"").append(f(p.x(x))).append("\" cy=\"").append(f(p.y(y))).append("\" r=\"").append(f(r))
           .append("\" fill=\"none\" stroke=\"").append(colour).append("\" stroke-width=\"").append(f(px)).append("\"/>\n");
@@ -434,19 +957,12 @@ public final class PairPicture {
     double mm = Math.pow(10.0, Math.floor(Math.log10(most)));
     mm = 5.0 * mm <= most ? 5.0 * mm : 2.0 * mm <= most ? 2.0 * mm : mm;
     double x = p.left() + 10.0;
-    double y = p.top() + SIDE - 12.0;
+    double y = p.top() + p.side() - 12.0;
     String said = to.etc.rr.util.Num.g(mm) + " mm";
     double w = mm * p.scale();
     rect(out, x - 5.0, y - 22.0, Math.max(w, 60.0) + 10.0, 30.0, GROUND, null);
     rect(out, x, y, w, 3.0, WORDS, null);
     text(out, x, y - 6.0, 12.0, WORDS, said);
-  }
-
-  /** A colour and what it means; where the next begins. */
-  private static double key(StringBuilder out, double x, double y, String colour, String said) {
-    rect(out, x, y - 10.0, 18.0, 10.0, colour, null);
-    text(out, x + 23.0, y, 12.0, WORDS, said);
-    return x + 23.0 + 0.6 * 12.0 * said.length() + 16.0;
   }
 
   /** Words as outlines; where there is no font to take them from, as text. */

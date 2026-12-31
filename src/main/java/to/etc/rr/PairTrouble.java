@@ -15,12 +15,30 @@ import to.etc.rr.viz.PairPicture;
 /**
  * Where the trouble of a differential pair is that could not be laid (T102), for the one who lays it by hand: the place, the
  * pads, what may be done about it, and a picture. {@code net}: the net the pair was routed as, by name ("" if it was not).
- * {@code pads}: the names of its pads, those the reason names first. {@code layer} (-1: none), {@code x}, {@code y}: the first gap with no
- * room for it, or the middle of the pads that cannot be brought together (NaN: no place known). {@code said}: the whole reason, as in
+ * {@code pads}: the names of its pads, those the reason names first. {@code layer} (-1: none), {@code x}, {@code y}: the gap with no
+ * room for it that tells most ({@link #worst}), or the middle of the pads that cannot be brought together (NaN: no place known). {@code said}: the whole reason, as in
  * {@link RoutingResult#pairsFailed}. {@code picture}: an SVG, or null if it could not be drawn.
  */
 public record PairTrouble(
     Pair pair, String net, List<String> pads, int layer, double x, double y, String said, String advice, String picture) {
+
+  /**
+   * The gap of {@code o} that tells most: one too narrow for it even when empty, else one that traces lie on, else the first; one
+   * beside its own pads only where there is no other of the kind. Null where it has none.
+   */
+  public static Diagnosis.Tight worst(Diagnosis.Open o) {
+    Diagnosis.Tight best = null;
+    int most = -1;
+    for (Diagnosis.Tight t : o.tight()) {
+      boolean own = t.a() != null && t.a().net() == o.net() || t.b() != null && t.b().net() == o.net();
+      int tells = (own ? 0 : 3) + (t.narrow() ? 2 : t.wires().isEmpty() ? 0 : 1);
+      if (tells > most) {
+        most = tells;
+        best = t;
+      }
+    }
+    return best;
+  }
 
   /** The trouble of {@code p} in {@code first}, the routing of the pairs alone. {@code reason}: why it was not laid, in words. */
   static PairTrouble of(Board board, RoutingResult first, Pair p, Map<Integer, List<String>> padNames, String reason, String said) {
@@ -31,6 +49,16 @@ public record PairTrouble(
       if (!o.planePad() && (o.net() == wide && wide >= 0 || o.net() == p.p() || o.net() == p.n())) {
         open.add(o);
       }
+    }
+    boolean lead = false; // (the pair has its way, and one of its two traces does not get from there to a pad of its own)
+    if (open.isEmpty()) {
+      for (Diagnosis.Open o : first.why) {
+        if (!o.planePad() && o.net() >= 0 && pairOf(first, o.net()) == p) {
+          open.add(o);
+          lead = true;
+        }
+      }
+      open.sort(java.util.Comparator.comparing((Diagnosis.Open o) -> o.tight().isEmpty())); // (one with a place first)
     }
     Set<String> names = new LinkedHashSet<>();
     List<Pad> named = new ArrayList<>();
@@ -51,9 +79,10 @@ public record PairTrouble(
     double y = Double.NaN;
     for (Diagnosis.Open o : open) {
       if (!o.tight().isEmpty()) {
-        layer = o.tight().get(0).layer();
-        x = o.tight().get(0).x();
-        y = o.tight().get(0).y();
+        Diagnosis.Tight t = worst(o);
+        layer = t.layer();
+        x = t.x();
+        y = t.y();
         break;
       } else if (o.layer() >= 0) {
         layer = o.layer();
@@ -77,12 +106,12 @@ public record PairTrouble(
     }
     String picture = null;
     try {
-      picture = Double.isNaN(x) ? null : PairPicture.draw(board, first, p, wide, all, named, open, layer, x, y);
+      picture = Double.isNaN(x) ? null : PairPicture.draw(board, first, p, wide, all, named, open, lead, reason, layer, x, y);
     } catch (RuntimeException | LinkageError e) { // (a picture that cannot be drawn must not cost the routing)
       picture = null;
     }
     return new PairTrouble(
-        p, wide < 0 ? "" : first.board.netNames.getOrDefault(wide, ""), List.copyOf(names), layer, x, y, said, (oneLayer(board, p) + advice(first, p, wide, open, named)).trim(), picture);
+        p, wide < 0 ? "" : first.board.netNames.getOrDefault(wide, ""), List.copyOf(names), layer, x, y, said, (oneLayer(board, p) + advice(first, p, wide, lead ? List.of() : open, named)).trim(), picture);
   }
 
   /** Whether {@code text} names the pad {@code name}, as a word of its own ("U1-A1" is not in "U1-A14"). */
