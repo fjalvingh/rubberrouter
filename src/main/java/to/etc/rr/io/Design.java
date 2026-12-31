@@ -50,6 +50,13 @@ public final class Design {
   /** What the custom rules ask of the board's edge, its holes and its vias (null: nothing). */
   public Limits limits;
 
+  /**
+   * The board's own round holes, {x, y, diameter} (mm, the router's frame), of the KiCad board beside
+   * the DSN: its through-hole pads' and its mounting holes'. A slot is none of them: KiCad holds
+   * only drilled holes apart.
+   */
+  public List<double[]> holes = new ArrayList<>();
+
   /** Rule the DSN did not give -> what is used instead. */
   public Map<String, String> defaulted = new LinkedHashMap<>();
 

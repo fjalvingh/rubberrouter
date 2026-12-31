@@ -147,6 +147,9 @@ public final class Kicad {
     /** How a zone's fill joins it, its own or its part's {@code zone_connect} (null: as the zone says). */
     public Pour.Join join;
 
+    /** Its hole if that is round: {x, y, diameter}. */
+    public double[] round;
+
     /** The hole as a shape, if it has one. */
     public Geometry hole;
 
@@ -1088,6 +1091,7 @@ public final class Kicad {
         pad.drill = Math.min(w, h);
         // (a drill's offset moves the pad's copper, not the hole: the hole is where the pad is)
         double[] hxy = place.at(px, py);
+        pad.round = oval && Math.abs(w - h) > 1e-9 ? null : new double[] {hxy[0], hxy[1], w};
         // An oval hole is a slot (a stadium: a line with round ends), not an ellipse, which falls
         // inside it.
         double[] run =
@@ -1708,6 +1712,9 @@ public final class Kicad {
     for (KicadPad kp : kicad.pads) {
       if (kp.hole == null) {
         continue;
+      }
+      if (kp.round != null) {
+        design.holes.add(kp.round);
       }
       Set<Integer> has = new TreeSet<>();
       if (kp.layers.contains("*")) {
