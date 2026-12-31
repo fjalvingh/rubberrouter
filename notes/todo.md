@@ -59,10 +59,10 @@ Each is judged by runs on the old boards and the new.
 ### T103. Pairs that cannot cross under a connector
 
 - **What:** cm5io lays 19 of its 32 pairs. Nine of the thirteen others have to get to the other side of the module's connector, and only two pairs fit between its rows.
-- **Now:** `pairs.channel` (a pair of the far row goes down between the rows and on under the near row) does not know this part: it asks for two rows, and the module has four, two connectors in one footprint.
-  A second, small cause: the router's own ground vias there leave 0.75 mm where a pair needs 0.767 or 0.807; moving them out by itself gave 20 pairs.
-- **Next:** the trial `we.pairs.rowsTwoByTwo` (branch `t103-fence`), by itself and with the vias moved out and T92's `channelVias`; then the other boards with pairs.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 and 11:47.
+- **Now:** `pairs.channel` (a pair of the far row goes down between the rows and on under the near row) did not know this part: two connectors in one footprint, four rows. `we.pairs.rowsTwoByTwo` (off, branch `t103-fence`) mends that: 27 pairs, and 29 with T92's `channelVias`, which leaves 3 other connections open after a short routing for 8.
+  Of the nineteen boards here no other has such a part.
+- **Next:** the same under small changes of the settings; whole runs of cm5io; T92's five mainboards; then both a default together, or neither.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
 
 ### T18. Several traces in a gap that is exactly the rule
 
@@ -345,7 +345,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
 - **Now:** `we.pairs.channelVias` (off): both vias and their traces to the pins are placed with the end. Pairs alone, suite and bench are good.
   The whole mainboard, seed 0: J1603-13 (GND) is joined, but 13 open for 7 and per variant 173 for 127.
-- **Next:** seeds 3 and 4 with it on, against the baseline of 2026-12-30 (`state.md`); if they lose too, why, before anything is taken out. Not a default until then. (It was T90 on its branch until the merge.)
+- **Next:** five whole mainboards with it on (`chatelet:rr-t103/runs/five`, in the queue since 2026-12-31, 12:19), against main's five; if they lose, why, before anything is taken out. T103 needs it: with both on cm5io lays 29 of its 32 pairs. (It was T90 on its branch until the merge.)
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
