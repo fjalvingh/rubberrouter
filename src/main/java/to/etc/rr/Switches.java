@@ -31,7 +31,7 @@ public final class Switches {
           "we.inflateRoundOther", "we.inflateTangent", "we.keepFits", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mendPlaces", "we.mitreLimit",
           "we.neckShut", "we.neg.longFirst", "we.neg.onePlan", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
-          "we.pairs.channel", "we.pairs.channelVias", "we.pairs.check", "we.pairs.cleanup", "we.pairs.cleanup.slack", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit", "we.pairs.fanTurn",
+          "we.pairs.channel", "we.pairs.channelVias", "we.pairs.check", "we.pairs.cleanup", "we.pairs.cleanup.slack", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit", "we.pairs.fanTurn", "we.pairs.rowsTwoByTwo",
           "we.pairs.first", "we.pairs.joinNear", "we.pairs.keepExits", "we.pairs.leadsFree", "we.pairs.leadsWide", "we.pairs.leaveWays",
           "we.pairs.locals", "we.pairs.loose", "we.pairs.moveVias", "we.pairs.neck", "we.pairs.neckNeeded", "we.pairs.neckPitch",
           "we.pairs.noTurnBack", "we.pairs.only", "we.pairs.others", "we.pairs.outward", "we.pairs.portLeads",

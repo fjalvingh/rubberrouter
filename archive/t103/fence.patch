@@ -1,0 +1,86 @@
+diff --git a/src/main/java/to/etc/rr/PairsFirst.java b/src/main/java/to/etc/rr/PairsFirst.java
+index 45b286f..c2a8872 100644
+--- a/src/main/java/to/etc/rr/PairsFirst.java
++++ b/src/main/java/to/etc/rr/PairsFirst.java
+@@ -100,6 +100,13 @@ public final class PairsFirst {
+       kept = Math.min(kept, Math.max(board.rules.clearance(-1), board.rules.between(p.p(), p.n())));
+     }
+     Board alone = board.shallowCopy();
++    if (Boolean.getBoolean("we.pairs.fence")) { // (T103, a trial: the widest pair with its clearance on both sides)
++      for (Pair p : board.pairs) {
++        double w = Math.max(board.rules.width(p.p()), Double.isNaN(p.width()) ? 0.0 : p.width());
++        double gap = Double.isNaN(p.gap()) ? board.rules.clearance : p.gap();
++        alone.planeViaFence = Math.max(alone.planeViaFence, 2.0 * w + gap + 2.0 * board.rules.clearance(p.p()) + 0.002);
++      }
++    }
+     alone.pads = new ArrayList<>();
+     for (Pad q : board.pads) {
+       if (q.netId >= 0 && !pairNets.contains(q.netId) && !board.planeNets.contains(q.netId)) {
+diff --git a/src/main/java/to/etc/rr/board/Board.java b/src/main/java/to/etc/rr/board/Board.java
+index 5e60a7c..5efa8d4 100644
+--- a/src/main/java/to/etc/rr/board/Board.java
++++ b/src/main/java/to/etc/rr/board/Board.java
+@@ -115,6 +115,9 @@ public final class Board {
+    */
+   public java.util.List<double[]> planeViaKeep = java.util.List.of();
+ 
++  /** T103, a trial ({@code -Dwe.pairs.fence}): the room, mm, the vias to the planes leave between them for a pair; 0: not looked at. */
++  public double planeViaFence;
++
+   public Board(Polygon outline) {
+     this.outline = outline;
+   }
+@@ -155,6 +158,7 @@ public final class Board {
+     b.pairNecks = pairNecks;
+     b.pairTurns = pairTurns;
+     b.planeViaKeep = planeViaKeep;
++    b.planeViaFence = planeViaFence;
+     return b;
+   }
+ 
+diff --git a/src/main/java/to/etc/rr/plan/Fanout.java b/src/main/java/to/etc/rr/plan/Fanout.java
+index fb15a02..704cc15 100644
+--- a/src/main/java/to/etc/rr/plan/Fanout.java
++++ b/src/main/java/to/etc/rr/plan/Fanout.java
+@@ -426,6 +426,19 @@ public final class Fanout {
+         continue;
+       }
+       double[] spot = spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
++      if (spot != null && board.planeViaFence > 0.0 && shut(spot[0], spot[1], r, vias, board.planeViaFence)) { // (T103, a trial)
++        double dx = spot[0] - start[0];
++        double dy = spot[1] - start[1];
++        double len = Math.hypot(dx, dy);
++        for (int k = 1; len > 1e-9 && k <= 12; k++) { // (farther out along its own stub)
++          double x = spot[0] + 0.05 * k * dx / len;
++          double y = spot[1] + 0.05 * k * dy / len;
++          if (!shut(x, y, r, vias, board.planeViaFence) && legal.test(x, y)) {
++            spot = new double[] {x, y};
++            break;
++          }
++        }
++      }
+       if (spot == null) {
+         left.add(pad);
+         // Why: how far the copper of its plane is, and if that is within reach, what refuses each
+@@ -713,6 +726,21 @@ public final class Fanout {
+     return out;
+   }
+ 
++  /**
++   * T103, a trial: whether a via at (x, y) leaves a gap to one of {@code vias} that a pair nearly fits
++   * in ({@code fence}, its room; from 0.6 of it on). A narrower gap is no way of a pair anyhow.
++   */
++  private static boolean shut(double x, double y, double r, List<Pad> vias, double fence) {
++    for (Pad v : vias) {
++      double[] c = v.centre();
++      double gap = Math.hypot(x - c[0], y - c[1]) - r - v.radius;
++      if (gap < fence - 1e-9 && gap >= 0.6 * fence) {
++        return true;
++      }
++    }
++    return false;
++  }
++
+   private static boolean disjoint(Set<Integer> a, Set<Integer> b) {
+     for (int x : a) {
+       if (b.contains(x)) {
