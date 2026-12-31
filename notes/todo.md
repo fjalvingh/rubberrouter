@@ -68,10 +68,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T108. A pair whose P and N would cross at an end
 
-- **What:** a pair's way is searched as one wide trace; which side P arrives on is seen only afterwards, and a pair that arrives the wrong way round is refused. The remedies change something and search again, none asks for a way that arrives the right way round. The mainboard's ETH_TRD2 hangs on the last of them, so that any change of the search can cost it, and with it the run.
-- **Now:** found with T106's mainboards (2026-12-31): ETH_TRD2 lost on four of four; with `channelVias` as well it is laid.
-- **Next:** how the sides at both ends follow from the way that is found; then a search that refuses the wrong ones, or tries the end's other side. The small test: the nine pairs alone at heat 8, seven minutes on pere (`rr-t92/runs/pairs8/go.sh`), with T106's jar.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 20:45; `done.md`, "the ninth pair hangs on one last resort".
+- **What:** a pair's way is searched as one wide trace; which side P arrives on is seen only afterwards, and a pair that arrives the wrong way round is refused. The mainboard's ETH_TRD2 hung on that: T106 lost it on four of five.
+- **Now:** the race counted a crossed pair as routed and could keep it before a variant that lays it; mended (branch `t108-sides`, merged into `t92-ways`), and ETH_TRD2 is laid. In the five mainboards of T92 (`chatelet:rr-t92/runs/five`).
+- **Next:** into `main` with T106, T92 and T103 when those five are good. After that only if a pair is lost that every variant crosses: a search that asks for the right side.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 20:45, 21:15 and 21:50.
 
 ### T106. A gap counted full for a trace that ends at its edge
 
