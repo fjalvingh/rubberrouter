@@ -5,7 +5,8 @@ session (the second button, "RubberRouter notes"), since the notes are kept besi
 (`core.keep_notes`).
 
 A note is shown on the board by its pads (or its place) and its net; it can be ticked off as done, and an
-open connection that has been joined on the board since is ticked off by itself ("Check the board").
+open connection that has been joined on the board since is ticked off by itself ("Check the board"). What
+is only to know (a pair laid as asked, a remark) stands ticked from the start, in groups of its own at the end.
 What is ticked is written to the notes file at once.
 """
 import datetime
@@ -272,6 +273,10 @@ class NotesFrame(wx.Frame):
     def done(self):
         return self.data["done"]
 
+    def settled(self, n):
+        """Whether nothing is left to do on the note: ticked off, or only to know."""
+        return not core.to_do(n) or n.get("id") in self.done()
+
     def fill(self, keep=None):
         """(Re)builds the list; `keep`: the id of the note to select after."""
         sel = self.current()
@@ -279,29 +284,26 @@ class NotesFrame(wx.Frame):
         self.tree.DeleteAllItems()
         self.items = {}
         root = self.tree.GetRootItem()
-        done = self.done()
         first = None
-        for kind, label in core.kinds(self.data):
-            notes = [n for n in self.notes() if n.get("kind") == kind]
-            if not notes:
+        for label, notes, work in core.groups(self.data):
+            left = sum(1 for n in notes if not self.settled(n))
+            shown = [n for n in notes if not (self.hide.GetValue() and self.settled(n))]
+            if not work and not shown:
                 continue
-            work = sum(1 for n in notes if core.to_do(n))
-            left = sum(1 for n in notes if core.to_do(n) and n.get("id") not in done)
-            shown = [n for n in notes if not (self.hide.GetValue() and n.get("id") in done)]
             group = self.tree.AppendItem(root, "%s  (%d of %d to do)" % (label, left, len(notes)) if work else "%s  (%d)" % (label, len(notes)))
             worst = min((n.get("severity", "info") for n in notes), key=["error", "warning", "info"].index)
             self.tree.SetItemImage(group, self.icon[worst], self.icon[worst])
-            self.tree.CheckItem(group, wx.CHK_CHECKED if work and left == 0 else wx.CHK_UNCHECKED if left == work else wx.CHK_UNDETERMINED)
+            self.tree.CheckItem(group, wx.CHK_CHECKED if left == 0 else wx.CHK_UNCHECKED if left == len(notes) else wx.CHK_UNDETERMINED)
             for n in shown:
                 item = self.tree.AppendItem(group, n.get("title", ""), self.icon.get(n.get("severity"), -1), self.icon.get(n.get("severity"), -1), n)
                 self.tree.SetItemText(item, 1, n.get("net", ""))
                 self.tree.SetItemText(item, 2, WHY.get(n.get("cause", ""), n.get("cause", "")))
-                if n.get("id") in done:
+                if self.settled(n):
                     self.tree.CheckItem(item, wx.CHK_CHECKED)
                 self.items[n.get("id")] = item
-                if first is None and n.get("id") not in done:
+                if first is None and not self.settled(n):
                     first = item
-            if kind != "remark" or len(notes) < 4:
+            if work or len(notes) < 4:
                 self.tree.Expand(group)
         self.update_head()
         target = self.items.get(keep) or first
@@ -323,7 +325,7 @@ class NotesFrame(wx.Frame):
         self.todo.Wrap(max(300, width - 20))
         self.todo.Show(bool(core.stopped_text(d)))
         work = [n for n in self.notes() if core.to_do(n)]
-        left = sum(1 for n in work if n.get("id") not in self.done())
+        left = sum(1 for n in work if not self.settled(n))
         self.progress.SetRange(max(1, len(work)))
         self.progress.SetValue(len(work) - left)
         self.count.SetLabel("%d of %d done" % (len(work) - left, len(work)) if work else "nothing to do")
@@ -367,8 +369,10 @@ class NotesFrame(wx.Frame):
         self.where.SetLabel("     ".join(parts))
         self.where.Wrap(max(200, self.text.GetSize().width))
         self.showb.Enable(bool(n.get("pads") or n.get("at") or n.get("net") or n.get("parts")))
-        self.doneb.Enable()
-        self.doneb.SetLabel("Not done" if d else "Mark done")
+        if not core.to_do(n):
+            parts.append("Only to know: nothing to do")
+        self.doneb.Enable(core.to_do(n))
+        self.doneb.SetLabel("Not done" if d and core.to_do(n) else "Mark done")
         self.picture.set(n.get("picture"))
         self.pictureb.Show(bool(n.get("picture")))
         self.pictureb.GetParent().Layout()
@@ -376,7 +380,7 @@ class NotesFrame(wx.Frame):
 
     def step(self, way, open_only):
         """Selects the previous or next note (the next not done, with `open_only`)."""
-        order = [self.items[n["id"]] for kind, _ in core.kinds(self.data) for n in self.notes() if n.get("kind") == kind and n.get("id") in self.items]
+        order = [self.items[n["id"]] for _, notes, _ in core.groups(self.data) for n in notes if n.get("id") in self.items]
         if not order:
             return
         cur = self.tree.GetSelection()
@@ -384,7 +388,7 @@ class NotesFrame(wx.Frame):
         for k in range(1, len(order) + 1):
             it = order[(at + way * k) % len(order)]
             n = self.tree.GetItemData(it)
-            if not open_only or n.get("id") not in self.done():
+            if not open_only or not self.settled(n):
                 self.tree.Select(it)
                 self.tree.EnsureVisible(it)
                 self.selected()
@@ -428,6 +432,8 @@ class NotesFrame(wx.Frame):
             webbrowser.open("file://" + path if os.sep == "/" else path)
 
     def mark(self, n, done, how=""):
+        if not core.to_do(n):
+            return  # (it stands ticked whatever is clicked: the list is built anew after)
         if done:
             self.done()[n["id"]] = {"when": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "how": how}
         else:

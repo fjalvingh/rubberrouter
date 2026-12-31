@@ -197,6 +197,21 @@ def to_do(note):
     return note.get("kind") != "remark" and note.get("severity") != "info"
 
 
+def groups(data):
+    """The notes in the window's groups, [(name, notes, whether there is something to do on them)]: by their kind, those with
+    something to do first; what is only to know comes after, in groups of its own that count as dealt with."""
+    out, known = [], []
+    for kind, label in kinds(data):
+        notes = [n for n in data["notes"] if n.get("kind") == kind]
+        work = [n for n in notes if to_do(n)]
+        rest = [n for n in notes if not to_do(n)]
+        if work:
+            out.append((label, work, True))
+        if rest:
+            known.append((label if kind == "remark" else label + ", nothing to do", rest, False))
+    return out + known
+
+
 def head_text(data):
     """The routing in a line: how much is routed; of a run that stopped after the pairs, how many of those."""
     s = data.get("summary", {})
@@ -425,14 +440,14 @@ def report_text(data):
     if stopped_text(data):
         out += [stopped_text(data), ""]
     done = data.get("done", {})
-    for kind, label in kinds(data):
-        notes = [n for n in data["notes"] if n.get("kind") == kind]
-        if not notes:
-            continue
-        out.append("%s (%d, %d done)" % (label, len(notes), sum(1 for n in notes if n.get("id") in done)))
+    for label, notes, work in groups(data):
+        if work:
+            out.append("%s (%d, %d done)" % (label, len(notes), sum(1 for n in notes if n.get("id") in done)))
+        else:
+            out.append("%s (%d)" % (label, len(notes)))
         for n in notes:
-            d = done.get(n.get("id"))
-            out.append("  [%s] %s" % ("x" if d else " ", n.get("title", "")))
+            d = done.get(n.get("id")) if work else None
+            out.append("  %s %s" % (("[x]" if d else "[ ]") if work else "-", n.get("title", "")))
             out.append("      " + n.get("text", ""))
             if d:
                 out.append("      done %s%s" % (d.get("when", ""), ": " + d["how"] if d.get("how") else ""))

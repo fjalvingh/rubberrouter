@@ -181,6 +181,20 @@ class Files(unittest.TestCase):
         self.assertFalse(core.to_do({"kind": "pair", "severity": "info"}))
         self.assertFalse(core.to_do({"kind": "remark", "severity": "warning"}))
 
+    def test_what_is_only_to_know_stands_apart_and_ticked(self):
+        def note(kind, severity, title):
+            return {"id": title, "kind": kind, "severity": severity, "title": title}
+
+        data = {"summary": {}, "done": {}, "notes": [
+            note("pair", "error", "a"), note("pair", "info", "b"), note("remark", "warning", "c"), note("open", "error", "d")]}
+        self.assertEqual(
+            [("Open connections", ["d"], True), ("Differential pairs", ["a"], True),
+             ("Differential pairs, nothing to do", ["b"], False), ("Remarks", ["c"], False)],
+            [(label, [n["title"] for n in notes], work) for label, notes, work in core.groups(data)])
+        text = core.report_text(data)
+        self.assertIn("[ ] a", text)
+        self.assertIn("  - b", text)
+
     def test_the_stop_at_the_pairs_can_be_switched_off(self):
         off = "-Dwe.pairs.stop=false"
         for make in (lambda **k: core.router_command("java", "rr.jar", 4, 6, "-Dwe.pairs.stop=true", "b.dsn", "b.ses", **k),

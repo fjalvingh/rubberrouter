@@ -377,7 +377,7 @@ public final class Notes {
       }
     }
     for (String line : result.pairsShort) {
-      out.add(note("pair", "warning", "", List.of(), "A differential pair too short to need coupling, routed as two nets", line));
+      out.add(note("pair", "info", "", List.of(), "A differential pair too short to need coupling, routed as two nets", line));
     }
     for (Pairs.Report r : result.pairs) {
       if (told.contains(r.pair().name())) {

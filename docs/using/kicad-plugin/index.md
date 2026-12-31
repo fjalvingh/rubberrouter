@@ -224,6 +224,8 @@ The window stays open beside the editor while you work:
 - **Show on board** (or a double click) centres the view on the note's place, pad or part and lights up its
   net. Press it again to go on to the next place: an open connection shows its two ends in turn.
 - Tick a note off with its box or **Mark done**; **Next open** goes to the next note not done and shows it.
+- What is only to know, a pair laid as asked or a remark, asks for nothing: it stands in groups of its own at the end,
+  ticked from the start, and is not counted.
 - **Check the board** ticks off every open connection whose two pads are joined on the board now, by a trace you
   laid or by a zone. It does so by itself when the window opens.
 - **Hide what is done** keeps the list short; **Save as text...** writes the notes as a list.
