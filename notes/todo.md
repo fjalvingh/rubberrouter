@@ -76,9 +76,9 @@ Each is judged by runs on the old boards and the new.
 ### T109. The pairs' laying shuts in a pad of another net
 
 - **What:** the pairs are laid first, alone, and the laying takes no account of the ways out of the pads it passes. On the mainboard MPU_PCIE_CLK beside R50-1 left some 4 % too little room for a trace of 0.6 mm, and two connections of `/mpu/MPU_3V3` stayed open in all 40 variants. A laying is shared by all variants, so one such place costs every one.
-- **Now:** found 2027-01-01, nothing built.
-- **Next:** count over the layings kept so far how many pads each shuts in; then have the choice between layings, or the price of a way, count such a pad.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05.
+- **Now:** `we.pairs.leaveWide` (off, branch `t109-shut`): the pad keeps a trace's width free round it and the pairs are laid again. The pairs alone are good: R50-1 free, nine of nine; a laying that shuts nothing in stays the same.
+- **Next:** five mainboards with T92, T103, T106 and T108 (`rr-t109/runs/five`).
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05 and 00:50.
 
 ### T106. A gap counted full for a trace that ends at its edge
 
