@@ -34,6 +34,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T48](#t48) | 2026-12-23 | Rule fidelity: the board's rules kept to where the reader dropped or misread them |
 | [T49](#t49) | 2026-12-23 | A rule check after the last two passes, and their plane guard |
 | [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
+| [T51](#t51) | 2026-12-31 | Meanders low, and where the lengths come apart: `we.pairs.tune.low`, the default |
 | [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
 | [T66](#t66) | 2026-12-25 | A wide net takes the width of one small pad: answered by T16; `we.ends.own` taken out |
 | [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
@@ -557,6 +558,17 @@ The reports: a stopped run, a pad's net, a pair over a split (2026-12-24; `mainb
 says STOPPED in its result line; a pad no trace can reach is named with its net; `plan.Splits` says where a pair runs over the edge of the plane
 beside its layer. The routing is not touched: the bench byte for byte.
 
+### T51
+
+Meanders low and many (2026-12-31).
+
+- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high, on the first stretch with room (E1). The usual guidance: about
+  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
+- **Now:** built (2026-12-31, in `main`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
+- **Next:** the user's word on the default. Five whole mainboards: level (-1.08 open a variant, standard error 0.70; KiCad 21 -> 23, no error), no time to speak of; the suite passes with it on. As the default it changes ulx3s's session on the bench.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
+- **Done:** the default since 2026-12-31 (the user, with these figures before them).
+
 ### T66
 
 - **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
@@ -905,7 +917,7 @@ known** (to be given before runs are spent on it); T10's ceiling runs say there 
 in the best variant with no plane via on the board, against 17 and 16). T45's count (2026-12-22) shows gates full
 at 15 wires in seven of the mainboard's eight variants, on LED, DBG, MA/MD and FPGA lines: long edges split, or more slots. Then T17.
 
-### T51 (open)
+### T51 (finished since: its text above, under "Finished")
 
 **T51. Meanders low and many** (E1). `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm
 high, legs at the least clearance, on the first straight stretch that fits. The usual guidance: a height of
