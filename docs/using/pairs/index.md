@@ -167,20 +167,18 @@ beside the session, `board.pairs.html` for `board.ses`, which the log names; in 
 
 How to read it:
 
-- **Green and blue** are the pair's own pads, P and N, and what there is of its traces. The pair itself is mostly not
-  in the picture: it was not laid.
-- **The white line** is the way the router looked for, not a trace: it goes through the middle of each gap it had to
-  pass. The band round it is as wide as the pair is. Dashed, it runs on another layer; a white ring is where it changes.
-- **The pink line** is the gap where it went wrong, drawn from the copper at its one end to that at its other, with
-  the room that is free in it and the room the pair needs, its clearance included. "But counted full"
-  says that the gap is wide enough as drawn, but the router counted with more room for what is in it: look there
-  whether it can be laid by hand.
-- **The other bright colours** are the traces in the way, each pair or net with its name in its own colour; faint where
-  they run on another layer. All that is grey does not matter here.
-- **A dashed pink line** joins two pads that the pair cannot reach side by side.
+- **The bright green and blue traces** are the pair that was not laid, P and N, as wide and as far apart as they would be,
+  on the way the router tried. They are not on your board. The way is a rough one: it shows where the pair wanted to
+  pass, not how it would be drawn.
+- **The duller colours** are pairs and traces already laid that are in its way, each with its name.
+- **The pink arrow** is the widest free space at the tightest place on that way, from copper to copper. Beside it stands
+  how wide it is and how much the pair needs: its two traces, the space between them, and the clearance on both sides.
+- **Grey** is all the rest. The large picture shows only the layer of the trouble.
+- **"The pair cannot start here"** stands between two pads that the pair cannot leave or reach side by side.
 
-If the pink line has other pairs across it, those took the room: lay this pair before them. If it has nothing
-across it, the gap itself is too narrow for the pair, and only a change of the placement or of the pair's width helps.
+If other pairs run beside the arrow, those took the room: lay this pair before them. If there is only a pad on either side
+of it, the space itself is too narrow for the pair, and only a change of the placement or of the pair's width helps. Where
+the text says that the router counted a space as full that looks wide enough, see whether the pair can be laid there by hand.
 
 That is your cue: **lay that pair by hand** (or move a part), lock it together with the pairs the router laid,
 and route again. Locked pairs are kept as they are, and the router routes the rest round them. With

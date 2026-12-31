@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
@@ -30,10 +29,10 @@ import to.etc.rr.plan.Diagnosis;
 import to.etc.rr.util.Num;
 
 /**
- * The picture of a differential pair that could not be laid (T102, drawn anew in T105): on the left the whole way it looked for,
- * and under it in words what went wrong; on the right that place, large. Only what matters there has a colour: the pair's own pads,
- * the gap that has no room, and the traces that take it, each with its name in its colour and a line to it. The way is a band as
- * wide as the pair is, so that one sees what it needs; on another layer than the trouble's it is a dashed line.
+ * The picture of a differential pair that could not be laid (T102, drawn anew in T105), for one who knows nothing of how the router works:
+ * on the left the whole way it tried, and under it in words what went wrong; on the right that place, large. The pair is drawn as it would
+ * lie there, its two traces bright, at their width; what is in its way in duller colours, each with its name; an arrow over the widest free
+ * space there, with how wide it is and what the pair needs; the rest grey.
  *
  * <p>It is shown in the window of notes, whose SVG reader knows no text, no titles and no clipping: so the words are drawn as
  * outlines, and what reaches out of a part is cut by the geometry.
@@ -59,8 +58,8 @@ public final class PairPicture {
   private static final String TIGHT = "#ff3fd0";
   private static final String WORDS = "#e8e4da";
 
-  /** The colours of what is in the way, in their order. */
-  private static final String[] THEIRS = {"#ff9d3c", "#c792ff", "#ffe14d", "#ff7a70", "#5fe0c0", "#d8a47a"};
+  /** The colours of what is in the way, in their order: told apart, and all duller than the pair that was not laid. */
+  private static final String[] THEIRS = {"#a06f3c", "#7d6a9e", "#94893f", "#96605a", "#4f857a", "#7f6f62"};
 
   /**
    * What is drawn, in both parts. {@code layer}: the trouble's (-1: none). {@code by}: the nets in the way, each with its colour (a
@@ -74,6 +73,11 @@ public final class PairPicture {
       return by.containsKey(net) && (PairTrouble.pairOf(laid, net) != null || zone.intersects(shape));
     }
 
+    /** Whether the wire lies on the trouble's layer (or that is not known). */
+    boolean here(int wire) {
+      return layer < 0 || laid.wireLayer.getOrDefault(wire, 0) == layer;
+    }
+
     boolean blocks(int wire) {
       int net = laid.wireNet.getOrDefault(wire, -1);
       List<double[]> pts = laid.polylines.get(wire);
@@ -82,10 +86,15 @@ public final class PairPicture {
   }
 
   /**
-   * A gap with no room: from the copper at its one end to that at its other. {@code free}: mm, the widest stretch of it that nothing lies on.
+   * A gap with no room: from the copper at its one end to that at its other. {@code freeA}, {@code freeB}: the ends of the widest place in
+   * it that nothing lies on, from copper to copper.
    * {@code owe}: the ends the pair keeps its clearance from (its own copper is none). {@code nets}: whose traces and vias lie on it.
    */
-  private record Gate(Coordinate a, Coordinate b, String from, String to, int owe, double free, Set<Integer> nets) {
+  private record Gate(Coordinate a, Coordinate b, String from, String to, int owe, Coordinate freeA, Coordinate freeB, Set<Integer> nets) {
+    double free() {
+      return freeA.distance(freeB);
+    }
+
     double length() {
       return a.distance(b);
     }
@@ -261,19 +270,15 @@ public final class PairPicture {
   /** The place of the trouble. */
   private static void close(StringBuilder out, Scene s, Part p) {
     Geometry window = GF.toGeometry(p.of());
-    ground(out, s, p, window, 0.55);
-    way(out, s, p, 0.35 * s.body(), true);
-    // what is in the way, over the rest; on another layer than the trouble's faint
+    ground(out, s, p, window, 0.45);
+    // what is in the way, over the rest
     List<Geometry> clear = new ArrayList<>(); // (what no label should lie on)
     for (int w : wires(s)) {
       int net = s.laid().wireNet.getOrDefault(w, -1);
-      if (s.blocks(w)) {
-        boolean here = s.layer() < 0 || s.laid().wireLayer.getOrDefault(w, 0) == s.layer();
+      if (s.blocks(w) && s.here(w)) {
         double mm = s.laid().board.rules.drawn(net);
-        line(out, p, window, s.laid().polylines.get(w), mm, s.by().get(net), here ? 1.0 : 0.35);
-        if (here && s.laid().polylines.get(w).size() > 1) {
-          clear.add(string(s.laid().polylines.get(w)).buffer(mm / 2.0));
-        }
+        line(out, p, window, s.laid().polylines.get(w), mm, s.by().get(net), 1.0);
+        clear.add(string(s.laid().polylines.get(w)).buffer(mm / 2.0));
       }
     }
     for (Pad v : s.laid().vias) {
@@ -286,20 +291,21 @@ public final class PairPicture {
       shape(out, p, window, q.shape, q.netId == s.pair().p() ? P : N, 1.0);
       clear.add(q.shape);
     }
+    List<Geometry> way = way(out, s, p, (s.lead() ? 0.35 : 0.8) * s.body(), true);
+    clear.addAll(way);
     List<Envelope> taken = new ArrayList<>();
     taken.add(new Envelope(p.left(), p.left() + 0.3 * p.side(), p.top() + p.side() - 40.0, p.top() + p.side())); // (the length to read by)
     Gate g = s.gate();
     if (g != null) {
       gate(out, p, g);
-      for (Coordinate c : List.of(g.a(), g.b())) {
-        taken.add(new Envelope(p.x(c.x) - 10.0, p.x(c.x) + 10.0, p.y(c.y) - 10.0, p.y(c.y) + 10.0));
-      }
-      clear.add(GF.createLineString(new Coordinate[] {g.a(), g.b()}).buffer(6.0 / p.scale()));
+      clear.add(GF.createLineString(new Coordinate[] {g.freeA(), g.freeB()}).buffer(8.0 / p.scale()));
     }
     for (Diagnosis.Open o : s.open()) {
       if (g == null) {
-        for (Diagnosis.Tight t : o.tight()) {
+        Diagnosis.Tight t = PairTrouble.worst(o);
+        if (t != null) {
           circle(out, p, t.x(), t.y(), 14.0, TIGHT, 3.0);
+          label(out, p, new Coordinate(t.x(), t.y()), "no room here", TIGHT, taken, clear, 15.0);
         }
       }
       if (o.layer() >= 0) {
@@ -311,10 +317,31 @@ public final class PairPicture {
       double[] a = s.named().get(0).centre();
       double[] b = s.named().get(s.named().size() - 1).centre();
       dashed(out, p, a[0], a[1], b[0], b[1], TIGHT, 2.5);
+      label(out, p, new Coordinate((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0), "the pair cannot start here", TIGHT, taken, clear, 15.0);
     }
     // the names, the most telling first: they have the first choice of a place
     if (g != null) {
-      label(out, p, g.middle(), room(s), TIGHT, taken, clear, 15.0);
+      label(out, p, new Coordinate((g.freeA().x + g.freeB().x) / 2.0, (g.freeA().y + g.freeB().y) / 2.0), room(s), TIGHT, taken, clear, 15.0, false);
+    }
+    Coordinate it = null; // (the middle of the longest straight piece of the pair's way in the view)
+    double most = 0.0;
+    for (Diagnosis.Open o : s.open()) {
+      for (int i = 1; i < o.way().size(); i++) {
+        double[] a = o.way().get(i - 1);
+        double[] b = o.way().get(i);
+        if (a[0] == b[0] && (s.layer() < 0 || a[0] == s.layer())) {
+          Geometry in = piece(new double[] {a[1], a[2]}, new double[] {b[1], b[2]}).intersection(window);
+          if (in.getLength() > most) {
+            most = in.getLength();
+            it = in.getCentroid().getCoordinate();
+          }
+        }
+      }
+    }
+    if (it != null && !way.isEmpty()) {
+      Geometry all = org.locationtech.jts.operation.union.UnaryUnionOp.union(way);
+      it = DistanceOp.nearestPoints(all, GF.createPoint(it))[0]; // (on it as it is drawn)
+      label(out, p, it, shortName(s.pair().name()) + ": " + (s.lead() ? "a trace that is missing" : "not laid"), WORDS, taken, clear, 15.0);
     }
     Set<String> told = new LinkedHashSet<>();
     for (int net : s.by().keySet()) {
@@ -331,18 +358,9 @@ public final class PairPicture {
         label(out, p, c, q.name, q.netId == s.pair().p() ? P : N, taken, clear, 14.0);
       }
     }
-    if (g != null) {
-      for (int k = 0; k < 2; k++) {
-        Coordinate c = k == 0 ? g.a() : g.b();
-        String name = k == 0 ? g.from() : g.to();
-        if (!name.isEmpty() && p.holds(c.x, c.y)) {
-          label(out, p, c, name, WORDS, taken, clear, 13.0);
-        }
-      }
-    }
   }
 
-  /** The board, its pads and the traces that do not matter here, all grey: those of the trouble's layer by {@code strength}, the others fainter. */
+  /** The board, its pads and the traces that do not matter here, all grey; in the close view only those on the trouble's layer. */
   private static void ground(StringBuilder out, Scene s, Part p, Geometry window, double strength) {
     shape(out, p, window, s.board().outline, BOARD, 1.0);
     for (Obstacle o : s.board().obstacles) {
@@ -355,19 +373,19 @@ public final class PairPicture {
       Pair of = PairTrouble.pairOf(s.laid(), net);
       if (of != null && of.name().equals(s.pair().name())) { // (what there is of the pair itself)
         String c = name(s, net, s.pair().p()) ? P : name(s, net, s.pair().n()) ? N : WAY;
-        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), c, 0.7);
-      } else if (!s.blocks(w) || p.side() == SMALL) {
-        boolean here = s.layer() < 0 || s.laid().wireLayer.getOrDefault(w, 0) == s.layer();
-        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), s.blocks(w) ? s.by().get(net) : GREY,
-            s.blocks(w) ? 0.8 : here ? strength : 0.35 * strength);
+        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), c, 0.4);
+      } else if (p.side() == SMALL) {
+        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), s.blocks(w) ? s.by().get(net) : GREY, s.blocks(w) ? 0.9 : strength);
+      } else if (!s.blocks(w) && s.here(w)) {
+        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), GREY, strength);
       }
     }
     for (Pad v : s.laid().vias) {
       shape(out, p, window, v.shape, GREY, strength);
     }
     for (Pad q : s.board().pads) {
-      if (q.netId != s.pair().p() && q.netId != s.pair().n()) {
-        shape(out, p, window, q.shape, GREY, s.layer() < 0 || q.on(s.layer()) ? 0.75 : 0.25);
+      if (q.netId != s.pair().p() && q.netId != s.pair().n() && (p.side() == SMALL || s.layer() < 0 || q.on(s.layer()))) {
+        shape(out, p, window, q.shape, GREY, 0.55);
       }
     }
     if (p.side() == SMALL) {
@@ -394,19 +412,44 @@ public final class PairPicture {
   }
 
   /**
-   * The way the pair looked for: on the trouble's layer a line, {@code band} in a band as wide as the pair; on another a dashed line; a ring
-   * where it changes. The points it was found by lie in the middle of each gap it passes: of those only the turns are kept that reach
-   * out further than {@code smooth} mm.
+   * The pair as it would lie on the way that was looked for: its two traces, each on the side its pad is at, as wide and as far apart as they
+   * are ({@code large}; in the whole view as wide as can be seen), and on to its pads; of a pair that has its way the one trace that is
+   * missing. {@code large}: only what is on the trouble's layer. The points the way was found by lie in the middle of each gap it passes: of
+   * those only the turns are kept that reach out further than {@code smooth} mm, and rounded. Returns what was drawn.
    */
-  private static void way(StringBuilder out, Scene s, Part p, double smooth, boolean band) {
+  private static List<Geometry> way(StringBuilder out, Scene s, Part p, double smooth, boolean large) {
     Geometry window = GF.toGeometry(p.of());
+    List<Geometry> drawn = new ArrayList<>();
+    double mm = large ? s.pair().width() : 2.4 / p.scale();
+    double off = s.lead() ? 0.0 : large ? (s.body() - s.pair().width()) / 2.0 : 1.5 / p.scale();
     for (Diagnosis.Open o : s.open()) {
-      if (o.way().isEmpty()) { // (shut in: the straight line to where it had to go)
-        straight(out, p, s, o);
+      int n = o.way().size();
+      if (n < 2) {
+        continue;
       }
+      if (s.lead() && !drawn.isEmpty()) { // (one at a time: that of the place)
+        break;
+      }
+      double side = 1.0;
+      if (!s.lead()) { // (P on the side its pad is at, at the end nearest to the place)
+        Coordinate at = p.of().centre();
+        boolean first = Math.hypot(o.way().get(0)[1] - at.x, o.way().get(0)[2] - at.y) < Math.hypot(o.way().get(n - 1)[1] - at.x, o.way().get(n - 1)[2] - at.y);
+        double[] a = first ? o.way().get(0) : o.way().get(n - 2);
+        double[] b = first ? o.way().get(1) : o.way().get(n - 1);
+        double[] e = first ? a : b;
+        Pad pp = nearest(s, s.pair().p(), e);
+        Pad pn = nearest(s, s.pair().n(), e);
+        if (pp != null && pn != null) {
+          double left = -(b[2] - a[2]) * (pp.centre()[0] - pn.centre()[0]) + (b[1] - a[1]) * (pp.centre()[1] - pn.centre()[1]);
+          side = left >= 0.0 ? 1.0 : -1.0;
+        }
+      }
+      List<List<double[]>> runs = new ArrayList<>(); // (a run a layer; in the whole view one)
+      List<Boolean> starts = new ArrayList<>();
+      List<Boolean> stops = new ArrayList<>();
       int from = 0;
-      for (int i = 1; i <= o.way().size(); i++) {
-        if (i < o.way().size() && o.way().get(i)[0] == o.way().get(from)[0]) {
+      for (int i = 1; i <= n; i++) {
+        if (i < n && o.way().get(i)[0] == o.way().get(from)[0]) {
           continue;
         }
         List<double[]> run = new ArrayList<>();
@@ -418,35 +461,104 @@ public final class PairPicture {
           for (Coordinate c : DouglasPeuckerSimplifier.simplify(string(run), smooth).getCoordinates()) {
             pts.add(new double[] {c.x, c.y});
           }
-          if (s.layer() < 0 || o.way().get(from)[0] == s.layer()) {
-            if (band) {
-              line(out, p, window, pts, s.body(), WAY, 0.22);
-            }
-            line(out, p, window, pts, 2.0 / p.scale(), WAY, 0.95);
-          } else {
-            for (int k = 1; k < pts.size(); k++) {
-              dashed(out, p, pts.get(k - 1)[0], pts.get(k - 1)[1], pts.get(k)[0], pts.get(k)[1], WAY, 1.5);
-            }
+          if (!large && !runs.isEmpty()) {
+            runs.get(0).addAll(pts);
+            stops.set(0, i == n);
+          } else if (!large || s.layer() < 0 || o.way().get(from)[0] == s.layer()) {
+            runs.add(pts);
+            starts.add(from == 0);
+            stops.add(i == n);
           }
-        }
-        if (i < o.way().size()) { // (it changes its layer there)
-          circle(out, p, o.way().get(i)[1], o.way().get(i)[2], 5.0, WAY, 2.0);
         }
         from = i;
       }
+      for (int sort = 0; sort < 2; sort++) { // (first a dark edge round both, then its pads, then the two)
+        if (sort == 1) {
+          for (Pad q : s.pads()) {
+            shape(out, p, window, q.shape, q.netId == s.pair().p() ? P : N, 1.0);
+          }
+        }
+        for (int k = 0; k < runs.size(); k++) {
+          List<double[]> mid = round(runs.get(k));
+          for (double d : s.lead() ? new double[] {0.0} : new double[] {side, -side}) {
+            int net = s.lead() ? name(s, o.net(), s.pair().p()) ? s.pair().p() : s.pair().n() : d == side ? s.pair().p() : s.pair().n();
+            List<double[]> pts = beside(mid, d * off);
+            Pad a = starts.get(k) ? nearest(s, net, o.way().get(0)) : null;
+            Pad b = stops.get(k) ? nearest(s, net, o.way().get(n - 1)) : null;
+            if (a != null) {
+              pts.add(0, a.centre());
+            }
+            if (b != null) {
+              pts.add(b.centre());
+            }
+            if (sort == 0) {
+              line(out, p, window, pts, mm + (large ? 6.0 : 3.0) / p.scale(), GROUND, 1.0);
+              drawn.add(string(pts).buffer(mm / 2.0));
+            } else {
+              line(out, p, window, pts, mm, net == s.pair().p() ? P : N, 1.0);
+            }
+          }
+        }
+      }
     }
+    return drawn;
   }
 
-  private static void straight(StringBuilder out, Part p, Scene s, Diagnosis.Open o) {
-    double[] a = null;
-    double[] b = null;
-    for (Pad q : s.laid().board.pads) {
-      a = q.padId == o.src() ? q.centre() : a;
-      b = q.padId == o.dst() ? q.centre() : b;
+  /** The pair's pad of {@code net} nearest to the end {@code e} of a way {layer, x, y}, on its layer; null where none is near. */
+  private static Pad nearest(Scene s, int net, double[] e) {
+    Pad best = null;
+    double least = 4.0;
+    for (Pad q : s.pads()) {
+      double d = Math.hypot(q.centre()[0] - e[1], q.centre()[1] - e[2]);
+      if (q.netId == net && q.on((int) e[0]) && d < least) {
+        least = d;
+        best = q;
+      }
     }
-    if (a != null && b != null) {
-      dashed(out, p, a[0], a[1], b[0], b[1], WAY, 1.0);
+    return best;
+  }
+
+  /** {@code pts} with its corners cut, twice. */
+  private static List<double[]> round(List<double[]> pts) {
+    List<double[]> is = pts;
+    for (int t = 0; t < 2 && is.size() > 2; t++) {
+      List<double[]> to = new ArrayList<>(List.of(is.get(0)));
+      for (int i = 1; i < is.size(); i++) {
+        double[] a = is.get(i - 1);
+        double[] b = is.get(i);
+        if (i > 1) {
+          to.add(new double[] {0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]});
+        }
+        if (i < is.size() - 1) {
+          to.add(new double[] {0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]});
+        }
+      }
+      to.add(is.get(is.size() - 1));
+      is = to;
     }
+    return is;
+  }
+
+  /** The line {@code off} mm to the left of {@code pts} (to its right: less than none). */
+  private static List<double[]> beside(List<double[]> pts, double off) {
+    List<double[]> out = new ArrayList<>();
+    for (int i = 0; i < pts.size(); i++) {
+      double nx = 0.0;
+      double ny = 0.0;
+      for (int k = Math.max(1, i); k <= Math.min(pts.size() - 1, i + 1); k++) {
+        double dx = pts.get(k)[0] - pts.get(k - 1)[0];
+        double dy = pts.get(k)[1] - pts.get(k - 1)[1];
+        double l = Math.hypot(dx, dy);
+        if (l > 1e-9) {
+          nx -= dy / l;
+          ny += dx / l;
+        }
+      }
+      double l = Math.hypot(nx, ny);
+      double far = l < 1e-9 ? 0.0 : off * Math.min(1.6, i == 0 || i == pts.size() - 1 ? 1.0 : 2.0 / l) / l;
+      out.add(new double[] {pts.get(i)[0] + far * nx, pts.get(i)[1] + far * ny});
+    }
+    return out;
   }
 
   // ---- the gap ----
@@ -459,25 +571,33 @@ public final class PairPicture {
     Pad pa = pad(pads, t.a());
     Pad pb = pad(pads, t.b());
     Coordinate mid = new Coordinate(t.x(), t.y());
+    pa = pa == null ? via(laid, t.a(), t.layer(), mid) : pa;
+    pb = pb == null ? via(laid, t.b(), t.layer(), mid) : pb;
     if (pa == null && pb == null) {
       return null;
+    }
+    Geometry ga = copper(board, laid, pa);
+    Geometry gb = copper(board, laid, pb);
+    if (pa != null && pb != null && ga.distance(gb) < 1e-6) { // (a pair's own pad and the place its traces start from, beside it)
+      ga = pa.shape;
+      gb = pb.shape;
     }
     Coordinate a;
     Coordinate b;
     if (pa != null && pb != null && pa != pb) {
-      Coordinate[] near = DistanceOp.nearestPoints(pa.shape, pb.shape);
+      Coordinate[] near = DistanceOp.nearestPoints(ga, gb);
       a = near[0];
       b = near[1];
       // (two pads side by side are as near all along: across it where the way passes)
       Coordinate on = passes(way, t.layer(), mid, 2.0 * a.distance(b));
-      Coordinate c = DistanceOp.nearestPoints(pa.shape, GF.createPoint(on))[0];
-      Coordinate d = DistanceOp.nearestPoints(pb.shape, GF.createPoint(on))[0];
+      Coordinate c = DistanceOp.nearestPoints(ga, GF.createPoint(on))[0];
+      Coordinate d = DistanceOp.nearestPoints(gb, GF.createPoint(on))[0];
       if (c.distance(d) < 1.15 * a.distance(b)) {
         a = c;
         b = d;
       }
     } else { // (the middle is known: the other end lies as far from it as the one)
-      Coordinate c = DistanceOp.nearestPoints((pa != null ? pa : pb).shape, GF.createPoint(mid))[0];
+      Coordinate c = DistanceOp.nearestPoints(pa != null ? ga : gb, GF.createPoint(mid))[0];
       Coordinate d = new Coordinate(2.0 * mid.x - c.x, 2.0 * mid.y - c.y);
       a = pa != null ? c : d;
       b = pa != null ? d : c;
@@ -487,36 +607,73 @@ public final class PairPicture {
     }
     // what lies on it, as stretches of its length
     LineString across = GF.createLineString(new Coordinate[] {a, b});
-    List<double[]> on = new ArrayList<>();
+    List<Stretch> on = new ArrayList<>();
     Set<Integer> nets = new LinkedHashSet<>();
     for (var e : laid.polylines.entrySet()) {
       int net = laid.wireNet.getOrDefault(e.getKey(), -1);
       if (laid.wireLayer.getOrDefault(e.getKey(), 0) == t.layer() && e.getValue().size() > 1 && !own.contains(net)) {
         LineString l = string(e.getValue());
         double half = laid.board.rules.drawn(net) / 2.0;
-        if (l.getEnvelopeInternal().distance(across.getEnvelopeInternal()) <= half && l.distance(across) < half && covers(on, across, l.buffer(half))) {
+        if (l.getEnvelopeInternal().distance(across.getEnvelopeInternal()) <= half && l.distance(across) < half && covers(on, across, l.buffer(half), name(laid, net))) {
           nets.add(net);
         }
       }
     }
     for (Pad v : laid.vias) {
-      if (v != pa && v != pb && v.on(t.layer()) && v.shape.getEnvelopeInternal().intersects(across.getEnvelopeInternal()) && covers(on, across, v.shape)) {
+      if (v != pa && v != pb && v.on(t.layer()) && v.shape.getEnvelopeInternal().intersects(across.getEnvelopeInternal()) && covers(on, across, v.shape, name(laid, v.netId))) {
         nets.add(v.netId);
       }
     }
-    on.sort(java.util.Comparator.comparingDouble(d -> d[0]));
-    double at = 0.0;
-    double free = 0.0;
-    for (double[] d : on) {
-      free = Math.max(free, d[0] - at);
-      at = Math.max(at, d[1]);
+    on.sort(java.util.Comparator.comparingDouble(Stretch::from));
+    on.add(new Stretch(across.getLength(), across.getLength(), pb != null ? gb : GF.createPoint(b), ""));
+    Stretch last = new Stretch(0.0, 0.0, pa != null ? ga : GF.createPoint(a), "");
+    Stretch before = last;
+    Stretch after = on.get(on.size() - 1);
+    double widest = -1.0;
+    for (Stretch d : on) {
+      if (d.of().equals(last.of()) && !d.of().isEmpty()) { // (between the two traces of a pair, or beside a trace's own via, nothing else goes)
+        last = new Stretch(last.from(), Math.max(last.to(), d.to()), last.shape().union(d.shape()), d.of());
+        continue;
+      }
+      if (d.from() - last.to() > widest) {
+        widest = d.from() - last.to();
+        before = last;
+        after = d;
+      }
+      last = d.to() > last.to() ? d : last;
     }
-    free = Math.max(free, across.getLength() - at);
+    Coordinate fa = along(across, Math.min(before.to(), after.from()));
+    Coordinate fb = along(across, after.from());
+    if (widest > 1e-6) { // (the gap may be crossed at a slant: the room is the shortest way from the one copper to the other there)
+      Geometry round = GF.createPoint(new Coordinate((fa.x + fb.x) / 2.0, (fa.y + fb.y) / 2.0)).buffer(0.6 * widest);
+      Geometry one = before.shape().intersection(round);
+      Geometry other = after.shape().intersection(round);
+      if (!one.isEmpty() && !other.isEmpty()) {
+        Coordinate[] near = DistanceOp.nearestPoints(one, other);
+        fa = near[0];
+        fb = near[1];
+      }
+    }
     int owe = 2;
     for (Diagnosis.Blocker e : java.util.Arrays.asList(t.a(), t.b())) {
       owe -= e != null && (side >= 0 ? e.net() == side : own(laid, pair, own, e.net())) ? 1 : 0;
     }
-    return new Gate(a, b, said(board, laid, pair, t.a(), pa), said(board, laid, pair, t.b(), pb), owe, free, nets);
+    return new Gate(a, b, said(board, laid, pair, t.a(), pa), said(board, laid, pair, t.b(), pb), owe, fa, fb, nets);
+  }
+
+  /** The copper of {@code q}: where it is the place a pair's two traces start from, which is a pad to the routing only, the pair's pads there. */
+  private static Geometry copper(Board board, RoutingResult laid, Pad q) {
+    Pair of = q == null || q.isVia ? null : PairTrouble.pairOf(laid, q.netId);
+    if (of == null) {
+      return q == null ? null : q.shape;
+    }
+    Geometry out = null;
+    for (Pad r : board.pads) {
+      if ((r.netId == of.p() || r.netId == of.n()) && r.shape.distance(q.shape) < 0.8) {
+        out = out == null ? r.shape : out.union(r.shape);
+      }
+    }
+    return out == null ? q.shape : out;
   }
 
   private static boolean own(RoutingResult laid, Pair pair, Set<Integer> own, int net) {
@@ -537,6 +694,21 @@ public final class PairPicture {
           least = c.distance(mid);
           best = c;
         }
+      }
+    }
+    return best;
+  }
+
+  /** The via {@code b} of a pair, which had one wide via for its two when it was found: of the two that nearest to {@code mid}. */
+  private static Pad via(RoutingResult laid, Diagnosis.Blocker b, int layer, Coordinate mid) {
+    Pair of = b == null || b.kind() != Diagnosis.Kind.VIA ? null : PairTrouble.pairOf(laid, b.net());
+    Pad best = null;
+    double least = 2.0;
+    for (Pad v : of == null ? List.<Pad>of() : laid.vias) {
+      double d = v.shape.distance(GF.createPoint(mid));
+      if (v.on(layer) && of == PairTrouble.pairOf(laid, v.netId) && d < least) {
+        least = d;
+        best = v;
       }
     }
     return best;
@@ -572,8 +744,18 @@ public final class PairPicture {
     };
   }
 
+  /** A stretch of a gap, mm from its one end, and the copper that lies on it. */
+  private record Stretch(double from, double to, Geometry shape, String of) {}
+
+  private static Coordinate along(LineString across, double mm) {
+    Coordinate a = across.getCoordinateN(0);
+    Coordinate b = across.getCoordinateN(1);
+    double k = mm / across.getLength();
+    return new Coordinate(a.x + k * (b.x - a.x), a.y + k * (b.y - a.y));
+  }
+
   /** Adds the stretch of {@code across} under {@code g}; whether there is one. */
-  private static boolean covers(List<double[]> on, LineString across, Geometry g) {
+  private static boolean covers(List<Stretch> on, LineString across, Geometry g, String of) {
     Geometry in = across.intersection(g);
     if (in.getLength() < 1e-9) {
       return false;
@@ -585,7 +767,7 @@ public final class PairPicture {
       lo = Math.min(lo, d);
       hi = Math.max(hi, d);
     }
-    on.add(new double[] {lo, hi});
+    on.add(new Stretch(lo, hi, g, of));
     return true;
   }
 
@@ -600,16 +782,35 @@ public final class PairPicture {
   }
 
   private static String room(Scene s) {
-    return "free: " + Num.fixed(s.gate().free(), 2) + " mm, needed: " + Num.fixed(needs(s), 2) + " mm" + (narrow(s) ? "" : ", but counted full");
+    return Num.fixed(s.gate().free(), 2) + " mm free, the " + (s.lead() ? "trace" : "pair") + " needs " + Num.fixed(needs(s), 2) + " mm";
   }
 
+  /** An arrow over the free place, from copper to copper. */
   private static void gate(StringBuilder out, Part p, Gate g) {
-    line(out, p, GF.toGeometry(p.of()), List.of(new double[] {g.a().x, g.a().y}, new double[] {g.b().x, g.b().y}), 4.0 / p.scale(), TIGHT, 1.0);
-    double dx = (g.b().x - g.a().x) / g.length();
-    double dy = (g.b().y - g.a().y) / g.length();
-    double r = 9.0 / p.scale();
-    for (Coordinate c : List.of(g.a(), g.b())) { // (a bar at either end, as a length is drawn)
-      line(out, p, GF.toGeometry(p.of()), List.of(new double[] {c.x - r * dy, c.y + r * dx}, new double[] {c.x + r * dy, c.y - r * dx}), 4.0 / p.scale(), TIGHT, 1.0);
+    double ax = p.x(g.freeA().x);
+    double ay = p.y(g.freeA().y);
+    double bx = p.x(g.freeB().x);
+    double by = p.y(g.freeB().y);
+    double l = Math.hypot(bx - ax, by - ay);
+    if (l < 4.0) {
+      circle(out, p, g.freeA().x, g.freeA().y, 7.0, TIGHT, 3.0);
+      return;
+    }
+    double ux = (bx - ax) / l;
+    double uy = (by - ay) / l;
+    double h = Math.min(13.0, 0.3 * l);
+    for (String[] c : new String[][] {{GROUND, "7", "3"}, {TIGHT, "3", "0"}}) {
+      out.append("<path d=\"M").append(f(ax + h * ux)).append(' ').append(f(ay + h * uy)).append('L').append(f(bx - h * ux)).append(' ').append(f(by - h * uy))
+          .append("\" fill=\"none\" stroke=\"").append(c[0]).append("\" stroke-width=\"").append(c[1]).append("\"/>\n");
+      for (int k = 0; k < 2; k++) {
+        double x = k == 0 ? ax : bx;
+        double y = k == 0 ? ay : by;
+        double d = k == 0 ? h : -h;
+        double w = Math.max(4.0, 0.42 * h);
+        out.append("<path d=\"M").append(f(x)).append(' ').append(f(y)).append('L').append(f(x + d * ux - w * uy)).append(' ').append(f(y + d * uy + w * ux))
+            .append('L').append(f(x + d * ux + w * uy)).append(' ').append(f(y + d * uy - w * ux)).append("Z\" fill=\"").append(c[0])
+            .append("\" stroke=\"").append(c[0]).append("\" stroke-width=\"").append(c[2]).append("\"/>\n");
+      }
     }
   }
 
@@ -630,29 +831,20 @@ public final class PairPicture {
     }
     y += 6.0;
     String here = s.layer() >= 0 && s.layer() < s.board().layers.size() ? s.board().layers.get(s.layer()) : null;
-    if (!s.open().isEmpty()) {
-      boolean ways = s.open().stream().anyMatch(o -> !o.way().isEmpty());
-      if (ways) {
-        rect(out, x, y - 11.0, 26.0, 12.0, "#5b625e", null);
-        rect(out, x, y - 6.0, 26.0, 2.0, WAY, null);
-        y = said(out, x, y, "the way it looked for" + (here == null ? "" : ", on " + here) + (s.lead() ? "" : ", as wide as the pair"));
-        Set<String> others = new TreeSet<>();
-        s.open().forEach(o -> o.way().forEach(q -> {
-          if (s.layer() >= 0 && q[0] != s.layer()) {
-            others.add(s.board().layers.get((int) q[0]));
-          }
-        }));
-        if (!others.isEmpty()) {
-          for (int k = 0; k < 3; k++) {
-            rect(out, x + 10.0 * k, y - 6.0, 6.0, 2.0, WAY, null);
-          }
-          y = said(out, x, y, "the same on " + String.join(", ", others) + "; a ring: it changes layer");
-        }
-      }
+    boolean ways = s.open().stream().anyMatch(o -> !o.way().isEmpty());
+    if (ways && !s.lead()) {
+      rect(out, x, y - 10.0, 26.0, 4.0, P, null);
+      rect(out, x, y - 3.0, 26.0, 4.0, N, null);
+      y = said(out, x, y, "the pair, P and N, on the way the router tried");
+    } else {
+      rect(out, x, y - 11.0, 12.0, 12.0, P, null);
+      rect(out, x + 14.0, y - 11.0, 12.0, 12.0, N, null);
+      y = said(out, x, y, s.lead() ? "the pair, P and N; faint: what of it is laid" : "the pair's own pads: P and N");
     }
-    rect(out, x, y - 11.0, 12.0, 12.0, P, null);
-    rect(out, x + 14.0, y - 11.0, 12.0, 12.0, N, null);
-    y = said(out, x, y, "the pair's own pads: P and N");
+    if (s.gate() != null) {
+      rect(out, x, y - 6.0, 26.0, 3.0, TIGHT, null);
+      y = said(out, x, y, "the widest free space at the tightest place");
+    }
     if (!s.by().isEmpty()) {
       double at = x;
       for (String c : new LinkedHashSet<>(colours.values())) {
@@ -661,10 +853,10 @@ public final class PairPicture {
           at += 14.0;
         }
       }
-      y = said(out, x, y, "in its way" + (here == null ? "" : " (faint: on another layer)"));
+      y = said(out, x, y, "already laid, and in its way");
     }
-    rect(out, x, y - 9.0, 26.0, 8.0, GREY, null);
-    said(out, x, y, "all other pads and pairs");
+    rect(out, x, y - 9.0, 26.0, 8.0, "#565b56", null);
+    said(out, x, y, "all other pads and traces" + (here == null ? "" : " (large: on " + here + " only)"));
   }
 
   private static double said(StringBuilder out, double x, double y, String words) {
@@ -701,14 +893,18 @@ public final class PairPicture {
       theirs.add(shortName(n));
     }
     String by = theirs.size() > 3 ? String.join(", ", theirs.subList(0, 3)) + " and others" : join(theirs);
+    if (s.open().stream().anyMatch(o -> o.cause() == Diagnosis.Cause.CROSSING)) {
+      out.add((s.lead() ? "One of them" : "It") + " cannot get to its other end without crossing traces that are already laid.");
+    }
     if (g != null) {
       String ends = g.from().isEmpty() || g.to().isEmpty() ? (g.from() + g.to()).isEmpty() ? "" : " beside " + g.from() + g.to() : " between " + g.from() + " and " + g.to();
-      out.add(shut ? "It cannot get away from its pads: there is no room" + here + ends + "." : (s.lead() ? "One had" : "It had") + " to pass" + here + ends + ". " + (narrow(s) ? "There is no room." : "The router counted no room there."));
-      String needs = (s.lead() ? "The trace needs " : "The pair needs ") + Num.fixed(needs(s), 2) + " mm there, with its clearance; ";
+      String it = s.lead() ? "the trace" : "the pair";
+      out.add((shut ? "It cannot get away from its pads" : (s.lead() ? "One has" : "It has") + " to pass") + here + ends + (shut ? "." : ", at the pink arrow."));
+      String needs = Num.fixed(needs(s), 2) + " mm" + (s.lead() ? " with its clearance" : " (two traces, the space between them, and the clearance " + (needs(s) > s.body() + 1.5 * s.board().rules.clearance(s.pair().p()) ? "on both sides)" : "beside them)"));
       String free = Num.fixed(g.free(), 2) + " mm";
       out.add(
-          narrow(s) ? needs + (g.nets().isEmpty() ? "the gap is " : "the widest place left is ") + free + "."
-              : needs + "as drawn " + free + " is free. The router counts more than that for what is there: see whether it can be laid by hand.");
+          narrow(s) ? "Only " + free + " is free there; " + it + " needs " + needs + "."
+              : free + " is free there and " + it + " needs " + needs + ", so it looks wide enough. But the router counted it as full: see whether it can be laid by hand.");
     } else if (s.open().stream().anyMatch(o -> o.layer() >= 0)) {
       out.add("Its trace broke a rule at the pink ring" + here + ", and was taken out.");
     } else {
@@ -789,21 +985,20 @@ public final class PairPicture {
 
   // ---- a name, with a line to what it names ----
 
-  /** The middle of the longest piece of {@code net} in the view, on the trouble's layer if it has one there. */
+  /** The middle of the longest piece of {@code net} in the view, on the trouble's layer; null where it has none there. */
   private static Coordinate longest(Scene s, Geometry window, int net) {
     double best = 0.0;
     Coordinate at = null;
     for (int w : wires(s)) {
       String of = name(s.laid(), s.laid().wireNet.getOrDefault(w, -1));
-      if (!of.equals(name(s.laid(), net)) || !s.blocks(w)) {
+      if (!of.equals(name(s.laid(), net)) || !s.blocks(w) || !s.here(w)) {
         continue;
       }
-      double weight = s.laid().wireLayer.getOrDefault(w, 0) == s.layer() ? 1.0 : 0.01;
       List<double[]> pts = s.laid().polylines.get(w);
       for (int i = 1; i < pts.size(); i++) {
         Geometry g = piece(pts.get(i - 1), pts.get(i)).intersection(window);
-        if (weight * g.getLength() > best) {
-          best = weight * g.getLength();
+        if (g.getLength() > best) {
+          best = g.getLength();
           at = g.getCentroid().getCoordinate();
         }
       }
@@ -816,6 +1011,11 @@ public final class PairPicture {
    * {@code clear} and of no other label.
    */
   private static void label(StringBuilder out, Part p, Coordinate at, String words, String colour, List<Envelope> taken, List<Geometry> clear, double size) {
+    label(out, p, at, words, colour, taken, clear, size, true);
+  }
+
+  private static void label(
+      StringBuilder out, Part p, Coordinate at, String words, String colour, List<Envelope> taken, List<Geometry> clear, double size, boolean dot) {
     double wide = width(words, size) + 10.0;
     double high = size + 8.0;
     double x = p.x(at.x);
@@ -856,8 +1056,10 @@ public final class PairPicture {
       out.append("<path d=\"M").append(f(x)).append(' ').append(f(y)).append('L').append(f(ex)).append(' ').append(f(ey))
           .append("\" fill=\"none\" stroke=\"").append(c[0]).append("\" stroke-width=\"").append(c[1]).append("\"/>\n");
     }
-    out.append("<circle cx=\"").append(f(x)).append("\" cy=\"").append(f(y)).append("\" r=\"3.5\" fill=\"").append(colour)
-        .append("\" stroke=\"").append(GROUND).append("\" stroke-width=\"1\"/>\n");
+    if (dot) {
+      out.append("<circle cx=\"").append(f(x)).append("\" cy=\"").append(f(y)).append("\" r=\"3.5\" fill=\"").append(colour)
+          .append("\" stroke=\"").append(GROUND).append("\" stroke-width=\"1\"/>\n");
+    }
     rect(out, best.getMinX(), best.getMinY(), best.getWidth(), best.getHeight(), GROUND, colour);
     text(out, best.getMinX() + 5.0, best.getMinY() + 0.5 * high + 0.36 * size, size, WORDS, words);
   }
