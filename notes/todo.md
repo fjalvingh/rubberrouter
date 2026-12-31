@@ -78,7 +78,8 @@ Each is judged by runs on the old boards and the new.
 - **What:** two traces of 0.1 mm at 0.1 mm just fit between balls 0.5 mm apart; the router counts its margin between them and lets one through.
 - **Now:** `we.atRule.gates` (off) on today's `main`, branch `t18-gates` (`../rr-t18g`, fcb1bae); the room beside a via (T94) counts with it. The exact test of a via's place, the larger part of T18's gain on the bench of 2026-12-26 (385 open to about 360, with the gates 342), is in `main` since T63.
 - **Five whole mainboards (2026-12-31):** 319 open over the variants for 296, 0.57 a variant with a standard error of 0.63: no difference shown. KiCad 25 for 23.
-- **Next:** once T101 is in `main`: this branch on it, and the perturbed bench with the gates against T101's own (`cite:rr-t101/runs/pb-d1/d`), so that no second baseline is run; ulx3s above all (alone the gates lost there). Then the suite with it on. A default only if the bench shows a gain: the mainboard shows none.
+- **The perturbed bench (2026-12-31):** ulx3s 62 open for 52 over nine runs, the other eleven boards no difference (0.008 a variant, standard error 0.057). No gain anywhere: the switch stays off.
+- **Next:** why the room the count gives does not become connections (on ulx3s: FLASH_nCS, open in 4 of 9 for none), before the switch is taken out or kept.
 - **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md` 2026-12-26, 11:41 to 17:40; the text before in `done.md`.
 
 ### T53. Run time and memory
