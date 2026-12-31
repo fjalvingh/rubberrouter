@@ -4,17 +4,17 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T102**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T103**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T72**; T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
+- **Next: T60**; T51 and T52 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T72** (next), **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T51, T52, T53, T54, T55, T56, T57, T58 |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
+| [3. No place set yet](#3-no-place-set-yet) | T102 (the user, 2026-12-31), T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T10, T23, T59, T87 |
 
@@ -24,9 +24,9 @@ Each is judged by runs on the old boards and the new.
 
 ### T72. The time of a mainboard run, held under its limit
 
-- **What:** the limits (the user, 2026-12-30, `decisions.md`): one variant by itself on pere 60 minutes, a run in a set of five on chatelet 2:20. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
-- **Now:** each step gives the same session byte for byte. Both sets are in `main` (the second since 2026-12-31): a lone variant on chatelet 1:19:05 before T72, 1:05:00 with the first, 58:43 with three of the second's four steps. On pere, where the 60 minutes are meant: 51:03, 39:43 and, with all four, 35:24. Five whole mainboards at once there: the baseline's sessions, 1:42 on average (2:01 before T72).
-- **Next:** nothing now. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
+- **What:** the limit (the user, 2026-12-30 and 31, `decisions.md`): a run in a set of five on chatelet 2:20; a lone variant is the early warning, about 1:20 on chatelet, 50 minutes on pere. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
+- **Now:** each step gives the same session byte for byte. Both sets are in `main` (the second since 2026-12-31): a lone variant on chatelet 1:19:05 before T72, 1:05:00 with the first, 58:43 with three of the second's four steps. On pere: 51:03, 39:43 and, with all four, 35:24. Five whole mainboards at once there: the baseline's sessions, 1:42 on average (2:01 before T72).
+- **Next:** one lone variant on an idle chatelet, to make its 1:20 firm. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20, 18:40 and 21:15; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
@@ -74,21 +74,6 @@ Each is judged by runs on the old boards and the new.
   ends on a zone stops at its edge instead of running on to the zone's middle.
   A pour drawn with a strip narrower than its least width counts as two pieces: mended with its test (set 1, 2026-12-28; R7).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
-
-### T51. Meanders low and many
-
-- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high, on the first stretch with room (E1). The usual guidance: about
-  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
-- **Now:** built (2026-12-31, in `main`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
-- **Next:** the user's word on the default. Five whole mainboards: level (-1.08 open a variant, standard error 0.70; KiCad 21 -> 23, no error), no time to speak of; the suite passes with it on. As the default it changes ulx3s's session on the bench.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
-
-### T52. The pair code's distances in pad pitches or pair widths
-
-- **What:** `NEAR` 1.5, `PORT_APART` 8, `FAN_REACH` 4 and `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
-- **Now:** looked into on fourteen boards with pairs of 0.19 to 0.95 mm (2026-12-31): no pair is left out or laid worse for one of them, and the pad distances near a limit are the parts', not the pairs'. A longer `JOIN_REACH` gives the same bytes.
-- **Next:** close it, if the user agrees.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:50.
 
 ### T53. Run time and memory
 
@@ -305,6 +290,12 @@ Open, but the agreed order does not name them.
   - seed 3 of the mainboard counting 1244 connections for 1243, not explained.
 - **See:** `16-drawing.md` 2026-12-17 22:25 to 2026-12-18.
 
+### T102. The notes show where a failed pair's trouble is
+
+- **What:** (the user, 2026-12-31) when the router stops with pairs not laid, the notes should show where each pair's trouble occurs, to help the user lay them by hand.
+- **Now:** such a note has its reason as text alone: no net, no pads, no place (`Notes.java`, from `RoutingResult.pairsFailed`, plain lines), so "Show on board" does nothing for it. The plugin goes round a note's places and pads already.
+- **Next:** per failed pair one note with both nets, the pads of its ends, the place of the first tight gap (or of the pads that lie too far apart), what is in the way by name, and what the user can do; the second note on the same pair goes. Perhaps later: the way it wanted, drawn on a user layer.
+
 ### T61. The plugin's loose ends
 
 Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
@@ -335,11 +326,13 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   the board's own check, or the kinds counted from the board less the bare board's places); why the bench's run has 22 such lines where the comparison's has 16 (the teardrops?).
 - **See:** `~/git/routing/rr-1/runs/freerouting/mask-bridge/finding.md` (the six places measured); `runs/day26/defaults/kicad/ulx3s/kicad/drc.json`.
 
-### T89. The documentation's pictures of pairs, drawn again
+### T89. The documentation's pictures, all drawn again
 
-- **What:** the mainboard's pictures show pairs whose traces run past their vias, as they were laid until 2026-12-27 (`we.pairs.viaEnd`, the default since; mended).
-- **Next:** from the first whole mainboard at the defaults with it: `pcie-pairs.svg`, `eth-pairs.svg`, and the mainboard's of `docs/examples/`.
-- **See:** `20-days-from-2026-12-26.md`, "a pair's trace ran past its via"; the commands: `tools/pictures/README.md`.
+- **What:** every picture of a routed board is replaced by a new one the next time its board is routed with the router as it then is (the user, 2026-12-31; no hurry). The present ones are of older states: pairs whose traces run past
+  their vias (until 2026-12-27), high meanders (until 2026-12-31), the Ethernet pairs from before T68.
+- **Next:** the mainboard's from the baseline that holds T51 and T101: `pcie-pairs.svg`, `eth-pairs.svg`, `mainboard.svg`, `mainboard-eth.svg`, `mainboard-pcie.svg`, and `sw-meander-round.svg` where the pairs' page uses it. The other boards' when they are routed whole.
+  Pictures of a switch's before and after stay as they are, but for a before that is no longer named as one. Then tell the user: the site is rebuilt by them.
+- **See:** the commands: `tools/pictures/README.md`; `20-days-from-2026-12-26.md`, "a pair's trace ran past its via".
 
 ### T90. The search's loop in Rust, measured against the Java
 
@@ -418,7 +411,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   short routing of the rest, go on with the best; pairs laid count first, the score only between layings with about as many.
 - **Now:** the score is found (what is open after five rounds and the settle, two to three minutes; it tells the bad layings on cm5io).
   Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike, and **kintex-pcie has one too** (seeds 0, 1, 2 byte for byte, 36 of 38 pairs, 2026-12-30). So cm5io is the only board known that would gain.
-- **Next:** the condition set for it (another board that varies so) is not met. For the user: leave it, or build it for boards like cm5io.
+- **Next (the user, 2026-12-31):** first a test on every board with pairs: the short routing with the pairs and without them, side by side. If the difference tells cm5io from all the others, the layings are tried again by themselves, on such a board alone; no other board may
+  pay for it. If it does not, it becomes a switch, shown in the plugin too, and advised when the router stops with pairs not laid. The same test says what T8b could win on each board.
 - **See:** `notes/18-review-3.md` 2026-12-23, "can a bad laying of the pairs be told early"; the tool in `archive/eval-2026-11-17/day23/score`.
 
 ### T3. Later: `Stitch`'s count by equal copper cross-section
@@ -460,7 +454,8 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
 
 - **Now:** the stage-1 form gave nothing (`tried.md`); the stage-2 form (balls walled in by locked pairs: ulx3s,
   Glasgow's U8) is not begun.
-- **Why parked:** the mainboard about 0 and Glasgow at most about 8 to win, against about a week (2026-12-13).
+- **Why parked:** the mainboard about 0 and Glasgow at most about 8 to win, against about a week (2026-12-13). **Since then** cm5io: 6 to 19 open with its pairs locked and 2 without (2026-12-30), the case the user asked for on 2026-12-10 ("built only if locked pairs cost connections").
+- **Next:** the user brought it up again on 2026-12-31. What it could win on each board: T64's test. Then whether to build it.
 
 ### T10. The router's own vias give way
 

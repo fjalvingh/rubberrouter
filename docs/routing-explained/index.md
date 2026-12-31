@@ -459,8 +459,8 @@ were routed with, so it keeps the clearances they kept from everything else.
 **The last check, and the skew.** Before a pair is kept, its two traces, their leads and vias are measured
 as they will be written against all other copper, by the rules that hold where each piece is (the custom
 rules as well as the net classes). A pair that breaks one is left open, and the report says where. Then the
-shorter trace of a pair whose two lengths differ by more than the skew allows gets a meander of round bumps
-where there is room beside it, the lengths measured as KiCad measures them.
+shorter trace of a pair whose two lengths differ by more than the skew allows gets a meander of low round bumps
+where there is room beside it, as near as can be to where the lengths come apart, the lengths measured as KiCad measures them.
 
 **When a pair cannot be laid.** The report gives the reason: its pads not side by side and no place to meet,
 the two traces crossing at an end, no room for the wide trace, a rule broken. A pair short enough not to need

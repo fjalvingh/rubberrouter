@@ -53,7 +53,7 @@ that a later change can be measured against them again.
 | <a id="we-pairs-portreach"></a>`we.pairs.portReach` | 8 | knob | With `pairs`: mm past an end's pads a port is looked for. |
 | <a id="we-pairs-tune"></a>`we.pairs.tune` | on | knob | With `pairs`: the shorter trace of a pair over its skew limit is lengthened by a meander (see below). |
 | <a id="we-pairs-tune-high"></a>`we.pairs.tune.high` | 1.0 | knob | With `pairs.tune`: mm, the highest bump of a meander. |
-| `we.pairs.tune.low` | off | candidate | With `pairs.tune`: a meander has low and long bumps, and stands where the two lengths come apart ([see below](#we-pairs-tune-low)). |
+| `we.pairs.tune.low` | on | default | With `pairs.tune`: a meander has low and long bumps, and stands where the two lengths come apart ([see below](#we-pairs-tune-low)). |
 | `we.pairs.tune.round` | on | default | With `pairs.tune`: a meander's corners are quarter circles, its tops and turns half circles ([see below](#we-pairs-tune-round)); off: square bumps. |
 | `we.pairs.swap` | off | knob | With `pairs`: where it lets a pair's two ends face each other better, P and N change places at a connector's end (a part J, P, X, CN or CON and a number, its two pins near each other). The routing cannot change the netlist: P's trace ends on the connector's N pin, and the pair's report says to swap them there. |
 | `we.pairs.startTurn` | -0.5 | knob | With `pairs`: a route that leaves its end within this (a cosine; -0.5 is 120 degrees) of the end's facing and swings back behind the pads more than a pitch beyond them goes round the end, not across it ([see below](#we-pairs-startturn)). |
@@ -393,11 +393,11 @@ no clearance error. `-Dwe.pairs.tune.round=false` gives the square bumps back.
 ![A meander on MPU_PCIE_CLK_P of the mainboard, round (left) and square (right): the same place, the same length.](sw-meander-round.svg)
 ![](sw-meander-square.svg)
 
-<a id="we-pairs-tune-low"></a>**Low meanders in their right place** (`pairs.tune.low`, off, 2026-12-31): the bumps
-were as few and as high as fit, up to 1 mm, on the first straight stretch with the room. In a high bump the trace is
+<a id="we-pairs-tune-low"></a>**Low meanders in their right place** (`pairs.tune.low`, on, 2026-12-31): the bumps
+were as few and as high as fit, up to 1 mm, on the first straight stretch with the room; `-Dwe.pairs.tune.low=false` gives those back. In a high bump the trace is
 alone, far from its partner, and the pair's impedance rises there; and a meander at the wrong end lets the two
 signals run apart over the whole way in between. For fast pairs (PCIe, USB 3) the usual advice is the other way
-round, and with this switch the router follows it:
+round, and the router follows it:
 
 - **the shape**: so many bumps that none is higher than about twice the pair's gap, each three trace widths long, and
   as far from each other. Only where these find no room, the same with the legs nearer to each other, then fewer

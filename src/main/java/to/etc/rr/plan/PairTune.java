@@ -48,10 +48,10 @@ public final class PairTune {
 
   /**
    * Whether a meander has low and long bumps, as many as that takes, and stands as near as it can to
-   * where the two lengths come apart ({@code -Dwe.pairs.tune.low}, off). Off: as few and as high
+   * where the two lengths come apart ({@code -Dwe.pairs.tune.low}, on). Off: as few and as high
    * bumps as fit, on the first stretch with the room.
    */
-  static final boolean LOW = Boolean.getBoolean("we.pairs.tune.low");
+  static final boolean LOW = !"false".equals(System.getProperty("we.pairs.tune.low"));
 
   /** How high a low bump is at most, in gaps of the pair; and how long, in widths of its trace. */
   static final double LOW_HIGH = 2.0;

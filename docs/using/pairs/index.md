@@ -94,8 +94,9 @@ What the router does at the ends:
 ## Equal lengths: the meanders
 
 Where the two traces of a pair differ in length by more than the skew limit (a fan-in at one end, a bend),
-the shorter one gets a **meander**: round bumps outward, away from its partner, on a straight stretch, each as
-high as makes the two lengths equal. The lengths are measured as KiCad measures them, and a meander goes only
+the shorter one gets a **meander**: round bumps outward, away from its partner, on a straight stretch, as
+many and as high as make the two lengths equal. The bumps are kept low, about twice the pair's gap where there is room for it,
+and the meander stands as near as it can to where the two lengths come apart. The lengths are measured as KiCad measures them, and a meander goes only
 where it keeps its clearance from everything else. A pair laid as a pair gets no teardrops (KiCad would count
 their tracks in the length).
 
