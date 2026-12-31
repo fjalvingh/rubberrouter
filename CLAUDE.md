@@ -105,8 +105,8 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
   before the set starts what it decides and by what measure, read every result as it comes (a waiter on each result
   line, not only on the end file), and stop the rest when they cannot turn it; the room goes to the next thing.
   **Early only for a "no"**: a "yes" that makes a default gets every seed agreed.
-- **The time of a mainboard run has a limit; over it, work on speed comes first** (the user, 2026-12-30): "Whenever a single mainboard run exceeds an hour, we have a mandatory session to improve performance." Two measures, both to be held:
-  one variant by itself on pere (`--portfolio 1 --workers 1`, two fast cores; about 45 minutes, 60 at most), and a whole run in a set of five at once (chatelet: about 1:42, 2:20 at most: such a run takes 2.35 times the lone variant; `notes/decisions.md`). Every baseline is read
+- **The time of a mainboard run has a limit; over it, work on speed comes first** (the user, 2026-12-30): "Whenever a single mainboard run exceeds an hour, we have a mandatory session to improve performance." **chatelet is the master** (the user, 2026-12-31: nobody works on it, pere's times swing with what runs beside them):
+  a whole run in a set of five at once there takes 2:20 at most (1:42 now); that alone decides. A lone variant (`--portfolio 1 --workers 1`) is the early warning: about 1:20 on chatelet, 50 minutes on pere (35 now). pere's times serve to compare two versions side by side. Every baseline is read
   for it, and a change proposed as a default says how many minutes it costs a run.
 - **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
   in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
