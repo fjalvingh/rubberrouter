@@ -57,6 +57,17 @@ Options may be abbreviated to a unique prefix and written `--opt=value`. The exi
 | `--checkpoint-keep-settle` | with `--checkpoints DIR`: also keep each variant's state as its negotiation left it, in `DIR/at-settle`, to try a change of the settling or the drawing from there: see [trying a change from where a run stood](../long-runs/index.md#keep-settle) |
 | `--pairs-from DIR` | take the differential pairs as another run laid them, from that run's checkpoints in DIR, and route the rest from the start: for a run that tries a change which leaves the pairs as they were. Only the board must be the same; what differs is said: see [the pairs of another run](../long-runs/index.md#pairs-from) |
 
+What fewer variants cost, measured on a dense four-layer board with a BGA (1245 connections; five runs each, five side by side on a server):
+
+| | Left open, a run | Time |
+|---|---|---|
+| the default, eight variants | 4.2 | 1:42 |
+| `--portfolio 4` | 5.4 | 1:10 |
+| `--portfolio 2` | 7 | 0:59 |
+| `--fast` | 10.4, and a pair out of its length limit | 0:45 |
+
+So for a quicker look take `--portfolio 4`.
+
 ## Placing: `rr --place`
 
 ```
