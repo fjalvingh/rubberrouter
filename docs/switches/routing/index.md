@@ -422,6 +422,9 @@ mean over the pairs with a meander; the difference is that of the two lengths up
 On the last two most pairs are short: the longer meander finds its room a little further off, which the better choice
 of the place makes up for.
 
+Over five whole mainboards the rest of the board routed as well as before (a connection fewer open in each of the raced
+variants on average, which is within what chance does), in the same time, with every pair laid and no error in KiCad's check.
+
 In the negotiation a pair counts for more than a single net: where a gate has more than room for, the
 connections of other nets are taken out first. To route a pair's connection before the others as well, in
 the first placing, in each round and in the last fill, is a switch (`pairs.first`, off).
