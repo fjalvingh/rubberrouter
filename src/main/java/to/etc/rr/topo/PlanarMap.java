@@ -443,6 +443,9 @@ public final class PlanarMap {
    */
   public List<Sites.LogEntry> siteLog = new ArrayList<>();
 
+  /** How many of the log's first entries can only be done again, not undone ({@code Sites.forget}). */
+  public int logForgotten;
+
   /** Slots of the tables that hold no site at present ({@code Sites.freeSlots}). */
   public List<Sites.Slot> freeSlots = new ArrayList<>();
 
@@ -561,6 +564,7 @@ public final class PlanarMap {
       }
       m.siteLog.add(entry); // (entries are not changed once logged)
     }
+    m.logForgotten = logForgotten;
     m.freeSlots = new ArrayList<>(freeSlots);
     m.movedWires = new LinkedHashSet<>(movedWires);
     m.others = others == null ? null : others.copy();
