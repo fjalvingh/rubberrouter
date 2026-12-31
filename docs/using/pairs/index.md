@@ -149,9 +149,10 @@ laid and nothing else, and the lines under `STOPPED` say for each pair that was 
 and where its routing stayed open:
 
 ```
-STOPPED after the pairs were laid alone: 1 pair is not as asked. The session holds the pairs that were laid
-  and nothing else: lay these by hand (or change the placement), lock them, and route again
-  (-Dwe.pairs.stop=false routes the rest all the same)
+STOPPED. Routing stopped after the differential pairs, because 1 of the 9 could not be laid. The rest of the
+  board was not tried: all its connections are still open. Lay this pair by hand (or change the
+  placement), lock it, and route again; or route the whole board all the same, with a pair that cannot be
+  laid as two loose traces: -Dwe.pairs.stop=false
   PCIE_REFCLK (P C13-2, U1-F6; N C14-2, U1-E6): not laid as a pair: routed as a pair, open; open where: no
     room in 1 gap on its way (1 narrowed after a rule was broken there, the first on B.Cu between pad
     C1556-1 and pad C1555-1)
@@ -170,7 +171,7 @@ bright and named, the rest faint.
 
 That is your cue: **lay that pair by hand** (or move a part), lock it together with the pairs the router laid,
 and route again. Locked pairs are kept as they are, and the router routes the rest round them. With
-`-Dwe.pairs.stop=false` it carries on instead, the pair routed as two loose nets, and the run counts as failed
+`-Dwe.pairs.stop=false` (in the KiCad plugin: **Stop when a differential pair cannot be laid** unticked) it carries on instead, the pair routed as two loose nets, and the run counts as failed
 (status 4 all the same).
 
 Pairs the router does not try to lay as one do not stop the run; their nets are routed as two loose nets, and

@@ -110,7 +110,12 @@ public final class Notes {
     summary.put("vias", stats.vias);
     summary.put("seconds", stats.timeTotal);
     summary.put("exit", exit);
-    summary.put("said", said(exit));
+    summary.put("said", said(exit, result));
+    if (result.stopped) { // (the connections counted are then those of the pairs and the planes only: not to be shown)
+      summary.put("stopped", true);
+      summary.put("pairs_laid", result.pairsLaid);
+      summary.put("pairs", result.pairsAsked);
+    }
     out.put("summary", summary);
     out.put("notes", notes(design, result, m));
     Files.writeString(
@@ -155,12 +160,19 @@ public final class Notes {
   }
 
   /** What the exit status says about the result. */
-  static String said(int exit) {
+  static String said(int exit, RoutingResult result) {
+    if (result.stopped) {
+      return result.stoppedWhy() + (exit == 3 ? " What was laid breaks a design rule: check it before you keep it." : "");
+    }
     return switch (exit) {
       case 0 -> "Every connection routed, and the result measured clean.";
       case 1 -> "The result is clean, but some connections are open.";
       case 3 -> "The result breaks a design rule: check it before you keep it.";
-      case 4 -> "A differential pair is not laid as asked.";
+      case 4 -> {
+        int n = result.pairsFailed.size();
+        yield (n == 1 ? "One differential pair is" : n + " differential pairs are") + " not laid as a pair, but as two loose traces"
+            + (n == 1 ? "" : " each") + ". The rest of the board is routed.";
+      }
       case 5 -> "The result is clean, but a routing variant failed and was left out: a fault to report.";
       default -> "The router ended with status " + exit + ".";
     };
@@ -213,7 +225,7 @@ public final class Notes {
         pairNets.add(t.net());
       }
     }
-    for (int wire : result.unrouted) {
+    for (int wire : result.stopped ? List.<Integer>of() : result.unrouted) { // (stopped: those of the pairs' own helper nets and the planes)
       Connection conn = result.connections.get(wire);
       if (pairNets.contains(result.board.netNames.getOrDefault(conn.netId, ""))) {
         continue;
@@ -502,6 +514,12 @@ public final class Notes {
     }
     // (an id once only: a second note with the same, two of the router's own pads of one name say, numbered)
     Map<String, Integer> seen = new java.util.HashMap<>();
+    if (result.stopped) {
+      // The planes were tied for the pairs to leave room for them, and are not in the result: what became of them is no news.
+      out.removeIf(
+          n -> "plane".equals(n.get("kind"))
+              || "remark".equals(n.get("kind")) && "info".equals(n.get("severity")) && !String.valueOf(n.get("title")).contains("(pair)"));
+    }
     for (Map<String, Object> n : out) {
       String id = (String) n.get("id");
       int k = seen.merge(id, 1, Integer::sum);

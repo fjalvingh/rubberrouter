@@ -358,6 +358,8 @@ public final class PairsFirst {
       out.pairTroubles = List.copyOf(troubles);
       out.pairsShort = List.copyOf(warned);
       out.stopped = !failed.isEmpty() && stop;
+      out.pairsLaid = laid.size();
+      out.pairsAsked = laid.size() + failed.size();
       out.stats.paired =
           was.paired()
               + "; laid alone first: "

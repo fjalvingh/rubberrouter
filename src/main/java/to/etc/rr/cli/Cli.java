@@ -1421,10 +1421,8 @@ public final class Cli {
       perLayer.add(e.getKey() + ": " + e.getValue());
     }
     out.println(
-        stats.routed
-            + "/"
-            + stats.connections
-            + " connections routed ("
+        (result.stopped ? result.stoppedHead() : stats.routed + "/" + stats.connections + " connections routed")
+            + " ("
             + String.join(", ", perLayer)
             + "; "
             + stats.vias
@@ -1565,9 +1563,9 @@ public final class Cli {
       int n = result.pairsFailed.size();
       out.println(
           result.stopped
-              ? "STOPPED after the pairs were laid alone: " + n + (n == 1 ? " pair is" : " pairs are")
-                  + " not as asked. The session holds the pairs that were laid and nothing else: lay these by hand"
-                  + " (or change the placement), lock them, and route again (-Dwe.pairs.stop=false routes the rest all the same)"
+              ? "STOPPED. " + result.stoppedWhy() + " Lay " + (n == 1 ? "this pair" : "these pairs") + " by hand"
+                  + " (or change the placement), lock " + (n == 1 ? "it" : "them") + ", and route again; or route the whole board all the same,"
+                  + " with a pair that cannot be laid as two loose traces: -Dwe.pairs.stop=false"
               : "FAILED: " + n + (n == 1 ? " pair is" : " pairs are") + " not as asked; the rest is routed:");
       for (String line : result.pairsFailed) {
         out.println("  " + line);

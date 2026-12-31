@@ -741,6 +741,27 @@ public final class MainWindow {
     }
     RoutingResult.Stats stats = result.stats;
     int open = stats.connections - stats.routed;
+    if (result.stopped) {
+      int answer =
+          asker.ask(
+              "Routing stopped after the differential pairs",
+              result.stoppedWhy().replace(". ", ".\n")
+                  + "\n\nWhat you can do:\n"
+                  + "\u2022 lay the missing pairs by hand, lock them, and route again; or\n"
+                  + "\u2022 route the whole board all the same, with those pairs as two loose traces each: "
+                  + "untick \u201cStop when a\n   differential pair cannot be laid\u201d in the plugin's dialog, and route again.\n\n"
+                  + (result.pairsLaid == 0
+                      ? "Go back to the board, with a note and a picture of each pair that was not laid?"
+                      : "Bring the " + (result.pairsLaid == 1 ? "pair that was" : result.pairsLaid + " pairs that were")
+                          + " laid back to the board, with a note and a picture\nof each that was not, and close the window?"),
+              new String[] {"Bring back and close", "Keep the window open"},
+              0,
+              -1);
+      if (answer == 0 && bringBack()) {
+        close();
+      }
+      return;
+    }
     int answer =
         asker.ask(
             "Bring the routing back",
@@ -904,9 +925,8 @@ public final class MainWindow {
         case "pass" -> {
           tracker.event(event);
           say(
-              "Pass "
-                  + event.get("pass")
-                  + " finished: "
+              (tracker.layingPairs() > 0 ? "The pairs laid alone, time " + tracker.layingPairs() : "Pass " + event.get("pass") + " finished")
+                  + ": "
                   + event.get("open")
                   + " of "
                   + event.get("connections")
@@ -994,7 +1014,7 @@ public final class MainWindow {
     view.showRouting(new BoardView.Routing(wires, open, vias, List.of(), List.of(), !fin, changed));
     Map<String, WrapLabel> stats = panel.stats;
     stats.get("changed").setText(changed.isEmpty() ? "–" : String.valueOf(changed.size()));
-    stats.get("routed").setText(snap.get("routed") + " / " + snap.get("total"));
+    stats.get("routed").setText(snap.get("routed") + " / " + snap.get("total") + (tracker != null && tracker.layingPairs() > 0 ? " (pairs and planes only)" : ""));
     stats.get("open").setText(String.valueOf(num(snap, "total") - num(snap, "routed")));
     stats.get("vias").setText(String.valueOf(vias.size()));
     stats.get("rounds").setText(String.valueOf(snap.get("rounds")));
@@ -1029,7 +1049,7 @@ public final class MainWindow {
     RoutingResult.Stats stats = r.stats;
     double seconds = ((Number) event.get("seconds")).doubleValue();
     panel.progress.setValue(1000);
-    panel.passLabel.setText("Finished");
+    panel.passLabel.setText(r.stopped ? "Stopped after the differential pairs" : "Finished");
     panel.timeLabel.setText("took " + ProgressEstimate.clock(seconds));
     if (runKey != null) {
       timings.record(runKey, ProgressEstimate.now() - started);
@@ -1038,17 +1058,19 @@ public final class MainWindow {
         stats.improved == null
             ? "Finished"
             : stats.improved ? "Bettered" : "No better, the routing is as it was";
+    if (r.stopped) {
+      say("STOPPED. " + r.stoppedWhy());
+    }
+    for (String line : r.pairsFailed) {
+      say("Pair " + line);
+    }
     say(
         how
             + ": "
-            + stats.routed
-            + "/"
-            + stats.connections
-            + " connections, "
-            + stats.vias
-            + " vias, length ratio "
-            + Num.fixed(stats.lengthRatio, 3)
+            + (r.stopped ? r.stoppedHead() : stats.routed + "/" + stats.connections + " connections")
             + ", "
+            + stats.vias
+            + (r.stopped ? " vias, " : " vias, length ratio " + Num.fixed(stats.lengthRatio, 3) + ", ")
             + Num.fixed(seconds, 1)
             + " s");
     if (stats.fanout != 0) {
@@ -1124,14 +1146,15 @@ public final class MainWindow {
     view.showRouting(
         new BoardView.Routing(wires, open, r.vias, teardrops, r.violations, false, List.of()));
     Map<String, WrapLabel> s = panel.stats;
-    s.get("routed").setText(stats.routed + " / " + stats.connections);
-    s.get("open").setText(String.valueOf(stats.connections - stats.routed));
+    s.get("routed").setText(r.stopped ? "only pairs: " + r.pairsLaid + " / " + r.pairsAsked : stats.routed + " / " + stats.connections);
+    s.get("open").setText(
+        r.stopped ? (r.pairsAsked - r.pairsLaid) + (r.pairsAsked - r.pairsLaid == 1 ? " pair" : " pairs") + ", and the rest of the board" : String.valueOf(stats.connections - stats.routed));
     s.get("vias").setText(String.valueOf(stats.vias));
     s.get("rounds").setText(String.valueOf(stats.ripupRounds));
     s.get("overflow").setText("0");
     s.get("length")
         .setText(
-            Num.fixed(stats.length, 0)
+            r.stopped ? "–" : Num.fixed(stats.length, 0)
                 + " mm, "
                 + Num.fixed(stats.lengthRatio, 2)
                 + " × straight-line");
@@ -1139,13 +1162,13 @@ public final class MainWindow {
     for (var e : stats.wiresPerLayer.entrySet()) {
       perLayer.add(e.getKey() + ": " + e.getValue());
     }
-    s.get("layers").setText(String.join(", ", perLayer));
+    s.get("layers").setText(r.stopped ? "–" : String.join(", ", perLayer)); // (these too count what is not in the result)
     s.get("showing")
         .setText(
             "final result"
                 + (teardrops.isEmpty() ? "" : ", " + teardrops.size() + " teardrops"));
     s.get("race").setText("–");
-    panel.phaseLabel.setText(stats.routed + " of " + stats.connections + " connections routed");
+    panel.phaseLabel.setText(r.stopped ? r.stoppedHead() : stats.routed + " of " + stats.connections + " connections routed");
     panel.revalidate();
   }
 

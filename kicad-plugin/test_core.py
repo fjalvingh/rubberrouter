@@ -155,6 +155,42 @@ class Files(unittest.TestCase):
         for none in ({}, {"picture": 3}, {"picture": "a.png"}):
             self.assertIsNone(core.picture_page(none, "nowhere"))
 
+    def test_a_run_that_stopped_after_the_pairs_says_so(self):
+        s = {"routed": 23, "connections": 25, "exit": 4, "said": "Routing stopped after the differential pairs.", "stopped": True, "pairs_laid": 0, "pairs": 1}
+        data = {"board": "b.kicad_pcb", "summary": s, "notes": []}
+        self.assertEqual("b.kicad_pcb: routing STOPPED, 0 of 1 differential pairs laid", core.head_text(data))
+        text = core.report_text(data)
+        self.assertNotIn("23", text)  # (the planes' connections, which are not in the result)
+        self.assertIn(core.STOP_LABEL, text)
+        self.assertIn("lock their tracks", core.stopped_text(data))
+        self.assertEqual(["rule", "pair", "open"], [k for k, _ in core.kinds(data)][:3])
+        self.assertEqual(sorted(core.KINDS), sorted(core.kinds(data)))
+        notes = self.path("n.json", json.dumps(data))
+        self.assertTrue(core.verdict(4, True, notes).startswith("Routing stopped after the differential pairs."))
+        self.assertIn("without a result", core.verdict(4, False, notes))
+        # any other run: as it was
+        data["summary"] = {"routed": 23, "connections": 25, "exit": 1}
+        self.assertEqual("b.kicad_pcb: 23 of 25 connections routed", core.head_text(data))
+        self.assertIsNone(core.stopped_text(data))
+        self.assertEqual(core.KINDS, core.kinds(data))
+        self.assertIn(core.STATUS[1], core.verdict(1, True, self.path("nowhere.json")))
+
+    def test_what_is_only_to_know_is_not_to_do(self):
+        self.assertTrue(core.to_do({"kind": "pair", "severity": "error"}))
+        self.assertTrue(core.to_do({"kind": "open", "severity": "warning"}))
+        self.assertFalse(core.to_do({"kind": "pair", "severity": "info"}))
+        self.assertFalse(core.to_do({"kind": "remark", "severity": "warning"}))
+
+    def test_the_stop_at_the_pairs_can_be_switched_off(self):
+        off = "-Dwe.pairs.stop=false"
+        for make in (lambda **k: core.router_command("java", "rr.jar", 4, 6, "-Dwe.pairs.stop=true", "b.dsn", "b.ses", **k),
+                     lambda **k: core.window_command("java", "rr.jar", 4, "-Dwe.pairs.stop=true", "b.dsn", "b.ses", **k)):
+            self.assertNotIn(off, make())
+            cmd = make(stop_at_pairs=False)
+            self.assertLess(cmd.index(off), cmd.index("-Dwe.pairs.stop=true"))  # (what is typed goes before the tick)
+            self.assertLess(cmd.index(off), cmd.index("-jar"))
+        self.assertTrue(core.DEFAULTS["stop_at_pairs"])
+
     def test_a_routing_without_notes_is_told(self):
         self.assertEqual("Nothing to look at", core.nothing_text({"summary": {"exit": 0}, "notes": []})[0])
         self.assertEqual(("No notes", "Some are open."), core.nothing_text({"summary": {"exit": 1, "said": "Some are open."}}))

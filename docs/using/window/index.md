@@ -32,7 +32,9 @@ straighten out into proper traces, with rounded corners and teardrops.
 ## What the panel tells you
 
 - **The progress**: the stage the variants are in (candidates, global selection, rip-up, refinement, geometry,
-  ...), the time gone, and an estimate of the time left. The estimate learns from earlier runs of the same
+  ...), the time gone, and an estimate of the time left. A board with differential pairs starts with **laying the
+  pairs**, sometimes several times over (the number behind it): the bar then stays in its first fifth and no time
+  left is given, as the board itself is routed after them. The estimate learns from earlier runs of the same
   board (`timings.json` beside the settings), and says how much longer it may take if no variant connects
   everything.
 - **Connections routed, still open, vias, rip-up rounds, over-full gates**: the state of the variant shown.

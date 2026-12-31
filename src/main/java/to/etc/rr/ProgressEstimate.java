@@ -494,6 +494,11 @@ public final class ProgressEstimate {
       }
     }
 
+    /** While the pairs are laid alone: the how many-th time; else 0. */
+    public int layingPairs() {
+      return pairs ? layings : 0;
+    }
+
     /** Another routing starts: what was seen of the one before says nothing of how far this one is. */
     private void stage(boolean ofPairs, double t) {
       pairs = ofPairs;

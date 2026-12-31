@@ -425,6 +425,9 @@ class PairRoutingTest {
         r.pairsFailed.get(0));
     assertEquals(1, r.pairTroubles.size());
     assertPicture(r.pairTroubles.get(0));
+    // what is said of it: the pairs counted, not the connections, and that the rest was not tried
+    assertEquals("0 of 1 differential pairs laid, nothing else routed", r.stoppedHead());
+    assertTrue(r.stoppedWhy().startsWith("Routing stopped after the differential pairs, because the only one could not be laid."), r.stoppedWhy());
     o.pairsStop = false;
     RoutingResult on = RouterTest.route(board, o);
     assertFalse(on.stopped);

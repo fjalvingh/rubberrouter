@@ -81,7 +81,7 @@ class SettingsDialog(wx.Dialog):
         self.workers = number_row("Threads", s["workers"], 256, "Threads the router uses")
         grid.Add(wx.StaticText(self, label="More options"), 0, wx.ALIGN_CENTER_VERTICAL)
         self.options = wx.TextCtrl(self, value=s["options"])
-        self.options.SetToolTip("For example: --heat 8 -Dwe.pairs.stop=false. -D and -X options go to Java, the rest to the router (rr --help)")
+        self.options.SetToolTip("For example: --heat 8 -Dwe.tidy=false. -D and -X options go to Java, the rest to the router (rr --help)")
         grid.Add(self.options, 1, wx.EXPAND)
         grid.Add((0, 0))
         grid.Add(wx.StaticText(self, label="Teardrops"), 0, wx.ALIGN_CENTER_VERTICAL)
@@ -96,6 +96,13 @@ class SettingsDialog(wx.Dialog):
         grid.Add((0, 0))
         self.fill = wx.CheckBox(self, label="Fill the zones after the traces are in")
         self.fill.SetValue(bool(s["fill_zones"]))
+        self.stop_at_pairs = wx.CheckBox(self, label=core.STOP_LABEL)
+        self.stop_at_pairs.SetValue(bool(s["stop_at_pairs"]))
+        self.stop_at_pairs.SetToolTip(
+            "The differential pairs are laid first. With the tick the routing ends there if one of them cannot be laid,\n"
+            "so that you can lay it by hand, lock it, and route again; the rest of the board is not routed then.\n"
+            "Without the tick the whole board is routed, and such a pair as two loose traces."
+        )
         self.window = wx.CheckBox(self, label="Watch the routing in the router's window")
         self.window.SetValue(bool(s["window"]))
         self.window.SetToolTip(
@@ -140,6 +147,7 @@ class SettingsDialog(wx.Dialog):
         box = wx.BoxSizer(wx.VERTICAL)
         box.Add(grid, 1, wx.EXPAND | wx.ALL, 10)
         box.Add(self.fill, 0, wx.LEFT | wx.RIGHT, 10)
+        box.Add(self.stop_at_pairs, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         box.Add(self.window, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         box.Add(note, 0, wx.ALL, 10)
         box.Add(optional, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -158,6 +166,7 @@ class SettingsDialog(wx.Dialog):
             options=self.options.GetValue().strip(),
             teardrops=core.TEARDROPS[self.teardrops.GetSelection()][0],
             fill_zones=self.fill.GetValue(),
+            stop_at_pairs=self.stop_at_pairs.GetValue(),
             window=self.window.GetValue(),
         )
         return s
@@ -269,7 +278,8 @@ class RunDialog(wx.Dialog):
         self.Layout()
 
     def verdict(self, rc):
-        self.status.SetLabel("Router: %s (exit status %d)." % (core.said(rc, os.path.isfile(self.ses)), rc))
+        self.status.SetLabel(core.verdict(rc, os.path.isfile(self.ses), os.path.join(self.work, "board.notes.json")))
+        self.status.Wrap(max(300, self.GetClientSize().width - 360))
         if rc in core.WITH_RESULT and os.path.isfile(self.ses):
             self.take.Enable()
             if rc == 3:
@@ -494,9 +504,9 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             return
         core.stage_project(name, work)
         if s["window"]:
-            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes, s["teardrops"])
+            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes, s["teardrops"], s["stop_at_pairs"])
         else:
-            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes, s["teardrops"])
+            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes, s["teardrops"], s["stop_at_pairs"])
         steps = [("Export", core.prepare_command(python, pcb, dsn)), ("Routing", route)]
         with RunDialog(parent, steps, work, ses, s["window"]) as run:
             take = run.ShowModal() == wx.ID_OK

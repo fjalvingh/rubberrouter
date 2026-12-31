@@ -155,6 +155,8 @@ class NotesFrame(wx.Frame):
         self.path = path
         self.board = board
         self.data = core.load_notes(path)
+        if core.stopped_text(self.data):
+            self.SetSize((900, 860))  # (what can be done stands above the list)
         self.items = {}  # note id -> tree item
         self.cycle = {}  # note id -> the next of its places to show
         panel = wx.Panel(self)
@@ -163,6 +165,7 @@ class NotesFrame(wx.Frame):
         self.head = wx.StaticText(panel)
         self.head.SetFont(self.head.GetFont().Bold().Scaled(1.15))
         self.sub = wx.StaticText(panel)
+        self.todo = wx.StaticText(panel)  # (of a run that stopped after the pairs: what can be done)
         self.progress = wx.Gauge(panel, range=1, size=(160, 12))
         self.count = wx.StaticText(panel)
 
@@ -237,6 +240,7 @@ class NotesFrame(wx.Frame):
             foot.Add(b, 0, wx.LEFT, 6)
         box = wx.BoxSizer(wx.VERTICAL)
         box.Add(top, 0, wx.EXPAND | wx.ALL, 10)
+        box.Add(self.todo, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         box.Add(split, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         box.Add(foot, 0, wx.EXPAND | wx.ALL, 10)
         panel.SetSizer(box)
@@ -277,16 +281,17 @@ class NotesFrame(wx.Frame):
         root = self.tree.GetRootItem()
         done = self.done()
         first = None
-        for kind, label in core.KINDS:
+        for kind, label in core.kinds(self.data):
             notes = [n for n in self.notes() if n.get("kind") == kind]
             if not notes:
                 continue
-            left = sum(1 for n in notes if n.get("id") not in done)
+            work = sum(1 for n in notes if core.to_do(n))
+            left = sum(1 for n in notes if core.to_do(n) and n.get("id") not in done)
             shown = [n for n in notes if not (self.hide.GetValue() and n.get("id") in done)]
-            group = self.tree.AppendItem(root, "%s  (%d of %d to do)" % (label, left, len(notes)) if kind != "remark" else "%s  (%d)" % (label, len(notes)))
+            group = self.tree.AppendItem(root, "%s  (%d of %d to do)" % (label, left, len(notes)) if work else "%s  (%d)" % (label, len(notes)))
             worst = min((n.get("severity", "info") for n in notes), key=["error", "warning", "info"].index)
             self.tree.SetItemImage(group, self.icon[worst], self.icon[worst])
-            self.tree.CheckItem(group, wx.CHK_CHECKED if left == 0 else wx.CHK_UNCHECKED if left == len(notes) else wx.CHK_UNDETERMINED)
+            self.tree.CheckItem(group, wx.CHK_CHECKED if work and left == 0 else wx.CHK_UNCHECKED if left == work else wx.CHK_UNDETERMINED)
             for n in shown:
                 item = self.tree.AppendItem(group, n.get("title", ""), self.icon.get(n.get("severity"), -1), self.icon.get(n.get("severity"), -1), n)
                 self.tree.SetItemText(item, 1, n.get("net", ""))
@@ -309,12 +314,15 @@ class NotesFrame(wx.Frame):
     def update_head(self):
         d, s = self.data, self.data.get("summary", {})
         self.SetTitle("RubberRouter notes: %s" % d.get("board", ""))
-        self.head.SetLabel(
-            "%s: %s of %s connections routed" % (d.get("board", "The board"), s.get("routed", "?"), s.get("connections", "?"))
-        )
+        self.head.SetLabel(core.head_text(d))
         made = d.get("made", "")[:16].replace("T", " ")
         self.sub.SetLabel("%s  Routed %s by %s." % (s.get("said", ""), made, d.get("router", "RubberRouter")))
-        work = [n for n in self.notes() if n.get("kind") != "remark"]
+        width = self.GetClientSize().width
+        self.sub.Wrap(max(300, width - 200))
+        self.todo.SetLabel(core.stopped_text(d) or "")
+        self.todo.Wrap(max(300, width - 20))
+        self.todo.Show(bool(core.stopped_text(d)))
+        work = [n for n in self.notes() if core.to_do(n)]
         left = sum(1 for n in work if n.get("id") not in self.done())
         self.progress.SetRange(max(1, len(work)))
         self.progress.SetValue(len(work) - left)
@@ -368,7 +376,7 @@ class NotesFrame(wx.Frame):
 
     def step(self, way, open_only):
         """Selects the previous or next note (the next not done, with `open_only`)."""
-        order = [self.items[n["id"]] for kind, _ in core.KINDS for n in self.notes() if n.get("kind") == kind and n.get("id") in self.items]
+        order = [self.items[n["id"]] for kind, _ in core.kinds(self.data) for n in self.notes() if n.get("kind") == kind and n.get("id") in self.items]
         if not order:
             return
         cur = self.tree.GetSelection()

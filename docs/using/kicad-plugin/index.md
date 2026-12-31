@@ -43,9 +43,10 @@ Press **RubberRouter**. The plugin asks what to route with:
 |---|---|
 | Memory (GB) | the most memory the router may take. A large board with a BGA wants 8 or more |
 | Threads | how many cores the router may use |
-| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs.stop=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
+| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.tidy=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
 | Teardrops | **KiCad's own**, as short tracks, or none: see [below](#teardrops) |
 | Fill the zones | refill every zone once the traces are in (always done with KiCad's own teardrops) |
+| Stop when a differential pair cannot be laid | on unless you untick it. The pairs are laid first; with the tick the routing ends there if one of them cannot be, so that you can lay it by hand. Without it the whole board is routed, and such a pair as two loose traces: see [below](#when-routing-stops-after-the-pairs) |
 | Watch the routing in the router's window | on unless you untick it: see below |
 | Override Java (optional) | another Java, 25 or later. Empty: `JAVA_HOME`'s, else the one on the path |
 | Override router jar (optional) | another build of the router. Empty: the one that came with the plugin |
@@ -132,7 +133,19 @@ Untick the window and the router runs in the background, its report scrolling by
 - every connection routed and measured clean: import;
 - some connections open: import, and finish them by hand (the notes tell you where);
 - the result breaks a rule: the button reads **Import anyway**. Look at what the report says first;
-- a differential pair not laid as asked: import, and see [differential pairs](../pairs/index.md#when-a-pair-cannot-be-laid).
+- routing stopped after the differential pairs: import, and see [below](#when-routing-stops-after-the-pairs).
+
+## When routing stops after the pairs
+
+The differential pairs are laid first. If one of them cannot be laid, the routing **ends there**, and everything says so:
+the router's window, the plugin's, and the notes. What comes back to the board are the pairs that were laid and nothing
+else. KiCad counts all connections of the board, so it then reports many more missing ones than there are pairs in the
+notes. You have two ways on:
+
+- **Lay the missing pairs by hand**, lock their tracks and vias, and press **RubberRouter** again. The note on each pair says
+  what was in its way, with [a picture](../pairs/index.md#when-a-pair-cannot-be-laid).
+- **Route the whole board all the same**: press **RubberRouter** again and untick **Stop when a differential pair cannot be
+  laid**. Such a pair is then routed as two loose traces, which are not coupled and may differ in length.
 
 ## Placing parts
 

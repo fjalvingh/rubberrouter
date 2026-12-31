@@ -28,7 +28,7 @@ one() {
   t1=$(date +%s.%N)
   cp "$x/$d.kicad_pcb" "$r/$d.kicad_pcb"; cp "$x/$d.kicad_pro" "$r/$d.kicad_pro"
   [ -f "$x/$d.ses" ] && python3 -I "$T/import_ses.py" "$r/$d.kicad_pcb" "$x/$d.ses" > "$r/import.log" 2>&1
-  printf "%s rc %s %.1fs %s\n" "$d" "$rc" "$(echo "$t1 - $t0" | bc)" "$(grep -m1 'connections routed' "$x/route.log" | cut -d' ' -f1)"
+  printf "%s rc %s %.1fs %s\n" "$d" "$rc" "$(echo "$t1 - $t0" | bc)" "$(grep -m1 'connections routed\|differential pairs laid' "$x/route.log" | cut -d' ' -f1)"
 }
 export -f one
 python3 -I -c "import json,sys;[print(b['dir']) for b in json.load(open(sys.argv[1]))]" "$B/boards.json" | xargs -P "$PAR" -I{} bash -c 'one {}' > "$O/routes.txt" 2>&1
