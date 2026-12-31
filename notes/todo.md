@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T107**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T109**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: T60**; T51 and T52 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T18, T103 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T108 (T106's consequence), T69, T18, T103 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -27,7 +27,7 @@ Each is judged by runs on the old boards and the new.
 - **What:** the limit (the user, 2026-12-30 and 31, `decisions.md`): a run in a set of five on chatelet 2:20; a lone variant is the early warning, about 1:20 on chatelet, 50 minutes on pere. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
 - **Now:** each step gives the same session byte for byte. Both sets are in `main` (the second since 2026-12-31): a lone variant on chatelet 1:19:05 before T72, 1:05:00 with the first, 58:43 with three of the second's four steps. On pere: 51:03, 39:43 and, with all four, 35:24. Five whole mainboards at once there: the baseline's sessions, 1:42 on average (2:01 before T72).
 - **Next:** one lone variant on an idle chatelet, to make its 1:20 firm. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
-- **The heap (2026-12-31, found by the session `rr-helper` on T101's five):** at `-Xmx9g` the old generation (7.5 GB) is full when all eight variants repair at once. `main`'s five spend 354 to 635 s in full collections, T101's 428 to 3129 s; its seed 4 took 2:41 by that alone, the processor time without the collector is the same. The sessions are not touched, only the times. Five runs at `-Xmx10g` do not fit in chatelet's 60 GB. First `rr-helper`'s seed 4 at 10 GB (how much is live when it may); then either hold less in the repairs, or repair fewer variants at once. Evidence: `rr-1/runs/day30/t91-t93/findings.md`, H7v and H7w.
+- **The heap (2026-12-31):** at `-Xmx9g` all eight variants repairing at once filled it, and seed 4 of T101's five took 2:41 by the collector alone. 3 of the 8 GB in use were what it takes to undo changes nothing goes back to; dropped (`Sites.forget`): at most 4.9 GB in use, the same session; in `main` since 2026-12-31. Next: what a mainboard runs in (7 GB?), and whether six at once fit chatelet.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20, 18:40 and 21:15; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
@@ -65,6 +65,13 @@ Each is judged by runs on the old boards and the new.
   Whole runs with both (2026-12-31): 6, 6, 6 open in KiCad for 6, 7, 19, and 165 over the variants for 324. The suite with both on passes, the bench is the reference's byte for byte.
 - **Next:** T92's five mainboards; then both a default together, or neither.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
+
+### T108. A pair whose P and N would cross at an end
+
+- **What:** a pair's way is searched as one wide trace; which side P arrives on is seen only afterwards, and a pair that arrives the wrong way round is refused. The remedies change something and search again, none asks for a way that arrives the right way round. The mainboard's ETH_TRD2 hangs on the last of them, so that any change of the search can cost it, and with it the run.
+- **Now:** found with T106's mainboards (2026-12-31): ETH_TRD2 lost on four of four; with `channelVias` as well it is laid.
+- **Next:** how the sides at both ends follow from the way that is found; then a search that refuses the wrong ones, or tries the end's other side. The small test: the nine pairs alone at heat 8, seven minutes on pere (`rr-t92/runs/pairs8/go.sh`), with T106's jar.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 20:45; `done.md`, "the ninth pair hangs on one last resort".
 
 ### T106. A gap counted full for a trace that ends at its edge
 

@@ -200,6 +200,31 @@ class PairRoutingTest {
   }
 
   /**
+   * T108: the same among raced variants. The wide net is routed from end to end, but the pair is left open when it is
+   * split: each variant's key counts it as open, so that one that lays it would be kept before it, and none is complete.
+   */
+  @Test
+  void aCrossedPairCountsAsOpenInTheRace() {
+    Board board = pairBoard(true, false);
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsAlone = false;
+    o.vias = false;
+    o.portfolio = 2;
+    RoutingResult r = RouterTest.route(board, o);
+    assertEquals(2, r.stats.race.size());
+    for (var v : r.stats.race) {
+      assertEquals(1, v.key().open(), v.key()::toString);
+      assertTrue(v.left().isEmpty(), "the wide net is not routed: this board tests nothing"); // (no connection is open: only the crossing is)
+    }
+    // a pair that can be laid counts as it did
+    RoutingResult laid = RouterTest.route(pairBoard(false, false), o);
+    for (var v : laid.stats.race) {
+      assertTrue(v.key().complete(), v.key()::toString);
+    }
+  }
+
+  /**
    * The same with P and N allowed to change places at a connector ({@code -Dwe.pairs.swap}): the
    * pair is laid, P's trace on the connector J1's N pin, and the report says to swap them there.
    */
