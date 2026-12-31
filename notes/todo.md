@@ -77,15 +77,18 @@ Each is judged by runs on the old boards and the new.
 
 ### T51. Meanders low and many
 
-- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high (E1). The usual guidance: about
-  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises.
-- **Matters for** PCIe and faster, not for Ethernet or USB 2.
+- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high, on the first stretch with room (E1). The usual guidance: about
+  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
+- **Now:** built (2026-12-31, `../rr-t51`, branch `t51`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
+- **Next:** the user's word on the default. Five whole mainboards: level (-1.08 open a variant, standard error 0.70; KiCad 21 -> 23, no error), no time to speak of; the suite passes with it on. As the default it changes ulx3s's session on the bench.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
 
 ### T52. The pair code's distances in pad pitches or pair widths
 
-- **What:** `NEAR` 1.5, `FAR_PORT` 6, `PORT_APART` 8, `FAN_REACH` 4, `SHORT` 5 and `JOIN_REACH` 1 are millimetres
-  found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
-- **Test boards:** T43's boards with pairs.
+- **What:** `NEAR` 1.5, `PORT_APART` 8, `FAN_REACH` 4 and `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
+- **Now:** looked into on fourteen boards with pairs of 0.19 to 0.95 mm (2026-12-31): no pair is left out or laid worse for one of them, and the pad distances near a limit are the parts', not the pairs'. A longer `JOIN_REACH` gives the same bytes.
+- **Next:** close it, if the user agrees.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:50.
 
 ### T53. Run time and memory
 
