@@ -240,7 +240,9 @@ class ViaRoomTest {
         askAll(pmap, state, nets, ctx, "nothing");
         TopoState.Snapshot before = state.snapshot();
         for (int w : List.copyOf(state.wirePath.keySet())) {
-          List<to.etc.rr.topo.Step> path = List.copyOf(state.wirePath.get(w));
+          // (its places as they are now: other wires have come since it was put in)
+          List<to.etc.rr.topo.Step> path = state.wirePath.get(w).stream()
+              .map(s -> new to.etc.rr.topo.Step(s.edge(), s.tri(), s.corner(), state.gateOrder.get(s.edge()).index(w))).toList();
           double weight = state.weight.get(w);
           state.remove(w);
           still += askAll(pmap, state, nets, ctx, "wire " + w + " taken out");
