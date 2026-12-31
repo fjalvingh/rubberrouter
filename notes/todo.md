@@ -405,7 +405,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   short routing of the rest, go on with the best; pairs laid count first, the score only between layings with about as many.
 - **Now:** the score is found (what is open after five rounds and the settle, two to three minutes; it tells the bad layings on cm5io).
   Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike, and **kintex-pcie has one too** (seeds 0, 1, 2 byte for byte, 36 of 38 pairs, 2026-12-30). So cm5io is the only board known that would gain.
-- **Next:** the condition set for it (another board that varies so) is not met. For the user: leave it, or build it for boards like cm5io.
+- **Next (the user, 2026-12-31):** first a test on every board with pairs: the short routing with the pairs and without them, side by side. If the difference tells cm5io from all the others, the layings are tried again by themselves, on such a board alone; no other board may
+  pay for it. If it does not, it becomes a switch, shown in the plugin too, and advised when the router stops with pairs not laid. The same test says what T8b could win on each board.
 - **See:** `notes/18-review-3.md` 2026-12-23, "can a bad laying of the pairs be told early"; the tool in `archive/eval-2026-11-17/day23/score`.
 
 ### T3. Later: `Stitch`'s count by equal copper cross-section
@@ -447,7 +448,8 @@ Pairs are done and the default since 2026-12-16 (`done.md`). Parked with them (t
 
 - **Now:** the stage-1 form gave nothing (`tried.md`); the stage-2 form (balls walled in by locked pairs: ulx3s,
   Glasgow's U8) is not begun.
-- **Why parked:** the mainboard about 0 and Glasgow at most about 8 to win, against about a week (2026-12-13).
+- **Why parked:** the mainboard about 0 and Glasgow at most about 8 to win, against about a week (2026-12-13). **Since then** cm5io: 6 to 19 open with its pairs locked and 2 without (2026-12-30), the case the user asked for on 2026-12-10 ("built only if locked pairs cost connections").
+- **Next:** the user brought it up again on 2026-12-31. What it could win on each board: T64's test. Then whether to build it.
 
 ### T10. The router's own vias give way
 
