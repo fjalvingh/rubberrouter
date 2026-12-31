@@ -3213,10 +3213,6 @@ public final class Router {
       // as open here, so that a variant that lays it is kept before one that does not)
       List<to.etc.rr.board.Pair> refused = ctx.fats.isEmpty() ? List.of() : refusedPairs(ctx, r.polylines(), r.wireNet());
       kept.key = new Key(kept.key.open() + refused.size(), kept.key.violations(), kept.key.vias(), kept.key.copper());
-      if (Boolean.getBoolean("t108.say") && !ctx.fats.isEmpty()) {
-        System.err.println("t108 variant " + index + " " + kept.key + " refused " + refused.stream().map(p -> ctx.board.netNames.get(p.p())).toList()
-            + " open " + ctx.unrouted.stream().map(w -> ctx.board.netNames.get(ctx.conns.get(w).netId)).toList());
-      }
       Raced raced =
           new Raced(index, kept.key, (System.nanoTime() - t0) / 1e9, List.copyOf(ctx.stages), Left.of(ctx));
       return new Outcome(raced, kept);
