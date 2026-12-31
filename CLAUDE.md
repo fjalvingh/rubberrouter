@@ -71,9 +71,9 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 
 - **Read `notes/state.md` first**, then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The order of work** (the user, 2026-12-24 to 30): **T72 (speed: the pairs' stage first)**, T60, then T67, T69, T51 to T58 (T68 and T93 are in `main`, 2026-12-30).
+- **The order of work** (the user, 2026-12-24 to 30): T60, then T67, T69, T51 to T58 (T72's two sets, T68 and T93 are in `main`; T72 rests until a baseline goes over a time limit).
   The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way:** T72's second set (branch `t72-pairs`, checked, waits for the user's word to be merged); T101 with the session `rr-helper`. The mainboard's baseline is that of 2026-12-31 (54652e4, `../rr-room/runs/base-54652e4`; `notes/state.md`).
+- **Under way:** T101 with the session `rr-helper`; T53's runs with fewer variants (chatelet). The mainboard's baseline is that of 2026-12-31 (54652e4, `../rr-room/runs/base-54652e4`; `notes/state.md`); `main` still routes the same since.
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone (pere 32 GB since 2026-12-30, 09:30). `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.

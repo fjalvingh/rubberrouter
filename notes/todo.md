@@ -25,8 +25,8 @@ Each is judged by runs on the old boards and the new.
 ### T72. The time of a mainboard run, held under its limit
 
 - **What:** the limits (the user, 2026-12-30, `decisions.md`): one variant by itself on pere 60 minutes, a run in a set of five on chatelet 2:20. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
-- **Now:** each step gives the same session byte for byte. The first set is in `main` (54652e4): the pairs' stage in half the time. The second (branch `t72-pairs`, `../rr-t72`, the whole check passed) waits for the user's word: a lone variant on chatelet 1:19:05 before T72, 1:05:00 in `main`, 58:43 with three of its four steps. On pere, where the 60 minutes are meant: 51:03, 39:43 and, with all four, 35:24. Five whole mainboards at once there: the baseline's sessions, 1:42 on average (2:01 before T72).
-- **Next:** merge the second set. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
+- **Now:** each step gives the same session byte for byte. Both sets are in `main` (the second since 2026-12-31): a lone variant on chatelet 1:19:05 before T72, 1:05:00 with the first, 58:43 with three of the second's four steps. On pere, where the 60 minutes are meant: 51:03, 39:43 and, with all four, 35:24. Five whole mainboards at once there: the baseline's sessions, 1:42 on average (2:01 before T72).
+- **Next:** nothing now. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20, 18:40 and 21:15; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
@@ -79,7 +79,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high, on the first stretch with room (E1). The usual guidance: about
   twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
-- **Now:** built (2026-12-31, `../rr-t51`, branch `t51`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
+- **Now:** built (2026-12-31, in `main`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
 - **Next:** the user's word on the default. Five whole mainboards: level (-1.08 open a variant, standard error 0.70; KiCad 21 -> 23, no error), no time to speak of; the suite passes with it on. As the default it changes ulx3s's session on the bench.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
 
@@ -100,7 +100,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** it exists about eight times (`Drc`, `Drc.Live`, `Check`, `Smooth`, `Teardrop`, `Relax`, `Peephole`),
   with different tolerances and models of a round pad (C8).
-- **Now:** the gaps of the checks (K2 to K5) are closed (2026-12-31, `../rr-t54`, in `night-1231`, waits to be merged): a via's hole against the board's own holes, two very wide traces, and KiCad's own tolerance of half a micron in place of 1.1.
+- **Now:** the gaps of the checks (K2 to K5) are closed (2026-12-31, in `main`): a via's hole against the board's own holes, two very wide traces, and KiCad's own tolerance of half a micron in place of 1.1.
 - **Next:** the one implementation itself: large, and no fault known that it would mend. Each of the eight is in a loop that was made fast for itself.
 
 ### T55. Switches read once a run, not at class load
@@ -117,7 +117,7 @@ Each is judged by runs on the old boards and the new.
 ### T57. The smaller hazards, as they are met
 
 - one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11): one of the three is the search's inner loop.
-- **Now:** C12, C14 and C18 are mended (2026-12-31, in `night-1231`, waits to be merged). C16 (the checkpoint's hand-mirrored locals): nothing is missing, ten runs gone on with ended as those left alone; to be run again when such a local is added.
+- **Now:** C12, C14 and C18 are mended (2026-12-31, in `main`). C16 (the checkpoint's hand-mirrored locals): nothing is missing, ten runs gone on with ended as those left alone; to be run again when such a local is added.
 
 ### T58. A pass that spreads traces into free room
 
