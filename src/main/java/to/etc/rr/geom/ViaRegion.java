@@ -8,7 +8,6 @@ import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.prep.PreparedGeometry;
 import org.locationtech.jts.geom.prep.PreparedGeometryFactory;
-import org.locationtech.jts.operation.union.UnaryUnionOp;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Locals;
 import to.etc.rr.board.Obstacle;
@@ -66,7 +65,7 @@ public final class ViaRegion {
       v.shut(o.shape, o.netId, Locals.OTHER, o.clearance, grown, shut);
     }
     Geometry inside = Geo.buffer(board.outline, -(board.rules.edgeClearanceOrDefault() + grown));
-    return shut.isEmpty() ? inside : Geo.difference(inside, UnaryUnionOp.union(shut));
+    return shut.isEmpty() ? inside : Geo.difference(inside, Snaps.union(shut));
   }
 
   /** Puts in {@code shut} where an item keeps the via's middle out. */

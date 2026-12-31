@@ -387,13 +387,27 @@ public final class TopoState {
     insert(wireId, steps, 1.0, null);
   }
 
-  /** {@code netId} null: the net this wire had when it was last in (or none). */
+  /**
+   * {@code netId} null: the net this wire had when it was last in (or none). A path that crosses a gate twice
+   * or names a place a gate does not have (it was worked out on another state than this) is refused, and
+   * nothing is changed (review 3, C12).
+   */
   public void insert(int wireId, List<Step> steps, double w, Integer netId) {
-    if (PlanarMap.TRACK) {
-      fresh.add(wireId);
-    }
     if (wirePath.containsKey(wireId)) {
       throw new IllegalArgumentException("wire " + wireId + " already exists");
+    }
+    Set<Integer> gates = new HashSet<>();
+    for (Step s : steps) {
+      if (!gates.add(s.edge())) {
+        throw new IllegalArgumentException("a path must never cross the same gate twice");
+      }
+      if (s.slot() < 0 || s.slot() > gateOrder.get(s.edge()).size()) {
+        throw new IllegalArgumentException(
+            "wire " + wireId + ": place " + s.slot() + " on edge " + s.edge() + ", which holds " + gateOrder.get(s.edge()).size());
+      }
+    }
+    if (PlanarMap.TRACK) {
+      fresh.add(wireId);
     }
     epoch++;
     if (netId != null) {
@@ -403,12 +417,6 @@ public final class TopoState {
     int mine = netOf(wireId);
     if (mine >= 0) {
       byNet.computeIfAbsent(mine, k -> new TreeSet<>()).add(wireId);
-    }
-    Set<Integer> gates = new HashSet<>();
-    for (Step s : steps) {
-      if (!gates.add(s.edge())) {
-        throw new IllegalArgumentException("a path must never cross the same gate twice");
-      }
     }
     // Slots come from one pre-insertion snapshot; gates are distinct, so the inserts are
     // independent of each other.
@@ -420,7 +428,6 @@ public final class TopoState {
       row.insert(slot, wireId);
       map.roomGoneAt(edgeId);
       map.roomGone(s.tri());
-      slot = Math.max(0, Math.min(slot, row.size() - 1)); // (where the insert put it)
       stamp[edgeId] = epoch;
       // Its two neighbours: beside one of its own net it joins that run; between two of one net it
       // splits theirs in two (`remove` has the converse); at a via, the via decides.

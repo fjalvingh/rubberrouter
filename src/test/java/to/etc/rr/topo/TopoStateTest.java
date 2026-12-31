@@ -52,6 +52,16 @@ class TopoStateTest {
     List<Step> twice = new ArrayList<>(r.steps);
     twice.add(r.steps.get(1));
     assertThrows(IllegalArgumentException.class, () -> state.insert(1, twice));
+    // a place the gate does not have: refused, and the state is as it was
+    Step at = r.steps.get(0);
+    for (int slot : new int[] {-1, state.gateOrder.get(at.edge()).size() + 1}) {
+      List<Step> off = List.of(new Step(at.edge(), at.tri(), at.corner(), slot));
+      long before = state.epoch;
+      assertThrows(IllegalArgumentException.class, () -> state.insert(9, off, 1.0, 3));
+      assertEquals(before, state.epoch);
+      assertFalse(state.wirePath.containsKey(9));
+      assertEquals(-1, state.netOf(9));
+    }
   }
 
   @Test

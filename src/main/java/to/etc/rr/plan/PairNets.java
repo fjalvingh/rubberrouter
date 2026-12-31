@@ -2733,6 +2733,7 @@ public final class PairNets {
         }
       }
     }
+    Map<Fat, List<List<List<Integer>>>> inOrder = new LinkedHashMap<>(); // fat -> P's and N's wires from its one end to the other, a list a layer
     Map<Fat, List<List<Integer>>> sideWires = new LinkedHashMap<>(); // fat -> P's pair-width wires, N's, P's all, N's all
     for (Fat f : j.fats()) {
       // What the routing counted of this pair (the wide net's connection and the leads') gives way
@@ -3098,6 +3099,8 @@ public final class PairNets {
       if (leadsOpen == 0) {
         sideWires.put(f, sw); // (a pair with a pad not reached is not tuned: its lengths are not the pair's)
       }
+      List<List<List<Integer>>> sidesOrder = List.of(new ArrayList<>(), new ArrayList<>());
+      inOrder.put(f, sidesOrder);
       for (int w : leadWires) {
         sw.get(wireNet.get(w) == f.pair().p() ? 2 : 3).add(w); // (wireNet: already the pair's nets)
         // A laid pair has no teardrops: its sides get none, and its leads' (routed as nets of their
@@ -3116,6 +3119,8 @@ public final class PairNets {
       }
       for (int k = 0; k < pLines.size(); k++) {
         int layer = chain.layers().get(k);
+        List<List<Integer>> ordered = List.of(new ArrayList<>(), new ArrayList<>());
+        int[] lastLead = {-1, -1};
         // a lead narrower than the pair is a trace of its own
         for (End e : List.of(first, last)) {
           if (e.leadWidth() < f.width() - 1e-9 && (e == first ? k == 0 : k == pLines.size() - 1)) {
@@ -3143,6 +3148,11 @@ public final class PairNets {
               wireLayer.put(wl, layer);
               widths.put(wl, e.leadWidth());
               sw.get(2 + side2).add(wl);
+              if (e == first) {
+                ordered.get(side2).add(wl);
+              } else {
+                lastLead[side2] = wl;
+              }
             }
           }
         }
@@ -3159,7 +3169,12 @@ public final class PairNets {
               sw.get(s2).add(w);
             }
             sw.get(2 + s2).add(w);
+            ordered.get(s2).add(w);
           }
+          if (lastLead[s2] >= 0) {
+            ordered.get(s2).add(lastLead[s2]);
+          }
+          sidesOrder.get(s2).add(ordered.get(s2));
         }
       }
     }
@@ -3195,7 +3210,8 @@ public final class PairNets {
                 wireLayer,
                 widths,
                 drops,
-                vias);
+                vias,
+                arises(inOrder.get(f), sw, pShort, by, lines));
         if (added > 0.0) {
           laid.put(f.pair().p(), laid.get(f.pair().p()) + ", tuned");
         } else {
@@ -3874,6 +3890,37 @@ public final class PairNets {
 
   /** A stretch of a side, its width, and the clearance it keeps from the pair's other side. */
   record Run(List<double[]> pts, double width, double gap) {}
+
+  /**
+   * Where a pair's two lengths come apart: {@code sides} its P and N from one end to the other, {@code
+   * sw} all wires of each (2 and 3). What is not among the ordered ones is a lead or a riser of the end
+   * it is nearer to.
+   */
+  private static PairTune.Arises arises(List<List<List<Integer>>> sides, List<List<Integer>> sw, boolean pShort, double by, Map<Integer, List<double[]>> lines) {
+    double before = 0.0;
+    for (int s = 0; s < 2; s++) {
+      List<Integer> all = new ArrayList<>();
+      for (List<Integer> l : sides.get(s)) {
+        all.addAll(l);
+      }
+      if (all.isEmpty()) {
+        return null;
+      }
+      double[] from = lines.get(all.get(0)).get(0);
+      double[] to = lines.get(all.get(all.size() - 1)).get(lines.get(all.get(all.size() - 1)).size() - 1);
+      for (int w : sw.get(2 + s)) {
+        List<double[]> l = lines.get(w);
+        if (all.contains(w) || l.size() < 2) {
+          continue;
+        }
+        LineString line = Geo.line(l);
+        if (line.distance(Geo.point(from[0], from[1])) <= line.distance(Geo.point(to[0], to[1]))) {
+          before += (s == 0) == pShort ? -line.getLength() : line.getLength();
+        }
+      }
+    }
+    return new PairTune.Arises(sides.get(pShort ? 0 : 1), sides.get(pShort ? 1 : 0), before, by, lines);
+  }
 
   /**
    * A side's line on {@code layer} in stretches of one width: inside a neck's area at the neck's

@@ -319,7 +319,14 @@ public final class Router {
    */
   public static RoutingResult routeBoard(Board board, Args a) {
     a.dropped.clear();
-    RoutingResult r = routeAll(board, a);
+    RoutingResult routed = routeAll(board, a);
+    RoutingResult r = to.etc.rr.realize.LastCheck.oneRun(() -> finished(board, a, routed));
+    r.stats.dropped = List.copyOf(a.dropped);
+    return r;
+  }
+
+  /** The passes made once, on the routing that is kept, after all its stages. */
+  private static RoutingResult finished(Board board, Args a, RoutingResult r) {
     Options options = a.options != null ? a.options : new Options();
     // T35: the finished routing tidied, all of its copper at once (PeepholePass, -Dwe.tidy)
     if (options.tidy && options.tidyPass && !r.stopped) {
@@ -347,7 +354,6 @@ public final class Router {
     if (PourEnds.ON && !r.stopped) {
       r = PourEnds.apply(board, r);
     }
-    r.stats.dropped = List.copyOf(a.dropped);
     return r;
   }
 

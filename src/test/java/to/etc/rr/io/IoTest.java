@@ -1101,6 +1101,101 @@ class IoTest {
   }
 
   /**
+   * The DSN's keepout, a square of 2 mm on F.Cu, is left out where a rule area of that shape on that layer
+   * lets traces through, and only then (review 3, C18): not for an area on another layer, not for one of
+   * another shape in the same box, and not where an area that keeps traces out has the same outline.
+   */
+  @Test
+  void aKeepoutIsLeftOutOnlyForTheAreaItIs() throws Exception {
+    String square = "(xy 9 4) (xy 11 4) (xy 11 6) (xy 9 6)";
+    String diamond = "(xy 10 4) (xy 11 5) (xy 10 6) (xy 9 5)";
+    assertEquals(0, keepoutsLeft("a1", area("F.Cu", "allowed", square)));
+    assertEquals(0, keepoutsLeft("a2", area("F&B.Cu", "allowed", square)));
+    assertEquals(1, keepoutsLeft("a3", area("B.Cu", "allowed", square)));
+    assertEquals(1, keepoutsLeft("a4", area("F.Cu", "allowed", diamond)));
+    assertEquals(1, keepoutsLeft("a5", area("F.Cu", "allowed", square) + area("F.Cu", "not_allowed", square)));
+    assertEquals(0, keepoutsLeft("a6", area("F.Cu", "allowed", square) + area("B.Cu", "not_allowed", square)));
+  }
+
+  private static String area(String layers, String tracks, String points) {
+    return """
+        (zone (net 0) (net_name "") (layers "%s") (hatch edge 0.5)
+          (keepout (tracks %s) (vias allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))
+          (polygon (pts %s)))
+        """.formatted(layers, tracks, points);
+  }
+
+  private long keepoutsLeft(String name, String areas) throws Exception {
+    Design design =
+        withBoard(
+            name,
+            """
+            (kicad_pcb (version 20240108) (generator "pcbnew")
+              (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+              %s)
+            """.formatted(areas));
+    assertTrue(design.kicadProblems.isEmpty(), () -> design.kicadProblems.toString());
+    return design.board.obstacles.stream().filter(o -> !o.copper && Math.abs(o.shape.getArea() - 4.0) < 1e-6).count();
+  }
+
+  /**
+   * A via's hole is measured against the round holes the board has already (review 3, K2): here a mounting
+   * hole of 3 mm at (10, -3). A via with a hole of 0.4 at 1.8 mm from its middle has its hole 0.1 from
+   * it, where 0.25 is asked; at 1.95 it has 0.25. A slot is no drilled hole to KiCad.
+   */
+  @Test
+  void aViasHoleIsMeasuredAgainstTheBoardsHoles() throws Exception {
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "H" (layer "F.Cu") (at 10 3)
+            (property "Reference" "H1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "" np_thru_hole circle (at 0 0) (size 3 3) (drill 3) (layers "*.Cu" "*.Mask"))
+            (pad "" np_thru_hole oval (at 6 0) (size 1.5 2) (drill oval 1.5 2) (layers "*.Cu" "*.Mask")))
+        )
+        """;
+    Design design = withBoard("holes", pcb);
+    assertEquals(1, design.holes.size());
+    Path ses = tmp.resolve("holes.ses");
+    String via =
+        """
+        (session holes.ses (routes (resolution um 10) (parser)
+          (library_out (padstack "Via[0-1]_800:400_um" (shape (circle F.Cu 8000 0 0)) (shape (circle B.Cu 8000 0 0)) (attach off)))
+          (network_out (net GND (via "Via[0-1]_800:400_um" X -30000)))))
+        """;
+    for (double[] c : new double[][] {{118000, 0.1}, {119500, 0.25}, {160000, 4.3}}) {
+      Files.writeString(ses, via.replace("X", Integer.toString((int) c[0])), StandardCharsets.UTF_8);
+      Check.Measured m = Check.measure(design, ses.toString());
+      assertEquals(c[1], m.holeToHole, 1e-6, "at " + c[0]);
+      if (c[1] < 0.2) {
+        assertFalse(m.ok());
+      }
+    }
+  }
+
+  /**
+   * Two traces 5 mm wide, their edges 0.1 mm apart, are compared (review 3, K3): the search went 2 mm
+   * past the clearance from one centre line, and theirs are 5.1 apart.
+   */
+  @Test
+  void twoVeryWideTracesAreCompared() throws Exception {
+    Design design = load("wide.dsn", KICAD_STYLE.replace("20000", "60000").replace("-10000", "-60000"));
+    Path ses = tmp.resolve("wide.ses");
+    Files.writeString(
+        ses,
+        """
+        (session wide.ses (routes (resolution um 10) (parser) (network_out
+          (net GND (wire (path F.Cu 50000 100000 -300000 300000 -300000)))
+          (net "Net-(R1-Pad2)" (wire (path F.Cu 50000 100000 -351000 300000 -351000))))))
+        """,
+        StandardCharsets.UTF_8);
+    Check.Measured m = Check.measure(design, ses.toString());
+    assertEquals(0.1, m.trackToTrack, 1e-6);
+    assertFalse(m.ok());
+  }
+
+  /**
    * The fill of a zone smoothed with a fillet does not reach the corners of its outline, which is
    * all a DSN gives.
    */

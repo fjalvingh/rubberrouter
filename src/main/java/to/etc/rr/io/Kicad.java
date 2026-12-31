@@ -147,6 +147,9 @@ public final class Kicad {
     /** How a zone's fill joins it, its own or its part's {@code zone_connect} (null: as the zone says). */
     public Pour.Join join;
 
+    /** Its hole if that is round: {x, y, diameter}. */
+    public double[] round;
+
     /** The hole as a shape, if it has one. */
     public Geometry hole;
 
@@ -221,8 +224,11 @@ public final class Kicad {
     /** Canonical copper layer name -> the name the DSN uses. */
     public Map<String, String> layerNames = new LinkedHashMap<>();
 
-    /** Bounds of rule areas that let traces through. */
-    public List<double[]> openAreas = new ArrayList<>();
+    /** Rule areas that let traces through (no names). */
+    public List<Area> openAreas = new ArrayList<>();
+
+    /** Rule areas that keep traces out (no names). */
+    public List<Area> closedAreas = new ArrayList<>();
 
     /** Rule areas that keep the fill of copper zones out, by copper layer (canonical name; "*.Cu": all). */
     public List<Copper> noFill = new ArrayList<>();
@@ -1088,6 +1094,7 @@ public final class Kicad {
         pad.drill = Math.min(w, h);
         // (a drill's offset moves the pad's copper, not the hole: the hole is where the pad is)
         double[] hxy = place.at(px, py);
+        pad.round = oval && Math.abs(w - h) > 1e-9 ? null : new double[] {hxy[0], hxy[1], w};
         // An oval hole is a slot (a stadium: a line with round ends), not an ellipse, which falls
         // inside it.
         double[] run =
@@ -1453,32 +1460,52 @@ public final class Kicad {
         }
       }
     }
+    boolean open = true;
     for (List<Object> rule : children(keepout, "tracks")) {
       if (rule.size() > 1 && "not_allowed".equals(rule.get(1))) {
-        return; // it does keep traces out
+        open = false; // it does keep traces out
       }
     }
-    for (List<Object> polygon : children(item, "polygon")) {
-      List<double[]> pts = new ArrayList<>();
-      for (List<Object> xy : children(child(polygon, "pts"), "xy")) {
-        pts.add(new double[] {Num.parse(xy.get(1)), -Num.parse(xy.get(2))});
+    Geometry shape = zoneOutline(item);
+    if (!shape.isEmpty()) {
+      (open ? out.openAreas : out.closedAreas).add(new Area("", shape, copperLayers(item)));
+    }
+  }
+
+  /**
+   * Whether a DSN's keepout is a rule area that lets traces through: one of that shape on that layer, and
+   * none there that keeps them out. By its bounding box alone, as it was, a keepout went where an open
+   * area on another layer, or of another shape, had the same box (review 3, C18).
+   *
+   * @param layer the DSN's name of the keepout's layer; one that is no copper layer's stands for all
+   */
+  static boolean open(KicadBoard kicad, Geometry shape, String layer) {
+    return among(kicad, kicad.openAreas, shape, layer) && !among(kicad, kicad.closedAreas, shape, layer);
+  }
+
+  private static boolean among(KicadBoard kicad, List<Area> areas, Geometry shape, String layer) {
+    for (Area area : areas) {
+      boolean on = area.layers().contains("*.Cu") || !kicad.layerNames.containsValue(layer);
+      for (String l : area.layers()) {
+        on |= layer.equals(kicad.layerNames.getOrDefault(l, l));
       }
-      if (!pts.isEmpty()) {
-        double[] b = {
-          Double.POSITIVE_INFINITY,
-          Double.POSITIVE_INFINITY,
-          Double.NEGATIVE_INFINITY,
-          Double.NEGATIVE_INFINITY
-        };
-        for (double[] p : pts) {
-          b[0] = Math.min(b[0], p[0]);
-          b[1] = Math.min(b[1], p[1]);
-          b[2] = Math.max(b[2], p[0]);
-          b[3] = Math.max(b[3], p[1]);
-        }
-        out.openAreas.add(b);
+      if (on && (same(area.shape(), shape) || same(shell(area.shape()), shape))) {
+        return true;
       }
     }
+    return false;
+  }
+
+  /** Whether two outlines are one, but for 0.01 mm along their edges (an arc is drawn with other chords). */
+  private static boolean same(Geometry a, Geometry b) {
+    double[] p = Geo.bounds(a);
+    double[] q = Geo.bounds(b);
+    for (int i = 0; i < 4; i++) {
+      if (!(Math.abs(p[i] - q[i]) < 0.01)) {
+        return false;
+      }
+    }
+    return Geo.difference(a, b).getArea() + Geo.difference(b, a).getArea() < 0.01 * a.getLength();
   }
 
   // -- putting it into the design ----------------------------------------------------
@@ -1708,6 +1735,9 @@ public final class Kicad {
     for (KicadPad kp : kicad.pads) {
       if (kp.hole == null) {
         continue;
+      }
+      if (kp.round != null) {
+        design.holes.add(kp.round);
       }
       Set<Integer> has = new TreeSet<>();
       if (kp.layers.contains("*")) {

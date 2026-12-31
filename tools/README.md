@@ -88,6 +88,6 @@ The designers' routed boards are not in the repository (`baselines/ref/` on the 
 copper; both are written by `java -cp JAR to.etc.rr.bench.BoardText names|pads BOARD.dsn`. `names/u1box.txt` is
 the box of the mainboard's U1, for `diag.py`.
 
-`pictures/` holds the programs that draw the documentation's pictures; `docs-check.sh` checks `docs/`.
+`pictures/` holds the programs that draw the documentation's pictures (`meander.py`: a window of one pair); `docs-check.sh` checks `docs/`.
 
 The scripts of earlier runs, as they were, are in `archive/`: records, not kept working.

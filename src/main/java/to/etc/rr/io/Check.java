@@ -36,6 +36,14 @@ import to.etc.rr.util.Num;
 public final class Check {
   private Check() {}
 
+  /**
+   * mm: how far a gap may be under its rule and still pass. KiCad's own: a gap 0.5 um short is none
+   * to it, one 0.6 um short is an error (tried on a board of parallel tracks, kicad-cli 10.0.9, 2026-12-31).
+   * It was 1.1 um, and what lay between the two would have been "OK" here and an error there. (The
+   * 0.05 um over it: a session's figures are whole tenths of a micron.)
+   */
+  public static final double TOLERANCE = 0.55e-3;
+
   /** What {@link #measure} found. */
   public static final class Measured {
     public double requiredClearance;
@@ -74,7 +82,10 @@ public final class Check {
      */
     public double viaToVia = Double.POSITIVE_INFINITY;
 
-    /** Smallest gap between the holes of two vias, of one net or of two. */
+    /**
+     * Smallest gap between the holes of two vias, of one net or of two, or of a via and a round hole
+     * the board has already (a pad's, a mounting hole's, a kept via's).
+     */
     public double holeToHole = Double.POSITIVE_INFINITY;
 
     /** What the rules ask of it. */
@@ -116,7 +127,7 @@ public final class Check {
     }
 
     public boolean ok() {
-      double tol = 1.1e-3; // the router works to one micron
+      double tol = TOLERANCE;
       return trackToPad >= requiredClearance - tol
           && trackToTrack >= requiredClearance - tol
           && trackToEdge >= requiredEdge - tol
@@ -139,7 +150,7 @@ public final class Check {
    * the board, for the line that gives the measures ("; a via ..."); empty where nothing is.
    */
   public static String viasSaid(Measured m) {
-    double tol = 1.1e-3;
+    double tol = TOLERANCE;
     StringBuilder out = new StringBuilder();
     if (m.viaToPad < m.requiredClearance - tol) {
       out.append("; a via ").append(Num.fixed(m.viaToPad, 4)).append(" from a pad or copper of another net (rule ")
@@ -172,7 +183,7 @@ public final class Check {
    * (x, y)]"), for the line that gives the measures; empty for a clean session.
    */
   public static String whereSaid(Measured m) {
-    double tol = 1.1e-3;
+    double tol = TOLERANCE;
     StringBuilder out = new StringBuilder();
     for (var e : m.where.entrySet()) {
       double v = switch (e.getKey()) {
@@ -384,7 +395,7 @@ public final class Check {
     for (int i = 0; i < drilled.size(); i++) {
       Via v = drilled.get(i);
       if (noVias != null
-          && noVias.distance(Geo.point(v.x(), v.y())) < v.diameterOr(rules) / 2.0 - 1.1e-3) {
+          && noVias.distance(Geo.point(v.x(), v.y())) < v.diameterOr(rules) / 2.0 - TOLERANCE) {
         out.viasInKeepout++;
       }
       for (int j = i + 1; j < drilled.size(); j++) {
@@ -399,6 +410,22 @@ public final class Check {
                   - cl;
           out.viaToVia =
               Math.min(out.viaToVia, apart - (v.diameterOr(rules) + u.diameterOr(rules)) / 2.0 - beyondBoth);
+        }
+      }
+    }
+    // A via's hole against the round holes the board has: its pads' and mounting holes', its kept vias'.
+    List<double[]> there = new ArrayList<>(design.holes);
+    for (Obstacle o : board.obstacles) {
+      if (o.viaDrill > 0.0) {
+        org.locationtech.jts.geom.Point c = o.shape.getCentroid();
+        there.add(new double[] {c.getX(), c.getY(), o.viaDrill});
+      }
+    }
+    for (Via v : drilled) {
+      for (double[] h : there) {
+        double apart = Geo.hypot(v.x() - h[0], v.y() - h[1]);
+        if (apart > 1e-3) { // (not a kept via the session has too)
+          out.holeToHole = Math.min(out.holeToHole, apart - (v.drillOr(rules) + h[2]) / 2.0);
         }
       }
     }
@@ -492,12 +519,14 @@ public final class Check {
       String layerName = onLayer.getKey();
       List<Item> items = onLayer.getValue();
       List<LineString> lines = new ArrayList<>();
+      double widest = 0.0; // (the search reaches past the copper of the widest two)
       for (Item it : items) {
         lines.add(it.line());
+        widest = Math.max(widest, it.width());
       }
       Spatial.Tree t = new Spatial.Tree(lines);
       for (int i = 0; i < lines.size(); i++) {
-        for (int j : t.dwithin(lines.get(i), rules.widestClearance() + 2.0)) {
+        for (int j : t.dwithin(lines.get(i), rules.widestClearance() + Math.max(2.0, (items.get(i).width() + widest) / 2.0))) {
           if (i < j && !items.get(i).net().equals(items.get(j).net())) {
             if (lines.get(i).crosses(lines.get(j))) {
               out.crossings++;
@@ -571,7 +600,7 @@ public final class Check {
       for (int j = i + 1; j < vias.size(); j++) {
         Via u = vias.get(j);
         double apart = Geo.hypot(v.x() - u.x(), v.y() - u.y());
-        if (Objects.equals(v.net(), u.net()) || apart > rules.widestAny() + 2.0) {
+        if (Objects.equals(v.net(), u.net()) || apart > rules.widestAny() + Math.max(2.0, (v.diameterOr(rules) + u.diameterOr(rules)) / 2.0)) {
           continue;
         }
         double asks = 0.0;
@@ -675,12 +704,14 @@ public final class Check {
       String layerName = onLayer.getKey();
       List<Item> items = onLayer.getValue();
       List<LineString> lines = new ArrayList<>();
+      double widest = 0.0; // (the search reaches past the copper of the widest two)
       for (Item it : items) {
         lines.add(it.line());
+        widest = Math.max(widest, it.width());
       }
       Spatial.Tree t = new Spatial.Tree(lines);
       for (int i = 0; i < lines.size(); i++) {
-        for (int j : t.dwithin(lines.get(i), rules.widestAny() + 2.0)) {
+        for (int j : t.dwithin(lines.get(i), rules.widestAny() + Math.max(2.0, (items.get(i).width() + widest) / 2.0))) {
           if (i < j && !items.get(i).net().equals(items.get(j).net())) {
             if (lines.get(i).crosses(lines.get(j))) {
               out.crossings++;

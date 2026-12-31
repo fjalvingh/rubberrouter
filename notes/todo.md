@@ -25,8 +25,8 @@ Each is judged by runs on the old boards and the new.
 ### T72. The time of a mainboard run, held under its limit
 
 - **What:** the limits (the user, 2026-12-30, `decisions.md`): one variant by itself on pere 60 minutes, a run in a set of five on chatelet 2:20. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
-- **Now, the pairs' stage** (branch `t72-pairs`, `../rr-t72`; each step gives the same session byte for byte): the clean-up laid one pair again some twelve times and prepared the whole board each time. Mended: what the standing laying shuts in, once; the vias to the planes (far ones not asked, the tree kept); the pads' exits; the via grid by rows.
-- **Next:** the union of the grown copper, the most of a map; then one whole check of the set and `main`. After that a repair round, which legalises and draws the whole board for a few moved wires (rounds 4 to 8 are 20 % of a variant for about 20 wires); the passes after the last repair; what a find tries for a via; the wires' nets as an array.
+- **Now:** each step gives the same session byte for byte. Both sets are in `main` (the second since 2026-12-31): a lone variant on chatelet 1:19:05 before T72, 1:05:00 with the first, 58:43 with three of the second's four steps. On pere, where the 60 minutes are meant: 51:03, 39:43 and, with all four, 35:24. Five whole mainboards at once there: the baseline's sessions, 1:42 on average (2:01 before T72).
+- **Next:** nothing now. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20, 18:40 and 21:15; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
@@ -77,15 +77,18 @@ Each is judged by runs on the old boards and the new.
 
 ### T51. Meanders low and many
 
-- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high (E1). The usual guidance: about
-  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises.
-- **Matters for** PCIe and faster, not for Ethernet or USB 2.
+- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high, on the first stretch with room (E1). The usual guidance: about
+  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
+- **Now:** built (2026-12-31, in `main`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
+- **Next:** the user's word on the default. Five whole mainboards: level (-1.08 open a variant, standard error 0.70; KiCad 21 -> 23, no error), no time to speak of; the suite passes with it on. As the default it changes ulx3s's session on the bench.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
 
 ### T52. The pair code's distances in pad pitches or pair widths
 
-- **What:** `NEAR` 1.5, `FAR_PORT` 6, `PORT_APART` 8, `FAN_REACH` 4, `SHORT` 5 and `JOIN_REACH` 1 are millimetres
-  found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
-- **Test boards:** T43's boards with pairs.
+- **What:** `NEAR` 1.5, `PORT_APART` 8, `FAN_REACH` 4 and `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
+- **Now:** looked into on fourteen boards with pairs of 0.19 to 0.95 mm (2026-12-31): no pair is left out or laid worse for one of them, and the pad distances near a limit are the parts', not the pairs'. A longer `JOIN_REACH` gives the same bytes.
+- **Next:** close it, if the user agrees.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:50.
 
 ### T53. Run time and memory
 
@@ -97,8 +100,8 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** it exists about eight times (`Drc`, `Drc.Live`, `Check`, `Smooth`, `Teardrop`, `Relax`, `Peephole`),
   with different tolerances and models of a round pad (C8).
-- **With it, the checks' gaps:** hole to hole between a via and a through-hole pad (K2); two wide traces never
-  compared (K3); a teardrop against another net's (K4); the half micrometre the tolerances leave (K5); a new hole beside a locked via's (found with T62).
+- **Now:** the gaps of the checks (K2 to K5) are closed (2026-12-31, in `main`): a via's hole against the board's own holes, two very wide traces, and KiCad's own tolerance of half a micron in place of 1.1.
+- **Next:** the one implementation itself: large, and no fault known that it would mend. Each of the eight is in a loop that was made fast for itself.
 
 ### T55. Switches read once a run, not at class load
 
@@ -113,11 +116,8 @@ Each is judged by runs on the old boards and the new.
 
 ### T57. The smaller hazards, as they are met
 
-- one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11);
-- `TopoState.insert` checks what it is given (C12);
-- the relax memo's missing dependency (C14);
-- the checkpoint's hand-mirrored locals (C16);
-- a keepout dropped because its box matches a rule area's (C18).
+- one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11): one of the three is the search's inner loop.
+- **Now:** C12, C14 and C18 are mended (2026-12-31, in `main`). C16 (the checkpoint's hand-mirrored locals): nothing is missing, ten runs gone on with ended as those left alone; to be run again when such a local is added.
 
 ### T58. A pass that spreads traces into free room
 
@@ -356,10 +356,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** `Paths.find` goes a change of layer at a time, and a pad of the net that was reached is a start of the next searches. When such a search comes to the same pad again for less, that is not noted, so the
   route found depends on the hop in which a pad first became a start (found by the performance session, 2026-12-27; one find with the trace: 87.6 where 77.1 was there).
-- **Now:** **the session `rr-helper` has it, with T93** (the user, 2026-12-30), after T101. Built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
-  but no board gains: perturbed 10 runs more routed, 71 the same, 14 fewer; three mainboards KiCad 7, 9, 10 open for 7, 3, 9, per variant 139, 145, 153 for 127, 109, 165; no KiCad error. **It stays off.** `we.x.deepen` is not judged again on top of it.
-- **Next:** why cheaper routes do not give more routed connections, before anything is taken out (`decisions.md`). A thought, not looked into: a cheaper way is often the one the others want too.
-- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
+- **Now:** **the session `rr-helper` has it** (the user, 2026-12-30). `we.x.padArrival`, off, not committed (`../rr-t91`, a worktree of `../rr-1`, branch `t91`, on 54652e4). Find by find it does what it should, but no board gained with it before. On 54652e4, with
+  the search's flaw mended, it is worse on the whole perturbed bench: +0.27 open a variant (SE 0.08), stm32h7 +2.94 with two runs of nine no longer in full, ulx3s kept open 52 -> 74; rp2040-minimal is in full in 9 of 9 for 1 of 9. No violation. **It stays off.**
+- **Next:** the loss is made in the negotiation, which stalls with overuse it does not get rid of: where that overuse stands.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H10, `t91-pb1` beside it; `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
 
 ### T92. A pair's two vias between the rows of a connector
 
@@ -372,8 +372,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
 
 - **What:** T93's mend in the negotiation's searches too (`-Dwe.gateOnce=all`). By itself it ends a negotiation worse, so with it the rule: one plan a round, the next plan in the next round (`-Dwe.neg.onePlan=true`).
-- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on cabc098, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the perturbed bench level, no violation.
-- **Next:** the same five on cabc098 against the new baseline; five with the rule alone (chatelet, 2026-12-30, evening); then the rule's memory into the checkpoint, its switch pages and test, the whole check; T91 on top.
+- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on 54652e4, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the rule alone level too (-0.32, SE 0.73; KiCad 16 for 22); the perturbed bench level, no violation. On 54652e4 the full mend with the rule level too: +0.77 a variant, SE 0.72, KiCad 23 for 21; ten seeds on two bases, no difference shown.
+- **Next:** the whole check on 54652e4 passed (627 tests, 2026-12-31). The user's decision (`rr-helper` asks it): default, a candidate that stays off, or left on its branch. T91 on top.
 - **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7d to H7i.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
@@ -417,8 +417,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** on cm5io the laying of the pairs decides the end (9 to 51 open a variant). Lay them a few times, score each by a
   short routing of the rest, go on with the best; pairs laid count first, the score only between layings with about as many.
 - **Now:** the score is found (what is open after five rounds and the settle, two to three minutes; it tells the bad layings on cm5io).
-  Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike.
-- **Next:** only if another board with many pairs varies so: kintex-pcie over a few seeds.
+  Not built: the mainboard, ulx3s and Glasgow have one laying, or layings that end alike, and **kintex-pcie has one too** (seeds 0, 1, 2 byte for byte, 36 of 38 pairs, 2026-12-30). So cm5io is the only board known that would gain.
+- **Next:** the condition set for it (another board that varies so) is not met. For the user: leave it, or build it for boards like cm5io.
 - **See:** `notes/18-review-3.md` 2026-12-23, "can a bad laying of the pairs be told early"; the tool in `archive/eval-2026-11-17/day23/score`.
 
 ### T3. Later: `Stitch`'s count by equal copper cross-section

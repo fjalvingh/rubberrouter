@@ -754,25 +754,9 @@ public final class Dsn {
     // areas let traces through.
     List<String> kicadProblems = new ArrayList<>();
     Kicad.KicadBoard kicad = Kicad.readKicad(path, kicadProblems);
-    List<double[]> openAreas = kicad != null ? kicad.openAreas : List.of();
     int ignored = 0;
     for (Shape k : keepouts) {
-      double[] b = Geo.bounds(k.geom());
-      boolean open = false;
-      for (double[] area : openAreas) {
-        boolean all = true;
-        for (int i = 0; i < 4; i++) {
-          if (!(Math.abs(b[i] - area[i]) < 0.01)) {
-            all = false;
-            break;
-          }
-        }
-        if (all) {
-          open = true;
-          break;
-        }
-      }
-      if (open) {
+      if (kicad != null && Kicad.open(kicad, k.geom(), k.layer())) {
         ignored++;
         continue;
       }

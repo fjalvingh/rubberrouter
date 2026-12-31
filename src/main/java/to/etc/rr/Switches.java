@@ -37,7 +37,7 @@ public final class Switches {
           "we.pairs.noTurnBack", "we.pairs.only", "we.pairs.others", "we.pairs.outward", "we.pairs.portLeads",
           "we.pairs.portReach", "we.pairs.ports", "we.pairs.short", "we.pairs.shorten", "we.pairs.startTurn", "we.pairs.stop",
           "we.pairs.swap", "we.pairs.takeBack", "we.pairs.trimVia", "we.pairs.tune", "we.pairs.tune.high",
-          "we.pairs.tune.round", "we.pairs.turn", "we.pairs.turnNeeded", "we.pairs.turnSide",
+          "we.pairs.tune.low", "we.pairs.tune.round", "we.pairs.turn", "we.pairs.turnNeeded", "we.pairs.turnSide",
           "we.pairs.viaAhead", "we.pairs.viaEnd", "we.pairs.wayOn", "we.pairs.wrap", "we.peephole.say", "we.placeLog",
           "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.join", "we.planes.joinNear",
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",

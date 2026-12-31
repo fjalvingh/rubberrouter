@@ -40,7 +40,7 @@ class PairTuneTest {
     wireLayer.put(2, 0);
     double before = PairTune.length(List.of(1), lines);
     double added =
-        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of(), null);
     assertEquals(1.0, added, 1e-9);
     assertEquals(before + 1.0, PairTune.length(List.of(1), lines), 1e-9);
     assertEquals(PairTune.length(List.of(2), lines), PairTune.length(List.of(1), lines), 1e-9);
@@ -84,7 +84,7 @@ class PairTuneTest {
       wireNet.put(2, 1);
       wireLayer.put(2, 0);
       double added =
-          PairTune.lengthen(board, 0, 1, 0.2, 0.2, c[0], c[1], List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+          PairTune.lengthen(board, 0, 1, 0.2, 0.2, c[0], c[1], List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of(), null);
       assertEquals(c[2], added, 1e-9, "skew " + c[0] + ", limit " + c[1]);
       double skew = Math.abs(PairTune.length(List.of(2), lines) - PairTune.length(List.of(1), lines));
       assertTrue(skew <= c[1] + 1e-9 || c[2] == 0.0, "left " + skew);
@@ -103,7 +103,7 @@ class PairTuneTest {
     Map<Integer, Integer> wireNet = Map.of(1, 0, 2, 1);
     Map<Integer, Integer> wireLayer = Map.of(1, 0, 2, 0);
     double added =
-        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of(), null);
     assertEquals(0.0, added);
     assertEquals(2, lines.get(1).size());
   }
@@ -124,13 +124,64 @@ class PairTuneTest {
     Map<Integer, Integer> wireNet = Map.of(1, 0, 2, 1);
     Map<Integer, Integer> wireLayer = Map.of(1, 0, 2, 0);
     double added =
-        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of());
+        PairTune.lengthen(board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of(), null);
     assertEquals(1.0, added, 1e-9);
     List<double[]> l = lines.get(1);
     assertTrue(l.size() > 4, "no bumps");
     LineString back = Geo.line(l.subList(l.size() - 2, l.size()));
     LineString bumps = Geo.line(l.subList(1, l.size() - 3));
     assertTrue(bumps.distance(back) >= 0.2 + 0.2 - 1e-6, "the bumps " + bumps.distance(back) + " from the way back");
+  }
+
+  /**
+   * P straight along y = 10 from x = 3 to 20, N above it with a bend of its own at x = 14, 0.5 mm up and
+   * back, so 1 mm longer from there on. Low bumps ({@code we.pairs.tune.low}): two, not one, none higher
+   * than about twice the gap, each three widths long, and they stand below N's bend, not on the first
+   * place with room. {@code wall}: how far below P a pad of net 2 stands along the whole of it from x =
+   * 8 on; at 0.55 there is no room for a bump of 0.3 mm, so the meander goes before it, nearest to the
+   * bend; and with the wall along all of P, lower bumps than those are tried.
+   */
+  @Test
+  void lowBumpsStandWhereTheLengthsComeApart() {
+    for (double from : new double[] {21, 8, 0}) {
+      Board board = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+      if (from < 21) {
+        double y = 10 - 0.1 - 0.2 - 0.1 - 0.17; // (room for a bump of 0.17 mm)
+        board.pads.add(Pad.rect(0, (from + 24) / 2, y, 24 - from, 0.2, 2, 0.0, "X1-1", Set.of(0)));
+      }
+      Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
+      lines.put(1, new ArrayList<>(List.of(new double[] {3, 10}, new double[] {20, 10})));
+      lines.put(2, new ArrayList<>(List.of(new double[] {3, 10.4}, new double[] {13.8, 10.4}, new double[] {13.8, 10.9}, new double[] {14.2, 10.9}, new double[] {14.2, 10.4}, new double[] {20, 10.4})));
+      Map<Integer, Integer> wireNet = Map.of(1, 0, 2, 1);
+      Map<Integer, Integer> wireLayer = Map.of(1, 0, 2, 0);
+      PairTune.Arises arises = new PairTune.Arises(List.of(List.of(1)), List.of(List.of(2)), 0.0, 1.0, lines);
+      double added =
+          PairTune.lengthen(true, board, 0, 1, 0.2, 0.2, 1.0, 0.15, List.of(1), List.of(2), lines, wireNet, wireLayer, Map.of(), Map.of(), List.of(), arises);
+      assertEquals(1.0, added, 1e-9, "wall from " + from);
+      assertEquals(PairTune.length(List.of(2), lines), PairTune.length(List.of(1), lines), 1e-9);
+      double high = 0.0;
+      double left = Double.POSITIVE_INFINITY;
+      double right = 0.0;
+      for (double[] q : lines.get(1)) {
+        high = Math.max(high, 10 - q[1]);
+        if (q[1] < 10 - 1e-6) {
+          left = Math.min(left, q[0]);
+          right = Math.max(right, q[0]);
+        }
+      }
+      double middle = (left + right) / 2;
+      if (from == 21) {
+        assertTrue(high > 0.25 && high < 0.45, "high " + high);
+        assertEquals(14.0, middle, 0.3);
+        assertTrue(right - left > 3 * 0.6, "from " + left + " to " + right);
+      } else if (from == 8) {
+        assertTrue(high > 0.25 && high < 0.45, "high " + high);
+        assertTrue(right < 8 && right > 7, "from " + left + " to " + right);
+      } else {
+        assertTrue(high < 0.17 + 1e-3, "high " + high);
+        assertEquals(14.0, middle, 0.5);
+      }
+    }
   }
 
   /**

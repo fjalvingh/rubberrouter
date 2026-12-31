@@ -66,6 +66,14 @@ public final class LastCheck {
 
   /** What is broken in {@code r}, a routing of {@code given} (the board as read), layer by layer. */
   public static List<Fault> faults(Board given, Ses.Routed r) {
+    Judged j = judged(given, r);
+    if (j.faults == null) {
+      j.faults = List.copyOf(findFaults(given, r));
+    }
+    return new ArrayList<>(j.faults);
+  }
+
+  private static List<Fault> findFaults(Board given, Ses.Routed r) {
     List<Fault> out = new ArrayList<>();
     Board board = board(given, r);
     Rules rules = board.rules;
@@ -84,6 +92,105 @@ public final class LastCheck {
     }
     holes(board, vias, out);
     return out;
+  }
+
+  /**
+   * T72: a routing and what was found of it. The passes that end a run come one after the other, and each judges what it is
+   * given and what it made; what it is given is nearly always what the pass before it made and judged (on the mainboard 2 s
+   * and more each time). Kept by what the routing holds, copied, so that one changed since is judged anew.
+   */
+  private static final class Judged {
+    final java.lang.ref.WeakReference<Board> given;
+    final java.lang.ref.WeakReference<Rules> rules;
+    final long[] holds;
+    List<Fault> faults;
+    Map<Integer, Integer> open;
+
+    Judged(Board given, Rules rules, long[] holds) {
+      this.given = new java.lang.ref.WeakReference<>(given);
+      this.rules = new java.lang.ref.WeakReference<>(rules);
+      this.holds = holds;
+    }
+  }
+
+  /** The last few judged, the newest first (a thread's own: two runs beside each other do not meet); null but in {@link #oneRun}. */
+  private static final ThreadLocal<java.util.ArrayDeque<Judged>> LAST = new ThreadLocal<>();
+
+  private static final int KEPT = 3;
+
+  /**
+   * Runs {@code passes}, the last ones of a run: what they judge is kept from one to the next. The board as read and the rules
+   * of a routing must stay as they are meanwhile (elsewhere everything is judged anew each time).
+   */
+  public static <T> T oneRun(java.util.function.Supplier<T> passes) {
+    java.util.ArrayDeque<Judged> before = LAST.get();
+    LAST.set(new java.util.ArrayDeque<>());
+    try {
+      return passes.get();
+    } finally {
+      LAST.set(before);
+    }
+  }
+
+  private static Judged judged(Board given, Ses.Routed r) {
+    java.util.ArrayDeque<Judged> last = LAST.get();
+    if (last == null) {
+      return new Judged(given, r.board().rules, null);
+    }
+    long[] holds = holds(r);
+    for (Judged j : last) {
+      if (j.given.get() == given && j.rules.get() == r.board().rules && java.util.Arrays.equals(j.holds, holds)) {
+        return j;
+      }
+    }
+    Judged j = new Judged(given, r.board().rules, holds);
+    last.addFirst(j);
+    if (last.size() > KEPT) {
+      last.removeLast();
+    }
+    return j;
+  }
+
+  /** All of {@code r} that {@link #faults} and {@link #open} read, but for its rules, in its order. */
+  static long[] holds(Ses.Routed r) {
+    java.util.stream.LongStream.Builder b = java.util.stream.LongStream.builder();
+    r.polylines().forEach((w, line) -> points(b.add(w), line));
+    for (Map<Integer, Integer> m : List.of(r.wireNet(), r.wireLayer(), r.widthNet())) {
+      b.add(m.size());
+      m.forEach((w, n) -> b.add(w).add(n == null ? Long.MIN_VALUE : n));
+    }
+    for (Map<Integer, Double> m : List.of(r.wireCap(), r.wireWidth())) {
+      b.add(m.size());
+      m.forEach((w, d) -> b.add(w).add(bits(d)));
+    }
+    b.add(r.teardrops().size());
+    r.teardrops().forEach((w, all) -> {
+      b.add(w).add(all.size());
+      all.forEach(one -> points(b, one));
+    });
+    for (Pad v : r.vias()) {
+      b.add(v.padId).add(v.netId).add(bits(v.clearance)).add(bits(v.radius)).add(bits(v.drill)).add(bits(v.override));
+      b.add((v.isVia ? 1 : 0) + (v.stubEnd ? 2 : 0) + (v.island ? 4 : 0) + (v.fanout ? 8 : 0)).add(v.boneOf);
+      b.add(v.layers == null ? -1 : v.layers.size());
+      if (v.layers != null) {
+        v.layers.forEach(b::add);
+      }
+      for (org.locationtech.jts.geom.Coordinate c : v.shape.getCoordinates()) {
+        b.add(bits(c.x)).add(bits(c.y));
+      }
+    }
+    return b.build().toArray();
+  }
+
+  private static void points(java.util.stream.LongStream.Builder b, List<double[]> line) {
+    b.add(line.size());
+    for (double[] p : line) {
+      b.add(bits(p[0])).add(bits(p[1]));
+    }
+  }
+
+  private static long bits(Double d) {
+    return d == null ? Long.MIN_VALUE : Double.doubleToRawLongBits(d);
   }
 
   /** {@code given} with the rules the routing has and its vias as pads, after the board's own. */
@@ -110,6 +217,14 @@ public final class LastCheck {
    * of the fills ({@link Planes#strict}).
    */
   public static Map<Integer, Integer> open(Board given, Ses.Routed r) {
+    Judged j = judged(given, r);
+    if (j.open == null) {
+      j.open = countOpen(given, r);
+    }
+    return new TreeMap<>(j.open);
+  }
+
+  private static Map<Integer, Integer> countOpen(Board given, Ses.Routed r) {
     Board as = given.shallowCopy();
     as.pours = new ArrayList<>(given.pours);
     as.pours.addAll(given.loosePours);

@@ -71,6 +71,34 @@ class LastCheckTest {
     return LastCheck.faults(b, r).stream().map(LastCheck.Fault::kind).distinct().toList();
   }
 
+  /** T72: a routing judged before is not judged again, but one changed since is, however it was changed. */
+  @Test
+  void whatChangedSinceIsJudgedAnew() {
+    LastCheck.oneRun(() -> {
+      judgedAnew();
+      return null;
+    });
+    judgedAnew();
+  }
+
+  private static void judgedAnew() {
+    Board b = board();
+    RoutingResult r = drawn(b, line(2, 3, 28, 3), line(2, 6, 14, 6, 28, 6), 0);
+    assertEquals(List.of(), LastCheck.faults(b, r));
+    assertEquals(List.of(), LastCheck.faults(b, r));
+    r.polylines.get(11).get(1)[1] = 3.35; // (in its place)
+    assertEquals(List.of("trace-trace"), kinds(b, r));
+    LastCheck.faults(b, r).clear(); // (what is given out is the caller's own)
+    assertEquals(List.of("trace-trace"), kinds(b, r));
+    r.wireWidth = Map.of(11, 0.1);
+    assertEquals(List.of(), LastCheck.faults(b, r));
+    Map<Integer, Integer> joined = LastCheck.open(b, clean(b));
+    // the plane's fill cut in two between its pads by a trace on its layer
+    RoutingResult cut = drawn(b, STRAIGHT_A, line(2, 6, 15, 6, 15, 19.5), 0);
+    assertEquals(Set.of(PLANE), LastCheck.parted(joined, LastCheck.open(b, cut)));
+    assertEquals(joined, LastCheck.open(b, clean(b)));
+  }
+
   @Test
   void whatIsBrokenIsFound() {
     Board b = board();
