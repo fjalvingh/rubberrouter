@@ -33,6 +33,7 @@ that a later change can be measured against them again.
 | `we.pairs.others` | 10 | default | With `pairs.alone` (0: off): while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
 | <a id="we-pairs-leftloose"></a>`we.pairs.leftLoose` | off | out | Taken out on 2026-12-17: no gain on whole boards. It was: with `pairs.alone`, a pair left out of the laying (its ends too far apart, more than two) was routed as two loose nets while the pairs were laid, so that they left it a way. On three seeds the FPGA board with 29 pairs ended with 13, 20 and 23 connections open in KiCad against 15, 22 and 13 without it, ulx3s with 7, 5 and 7 against 6, 7 and 6. |
 | `we.pairs.channel` | on | default | With `pairs`: a pair whose pads stand in the far row of a two-row connector starts under the near row, by a via pair in the channel beside its pads ([see below](#we-pairs-channel)). |
+| `we.pairs.rowsTwoByTwo` | off | candidate | With `pairs.channel`: a part that is several two-row connectors in one footprint counts as those connectors ([see below](#we-pairs-rowstwobytwo)). |
 | `we.pairs.channelVias` | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there ([see below](#we-pairs-channelvias)). |
 | `we.pairs.outward` | on | default | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
 | `we.pairs.portLeads` | on | default | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
@@ -973,6 +974,20 @@ Without that fallback the mainboard's stage stopped on every seed with 6 of its 
 
 !w `pairs.channel` needs [`pairs.moveVias`](#we-pairs-movevias): with it alone the mainboard lays 7 of its 9 pairs
 !w and the run stops, with both all 9. Turn them off together.
+
+<a id="we-pairs-rowstwobytwo"></a>**`pairs.rowsTwoByTwo` (off, a candidate): two connectors in one part.** A compute
+module sits on two connectors of two rows each, and its footprint has them as one part of four rows. `pairs.channel` looks for a
+part of just two rows, so at such a module it did nothing. On a carrier board with 32 pairs, nine have to get to the
+other side of their connector, and all that was left for them was the 2.4 mm between the rows, where two pairs fit: 19 of the
+32 were laid. With the switch a part whose rows stand two by two, the rows of one connector at most half as far apart as
+they are from the next one's, counts as several connectors, each with a far row and a near row of its own. The rows of a ball grid
+are all as far apart, so a grid is not taken for one.
+
+By itself it lays 27 of the 32, but the last bits from the pair's end to the pins then run on under the pair's own row to
+vias outside the connector. With [`pairs.channelVias`](#we-pairs-channelvias) those vias stand between the rows, and 29 of the 32
+are laid. KiCad finds no new error in either. A board without such a part is routed as before.
+
+![One of the module's two connectors: before, only two pairs come through between the rows; with the switch the others pass under the near row; with `channelVias` too their vias stand between the rows](sw-pairs-rowstwobytwo.png)
 
 <a id="we-pairs-channelvias"></a>**`pairs.channelVias` (off, a candidate): the two vias between the rows.** With
 `pairs.channel` the pair ends between the rows, and its two nets still have to come up to their pins. Those last

@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.pairs.rowsTwoByTwo`](../routing/index.md#we-pairs-rowstwobytwo) | off | candidate | A part that is several two-row connectors in one footprint (a compute module) counts as those connectors for `pairs.channel`. |
 | [`we.pairs.tune.low`](../routing/index.md#we-pairs-tune-low) | on | default | A pair's meander has low and long bumps and stands where the two lengths come apart, not one high bump on the first stretch with room. |
 
 ## 2026-12-30
