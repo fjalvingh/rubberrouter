@@ -89,7 +89,7 @@ public final class Sites {
   public record EdgeWidth(int edge, double width) {}
 
   /** One entry of the map's log ({@link #log}). Entries are not changed once logged. */
-  public sealed interface LogEntry permits SiteEntry, FlipEntry, MoveEntry, DeleteEntry {}
+  public sealed interface LogEntry permits SiteEntry, FlipEntry, MoveEntry, DeleteEntry, SiteDone, FlipDone, MoveDone, DeleteDone {}
 
   /** A site was created. */
   public record SiteEntry(
@@ -137,6 +137,21 @@ public final class Sites {
   public record DeleteEntry(
       Site site, Slot slot, int[] spokes, double[][] holeXy, int[] edges, double[] widths, int[] tris,
       int[] outer, int[] nbrs, int[] claimed, int[] gained) implements LogEntry {}
+
+  // What is left of an entry nothing goes back before any more ({@link #forget}): what was done, to do it again
+  // ({@link #replay}), without what the map had. A flip is one number then for some forty-five.
+
+  /** Of a {@link SiteEntry}. */
+  public record SiteDone(int t, double[] point, int pad, double radius, Slot slot) implements LogEntry {}
+
+  /** Of a {@link FlipEntry}. */
+  public record FlipDone(int e) implements LogEntry {}
+
+  /** Of a {@link MoveEntry}. */
+  public record MoveDone(int pad, double[] to) implements LogEntry {}
+
+  /** Of a {@link DeleteEntry}. */
+  public record DeleteDone(int pad) implements LogEntry {}
 
   /** One note of the state's journal ({@link #journal}). */
   public sealed interface Note permits WiresNote, GateNote, CntNote {}
@@ -800,10 +815,47 @@ public final class Sites {
   /**
    * Everything done to the map since it was built, in order: one entry per site created and per
    * edge flipped, each holding what is needed to undo it ({@link #rewind}) or to do it again on
-   * another copy of the map ({@link #replay}).
+   * another copy of the map ({@link #replay}). The entries nothing goes back before any more hold
+   * the second alone ({@link #forget}).
    */
   public static List<LogEntry> log(PlanarMap pmap) {
     return pmap.siteLog;
+  }
+
+  /**
+   * The map is never again taken back to before its log had {@code length} entries: of those
+   * entries only what it takes to do them again is kept. (The log grows to the end of a routing: on
+   * the benchmark mainboard, eight variants at once, what it takes to undo it all was 3 GB of the 8
+   * in use; T72.) A {@link #rewind} past it fails.
+   */
+  public static void forget(PlanarMap pmap, int length) {
+    List<LogEntry> entries = log(pmap);
+    for (int i = pmap.logForgotten; i < length; i++) {
+      entries.set(i, done(entries.get(i)));
+    }
+    pmap.logForgotten = Math.max(pmap.logForgotten, length);
+  }
+
+  /** These entries, only to be done again ({@link #replay}) and never undone. */
+  public static List<LogEntry> done(List<LogEntry> entries) {
+    List<LogEntry> out = new ArrayList<>(entries.size());
+    for (LogEntry entry : entries) {
+      out.add(done(entry));
+    }
+    return out;
+  }
+
+  private static LogEntry done(LogEntry entry) {
+    return switch (entry) {
+      case SiteEntry s -> new SiteDone(s.t(), s.point(), s.pad(), s.radius(), s.slot());
+      case FlipEntry f -> new FlipDone(f.e());
+      case MoveEntry m -> new MoveDone(m.pad(), m.to());
+      case DeleteEntry d -> new DeleteDone(d.site().pad);
+      case SiteDone s -> s;
+      case FlipDone f -> f;
+      case MoveDone m -> m;
+      case DeleteDone d -> d;
+    };
   }
 
   /**
@@ -813,6 +865,9 @@ public final class Sites {
    */
   public static void rewind(PlanarMap pmap, int length) {
     List<LogEntry> entries = log(pmap);
+    if (length < pmap.logForgotten && entries.size() > length) {
+      throw new IllegalStateException("the map is taken back to " + length + " changes, and how to undo the first " + pmap.logForgotten + " is no longer kept");
+    }
     while (entries.size() > length) {
       LogEntry entry = entries.remove(entries.size() - 1);
       switch (entry) {
@@ -933,6 +988,10 @@ public final class Sites {
           }
           refresh(pmap, changed);
         }
+        case SiteDone s -> throw new IllegalStateException("an entry of the map's log that cannot be undone");
+        case FlipDone f -> throw new IllegalStateException("an entry of the map's log that cannot be undone");
+        case MoveDone m -> throw new IllegalStateException("an entry of the map's log that cannot be undone");
+        case DeleteDone d -> throw new IllegalStateException("an entry of the map's log that cannot be undone");
       }
     }
   }
@@ -1015,14 +1074,15 @@ public final class Sites {
    */
   public static void replay(PlanarMap pmap, List<LogEntry> entries) {
     for (LogEntry entry : List.copyOf(entries)) {
-      switch (entry) {
-        case SiteEntry s -> {
+      switch (done(entry)) {
+        case SiteDone s -> {
           takeNext(pmap, s.slot());
           createMap(pmap, s.t(), s.point(), s.pad(), s.radius());
         }
-        case FlipEntry f -> flipMap(pmap, quad(pmap, f.e()));
-        case MoveEntry m -> moveMap(pmap, pmap.sites.get(m.pad()), m.to());
-        case DeleteEntry d -> deleteMap(pmap, pmap.sites.get(d.site().pad), null);
+        case FlipDone f -> flipMap(pmap, quad(pmap, f.e()));
+        case MoveDone m -> moveMap(pmap, pmap.sites.get(m.pad()), m.to());
+        case DeleteDone d -> deleteMap(pmap, pmap.sites.get(d.pad()), null);
+        default -> throw new IllegalStateException(); // (done gives no other)
       }
     }
   }
