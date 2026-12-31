@@ -66,12 +66,12 @@ Each is judged by runs on the old boards and the new.
 - **Next:** T92's five mainboards; then both a default together, or neither.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
 
-### T106. A gap counted full for a pair that ends at its edge
+### T106. A gap counted full for a trace that ends at its edge
 
-- **What:** between the rows of cm5io's module the router counts no room for a third pair, though as drawn 0.98 mm is free where 0.77 is needed. Five of the twelve pairs not laid at the defaults stop at that one gap.
-- **Now:** found by T105's pictures (2026-12-31, not measured further). PCIE_CLK ends on the very pads at the gap's edge and seems to be counted there at its full width; the count is short by 0.25 of a trace, about 0.06 mm. The same may hold on rp2350-pico2-bb48, for a trace beside its pair's own vias.
-- **Next:** make sure of the cause in the count of a gap (`TopoState`), then a switch; judged with T103, which goes at the same pairs another way.
-- **See:** `rr-t104/runs/pics/out/cm-0.png`.
+- **What:** the router counts a trace that lies beside a pad of its own net as if it kept its clearance from it; at a via of its net it does not (`TopoState.tally`). On cm5io five of the twelve pairs not laid stop at one gap for that.
+- **Now:** proved (2026-12-31): counted without that clearance, three pairs go through the gap where two did. Still 20 of 32 pairs, others: the module's rows have no room for all of them. The trial is on branch `t106-owncount`, with a fixed amount.
+- **Next:** the right amount (the clearance of the trace itself; the search has to count the same way), then a switch; the bench, perturbed runs and the mainboard, as it counts every gap of every board. Until it is in, the text beside a pair's picture says that the router counts too much there.
+- **See:** the journal, 2026-12-31, 16:00; `rr-t106/runs/cm`.
 
 ### T18. Several traces in a gap that is exactly the rule
 

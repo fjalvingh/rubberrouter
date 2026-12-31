@@ -222,12 +222,26 @@ public final class TopoState {
         runs.set(0, 0.0);
       }
     }
+    if (OWN_END > 0.0 && !runs.isEmpty() && map.edgeKind[edgeId] == PlanarMap.GATE) { // (T106's trial: a trace beside a pad of its own net keeps no clearance from it)
+      int[] nets = map.vertexNets();
+      int u = map.edgeU(edgeId);
+      int v = map.edgeVv(edgeId);
+      if (!vias.containsKey(u) && nets[u] >= 0 && nets[u] == netOf(row.get(0))) {
+        runs.set(0, Math.max(0.0, runs.get(0) - OWN_END));
+      }
+      if (!vias.containsKey(v) && nets[v] >= 0 && nets[v] == netOf(row.at(-1))) {
+        runs.set(runs.size() - 1, Math.max(0.0, runs.get(runs.size() - 1) - OWN_END));
+      }
+    }
     double sum = 0.0;
     for (double r : runs) {
       sum += r;
     }
     return sum;
   }
+
+  /** T106's trial: base wires, what a trace beside a pad of its own net is counted less. */
+  static final double OWN_END = Double.parseDouble(System.getProperty("t106.credit", "0"));
 
   /**
    * What the first {@code cnt} wires of an edge, counted from its end {@code a}, will put on a gate from that corner to a new
@@ -433,7 +447,7 @@ public final class TopoState {
       // splits theirs in two (`remove` has the converse); at a via, the via decides.
       int a = slot > 0 ? netOf(row.get(slot - 1)) : -1;
       int b = slot + 1 < row.size() ? netOf(row.get(slot + 1)) : -1;
-      if ((mine >= 0 && (a == mine || b == mine))
+      if (OWN_END > 0.0 || (mine >= 0 && (a == mine || b == mine))
           || (a >= 0 && a == b)
           || (!vias.isEmpty()
               && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))) {
@@ -553,7 +567,7 @@ public final class TopoState {
       int b = i < row.size() ? netOf(row.get(i)) : -1;
       if (row.isEmpty()) {
         load[edgeId] = 0.0;
-      } else if ((mine >= 0 && (a == mine || b == mine))
+      } else if (OWN_END > 0.0 || (mine >= 0 && (a == mine || b == mine))
           || (a >= 0 && a == b)
           || (!vias.isEmpty()
               && (vias.containsKey(map.edgeU(edgeId)) || vias.containsKey(map.edgeVv(edgeId))))) {
