@@ -64,11 +64,22 @@ public final class PairPicture {
 
   /**
    * What is drawn, in both parts. {@code layer}: the trouble's (-1: none). {@code by}: the nets in the way, each with its colour (a
-   * pair's two have one). {@code body}: mm, the pair's width over both traces. {@code gate}: the gap without room, null if none.
+   * pair's two have one). {@code zone}: the gap and the way on its layer, as wide as the pair. {@code body}: mm, the pair's width over both traces. {@code gate}: the gap without room, null if none.
    */
   private record Scene(
       Board board, RoutingResult laid, Pair pair, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open, int layer,
-      Map<Integer, String> by, double body, Gate gate, boolean lead, String reason) {}
+      Map<Integer, String> by, double body, Gate gate, Geometry zone, boolean lead, String reason) {
+    /** Whether {@code shape} of {@code net} is drawn as in the way: any of a pair in the way, of another net only what lies on the gap or the way. */
+    boolean blocks(int net, Geometry shape) {
+      return by.containsKey(net) && (PairTrouble.pairOf(laid, net) != null || zone.intersects(shape));
+    }
+
+    boolean blocks(int wire) {
+      int net = laid.wireNet.getOrDefault(wire, -1);
+      List<double[]> pts = laid.polylines.get(wire);
+      return by.containsKey(net) && pts.size() > 1 && blocks(net, string(pts)) && (PairTrouble.pairOf(laid, net) != null || layer < 0 || laid.wireLayer.getOrDefault(wire, 0) == layer);
+    }
+  }
 
   /**
    * A gap with no room: from the copper at its one end to that at its other. {@code free}: mm, the widest stretch of it that nothing lies on.
@@ -128,13 +139,15 @@ public final class PairPicture {
     Set<Integer> own = new LinkedHashSet<>(List.of(pair.p(), pair.n(), wide));
     Diagnosis.Tight tight = null;
     List<double[]> way = List.of();
+    int side = -1; // (the net of the trace to a pad, where it is that which is open)
     for (Diagnosis.Open o : open) {
       if (tight == null && !o.tight().isEmpty()) {
         tight = PairTrouble.worst(o);
         way = o.way();
+        side = lead ? o.net() : -1;
       }
     }
-    Gate gate = tight == null ? null : gate(board, laid, pair, own, tight, way);
+    Gate gate = tight == null ? null : gate(board, laid, pair, own, tight, way, side);
     // what is in the way: what the reason names, and what lies on the gap
     Set<Integer> nets = new LinkedHashSet<>(gate == null ? Set.of() : gate.nets());
     for (Diagnosis.Open o : open) {
@@ -158,7 +171,20 @@ public final class PairPicture {
         by.put(q.n(), c);
       }
     }
-    Scene s = new Scene(board, laid, pair, pads, named, open, layer, by, lead ? pair.width() : body, gate, lead, reason);
+    List<Geometry> zone = new ArrayList<>();
+    if (gate != null) {
+      zone.add(GF.createLineString(new Coordinate[] {gate.a(), gate.b()}).buffer(1e-3));
+    }
+    for (Diagnosis.Open o : open) {
+      for (int i = 1; i < o.way().size(); i++) {
+        double[] a = o.way().get(i - 1);
+        double[] b = o.way().get(i);
+        if (a[0] == b[0] && (layer < 0 || a[0] == layer)) {
+          zone.add(piece(new double[] {a[1], a[2]}, new double[] {b[1], b[2]}).buffer(body / 2.0));
+        }
+      }
+    }
+    Scene s = new Scene(board, laid, pair, pads, named, open, layer, by, lead ? pair.width() : body, gate, org.locationtech.jts.operation.union.UnaryUnionOp.union(zone, GF), lead, reason);
 
     Envelope whole = new Envelope(x, x, y, y);
     for (Pad q : pads) {
@@ -241,7 +267,7 @@ public final class PairPicture {
     List<Geometry> clear = new ArrayList<>(); // (what no label should lie on)
     for (int w : wires(s)) {
       int net = s.laid().wireNet.getOrDefault(w, -1);
-      if (s.by().containsKey(net)) {
+      if (s.blocks(w)) {
         boolean here = s.layer() < 0 || s.laid().wireLayer.getOrDefault(w, 0) == s.layer();
         double mm = s.laid().board.rules.drawn(net);
         line(out, p, window, s.laid().polylines.get(w), mm, s.by().get(net), here ? 1.0 : 0.35);
@@ -251,7 +277,7 @@ public final class PairPicture {
       }
     }
     for (Pad v : s.laid().vias) {
-      if (s.by().containsKey(v.netId)) {
+      if (s.blocks(v.netId, v.shape)) {
         shape(out, p, window, v.shape, s.by().get(v.netId), 1.0);
         clear.add(v.shape);
       }
@@ -288,8 +314,7 @@ public final class PairPicture {
     }
     // the names, the most telling first: they have the first choice of a place
     if (g != null) {
-      String room = room(s);
-      label(out, p, g.middle(), room.isEmpty() ? "no room here" : room, TIGHT, taken, clear, 15.0);
+      label(out, p, g.middle(), room(s), TIGHT, taken, clear, 15.0);
     }
     Set<String> told = new LinkedHashSet<>();
     for (int net : s.by().keySet()) {
@@ -331,10 +356,10 @@ public final class PairPicture {
       if (of != null && of.name().equals(s.pair().name())) { // (what there is of the pair itself)
         String c = name(s, net, s.pair().p()) ? P : name(s, net, s.pair().n()) ? N : WAY;
         line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), c, 0.7);
-      } else if (!s.by().containsKey(net) || p.side() == SMALL) {
+      } else if (!s.blocks(w) || p.side() == SMALL) {
         boolean here = s.layer() < 0 || s.laid().wireLayer.getOrDefault(w, 0) == s.layer();
-        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), s.by().getOrDefault(net, GREY),
-            s.by().containsKey(net) ? 0.8 : here ? strength : 0.35 * strength);
+        line(out, p, window, s.laid().polylines.get(w), s.laid().board.rules.drawn(net), s.blocks(w) ? s.by().get(net) : GREY,
+            s.blocks(w) ? 0.8 : here ? strength : 0.35 * strength);
       }
     }
     for (Pad v : s.laid().vias) {
@@ -427,7 +452,7 @@ public final class PairPicture {
   // ---- the gap ----
 
   /** The gap {@code t}, and what lies on it; null where neither of its ends is a pad or via that is known. */
-  private static Gate gate(Board board, RoutingResult laid, Pair pair, Set<Integer> own, Diagnosis.Tight t, List<double[]> way) {
+  private static Gate gate(Board board, RoutingResult laid, Pair pair, Set<Integer> own, Diagnosis.Tight t, List<double[]> way, int side) {
     Map<Integer, Pad> pads = new LinkedHashMap<>();
     laid.vias.forEach(v -> pads.put(v.padId, v));
     laid.board.pads.forEach(q -> pads.put(q.padId, q));
@@ -489,7 +514,7 @@ public final class PairPicture {
     free = Math.max(free, across.getLength() - at);
     int owe = 2;
     for (Diagnosis.Blocker e : java.util.Arrays.asList(t.a(), t.b())) {
-      owe -= e != null && own(laid, pair, own, e.net()) ? 1 : 0;
+      owe -= e != null && (side >= 0 ? e.net() == side : own(laid, pair, own, e.net())) ? 1 : 0;
     }
     return new Gate(a, b, said(board, laid, pair, t.a(), pa), said(board, laid, pair, t.b(), pb), owe, free, nets);
   }
@@ -569,9 +594,13 @@ public final class PairPicture {
     return s.body() + (s.gate() == null || !s.gate().nets().isEmpty() ? 2 : s.gate().owe()) * s.board().rules.clearance(s.pair().p()); // (body: of a trace to its pads the one trace)
   }
 
-  /** The room there is and that it needs; empty where the straight measure across the gap does not show the lack of it. */
+  /** Whether the straight measure across the gap shows that there is no room; where it does not, the router counted the gap as full. */
+  private static boolean narrow(Scene s) {
+    return s.gate().free() < needs(s) - 0.005;
+  }
+
   private static String room(Scene s) {
-    return s.gate().free() < needs(s) - 0.005 ? "free: " + Num.fixed(s.gate().free(), 2) + " mm, needed: " + Num.fixed(needs(s), 2) + " mm" : "";
+    return "free: " + Num.fixed(s.gate().free(), 2) + " mm, needed: " + Num.fixed(needs(s), 2) + " mm" + (narrow(s) ? "" : ", but counted full");
   }
 
   private static void gate(StringBuilder out, Part p, Gate g) {
@@ -674,13 +703,12 @@ public final class PairPicture {
     String by = theirs.size() > 3 ? String.join(", ", theirs.subList(0, 3)) + " and others" : join(theirs);
     if (g != null) {
       String ends = g.from().isEmpty() || g.to().isEmpty() ? (g.from() + g.to()).isEmpty() ? "" : " beside " + g.from() + g.to() : " between " + g.from() + " and " + g.to();
-      out.add(shut ? "It cannot get away from its pads: there is no room" + here + ends + "." : (s.lead() ? "One had" : "It had") + " to pass" + here + ends + ". " + (room(s).isEmpty() ? "The router finds no room there." : "There is no room."));
-      String room = room(s);
-      if (!room.isEmpty()) {
-        out.add(
-            (s.lead() ? "The trace needs " : "The pair needs ") + Num.fixed(needs(s), 2) + " mm there, with its clearance; "
-                + (g.nets().isEmpty() ? "the gap is " : "the widest place left is ") + Num.fixed(g.free(), 2) + " mm.");
-      }
+      out.add(shut ? "It cannot get away from its pads: there is no room" + here + ends + "." : (s.lead() ? "One had" : "It had") + " to pass" + here + ends + ". " + (narrow(s) ? "There is no room." : "The router counted no room there."));
+      String needs = (s.lead() ? "The trace needs " : "The pair needs ") + Num.fixed(needs(s), 2) + " mm there, with its clearance; ";
+      String free = Num.fixed(g.free(), 2) + " mm";
+      out.add(
+          narrow(s) ? needs + (g.nets().isEmpty() ? "the gap is " : "the widest place left is ") + free + "."
+              : needs + "as drawn " + free + " is free. The router counts more than that for what is there: see whether it can be laid by hand.");
     } else if (s.open().stream().anyMatch(o -> o.layer() >= 0)) {
       out.add("Its trace broke a rule at the pink ring" + here + ", and was taken out.");
     } else {
@@ -767,7 +795,7 @@ public final class PairPicture {
     Coordinate at = null;
     for (int w : wires(s)) {
       String of = name(s.laid(), s.laid().wireNet.getOrDefault(w, -1));
-      if (!of.equals(name(s.laid(), net))) {
+      if (!of.equals(name(s.laid(), net)) || !s.blocks(w)) {
         continue;
       }
       double weight = s.laid().wireLayer.getOrDefault(w, 0) == s.layer() ? 1.0 : 0.01;

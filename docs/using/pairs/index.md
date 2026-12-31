@@ -172,8 +172,9 @@ How to read it:
 - **The white line** is the way the router looked for, not a trace: it goes through the middle of each gap it had to
   pass. The band round it is as wide as the pair is. Dashed, it runs on another layer; a white ring is where it changes.
 - **The pink line** is the gap where it went wrong, drawn from the copper at its one end to that at its other, with
-  the room that is free in it and the room the pair needs, its clearance included. It says "no room here" where the
-  gap looks wide enough and the router still found no room in it.
+  the room that is free in it and the room the pair needs, its clearance included. "But counted full"
+  says that the gap is wide enough as drawn, but the router counted with more room for what is in it: look there
+  whether it can be laid by hand.
 - **The other bright colours** are the traces in the way, each pair or net with its name in its own colour; faint where
   they run on another layer. All that is grey does not matter here.
 - **A dashed pink line** joins two pads that the pair cannot reach side by side.
