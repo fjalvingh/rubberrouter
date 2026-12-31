@@ -7,12 +7,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T102**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T60**; T51 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
+- **Next: T60**; T51 and T52 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T52, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T67, T69, then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T18, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, T64, then T3, T12, T15, T34 |
@@ -74,13 +74,6 @@ Each is judged by runs on the old boards and the new.
   ends on a zone stops at its edge instead of running on to the zone's middle.
   A pour drawn with a strip narrower than its least width counts as two pieces: mended with its test (set 1, 2026-12-28; R7).
 - **See:** `mainboard-findings-1.md` D5; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
-
-### T52. The pair code's distances in pad pitches or pair widths
-
-- **What:** `NEAR` 1.5, `PORT_APART` 8, `FAN_REACH` 4 and `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
-- **Now:** looked into on fourteen boards with pairs of 0.19 to 0.95 mm (2026-12-31): no pair is left out or laid worse for one of them, and the pad distances near a limit are the parts', not the pairs'. A longer `JOIN_REACH` gives the same bytes.
-- **Next:** close it, if the user agrees.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:50.
 
 ### T53. Run time and memory
 

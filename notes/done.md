@@ -35,6 +35,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | [T49](#t49) | 2026-12-23 | A rule check after the last two passes, and their plane guard |
 | [T50](#t50) | tried and taken out 2026-12-23 | The router's own vias give way at the end |
 | [T51](#t51) | 2026-12-31 | Meanders low, and where the lengths come apart: `we.pairs.tune.low`, the default |
+| [T52](#t52) | closed 2026-12-31 | The pair code's distances stay in millimetres: they fit every board there is |
 | [T65](#t65) | 2026-12-24 | The reports: a stopped run, a pad's net, a pair over a split |
 | [T66](#t66) | 2026-12-25 | A wide net takes the width of one small pad: answered by T16; `we.ends.own` taken out |
 | [T70](#t70) | 2026-12-24 | A track runs straight into its arc |
@@ -569,6 +570,15 @@ Meanders low and many (2026-12-31).
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
 - **Done:** the default since 2026-12-31 (the user, with these figures before them).
 
+### T52
+
+The pair code's distances in pad pitches or pair widths (2026-12-31).
+
+- **What:** `NEAR` 1.5, `PORT_APART` 8, `FAN_REACH` 4 and `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a board of another scale they may not fit (E7).
+- **Now:** looked into on fourteen boards with pairs of 0.19 to 0.95 mm (2026-12-31): no pair is left out or laid worse for one of them, and the pad distances near a limit are the parts', not the pairs'. A longer `JOIN_REACH` gives the same bytes.
+- **Closed** by the user, 2026-12-31, with these figures before them. A board on which one does not fit is a new item.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:50.
+
 ### T66
 
 - **What:** three causes that narrow the main path of a power net: `Router.branches` gives every plane join of a net its narrowest end,
@@ -924,7 +934,7 @@ high, legs at the least clearance, on the first straight stretch that fits. The 
 about twice the pair's gap (0.4 mm on the mainboard), a bump at least three trace widths long, near the end
 where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
 
-### T52 (open)
+### T52 (finished since: its text above, under "Finished")
 
 **T52. The pair code's distances in pad pitches or pair widths** (E7). `NEAR` 1.5, `FAR_PORT` 6, `PORT_APART`
 8, `FAN_REACH` 4, `SHORT` 5, `JOIN_REACH` 1 are millimetres found on the mainboard, Glasgow and ulx3s; on a
