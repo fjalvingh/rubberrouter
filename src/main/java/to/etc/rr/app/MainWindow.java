@@ -879,7 +879,7 @@ public final class MainWindow {
         }
         case "note" -> say("  " + event.get("text"));
         case "board" -> routedDesign = (Design) event.get("design");
-        case "progress" -> tracker.event(event);
+        case "progress", "stage" -> tracker.event(event);
         case "snapshot" -> {
           tracker.event(event);
           snapshotsSeen++;

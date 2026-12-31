@@ -76,18 +76,19 @@ class VizTest {
    */
   static void run(
       Estimator est, int rounds, double at, String heat, boolean complete, DoubleConsumer yield) {
-    int variants = heat != null ? 4 : 1;
+    int first = heat != null && heat.contains("variants 5-8") ? 4 : 0; // (numbered on, as the router does)
+    int variants = heat != null ? first + 4 : 1;
     if (heat != null) {
       say(est, at, 0, heat, 0, 1);
     }
-    for (int v = 0; v < variants; v++) {
+    for (int v = first; v < variants; v++) {
       say(est, at, v, "candidates", 0, 1);
     }
     yield.accept(at);
-    say(est, at + 2.0, 0, "commit", 1, 10);
+    say(est, at + 2.0, first, "commit", 1, 10);
     yield.accept(at + 2.0);
     for (int r = 1; r <= rounds; r++) {
-      for (int v = 0; v < variants; v++) {
+      for (int v = first; v < variants; v++) {
         say(
             est,
             at + 3.0 + r,
@@ -105,13 +106,13 @@ class VizTest {
       yield.accept(at + 3.0 + r);
     }
     double end = at + 4.0 + rounds;
-    for (int v = 0; v < variants; v++) {
+    for (int v = first; v < variants; v++) {
       say(est, end, v, "refinement", 0, 1);
       say(est, end + 2.0, v, "design-rule repair", 0, 4);
       say(est, end + 2.0, v, "rip-up", 0, 5, "round", rounds + 1, "quiet", 3, "most", 5);
     }
     yield.accept(end + 2.0);
-    for (int v = 0; v < variants; v++) {
+    for (int v = first; v < variants; v++) {
       say(est, end + 5.0, v, "finished", 0, 1, "complete", complete);
     }
     yield.accept(end + 5.0);
@@ -121,6 +122,75 @@ class VizTest {
     List<Double> out = new ArrayList<>();
     run(est, rounds, at, heat, complete, out::add);
     return out;
+  }
+
+  static void stage(Estimator est, double t, String which) {
+    est.event(new LinkedHashMap<>(Map.of("type", "stage", "stage", which)), t);
+  }
+
+  static void passOver(Estimator est, double t) {
+    est.event(new LinkedHashMap<>(Map.of("type", "pass", "pass", 1)), t);
+  }
+
+  /** The pairs laid alone, several times over, are a small part of the bar, and say nothing of the time left. */
+  @Test
+  void theBarIsNotFullAfterThePairs() {
+    Estimator est = new Estimator(0.0, null);
+    double before = 0.0;
+    double t = 0.0;
+    for (int k = 1; k <= 5; k++) {
+      stage(est, t, "pairs");
+      for (double at : times(est, 20, t, null, false)) {
+        double share = est.progress(at);
+        assertTrue(share >= before && share <= ProgressEstimate.PAIRS, k + ": " + share);
+        before = share;
+        assertNull(est.left(at));
+      }
+      t += 30.0;
+      passOver(est, t);
+      assertTrue(est.status().startsWith("laying the pairs"), est.status());
+      double share = est.progress(t);
+      assertTrue(share > before - 1e-12 && share < ProgressEstimate.PAIRS);
+      before = share;
+    }
+    stage(est, t, "nets");
+    List<Double> shares = new ArrayList<>();
+    run(est, 20, t, null, false, at -> shares.add(est.progress(at)));
+    assertTrue(shares.get(1) < 0.75, "" + shares);
+    for (int k = 1; k < shares.size(); k++) {
+      assertTrue(shares.get(k) >= shares.get(k - 1));
+    }
+    assertFalse(est.status().startsWith("laying"), est.status());
+    passOver(est, t + 30.0);
+    assertEquals("finishing", est.status());
+    assertTrue(est.progress(t + 30.0) > 0.95);
+    // the whole board once more: the bar goes back, and does not say that it is finishing
+    stage(est, t + 31.0, "nets");
+    assertTrue(est.progress(t + 31.0) <= 0.5);
+    assertFalse(est.status().equals("finishing"));
+  }
+
+  /** A second heat begins: that the first is over does not fill the bar. */
+  @Test
+  void theBarIsNotFullWhenAnotherHeatStarts() {
+    Estimator est = new Estimator(0.0, null);
+    stage(est, 0.0, "nets");
+    run(est, 20, 0.0, "racing variants 1-4 of 8", false, est::progress);
+    say(est, 30.0, 0, "racing variants 5-8 of 8", 0, 1);
+    assertNull(est.left(30.0));
+    assertEquals("variants 5 to 8", est.status());
+    assertTrue(est.progress(30.0) < 0.8, "" + est.progress(30.0));
+  }
+
+  /** The same run on record: its time holds through the pairs too. */
+  @Test
+  void theTimeOfLastTimeHoldsThroughThePairs() {
+    Estimator est = new Estimator(0.0, 100.0);
+    stage(est, 0.0, "pairs");
+    passOver(est, 10.0);
+    assertEquals(0.1, est.progress(10.0), 0.03);
+    stage(est, 20.0, "nets");
+    assertEquals(0.5, est.progress(50.0), 0.05);
   }
 
   @Test

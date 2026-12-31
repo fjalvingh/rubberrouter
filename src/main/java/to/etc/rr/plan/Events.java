@@ -8,6 +8,8 @@ import java.util.Map;
  * Session} for the whole list). The router sends, among others:
  *
  * <ul>
+ *   <li>{@code {"type": "stage", "stage"}}: a routing starts, {@code "pairs"} the differential pairs laid alone (once or
+ *       several times over), {@code "nets"} the board itself. What follows, up to the next one, is of that routing;
  *   <li>{@code {"type": "progress", "pass", "variant", "phase", "done", "total"}} and, for the
  *       estimate of the time left ({@code ProgressEstimate}): {@code "round", "quiet", "most"}
  *       with rip-up, {@code "complete"} with finished;

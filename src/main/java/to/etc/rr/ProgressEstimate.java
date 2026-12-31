@@ -80,6 +80,13 @@ public final class ProgressEstimate {
   /** The same board with the same settings, against the time it took before. */
   static final double[] AGAIN = {0.9, 1.15};
 
+  /**
+   * The part of the bar the pairs laid alone may fill, before the board itself is routed. They are laid again as
+   * often as something may still be bettered, which cannot be known beforehand: each laying fills half of what is
+   * left of this part.
+   */
+  static final double PAIRS = 0.2;
+
   private ProgressEstimate() {}
 
   /** Seconds of the wall clock ({@code time.time()}). */
@@ -414,6 +421,19 @@ public final class ProgressEstimate {
     double fraction;
     String phase = "";
 
+    /** The pairs are being laid alone: the board itself is still to be routed after them. */
+    boolean pairs;
+
+    /** How many times the pairs were laid, this one included; how many times the board itself was routed. */
+    int layings;
+
+    int routings;
+
+    /** When the routing that is running began, and how full the bar was then: it fills the rest. */
+    double stageAt;
+
+    double before;
+
     public Estimator() {
       this(null, null);
     }
@@ -422,6 +442,7 @@ public final class ProgressEstimate {
       this.start = now == null ? now() : now;
       this.last = last;
       this.heatAt = start;
+      this.stageAt = start;
     }
 
     public void event(Map<String, Object> e) {
@@ -431,6 +452,10 @@ public final class ProgressEstimate {
     public void event(Map<String, Object> e, Double now0) {
       double t = now0 == null ? now() : now0;
       Object kind = e.get("type");
+      if ("stage".equals(kind)) {
+        stage("pairs".equals(e.get("stage")), t);
+        return;
+      }
       if ("snapshot".equals(kind)) {
         Variant v = variants.get((int) num(e.get("variant")));
         if (v != null) {
@@ -469,6 +494,25 @@ public final class ProgressEstimate {
       }
     }
 
+    /** Another routing starts: what was seen of the one before says nothing of how far this one is. */
+    private void stage(boolean ofPairs, double t) {
+      pairs = ofPairs;
+      if (ofPairs) {
+        layings++;
+      } else if (++routings > 1) {
+        fraction = Math.min(fraction, 0.5); // (the whole board once more: the one time the bar goes back)
+      }
+      stageAt = t;
+      before = fraction;
+      variants.clear();
+      heat = new int[] {0, 0};
+      heatAt = t;
+      heatsToCome = 0;
+      heatTook = null;
+      over = null;
+      phase = "";
+    }
+
     Map<Integer, Variant> racing() {
       Map<Integer, Variant> out = new TreeMap<>();
       for (var e : variants.entrySet()) {
@@ -477,7 +521,8 @@ public final class ProgressEstimate {
           out.put(v, e.getValue());
         }
       }
-      return out.isEmpty() ? variants : out;
+      // (a heat of which nothing is heard yet: the one before it is over, and says nothing of this one)
+      return out.isEmpty() && heat[1] == 0 ? variants : out;
     }
 
     public Range left() {
@@ -486,10 +531,16 @@ public final class ProgressEstimate {
 
     /**
      * (at least, at most) seconds to go if the heat that is running is the last (see {@link
-     * #more}), or null before there is anything to go on.
+     * #more}), or null before there is anything to go on: also as long as the pairs are laid alone, as the board
+     * itself comes after them.
      */
     public Range left(Double now0) {
       double now = now0 == null ? now() : now0;
+      return pairs && !asBefore(now) ? null : leftOfRouting(now);
+    }
+
+    /** {@link #left} of the routing that is running. */
+    private Range leftOfRouting(double now) {
       if (over != null) {
         return new Range(0.0, Math.max(AFTER * (over - start) - (now - over), 0.0));
       }
@@ -546,17 +597,20 @@ public final class ProgressEstimate {
      * work.
      */
     public String status() {
-      String ph = phase;
+      String ph = racing().isEmpty() ? "" : phase;
       for (Variant x : racing().values()) {
         if (x.end == null) {
           ph = x.phase;
           break;
         }
       }
+      if (pairs) {
+        return "laying the pairs" + (layings > 1 ? " (" + layings + ")" : "") + (over != null || ph.isEmpty() ? "" : ": " + ph);
+      }
       if (over != null) {
         return "finishing";
       }
-      return (heat[1] - heat[0] > 1 ? "variants " + (heat[0] + 1) + " to " + heat[1] + ": " : "")
+      return (heat[1] - heat[0] > 1 ? "variants " + (heat[0] + 1) + " to " + heat[1] + (ph.isEmpty() ? "" : ": ") : "")
           + ph;
     }
 
@@ -591,15 +645,25 @@ public final class ProgressEstimate {
 
     /**
      * Share of the run that is over, for a bar: by the middle of the range (with half of another
-     * heat, while one may follow), and never moving backwards.
+     * heat, while one may follow), and never moving backwards, but when the whole board is routed once more.
+     * The pairs laid alone fill {@link #PAIRS} at most.
      */
     public double progress(Double now0) {
       double now = now0 == null ? now() : now0;
+      if (pairs && !asBefore(now)) {
+        Range own = leftOfRouting(now);
+        double gone = now - stageAt;
+        double share = own == null || gone <= 0.0 ? 0.0 : gone / (gone + middle(own));
+        fraction = Math.max(fraction, PAIRS * (1.0 - Math.pow(0.5, layings - 1) * (1.0 - 0.5 * share)));
+        return fraction;
+      }
       Range left = left(now);
       if (left != null) {
-        double gone = now - start;
+        boolean whole = asBefore(now); // (the time is that of the whole run, not of the routing that is running)
+        double gone = now - (whole ? start : stageAt);
         double toGo = middle(left) + 0.5 * more(now);
-        fraction = Math.max(fraction, gone + toGo > 0 ? gone / (gone + toGo) : 0.0);
+        double share = gone + toGo > 0 ? gone / (gone + toGo) : 0.0;
+        fraction = Math.max(fraction, whole ? share : before + (1.0 - before) * share);
       }
       return fraction;
     }
@@ -608,8 +672,8 @@ public final class ProgressEstimate {
   /**
    * The console's view of a run: {@code Router.args().events(bar::event)}.
    *
-   * <p>Shows the phase, a bar, the time gone and the time left. Only the plain variant draws (the
-   * raced variants' events reach it too, from their threads: it ignores them).
+   * <p>Shows the phase, a bar, the time gone and the time left. Every variant counts for the
+   * estimate (they report from their own threads); a new phase is drawn at once for the plain variant only.
    */
   public static final class ProgressBar {
     final PrintStream stream;
@@ -635,13 +699,19 @@ public final class ProgressEstimate {
     }
 
     public synchronized void event(Map<String, Object> e) {
-      if (!"progress".equals(e.get("type"))
-          || (e.containsKey("variant") && num(e.get("variant")) > 0)) {
+      if ("stage".equals(e.get("type"))) {
+        estimate.event(e);
+        return;
+      }
+      if (!"progress".equals(e.get("type"))) {
         return;
       }
       estimate.event(e);
-      boolean changed = !e.get("phase").equals(phase);
-      phase = (String) e.get("phase");
+      boolean raced = e.containsKey("variant") && num(e.get("variant")) > 0;
+      boolean changed = !raced && !e.get("phase").equals(phase);
+      if (!raced) {
+        phase = (String) e.get("phase");
+      }
       if (changed || now() - lastDraw > (live ? 0.5 : 10.0)) {
         draw(changed || !live);
       }

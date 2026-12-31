@@ -396,6 +396,12 @@ public final class Router {
 
   private static RoutingResult routeBoard(Board board, Args a, Set<String> apart) {
     long t0 = System.nanoTime();
+    if (a.events != null) {
+      Map<String, Object> e = new LinkedHashMap<>(); // (one run is several routings: the estimate of the time left starts anew with each)
+      e.put("type", "stage");
+      e.put("stage", a.alone ? "pairs" : "nets");
+      a.events.send(e);
+    }
     final Board given = board; // (as read: every pour, also those the routing does not count on)
     Options options = a.options != null ? a.options : new Options();
     Integer workers = a.workers;

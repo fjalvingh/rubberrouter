@@ -21,6 +21,7 @@ import to.etc.rr.io.Dsn;
  * {"type": "status", "compiled": bool, "message": str, "warning": str}   kernel check
  * {"type": "note", "text": str}                                           rules in use, planes skipped, ...
  * {"type": "board", "design": Design}                                     the board as it will be routed
+ * {"type": "stage", "stage": "pairs" or "nets"}                           a routing starts: the pairs alone, or the board
  * {"type": "progress", "pass", "variant", "phase", "done", "total"}       and, for the estimate of the time left
  *                                                                         (ProgressEstimate): "round", "quiet",
  *                                                                         "most" with rip-up; "complete" with finished
