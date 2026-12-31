@@ -136,6 +136,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.mitreLimit` | 1.1 | knob | [map](map/index.md#we-mitrelimit) |
 | `we.neckShut` | on | default | [widths](widths/index.md#we-neckshut) |
 | `we.neg.longFirst` | off | out | [routing](routing/index.md#we-neg-longfirst) |
+| `we.neg.onePlan` | on | default | [routing](routing/index.md#we-neg-oneplan) |
 | `we.neg.stall` | 8 | default | [routing](routing/index.md#we-neg-stall) |
 | `we.negLog` | off | tool | [tools](tools/index.md#we-neglog) |
 | `we.oldText` | off | out | [pads](pads/index.md#we-oldtext) |

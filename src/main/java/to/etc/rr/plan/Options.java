@@ -153,6 +153,12 @@ public final class Options {
   public boolean pairsShorten = Boolean.getBoolean("we.pairs.shorten");
 
   /**
+   * T101, the default since 2026-12-31 ({@code -Dwe.neg.onePlan=false} without): in the negotiation a connection gets
+   * one plan a round, and its next plan in the next round ({@code Paths.ONE_PLAN}).
+   */
+  public boolean onePlan = Paths.ONE_PLAN;
+
+  /**
    * T68 ({@code -Dwe.pairs.cleanup}, the default since 2026-12-30, the user; {@code =false} is the way back): once the pairs are laid, each one that was given a
    * neck is laid once more by itself, the others standing, without the neck; kept if it is laid so and is
    * no worse. A neck is given a pair, or a pair in its way, when one could not be laid at a part, and then
@@ -294,6 +300,7 @@ public final class Options {
     o.pairsStop = pairsStop;
     o.pairsOthers = pairsOthers;
     o.pairsShorten = pairsShorten;
+    o.onePlan = onePlan;
     o.pairsCleanup = pairsCleanup;
     o.pairsNeckNeeded = pairsNeckNeeded;
     o.pairsTurnNeeded = pairsTurnNeeded;

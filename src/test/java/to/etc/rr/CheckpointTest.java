@@ -119,6 +119,65 @@ class CheckpointTest {
   }
 
   /**
+   * With one plan a round ({@link Options#onePlan}) the negotiation carries more from round to round: for a connection
+   * whose plan was refused, the via points struck, so that its next plan is another. A run stopped and gone on has them
+   * from its checkpoint, and ends as the run that was not stopped.
+   */
+  @Test
+  @Tag("slow")
+  void aRunWithOnePlanARoundStoppedAndGoneOnEndsAsTheRunNotStopped(@TempDir Path tmp) throws Exception {
+    Board board = Dsn.readDsn("boards/rp2040-devboard.dsn").board;
+    Router.Args all = args(board);
+    all.options.onePlan = true;
+    RoutingResult whole = Router.routeBoard(board, all);
+    Path dir = tmp.resolve("ck");
+    Parallel.StopFlag stop = Parallel.stopFlag();
+    Router.Args first = args(board);
+    first.options.onePlan = true;
+    first.checkpoints = new Checkpoint.Run(dir, 2, null, true, "portfolio=2\nonePlan\n", "board rp2040-devboard");
+    first.stop(stop);
+    first.events(
+        e -> {
+          if (e.get("round") instanceof Integer r && r >= 6) {
+            stop.set();
+          }
+        });
+    assertThrows(RuntimeException.class, () -> Router.routeBoard(board, first));
+    Router.Args then = args(board);
+    then.options.onePlan = true;
+    then.checkpoints = Checkpoint.Run.goOn(dir, 2, "portfolio=2\nonePlan\n", "board rp2040-devboard");
+    RoutingResult goneOn = Router.routeBoard(board, then);
+    assertTrue(
+        goneOn.stats.race.stream().anyMatch(r -> r.stages().stream().anyMatch(s -> s.startsWith("went on from the checkpoint at round "))),
+        "a variant went on from its checkpoint");
+    assertSame(whole, goneOn);
+    // (and the rule does act on this board: without it the routing is another)
+    Router.Args without = args(board);
+    without.options.onePlan = false;
+    RoutingResult plain = Router.routeBoard(board, without);
+    assertTrue(differ(plain, whole), "the rule changes this board's routing");
+  }
+
+  private static boolean differ(RoutingResult a, RoutingResult b) {
+    Map<Integer, List<double[]>> pa = traces(a);
+    Map<Integer, List<double[]>> pb = traces(b);
+    if (!pa.keySet().equals(pb.keySet())) {
+      return true;
+    }
+    for (int w : pa.keySet()) {
+      if (pa.get(w).size() != pb.get(w).size()) {
+        return true;
+      }
+      for (int i = 0; i < pa.get(w).size(); i++) {
+        if (!java.util.Arrays.equals(pa.get(w).get(i), pb.get(w).get(i))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
    * The checkpoints kept from where the repairs begin ({@link Checkpoint.Run#keepRepair}): one a
    * variant, beside the run's own. A run that goes on from them makes only the repairs after the
    * drawing and what follows, and ends as the run that wrote them.

@@ -353,10 +353,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
 
-- **What:** T93's mend in the negotiation's searches too (`-Dwe.gateOnce=all`). By itself it ends a negotiation worse, so with it the rule: one plan a round, the next plan in the next round (`-Dwe.neg.onePlan=true`).
-- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on 54652e4, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the rule alone level too (-0.32, SE 0.73; KiCad 16 for 22); the perturbed bench level, no violation. On 54652e4 the full mend with the rule level too: +0.77 a variant, SE 0.72, KiCad 23 for 21; ten seeds on two bases, no difference shown.
-- **Next:** the whole check on 54652e4 passed (627 tests, 2026-12-31). The user's decision (`rr-helper` asks it): default, a candidate that stays off, or left on its branch. T91 on top.
-- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7d to H7i.
+- **What:** T93's mend in every search (`we.gateOnce`; `=hard` is T93's step alone). In the negotiation the mend by itself ends worse, so with it the rule: one plan a round, the next plan in the next round (`we.neg.onePlan`).
+- **Now:** both are the default since 2026-12-31 (the user: a fix of clearly incorrect behaviour always goes in, `decisions.md`). Level on the perturbed bench and on five whole mainboards (KiCad 15 open for 23); the routing's work takes no more time. The session `rr-helper` has it.
+- **Next:** why the mend does not gain what was hoped: the negotiation ends with far fewer gaps over-full, the settling then comes to the same count either way, and on the bench the repairs give back what was left (findings H7u, H7v). What stays open after the settling is the thing to look at. The mainboard's heap at its limit (H7w, with T72). T91 on top.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7m to H7w; the journal, 2026-12-31, 15:45.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
 - **What:** km11g-small's J1-AC2 (GND; J1-BC2 at times) is cut off from the pour by traces in some runs, whatever is changed: KiCad counts it open, and the router's own report names it ("cut off")

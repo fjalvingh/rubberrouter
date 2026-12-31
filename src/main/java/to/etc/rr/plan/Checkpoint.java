@@ -189,6 +189,14 @@ public final class Checkpoint {
     String judgedNote;
     Map<Integer, Integer> squeezing;
     int squeezedRips;
+
+    /**
+     * With one plan a round ({@code Options.onePlan}): by wire, the via points of the plans refused for a connection
+     * still open, and how many plans that were. Null in a checkpoint written before these were kept.
+     */
+    Map<Integer, List<double[]>> struckOf;
+
+    Map<Integer, Integer> refusedOf;
   }
 
   /**
