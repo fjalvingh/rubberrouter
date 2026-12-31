@@ -25,8 +25,8 @@ Each is judged by runs on the old boards and the new.
 ### T72. The time of a mainboard run, held under its limit
 
 - **What:** the limits (the user, 2026-12-30, `decisions.md`): one variant by itself on pere 60 minutes, a run in a set of five on chatelet 2:20. `main` with T68: 51:03 and 2:01; before it 43:37 and 1:42.
-- **Now, the pairs' stage** (branch `t72-pairs`, `../rr-t72`; each step gives the same session byte for byte): the clean-up laid one pair again some twelve times and prepared the whole board each time. Mended: what the standing laying shuts in, once; the vias to the planes (far ones not asked, the tree kept); the pads' exits; the via grid by rows.
-- **Next:** the union of the grown copper, the most of a map; then one whole check of the set and `main`. After that a repair round, which legalises and draws the whole board for a few moved wires (rounds 4 to 8 are 20 % of a variant for about 20 wires); the passes after the last repair; what a find tries for a via; the wires' nets as an array.
+- **Now:** each step gives the same session byte for byte. The first set is in `main` (54652e4): the pairs' stage in half the time. The second (branch `t72-pairs`, `../rr-t72`, the whole check passed) waits for the user's word: a lone variant on chatelet 1:19:05 before T72, 1:05:00 in `main`, 58:43 with three of its four steps.
+- **Next:** merge the second set. What is left was looked at and is small (the counts of the planes in the last passes, about half a minute a run) or gave nothing (`tried.md`): then T72 rests until a baseline goes over a limit.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-29, 17:15 to 18:33 and 22:36, and 2026-12-30, 11:20, 18:40 and 21:15; the earlier text in `done.md`.
 
 ### T68. The laying of the pairs: chance and detours
