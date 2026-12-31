@@ -320,11 +320,13 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
   the board's own check, or the kinds counted from the board less the bare board's places); why the bench's run has 22 such lines where the comparison's has 16 (the teardrops?).
 - **See:** `~/git/routing/rr-1/runs/freerouting/mask-bridge/finding.md` (the six places measured); `runs/day26/defaults/kicad/ulx3s/kicad/drc.json`.
 
-### T89. The documentation's pictures of pairs, drawn again
+### T89. The documentation's pictures, all drawn again
 
-- **What:** the mainboard's pictures show pairs whose traces run past their vias, as they were laid until 2026-12-27 (`we.pairs.viaEnd`, the default since; mended).
-- **Next:** from the first whole mainboard at the defaults with it: `pcie-pairs.svg`, `eth-pairs.svg`, and the mainboard's of `docs/examples/`.
-- **See:** `20-days-from-2026-12-26.md`, "a pair's trace ran past its via"; the commands: `tools/pictures/README.md`.
+- **What:** every picture of a routed board is replaced by a new one the next time its board is routed with the router as it then is (the user, 2026-12-31; no hurry). The present ones are of older states: pairs whose traces run past
+  their vias (until 2026-12-27), high meanders (until 2026-12-31), the Ethernet pairs from before T68.
+- **Next:** the mainboard's from the baseline that holds T51 and T101: `pcie-pairs.svg`, `eth-pairs.svg`, `mainboard.svg`, `mainboard-eth.svg`, `mainboard-pcie.svg`, and `sw-meander-round.svg` where the pairs' page uses it. The other boards' when they are routed whole.
+  Pictures of a switch's before and after stay as they are, but for a before that is no longer named as one. Then tell the user: the site is rebuilt by them.
+- **See:** the commands: `tools/pictures/README.md`; `20-days-from-2026-12-26.md`, "a pair's trace ran past its via".
 
 ### T90. The search's loop in Rust, measured against the Java
 
