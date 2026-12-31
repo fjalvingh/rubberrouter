@@ -114,10 +114,8 @@ Each is judged by runs on the old boards and the new.
 ### T57. The smaller hazards, as they are met
 
 - one gate-is-over rule for `Kernel`, `TopoState.fits` and `overflow` (C11);
-- `TopoState.insert` checks what it is given (C12);
-- the relax memo's missing dependency (C14);
-- the checkpoint's hand-mirrored locals (C16);
-- a keepout dropped because its box matches a rule area's (C18).
+- the checkpoint's hand-mirrored locals (C16).
+- **Now:** C12, C14 and C18 are mended (2026-12-31, branch `t54-gaps`, waits to be merged).
 
 ### T58. A pass that spreads traces into free room
 

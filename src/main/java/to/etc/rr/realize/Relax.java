@@ -1700,6 +1700,31 @@ public final class Relax {
       return null;
     }
 
+    /** The margin at both ends of each gate ({@link #marginAt}); null where the wires keep the whole one everywhere. */
+    private double[] margins(int[] gates) {
+      if (open == 0.0) {
+        return null;
+      }
+      double[] out = new double[2 * gates.length];
+      for (int i = 0; i < out.length; i++) {
+        out[i] = marginAt(pmap.edgeV[2 * gates[i / 2] + i % 2]);
+      }
+      return out;
+    }
+
+    /**
+     * Whether the margins a wire's discs were made with hold still. A gate the wire does not cross, but which
+     * ends at a vertex it passes, changes them as wires come and go on it (review 3, C14).
+     */
+    private boolean sameMargins(Kept had) {
+      for (int i = 0; had.margins != null && i < had.margins.length; i++) {
+        if (marginAt(pmap.edgeV[2 * had.gates[i / 2] + i % 2]) != had.margins[i]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
     Map<Integer, List<double[]>> relax(Report report) {
       // A wire's discs, and its trace pulled against them, follow from the wires on its own gates
       // and from the map. Relaxation is run many times over a layer in which little has changed
@@ -1714,12 +1739,12 @@ public final class Relax {
         int w = entry.getKey();
         List<Step> steps = entry.getValue();
         Kept had = memo.get(w);
-        if (had == null || had.stale(stamp, changed)) {
+        if (had == null || had.stale(stamp, changed) || !sameMargins(had)) {
           int[] gates = new int[steps.size()];
           for (int i = 0; i < gates.length; i++) {
             gates[i] = steps.get(i).edge();
           }
-          had = new Kept(state.epoch, pmap.changes, gates, sleeve(w));
+          had = new Kept(state.epoch, pmap.changes, gates, margins(gates), sleeve(w));
           memo.put(w, had);
         }
         fresh.put(w, had);
@@ -1860,13 +1885,15 @@ public final class Relax {
     final long epoch;
     final long changes;
     final int[] gates;
+    final double[] margins;
     final List<Disc> discs;
     final Map<List<Cut>, Pulled> pulled = new HashMap<>();
 
-    Kept(long epoch, long changes, int[] gates, List<Disc> discs) {
+    Kept(long epoch, long changes, int[] gates, double[] margins, List<Disc> discs) {
       this.epoch = epoch;
       this.changes = changes;
       this.gates = gates;
+      this.margins = margins;
       this.discs = discs;
     }
 
@@ -1893,7 +1920,8 @@ public final class Relax {
   /**
    * What {@link #relax} keeps from one run to the next, per wire: (the state's and the map's count
    * of changes when it was worked out, the wire's gates, its discs, its first pull by the discs the
-   * repair has added). A wire's entry holds while no wire has come or gone on any of its gates and
+   * repair has added). A wire's entry holds while no wire has come or gone on any of its gates, the
+   * margins at their ends are what they were ({@code sameMargins}) and
    * the map has not changed at any of them (a via made, moved, woken or taken out changes the edges
    * round it, and the wires that pass a via cross those). Emptied when the rules have changed.
    */
