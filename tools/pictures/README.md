@@ -29,7 +29,7 @@ To run one (the jar is built for Java 25):
 
 ```
 J=~/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin
-JAR=build/libs/rr-0.1.0-all.jar
+JAR=build/libs/rr-0.2.0-all.jar
 mkdir -p /tmp/pics && $J/javac -cp $JAR -d /tmp/pics tools/pictures/*.java
 $J/java -cp $JAR:/tmp/pics MapPicture docs/routing-explained/map.svg
 ```
@@ -38,7 +38,7 @@ $J/java -cp $JAR:/tmp/pics MapPicture docs/routing-explained/map.svg
 
 The pictures of `docs/examples/` are drawn by `BoardPicture` from a board (DSN) and what the router made of it (SES): a
 whole board, a part with some mm round it, or an area in mm (the DSN's coordinates). They are kept small: the mainboard
-is 700 kB. The runs of 2026-12-19, with that day's defaults: km11g-big from the bench (pico-vga from the bench's run of 2026-12-22), ulx3s seed 3 (the best of five), the mainboard seed 0, all with `-Dwe.ses.arcs=true`, which `BoardPicture` draws as true arcs.
+is 700 kB. The runs of 2026-12-31, release 0.2.0's routing: km11g-big, pico-vga and ulx3s from the bench, the mainboard seed 2 of the baseline.
 
 `BoardPicture --zones board.dsn routed.ses out.svg ...` draws the zones too (off unless asked for; no picture of `docs/` is
 drawn with it): each layer's under the traces, faint in the layer's colour, open round every pad, trace and via of
@@ -71,3 +71,9 @@ edge in both. The boards are km11g-big's, placed on 2026-12-27 with its chips in
 python3 tools/pictures/placement_picture.py 1-unplaced/km11g-big.kicad_pcb 2-placed/km11g-big.kicad_pcb \
     docs/using/placing/placing-before.svg docs/using/placing/placing-after.svg
 ```
+
+## The windows
+
+`windows.py` draws the plugin's windows offscreen (`xvfb-run`), the notes of a routed board or the routing of one; how it is called stands at
+its head. The router's window: `rr --self-test boards/km11g-small.dsn --live-shot live.png --live-after 7 --screenshot done.png`, with the KiCad files
+beside the DSN; it leaves the settings' tabs as `done_settings1.png` to `5` (cut off below the last field).

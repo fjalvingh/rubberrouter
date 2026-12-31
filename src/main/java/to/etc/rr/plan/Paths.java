@@ -74,6 +74,12 @@ public final class Paths {
     /** With {@link #hardCap}: the searches take no way that crosses a gate twice within a piece ({@code Search.GATE_ONCE}). */
     public boolean gateOnce = Search.GATE_ONCE;
 
+    /** With {@link #gateOnce}: also in the finds that may overfill a gate ({@code Search.GATE_ONCE_ALL}). */
+    public boolean gateOnceAll = Search.GATE_ONCE_ALL;
+
+    /** The most plans {@link Paths#place} tries (0: {@code CostParams.viaTries}); {@link Paths#ONE_PLAN}. */
+    public int tries;
+
     public How copy() {
       How h = new How();
       h.maxVias = maxVias;
@@ -86,6 +92,8 @@ public final class Paths {
       h.mode = mode;
       h.hardCap = hardCap;
       h.gateOnce = gateOnce;
+      h.gateOnceAll = gateOnceAll;
+      h.tries = tries;
       h.congestion = congestion;
       return h;
     }
@@ -951,9 +959,11 @@ public final class Paths {
    */
   public static boolean place(Context ctx, Connection conn, Plan path, How how) {
     how = how.copy();
-    List<double[]> struck = new ArrayList<>();
+    List<double[]> struck = new ArrayList<>(how.struck); // (empty, but for a connection the negotiation's rule hands the earlier rounds' to)
+    ctx.lastStruck = struck;
+    final int tries = how.tries > 0 ? how.tries : ctx.params.viaTries;
     String kind = PLACE_LOG ? (ctx.board.rules.netVia.containsKey(conn.netId) ? "own via" : "plain") : null;
-    for (int i = 0; i < ctx.params.viaTries; i++) {
+    for (int i = 0; i < tries; i++) {
       if (path == null) {
         if (PLACE_LOG) {
           placed(kind + ": given up, no plan at try " + (i + 1));
@@ -1003,7 +1013,7 @@ public final class Paths {
       path = find(ctx, conn, again);
     }
     if (PLACE_LOG) {
-      placed(kind + ": given up after " + ctx.params.viaTries + " plans");
+      placed(kind + ": given up after " + tries + " plans");
     }
     return false;
   }
@@ -1062,6 +1072,7 @@ public final class Paths {
         .mode(how.mode)
         .hardCap(how.hardCap)
         .gateOnce(how.gateOnce)
+        .gateOnceAll(onceAll(ctx, how))
         .congestion(how.congestion);
   }
 
@@ -1111,7 +1122,7 @@ public final class Paths {
                 search(ctx, conn, goal, how).penalty(penalty.get(layer.index)).bound(how.bound));
       }
       fromPad.put(layer.index, f);
-      reached.put(layer.index, new Reached(changes > 0 ? led(f.reach(), how) : null, null, Map.of()));
+      reached.put(layer.index, new Reached(changes > 0 ? led(ctx, f.reach(), how) : null, null, Map.of()));
       Route r = f.route();
       if (r != null && (best == null || r.cost < best.cost())) {
         best = new Best(r.cost, 0, layer.index, r);
@@ -1213,7 +1224,7 @@ public final class Paths {
                 .bound(limit)
                 .penalty(penalty.get(layer.index));
         Search.Found f = Search.search(layer.pmap, layer.state, null, conn.dst, o);
-        reached.put(layer.index, new Reached(hop < changes ? led(f.reach(), how) : null, seeds, padLayer));
+        reached.put(layer.index, new Reached(hop < changes ? led(ctx, f.reach(), how) : null, seeds, padLayer));
         Route r = f.route();
         if (r != null && (best == null || r.cost < best.cost())) {
           best = new Best(r.cost, hop, layer.index, r);
@@ -1227,11 +1238,35 @@ public final class Paths {
   }
 
   /**
+   * T101, the default since 2026-12-31 ({@code -Dwe.neg.onePlan=false} without): in the negotiation a connection gets
+   * one plan a round. When that
+   * plan is refused (a via of it does not fit), the connection stays open for the round, and in the next round it takes
+   * its next plan, not the same one again: the via points struck are kept for it until it is laid, no plan is left or
+   * {@code CostParams.viaTries} plans were refused (then it begins anew). So the plans {@link #place} tries in one round
+   * elsewhere are spread over as many rounds. A second and third plan laid in the same round have two to three times
+   * the vias of a first and are taken out again by the next round nine times in ten, and with {@code
+   * Search.GATE_ONCE_ALL}, which finds them every time, the negotiation ends with twice the gates over-full. Not in the
+   * pairs laid alone first ({@code CostParams.alone}): few connections with room round them, whose first plan is often
+   * refused (the large test board laid 7 of its 9 pairs with it there). Not in the negotiation of a repair either,
+   * which has few connections to lay and five rounds for them.
+   */
+  public static final boolean ONE_PLAN = !"false".equals(System.getProperty("we.neg.onePlan"));
+
+  /**
    * What a search reached, as the search of the next layer may start from it: with {@link How#gateOnce}, in a find
    * that keeps to capacity, without a seed's own triangles ({@link Search.Reach#led}).
    */
-  private static Search.Reach led(Search.Reach seen, How how) {
-    return seen != null && how.gateOnce && how.hardCap ? seen.led() : seen;
+  private static Search.Reach led(Context ctx, Search.Reach seen, How how) {
+    return seen != null && how.gateOnce && (how.hardCap || onceAll(ctx, how)) ? seen.led() : seen;
+  }
+
+  /**
+   * Whether a find that may overfill a gate keeps to one crossing of a gate too ({@code Search.GATE_ONCE_ALL}; {@code
+   * how} null: as the switch says). In every negotiation, a repair's too, though that one runs without {@link
+   * #ONE_PLAN}: a search does not go by a way that cannot be put in anywhere.
+   */
+  static boolean onceAll(Context ctx, How how) {
+    return how == null ? Search.GATE_ONCE_ALL : how.gateOnceAll;
   }
 
   /** The plan that ends with {@code best}, read back change of layer by change of layer; null if a way crosses a gate twice. */

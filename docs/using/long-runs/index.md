@@ -37,8 +37,7 @@ three.
 ## Memory
 
 On a large board each variant routing at once takes about **2 GB of heap**. The four-layer mainboard (3400 pads,
-1243 connections) routes with `--heat 4` under `-Xmx8g` in about 3 h 45 min, or with `--workers 8 --heat 8`
-under `-Xmx16g` in about half that. Set the heap with `RR_OPTS=-Xmx16g` for the start script, `-Xmx16g` for
+1245 connections) routes with `--workers 8 --heat 8` under `-Xmx10g` in about two hours. Set the heap with `RR_OPTS=-Xmx16g` for the start script, `-Xmx16g` for
 `java -jar`, or **Memory** in the plugin.
 
 When the memory runs out the run ends with the error. Give it more, or route fewer variants at once (`--heat 2`).

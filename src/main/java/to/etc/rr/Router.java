@@ -4375,10 +4375,12 @@ public final class Router {
       if (negotiates) {
         ctx.repairViolators = repairKnows(ctx) ? violators : null;
         ctx.repairOldOpen = openAtDrawn;
+        ctx.repairing = true;
         try {
           Ripup.negotiate(ctx, ctx.rounds + Integer.parseInt(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds())));
           negotiationLost |= !ctx.negotiationGained;
         } finally {
+          ctx.repairing = false;
           ctx.repairViolators = null;
           ctx.repairOldOpen = null;
         }

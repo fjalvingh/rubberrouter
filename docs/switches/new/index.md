@@ -19,13 +19,14 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.pairs.tune.low`](../routing/index.md#we-pairs-tune-low) | on | default | A pair's meander has low and long bumps and stands where the two lengths come apart, not one high bump on the first stretch with room. |
+| [`we.neg.onePlan`](../routing/index.md#we-neg-oneplan) | on | default | In the negotiation a connection gets one plan a round, and its next plan in the next round. It came with [`gateOnce`](../routing/index.md#we-gateonce) for every search, the negotiation's too (`-Dwe.gateOnce=hard` is the day before's). |
 
 ## 2026-12-30
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.pairs.fanTurn`](../routing/index.md#we-pairs-fanturn) | on | default | A pair may come out of its pins before a wall where it can turn off at once: into the space between a connector's two rows. |
-| [`we.gateOnce`](../routing/index.md#we-gateonce) | on | default | A search that lays a route to stay takes no way that crosses one gap twice: such a way cannot be laid, and the search ended with nothing for it. |
+| [`we.gateOnce`](../routing/index.md#we-gateonce) | on | default | A search takes no way that crosses one gap twice: such a way cannot be laid, and the search ended with nothing for it. First for the searches that lay a route to stay; since 2026-12-31 for those of the negotiation too. |
 
 ## 2026-12-29
 

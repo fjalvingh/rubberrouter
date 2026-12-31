@@ -232,6 +232,9 @@ public final class Search {
     /** With {@link #hardCap}: no way that crosses a gate twice within a piece ({@link Search#GATE_ONCE}). */
     public boolean gateOnce = GATE_ONCE;
 
+    /** With {@link #gateOnce}: also in a search that may overfill a gate ({@link Search#GATE_ONCE_ALL}). */
+    public boolean gateOnceAll = GATE_ONCE_ALL;
+
     /** The load the wire puts on a gate (1 for a base-width trace). */
     public double weight = 1.0;
 
@@ -287,6 +290,11 @@ public final class Search {
 
     public Options gateOnce(boolean g) {
       gateOnce = g;
+      return this;
+    }
+
+    public Options gateOnceAll(boolean g) {
+      gateOnceAll = g;
       return this;
     }
 
@@ -392,15 +400,22 @@ public final class Search {
   }
 
   /**
-   * T93, the default since 2026-12-30 ({@code -Dwe.gateOnce=false} goes back): a search that keeps to capacity, the kind
-   * that lays a route to stay, takes no way that crosses a gate twice within a piece (in through a gate on one side of a
-   * wire, round the pad the wire ends on, and out through the same gate on its other side). Such a way cannot be put in:
-   * {@link #read} gives nothing for it, so the search ended with no route though there was one, and a search of the
-   * next layer started from places that no route could be led to. {@code Paths.find} then also leaves a seed's own
-   * triangle out of what such a search reached. Not in the negotiation's searches, which may overfill a gate: there the
-   * same mend makes the negotiation end worse (T101).
+   * T93, the default since 2026-12-30 ({@code -Dwe.gateOnce=false} goes back): a search takes no way that crosses a
+   * gate twice within a piece (in through a gate on one side of a wire, round the pad the wire ends on, and out through
+   * the same gate on its other side). Such a way cannot be put in: {@link #read} gives nothing for it, so the search
+   * ended with no route though there was one, and a search of the next layer started from places that no route could
+   * be led to. {@code Paths.find} then also leaves a seed's own triangle out of what such a search reached.
    */
   public static final boolean GATE_ONCE = !"false".equals(System.getProperty("we.gateOnce"));
+
+  /**
+   * T101, the default since 2026-12-31 ({@code -Dwe.gateOnce=hard} goes back to the searches that keep to capacity
+   * alone, as it was from 2026-12-30): {@link #GATE_ONCE} in every search, those that may overfill a gate too (the
+   * negotiation's), so that nothing a search reaches lies behind a way that cannot be put in. By itself it makes the
+   * negotiation end with more gates over-full (a connection whose plan is refused then gets a second and a third in
+   * the same round); {@code Paths.ONE_PLAN} goes with it.
+   */
+  public static final boolean GATE_ONCE_ALL = GATE_ONCE && !"hard".equals(System.getProperty("we.gateOnce"));
 
   /**
    * The default since 2026-12-23 ({@code -Dwe.x.catchUp=false} without; review of 2026-12-06, T5): a route read back from an
@@ -607,7 +622,7 @@ public final class Search {
     q.dstPad = dstPad;
     q.srcPad = start.size() == 1 && seeds.tris().length == 0 ? start.keySet().iterator().next() : -1;
     q.relaxed = relaxed;
-    q.noTwice = o.gateOnce && o.hardCap && !relaxed;
+    q.noTwice = o.gateOnce && (o.hardCap || o.gateOnceAll) && !relaxed;
     q.pres = o.congestion ? params.presFac : 0.0;
     q.useHist = o.congestion;
     q.crossPen = params.crossPenalty;

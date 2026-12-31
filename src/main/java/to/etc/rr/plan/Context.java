@@ -192,6 +192,9 @@ public final class Context {
    */
   public java.util.Set<Integer> repairOldOpen;
 
+  /** While the negotiation of a design-rule repair runs ({@code Router}, "design-rule repair"): no {@code Options.onePlan} there. */
+  public boolean repairing;
+
   /**
    * Whether the last negotiation ({@code Ripup.negotiate}) ended with a better state than it began
    * with; false: it went back to where it began. Read at once by the repair that called it, which
@@ -1441,6 +1444,9 @@ public final class Context {
 
   /** Where refused commits are noted while a diagnosis asks (null: nobody asks). */
   public List<Refusal> refusals;
+
+  /** The via points {@code Paths.place} had struck when it last ended ({@code Paths.ONE_PLAN} hands them on). */
+  public List<double[]> lastStruck = List.of();
 
   /** Routes the connection on one layer as the search found it. */
   public boolean commit(Connection conn, Route how) {

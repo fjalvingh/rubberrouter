@@ -1,7 +1,7 @@
 # RubberRouter (`rr`): notes for continuing work
 
 RubberRouter, `rr` for short, is a topological PCB autorouter in Java (package `to.etc.rr`, program `rr`, jar
-`build/libs/rr-0.1.0-all.jar`, environment `RR_OPTS`, `RR_WORKERS`, `RR_CHECK_UNDO`). It began as a port of the
+`build/libs/rr-0.2.0-all.jar`, environment `RR_OPTS`, `RR_WORKERS`, `RR_CHECK_UNDO`). It began as a port of the
 Python WeaveEngine (`../WeaveEngine`), whose name it carried until 2026-12-03; the journal still says WeaveEngine.
 The `-Dwe.*` switches keep their prefix, and the SES and DSN files still say `host_cad weaveengine`. **Jars built
 before the rename (all of `build/eval-2026-11-17/`) have the classes as `to.etc.weaveengine.*`; the scripts there
@@ -73,7 +73,7 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The order of work** (the user, 2026-12-24 to 30): T60, then T69, T18, T53 to T58 (T72's two sets, T68 and T93 are in `main`; T72 rests until a baseline goes over a time limit).
   The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way:** T101 with the session `rr-helper`; T53's runs with fewer variants (chatelet). The mainboard's baseline is that of 2026-12-31 (54652e4, `../rr-room/runs/base-54652e4`; `notes/state.md`); the next holds T51's low meanders (the default since 2026-12-31) and T101.
+- **Under way:** T106 (a wide trace beside a pad it ends on; branch `t106-owncount`, goes in after release 0.2.0), T69's and T92's five mainboards (chatelet), T72's heap; T107 with the session `rr-helper`. The mainboard's baseline is that of 2026-12-31 with T51 and T101 (`chatelet:rr-t101/runs/five`; `notes/state.md`).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone (pere 32 GB since 2026-12-30, 09:30). `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.

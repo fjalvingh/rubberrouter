@@ -68,10 +68,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T106. A gap counted full for a trace that ends at its edge
 
-- **What:** the router counts a trace that lies beside a pad of its own net as if it kept its clearance from it; at a via of its net it does not (`TopoState.tally`). On cm5io five of the twelve pairs not laid stop at one gap for that.
-- **Now:** proved (2026-12-31): counted without that clearance, three pairs go through the gap where two did. Still 20 of 32 pairs, others: the module's rows have no room for all of them. The trial is on branch `t106-owncount`, with a fixed amount.
-- **Next:** the right amount (the clearance of the trace itself; the search has to count the same way), then a switch; the bench, perturbed runs and the mainboard, as it counts every gap of every board. Until it is in, the text beside a pair's picture says that the router counts too much there.
-- **See:** the journal, 2026-12-31, 16:00; `rr-t106/runs/cm`.
+- **What:** the router counted a wide trace beside a pad it ends on as if it kept half its extra width from that pad; the drawing never does. On cm5io five of the twelve pairs not laid stopped at one gap for that.
+- **Now:** mended in the count, a via's room and the search (branch `t106-owncount`), with tests that fail without it. A real defect: it goes in (the user, 2026-12-31).
+- **Next:** the bench recorded anew, the whole check, five mainboards to see what it does there; a bad effect gets an item of its own.
+- **See:** the journal, 2026-12-31, 16:15.
 
 ### T18. Several traces in a gap that is exactly the rule
 
@@ -317,11 +317,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 ### T89. The documentation's pictures, all drawn again
 
-- **What:** every picture of a routed board is replaced by a new one the next time its board is routed with the router as it then is (the user, 2026-12-31; no hurry). The present ones are of older states: pairs whose traces run past
-  their vias (until 2026-12-27), high meanders (until 2026-12-31), the Ethernet pairs from before T68.
-- **Next:** the mainboard's from the baseline that holds T51 and T101: `pcie-pairs.svg`, `eth-pairs.svg`, `mainboard.svg`, `mainboard-eth.svg`, `mainboard-pcie.svg`, and `sw-meander-round.svg` where the pairs' page uses it. The other boards' when they are routed whole.
-  Pictures of a switch's before and after stay as they are, but for a before that is no longer named as one. Then tell the user: the site is rebuilt by them.
-- **See:** the commands: `tools/pictures/README.md`; `20-days-from-2026-12-26.md`, "a pair's trace ran past its via".
+- **What:** every picture of a routed board is replaced by a new one the next time its board is routed with the router as it then is (the user, 2026-12-31).
+- **Now:** done for release 0.2.0: the mainboard (seed 2 of the baseline), km11g-big, pico-vga, ulx3s, the router's window, its settings, the plugin's routing and notes windows. Pictures of a switch's before and after stay as they are.
+- **Next:** what is left: the comparison's (`docs/comparison/`, with its figures: all boards routed again by `tools/compare.sh`), `gnd-plane.png`, `placing-routed.svg`.
+- **See:** `tools/pictures/README.md`.
 
 ### T90. The search's loop in Rust, measured against the Java
 
@@ -353,10 +352,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
 
-- **What:** T93's mend in the negotiation's searches too (`-Dwe.gateOnce=all`). By itself it ends a negotiation worse, so with it the rule: one plan a round, the next plan in the next round (`-Dwe.neg.onePlan=true`).
-- **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on 54652e4, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the rule alone level too (-0.32, SE 0.73; KiCad 16 for 22); the perturbed bench level, no violation. On 54652e4 the full mend with the rule level too: +0.77 a variant, SE 0.72, KiCad 23 for 21; ten seeds on two bases, no difference shown.
-- **Next:** the whole check on 54652e4 passed (627 tests, 2026-12-31). The user's decision (`rr-helper` asks it): default, a candidate that stays off, or left on its branch. T91 on top.
-- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7d to H7i.
+- **What:** T93's mend in every search (`we.gateOnce`; `=hard` is T93's step alone). In the negotiation the mend by itself ends worse, so with it the rule: one plan a round, the next plan in the next round (`we.neg.onePlan`).
+- **Now:** both are the default since 2026-12-31 (the user: a fix of clearly incorrect behaviour always goes in, `decisions.md`). Level on the perturbed bench and on five whole mainboards (KiCad 15 open for 23); the routing's work takes no more time. The session `rr-helper` has it.
+- **Next:** why the mend does not gain what was hoped: the negotiation ends with far fewer gaps over-full, the settling then comes to the same count either way, and on the bench the repairs give back what was left (findings H7u, H7v). What stays open after the settling is the thing to look at. The mainboard's heap at its limit (H7w, with T72). T91 on top.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7m to H7w; the journal, 2026-12-31, 15:45.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
 - **What:** km11g-small's J1-AC2 (GND; J1-BC2 at times) is cut off from the pour by traces in some runs, whatever is changed: KiCad counts it open, and the router's own report names it ("cut off")

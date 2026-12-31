@@ -157,6 +157,20 @@ public final class Ripup {
       squeezedRips = from.squeezedRips;
     }
 
+    // T101 (Options.onePlan): the via points of the plans refused for a connection that is still open, and how many
+    // plans that were. Not in the pairs laid alone first, and not in a repair's negotiation (a few rounds for the few
+    // connections of a broken rule, the rest of the board at rest: there a connection needs its plans in the round it
+    // has; with the rule there km11g-big's repairs left three times the violations, which then cost their
+    // connections). The searches are the same in all of them (Paths.onceAll). Kept with the checkpoints (a checkpoint
+    // written before they were has none: empty).
+    final boolean onePlan = ctx.options.onePlan && !ctx.params.alone && !ctx.repairing;
+    final Map<Integer, List<double[]>> struckOf = new HashMap<>();
+    final Map<Integer, Integer> refusedOf = new HashMap<>();
+    if (from != null && from.struckOf != null) {
+      struckOf.putAll(from.struckOf);
+      refusedOf.putAll(from.refusedOf);
+    }
+
     for (int iteration = start; iteration < most0 + 1; iteration++) {
       // (not at the round it went on from: that checkpoint is there)
       if (maxRounds == null && (iteration != start || from == null) && Checkpoint.due(ctx)) {
@@ -173,6 +187,8 @@ public final class Ripup {
         here.judgedNote = judgedNote;
         here.squeezing = squeezing;
         here.squeezedRips = squeezedRips;
+        here.struckOf = struckOf;
+        here.refusedOf = refusedOf;
         Checkpoint.write(ctx, here);
       }
       Key k = key(ctx);
@@ -456,7 +472,31 @@ public final class Ripup {
           todo,
           (w, r) -> {
             Connection conn = ctx.conns.get(w);
-            if (!Paths.place(ctx, conn, r)) {
+            if (!onePlan) {
+              if (!Paths.place(ctx, conn, r)) {
+                conn.fails++;
+              }
+              return;
+            }
+            Paths.How one = new Paths.How();
+            one.tries = 1;
+            Plan plan = r;
+            List<double[]> was = struckOf.get(w);
+            if (was != null) { // (its plans of the rounds before were refused: the next one, without their via points)
+              one.struck = was;
+              plan = Paths.find(ctx, conn, one);
+            }
+            boolean in = Paths.place(ctx, conn, plan, one);
+            int n = in || plan == null || ctx.lastStruck.isEmpty() ? 0 : refusedOf.merge(w, 1, Integer::sum);
+            if (n == 0 || n >= ctx.params.viaTries) {
+              // Laid; or no plan left, or nothing struck; or as many plans refused as one round tries elsewhere: it
+              // begins anew (what was in the way of the first may have gone since).
+              struckOf.remove(w);
+              refusedOf.remove(w);
+            } else {
+              struckOf.put(w, new ArrayList<>(ctx.lastStruck));
+            }
+            if (!in) {
               conn.fails++;
             }
           });
