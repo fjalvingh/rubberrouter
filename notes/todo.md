@@ -292,9 +292,10 @@ Open, but the agreed order does not name them.
 
 ### T102. The notes show where a failed pair's trouble is
 
-- **What:** (the user, 2026-12-31) when the router stops with pairs not laid, the notes should show where each pair's trouble occurs, to help the user lay them by hand.
-- **Now:** such a note has its reason as text alone: no net, no pads, no place (`Notes.java`, from `RoutingResult.pairsFailed`, plain lines), so "Show on board" does nothing for it. The plugin goes round a note's places and pads already.
-- **Next:** per failed pair one note with both nets, the pads of its ends, the place of the first tight gap (or of the pads that lie too far apart), what is in the way by name, and what the user can do; the second note on the same pair goes. Perhaps later: the way it wanted, drawn on a user layer.
+- **What:** (the user, 2026-12-31) when the router stops with pairs not laid, the notes should show where each pair's trouble occurs, with a drawing, to help the user lay them by hand.
+- **Now:** built on branch `t102`: a note a pair with its net, pads, place, what to do and a picture; shown in the plugin, and on a page beside the session (`X.pairs.html`).
+- **Next:** the whole check, then the user's word for the merge; then a look inside the editor.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 10:10.
 
 ### T61. The plugin's loose ends
 

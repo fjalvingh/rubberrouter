@@ -157,6 +157,17 @@ STOPPED after the pairs were laid alone: 1 pair is not as asked. The session hol
     C1556-1 and pad C1555-1)
 ```
 
+The router also draws where the trouble is. For each pair not laid there is a picture: on the left the pair's pads and
+the way it wanted, on the right the place where it went wrong, drawn large. From the command line they are on one page
+beside the session, `board.pairs.html` for `board.ses`, which the log names; in KiCad the plugin's
+[window of notes](../kicad-plugin/index.md#the-notes) shows them, and takes you to the place on the board.
+
+![A pair that could not start at a ball grid: its two balls (green P, blue N) stand diagonally with a ball of another net in their way out, and no place near them for the two traces to meet.](pair-trouble.svg)
+
+A ring marks a gap with no room, a dashed white line the way the pair would have taken, a dashed line in the rings'
+colour two pads that the pair cannot reach side by side. The traces of other pairs that stand in the way are drawn
+bright and named, the rest faint.
+
 That is your cue: **lay that pair by hand** (or move a part), lock it together with the pairs the router laid,
 and route again. Locked pairs are kept as they are, and the router routes the rest round them. With
 `-Dwe.pairs.stop=false` it carries on instead, the pair routed as two loose nets, and the run counts as failed

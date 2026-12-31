@@ -148,7 +148,9 @@ public final class Diagnosis {
    * the way of (those come first among the blockers): it would have a place if they gave way.
    * {@code layer}, {@code x}, {@code y}: for a connection whose trace broke a rule ({@link
    * Cause#RULE}), where it broke it ({@code layer} the board's, as a {@link Tight}'s; -1: not
-   * known, or another cause).
+   * known, or another cause). {@code way}: the cheapest way there is for a connection, from pad to
+   * pad through the middle of each gate, each point the board's layer, x and y; a via is two points
+   * at one place (empty: there is none, or it was not asked for).
    */
   public record Open(
       int wire,
@@ -163,10 +165,15 @@ public final class Diagnosis {
       String note,
       int layer,
       double x,
-      double y) {
+      double y,
+      List<double[]> way) {
     public Open(
         int wire, int net, int src, int dst, Cause cause, List<Tight> tight, List<Blocker> blockers, double far, int free, String note) {
-      this(wire, net, src, dst, cause, tight, blockers, far, free, note, -1, Double.NaN, Double.NaN);
+      this(wire, net, src, dst, cause, tight, blockers, far, free, note, -1, Double.NaN, Double.NaN, List.of());
+    }
+
+    Open along(List<double[]> way) {
+      return new Open(wire, net, src, dst, cause, tight, blockers, far, free, note, layer, x, y, way);
     }
 
     public boolean planePad() {
@@ -226,11 +233,11 @@ public final class Diagnosis {
       boolean placed = v.at != null && v.layer >= 0 && v.layer < ctx.layers.size();
       return new Open(
           c.wireId, c.netId, c.src, c.dst, Cause.RULE, List.of(), with, Double.NaN, 0, rule,
-          placed ? ctx.layers.get(v.layer).index : -1, placed ? v.at[0] : Double.NaN, placed ? v.at[1] : Double.NaN);
+          placed ? ctx.layers.get(v.layer).index : -1, placed ? v.at[0] : Double.NaN, placed ? v.at[1] : Double.NaN, List.of());
     }
     Plan hard = Paths.find(ctx, c, Paths.how().hardCap(true));
     if (hard != null) {
-      return fits(ctx, c, hard, who);
+      return fits(ctx, c, hard, who).along(points(ctx, c, hard));
     }
     Cause cause = Cause.CHANNEL;
     Plan way = Paths.find(ctx, c);
@@ -291,7 +298,46 @@ public final class Diagnosis {
       }
     }
     return new Open(
-        c.wireId, c.netId, c.src, c.dst, cause, tight, List.copyOf(blockers), Double.NaN, 0, shut == null ? "" : shut.said());
+        c.wireId, c.netId, c.src, c.dst, cause, tight, List.copyOf(blockers), Double.NaN, 0, shut == null ? "" : shut.said())
+        .along(way == null ? List.of() : points(ctx, c, way));
+  }
+
+  /** A plan's way as points ({@link Open#way}), from the connection's first pad to its second. */
+  private static List<double[]> points(Context ctx, Connection c, Plan plan) {
+    List<double[]> out = new ArrayList<>();
+    for (int i = 0; i < plan.routes.size(); i++) {
+      Search.Route r = plan.routes.get(i);
+      Layer l = ctx.layers.get(r.layer);
+      double[] before = i == 0 || i > plan.joints.size() ? null : joint(ctx, plan.joints.get(i - 1));
+      if (before != null) {
+        out.add(new double[] {l.index, before[0], before[1]});
+      }
+      for (int e : r.gates()) {
+        out.add(new double[] {l.index, l.pmap.edgeMid[2 * e], l.pmap.edgeMid[2 * e + 1]});
+      }
+      double[] after = i >= plan.joints.size() ? null : joint(ctx, plan.joints.get(i));
+      if (after != null) {
+        out.add(new double[] {l.index, after[0], after[1]});
+      }
+    }
+    if (out.isEmpty()) {
+      return out;
+    }
+    double[] a = ctx.padCentre(c.src);
+    double[] b = ctx.padCentre(c.dst);
+    double[] p = out.get(0);
+    double[] q = out.get(out.size() - 1);
+    if (Geo.hypot(p[1] - b[0], p[2] - b[1]) + Geo.hypot(q[1] - a[0], q[2] - a[1])
+        < Geo.hypot(p[1] - a[0], p[2] - a[1]) + Geo.hypot(q[1] - b[0], q[2] - b[1])) { // (found from the other end)
+      java.util.Collections.reverse(out);
+    }
+    out.add(0, new double[] {out.get(0)[0], a[0], a[1]});
+    out.add(new double[] {out.get(out.size() - 1)[0], b[0], b[1]});
+    return out;
+  }
+
+  private static double[] joint(Context ctx, Plan.Joint j) {
+    return j.isVia() ? j.point() : ctx.padCentre(j.pad());
   }
 
   /**

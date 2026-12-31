@@ -21,6 +21,7 @@ import to.etc.rr.io.Design;
 import to.etc.rr.plan.Connection;
 import to.etc.rr.plan.Diagnosis;
 import to.etc.rr.plan.Pairs;
+import to.etc.rr.PairTrouble;
 import to.etc.rr.plan.Planes;
 import to.etc.rr.RoutingResult;
 
@@ -47,7 +48,9 @@ import to.etc.rr.RoutingResult;
  *       references, for a remark on a part), {@code cause} (for an
  *       open connection: why, in one word), {@code at} ({@code layer}, {@code x}, {@code y} in mm in
  *       the DSN's frame, where a place is known);
- *   <li>{@code title} (one line) and {@code text} (the router's whole explanation).
+ *   <li>{@code title} (one line) and {@code text} (the router's whole explanation);
+ *   <li>{@code picture}: for a differential pair not laid, where its trouble is, as the text of an SVG (its words drawn as
+ *       outlines, for a reader of SVG that knows no text). Without it there is nothing to draw.
  * </ul>
  */
 public final class Notes {
@@ -116,6 +119,41 @@ public final class Notes {
         StandardCharsets.UTF_8);
   }
 
+  /** Where the page of pictures goes: beside the notes, {@code .pairs.html} for their {@code .notes.json} (or other extension). */
+  public static Path pageBeside(Path notes) {
+    String name = notes.getFileName().toString();
+    String stem = name.endsWith(".notes.json") ? name.substring(0, name.length() - ".notes.json".length()) : Cli.rsplitDot(name);
+    return notes.resolveSibling(stem + ".pairs.html");
+  }
+
+  /**
+   * Writes the page that shows each pair not laid, with its picture (T102), for one who has no window of notes. Without such a pair no
+   * page is made; one that an earlier run left is written over, so that it does not speak of a routing that is gone. Returns whether
+   * there is something to look at.
+   */
+  static boolean writePage(Path file, String ses, RoutingResult result) throws IOException {
+    boolean any = result.pairTroubles.stream().anyMatch(t -> t.picture() != null);
+    if (!any && !Files.exists(file)) {
+      return false;
+    }
+    StringBuilder b = new StringBuilder();
+    b.append("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Pairs not laid</title>\n<style>")
+        .append("body{background:#14181a;color:#e8e4da;font-family:sans-serif;max-width:1180px;margin:2em auto;padding:0 1em;line-height:1.45}")
+        .append("svg{width:100%;height:auto}h2{margin-top:2.5em}</style></head><body>\n<h1>Differential pairs not laid</h1>\n<p>")
+        .append(html(Path.of(ses).getFileName().toString())).append(", ").append(html(OffsetDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))))
+        .append(any ? ". Left the whole way of each pair, right the place of its trouble." : ". Every pair was laid.").append("</p>\n");
+    for (PairTrouble t : result.pairTroubles) {
+      b.append("<h2>").append(html(t.pair().name())).append("</h2>\n<p>").append(html(sentence(t.said()))).append("</p>\n<p><b>")
+          .append(html(t.advice())).append("</b></p>\n").append(t.picture() == null ? "" : t.picture());
+    }
+    Files.writeString(file, b.append("</body></html>\n").toString(), StandardCharsets.UTF_8);
+    return any;
+  }
+
+  private static String html(String s) {
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+  }
+
   /** What the exit status says about the result. */
   static String said(int exit) {
     return switch (exit) {
@@ -169,8 +207,17 @@ public final class Notes {
         whyOf.put(o.wire(), o);
       }
     }
+    Set<String> pairNets = new java.util.HashSet<>(); // (of a pair not laid: its own note, below, says where and why)
+    for (PairTrouble t : result.pairTroubles) {
+      if (!t.net().isEmpty()) {
+        pairNets.add(t.net());
+      }
+    }
     for (int wire : result.unrouted) {
       Connection conn = result.connections.get(wire);
+      if (pairNets.contains(result.board.netNames.getOrDefault(conn.netId, ""))) {
+        continue;
+      }
       String net =
           names.getOrDefault(conn.netId, result.board.netNames.getOrDefault(conn.netId, String.valueOf(conn.netId)));
       String a = Cli.end(pads, conn.src);
@@ -295,13 +342,35 @@ public final class Notes {
     }
 
     // differential pairs
-    for (String line : result.pairsFailed) {
-      out.add(note("pair", "error", "", List.of(), "A differential pair is not as asked", line));
+    Set<String> told = new java.util.HashSet<>(); // (the pairs whose own note says it all)
+    for (PairTrouble t : result.pairTroubles) {
+      Map<String, Object> n =
+          note(
+              "pair",
+              "error",
+              names.getOrDefault(t.pair().p(), ""),
+              t.pads(),
+              t.pair().name() + ": not laid as a pair",
+              sentence(t.said()) + " " + t.advice());
+      at(n, result, t.layer(), t.x(), t.y());
+      if (t.picture() != null) {
+        n.put("picture", t.picture());
+      }
+      out.add(n);
+      told.add(t.pair().name());
+    }
+    if (result.pairTroubles.isEmpty()) {
+      for (String line : result.pairsFailed) {
+        out.add(note("pair", "error", "", List.of(), "A differential pair is not as asked", line));
+      }
     }
     for (String line : result.pairsShort) {
       out.add(note("pair", "warning", "", List.of(), "A differential pair too short to need coupling, routed as two nets", line));
     }
     for (Pairs.Report r : result.pairs) {
+      if (told.contains(r.pair().name())) {
+        continue;
+      }
       boolean fine = r.routed() && !r.over();
       out.add(
           note(

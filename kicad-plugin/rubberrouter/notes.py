@@ -10,12 +10,19 @@ What is ticked is written to the notes file at once.
 """
 import datetime
 import os
+import tempfile
+import webbrowser
 
 import pcbnew
 import wx
 import wx.dataview as dv
 
 from . import core
+
+try:
+    import wx.svg as wxsvg
+except ImportError:  # (a wxPython without it: the picture opens in the browser alone)
+    wxsvg = None
 
 ICON = {"error": wx.ART_ERROR, "warning": wx.ART_WARNING, "info": wx.ART_INFORMATION}
 
@@ -98,6 +105,43 @@ class Board:
             pass  # (outside the editor there is no view)
 
 
+class Picture(wx.Panel):
+    """A note's picture (SVG), as large as its place allows; a click opens it in the browser."""
+
+    def __init__(self, parent, on_click):
+        super().__init__(parent)
+        self.svg = None
+        self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
+        self.SetCursor(wx.Cursor(wx.CURSOR_HAND))
+        self.SetToolTip("Open the picture large, in the browser")
+        self.Bind(wx.EVT_PAINT, self.on_paint)
+        self.Bind(wx.EVT_SIZE, lambda e: self.Refresh())
+        self.Bind(wx.EVT_LEFT_UP, lambda e: on_click())
+
+    def set(self, text):
+        """Shows the SVG `text`; with None, or one that cannot be read, hides itself."""
+        self.svg = None
+        if text and wxsvg is not None:
+            try:
+                svg = wxsvg.SVGimage.CreateFromBytes(text.encode("utf-8"))
+                self.svg = svg if svg.width > 0 and svg.height > 0 else None
+            except Exception:
+                self.svg = None
+        self.Show(self.svg is not None)
+        self.Refresh()
+
+    def on_paint(self, event):
+        dc = wx.AutoBufferedPaintDC(self)
+        dc.SetBackground(wx.Brush(self.GetParent().GetBackgroundColour()))
+        dc.Clear()
+        w, h = self.GetClientSize()
+        if self.svg is None or w < 20 or h < 20:
+            return
+        k = min(w / self.svg.width, h / self.svg.height)
+        size = wx.Size(max(1, int(k * self.svg.width)), max(1, int(k * self.svg.height)))
+        dc.DrawBitmap(self.svg.ConvertToScaledBitmap(size, self), (w - size.width) // 2, 0, True)
+
+
 class NotesFrame(wx.Frame):
     """The notes of one board; at most one window a board (`show`)."""
 
@@ -143,21 +187,30 @@ class NotesFrame(wx.Frame):
         self.where = wx.StaticText(side)
         self.showb = wx.Button(side, label="Show on board")
         self.doneb = wx.Button(side, label="Mark done")
+        self.picture = Picture(side, self.on_picture)
+        self.pictureb = wx.Button(side, label="Picture...")
+        self.pictureb.SetToolTip("Where the trouble is, drawn: opens in the browser")
         prev = wx.Button(side, label="< Previous")
         nxt = wx.Button(side, label="Next open >")
         sbox = wx.BoxSizer(wx.VERTICAL)
         sbox.Add(self.title, 0, wx.EXPAND | wx.ALL, 8)
-        sbox.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        words = wx.BoxSizer(wx.HORIZONTAL)
+        words.Add(self.text, 2, wx.EXPAND)
+        words.Add(self.picture, 3, wx.EXPAND | wx.LEFT, 8)
+        self.picture.Hide()
+        sbox.Add(words, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         sbox.Add(self.where, 0, wx.EXPAND | wx.ALL, 8)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.Add(self.showb, 0, wx.RIGHT, 6)
         row.Add(self.doneb, 0, wx.RIGHT, 6)
+        row.Add(self.pictureb, 0, wx.RIGHT, 6)
         row.AddStretchSpacer()
         row.Add(prev, 0, wx.RIGHT, 6)
         row.Add(nxt)
         sbox.Add(row, 0, wx.EXPAND | wx.ALL, 8)
         side.SetSizer(sbox)
-        split.SplitHorizontally(self.tree, side, -230)  # (the note in full: 230 pixels from the foot)
+        with_pictures = any(n.get("picture") for n in self.data["notes"])
+        split.SplitHorizontally(self.tree, side, -340 if with_pictures else -230)  # (the note in full: so many pixels from the foot)
         split.SetMinimumPaneSize(140)
         split.SetSashGravity(0.7)
 
@@ -283,6 +336,8 @@ class NotesFrame(wx.Frame):
             self.where.SetLabel("")
             self.showb.Disable()
             self.doneb.Disable()
+            self.picture.set(None)
+            self.pictureb.Hide()
             return
         self.title.SetLabel(n.get("title", ""))
         self.title.Wrap(max(200, self.text.GetSize().width))
@@ -306,6 +361,9 @@ class NotesFrame(wx.Frame):
         self.showb.Enable(bool(n.get("pads") or n.get("at") or n.get("net") or n.get("parts")))
         self.doneb.Enable()
         self.doneb.SetLabel("Not done" if d else "Mark done")
+        self.picture.set(n.get("picture"))
+        self.pictureb.Show(bool(n.get("picture")))
+        self.pictureb.GetParent().Layout()
         self.GetChildren()[0].Layout()
 
     def step(self, way, open_only):
@@ -353,6 +411,13 @@ class NotesFrame(wx.Frame):
         else:
             item = self.board.pad(v)
         self.board.show(item, n.get("net", ""))
+
+    def on_picture(self):
+        """The note's picture large, in the browser."""
+        n = self.current()
+        path = core.picture_page(n, tempfile.mkdtemp(prefix="rubberrouter-")) if n else None
+        if path:
+            webbrowser.open("file://" + path if os.sep == "/" else path)
 
     def mark(self, n, done, how=""):
         if done:
