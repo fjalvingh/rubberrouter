@@ -69,7 +69,7 @@ Under way on 2026-12-26:
   R10 to R22 are its material (the journal, 18:12 to 21:10). T68's pair artefacts are the exception the user asked for. T67's three mainboards with `we.planes.viaGap=0.1` ended on 2026-12-26 (the candidates' table).
 
 - **T7** is under way with the user: the definition is agreed, its faults go to T69 and T68.
-- **Not committed, in worktrees:** T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
+- **Not committed, in worktrees:** T91's `we.x.padArrival` (`../rr-t91`), T101 (`../rr-t101`), both of the session `rr-helper`; T18 with `viaPoints.exact` (`../rr-t18`), `viaGap` (`../rr-gap`), T67's lanes (`../rr-t67`), the fix of T69's narrow strip (`../rr-t69`). The finished worktrees
   `rr-t16`, `rr-t4`, `rr-t77`, `rr-t78`, `rr-t69b`, `rr-lasttry` are gone; the run folders of the first five are `runs/from-rr-tNN`.
 - **The speed of a set of tests (T72, the session `rr-performance`; 2026-12-27):** in the local `main` since 15:24 (3d0077f, not pushed; the whole check passed on its tree: 583 tests, the
   bench byte for byte, KiCad as recorded; three whole lone mainboard variants, old and new, gave the same session, the new in 22 % less time): the search's two table commits (320cd8c, 0b361dc), the map's log packed (a variant holds 42 % less: four mainboard variants 6.04 GB to 3.49 GB at their third repair round) and the heap's

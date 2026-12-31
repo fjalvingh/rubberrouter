@@ -357,10 +357,10 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** `Paths.find` goes a change of layer at a time, and a pad of the net that was reached is a start of the next searches. When such a search comes to the same pad again for less, that is not noted, so the
   route found depends on the hop in which a pad first became a start (found by the performance session, 2026-12-27; one find with the trace: 87.6 where 77.1 was there).
-- **Now:** **the session `rr-helper` has it, with T93** (the user, 2026-12-30), after T101. Built by the performance session as `we.x.padArrival` (off, its working tree; the user, 2026-12-27, gave it the item). Find by find it does what it should (3870 cheaper, 112 dearer; 467 with a route only now, 42 only before),
-  but no board gains: perturbed 10 runs more routed, 71 the same, 14 fewer; three mainboards KiCad 7, 9, 10 open for 7, 3, 9, per variant 139, 145, 153 for 127, 109, 165; no KiCad error. **It stays off.** `we.x.deepen` is not judged again on top of it.
-- **Next:** why cheaper routes do not give more routed connections, before anything is taken out (`decisions.md`). A thought, not looked into: a cheaper way is often the one the others want too.
-- **See:** `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
+- **Now:** **the session `rr-helper` has it** (the user, 2026-12-30). `we.x.padArrival`, off, not committed (`../rr-t91`, a worktree of `../rr-1`, branch `t91`, on 54652e4). Find by find it does what it should, but no board gained with it before. On 54652e4, with
+  the search's flaw mended, it is worse on the whole perturbed bench: +0.27 open a variant (SE 0.08), stm32h7 +2.94 with two runs of nine no longer in full, ulx3s kept open 52 -> 74; rp2040-minimal is in full in 9 of 9 for 1 of 9. No violation. **It stays off.**
+- **Next:** the loss is made in the negotiation, which stalls with overuse it does not get rid of: where that overuse stands.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H10, `t91-pb1` beside it; `~/git/routing/rr-1/.claude/worktrees/drifting-spinning-beaver/runs/day27/finder/findings.md` (F1; F2 is the trial `we.x.deepen`, out since 2026-12-29: `tried.md`), `trace-net28.log` beside it.
 
 ### T92. A pair's two vias between the rows of a connector
 
@@ -374,7 +374,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** T93's mend in the negotiation's searches too (`-Dwe.gateOnce=all`). By itself it ends a negotiation worse, so with it the rule: one plan a round, the next plan in the next round (`-Dwe.neg.onePlan=true`).
 - **Now:** the session `rr-helper` has it; both off, in `../rr-t101` (a worktree of `../rr-1`, branch `t101`, on 54652e4, not committed). Five mainboards on the old base level with T93's (+0.18 a variant, SE 0.93; KiCad 18 for 22), no time cost; the rule alone level too (-0.32, SE 0.73; KiCad 16 for 22); the perturbed bench level, no violation. On 54652e4 the full mend with the rule level too: +0.77 a variant, SE 0.72, KiCad 23 for 21; ten seeds on two bases, no difference shown.
-- **Next:** the whole check on 54652e4 (running or owed); then the user's decision: default, a candidate that stays off, or left on its branch. T91 on top.
+- **Next:** the whole check on 54652e4 passed (627 tests, 2026-12-31). The user's decision (`rr-helper` asks it): default, a candidate that stays off, or left on its branch. T91 on top.
 - **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md`, H7d to H7i.
 
 ### T100. A ground pin the traces cut off from the fill, on a board the race calls complete
