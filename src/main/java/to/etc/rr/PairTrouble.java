@@ -109,6 +109,10 @@ public record PairTrouble(
       picture = Double.isNaN(x) ? null : PairPicture.draw(board, first, p, wide, all, named, open, lead, reason, layer, x, y);
     } catch (RuntimeException | LinkageError e) { // (a picture that cannot be drawn must not cost the routing)
       picture = null;
+      synchronized (System.err) {
+        System.err.println("the picture of " + p.name() + ", which was not laid, could not be drawn:");
+        e.printStackTrace();
+      }
     }
     return new PairTrouble(
         p, wide < 0 ? "" : first.board.netNames.getOrDefault(wide, ""), List.copyOf(names), layer, x, y, said, (oneLayer(board, p) + advice(first, p, wide, lead ? List.of() : open, named)).trim(), picture);

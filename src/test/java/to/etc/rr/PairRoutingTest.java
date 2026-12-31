@@ -475,6 +475,20 @@ class PairRoutingTest {
     assertPicture(t);
   }
 
+  /** A board without a KiCad project beside it gives its pairs no width, gap or skew limit: the picture is drawn all the same. */
+  @Test
+  void aPairWithoutAWidthOfItsOwnHasItsPicture() {
+    Board board = pairBoard(true, false);
+    var p = board.pairs.get(0);
+    board.pairs = new ArrayList<>(List.of(new to.etc.rr.board.Pair(p.name(), p.p(), p.n(), Double.NaN, Double.NaN, Double.NaN, Map.of())));
+    Options o = new Options();
+    o.pairs = true;
+    o.vias = false;
+    RoutingResult r = RouterTest.route(board, o);
+    assertTrue(r.stopped);
+    assertPicture(r.pairTroubles.get(0));
+  }
+
   /** The words under the picture name pads of other nets: those are found, so that the picture can show which they are. */
   @Test
   void thePadsTheWordsNameAreShown() {

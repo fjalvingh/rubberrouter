@@ -161,8 +161,11 @@ public final class PairPicture {
    * not laid, in the router's words. {@code layer} (-1: none), {@code x}, {@code y}: the place of the trouble.
    */
   public static String draw(
-      Board board, RoutingResult laid, Pair pair, int wide, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open,
+      Board board, RoutingResult laid, Pair asked, int wide, List<Pad> pads, List<Pad> named, List<Diagnosis.Open> open,
       boolean lead, String reason, int layer, double x, double y) {
+    // (without a KiCad project beside the board the pair has no width of its own: its traces are the net's, as PairNets.join takes them)
+    double each = Math.max(Math.max(board.rules.drawn(asked.p()), board.rules.drawn(asked.n())), Double.isNaN(asked.width()) ? 0.0 : asked.width());
+    Pair pair = new Pair(asked.name(), asked.p(), asked.n(), asked.gap(), each, asked.skew(), asked.areaGap());
     double body = 2.0 * pair.width() + (Double.isNaN(pair.gap()) ? board.rules.clearance(pair.p()) : pair.gap());
     Set<Integer> own = new LinkedHashSet<>(List.of(pair.p(), pair.n(), wide));
     Diagnosis.Tight tight = null;
