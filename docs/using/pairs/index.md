@@ -163,7 +163,7 @@ wanted, with what went wrong in words under it, on the right the place where it 
 beside the session, `board.pairs.html` for `board.ses`, which the log names; in KiCad the plugin's
 [window of notes](../kicad-plugin/index.md#the-notes) shows them, and takes you to the place on the board.
 
-![A pair that could not start at a ball grid: its two balls (green P, blue N) stand diagonally, with a ball of another net in their way out and no place near them for the two traces to meet.](pair-trouble.svg)
+![A pair that could not start at a ball grid: its two balls (green P, blue N) stand diagonally, with a ball of another net (U1-A18, orange) in their way out and no place near them for the two traces to meet.](pair-trouble.svg)
 
 How to read it:
 
@@ -171,6 +171,8 @@ How to read it:
   on the way the router tried. They are not on your board. The way is a rough one: it shows where the pair wanted to
   pass, not how it would be drawn.
 - **The duller colours** are pairs and traces already laid that are in its way, each with its name.
+- **Orange** is a pad of another net that the words under the picture name: one that stands in the pair's way out, or
+  at a side of the gap it has to pass.
 - **The pink arrow** is the widest free space at the tightest place on that way, from copper to copper. Beside it stands
   how wide it is and how much the pair needs: its two traces, the space between them, and the clearance on both sides.
 - **Grey** is all the rest. The large picture shows only the layer of the trouble.
