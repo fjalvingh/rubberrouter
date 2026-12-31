@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2026-12-31
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.tune.low`](../routing/index.md#we-pairs-tune-low) | off | candidate | A pair's meander has low and long bumps and stands where the two lengths come apart, not one high bump on the first stretch with room. |
+
 ## 2026-12-30
 
 | Switch | Default | Status | What it does |

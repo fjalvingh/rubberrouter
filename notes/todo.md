@@ -77,9 +77,11 @@ Each is judged by runs on the old boards and the new.
 
 ### T51. Meanders low and many
 
-- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high (E1). The usual guidance: about
-  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises.
-- **Matters for** PCIe and faster, not for Ethernet or USB 2.
+- **What:** `PairTune.lengthen` tries the fewest bumps first, each up to 1.0 mm high, on the first stretch with room (E1). The usual guidance: about
+  twice the pair's gap high, at least three trace widths long, near the end where the mismatch arises. It matters for PCIe and faster, not for Ethernet or USB 2.
+- **Now:** built (2026-12-31, `../rr-t51`, branch `t51`): `we.pairs.tune.low`, off. Half as high on five boards, nearer to where the lengths come apart on the mainboard and cm5io; as many pairs laid, nothing new in KiCad's check.
+- **Next:** five whole mainboards (running) and the suite with it on; then the default, for the user.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 03:10; `docs/switches/routing/index.md`.
 
 ### T52. The pair code's distances in pad pitches or pair widths
 
