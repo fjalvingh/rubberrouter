@@ -61,7 +61,8 @@ Each is judged by runs on the old boards and the new.
 - **What:** cm5io lays 19 of its 32 pairs. Nine of the thirteen others have to get to the other side of the module's connector, and only two pairs fit between its rows.
 - **Now:** `pairs.channel` (a pair of the far row goes down between the rows and on under the near row) did not know this part: two connectors in one footprint, four rows. `we.pairs.rowsTwoByTwo` (off, branch `t103-fence`) mends that: 27 pairs, and 29 with T92's `channelVias`, which leaves 3 other connections open after a short routing for 8.
   Of the nineteen boards here no other has such a part.
-- **Next:** the same under small changes of the settings; whole runs of cm5io; T92's five mainboards; then both a default together, or neither.
+  Whole runs with both (2026-12-31): 6, 6, 6 open in KiCad for 6, 7, 19, and 165 over the variants for 324. The suite with both on passes.
+- **Next:** T92's five mainboards; the bench with both on; then both a default together, or neither.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
 
 ### T18. Several traces in a gap that is exactly the rule
