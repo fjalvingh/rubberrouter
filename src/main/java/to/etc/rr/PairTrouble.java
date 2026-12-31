@@ -82,7 +82,7 @@ public record PairTrouble(
       picture = null;
     }
     return new PairTrouble(
-        p, wide < 0 ? "" : first.board.netNames.getOrDefault(wide, ""), List.copyOf(names), layer, x, y, said, advice(first, p, wide, open, named), picture);
+        p, wide < 0 ? "" : first.board.netNames.getOrDefault(wide, ""), List.copyOf(names), layer, x, y, said, (oneLayer(board, p) + advice(first, p, wide, open, named)).trim(), picture);
   }
 
   /** Whether {@code text} names the pad {@code name}, as a word of its own ("U1-A1" is not in "U1-A14"). */
@@ -94,6 +94,26 @@ public record PairTrouble(
       }
     }
     return false;
+  }
+
+  /**
+   * What a rule of the board has to do with it: the one layer it leaves to the pair ({@code Rules.netClosed}), where there are more for
+   * traces. Such a pair cannot go round what is in its way by a via, which a pair that starts deep under a chip mostly needs (T67). ""
+   * if no rule does so.
+   */
+  static String oneLayer(Board board, Pair p) {
+    List<String> left = new ArrayList<>();
+    boolean closed = false;
+    for (int l = 0; l < board.layers.size(); l++) {
+      if (board.traces(l, p.p()) && board.traces(l, p.n())) {
+        left.add(board.layers.get(l));
+      } else {
+        closed |= board.traces(l);
+      }
+    }
+    return closed && left.size() == 1
+        ? "A rule of the board keeps this pair on " + left.get(0) + ", so it cannot get past what is in its way there by a via: allow it another layer, or lay it by hand. "
+        : "";
   }
 
   /** What the user can do about it, in a sentence or two. */

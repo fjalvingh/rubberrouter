@@ -472,6 +472,20 @@ class PairRoutingTest {
     assertPicture(t);
   }
 
+  /** A pair that a rule keeps on one layer is told so first, with what would help; one that has a layer to go to is not. */
+  @Test
+  void aPairKeptOnOneLayerByARuleIsToldSo() {
+    Board board = pairBoard(false, true); // (a wall across the front: by B.Cu it would pass)
+    for (int net : new int[] {0, 1}) {
+      board.rules.netClosed.put(net, new java.util.TreeSet<>(Set.of(1)));
+    }
+    RoutingResult r = route(board);
+    assertTrue(r.stopped);
+    String advice = r.pairTroubles.get(0).advice();
+    assertTrue(advice.startsWith("A rule of the board keeps this pair on F.Cu, so it cannot get past what is in its way there by a via: allow it another layer"), advice);
+    assertEquals("", PairTrouble.oneLayer(pairBoard(false, true), board.pairs.get(0)));
+  }
+
   /** A pad's name is found in a reason only as a word of its own. */
   @Test
   void aPadIsNamedOnlyByItsWholeName() {
