@@ -329,6 +329,16 @@ public final class PairsFirst {
               + reason(firstReport.get(p.name())));
     }
 
+    List<PairTrouble> troubles = new ArrayList<>();
+    if (first != null) {
+      List<Pair> notLaid = new ArrayList<>(failed);
+      notLaid.addAll(notPairs); // (in the order of what is said of them)
+      for (int i = 0; i < notLaid.size(); i++) {
+        Pair p = notLaid.get(i);
+        troubles.add(PairTrouble.of(board, first, p, padNames, reason(firstReport.get(p.name())), said.get(i)));
+      }
+    }
+
     List<String> warned = new ArrayList<>();
     for (Pair p : shortPairs) {
       warned.add(p.name() + " (" + ends(p, padNames) + "): routed as two loose nets: " + reason(firstReport.get(p.name())));
@@ -345,6 +355,7 @@ public final class PairsFirst {
       }
       RoutingResult out = copper.alone(first);
       out.pairsFailed = List.copyOf(said);
+      out.pairTroubles = List.copyOf(troubles);
       out.pairsShort = List.copyOf(warned);
       out.stopped = !failed.isEmpty() && stop;
       out.stats.paired =
@@ -389,6 +400,7 @@ public final class PairsFirst {
     out.pairs = List.copyOf(reports);
     out.pairLaid = was.pairLaid();
     out.pairsFailed = List.copyOf(said);
+    out.pairTroubles = List.copyOf(troubles);
     out.pairsShort = List.copyOf(warned);
     int counted = 0;
     for (Pair p : laid) {

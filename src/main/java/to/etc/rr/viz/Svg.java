@@ -59,7 +59,7 @@ public final class Svg {
     return String.format(Locale.ROOT, "%.0f", v);
   }
 
-  private static String esc(String s) {
+  static String esc(String s) {
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
   }
 

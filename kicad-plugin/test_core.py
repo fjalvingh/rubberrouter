@@ -143,6 +143,18 @@ class Files(unittest.TestCase):
         self.assertEqual(("b.kicad_pcb", {}, "é"), (got["board"], got["done"], got["notes"][0]["title"]))
         self.assertIn("Open connections (1, 0 done)", core.report_text(got))
 
+    def test_a_notes_picture_is_a_page_of_its_own(self):
+        note = {"title": "/USB/D<1>: not laid as a pair", "text": "no room & no way", "picture": "<svg width=\"1\"></svg>"}
+        page = core.picture_page(note, self.path("x", "").rsplit(os.sep, 1)[0])
+        self.assertTrue(page.endswith("_USB_D_1___not_laid_as_a_pair.html"), page)
+        with open(page, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn('<svg width="1"></svg>', text)
+        self.assertIn("/USB/D&lt;1&gt;: not laid", text)
+        self.assertIn("no room &amp; no way", text)
+        for none in ({}, {"picture": 3}, {"picture": "a.png"}):
+            self.assertIsNone(core.picture_page(none, "nowhere"))
+
     def test_a_routing_without_notes_is_told(self):
         self.assertEqual("Nothing to look at", core.nothing_text({"summary": {"exit": 0}, "notes": []})[0])
         self.assertEqual(("No notes", "Some are open."), core.nothing_text({"summary": {"exit": 1, "said": "Some are open."}}))

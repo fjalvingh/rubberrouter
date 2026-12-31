@@ -193,7 +193,8 @@ After the import the plugin opens a window with what the router said about its r
 - **each open connection**: its two pads, why it is open in a word or two, and the router's whole explanation;
 - **balls of a BGA** left to finish by hand, with the trace out of the array the router laid for them;
 - **plane pads and planes** not joined;
-- **differential pairs**: how each was laid;
+- **differential pairs**: how each was laid; for a pair that could not be laid the place of the trouble, what you can do about
+  it, and [a picture](../pairs/index.md#when-a-pair-cannot-be-laid) of it beside the text (a click on it, or **Picture...**, opens it large in the browser);
 - **remarks** on what the router did that you should know, each on one net, part or place: a net routed
   narrower than its class, or drawn narrower next to small pads (check that the narrow stretch carries its
   current); the traces inside a fine-pitch part necked down; a power net's balls joined from outside their

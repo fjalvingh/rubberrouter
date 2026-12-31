@@ -84,6 +84,12 @@ public final class RoutingResult implements Ses.Routed {
   public List<String> pairsFailed = List.of();
 
   /**
+   * T102: of each pair in {@link #pairsFailed}, where its trouble is, with a picture of the place, in the same order; empty
+   * where the pairs were taken up from a checkpoint (the routing that knew the places is not there then).
+   */
+  public List<PairTrouble> pairTroubles = List.of();
+
+  /**
    * T8: a line for each pair too short to need coupling ({@code PairNets.SHORT}), routed as two
    * loose nets: a warning, not a failure (the user, 2026-12-16).
    */
@@ -296,6 +302,7 @@ public final class RoutingResult implements Ses.Routed {
     lostPairs = r.lostPairs;
     pairLaid = r.pairLaid;
     pairsFailed = r.pairsFailed;
+    pairTroubles = r.pairTroubles;
     pairsShort = r.pairsShort;
     stopped = r.stopped;
     planes = r.planes;
@@ -345,6 +352,7 @@ public final class RoutingResult implements Ses.Routed {
     r.lostPairs = lostPairs;
     r.pairLaid = pairLaid;
     r.pairsFailed = pairsFailed;
+    r.pairTroubles = pairTroubles;
     r.pairsShort = pairsShort;
     r.stopped = stopped;
     r.planes = planes;

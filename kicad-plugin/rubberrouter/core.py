@@ -339,6 +339,24 @@ KINDS = [  # (kind, the group's name in the window), in the window's order
 ]
 
 
+def picture_page(note, folder):
+    """A note's picture (an SVG the router drew: where a differential pair's trouble is) as a page of its own for the
+    browser, written to `folder`. Returns its path, or None if the note has none."""
+    svg = note.get("picture")
+    if not isinstance(svg, str) or not svg.lstrip().startswith("<svg"):
+        return None
+    esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    name = "".join(c if c.isascii() and c.isalnum() else "_" for c in note.get("title", ""))[:80] or "picture"
+    path = os.path.join(folder, name + ".html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><style>body{background:#14181a;color:#e8e4da;'
+            "font-family:sans-serif;margin:1em;line-height:1.45}svg{width:100%%;height:auto;max-height:85vh}</style></head><body><h2>%s</h2>"
+            "<p>%s</p>%s</body></html>" % (esc(note.get("title", "")), esc(note.get("title", "")), esc(note.get("text", "")), svg)
+        )
+    return path
+
+
 def nothing_text(data):
     """What the window says where the router left no notes: (title, text)."""
     s = data.get("summary", {})

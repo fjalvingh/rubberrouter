@@ -409,6 +409,18 @@ class RouterTest {
     Diagnosis.Open why = result.why.get(0);
     assertEquals((int) result.unrouted.get(0), why.wire());
     assertEquals(Diagnosis.Cause.CHANNEL, why.cause());
+    // its way, for a picture: from pad to pad, through each of the gaps with no room
+    List<double[]> way = why.way();
+    for (int end : new int[] {0, 1}) {
+      int id = end == 0 ? why.src() : why.dst();
+      double[] c = result.board.pads.stream().filter(p -> p.padId == id).findFirst().orElseThrow().centre();
+      double[] at = way.get(end == 0 ? 0 : way.size() - 1);
+      assertEquals(c[0], at[1], 1e-9);
+      assertEquals(c[1], at[2], 1e-9);
+    }
+    for (Diagnosis.Tight t : why.tight()) {
+      assertTrue(way.stream().anyMatch(q -> q[0] == t.layer() && q[1] == t.x() && q[2] == t.y()), () -> "not on its way: " + t);
+    }
     assertFalse(why.tight().isEmpty());
     int routed = result.wireNet.keySet().iterator().next();
     boolean gap = false;
