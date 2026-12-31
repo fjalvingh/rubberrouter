@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T104**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T107** (T104 and T105 are on the branch `t104-bar`).
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: T60**; T51 and T52 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
@@ -64,6 +64,13 @@ Each is judged by runs on the old boards and the new.
   Whole runs with both (2026-12-31): 6, 6, 6 open in KiCad for 6, 7, 19, and 165 over the variants for 324. The suite with both on passes, the bench is the reference's byte for byte.
 - **Next:** T92's five mainboards; then both a default together, or neither.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
+
+### T106. A gap counted full for a pair that ends at its edge
+
+- **What:** between the rows of cm5io's module the router counts no room for a third pair, though as drawn 0.98 mm is free where 0.77 is needed. Five of the twelve pairs not laid at the defaults stop at that one gap.
+- **Now:** found by T105's pictures (2026-12-31, not measured further). PCIE_CLK ends on the very pads at the gap's edge and seems to be counted there at its full width; the count is short by 0.25 of a trace, about 0.06 mm. The same may hold on rp2350-pico2-bb48, for a trace beside its pair's own vias.
+- **Next:** make sure of the cause in the count of a gap (`TopoState`), then a switch; judged with T103, which goes at the same pairs another way.
+- **See:** `rr-t104/runs/pics/out/cm-0.png`.
 
 ### T18. Several traces in a gap that is exactly the rule
 
