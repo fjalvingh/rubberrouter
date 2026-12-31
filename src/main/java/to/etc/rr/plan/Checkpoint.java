@@ -189,6 +189,14 @@ public final class Checkpoint {
     String judgedNote;
     Map<Integer, Integer> squeezing;
     int squeezedRips;
+
+    /**
+     * With one plan a round ({@code Options.onePlan}): by wire, the via points of the plans refused for a connection
+     * still open, and how many plans that were. Null in a checkpoint written before these were kept.
+     */
+    Map<Integer, List<double[]>> struckOf;
+
+    Map<Integer, Integer> refusedOf;
   }
 
   /**
@@ -400,7 +408,7 @@ public final class Checkpoint {
         Plain.Out out = new Plain.Out(data);
         List<List<Sites.LogEntry>> logs = new ArrayList<>();
         for (Layer layer : ctx.layers) {
-          logs.add(Sites.log(layer.pmap));
+          logs.add(Sites.done(Sites.log(layer.pmap))); // (only ever done again)
         }
         out.write(logs);
         out.write(ctx.snapshot());
@@ -640,7 +648,7 @@ public final class Checkpoint {
    * not the map's own (the free space, the view, the others' lines, what is attached to it) not.
    */
   private static final Set<String> NOT_TABLES =
-      Set.of("freeSpace", "outlines", "spots", "tris", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "freeSlots", "sites", "siteOfVertex");
+      Set.of("freeSpace", "outlines", "spots", "tris", "rings", "ringAt", "places", "view", "others", "attached", "siteLog", "logForgotten", "freeSlots", "sites", "siteOfVertex");
 
   private static List<java.lang.reflect.Field> tableFields() {
     List<java.lang.reflect.Field> out = new ArrayList<>();

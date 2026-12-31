@@ -50,6 +50,9 @@ current. The evidence is in the journal. A finished item is added to the table a
 | T98 | 2026-12-29 | A custom rule's area begins where KiCad has it begin, 0.5 um in, a courtyard 5 um: `we.areaEdge`, the default; the journal, 2026-12-29, 02:50 to 05:25 |
 | T97 | 2026-12-30 | The connections the mainboard leaves open run after run: seven mistakes of the drawing and the repair mended, the default (`we.keepFits`, `we.capPiece`, `we.mendPlaces`; `we.repair.floor`, `we.capEmpty`, `we.repair.holds`, `we.cutLine`). The last four: five mainboards 366 open for 565, KiCad 22 for 33 |
 | T93 | 2026-12-30 | A find that ended with none though it had found a route: a way in through a gate on one side of a trace, round the pad, out through the same gate cannot be kept as a route, and stood for everything behind it. Mended where a route is laid to stay: `we.gateOnce`, the default (9fc6a72). Bench 12 better, 90 the same, 6 worse of 108 perturbed runs, no violation; KiCad's bench km11g-small 1 to 0, rp2350 17 to 15, ulx3s 6 to 5; five mainboards level (-0.95 a variant, SE 0.86; KiCad 22 for 22). The negotiation's searches: T101 |
+| T102 | 2026-12-31 | The notes show where a failed pair's trouble is: a note a pair with its place, what to do and a picture, in the plugin and on a page beside the session |
+| T104 | 2026-12-31 | The progress bar stood at 100 % while the routing went on: it knows the pairs' stage, a second heat and a second routing now |
+| T105 | 2026-12-31 | The user's review of the plugin on cm5io: a run stopped by its pairs says so and what can be done; no notes on the pairs' helper nets and on planes that are whole; the pictures of the pairs not laid drawn anew; what is only to know needs no tick |
 
 ### T1
 
@@ -1266,3 +1269,30 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **Now:** a trial is read variant by variant over the 40 of five seeds, the mean with its standard error, KiCad as the guard (`decisions.md`, 2026-12-29); T97 was judged so: -4.66 a variant, standard error 0.83. A whole set takes under two hours on chatelet, one from kept checkpoints less. A small part of the mainboard as the test: tried, a loss (`tried.md`).
 - **Closed** by the user, 2026-12-30: a set of five gives an answer that is not noise in under two hours of one machine (T97: more than five standard errors).
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-28, 11:20 to 18:49, and 2026-12-29, 22:36 and 23:13; the earlier text in `done.md`.
+
+## T18 and T67, the earlier notes (moved from `todo.md`, 2026-12-31)
+
+### T18 (open, 2026-12-31): Exact against the rule: what is left
+
+- **What:** gates of several wires at the rule; 0086; the perturbed bench and the mainboard for `-Dwe.atRule`.
+- **Now:** `we.atRule.gates` is built (off, `../rr-t18`, not committed): alone it gains on one board of the perturbed bench and loses on four, ulx3s the most; **with `we.viaPoints.exact` the two are the best side (open 385 to 342 over the twelve boards, 2026-12-26), one board a connection a run worse (rp2040-devboard-locked).** Why, before anything is taken
+  out (the user, 2026-12-25; `decisions.md`): **the larger part is found (2026-12-26).** Most of ulx3s' loss is two supply balls whose plans go to via points where no via may stand:
+  the search judges a point by a grid of 0.25 mm, placing judges it exactly. That is a weakness of the search without the switch too. `we.viaPoints.exact` is built for it (off, the
+  same worktree, with its tests): a point of a cell an outline passes through is told exactly, from the pieces of outline in the cell. On ulx3s, one run each way: with the gates on
+  the two balls are joined and the run is no slower; with the gates off it takes twice the rounds.
+- **Next:** the refusals of this kind that are left with the switch (most likely a point in no triangle of a layer, the refusal's other
+  cause); the mainboard with both switches, several seeds, against the baseline at today's `main`; why rp2040-devboard-locked loses with them and why ulx3s takes twice the rounds; the switch's documentation. Three quarters of the bench's refused plans are refused for "no room beside the via": T94.
+- **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md`; `runs/day26/t18`, `runs/day26/exact`, `runs/day26/placelog`.
+
+
+### T67 (parked, 2026-12-31): A way out for a pair that cannot change layer
+
+- **What:** with its pairs kept on F.Cu by a rule, the mainboard lays eight of nine: PCIE_REFCLK, six rows inside U1, is walled in by the
+  dog-bones of the plane balls beside it. The reference keeps one column between the balls free of vias.
+- **Now:** two things built, neither committed. A column kept free for such a pair before the dog-bones are placed (`../rr-t67`). And `we.planes.viaGap=MM` (`../rr-gap`, branch
+  `t67-gap`): a plane pad's via at least that far from its pad; at 0.1 mm it gains nothing on the bench as a general distance. On three benchmark mainboards two of three have clearly
+  fewer open, but /mpu/ETH_TRD1 ends far outside its skew limit in all three: not a default as it is.
+- **Next:** with `viaGap=0.1` J1603-2's plane via moves into the lane ETH_TRD1 needs and the pair is given up (found 2026-12-26): the gap together with the column kept free, or only where no pair's lane is beside the pad (kin of T79). Two traces through a lane that fits them exactly (the
+  pair's leads at U1) is decided (the user, 2026-12-25: the gap counted by the rule itself, not a smaller margin) and is T18's `we.atRule.gates`: with it the width no longer shuts PCIE_REFCLK in, but its N lead finds its way crossed by
+  the pair's own P and PCIE_FPGA_TX. So this waits for T18's mainboards; then which lead takes which lane.
+- **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer", 19:49 to 20:45 (`viaGap`), and 2026-12-25 13:07; `20-days-from-2026-12-26.md` (the three mainboards). The same on the reviewer's own board (`today-findings-1.md` TF2, D18).

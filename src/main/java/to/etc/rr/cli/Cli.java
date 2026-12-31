@@ -1421,10 +1421,8 @@ public final class Cli {
       perLayer.add(e.getKey() + ": " + e.getValue());
     }
     out.println(
-        stats.routed
-            + "/"
-            + stats.connections
-            + " connections routed ("
+        (result.stopped ? result.stoppedHead() : stats.routed + "/" + stats.connections + " connections routed")
+            + " ("
             + String.join(", ", perLayer)
             + "; "
             + stats.vias
@@ -1565,9 +1563,9 @@ public final class Cli {
       int n = result.pairsFailed.size();
       out.println(
           result.stopped
-              ? "STOPPED after the pairs were laid alone: " + n + (n == 1 ? " pair is" : " pairs are")
-                  + " not as asked. The session holds the pairs that were laid and nothing else: lay these by hand"
-                  + " (or change the placement), lock them, and route again (-Dwe.pairs.stop=false routes the rest all the same)"
+              ? "STOPPED. " + result.stoppedWhy() + " Lay " + (n == 1 ? "this pair" : "these pairs") + " by hand"
+                  + " (or change the placement), lock " + (n == 1 ? "it" : "them") + ", and route again; or route the whole board all the same,"
+                  + " with a pair that cannot be laid as two loose traces: -Dwe.pairs.stop=false"
               : "FAILED: " + n + (n == 1 ? " pair is" : " pairs are") + " not as asked; the rest is routed:");
       for (String line : result.pairsFailed) {
         out.println("  " + line);
@@ -1629,17 +1627,32 @@ public final class Cli {
     int exit = Notes.exit(result, m); // (its meaning: Notes.exit)
     if (args.notes != null) {
       Notes.write(Path.of(args.notes), args.dsn, design, result, m, output, exit);
+      page(out, Path.of(args.notes), output, result);
     } else if (!args.noNotes) {
       // (not asked for by name: a notes file that cannot be made does not take the session's result with it)
       String beside = notesBeside(output);
       try {
         Notes.write(Path.of(beside), args.dsn, design, result, m, output, exit);
+        page(out, Path.of(beside), output, result);
       } catch (IOException | RuntimeException e) {
         out.println("WARNING: the notes could not be written to " + beside + ": " + e);
         out.flush();
       }
     }
     return new Outcome(exit, result, m, output, design);
+  }
+
+  /** The page with a picture of each pair not laid, beside the notes; a page that cannot be written costs no more than itself. */
+  private static void page(PrintStream out, Path notes, String ses, RoutingResult result) {
+    Path file = Notes.pageBeside(notes);
+    try {
+      if (Notes.writePage(file, ses, result)) {
+        out.println("the pairs that were not laid, each with a picture of where its trouble is: " + file);
+      }
+    } catch (IOException e) {
+      out.println("WARNING: the pictures of the pairs could not be written to " + file + ": " + e);
+    }
+    out.flush();
   }
 
   /** Where the notes on the session {@code ses} go when no place is named: its name with {@code .notes.json} for its extension. */

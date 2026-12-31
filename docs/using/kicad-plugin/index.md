@@ -24,10 +24,10 @@ It needs Java 25 or later; the router itself comes with it.
 
 ## Installing
 
-!w Release 0.1.0 is for testing and experimenting only: check what the router lays with KiCad's design rule
+!w Release 0.2.0 is for testing and experimenting only: check what the router lays with KiCad's design rule
 !w check before a board is made.
 
-1. Download `rubberrouter-kicad-0.1.0.zip` from [the releases page](https://github.com/fjalvingh/rubberrouter/releases).
+1. Download `rubberrouter-kicad-0.2.0.zip` from [the releases page](https://github.com/fjalvingh/rubberrouter/releases).
 2. In KiCad's **Plugin and Content Manager** choose **Install from File…** and pick that zip.
 
 The three buttons appear in the PCB editor. If they do not, choose **Tools → External Plugins → Refresh
@@ -43,9 +43,10 @@ Press **RubberRouter**. The plugin asks what to route with:
 |---|---|
 | Memory (GB) | the most memory the router may take. A large board with a BGA wants 8 or more |
 | Threads | how many cores the router may use |
-| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.pairs.stop=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
+| More options | anything for the router, as on [the command line](../reference/index.md): `--heat 8`, `-Dwe.tidy=false`. What starts with `-D` or `-X` goes to Java, the rest to the router |
 | Teardrops | **KiCad's own**, as short tracks, or none: see [below](#teardrops) |
 | Fill the zones | refill every zone once the traces are in (always done with KiCad's own teardrops) |
+| Stop when a differential pair cannot be laid | on unless you untick it. The pairs are laid first; with the tick the routing ends there if one of them cannot be, so that you can lay it by hand. Without it the whole board is routed, and such a pair as two loose traces: see [below](#when-routing-stops-after-the-pairs) |
 | Watch the routing in the router's window | on unless you untick it: see below |
 | Override Java (optional) | another Java, 25 or later. Empty: `JAVA_HOME`'s, else the one on the path |
 | Override router jar (optional) | another build of the router. Empty: the one that came with the plugin |
@@ -109,7 +110,7 @@ your board. It asks whether to route and starts by itself unless you answer **No
 You see the traces take shape, how far each variant has got, and an estimate of the time left: on a large board,
 that is the difference between waiting and wondering.
 
-![The router's window halfway through a routing: the plugin opens it on your board and it starts by itself.](../router-window.png)
+![The router's window early in a routing, the traces still rough sketches of their way: the plugin opens it on your board and it starts by itself.](../router-window.png)
 
 When the routing is done (or you **Stop** it), it asks whether to bring the routing back:
 
@@ -127,12 +128,24 @@ Untick the window and the router runs in the background, its report scrolling by
 **Stop** ends it, and nothing changes on the board. At the end the plugin gives the router's verdict and offers
 **Import the traces**:
 
-![Routing unseen: the export, the router's progress and its report on a small board, two connections left open. "Import the traces" brings what was routed into the editor.](run.png)
+![Routing unseen: the export, the router's progress and its report on a small board, six connections left open. "Import the traces" brings what was routed into the editor.](run.png)
 
 - every connection routed and measured clean: import;
 - some connections open: import, and finish them by hand (the notes tell you where);
 - the result breaks a rule: the button reads **Import anyway**. Look at what the report says first;
-- a differential pair not laid as asked: import, and see [differential pairs](../pairs/index.md#when-a-pair-cannot-be-laid).
+- routing stopped after the differential pairs: import, and see [below](#when-routing-stops-after-the-pairs).
+
+## When routing stops after the pairs
+
+The differential pairs are laid first. If one of them cannot be laid, the routing **ends there**, and everything says so:
+the router's window, the plugin's, and the notes. What comes back to the board are the pairs that were laid and nothing
+else. KiCad counts all connections of the board, so it then reports many more missing ones than there are pairs in the
+notes. You have two ways on:
+
+- **Lay the missing pairs by hand**, lock their tracks and vias, and press **RubberRouter** again. The note on each pair says
+  what was in its way, with [a picture](../pairs/index.md#when-a-pair-cannot-be-laid).
+- **Route the whole board all the same**: press **RubberRouter** again and untick **Stop when a differential pair cannot be
+  laid**. Such a pair is then routed as two loose traces, which are not coupled and may differ in length.
 
 ## Placing parts
 
@@ -193,7 +206,8 @@ After the import the plugin opens a window with what the router said about its r
 - **each open connection**: its two pads, why it is open in a word or two, and the router's whole explanation;
 - **balls of a BGA** left to finish by hand, with the trace out of the array the router laid for them;
 - **plane pads and planes** not joined;
-- **differential pairs**: how each was laid;
+- **differential pairs**: how each was laid; for a pair that could not be laid the place of the trouble, what you can do about
+  it, and [a picture](../pairs/index.md#when-a-pair-cannot-be-laid) of it beside the text (a click on it, or **Picture...**, opens it large in the browser);
 - **remarks** on what the router did that you should know, each on one net, part or place: a net routed
   narrower than its class, or drawn narrower next to small pads (check that the narrow stretch carries its
   current); the traces inside a fine-pitch part necked down; a power net's balls joined from outside their
@@ -203,13 +217,15 @@ After the import the plugin opens a window with what the router said about its r
 
 Where there is nothing to look at, the window says so.
 
-![The notes of a small board: two connections left open where the via they need does not fit, one of them ticked off as done.](notes-window.png)
+![The notes of a small, very dense board. A USB pair could not be laid as a pair: its note says why, with a picture of the place beside it. What is only to know stands in groups of its own, ticked already.](notes-window.png)
 
 The window stays open beside the editor while you work:
 
 - **Show on board** (or a double click) centres the view on the note's place, pad or part and lights up its
   net. Press it again to go on to the next place: an open connection shows its two ends in turn.
 - Tick a note off with its box or **Mark done**; **Next open** goes to the next note not done and shows it.
+- What is only to know, a pair laid as asked or a remark, asks for nothing: it stands in groups of its own at the end,
+  ticked from the start, and is not counted.
 - **Check the board** ticks off every open connection whose two pads are joined on the board now, by a trace you
   laid or by a zone. It does so by itself when the window opens.
 - **Hide what is done** keeps the list short; **Save as text...** writes the notes as a list.

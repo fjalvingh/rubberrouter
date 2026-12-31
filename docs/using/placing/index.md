@@ -11,8 +11,6 @@ together by the nets between them, with room left for the traces. From KiCad it 
 
 !w **A first version** (new on 2026-12-24): it gives an arrangement to go on from, not a finished one. Expect to
 !w move parts afterwards, and check the result with KiCad's design rules check before you route.
-!w 
-!w It is newer than release 0.1.0: build the program and the plugin from the source to have it.
 
 ![Before: the green board on the left has only its connectors and mounting holes in place; the other 54 parts, with an orange edge, lie beside it.](placing-before.svg)
 

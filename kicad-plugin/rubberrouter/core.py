@@ -40,6 +40,7 @@ DEFAULTS = {
     "options": "",  # more for the router: -D... and -X... go to Java, the rest to the router
     "teardrops": "kicad",  # one of TEARDROPS
     "fill_zones": True,  # fill the zones after the traces are in
+    "stop_at_pairs": True,  # end after the differential pairs where one cannot be laid (-Dwe.pairs.stop)
     "window": True,  # route in the router's own window, to watch it (the user, 2026-12-15: the default)
 }
 
@@ -175,8 +176,67 @@ def split_options(text):
     return jvm, prog
 
 
-def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None, teardrops="tracks"):
+def pairs_option(stop_at_pairs):
+    """The switch for what a differential pair that cannot be laid does. (Put before the options typed: Java takes the last.)"""
+    return [] if stop_at_pairs else ["-Dwe.pairs.stop=false"]
+
+
+# The label of the plugin's tick box; the router's window names it too (MainWindow.offerToBringBack).
+STOP_LABEL = "Stop when a differential pair cannot be laid"
+
+
+def kinds(data):
+    """KINDS in the order they are shown: the differential pairs up front where the run stopped after them."""
+    if data.get("summary", {}).get("stopped"):
+        return sorted(KINDS, key=lambda k: {"rule": 0, "pair": 1}.get(k[0], 2))
+    return list(KINDS)
+
+
+def to_do(note):
+    """Whether there is something to do on a note: a remark, or a pair laid as asked, is only to know."""
+    return note.get("kind") != "remark" and note.get("severity") != "info"
+
+
+def groups(data):
+    """The notes in the window's groups, [(name, notes, whether there is something to do on them)]: by their kind, those with
+    something to do first; what is only to know comes after, in groups of its own that count as dealt with."""
+    out, known = [], []
+    for kind, label in kinds(data):
+        notes = [n for n in data["notes"] if n.get("kind") == kind]
+        work = [n for n in notes if to_do(n)]
+        rest = [n for n in notes if not to_do(n)]
+        if work:
+            out.append((label, work, True))
+        if rest:
+            known.append((label if kind == "remark" else label + ", nothing to do", rest, False))
+    return out + known
+
+
+def head_text(data):
+    """The routing in a line: how much is routed; of a run that stopped after the pairs, how many of those."""
+    s = data.get("summary", {})
+    board = data.get("board", "The board")
+    if s.get("stopped"):
+        return "%s: routing STOPPED, %s of %s differential pairs laid" % (board, s.get("pairs_laid", "?"), s.get("pairs", "?"))
+    return "%s: %s of %s connections routed" % (board, s.get("routed", "?"), s.get("connections", "?"))
+
+
+def stopped_text(data):
+    """Of a run that stopped after the pairs: what KiCad then shows, and what can be done; else None."""
+    if not data.get("summary", {}).get("stopped"):
+        return None
+    return (
+        "KiCad counts every connection of the board that is not routed, so it reports many more than the pairs below.\n"
+        "What you can do:\n"
+        "1. Lay the pairs below by hand, lock their tracks and vias, and press RubberRouter again. Or\n"
+        '2. press RubberRouter again and untick "%s": the whole board is then routed, '
+        "with a pair that cannot be laid as two loose traces." % STOP_LABEL
+    )
+
+
+def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None, teardrops="tracks", stop_at_pairs=True):
     jvm, prog = split_options(options)
+    jvm = pairs_option(stop_at_pairs) + jvm
     more = ["--notes", notes] if notes else []
     if teardrops != "tracks":
         more.append("--no-ses-teardrops")
@@ -339,6 +399,24 @@ KINDS = [  # (kind, the group's name in the window), in the window's order
 ]
 
 
+def picture_page(note, folder):
+    """A note's picture (an SVG the router drew: where a differential pair's trouble is) as a page of its own for the
+    browser, written to `folder`. Returns its path, or None if the note has none."""
+    svg = note.get("picture")
+    if not isinstance(svg, str) or not svg.lstrip().startswith("<svg"):
+        return None
+    esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    name = "".join(c if c.isascii() and c.isalnum() else "_" for c in note.get("title", ""))[:80] or "picture"
+    path = os.path.join(folder, name + ".html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>%s</title><style>body{background:#14181a;color:#e8e4da;'
+            "font-family:sans-serif;margin:1em;line-height:1.45}svg{width:100%%;height:auto;max-height:85vh}</style></head><body><h2>%s</h2>"
+            "<p>%s</p>%s</body></html>" % (esc(note.get("title", "")), esc(note.get("title", "")), esc(note.get("text", "")), svg)
+        )
+    return path
+
+
 def nothing_text(data):
     """What the window says where the router left no notes: (title, text)."""
     s = data.get("summary", {})
@@ -356,18 +434,20 @@ def report_text(data):
     s = data.get("summary", {})
     out = [
         "RubberRouter notes on %s (%s, %s)" % (data.get("board", "the board"), data.get("router", ""), data.get("made", "")),
-        "Routed %s of %s connections, %s vias. %s" % (s.get("routed", "?"), s.get("connections", "?"), s.get("vias", "?"), s.get("said", "")),
+        "%s, %s vias. %s" % (head_text(data), s.get("vias", "?"), s.get("said", "")),
         "",
     ]
+    if stopped_text(data):
+        out += [stopped_text(data), ""]
     done = data.get("done", {})
-    for kind, label in KINDS:
-        notes = [n for n in data["notes"] if n.get("kind") == kind]
-        if not notes:
-            continue
-        out.append("%s (%d, %d done)" % (label, len(notes), sum(1 for n in notes if n.get("id") in done)))
+    for label, notes, work in groups(data):
+        if work:
+            out.append("%s (%d, %d done)" % (label, len(notes), sum(1 for n in notes if n.get("id") in done)))
+        else:
+            out.append("%s (%d)" % (label, len(notes)))
         for n in notes:
-            d = done.get(n.get("id"))
-            out.append("  [%s] %s" % ("x" if d else " ", n.get("title", "")))
+            d = done.get(n.get("id")) if work else None
+            out.append("  %s %s" % (("[x]" if d else "[ ]") if work else "-", n.get("title", "")))
             out.append("      " + n.get("text", ""))
             if d:
                 out.append("      done %s%s" % (d.get("when", ""), ": " + d["how"] if d.get("how") else ""))
@@ -375,10 +455,11 @@ def report_text(data):
     return "\n".join(out)
 
 
-def window_command(java, jar, memory_gb, options, dsn, ses, notes=None, teardrops="tracks"):
+def window_command(java, jar, memory_gb, options, dsn, ses, notes=None, teardrops="tracks", stop_at_pairs=True):
     """The router's window opened on the DSN, bringing the routing back to `ses` (and its notes to
     `notes`); the program options are the window's own settings, so only those for Java are passed."""
     jvm, _ = split_options(options)
+    jvm = pairs_option(stop_at_pairs) + jvm
     cmd = [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, "--app", dsn, "--ses", ses]
     if notes:
         cmd += ["--notes", notes]
@@ -393,8 +474,7 @@ STATUS = {
     1: "the result is clean, but some connections are open",
     2: "the router was given a wrong command line",
     3: "the result breaks a design rule: check it before you keep it",
-    4: "a differential pair is not laid as asked (the log says which, where and why): if the run stopped"
-       " after the pairs, the result holds the pairs that were laid; lay the rest by hand, lock them and route again",
+    4: "a differential pair could not be laid as a pair (the log says which, where and why)",
     5: "the result is clean, but one of the routings it was chosen from failed: a fault of the router, please report"
        " it with the log",
     6: "the board or a file with it could not be used: the log says which and why",
@@ -403,6 +483,18 @@ STATUS = {
 }
 # Those with a result to import.
 WITH_RESULT = (0, 1, 3, 4, 5)
+
+
+def verdict(rc, ses_written, notes):
+    """The router's verdict for the plugin's window: its own words from its notes file where it stopped after the pairs."""
+    try:
+        with open(notes, encoding="utf-8") as f:
+            s = json.load(f).get("summary", {})
+    except (OSError, ValueError, TypeError):
+        s = {}
+    if s.get("stopped") and ses_written:
+        return s.get("said", "") + " Import what was laid to see where the trouble is."
+    return "Router: %s (exit status %d)." % (said(rc, ses_written), rc)
 
 
 def said(rc, ses_written):

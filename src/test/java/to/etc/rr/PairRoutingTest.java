@@ -359,6 +359,16 @@ class PairRoutingTest {
     assertTrue(
         r.pairsFailed.get(0).startsWith("D (P J1-1, U1-1; N J1-2, U1-2): not a pair the router lays as one, routed as two loose nets: U1-1 and U1-2 are "),
         r.pairsFailed.get(0));
+    // where its trouble is, for its note: between the two pads its reason names, which come first
+    PairTrouble t = r.pairTroubles.get(0);
+    assertEquals(List.of("U1-1", "U1-2"), t.pads().subList(0, 2));
+    assertEquals(4, t.pads().size());
+    assertEquals(25.0, t.x(), 1e-6);
+    double[] far = board.pads.get(2).centre();
+    assertEquals((far[1] + 19.0) / 2.0, t.y(), 1e-6);
+    assertEquals(-1, t.layer());
+    assertTrue(t.advice().contains("bring those pads together"), t.advice());
+    assertPicture(t);
     // the routing of the pairs among the rest leaves it out and reports it
     Options o = new Options();
     o.pairs = true;
@@ -413,12 +423,78 @@ class PairRoutingTest {
     assertTrue(
         r.pairsFailed.get(0).startsWith("D (P J1-1, U1-1; N J1-2, U1-2): not laid as a pair: P and N would cross at an end: left open"),
         r.pairsFailed.get(0));
+    assertEquals(1, r.pairTroubles.size());
+    assertPicture(r.pairTroubles.get(0));
+    // what is said of it: the pairs counted, not the connections, and that the rest was not tried
+    assertEquals("0 of 1 differential pairs laid, nothing else routed", r.stoppedHead());
+    assertTrue(r.stoppedWhy().startsWith("Routing stopped after the differential pairs, because the only one could not be laid."), r.stoppedWhy());
     o.pairsStop = false;
     RoutingResult on = RouterTest.route(board, o);
     assertFalse(on.stopped);
     assertEquals(1, on.pairsFailed.size());
     assertTrue(on.pairsFailed.get(0).endsWith("; routed as two loose nets (-Dwe.pairs.stop=false)"), on.pairsFailed.get(0));
     assertTrue(on.wireNet.containsValue(2)); // (S is routed)
+  }
+
+  /** The picture can be read as XML and has only what a reader of plain shapes knows: no text, no clipping, no groups of its own. */
+  private static void assertPicture(PairTrouble t) {
+    assertTrue(t.picture() != null, t::said);
+    try {
+      var doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+          .parse(new java.io.ByteArrayInputStream(t.picture().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+      var all = doc.getDocumentElement().getElementsByTagName("*");
+      Set<String> kinds = new java.util.TreeSet<>();
+      for (int i = 0; i < all.getLength(); i++) {
+        kinds.add(all.item(i).getNodeName());
+      }
+      assertTrue(Set.of("path", "rect", "circle").containsAll(kinds), kinds::toString);
+      assertFalse(t.picture().contains("NaN") || t.picture().contains("Infinity"), "a number that is none");
+    } catch (Exception e) {
+      throw new AssertionError(e);
+    }
+  }
+
+  /**
+   * T102: a wall across the board with one gap too narrow for the pair: the pair's note has the gap's place and layer, its
+   * advice says the gap is too narrow even when empty.
+   */
+  @Test
+  void aPairShutOutByANarrowGapIsShownAtTheGap() {
+    Board board = pairBoard(false, false);
+    for (double[] y : new double[][] {{0.0, 9.85}, {10.15, 20.0}}) {
+      board.addKeepout(
+          RouterTest.pts(new double[] {14.5, y[0]}, new double[] {15.5, y[0]}, new double[] {15.5, y[1]}, new double[] {14.5, y[1]}), Set.of(0, 1));
+    }
+    RoutingResult r = route(board);
+    assertTrue(r.stopped);
+    PairTrouble t = r.pairTroubles.get(0);
+    assertEquals(15.0, t.x(), 1.0, t::said); // (the first gate too narrow is at its mouth)
+    assertEquals(10.0, t.y(), 0.6, t::said);
+    assertTrue(t.layer() >= 0, t::said);
+    assertTrue(t.advice().contains("too narrow for the pair even when empty"), t.advice());
+    assertPicture(t);
+  }
+
+  /** A pair that a rule keeps on one layer is told so first, with what would help; one that has a layer to go to is not. */
+  @Test
+  void aPairKeptOnOneLayerByARuleIsToldSo() {
+    Board board = pairBoard(false, true); // (a wall across the front: by B.Cu it would pass)
+    for (int net : new int[] {0, 1}) {
+      board.rules.netClosed.put(net, new java.util.TreeSet<>(Set.of(1)));
+    }
+    RoutingResult r = route(board);
+    assertTrue(r.stopped);
+    String advice = r.pairTroubles.get(0).advice();
+    assertTrue(advice.startsWith("A rule of the board keeps this pair on F.Cu, so it cannot get past what is in its way there by a via: allow it another layer"), advice);
+    assertEquals("", PairTrouble.oneLayer(pairBoard(false, true), board.pairs.get(0)));
+  }
+
+  /** A pad's name is found in a reason only as a word of its own. */
+  @Test
+  void aPadIsNamedOnlyByItsWholeName() {
+    assertTrue(PairTrouble.names("U1-A14 and U1-C14 lie deep", "U1-A14"));
+    assertFalse(PairTrouble.names("U1-A14 and U1-C14 lie deep", "U1-A1"));
+    assertFalse(PairTrouble.names("LU1-A14 lies deep", "U1-A14"));
   }
 
   /**

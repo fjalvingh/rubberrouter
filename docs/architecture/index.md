@@ -456,6 +456,9 @@ runs again. The result is kept only if it is better by `Key`.
   layer (`Sites.SITE_RADIUS`), dormant or owned by a net with a keep-off.
   Creating, flipping, moving and deleting are logged (`PlanarMap.siteLog`) so
   that a snapshot restores the map and a variant's sites travel to the parent.
+  A change that no snapshot still in use goes back before keeps only what it
+  takes to do it again (`Sites.forget`): undoing them all took 3 of the 8 GB
+  of a race of eight on the largest board.
 - **Prices**: per gate, the capacity (lowered by DRC feedback), the history
   (`TopoState.hist`), and the present-congestion factor in `CostParams`.
 - **Weight and load**: a connection's weight (`Connection.weight`) is the room

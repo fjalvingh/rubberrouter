@@ -75,7 +75,7 @@ public final class Candidates {
   }
 
   private static Search.Options plain(Context ctx, Connection conn) {
-    return Search.options().params(ctx.params).weight(conn.weight).net(conn.netId);
+    return Search.options().params(ctx.params).weight(conn.weight).net(conn.netId).gateOnceAll(Paths.onceAll(ctx, null));
   }
 
   static List<Route> layerRoutes(

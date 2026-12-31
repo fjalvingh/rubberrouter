@@ -84,6 +84,12 @@ public final class RoutingResult implements Ses.Routed {
   public List<String> pairsFailed = List.of();
 
   /**
+   * T102: of each pair in {@link #pairsFailed}, where its trouble is, with a picture of the place, in the same order; empty
+   * where the pairs were taken up from a checkpoint (the routing that knew the places is not there then).
+   */
+  public List<PairTrouble> pairTroubles = List.of();
+
+  /**
    * T8: a line for each pair too short to need coupling ({@code PairNets.SHORT}), routed as two
    * loose nets: a warning, not a failure (the user, 2026-12-16).
    */
@@ -94,6 +100,27 @@ public final class RoutingResult implements Ses.Routed {
    * the result holds the pairs that were laid and nothing else.
    */
   public boolean stopped;
+
+  /**
+   * Of a run that {@link #stopped}: how many pairs were laid, of how many that were to be. The connections counted in {@link #stats} are
+   * no measure of it: they are those of the pairs and of the planes, and the planes' are not in the result.
+   */
+  public int pairsLaid;
+
+  public int pairsAsked;
+
+  /** Of a run that {@link #stopped}, in a few words: what there is. */
+  public String stoppedHead() {
+    return pairsLaid + " of " + pairsAsked + " differential pairs laid, nothing else routed";
+  }
+
+  /** Of a run that {@link #stopped}, in full: that it did, why, and what was not tried. */
+  public String stoppedWhy() {
+    int n = pairsAsked - pairsLaid;
+    return "Routing stopped after the differential pairs, because "
+        + (pairsAsked == 1 ? "the only one" : n + " of the " + pairsAsked) + " could not be laid."
+        + " The rest of the board was not tried: all its connections are still open.";
+  }
 
   /**
    * T24: what the routing leaves of each plane net that has a pour, counted as the CAD tool will
@@ -296,8 +323,11 @@ public final class RoutingResult implements Ses.Routed {
     lostPairs = r.lostPairs;
     pairLaid = r.pairLaid;
     pairsFailed = r.pairsFailed;
+    pairTroubles = r.pairTroubles;
     pairsShort = r.pairsShort;
     stopped = r.stopped;
+    pairsLaid = r.pairsLaid;
+    pairsAsked = r.pairsAsked;
     planes = r.planes;
     escapes = r.escapes;
     stuck = r.stuck;
@@ -345,8 +375,11 @@ public final class RoutingResult implements Ses.Routed {
     r.lostPairs = lostPairs;
     r.pairLaid = pairLaid;
     r.pairsFailed = pairsFailed;
+    r.pairTroubles = pairTroubles;
     r.pairsShort = pairsShort;
     r.stopped = stopped;
+    r.pairsLaid = pairsLaid;
+    r.pairsAsked = pairsAsked;
     r.planes = planes;
     r.escapes = escapes;
     r.stuck = stuck;

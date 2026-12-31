@@ -22,7 +22,8 @@ that a later change can be measured against them again.
 | `we.ownClearance` | on | default | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
 | `we.ownClearance.vias` | on | default | Two routed vias keep the clearance their two nets ask, not the largest of any net class ([see below](#we-ownclearance)). |
 | `we.viaPoints.exact` | on | default | The search is offered a place for a via only where a via may stand: a point near other copper is judged itself, not by the 0.25 mm cell it lies in ([see below](#we-viapoints-exact)). |
-| `we.gateOnce` | on | default | A search that lays a route to stay takes no way that crosses one gap twice: such a way cannot be laid, and the search ended with nothing for it ([see below](#we-gateonce)). |
+| `we.gateOnce` | on | default | A search takes no way that crosses one gap twice: such a way cannot be laid, and the search ended with nothing for it. `=hard` keeps that to the searches that lay a route to stay, `=false` goes back ([see below](#we-gateonce)). |
+| `we.neg.onePlan` | on | default | In the negotiation a connection gets one plan a round; when a via of it does not fit, the connection waits and takes its next plan in the next round ([see below](#we-neg-oneplan)). |
 | <a id="we-t9-ownvias"></a>`we.t9.ownVias` | on | default | A plan's new vias keep the hole-to-hole distance between each other (a route went down and up again with its two vias 0.176 mm apart, the holes overlapping). `plan.Context`. |
 | `we.pairs` | on | default | Differential pairs are routed as pairs: each pair as one wide trace, laid afterwards as its two traces at the gap. See below. |
 | <a id="we-pairs-loose"></a>`we.pairs.loose` | off | knob | With `pairs`: a pair that cannot be routed as one (its pads not side by side at both ends) is routed as two nets by themselves instead of being left open. |
@@ -267,19 +268,44 @@ offered at a price it could not be had for, and came to nothing when it was read
 !i On the two bench boards that leave connections open, 6 % of what a search reached lay behind such a turn, and
 !i 1.5 to 4 % of the finds ended with nothing though a route had been found.
 
-With `gateOnce` a search that keeps to the room there is, the kind that lays a route to stay (the settle, the repairs,
-the last tries), takes no step through a gap its way already passes. What it reaches can then all be led to, and it ends
-with nothing only when there is no way. The searches of the negotiation, which may overfill a gap for a round, are left
-as they were: with the same limit there the negotiation ends with more gaps too full, because a connection whose plan is
-refused is then given a second and a third plan in the same round, with more vias, that the next round takes out again.
+With `gateOnce` a search takes no step through a gap its way already passes. What it reaches can then all be led to,
+and it ends with nothing only when there is no way.
 
-Over the twelve bench boards, each routed nine times with small changes of its settings, the result was better on 12
-runs, the same on 90 and worse on 6, with no error and every board that routes in full still doing so. Routed once and
-checked by KiCad, six of the twelve come out differently and none worse: km11g-small has no connection open where it
-had one, rp2350-pico2-bb48 15 for 17, ulx3s 5 for 6 (`=false` goes back).
+It came in two steps. First (2026-12-30) for the searches that keep to the room there is, the kind that lays a route to
+stay: the settle, the repairs, the last tries (`=hard` is that step alone). Over the twelve bench boards, each routed
+nine times with small changes of its settings, the result was better on 12 runs, the same on 90 and worse on 6, with no
+error and every board that routes in full still doing so. Then (2026-12-31) for the searches of the negotiation as
+well, which may overfill a gap for a round: there the limit by itself makes the negotiation end with more gaps too
+full, and [`neg.onePlan`](#we-neg-oneplan) came with it (`=false` goes back to the search without the limit).
 
 The switch it replaces, [`x.readable`](#we-x-readable), only took the next route that could be kept when the best one
 could not; it left the search as it was.
+
+## <a id="we-neg-oneplan"></a>One plan a round: `neg.onePlan`
+
+[`gateOnce`](#we-gateonce) mends every search, those of the negotiation too. In the negotiation that mend by itself
+makes things worse. A plan over two layers that is refused, because a via of it does not fit
+after all, is followed at once by the next plan, up to eight in a round. With the flaw the search for the next plan
+often ended with nothing, and the connection waited a round. With the limit it finds a second and a third plan every
+time: those have two to three times the vias of a first one, nine in ten of them are taken out again by the next
+round, and the negotiation ends with twice the gaps too full.
+
+`neg.onePlan` says in the open what the flaw did by accident, without what it lost. In the negotiation a
+connection gets one plan a round. When that plan is refused, the connection stays open for the round and keeps the via
+places that did not fit; in the next round it takes its **next** plan, not the same one again, until it is laid, no
+plan is left, or eight plans were refused (then it begins anew). The plans tried in one round elsewhere are so spread
+over as many rounds, with the other connections laid between them.
+
+The rule does not hold where there is no crowd to wait for: the pairs laid alone first, and the few rounds of a
+design-rule repair. There a connection gets its plans in the round it has, with the mended search (`=false` is without
+the rule everywhere).
+
+!i Over the twelve bench boards, each routed nine times with small changes of its settings, the two together are level
+!i with the search as it was: the kept result is better on 17 runs, the same on 76 and worse on 15, with no error, and
+!i 63 of the 108 runs route in full where 55 did. rp2040-minimal's pair, which was laid with two vias that then did not
+!i fit, is laid on one layer in nine runs of nine. The bench takes a tenth more time. On the large test board, five
+!i whole runs: level in the connections left open (0.3 more a variant, inside what such runs differ by), 15 open by
+!i KiCad's count over the five results where 23 were, and no more work for the routing.
 
 ## <a id="we-ownclearance"></a>One strict net class and everyone's vias: `ownClearance`
 

@@ -8,7 +8,7 @@ A differential pair is two nets that carry one signal between them: Ethernet, US
 should run side by side at a fixed gap, change layer together, and arrive with the same length. The router
 recognises pairs by their names, reports on every one of them, and can lay them as pairs.
 
-![The PCIe pairs of a four-layer board above its 484-ball BGA (the balls along the bottom), laid by the router: two pairs each part round their two coupling capacitors and join again, with meanders (the bumps on the left one) that make the two lengths of a pair equal; two more run straight down to the balls in the middle.](pcie-pairs.svg)
+![The PCIe pairs of a four-layer board above its 484-ball BGA (the balls along the bottom), laid by the router: two pairs each part round their two coupling capacitors and join again. The small bumps are meanders: they make the two lengths of a pair equal. In the middle a third pair comes up from the bottom layer (blue) through two vias and runs down to the balls.](pcie-pairs.svg)
 
 !i **Routing as pairs is on by default** (since 2026-12-16). `-Dwe.pairs=false` (in the plugin: **More
 !i options**) routes each net of a pair like any other net, and only reports on it as a pair.
@@ -89,7 +89,7 @@ What the router does at the ends:
   part's pin field, as the custom rules allow; where P and N would cross at an end, one lead is **turned**
   round the other's pad.
 
-![The Ethernet pairs at a 0.4 mm-pitch board-to-board connector: three arrive on the bottom layer (blue) from the left and come up through a via for each of their two traces, one arrives on the top layer (red) from above. A pair stays together up to the connector and parts only there, each trace to its own pin; the thin stretches are traces necked down among the pins.](eth-pairs.svg)
+![The Ethernet pairs at a 0.4 mm-pitch board-to-board connector: two arrive on the top layer (red) from above; two arrive on the bottom layer (blue) from the left and come up through a via for each of their two traces. A pair stays together up to the connector and parts only there, each trace to its own pin.](eth-pairs.svg)
 
 ## Equal lengths: the meanders
 
@@ -100,7 +100,7 @@ and the meander stands as near as it can to where the two lengths come apart. Th
 where it keeps its clearance from everything else. A pair laid as a pair gets no teardrops (KiCad would count
 their tracks in the length).
 
-![A meander on the mainboard's PCIe clock pair, drawn large: round bumps on the shorter side make up the length the other side has.](../../switches/routing/sw-meander-round.svg)
+![A meander on the mainboard's PCIe clock pair, drawn large: low, round bumps on the shorter side make up the length the other side has.](../../switches/routing/sw-meander-low.svg)
 
 ## Reading the pair's report
 
@@ -149,17 +149,40 @@ laid and nothing else, and the lines under `STOPPED` say for each pair that was 
 and where its routing stayed open:
 
 ```
-STOPPED after the pairs were laid alone: 1 pair is not as asked. The session holds the pairs that were laid
-  and nothing else: lay these by hand (or change the placement), lock them, and route again
-  (-Dwe.pairs.stop=false routes the rest all the same)
+STOPPED. Routing stopped after the differential pairs, because 1 of the 9 could not be laid. The rest of the
+  board was not tried: all its connections are still open. Lay this pair by hand (or change the
+  placement), lock it, and route again; or route the whole board all the same, with a pair that cannot be
+  laid as two loose traces: -Dwe.pairs.stop=false
   PCIE_REFCLK (P C13-2, U1-F6; N C14-2, U1-E6): not laid as a pair: routed as a pair, open; open where: no
     room in 1 gap on its way (1 narrowed after a rule was broken there, the first on B.Cu between pad
     C1556-1 and pad C1555-1)
 ```
 
+The router also draws where the trouble is. For each pair not laid there is a picture: on the left the whole way it
+wanted, with what went wrong in words under it, on the right the place where it went wrong, drawn large. From the command line they are on one page
+beside the session, `board.pairs.html` for `board.ses`, which the log names; in KiCad the plugin's
+[window of notes](../kicad-plugin/index.md#the-notes) shows them, and takes you to the place on the board.
+
+![A pair that could not start at a ball grid: its two balls (green P, blue N) stand diagonally, with a ball of another net in their way out and no place near them for the two traces to meet.](pair-trouble.svg)
+
+How to read it:
+
+- **The bright green and blue traces** are the pair that was not laid, P and N, as wide and as far apart as they would be,
+  on the way the router tried. They are not on your board. The way is a rough one: it shows where the pair wanted to
+  pass, not how it would be drawn.
+- **The duller colours** are pairs and traces already laid that are in its way, each with its name.
+- **The pink arrow** is the widest free space at the tightest place on that way, from copper to copper. Beside it stands
+  how wide it is and how much the pair needs: its two traces, the space between them, and the clearance on both sides.
+- **Grey** is all the rest. The large picture shows only the layer of the trouble.
+- **"The pair cannot start here"** stands between two pads that the pair cannot leave or reach side by side.
+
+If other pairs run beside the arrow, those took the room: lay this pair before them. If there is only a pad on either side
+of it, the space itself is too narrow for the pair, and only a change of the placement or of the pair's width helps. Where
+the text says that the router counted a space as full that looks wide enough, see whether the pair can be laid there by hand.
+
 That is your cue: **lay that pair by hand** (or move a part), lock it together with the pairs the router laid,
 and route again. Locked pairs are kept as they are, and the router routes the rest round them. With
-`-Dwe.pairs.stop=false` it carries on instead, the pair routed as two loose nets, and the run counts as failed
+`-Dwe.pairs.stop=false` (in the KiCad plugin: **Stop when a differential pair cannot be laid** unticked) it carries on instead, the pair routed as two loose nets, and the run counts as failed
 (status 4 all the same).
 
 Pairs the router does not try to lay as one do not stop the run; their nets are routed as two loose nets, and
@@ -184,10 +207,9 @@ WARNING: 2 pairs are too short to need coupling, routed as two loose nets:
 
 ## What it does on real boards
 
-- **The omnibone mainboard** (four layers, nine pairs: Ethernet and PCIe; 1243 connections): all nine pairs
-  laid on every seed, coupled 93 % of their length. With the rest routed round them KiCad
-  finds 12.2 connections open on average over five seeds. (When the router's pairs were compared with the
-  designer's own, locked in their place, an earlier version had 18.0 open and the designer's pairs 19.0.)
+- **The omnibone mainboard** (four layers, nine pairs: Ethernet and PCIe; 1245 connections): all nine pairs
+  laid on every seed. In the run of the pictures they are coupled over 92 % of their length. With the rest routed round
+  them KiCad finds 2 to 4 connections open over five seeds.
 - **An FPGA board with 29 pairs**, 16 of them at the FPGA's fine-pitch balls: 23 of the 29 laid as pairs, all
   16 of the FPGA's among them, on each of three seeds; the other six have ends too far apart, or more than two, and
   are routed as loose nets. The rest of the board pays for them: KiCad finds 12 to 19 connections open, against 3

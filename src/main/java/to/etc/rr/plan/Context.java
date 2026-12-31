@@ -192,6 +192,9 @@ public final class Context {
    */
   public java.util.Set<Integer> repairOldOpen;
 
+  /** While the negotiation of a design-rule repair runs ({@code Router}, "design-rule repair"): no {@code Options.onePlan} there. */
+  public boolean repairing;
+
   /**
    * Whether the last negotiation ({@code Ripup.negotiate}) ended with a better state than it began
    * with; false: it went back to where it began. Read at once by the repair that called it, which
@@ -1442,6 +1445,9 @@ public final class Context {
   /** Where refused commits are noted while a diagnosis asks (null: nobody asks). */
   public List<Refusal> refusals;
 
+  /** The via points {@code Paths.place} had struck when it last ended ({@code Paths.ONE_PLAN} hands them on). */
+  public List<double[]> lastStruck = List.of();
+
   /** Routes the connection on one layer as the search found it. */
   public boolean commit(Connection conn, Route how) {
     return commit(conn, new Plan(List.of(how), List.of(), how.cost, null), null);
@@ -2309,12 +2315,13 @@ public final class Context {
 
   public void rebuildBarrier() {
     for (Layer layer : layers) {
-      Sites.journal(layer.state).clear(); // nothing looks back past a round
+      Sites.journal(layer.state).clear(); // nothing looks back past a round, but the snapshots
       layer.barrier = new Barrier();
       for (var e : layer.paths.entrySet()) {
         weld(layer, conns.get(e.getKey()), e.getValue());
       }
     }
+    forgetLogs();
   }
 
   // ---- snapshots ----
@@ -2365,7 +2372,45 @@ public final class Context {
         pieces.put(e.getKey(), new InPieces(c.pieces, c.sites, ends));
       }
     }
-    return new Snapshot(states, caps, logs, vias, pieces, nextWire, nextPad);
+    return held(new Snapshot(states, caps, logs, vias, pieces, nextWire, nextPad));
+  }
+
+  /** The snapshots of this routing that something may still go back to. */
+  private final List<java.lang.ref.WeakReference<Snapshot>> taken = new ArrayList<>();
+
+  /**
+   * What it takes to undo the maps' changes is dropped for those before the oldest snapshot that
+   * is still held somewhere: nothing can go back further ({@link Sites#forget}). When a snapshot
+   * is found to be gone depends on the collector; only the memory held does, not the routing.
+   */
+  private void forgetLogs() {
+    int[] from = new int[layers.size()];
+    for (int i = 0; i < from.length; i++) {
+      from[i] = Sites.log(layers.get(i).pmap).size();
+    }
+    for (var it = taken.iterator(); it.hasNext(); ) {
+      Snapshot s = it.next().get();
+      if (s == null) {
+        it.remove();
+        continue;
+      }
+      for (int i = 0; i < from.length; i++) {
+        from[i] = Math.min(from[i], s.logs().get(i));
+      }
+    }
+    for (int i = 0; i < from.length; i++) {
+      Sites.forget(layers.get(i).pmap, from[i]);
+    }
+  }
+
+  private Snapshot held(Snapshot s) {
+    for (var w : taken) {
+      if (w.get() == s) {
+        return s;
+      }
+    }
+    taken.add(new java.lang.ref.WeakReference<>(s));
+    return s;
   }
 
   public void restore(Snapshot snap) {
@@ -2379,6 +2424,7 @@ public final class Context {
    * which the snapshot was taken.
    */
   public void restore(Snapshot snap, List<List<Sites.LogEntry>> logs) {
+    held(snap); // (it may be another routing's)
     for (int i = 0; i < layers.size(); i++) {
       Layer layer = layers.get(i);
       if (logs != null) {

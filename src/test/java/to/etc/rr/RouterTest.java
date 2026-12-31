@@ -409,6 +409,18 @@ class RouterTest {
     Diagnosis.Open why = result.why.get(0);
     assertEquals((int) result.unrouted.get(0), why.wire());
     assertEquals(Diagnosis.Cause.CHANNEL, why.cause());
+    // its way, for a picture: from pad to pad, through each of the gaps with no room
+    List<double[]> way = why.way();
+    for (int end : new int[] {0, 1}) {
+      int id = end == 0 ? why.src() : why.dst();
+      double[] c = result.board.pads.stream().filter(p -> p.padId == id).findFirst().orElseThrow().centre();
+      double[] at = way.get(end == 0 ? 0 : way.size() - 1);
+      assertEquals(c[0], at[1], 1e-9);
+      assertEquals(c[1], at[2], 1e-9);
+    }
+    for (Diagnosis.Tight t : why.tight()) {
+      assertTrue(way.stream().anyMatch(q -> q[0] == t.layer() && q[1] == t.x() && q[2] == t.y()), () -> "not on its way: " + t);
+    }
     assertFalse(why.tight().isEmpty());
     int routed = result.wireNet.keySet().iterator().next();
     boolean gap = false;
@@ -2594,6 +2606,29 @@ class RouterTest {
     RoutingResult without = route(board, off);
     assertEquals(1, without.stats.planeLeft.size());
     assertEquals("", without.stats.branched);
+  }
+
+  /**
+   * Two pads of a plane net close together, far from the plane: the router lays a bridge between them, a pad of its own
+   * to it, and joins them by traces. The bridge has no plane within reach either, but is joined as they are: it is not
+   * said to be left (cm5io's +5v at Module1, 2026-12-31).
+   */
+  @Test
+  void aBridgeBetweenPlanePadsJoinedByATraceIsNotLeft() {
+    Board board = Board.rectangle(40, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+    Set<Integer> front = Set.of(0);
+    board.pads.add(Pad.rect(0, 30, 10, 1.0, 1.4, 0, 0, "A", front));
+    board.pads.add(Pad.rect(1, 8, 10, 1.0, 1.4, 0, 0, "B", front));
+    board.pads.add(Pad.rect(2, 8, 11.7, 1.0, 1.4, 0, 0, "C", front));
+    board.pads.add(Pad.rect(3, 5, 16, 1.0, 1.0, 1, 0, "", front));
+    board.pads.add(Pad.rect(4, 35, 16, 1.0, 1.0, 1, 0, "", front));
+    board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(21, 1, 39, 19))));
+    RoutingResult result = route(board);
+    assertEquals(List.of(), result.unrouted);
+    assertTrue(result.board.pads.stream().anyMatch(p -> "bridge".equals(p.name)), "no bridge between B and C");
+    assertEquals(List.of(), result.stats.planeLeft);
+    assertEquals(List.of(), result.why);
   }
 
   /**

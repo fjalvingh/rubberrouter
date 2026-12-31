@@ -53,14 +53,14 @@ not in the same way.
 Real boards as the router leaves them, drawn from the session files it wrote (the top layer red, the bottom blue); more,
 with the figures, on [the examples page](https://etc.to/software/rubberrouter/examples/).
 
-![km11g-big: 396 of 396 connections, 283 vias](docs/examples/km11g-big.svg)
+![km11g-big: 396 of 396 connections, 311 vias](docs/examples/km11g-big.svg)
 
-*km11g-big*, a dense two-layer board: 396 of 396 connections, 283 vias, 4 minutes, the session clean.
+*km11g-big*, a dense two-layer board: 396 of 396 connections, 311 vias, 3 and a half minutes, the session clean.
 
 ![The omnibone mainboard's BGA: ways out between the balls, and dog-bone vias](docs/examples/mainboard-bga.svg)
 
 *The 484-ball BGA of the omnibone mainboard*, the board the router is being made for and does not finish yet
-(1230 of 1243 connections, its differential pairs laid as pairs).
+(1240 of 1245 connections, its differential pairs laid as pairs; KiCad finds 2 to 4 open).
 
 ## Documentation
 
@@ -88,10 +88,10 @@ For working on the router:
 
 ## Releases
 
-**0.1.0** is the first release, **for testing and experimenting only**: the router does not yet finish the
+**0.2.0** is the newest release, **for testing and experimenting only** ([what has changed](https://etc.to/software/rubberrouter/changes/)): the router does not yet finish the
 hardest boards, and what it routes should be checked with KiCad's design rule check before a board is made.
-On [the releases page](https://github.com/fjalvingh/rubberrouter/releases) are the program (`rr-0.1.0-all.jar`, run with `java -jar` on Java 25) and the
-KiCad 10 plugin (`rubberrouter-kicad-0.1.0.zip`, installed with the Plugin and Content Manager's
+On [the releases page](https://github.com/fjalvingh/rubberrouter/releases) are the program (`rr-0.2.0-all.jar`, run with `java -jar` on Java 25) and the
+KiCad 10 plugin (`rubberrouter-kicad-0.2.0.zip`, installed with the Plugin and Content Manager's
 **Install from File...**; the jar is inside it).
 
 ## Building
@@ -101,7 +101,7 @@ toolchain by itself to build with.
 
 ```
 ./gradlew installDist                  # build/install/rr/bin/rr
-./gradlew fatJar                       # build/libs/rr-0.1.0-all.jar
+./gradlew fatJar                       # build/libs/rr-0.2.0-all.jar
 ./gradlew run --args='boards/pic-programmer.dsn -o out.ses'
 ./run [boards/pic-programmer.dsn]       # builds what changed, opens the application (with the board)
 ```
@@ -112,7 +112,7 @@ How to run it, and what it does with a board: [Using the router](https://etc.to/
 
 ```
 ./gradlew fatJar
-python3 kicad-plugin/package.py        # build/kicad-plugin/rubberrouter-kicad-0.1.0.zip, the jar inside it
+python3 kicad-plugin/package.py        # build/kicad-plugin/rubberrouter-kicad-0.2.0.zip, the jar inside it
 ```
 
 Install that zip as [the plugin's page](https://etc.to/software/rubberrouter/using/kicad-plugin/#installing) says.
@@ -122,7 +122,7 @@ its `jar` folder:
 
 ```
 ln -s "$PWD/kicad-plugin/rubberrouter" ~/.local/share/kicad/10.0/scripting/plugins/rubberrouter
-mkdir -p kicad-plugin/rubberrouter/jar && cp build/libs/rr-0.1.0-all.jar kicad-plugin/rubberrouter/jar/
+mkdir -p kicad-plugin/rubberrouter/jar && cp build/libs/rr-0.2.0-all.jar kicad-plugin/rubberrouter/jar/
 ```
 
 Then **Tools → External Plugins → Refresh Plugins** in the PCB editor. What each file is:
@@ -146,10 +146,10 @@ stored results. See
 ## Benchmarks
 
 ```
-java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.Run [--experiments] [--write]
-java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.Perf
-java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.DumpRoute out.json board.dsn [options]
-java -cp build/libs/rr-0.1.0-all.jar to.etc.rr.bench.Perturb [--out DIR | --compare A B]
+java -cp build/libs/rr-0.2.0-all.jar to.etc.rr.bench.Run [--experiments] [--write]
+java -cp build/libs/rr-0.2.0-all.jar to.etc.rr.bench.Perf
+java -cp build/libs/rr-0.2.0-all.jar to.etc.rr.bench.DumpRoute out.json board.dsn [options]
+java -cp build/libs/rr-0.2.0-all.jar to.etc.rr.bench.Perturb [--out DIR | --compare A B]
 ```
 
 `Run` routes every board of `boards/` and records completion, length ratio,

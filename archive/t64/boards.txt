@@ -1,0 +1,9 @@
+bb ../../wide/buildbotics-controller.dsn
+cm5io-s0 ../../wide/cm5io.dsn
+glasgow ../../boards-large/glasgow.dsn
+kintex ../../wide/kintex-pcie.dsn
+mb-s0 ../../boards-large/omnibone-mainboard.dsn
+rp2040-devboard ../../boards/rp2040-devboard.dsn
+rp2040-minimal ../../boards/rp2040-minimal.dsn
+rp2350-pico2-bb48 ../../boards/rp2350-pico2-bb48.dsn
+ulx3s ../../boards/ulx3s.dsn

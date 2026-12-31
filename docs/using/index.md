@@ -33,8 +33,8 @@ placed, as a start for the routing.
 - No native code. The dependencies are JTS 1.20 (geometry), Tinfour 2.2 (constrained Delaunay triangulation)
   and Gson 2.13 (settings files).
 
-The program and the plugin are on [the releases page](https://github.com/fjalvingh/rubberrouter/releases): 0.1.0, the first, is for testing and
-experimenting only. How to build them yourself is in the repository's README.
+The program and the plugin are on [the releases page](https://github.com/fjalvingh/rubberrouter/releases): 0.2.0, the newest
+([what has changed](../changes/index.md)), is for testing and experimenting only. How to build them yourself is in the repository's README.
 
 ## Quick start: from KiCad
 
@@ -64,7 +64,7 @@ rr                                                   # the window
 rr --app board.dsn                                   # the window with a board open
 rr --app board.dsn --ses board.ses                   # ... routing it, bringing the routing back to board.ses
 rr --self-test board.dsn [--ses out.ses] [--screenshot out.png]
-java -jar rr-0.1.0-all.jar board.dsn                 # the same without the start script
+java -jar rr-0.2.0-all.jar board.dsn                 # the same without the start script
 ```
 
 `rr --help` lists every option, `rr --version` prints the version. The options are explained in [the

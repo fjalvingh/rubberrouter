@@ -396,6 +396,12 @@ public final class Router {
 
   private static RoutingResult routeBoard(Board board, Args a, Set<String> apart) {
     long t0 = System.nanoTime();
+    if (a.events != null) {
+      Map<String, Object> e = new LinkedHashMap<>(); // (one run is several routings: the estimate of the time left starts anew with each)
+      e.put("type", "stage");
+      e.put("stage", a.alone ? "pairs" : "nets");
+      a.events.send(e);
+    }
     final Board given = board; // (as read: every pour, also those the routing does not count on)
     Options options = a.options != null ? a.options : new Options();
     Integer workers = a.workers;
@@ -550,6 +556,7 @@ public final class Router {
     }
     // a pad no trace can leave, joined by a straight trace to one of its net beside it (-Dwe.bridge=false off)
     List<Exits.Bridge> bridged = List.of();
+    Set<Integer> bridgePads = new HashSet<>(); // (the bridges as pads of the routed board: no pads of the board itself)
     if (Exits.BRIDGE && (!d.buried().isEmpty() || Exits.BRIDGE_MERGED)) {
       bridged = d.buried().isEmpty() ? new ArrayList<>() : new ArrayList<>(Exits.bridges(board, d.buried()));
       if (Exits.BRIDGE_MERGED) { // pads of a net whose grown shapes meet, though a trace can leave them
@@ -571,6 +578,7 @@ public final class Router {
           org.locationtech.jts.geom.Polygon shape =
               g instanceof org.locationtech.jts.geom.Polygon poly ? poly : (org.locationtech.jts.geom.Polygon) g.convexHull();
           bb.pads.add(new Pad(++id, br.net(), shape, "bridge", new java.util.LinkedHashSet<>(List.of(br.layer()))));
+          bridgePads.add(id);
         }
         board = bb;
         layers = layers(board, workers, a.maps);
@@ -1062,7 +1070,8 @@ public final class Router {
       }
       Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined);
       planed = f.vias();
-      unplaned = f.left();
+      // (a bridge lies on two pads of the board, and is joined as they are: if they are not, they are told of themselves)
+      unplaned = f.left().stream().filter(p -> !bridgePads.contains(p.padId)).toList();
       // (a pad with no place on the empty board: what was in its way there is why, not the traces)
       Map<Integer, Diagnosis.Open> first = new HashMap<>();
       for (Diagnosis.Open o : whyFirst) {
@@ -1070,7 +1079,9 @@ public final class Router {
       }
       whyPlane = new ArrayList<>();
       for (Diagnosis.Open o : f.why()) {
-        whyPlane.add(first.getOrDefault(o.src(), o));
+        if (!bridgePads.contains(o.src())) {
+          whyPlane.add(first.getOrDefault(o.src(), o));
+        }
       }
       List<Pad> pads = new ArrayList<>(work.pads);
       pads.addAll(planed);
@@ -2907,7 +2918,7 @@ public final class Router {
     for (Layer layer : ctx.layers) {
       k.caps.add(layer.state.cap.clone());
       k.hists.add(layer.state.hist.clone());
-      k.logs.add(List.copyOf(Sites.log(layer.pmap)));
+      k.logs.add(List.copyOf(Sites.done(Sites.log(layer.pmap)))); // (only ever done again)
     }
     k.pres = ctx.params.presFac;
     k.flags = new LinkedHashMap<>();
@@ -4364,10 +4375,12 @@ public final class Router {
       if (negotiates) {
         ctx.repairViolators = repairKnows(ctx) ? violators : null;
         ctx.repairOldOpen = openAtDrawn;
+        ctx.repairing = true;
         try {
           Ripup.negotiate(ctx, ctx.rounds + Integer.parseInt(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds())));
           negotiationLost |= !ctx.negotiationGained;
         } finally {
+          ctx.repairing = false;
           ctx.repairViolators = null;
           ctx.repairOldOpen = null;
         }

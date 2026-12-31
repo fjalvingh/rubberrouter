@@ -26,7 +26,7 @@ Options may be abbreviated to a unique prefix and written `--opt=value`. The exi
 | `--layers L [L ...]` | layers to use (default: all in the DSN) |
 | `--route-power-layers` | route traces on the layers the DSN declares as power planes too (default: vias pass through them and planes lie on them, but no trace) |
 | `--svg FILE` | also write an SVG picture of the result |
-| `--notes FILE`, `--no-notes` | where the notes on the result go, or no notes at all (default: beside the session, its name with `.notes.json` for `.ses`). The notes are JSON, for a program to show beside the board (the plugin's window of notes) and for looking into a run afterwards: a summary (routed, connections, vias, the exit status and what it means) and one note each for a rule the result breaks, an open connection (its net, its two pads, why it is open, the router's explanation, and where its trace broke a rule if that is why), a ball left to finish by hand, a plane pad or plane not joined, a differential pair, and a remark on one net, part or place (its net, pads, parts or place where it has them). Each note has an id made of its kind, net and pads (a remark's also of what it is about), the same from one routing to the next |
+| `--notes FILE`, `--no-notes` | where the notes on the result go, or no notes at all (default: beside the session, its name with `.notes.json` for `.ses`). The notes are JSON, for a program to show beside the board (the plugin's window of notes) and for looking into a run afterwards: a summary (routed, connections, vias, the exit status and what it means) and one note each for a rule the result breaks, an open connection (its net, its two pads, why it is open, the router's explanation, and where its trace broke a rule if that is why), a ball left to finish by hand, a plane pad or plane not joined, a differential pair, and a remark on one net, part or place (its net, pads, parts or place where it has them). Each note has an id made of its kind, net and pads (a remark's also of what it is about), the same from one routing to the next Where a differential pair could not be laid, a page with a picture of each such pair is written beside them (`.pairs.html`) |
 | `--no-vias` | every connection stays on one layer |
 | `--no-teardrops`, `--no-ses-teardrops` | no teardrops at all, or teardrops drawn but kept out of the SES |
 | `--one-via` | one via where a trace wider than its via changes layer (default: one more for each via's width the trace has, at most four in all, beside it in the copper of both traces where they fit; and [where a main path enters a plane](../../switches/planes/index.md#we-planes-mainvias)) |
@@ -56,6 +56,17 @@ Options may be abbreviated to a unique prefix and written `--opt=value`. The exi
 | `--checkpoint-keep-repair` | with `--checkpoints DIR`: also keep each variant's checkpoint from where its repairs begin, in `DIR/at-repair`, to try a change of the repair from there: see [trying a change from where a run stood](../long-runs/index.md#keep-repair) |
 | `--checkpoint-keep-settle` | with `--checkpoints DIR`: also keep each variant's state as its negotiation left it, in `DIR/at-settle`, to try a change of the settling or the drawing from there: see [trying a change from where a run stood](../long-runs/index.md#keep-settle) |
 | `--pairs-from DIR` | take the differential pairs as another run laid them, from that run's checkpoints in DIR, and route the rest from the start: for a run that tries a change which leaves the pairs as they were. Only the board must be the same; what differs is said: see [the pairs of another run](../long-runs/index.md#pairs-from) |
+
+What fewer variants cost, measured on a dense four-layer board with a BGA (1245 connections; five runs each, five side by side on a server):
+
+| | Left open, a run | Time |
+|---|---|---|
+| the default, eight variants | 4.2 | 1:42 |
+| `--portfolio 4` | 5.4 | 1:10 |
+| `--portfolio 2` | 7 | 0:59 |
+| `--fast` | 10.4, and a pair out of its length limit | 0:45 |
+
+So for a quicker look take `--portfolio 4`.
 
 ## Placing: `rr --place`
 
