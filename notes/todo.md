@@ -72,9 +72,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T53. Run time and memory
 
-- **What:** the time and the memory of a mainboard (2026-12-30: 1:38 to 1:49 with five at once on chatelet, 10.6 GB; 2.5 hours and 16 to 20 GB at the review) decide whether the plugin is usable (L2; kin of T20).
-- **Next:** find where they go, and what `--fast` and fewer variants cost in open connections. Memory is roughly a
-  variant's copy of the map and its snapshots, times the variants at work.
+- **What:** the time and the memory of a mainboard decide whether the plugin is usable (L2; kin of T20).
+- **Now:** measured on 2026-12-31: four variants a third quicker for about one connection more a run, two or `--fast` cost much more (`docs/using/reference`). The default stays at eight. The time itself is T72's.
+- **Next:** the least heap a mainboard needs (9 GB was given to all; it takes what it gets). Then this is closed.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 09:10 and 10:50.
 
 ### T54. One implementation of "is this copper clear"
 
