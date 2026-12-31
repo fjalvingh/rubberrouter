@@ -347,7 +347,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
 - **Now:** `we.pairs.channelVias` (off): both vias and their traces to the pins are placed with the end. Pairs alone, suite and bench are good.
   The whole mainboard, seed 0: J1603-13 (GND) is joined, but 13 open for 7 and per variant 173 for 127.
-- **Next:** five whole mainboards with it on (`chatelet:rr-t103/runs/five`, in the queue since 2026-12-31, 12:19), against main's five; if they lose, why, before anything is taken out. T103 needs it: with both on cm5io lays 29 of its 32 pairs. (It was T90 on its branch until the merge.)
+- **Next:** the five whole mainboards (2026-12-31) are level over the variants (+0.8, SE 0.69) and better by KiCad (18 for 23), but two of the five lose the pair ETH_TRD2, where the router stops by default: no default as it is. The pairs alone on today's code (with T101 and T106; `cite:rr-t92/runs/pairs`) show whether that still stands; if so, its cause comes first. T103 needs it: with both on cm5io lays 29 of its 32 pairs.
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
