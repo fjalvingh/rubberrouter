@@ -753,6 +753,15 @@ public final class PairsFirst {
    */
   static final boolean LEAVE_WAYS = !"false".equals(System.getProperty("we.pairs.leaveWays"));
 
+  /**
+   * T109 ({@code -Dwe.pairs.leaveWide}, off): {@link #LEAVE_WAYS} also for a pad of any other part that a trace of its
+   * net's own width gets away from without the pairs and not with them: a trace's width round it is kept free. And a
+   * laying that shuts such a pad in is not kept by the clean-up ({@link #pinsShut}). The mainboard's R50-1 (2027-01-01):
+   * a pair beside it left some 4 % too little for a trace of 0.6 mm, and its two connections were open in all forty
+   * variants.
+   */
+  static boolean LEAVE_WIDE = Boolean.getBoolean("we.pairs.leaveWide"); // (not final: a test sets it)
+
   /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
   static final int LEAVE_ROUNDS = 6;
 
@@ -765,7 +774,7 @@ public final class PairsFirst {
     long t0 = System.nanoTime();
     Options options = args.options != null ? args.options : new Options();
     RoutingResult best = first;
-    List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets);
+    List<WaysLeft.Way> shut = shutInAll(board, first, options, pairNets, args);
     if (shut.isEmpty()) {
       return new Necked(first, "");
     }
@@ -807,7 +816,7 @@ public final class PairsFirst {
         alone.obstacles.addAll(w.kept());
       }
       last = Router.routeOnce(alone, args);
-      now = shutIn(board, last, options, pairNets);
+      now = shutInAll(board, last, options, pairNets, args);
       Set<String> has = laidPairs(last);
       Set<String> lost = new java.util.TreeSet<>(laid);
       lost.removeAll(has);
@@ -1475,15 +1484,48 @@ public final class PairsFirst {
     List<to.etc.rr.plan.Layer> layers = Router.layers(with, args.workers, args.maps);
     Set<Integer> out = new HashSet<>();
     for (Pad p : with.pads) {
-      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && to.etc.rr.plan.Context.shutIn(with, layers, p.padId, p.netId)) {
+      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && shut(with, layers, p)) {
         out.add(p.padId);
       }
     }
     return out;
   }
 
+  private static boolean shut(Board with, List<to.etc.rr.plan.Layer> layers, Pad p) {
+    return LEAVE_WIDE ? to.etc.rr.plan.Context.shutInForItsOwn(with, layers, p.padId, p.netId) : to.etc.rr.plan.Context.shutIn(with, layers, p.padId, p.netId);
+  }
+
   private static String names(List<String> pins, int most) {
     return String.join(", ", pins.subList(0, Math.min(most, pins.size()))) + (pins.size() > most ? " and " + (pins.size() - most) + " more" : "");
+  }
+
+  /**
+   * {@link #shutIn}, and with {@link #LEAVE_WIDE} the other pads the laid pairs of {@code r} shut in ({@link #shutPads}),
+   * each with the place round it that a trace of its net takes.
+   */
+  static List<WaysLeft.Way> shutInAll(Board board, RoutingResult r, Options options, Set<Integer> pairNets, Router.Args args) {
+    List<WaysLeft.Way> balls = shutIn(board, r, options, pairNets);
+    if (!LEAVE_WIDE) {
+      return balls;
+    }
+    List<WaysLeft.Way> out = new ArrayList<>(balls);
+    Set<String> has = new HashSet<>();
+    for (WaysLeft.Way w : balls) {
+      has.add(w.ball());
+    }
+    Board[] b = withPairs(board, r, options);
+    Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
+    Set<Integer> after = shutPads(b[1], not, args);
+    if (after.isEmpty()) {
+      return out;
+    }
+    Set<Integer> before = shutPads(b[0], not, args);
+    for (Pad p : b[1].pads) {
+      if (after.contains(p.padId) && !before.contains(p.padId) && !has.contains(p.name)) {
+        out.addAll(WaysLeft.round(board, p));
+      }
+    }
+    return out;
   }
 
   /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */
