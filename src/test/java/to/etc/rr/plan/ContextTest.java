@@ -757,6 +757,76 @@ class ContextTest {
   }
 
   /**
+   * T117 ({@code we.capOwnNet}): a gate beside a trace's way that only traces of its own net cross holds a push no
+   * more than an empty one: pushed towards such a gate from just beside itself, the trace may go on past it. (Kept
+   * back from it as from a foreign trace, it never reached the gate.)
+   */
+  @Test
+  void aGateOnlyTheTracesOwnNetCrossesDoesNotHoldAPush() {
+    Context ctx = routed(PlanBoards.multiBoard());
+    to.etc.rr.realize.Relax.Realized now = Router.realize(ctx);
+    int gates = 0;
+    int past = 0;
+    for (Layer layer : ctx.layers) {
+      var pmap = layer.pmap;
+      var state = layer.state;
+      for (var path : state.wirePath.entrySet()) {
+        int w = path.getKey();
+        List<double[]> line = now.polylines().get(w);
+        if (line == null || state.netOf(w) < 0) {
+          continue;
+        }
+        java.util.Set<Integer> crossed = new java.util.HashSet<>();
+        java.util.Set<Integer> tris = new java.util.LinkedHashSet<>();
+        for (int i = 0; i < path.getValue().size(); i++) {
+          crossed.add(path.getValue().get(i).edge());
+          if (i >= 1 && path.getValue().get(i).tri() >= 0) {
+            tris.add(path.getValue().get(i).tri());
+          }
+        }
+        for (int t : tris) {
+          for (int j = 0; j < 3; j++) {
+            int e = pmap.triE[3 * t + j];
+            var on = state.gateOrder.get(e);
+            boolean own = on.size() > 0;
+            for (int q = 0; q < on.size(); q++) {
+              own &= state.netOf(on.get(q)) == state.netOf(w);
+            }
+            if (pmap.edgeKind[e] != to.etc.rr.topo.PlanarMap.GATE || crossed.contains(e) || !own) {
+              continue;
+            }
+            // the gate's middle, and the point of the trace nearest to it, inside this triangle
+            double mx = (pmap.vx[pmap.edgeV[2 * e]] + pmap.vx[pmap.edgeV[2 * e + 1]]) / 2.0;
+            double my = (pmap.vy[pmap.edgeV[2 * e]] + pmap.vy[pmap.edgeV[2 * e + 1]]) / 2.0;
+            double[] foot = null;
+            for (int i = 0; i + 1 < line.size(); i++) {
+              for (double f = 0.0; f <= 1.0; f += 0.05) {
+                double[] p = {line.get(i)[0] + f * (line.get(i + 1)[0] - line.get(i)[0]), line.get(i)[1] + f * (line.get(i + 1)[1] - line.get(i)[1])};
+                if (to.etc.rr.realize.Relax.inTriangle(pmap, t, p[0], p[1], 1e-9)
+                    && (foot == null || Math.hypot(p[0] - mx, p[1] - my) < Math.hypot(foot[0] - mx, foot[1] - my))) {
+                  foot = p;
+                }
+              }
+            }
+            double toGate = foot == null ? 0.0 : Math.hypot(foot[0] - mx, foot[1] - my);
+            if (toGate < 0.05) {
+              continue;
+            }
+            gates++;
+            // a centre 0.05 mm behind the trace, a disc asking 5 mm: past the gate, which is 0.05 + toGate away
+            double cx = foot[0] - 0.05 * (mx - foot[0]) / toGate;
+            double cy = foot[1] - 0.05 * (my - foot[1]) / toGate;
+            double cap = to.etc.rr.realize.Relax.corridorCap(state, ctx.board, w, foot, cx, cy, 5.0);
+            past += cap > 0.05 + toGate + 1e-6 ? 1 : 0;
+          }
+        }
+      }
+    }
+    assertTrue(gates > 0, "the board has no gate beside a trace that only its own net crosses");
+    assertTrue(past > 0, "no push went on past a gate of its own net, of " + gates);
+  }
+
+  /**
    * A via that Slide takes back (without a test: it stood there) takes back with it a via that
    * moved next to where it stood, which was tested only against where the first was going. On the
    * mainboard two vias of two nets were left 0.107 mm apart (KiCad asks 0.15); the router's check

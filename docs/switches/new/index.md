@@ -19,6 +19,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | Switch | Default | Status | What it does |
 |---|---|---|---|
 | [`we.ends.onMiddle`](../widths/index.md#we-ends-onmiddle) | on | default | A pad whose box is as wide as the trace (a pin at an angle) gets a narrow end where the full-width trace on its middle would stand too near the copper beside it. |
+| [`we.capOwnNet`](../drawing/index.md#we-capownnet) | on | default | The repair's push goes on past a gate that only traces of the trace's own net cross. |
 | [`we.ends.rowBeside`](../widths/index.md#we-ends-rowbeside) | on | default | Two rows of two nets side by side: each pin at the seam gets an end that leaves room for the other's. |
 | [`we.ends.rowFits`](../widths/index.md#we-ends-rowfits) | on | default | A pin in a row of its own net's pins gets a narrow end where the full-width trace, ending on that pin's middle, would stand too near the foreign pin beside the row. |
 | [`we.slotBare`](../pads/index.md#we-slotbare) | on | default | A plated slot longer than its pad's copper, on a pad without a net, is kept clear of as a hole is, along all its length. |

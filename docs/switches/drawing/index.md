@@ -287,6 +287,7 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | `we.keepParted` | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond ([below](#we-keepparted)). |
 | `we.capPiece` | on | default | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
 | `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
+| <a id="we-capownnet"></a>`we.capOwnNet` | on | default | A gate beside the trace's way that only traces of its own net cross holds a push no more than an empty one ([below](#we-capempty)). Off: the trace kept half a pitch from it, as from a foreign trace. |
 | `we.capEmpty` | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates ([below](#we-capempty)). |
 | `we.cutLine` | on | default | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself ([below](#we-cutline)). |
 | `we.cutWiden` | on | default | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. ([below](#we-cutwiden)). |
@@ -493,6 +494,12 @@ via, with free board beside it, in every drawing of every repair round.
 
 With `capEmpty` the push goes on through such triangles until a wire, copper or the board's edge is in the way, or the
 trace has all the distance it asks.
+
+A gate that only traces of the trace's own net cross is as good as empty for this: copper of one net may lie on
+itself. With `capOwnNet` the push goes on past such a gate too. Where two branches of a net leave one via, the one ran
+along the gate the other leaves through, 0.16 mm too near a foreign via on its other side; the disc that would move it
+off was refused in every round, and the connection was taken off (a ball grid board of the collection, on every
+seed). Its test is `ContextTest.aGateOnlyTheTracesOwnNetCrossesDoesNotHoldAPush`.
 
 !v The default since 2026-12-30, with the three below it; `=false` gives each as it was. [What they did](#we-repair-holds).
 
