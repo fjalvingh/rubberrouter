@@ -7,12 +7,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T117**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T111 and T113** (runs under way), **T114** (the cause is found), then T18, T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
+- **Next: the new baseline** (runs on chatelet to about 13:10), then **T114, T18's gates and T107's second fix** on five mainboards against it, then T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T111, T113, T114, T107 (the session `rr-helper`), T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T114, T107 (the session `rr-helper`), T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -56,20 +56,6 @@ Each is judged by runs on the old boards and the new.
 - **Now:** `we.pours.join` (off, in `main`) makes such a pour copper to end on. With the three mends of branch `t69-end` (not in `main`) three mainboards were worse: the zone made solid shuts out one of the three nets that pass its edge beside U10. **It stays off** (the user, 2027-01-01).
 - **Next:** T115. The branch's mends wait for it; one of them (the last try goes round a pour it would part) acts with the switch off too and needs mainboards of its own before `main`. From the reviewer's R7: a pour drawn with a strip narrower than its least width stays one island.
 - **See:** the journal on branch `t69-end`, 2026-12-31, 16:30 and 22:10; `mainboard-findings-1.md` D5, R7; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
-
-### T111. Traces side by side at the edge of an area, drawn as if all were outside it
-
-- **What:** of several traces past a corner all were held to the rules where the farthest runs; near U1's outline the inner ones were drawn 0.351 mm apart for 0.316.
-- **Now:** mended, `we.keepEach`, on by default on branch `t111-keep`, with a test. 6 % fewer faults in the first drawings of five mainboards.
-- **Next:** with T113: five mainboards run (`chatelet:rr-t111/runs/five`, about 10:40), read beside `rr-t110/runs/five`; the bench is read (KiCad 5 open for 6 and 7 for 6, T114); its reference recorded anew, the whole check, then the user's word for `main`.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
-
-### T113. Two traces that part, one drawn past the point where the other reaches its pad
-
-- **What:** nothing kept a trace off the point where its neighbour reaches its pad, if it passed no corner of that pad. SB14 and SB15 at ball M2: open in 23 of the baseline's 40 variants.
-- **Now:** mended, `we.keepParted`, on by default on branch `t111-keep`, with a test. At M2 the fault is gone from the first drawings (7 of 16 to 0).
-- **Next:** as T111; whether SB15 stays connected in the whole runs.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:00.
 
 ### T114. A ground plane called joined that KiCad finds cut
 

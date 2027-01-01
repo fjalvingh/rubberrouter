@@ -72,8 +72,8 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The order of work** (the user, 2026-12-24 to 30): T60, then T69, T18, T53 to T58 (T72's two sets, T68 and T93 are in `main`; T72 rests until a baseline goes over a time limit).
   The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way** (`notes/state.md`, "Where to go on", has the commands): T111 and T113 (branch `t111-keep`, five mainboards on chatelet since 2027-01-01, 08:52); T114 (the cause is found, the mend is next), then T18, T112 and T115. T92 and T103 are in `main` (c29562e), T107's fan-out mend too (ef053ec, local). T107 is the session `rr-helper`'s.
-  The mainboard's baseline is that of 2027-01-01 with T106 to T110 (`chatelet:rr-t110/runs/five`); **a new one is owed once T111 and T113 are in, on chatelet** (the user, 2027-01-01).
+- **Under way** (`notes/state.md`, "Where to go on", has the commands): the mainboard's new baseline (`chatelet:rr-base/runs/five`, since 2027-01-01, 11:17); then T114, T18's gates (the default, the user's word) and T107's second fix on five mainboards against it, on their branches; then T112 and T115. T92, T103, T107's fan-out mend, T111 and T113 are in `main` (6d306df). T107 is the session `rr-helper`'s, T116 the session `rr-mutation`'s.
+  The mainboard's baseline is that of 2027-01-01 with T106 to T110 (`chatelet:rr-t110/runs/five`) **until the new one is in**.
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone. **The limits and their times stand there and nowhere else** (the user, 2027-01-01): not here, not in the notes. `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.

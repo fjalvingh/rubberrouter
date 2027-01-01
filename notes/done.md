@@ -1299,6 +1299,20 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 
 ## Done on 2027-01-01 (moved from `todo.md`)
 
+### T111. Traces side by side at the edge of an area, drawn as if all were outside it
+
+- **What:** of several traces past a corner all were held to the rules where the farthest runs; near U1's outline the inner ones were drawn 0.351 mm apart for 0.316.
+- **Now:** mended, `we.keepEach`, on by default on branch `t111-keep`, with a test. 6 % fewer faults in the first drawings of five mainboards.
+- **Done:** in `main` on 2027-01-01 (6d306df, the user's yes): five whole mainboards with both, 294 open over the variants for 336, KiCad 16 for 24, SB15 at U1-M2 open in 1 of 40 for 17, 2.6 minutes more a run; the bench recorded anew, the whole check passed.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
+
+### T113. Two traces that part, one drawn past the point where the other reaches its pad
+
+- **What:** nothing kept a trace off the point where its neighbour reaches its pad, if it passed no corner of that pad. SB14 and SB15 at ball M2: open in 23 of the baseline's 40 variants.
+- **Now:** mended, `we.keepParted`, on by default on branch `t111-keep`, with a test. At M2 the fault is gone from the first drawings (7 of 16 to 0).
+- **Done:** in `main` on 2027-01-01 (6d306df, the user's yes): five whole mainboards with both, 294 open over the variants for 336, KiCad 16 for 24, SB15 at U1-M2 open in 1 of 40 for 17, 2.6 minutes more a run; the bench recorded anew, the whole check passed.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:00.
+
 ### T84. The documentation's pictures draw the zones
 
 - **What:** a picture without its zones shows a trace or a via into a zone as ending in nothing: the nine spoke traces of rp2040-devboard on the comparison page looked like leftovers (the user, 2026-12-25).
