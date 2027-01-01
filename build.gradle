@@ -9,6 +9,11 @@ repositories {
     mavenCentral()
 }
 
+// The mutation tool (T116): for the task `mutation` only, never in a jar.
+configurations {
+    pitest
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -26,6 +31,9 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    pitest 'org.pitest:pitest-command-line:1.31.1'
+    pitest 'org.pitest:pitest-junit5-plugin:1.2.3'
 }
 
 application {
@@ -147,4 +155,42 @@ tasks.register('perturb', JavaExec) {
     maxHeapSize = '512m'
     // (the router's switches given to Gradle, -Dwe.*, go on to Perturb, which gives them to every run)
     systemProperties System.properties.findAll { it.key.toString().startsWith('we.') }
+}
+
+// Mutation run of the tests (T116), for development only. Mutants of the classes in -Ptargets are made one by one and
+// the tests that reach them are run against each; the report lists those that survive.
+// The test classes that take more than 15 s are left out (-Pskip= for none): a mutant no test kills runs every test that
+// reaches it, and they are 1100 of the suite's 1200 s. Survivors are to be run against them afterwards.
+// ./gradlew --no-daemon mutation -Ptargets='to.etc.rr.geom.*' -Pthreads=4 -Pout=runs/mutation/geom
+tasks.register('mutation', JavaExec) {
+    description = 'Mutation run of the tests (PIT): -Ptargets=CLASSES [-Pskip=TESTS] [-Pthreads=N] [-Pout=DIR]'
+    group = 'verification'
+    dependsOn 'testClasses'
+    classpath = configurations.pitest
+    mainClass = 'org.pitest.mutationtest.commandline.MutationCoverageReport'
+    maxHeapSize = '2g'
+    def out = file(project.findProperty('out') ?: 'runs/mutation')
+    def dumps = new File(out, 'heapdumps')
+    def heapArgs = ['-XX:+HeapDumpOnOutOfMemoryError', "-XX:HeapDumpPath=${dumps}"]
+    jvmArgs heapArgs
+    doFirst {
+        dumps.mkdirs()
+        def slow = ['RouterBgaTest', 'RouterBgaTidyTest', 'RouterBgaPadTest', 'RouterTest', 'plan.PlanTest',
+                'PairRoutingTest', 'SesArcsTest', 'plan.ViaRoomTest', 'ClosedLayerTest', 'plan.LocateTest', 'SetUpTest']
+        def skip = project.hasProperty('skip') ? project.property('skip') : slow.collect { 'to.etc.rr.' + it }.join(',')
+        if (skip) {
+            args '--excludedTestClasses', skip
+        }
+        args '--targetClasses', (project.findProperty('targets') ?: 'to.etc.rr.*'),
+                '--targetTests', 'to.etc.rr.*',
+                '--sourceDirs', 'src/main/java',
+                '--classPath', sourceSets.test.runtimeClasspath.findAll { it.exists() }.join(','),
+                '--mutableCodePaths', sourceSets.main.output.classesDirs.join(','),
+                '--excludedGroups', 'slow,app',
+                '--threads', (project.findProperty('threads') ?: '2'),
+                '--jvmArgs', (['-Xmx2g', '-Djava.awt.headless=true'] + heapArgs).join(','),
+                '--outputFormats', 'HTML,XML,CSV',
+                '--timestampedReports', 'false',
+                '--reportDir', out.path
+    }
 }
