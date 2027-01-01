@@ -49,6 +49,7 @@ that a later change can be measured against them again.
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
 | `we.pairs.leaveWide` | on | default | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
+| `we.inPadVias` | on | candidate | A pad that no trace can leave on its own layer (the large pad in the middle of a part, its pins all round it) gets a via inside itself before the routing, which stands for the pad. See [below](#we-inpadvias). `plan.InPad`. `=false` to go back. |
 | `we.boneOffMiddle` | on | default | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
 | <a id="we-keptnobone"></a>`we.keptNoBone` | off | out | Taken out on 2026-12-19: worse on two boards of three. It was: a ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) got no way out and no dog-bone, where it otherwise gets them and has them taken out again at the end (on Glasgow 17 second vias under U8). With `pairs.leaveWays` and `boneOffMiddle` on, the mainboard, five seeds, ended with 13.6 connections open in KiCad on average against 11.6 without it, worse on four seeds and better on none; Glasgow, three seeds, with 9.7 against 7.0; ulx3s, five seeds, with 4.6 either way. |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
@@ -256,6 +257,34 @@ points of the cells at the edges; the cells in the open, which are most, cost wh
 
 It was made for the bench's ulx3s, where two supply balls deep in the array stayed open because every plan of theirs went
 to a place where no via may stand. It is judged together with [`ownClearance`](#we-ownclearance).
+
+## <a id="we-inpadvias"></a>A via inside a pad no trace can leave: `inPadVias` (a candidate, on)
+
+The large pad in the middle of a part, the exposed pad of a QFN, has the part's pins all round it. The pins stand
+closer together than a trace with its clearances is wide, so the pad and the room between it and the pins are a
+pocket: a trace from the pad ends there, and a via does not fit in the pocket beside the pad. Where the pad's net has
+a plane, the pad gets its via from the fan-out ([`planes.inPad`](../planes/index.md#we-planes-inpad)). Where the net is
+routed by traces, every connection of the pad stayed open, reported as walled in or as a pad that cannot be reached.
+
+A designer joins such a pad by a via in the pad itself. With this switch the router does too, before anything is
+routed, the way a ball of a ball grid gets its via: the via stands for the pad in its net's connections, so the
+routing starts from it on any layer, and it is left off again when no trace ends on it. A pad gets one only where all
+of this holds:
+
+- it is a pad of a routed net on one layer, and the whole via fits inside it;
+- it is more than three via diameters across, or it lies in the middle of its part (inside the box of at least four
+  of the part's other pads);
+- no trace can leave it: the part of its layer that a trace of its net reaches from the pad, past the pads of other
+  nets with the clearance and half the trace's width round each, ends within 3 mm of the pad;
+- that pocket holds no other pad of its net. A trace on the pad's own layer cannot end on a via that lies inside
+  the pad, so such a neighbour would lose its way to it.
+
+The log names each: `a via inside U1-49 (no trace can leave it between the part's pins)`.
+
+!i Found on 2027-01-01 on four small boards of other designers with a ground pad of this kind on a net without a
+!i plane. Each left one to three connections open at that pad; with the switch all four are complete, by the router's
+!i count and by KiCad's. On each the designer had put a via in the same pad. None of the twelve bench boards has such
+!i a pad, so they route as before.
 
 ## <a id="we-gateonce"></a>A way that crosses a gap once: `gateOnce`
 
