@@ -354,8 +354,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T123. The other copper errors by KiCad in the router's results on the collection
 
 - **What:** wrong copper by KiCad that is the reader's doing, kind by kind, each with a test and its board clean by KiCad.
-- **Now:** on branch `t123-names` (`../rr-t123`), mended with tests: a net name with a line break (ap3000), a drawing's round corners on copper (`we.drawnStroke`), the second part of a doubled reference, a least width named by `A.Width <` (all three sunsprouthub). Not in `main`; the drawing's mend changes shapes, so its check records the bench reference.
-- **Next:** sunsprouthub with the width rule read; maillouski's 30 (8 before T119: pieces wider than a rule's most in a courtyard, and what is new); then the branch's whole check and the merge asked. After that: `physical_hole_clearance` (esc4in1 40, mp2-esc 1), `track_angle` (sunsprouthub), glasgow's 49 with `--ignore-keepouts`, and the unsorted (perir 4, pogobot-head 3, eurorack-digi 3, totem-trackpoint 1).
+- **Now:** in `main` (c8c0faa): a net name with a line break (ap3000), a drawing's round corners on copper (`we.drawnStroke`), the second part of a doubled reference, a least width named by `A.Width <` (sunsprouthub: no clearance or width error left). On `t123-beside` (`../rr-t123b`): `we.widthBeside`, a rule's most width in an area held beside it as far as copper reaches (maillouski: 26 width errors to 0).
+- **Next:** `t123-beside`'s whole check, then into `collection`. Then maillouski's corner pads (0.1972 for 0.2 at U4's custom pads), a track's end off its via's centre (sunsprouthub 22), `physical_hole_clearance` (esc4in1 40, mp2-esc 1), `track_angle` (sunsprouthub), glasgow's 49 with `--ignore-keepouts`, and the unsorted (perir 4, pogobot-head 3, eurorack-digi 3, totem-trackpoint 1).
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "three more kinds of copper error" and "T123's first four mends"; `runs/day0101/t123`.
 
 ### T120. A track a hair too near an arc of the board's edge
