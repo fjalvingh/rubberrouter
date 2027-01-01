@@ -153,7 +153,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.others` | 10 | default | [routing](routing/index.md#we-pairs-others) |
 | `we.pairs.leftLoose` | off | out | [routing](routing/index.md#we-pairs-leftloose) |
 | `we.pairs.channel` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-channel) |
-| `we.pairs.channelVias` | off | candidate | [routing](routing/index.md#we-pairs-channelvias) |
+| `we.pairs.channelVias` | on | default | [routing](routing/index.md#we-pairs-channelvias) |
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.leadsFree` | on | default | [routing](routing/index.md#we-pairs-leadsfree) |
@@ -202,8 +202,9 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.trimVia` | on | default | [routing](routing/index.md#we-pairs-trimvia) |
 | `we.pairs.viaEnd` | on (since 2026-12-27) | default | [routing](routing/index.md#we-pairs-viaend) |
 | `we.pairs.debug` | off | tool | [routing](routing/index.md#we-pairs-debug) |
-| `we.pairs.rowsTwoByTwo` | off | candidate | [routing](routing/index.md#we-pairs-rowstwobytwo) |
+| `we.pairs.rowsTwoByTwo` | on | default | [routing](routing/index.md#we-pairs-rowstwobytwo) |
 | `we.placeLog` | off | tool | [tools](tools/index.md#we-placelog) |
+| `we.planes.arraySites` | on | default | [planes](planes/index.md#we-planes-arraysites) |
 | `we.planes.count` | on | default | [planes](planes/index.md#we-planes-count) |
 | `we.planes.dear` | 1 | candidate | [planes](planes/index.md#we-planes-dear) |
 | `we.planes.debug` | off | tool | [planes](planes/index.md#we-planes-debug) |

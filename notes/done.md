@@ -1299,6 +1299,18 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 
 ## Done on 2027-01-01 (moved from `todo.md`)
 
+### T92. A pair's two vias between the rows of a connector
+
+- **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
+- **Done:** `we.pairs.channelVias` places both vias and their traces to the pins with the end. The default, in `main` since 2027-01-01 (c29562e, with T103; the user's word), after the whole check. Five whole mainboards with T103: level (331 open for 317, KiCad 20 for 17).
+- **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows", and 2027-01-01, 07:50 and 09:40.
+
+### T103. Pairs that cannot cross under a connector
+
+- **What:** cm5io laid 19 of its 32 pairs: nine of the others have to get to the other side of the module's connector, two connectors in one footprint with four rows, which `pairs.channel` did not know.
+- **Done:** `we.pairs.rowsTwoByTwo` mends that. The default, in `main` since 2027-01-01 (c29562e, with T92; the user's word), after the whole check (655 tests, the bench the reference's bytes). cm5io with both: 29 pairs of 32, KiCad 7, 10, 8 open for 9, 9, 9, and 215 open over the variants for 258. Of the nineteen boards here no other has such a part.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20, and 2027-01-01, 07:50 and 09:40.
+
 ### T106. A gap counted full for a trace that ends at its edge
 
 - **What:** the router counted a wide trace beside a pad it ends on as if it kept half its extra width from that pad; the drawing never does. On cm5io five of the twelve pairs not laid stopped at one gap for that.

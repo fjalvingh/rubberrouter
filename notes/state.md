@@ -1,6 +1,6 @@
 # Where the work stands
 
-Rewritten when something changes; not a diary (the journal is). **State of 2027-01-01, 09:20.** The text before this
+Rewritten when something changes; not a diary (the journal is). **State of 2027-01-01, 09:45.** The text before this
 one (the pairs' history of 2026-12-07 to 13, the baselines of 2026-12-14 to 19, the candidates as they were judged) is in
 git: `git show e598881:notes/state.md`; every figure of it is in the journal (`11-pairs.md`, `16-drawing.md`).
 
@@ -12,20 +12,20 @@ connections with the zones filled, the measure that counts. Runs are under `runs
 against under `baselines/` (not in git, on both machines); `chatelet:` before a path is the second machine, under
 `~/git/routing/`. What runs now, and how much memory the runs may take: `~/RUNS.md`.
 
-## Where to go on (2027-01-01, 09:20; the router session was restarted here)
+## Where to go on (2027-01-01, 09:45)
 
-`main` is 338867d, pushed: T106, T108, T109, T110 and the rest of T72 are in. The notes of this morning are committed on `main` after it, **not pushed** (a push needs the user's word).
+`main` is 3ddb288 on GitHub (pushed 10:12 by the user's word): T92 and T103 the default (c29562e), the reviewer's R7, T107's mend (ef053ec), the notes up to T116. Commits and pushes need no asking since 2027-01-01; a merge into `main` is asked for (`decisions.md`). The user's six answers of this morning: `decisions.md`, 2027-01-01.
 
-1. **Runs: T111 and T113 on five whole mainboards**, `chatelet:rr-t111/runs/five` (jar e66d553c4af24ba8, started 08:52, on its own: a restart of the session does not stop it), about 10:40; done when `END` is there, `log.txt` has a line a seed.
+1. **Runs: T111 and T113 on five whole mainboards**, `chatelet:rr-t111/runs/five` (jar e66d553c4af24ba8, started 08:52, on its own), about 10:40; done when `END` is there, `log.txt` has a line a seed.
    Read beside `chatelet:rr-t110/runs/five` (336 open, KiCad 24; a copy in `../rr-t110/runs/five`): `python3 -I tools/open_tally.py --top 20 A.json... -- B.json...`. The mark for T113: SB15 RN801-8 > U1-M2 open in 23 of 40 variants before (`rr-t101/runs/five`), to about none;
-   send the count to the session `rr-helper`, which keeps a move of the plane via as its fallback. Then: the bench's reference recorded anew (`tools/bench.sh JAR OUT --record`, seven boards change), the whole check, and **the user is asked** to take branch `t111-keep` into `main`.
-2. **T92 and T103 are the default on branch `t92-default`** (`../rr-t92d`, 4c221f2, from `main`; the user's yes of 2027-01-01, 09:10). It compiles; **nothing is checked: the user said to wait with the check** until the restart is done. Then `TOGETHER=1 tools/check.sh runs/check`
-   (about 14 minutes on pere, up to 28 GB), then the user is asked to merge.
-3. **T114** (new, `todo.md`): the router calls a ground plane joined that KiCad finds cut (ulx3s with T113). The cause is half found.
-4. Then **T18** (case 2: USB_DP at U9-1, a via that covers the pad's edge; +1V0 at C1507-1, open in 14 variants for 7; why the gates' room does not become connections), **T112**, and T53 to T58.
+   send the count to the session `rr-helper`. Then: `main` merged into `t111-keep`, the bench's reference recorded anew (`tools/bench.sh JAR OUT --record`, seven boards change), the whole check, and **the user is asked** to take the branch into `main`.
+2. **T107's mend (`we.planes.arraySites`, `rr-helper`'s) is in the local `main`** (ef053ec, before the baseline by the user's word; its whole check passed on 9b4a74e, `rr-t107s/runs/check-5`: 657 tests, the bench the reference's bytes). Its own five mainboards are not run.
+3. **The new baseline** (the user, 2027-01-01): five whole mainboards of `main` with T92, T103, T107's mend, T111 and T113 at its defaults, on chatelet, as soon as all are in; `rr-helper` is told when its `END` is there and where it is. If T111 and T113 do not go in: `main` without them, and `rr-helper` told at once.
+4. **T114**: the cause is found (`todo.md`; the journal, 09:40): the plain count of a plane leaves the rule areas that keep a fill out in the fill. The mend (`we.planes.keptOut`, branch `t114-nofill`, `../rr-t114`, not committed) has its test and its documentation; on the bench only ulx3s routes differently (KiCad 6, as recorded), and ulx3s with T113 and the mend has KiCad 6 open for 7 (the journal, 10:05). **It stays out of `main` until the new baseline is in and is read against it** (the user, 2027-01-01, 10:00); the mainboard has 3 such areas, so its routing may change. The debug lines for the count's other joins: `../rr-t111/runs/gnd3/planes-debug-more.patch`.
+5. Then **T18** (case 2: USB_DP at U9-1, a via that covers the pad's edge; +1V0 at C1507-1, open in 14 variants for 7; why the gates' room does not become connections), **T112**, **T115** (T69's next form; `we.pours.join` stays off), and T53 to T58.
 
-**Memory:** pere within 45 GB for all sessions' runs from 09:40 (`~/RUNS.md`, `~/.run-room/limits`).
-**Worktrees with work:** `../rr-t111` (`t111-keep`), `../rr-t92d` (`t92-default`), `../rr-t18g` (`t18-gates`), `../rr-t69c` (`t69-end`: T69's notes, not in `main`). Scratch, may go after T111 is in: `../rr-t111m` (`runs/base` holds the 2026-12-31 baseline's states before the settle, 47 GB; a copy on the laptop), `../rr-t109m`, `../rr-t109s`.
+**Memory and machines:** what the runs may take on each machine, and until when: `~/RUNS.md`, and only there (the user, 2027-01-01).
+**Worktrees with work:** `../rr-t111` (`t111-keep`), `../rr-t18g` (`t18-gates`), `../rr-t69c` (`t69-end`: T69's three mends and notes, not in `main`; T115 builds on them). `../rr-t92d` is merged and may go. Scratch, may go after T111 is in: `../rr-t111m` (`runs/base` holds the 2026-12-31 baseline's states before the settle, 47 GB; a copy on the laptop), `../rr-t109m`, `../rr-t109s`.
 **Keep** `chatelet:rr-t101/runs/five` until T111 is in; `rr-helper` needs its states no more.
 
 ## The phase
@@ -72,7 +72,7 @@ Under way on 2026-12-26:
 - **T101, `we.gateOnce` in every search and `we.neg.onePlan`** are the default since 2026-12-31 (the user: a fix of a flaw always goes in). Five whole mainboards (`chatelet:rr-t101/runs/five`, main ea811e7 with T101, read against T51's five) 309 open for 296 (59, 59, 54, 64, 73), +0.33 a variant, SE 0.53: level; KiCad 15 for 23 (3, 3, 2, 4, 3), no error; nine of nine pairs on all. The perturbed bench level (+0.07 a variant, SE 0.08; 63 runs of 108 in full for 55), a tenth more time there. On the mainboard the routing's work takes no more time, but two runs of the five took 2:07 and 2:41: the collector, the heap of `-Xmx9g` being at its limit in main's runs too (T101's item). These five are the baseline.
 - **T106, T108, T109 (`we.pairs.leaveWide`, the default) and T110: four mends of real defects** (in `main` since 2027-01-01, 338867d). Five whole mainboards with all four (`chatelet:rr-t110/runs/five`, `-Xmx7g`, jar 1e60952e0e5b4db9) **336 open over 40 variants (63, 65, 81, 64, 63)** for 309,
   +0.68 a variant, SE 0.69: level; KiCad 24 (2, 7, 6, 4, 5) for 15, no error; nine of nine pairs on all; 1:38 to 1:47 a run, five at once. T109's fallback came after that jar: it changes none of these boards' layings. The bench changes on seven boards of twelve (six by T106, lily58-pro by T106 and T110; recorded anew). **These five are the mainboard's baseline**; T109's rounds were bounded after them as well (cm5io).
-- **T92 and T103** (`we.pairs.channelVias`, `we.pairs.rowsTwoByTwo`): off in `main`, **the default on branch `t92-default`** (the user, 2027-01-01), not checked yet. On the mainboard level (331 open for 317, KiCad 20 for 17; the 331 with T109, the 317 without), on cm5io 29 pairs for 19, KiCad 25 open for 27, 215 over the variants for 258 (three seeds).
+- **T92 and T103** (`we.pairs.channelVias`, `we.pairs.rowsTwoByTwo`): **the default in `main` since 2027-01-01** (c29562e, the user's word; the whole check passed: 655 tests, the bench the reference's bytes, KiCad as recorded). **Not in the baseline**: the next one has them. On the mainboard level (331 open for 317, KiCad 20 for 17; the 331 with T109, the 317 without), on cm5io 29 pairs for 19, KiCad 25 open for 27, 215 over the variants for 258 (three seeds).
 - **T111 (`we.keepEach`) and T113 (`we.keepParted`)**: the default on branch `t111-keep`, 657 tests pass. First drawings of the mainboard: T111 1561 faults for 1659 (five seeds), T113 on top of it 611 for 627 (two seeds), the fault at U1-M2 in 0 of 16 variants for 7. The bench: KiCad rp2040-devboard-locked 5 open for 6, ulx3s 7 for 6 (T114), ten the same (`../rr-t111/runs/t113bench`). Five mainboards run.
 - **The mainboard's baseline until 2027-01-01 was `chatelet:rr-t101/runs/five/mb-s0` to `-s4`** (2026-12-31, `main` with T51 and T101 at its defaults, which is release 0.2.0's routing; heat 8, `-Xmx9g`, five at once): **309 open over 40 variants (59, 59, 54, 64, 73), KiCad 15 (3, 3, 2, 4, 3),
   no error, nine of nine pairs on all.** 1:41 to 2:41 a run; the two long ones are the heap at its limit (T72).
