@@ -70,21 +70,21 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** a pair's way is searched as one wide trace; which side P arrives on is seen only afterwards, and a pair that arrives the wrong way round is refused. The mainboard's ETH_TRD2 hung on that: T106 lost it on four of five.
 - **Now:** the race counted a crossed pair as routed and could keep it before a variant that lays it; mended (branch `t108-sides`, merged into `t92-ways`), and ETH_TRD2 is laid. It goes in as the mend of a real defect.
-- **Next:** five mainboards with T106 but without T92's and T103's switches (`rr-t92/runs/plain`, 2027-01-01); then into `main` with T106. After that only if a pair is lost that every variant crosses: a search that asks for the right side.
+- **Next:** into `main` with T106: five mainboards lay 9 of 9 pairs, with no difference shown (2027-01-01, 02:50). After that only if a pair is lost that every variant crosses: a search that asks for the right side.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 20:45, 21:15 and 21:50.
 
 ### T109. The pairs' laying shuts in a pad of another net
 
 - **What:** the pairs are laid first, alone, and the laying takes no account of the ways out of the pads it passes. On the mainboard MPU_PCIE_CLK beside R50-1 left some 4 % too little room for a trace of 0.6 mm, and two connections of `/mpu/MPU_3V3` stayed open in all 40 variants. A laying is shared by all variants, so one such place costs every one.
-- **Now:** `we.pairs.leaveWide` (off, branch `t109-shut`): the pad keeps a trace's width free round it and the pairs are laid again. The pairs alone are good: R50-1 free, nine of nine; a laying that shuts nothing in stays the same.
+- **Now:** `we.pairs.leaveWide` (off, branch `t109-shut`): the pad keeps a trace's width free round it and the pairs are laid again. The pairs alone are good: R50-1 free, nine of nine; a laying that shuts nothing in stays the same. With `rr-helper`'s `we.planes.arraySites` on `main` J1604-104 was shut in the same way, by a pair and two plane vias: found and mended too since the check counts those vias.
 - **Next:** five mainboards with T92, T103, T106 and T108 (`rr-t109/runs/five`).
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05 and 00:50.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50 and 04:00.
 
 ### T106. A gap counted full for a trace that ends at its edge
 
 - **What:** the router counted a wide trace beside a pad it ends on as if it kept half its extra width from that pad; the drawing never does. On cm5io five of the twelve pairs not laid stopped at one gap for that.
 - **Now:** mended in the count, a via's room and the search (branch `t106-owncount`), with tests that fail without it. A real defect: it goes in (the user, 2026-12-31).
-- **Next:** with T108 (alone it loses ETH_TRD2 on four of five mainboards): `rr-t92/runs/plain`. The bench is recorded anew and the whole check passed on the branch.
+- **Next:** into `main` with T108: together they lay 9 of 9 pairs on five mainboards, with no difference shown (2027-01-01, 02:50). The bench is recorded anew and the whole check passed on the branch.
 - **See:** the journal, 2026-12-31, 16:15.
 
 ### T18. Several traces in a gap that is exactly the rule
