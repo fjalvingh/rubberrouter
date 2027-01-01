@@ -813,6 +813,7 @@ class PairRoutingTest {
     RoutingResult r = RouterTest.route(board, o);
     assertFalse(r.stopped, () -> r.stats.paired + " | " + String.join("; ", r.pairsFailed));
     assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted);
+    assertEquals(List.of(), r.violations, "the drawing breaks no rule");
     Map<String, Double> narrow = new java.util.TreeMap<>();
     for (int w : r.polylines.keySet()) {
       String name = design.board.netNames.getOrDefault(r.wireNet.get(w), "");
