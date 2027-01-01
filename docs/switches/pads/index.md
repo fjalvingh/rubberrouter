@@ -20,6 +20,8 @@ act before routing starts, so they change every variant alike.
 | `we.edgeAnchor` | on | default | A pad that lies across the board's edge (an edge connector's contact) is joined in the middle of its copper on the board, not at its centre, from which every stub crosses the edge. Off: such a pad is unreachable. `geom.Exits`. |
 | <a id="we-exitedge"></a>`we.exitEdge` | off | candidate | The windows of a pad's edge from which a stub may leave keep the board's edge as well. Measured beside `padArcs`: it adds nothing (2026-12-01). `geom.Exits`. |
 | `we.bridge` | on | default | A pad no trace can leave is joined by a straight trace at its net's width to the nearest pad of its net, where that keeps every clearance (blinkSP1 58 of 58). `geom.Exits`. |
+| `we.padArcs.sides` | on | default | With `padArcs`: only the arcs of a pad's polygon are grown; straight sides and the ovals the reader rounds itself are left as they are. [More](#we-padarcs-sides). `io.Dsn`. |
+| `we.atRule.exits` | on | default | A way out of a pad at exactly the rule is one. [More](#we-atrule-exits). `geom.Exits`. |
 | `we.bridge.merged` | on | default | Two pads of one net so near that the map merges their grown copper are joined by a straight trace before routing, where the trace lies within what the two pads shut off already (PCBWorld 0034). A bridge gets no teardrops. `geom.Exits`. |
 
 ## <a id="we-roundpads"></a><a id="we-padarcs"></a>A pad's shape: `padArcs` and `roundPads`
@@ -37,6 +39,32 @@ With a corner on each axis, two balls of a row face each other corner to corner.
 radius out of the circle, so the gap between two balls is measured that much narrow on both sides: 7.7 um a
 side between ulx3s's 0.4 mm balls, of 19 um to spare. Turned by half a side, a side faces the neighbour and the
 gap is measured as it is.
+
+## <a id="we-padarcs-sides"></a><a id="we-atrule-exits"></a>A part whose pitch is exactly the rule: `padArcs.sides` and `atRule.exits`
+
+A QFN with pads 0.2 mm wide at a pitch of 0.4 mm, on a board whose rules are a 0.2 mm trace and a 0.2 mm clearance,
+leaves each pad exactly one way out: a trace straight out of it, with exactly the clearance to the pad on either
+side. Boards are drawn so, and the design check passes them. The router called every such pad unreachable ("sit
+closer to other copper than the clearance and the narrowest trace allow") and left the part's connections open.
+Three things each shut that one way out, by micrometres:
+
+- **An oval pad was grown twice.** The DSN gives an oval as a line with a width. The reader rounds its ends with a
+  polygon that lies just outside the true copper, and `padArcs` then took those ends for arcs of the file and grew
+  the whole pad again, by 3 um on every side.
+- **A rounded rectangle was grown on its straight sides.** `padArcs` grew the whole polygon by what its corners
+  need (2 um here). The straight sides are exact in the file; only the corners can fall short.
+- **The margin.** The map's copper is grown by the rule itself ([`atRule`](../map/index.md#we-atrule)), but the
+  short stub that tests whether a trace can leave a pad was held to the rule and the margin (0.001 mm).
+
+With `we.padArcs.sides` (on) a pad is grown where the file's points fall short of an arc and nowhere else: an oval,
+which the reader rounds itself, is not grown, and the growth of a convex polygon is cut back to the lines of its
+straight sides. With `we.atRule.exits` (on) the stub of a way out is held to the rule as the map is.
+
+On a board with two such parts (an ESP32-S3 module's QFN-56 turned by 45 degrees and a 28-pad charger, 0.4 mm
+pitch, rules 0.2 and 0.2) the router had 60 pads it could not reach and laid 123 of 186 connections; with the two
+switches no pad is out of reach and 160 are laid, and the design check finds no clearance error in the result.
+
+!i `-Dwe.padArcs.sides=false` and `-Dwe.atRule.exits=false` give the earlier reading, each by itself.
 
 ## Bridges and anchors
 

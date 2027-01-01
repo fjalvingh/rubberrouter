@@ -88,6 +88,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.arrayMarks` | on | default | [pads](pads/index.md#we-arraymarks) |
 | `we.asDrawn` | off | tool | [tools](tools/index.md#we-asdrawn) |
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
+| `we.atRule.exits` | on | default | [pads](pads/index.md#we-atrule-exits) |
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
@@ -144,6 +145,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.negLog` | off | tool | [tools](tools/index.md#we-neglog) |
 | `we.oldText` | off | out | [pads](pads/index.md#we-oldtext) |
 | `we.padArcs` | on | default | [pads](pads/index.md#we-padarcs) |
+| `we.padArcs.sides` | on | default | [pads](pads/index.md#we-padarcs-sides) |
 | `we.peephole.say` | off | tool | [tools](tools/index.md#we-peephole-say) |
 | `we.pairs` | on (since 2026-12-16) | default | [routing](routing/index.md#we-pairs) |
 | `we.pairs.loose` | off | knob | [routing](routing/index.md#we-pairs-loose) |
