@@ -1841,6 +1841,17 @@ public final class Router {
   static final boolean ROW_FITS = !"false".equals(System.getProperty("we.ends.rowFits"));
 
   /**
+   * T117 ({@code -Dwe.ends.onMiddle=false} goes back): a pad gets an end area also where its box is as wide as the
+   * trace but a trace that wide, ending on the pad's middle, does not keep its clearance from the foreign copper
+   * beside it ({@link #rowFits}); the end is as wide as fits there. {@link #ends} judges a pad by the narrower side of
+   * its box, which for a pad that stands at an angle is not the pad's width: a pin 0.25 mm wide of a chip at 45 degrees
+   * has a box 0.7 mm square, a 0.6 mm supply trace counted as narrower than the pad, and it ended on the pin at its
+   * full width, 0.39 mm from the pin beside it where 0.5 is asked. For a pad that stands upright the two measures
+   * agree, and nothing changes.
+   */
+  static final boolean ON_MIDDLE = !"false".equals(System.getProperty("we.ends.onMiddle"));
+
+  /**
    * How wide a trace of a pad's net can be that ends on the pad's middle, by the foreign pads and other copper beside
    * the pad: twice what the nearest of them leaves between the middle and the trace's clearance from it, a step of
    * 5 um under what fits exactly (as {@link #endWidth}); infinite where nothing stands near.
@@ -2347,7 +2358,10 @@ public final class Router {
         // a pad narrower than the trace, or one its neighbours leave less than the trace's width of
         double end = endWidth(board, p, side);
         boolean narrower = side < width - 1e-9;
-        if (!narrower && end >= width - 1e-9) {
+        // (ON_MIDDLE: the trace at its full width, ending on the pad's middle, stands too near foreign copper)
+        double onMiddle = ON_MIDDLE ? rowFits(board, p) : Double.POSITIVE_INFINITY;
+        boolean over = onMiddle < width - 1e-9 && onMiddle >= rules.minWidth - 1e-9;
+        if (!narrower && end >= width - 1e-9 && !over) {
           continue;
         }
         Double row = rowSide.get(id);
@@ -2358,11 +2372,13 @@ public final class Router {
           }
           // (the trace ends on this pin's middle, not on the row's: as wide as the copper beside the row lets it be there)
           end = Math.max(end, fits);
+        } else if (over) {
+          end = Math.min(end, onMiddle);
         }
         Set<Integer> on = p.layers == null ? Set.of() : Set.copyOf(p.layers);
         zones.computeIfAbsent(on, k -> new ArrayList<>()).add(endZone(board, p, width));
         ends.computeIfAbsent(on, k -> new ArrayList<>()).add(end);
-        squeezed.computeIfAbsent(on, k -> new ArrayList<>()).add(squeezed(board, p, side, width));
+        squeezed.computeIfAbsent(on, k -> new ArrayList<>()).add(squeezed(board, p, side, width) || over);
         padOf.computeIfAbsent(on, k -> new ArrayList<>()).add(id);
       }
       for (var e : zones.entrySet()) {

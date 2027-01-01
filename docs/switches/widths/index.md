@@ -15,6 +15,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 |---|---|---|---|
 | `we.branches.viaEnd` | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does ([below](#we-branches-viaend)). Off: the via grown by the trace's width, no more. |
 | <a id="we-ends-shared"></a>`we.ends.shared` | on | default | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
+| <a id="we-ends-onmiddle"></a>`we.ends.onMiddle` | on | default | A pad gets a narrow end also where its box is as wide as the trace but the trace at its full width, ending on the pad's middle, would stand too near the copper beside it: a pin of a chip that stands at an angle ([below](#a-pin-at-an-angle-endsonmiddle)). Off: a pad was judged by the narrower side of its box alone. |
 | <a id="we-ends-rowfits"></a>`we.ends.rowFits` | on | default | A pin in a row of its own net's pins keeps the trace's full width only where a trace that wide, ending on that pin's middle, keeps its clearance from the foreign pin beside the row; else it gets an end as wide as fits there ([below](#pins-of-one-net-side-by-side-endsrowfits)). Off: no pin of such a row got an end area. |
 | <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
@@ -112,8 +113,9 @@ three; over all the variants 18 % fewer are open, 388 against 472, and a run tak
 2026-12-26**; `-Dwe.ends.shared=false` is the way back.
 
 !i A pin turned by another angle than a quarter turn is measured by its upright box and looks wider than it is, so a
-!i chip that stands at 45 degrees gets no end areas; where its pins cannot be reached, the neck inside its courtyard
-!i does it.
+!i chip that stands at 45 degrees gets no end areas for being narrow. It gets one where the trace at its full width
+!i does not fit on the pin's middle ([`ends.onMiddle`](#we-ends-onmiddle)); where its pins cannot be reached at all,
+!i the neck inside its courtyard does it.
 
 ### Pins of one net side by side: `ends.rowFits`
 
@@ -132,6 +134,23 @@ step of 5 um under what fits exactly, and never narrower than the pin's own end 
 !i On the board it was found on (a synthesiser's controller: two such pins at a regulator, 6 or 7 connections open
 !i over five seeds) 4 are open with it on every seed. Thirteen other small boards route as before, run for run. Its
 !i test is `LocalRulesTest.aRowOfPinsBetweenForeignPinsIsNarrowedToWhatFitsOnOnePin`.
+
+### A pin at an angle: `ends.onMiddle`
+
+Whether a pad is narrower than the trace that ends on it was read from the pad's box: the narrower of its width and
+height. For a pad that stands upright that is the pad's width. For a pin of a chip that stands at 45 degrees it is
+not: a pin 0.25 mm wide and 0.7 mm long has a box 0.7 mm square, a supply trace of 0.6 mm counted as narrower than
+the pin, and no end was made. The trace ended on the pin at its full width, 0.39 mm from the pin beside it where
+0.5 mm is asked, and the connection was taken off for it.
+
+With `ends.onMiddle` every pad is asked what a pin of a row is asked by [`ends.rowFits`](#we-ends-rowfits): whether a
+trace of the full width, ending on the pad's middle, keeps its clearance from the foreign copper beside the pad.
+Where it does not, the pad gets an end as wide as fits there, whatever its box says. For an upright pad the two
+measures agree, so nothing changes there.
+
+!i On the two boards of the collection it was found on (a security key with its FPGA at 45 degrees; a radio board) 1
+!i or 2 connections are open where 3 to 5 were, and 2 where 7 were, on each of five seeds; twelve other small boards
+!i route as before, run for run. Its test is `LocalRulesTest.aPinAtAnAngleGetsAnEndWhereTheTraceDoesNotFitOnItsMiddle`.
 
 ### A chip left to its neck: `ends.toNeck`
 

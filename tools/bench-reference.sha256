@@ -1,14 +1,14 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit 4399f04 (from the whole check's own sessions, runs/check: stm32h7-hdmi-sodimm differs, by T120's round cut-out of the edge taken as the circle itself; 278/278 for 277/278, complete by KiCad).
+# Recorded at commit 4cf8f30 (from the whole check's own sessions, runs/check-middle: rp2040-devboard and lily58-pro differ, by we.ends.onMiddle; rp2040-devboard 99/106 as before, by KiCad 7 open as recorded; lily58-pro 319/319 for 317/319, by KiCad 0 open for 2).
 fd4ef55112a12373cea1a02a49e8f2be5f83d2b9d069451dff9535235c8ed8a4  ulx3s.ses
 7d3aa954799721ad6693c1b3e08fcf955cf8138c7406ccf54c5cfc0e21b21012  km11g-big.ses
 951f7c7bf032a51089563a73fc37a081292811ae2088120f95e7d6d4bf7721b2  stm32h7-hdmi-sodimm.ses
 3f1ecce02a8fef92ef88f13f4c21eeb25628729732660ecc601f5c637ff5d988  rp2350-pico2-bb48.ses
 1ce8d2402b5970eafee8904e5b3f083af54a3d2d7c016c7d26e59761acaefe19  km11g-small.ses
-63093bbdbd783ed734b896c49f24c8a747bbeb644f09028355171730d05581c3  rp2040-devboard.ses
+1331ed10f64200a1ac9e2dc20a6a1bfdcf7ed5101bde657b0ed0651cf9fda5ad  rp2040-devboard.ses
 1c11fbf127004760f5b231d57028d1460313ed229b320ee7c122512a51b8e90e  rp2040-devboard-locked.ses
 73ea5f0d0a284f8af9ffd76fd46b59ed6c832a16295ad43f7348175bb4085050  rp2040-minimal.ses
-d4173060effcb83faea350aa3c71af7153a1594640e73fc9a72690f59aad763c  lily58-pro.ses
+90640668a8e6bbe80b6fad2831937c11162acd29f59bbc36d5bf4e8ae9205deb  lily58-pro.ses
 16b00a8cffa858f20f91c9a2ff44595d31f51b24cecbd3762dc0b4e696665068  juno-chorus.ses
 4b7d6fd39ddfb0e24628ff7aa7020190173c1bd394c4e56c878af94064979de2  pico-vga.ses
 f74200f54a3071a8d5c083de3d0b19177d4c940c96cfe5aac7081ee531242c82  pic-programmer.ses
