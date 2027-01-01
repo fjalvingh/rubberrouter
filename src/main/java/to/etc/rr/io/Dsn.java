@@ -105,6 +105,20 @@ public final class Dsn {
    * caller treats as not a DSN (or not a KiCad board).
    */
   public static List<Object> parseSexpr(String text) {
+    return parse(text, true);
+  }
+
+  /**
+   * {@link #parseSexpr} for a Specctra file (a DSN, a session): a quoted string ends at the next
+   * quote, and a backslash is a character like any other. KiCad writes a value that ends in one as
+   * {@code "| \"}; read as an escape, that backslash took the closing quote and the string ran on
+   * to the next one.
+   */
+  public static List<Object> parseSpecctra(String text) {
+    return parse(text, false);
+  }
+
+  private static List<Object> parse(String text, boolean escapes) {
     // (the file's own quote character: one that is not the double quote was left on the names, and
     // a quoted name with a space in it fell apart into two)
     // It holds from where the file says it; before that the standard's double quote.
@@ -131,7 +145,10 @@ public final class Dsn {
       if (c == ')') {
         List<Object> done = stack.remove(stack.size() - 1);
         if (stack.isEmpty()) {
-          throw new IllegalArgumentException("unbalanced ')' in DSN");
+          throw new IllegalArgumentException(
+              "unbalanced ')' in DSN at line "
+                  + line(text, i)
+                  + " (or a quote that is not closed before it)");
         }
         stack.get(stack.size() - 1).add(done);
         i++;
@@ -143,7 +160,7 @@ public final class Dsn {
       while (j < n) {
         char d = text.charAt(j);
         if (d == quote) {
-          int end = quoted(text, j, quote);
+          int end = quoted(text, j, quote, escapes);
           if (end < 0) {
             break;
           }
@@ -185,9 +202,10 @@ public final class Dsn {
 
   /**
    * The end (one past the closing quote) of the quoted string {@code "(?:[^"\\]|\\.)*"} that
-   * starts at {@code start}, or -1 if there is none ({@code .} does not match a newline).
+   * starts at {@code start}, or -1 if there is none ({@code .} does not match a newline). Without
+   * {@code escapes} the string ends at the next quote.
    */
-  private static int quoted(String text, int start, char quote) {
+  private static int quoted(String text, int start, char quote, boolean escapes) {
     int n = text.length();
     int k = start + 1;
     while (k < n) {
@@ -195,7 +213,7 @@ public final class Dsn {
       if (c == quote) {
         return k + 1;
       }
-      if (c == '\\') {
+      if (escapes && c == '\\') {
         if (k + 1 < n && text.charAt(k + 1) != '\n') {
           k += 2;
           continue;
@@ -205,6 +223,17 @@ public final class Dsn {
       k++;
     }
     return -1;
+  }
+
+  /** The line (from 1) of position {@code at} in {@code text}. */
+  private static int line(String text, int at) {
+    int line = 1;
+    for (int k = 0; k < at; k++) {
+      if (text.charAt(k) == '\n') {
+        line++;
+      }
+    }
+    return line;
   }
 
   /** The lists in {@code node} whose first element is {@code name}. */
@@ -538,7 +567,7 @@ public final class Dsn {
 
   private static Design read(String path, List<String> layers, boolean held, boolean flat) throws IOException {
     String text = Dsn.readText(Path.of(path));
-    List<Object> root = parseSexpr(text);
+    List<Object> root = parseSpecctra(text);
     if (!str(root.get(0)).toLowerCase(java.util.Locale.ROOT).equals("pcb")) {
       throw new IllegalArgumentException("not a Specctra DSN file");
     }

@@ -236,7 +236,7 @@ public final class Check {
   /** (wires, vias) of a SES file in mm: wires are (net, layer, width, points), vias (net, x, y). */
   public static Session readSession(String path) throws IOException {
     List<Object> root =
-        Dsn.parseSexpr(
+        Dsn.parseSpecctra(
             Files.readString(Path.of(path), StandardCharsets.UTF_8)
                 .replace("\r\n", "\n")
                 .replace('\r', '\n'));
