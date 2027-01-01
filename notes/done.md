@@ -1386,3 +1386,9 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **See:** `board-collection/_findings/2027-01-01-outer-power-layers/findings.md`; `docs/using/planes/index.md`.
 - **Done (2027-01-01):** the rule the user chose ("Outer layers with SMD pads are routed") is `we.outerPower`, in `main` by the merge of `small-1` (40b5b9d). Four boards of the collection: 52/132, 3/84, 7/56, 0/87 become 132/132, 131/131, 55/56, 88/91 (KiCad 0, 0, 1, 3 open). afriorbit's board, whose power layer has through-hole pads only, gets `--route-power-layers` as its own rule in the working set.
 
+### T121. Two ends on pads that stand nearer than two traces may come
+
+- **What:** a board's rule lets copper come to 0.1 mm of one part's pads (`A.memberOfFootprint('U7') || B.memberOfFootprint('U7')`), where two traces keep 0.2. The rule is read rightly. The fault: each of two neighbouring pads (0.2 wide, 0.15 apart) got an end, or a stub to its plane's via, as wide as itself, and the two lay 0.148 to 0.19 from each other: 3 clearance errors by KiCad.
+- **How:** mended on branch `t121-ends` (`../rr-t121`, b0df1d2; `we.endsBeside`, on, with a test and the documentation): the end, the fan-out's stub and the tidy step's stub are narrower than the pad by what the two lack between them, down to the board's least width. The board (sina-yeganeh's lora-gps-tracker): no clearance error by KiCad, 87 of 93 routed (5 open by KiCad for 4 with the three errors).
+- **Done:** merged into `main` by `small-2` (2a7d4a3, 2027-01-01, the user's yes) after the whole check. The other boards with copper errors by KiCad are T123.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "a custom rule by footprint" and "T121 made"; `runs/day0101/t121`.
