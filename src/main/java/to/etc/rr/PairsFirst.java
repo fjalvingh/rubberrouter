@@ -753,28 +753,53 @@ public final class PairsFirst {
    */
   static final boolean LEAVE_WAYS = !"false".equals(System.getProperty("we.pairs.leaveWays"));
 
+  /**
+   * T109 (on; {@code -Dwe.pairs.leaveWide=false} off): {@link #LEAVE_WAYS} also for a pad of any other part that a trace of its
+   * net's own width gets away from without the pairs and not with them: a trace's width round it is kept free. And a
+   * laying that shuts such a pad in is not kept by the clean-up ({@link #pinsShut}). The mainboard's R50-1 (2027-01-01):
+   * a pair beside it left some 4 % too little for a trace of 0.6 mm, and its two connections were open in all forty
+   * variants.
+   */
+  static boolean LEAVE_WIDE = !"false".equals(System.getProperty("we.pairs.leaveWide")); // (not final: a test sets it)
+
   /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
   static final int LEAVE_ROUNDS = 6;
 
   /**
+   * After so many rounds in a row for a pad of {@link #LEAVE_WIDE} that come to nothing it is given up: a second often does it (the
+   * place given back, the connection laid with the pairs), and on a board full of such pads every round shuts in others (cm5io,
+   * 2027-01-01: 17 minutes of a run of 40 for nothing).
+   */
+  static final int LEAVE_IDLE = 2;
+
+  /**
    * The rounds of {@link #LEAVE_WAYS}. A pair that was laid and is not with the places kept free may
    * first have a lead turned (as {@link #turnWhereNeeded} gives it), and if it had that already, the
-   * kept place nearest to where it is stuck is given back, for good.
+   * kept place nearest to where it is stuck is given back, for good. For a pad of {@link #LEAVE_WIDE} its connection is
+   * laid with the pairs then, before any lead is turned ({@link #connection}): that asks for one way out where the place
+   * round it asked for all sides of it. If a pair is lost with that too, it is taken out again.
    */
   static Necked waysLeftWhereNeeded(Board board, Board alone, Router.Args args, RoutingResult first, Set<Integer> pairNets) {
     long t0 = System.nanoTime();
     Options options = args.options != null ? args.options : new Options();
     RoutingResult best = first;
-    List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets);
+    // (with a pair missing there is no room to give: such a run ends after the pairs unless asked to go on)
+    boolean wide = first.pairLaid.values().stream().allMatch(l -> l.outcome() == PairNets.Outcome.LAID);
+    List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets, args, wide);
     if (shut.isEmpty()) {
       return new Necked(first, "");
     }
     Set<String> laid = laidPairs(first);
+    int idle = 0;
     List<String> rounds = new ArrayList<>(List.of(laid.size() + " laid, " + names(shut) + " shut in"));
     List<WaysLeft.Way> now = shut;
     Map<String, WaysLeft.Way> kept = new LinkedHashMap<>();
     Set<String> givenBack = new java.util.TreeSet<>();
     List<Obstacle> given = alone.obstacles;
+    List<Pad> pads = alone.pads;
+    List<Pad> bestPads = pads;
+    Map<Integer, int[]> joined = new LinkedHashMap<>(); // by pad: it and the pad its connection is laid to with the pairs
+    Set<Integer> tried = new HashSet<>();
     RoutingResult last = first;
     for (int again = 0; again < LEAVE_ROUNDS; again++) {
       boolean more = false;
@@ -787,13 +812,21 @@ public final class PairsFirst {
         if (!laid.contains(p.name()) || l == null || l.outcome() == PairNets.Outcome.LAID) {
           continue;
         }
-        if (options.pairsTurnNeeded && turned.add(p.name())) {
+        String ball = inWay(board, p, l, last, kept);
+        boolean round = ball != null && kept.get(ball).pad() >= 0; // (the place round a pad: there is a milder way to ask)
+        if (!round && options.pairsTurnNeeded && turned.add(p.name())) {
           more = true;
         } else {
-          String ball = inWay(board, p, l, last, kept);
           if (ball != null) {
-            kept.remove(ball);
+            int pad = kept.remove(ball).pad();
+            int[] ends = pad >= 0 && tried.add(pad) ? connection(board, pad, shut) : null;
+            if (ends != null) {
+              joined.put(pad, ends);
+            }
             givenBack.add(ball);
+            more = true;
+          } else if (!joined.isEmpty()) {
+            joined.clear();
             more = true;
           }
         }
@@ -806,25 +839,101 @@ public final class PairsFirst {
       for (WaysLeft.Way w : kept.values()) {
         alone.obstacles.addAll(w.kept());
       }
+      alone.pads = withNets(pads, board, joined);
       last = Router.routeOnce(alone, args);
-      now = shutIn(board, last, options, pairNets);
+      now = shutIn(board, last, options, pairNets, args, wide);
       Set<String> has = laidPairs(last);
       Set<String> lost = new java.util.TreeSet<>(laid);
       lost.removeAll(has);
-      rounds.add(has.size() + " laid" + (lost.isEmpty() ? "" : " (not " + String.join(", ", lost) + ")") + ", " + names(now) + " shut in");
+      rounds.add(has.size() + " laid" + (lost.isEmpty() ? "" : " (not " + String.join(", ", lost) + ")")
+          + (joined.isEmpty() ? "" : " with the connection" + (joined.size() == 1 ? "" : "s") + " of " + padNames(board, joined.keySet())) + ", " + names(now) + " shut in");
       if (has.containsAll(laid) && now.size() < shut.size()) {
         best = last;
+        bestPads = alone.pads;
         shut = now;
+        idle = 0;
+      } else if (kept.values().stream().anyMatch(w -> w.pad() >= 0) || !joined.isEmpty()) {
+        idle++;
       }
-      if (shut.isEmpty()) {
+      if (shut.isEmpty() || idle == LEAVE_IDLE) {
         break;
       }
     }
     alone.obstacles = given;
+    alone.pads = bestPads; // (the connections laid with the pairs kept stay in that routing: the clean-up goes round them)
     return new Necked(best, "; ways kept free for the balls the pairs shut in: " + String.join("; then ", rounds)
         + " (" + (best == first ? "no round kept" : shut.size() + " left")
         + (givenBack.isEmpty() ? "" : "; given back: " + String.join(", ", givenBack))
         + ", " + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /** {@link #shutInAll}; without {@code wide} only the balls of an array. */
+  private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets, Router.Args args, boolean wide) {
+    List<WaysLeft.Way> all = shutInAll(board, r, options, pairNets, args);
+    return wide ? all : all.stream().filter(w -> w.pad() < 0).toList();
+  }
+
+  /**
+   * T109: the connection of a pad the pairs shut in that is laid together with them, so that they leave it a way: the pad
+   * and the nearest pad of its net that is not shut in itself. Null for a pad of a plane net, or where there is none.
+   */
+  static int[] connection(Board board, int pad, List<WaysLeft.Way> shut) {
+    Set<Integer> in = new HashSet<>();
+    for (WaysLeft.Way w : shut) {
+      in.add(w.pad());
+    }
+    Pad from = null;
+    for (Pad p : board.pads) {
+      from = p.padId == pad ? p : from;
+    }
+    if (from == null || board.planeNets.contains(from.netId)) {
+      return null;
+    }
+    Pad to = null;
+    double near = Double.POSITIVE_INFINITY;
+    for (Pad p : board.pads) {
+      if (p.netId == from.netId && !in.contains(p.padId) && p.padId != pad) {
+        double d = p.shape.distance(from.shape);
+        if (d < near - 1e-9) {
+          near = d;
+          to = p;
+        }
+      }
+    }
+    return to == null ? null : new int[] {pad, to.padId};
+  }
+
+  /** The pads of stage 1, where those of {@code joined} have their net as on {@code board}. */
+  private static List<Pad> withNets(List<Pad> pads, Board board, Map<Integer, int[]> joined) {
+    if (joined.isEmpty()) {
+      return pads;
+    }
+    Set<Integer> ends = new HashSet<>();
+    for (int[] e : joined.values()) {
+      ends.add(e[0]);
+      ends.add(e[1]);
+    }
+    Map<Integer, Pad> own = new java.util.HashMap<>();
+    for (Pad p : board.pads) {
+      if (ends.contains(p.padId)) {
+        own.put(p.padId, p);
+      }
+    }
+    List<Pad> out = new ArrayList<>();
+    for (Pad p : pads) {
+      out.add(own.getOrDefault(p.padId, p));
+    }
+    return out;
+  }
+
+  private static String padNames(Board board, Set<Integer> pads) {
+    List<String> out = new ArrayList<>();
+    for (Pad p : board.pads) {
+      if (pads.contains(p.padId)) {
+        out.add(p.name);
+      }
+    }
+    return String.join(", ", out);
   }
 
   /** A pair is laid again by {@link #longOnesLaidAgain} when it is this many times as long as the way between its ends. */
@@ -1469,21 +1578,61 @@ public final class PairsFirst {
   /** The pads of {@code with}, but those of the nets {@code not}, that neither a trace nor a via to their plane gets away from. */
   static Set<Integer> shutPads(Board with, Set<Integer> not, Router.Args args) {
     Set<Integer> down = new HashSet<>();
-    for (to.etc.rr.plan.Dogbone.Bone b : to.etc.rr.plan.Fanout.before(with).bones()) {
+    to.etc.rr.plan.Dogbone.Result planes = to.etc.rr.plan.Fanout.before(with);
+    for (to.etc.rr.plan.Dogbone.Bone b : planes.bones()) {
       down.add(b.ball());
     }
-    List<to.etc.rr.plan.Layer> layers = Router.layers(with, args.workers, args.maps);
+    // (With the planes' vias on it, which go in before anything else is routed: two of them and a pair that hooks round
+    // them shut the mainboard's J1604-104 in, 2027-01-01.)
+    List<to.etc.rr.plan.Layer> layers = Router.layers(LEAVE_WIDE ? planes.board() : with, args.workers, args.maps);
+    Map<Integer, Integer> of = new java.util.HashMap<>(); // (a pad alone in its net needs no way out, but to its plane)
+    for (Pad p : with.pads) {
+      of.merge(p.netId, 1, Integer::sum);
+    }
     Set<Integer> out = new HashSet<>();
     for (Pad p : with.pads) {
-      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && to.etc.rr.plan.Context.shutIn(with, layers, p.padId, p.netId)) {
+      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && (!LEAVE_WIDE || of.get(p.netId) > 1 || with.planeNets.contains(p.netId)) && shut(with, layers, p)) {
         out.add(p.padId);
       }
     }
     return out;
   }
 
+  private static boolean shut(Board with, List<to.etc.rr.plan.Layer> layers, Pad p) {
+    return LEAVE_WIDE ? to.etc.rr.plan.Context.shutInForItsOwn(with, layers, p.padId, p.netId) : to.etc.rr.plan.Context.shutIn(with, layers, p.padId, p.netId);
+  }
+
   private static String names(List<String> pins, int most) {
     return String.join(", ", pins.subList(0, Math.min(most, pins.size()))) + (pins.size() > most ? " and " + (pins.size() - most) + " more" : "");
+  }
+
+  /**
+   * {@link #shutIn}, and with {@link #LEAVE_WIDE} the other pads the laid pairs of {@code r} shut in ({@link #shutPads}),
+   * each with the place round it that a trace of its net takes.
+   */
+  static List<WaysLeft.Way> shutInAll(Board board, RoutingResult r, Options options, Set<Integer> pairNets, Router.Args args) {
+    List<WaysLeft.Way> balls = shutIn(board, r, options, pairNets);
+    if (!LEAVE_WIDE) {
+      return balls;
+    }
+    List<WaysLeft.Way> out = new ArrayList<>(balls);
+    Set<String> has = new HashSet<>();
+    for (WaysLeft.Way w : balls) {
+      has.add(w.ball());
+    }
+    Board[] b = withPairs(board, r, options);
+    Set<Integer> not = laidAsPairs(board.pairs, r.pairLaid, pairNets);
+    Set<Integer> after = shutPads(b[1], not, args);
+    if (after.isEmpty()) {
+      return out;
+    }
+    Set<Integer> before = shutPads(b[0], not, args);
+    for (Pad p : b[1].pads) {
+      if (after.contains(p.padId) && !before.contains(p.padId) && !has.contains(p.name)) {
+        out.addAll(WaysLeft.round(board, p));
+      }
+    }
+    return out;
   }
 
   /** The balls the laid pairs of {@code r} shut in, on the board as the second stage would have it. */

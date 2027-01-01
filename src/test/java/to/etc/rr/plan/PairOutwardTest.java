@@ -75,6 +75,76 @@ class PairOutwardTest {
     assertNull(PadRows.rows(row));
   }
 
+  /** Rows of ten pins at 0.4 mm along y, one at each of {@code xs}; with {@code mounts}, four pads at the ends. */
+  private static Board module(boolean mounts, double... xs) {
+    Board board = Board.rectangle(60, 30, new Rules(0.13, 0.13), List.of("F.Cu", "B.Cu"));
+    Component u = new Component("Module1");
+    int id = 0;
+    for (double x : xs) {
+      for (int k = 0; k < 10; k++) {
+        board.pads.add(Pad.circle(id, x, 10 + 0.4 * k, 0.1, id, "Module1-" + (id + 1), BACK, false));
+        u.pads.add(id++);
+      }
+    }
+    if (mounts) {
+      for (double[] at : new double[][] {{11.5, 5}, {11.5, 20}, {42.5, 5}, {42.5, 20}}) {
+        board.pads.add(Pad.circle(id, at[0], at[1], 1.0, -1, "Module1-MP" + id, BACK, false));
+        u.pads.add(id++);
+      }
+    }
+    board.components = new ArrayList<>(List.of(u));
+    return board;
+  }
+
+  /** T103: a module of two connectors of two rows each, as cm5io's: four rows, two by two, in their order across. */
+  @Test
+  void aModuleOfTwoConnectorsHasItsRowsTwoByTwo() {
+    Board board = module(true, 10, 13, 41, 44);
+    assertNull(PadRows.rows(board.pads), "not a part of two rows");
+    List<PadRows.Row> rows = PadRows.twoByTwo(board.pads);
+    assertNotNull(rows);
+    assertEquals(4, rows.size());
+    for (int k = 0; k < 4; k += 2) { // (each connector's two rows stand together, whichever way the axis points)
+      double a = rows.get(k).pads().get(0).centre()[0];
+      double b = rows.get(k + 1).pads().get(0).centre()[0];
+      assertEquals(3.0, Math.abs(a - b), 1e-9);
+    }
+  }
+
+  /** Rows all as far apart are a grid's and no connectors; three rows are none either; a part of two rows has just those. */
+  @Test
+  void aGridIsNotRowsTwoByTwo() {
+    assertNull(PadRows.twoByTwo(module(false, 10, 13, 16, 19).pads));
+    assertNull(PadRows.twoByTwo(module(false, 10, 13, 41).pads));
+    Board two = part(true);
+    List<PadRows.Row> rows = PadRows.twoByTwo(two.pads);
+    assertNotNull(rows);
+    assertEquals(PadRows.rows(two.pads).stream().map(PadRows.Row::pads).toList(), rows.stream().map(PadRows.Row::pads).toList());
+  }
+
+  /**
+   * A pair in the row at x = 13 with its other end to the left is in its connector's far row, and starts between that
+   * connector's rows; to the right it is not, though the other connector lies there. In the row at 41 it is the
+   * other way about. Without the switch the module has no far row.
+   */
+  @Test
+  void theFarRowOfAModuleIsThatOfThePairsOwnConnector() {
+    Board board = module(true, 10, 13, 41, 44);
+    Pad p = board.pads.get(14);
+    Pad n = board.pads.get(15);
+    double[][] far = PairNets.farRow(board, p, n, new double[] {2, 12}, true);
+    assertNotNull(far);
+    assertEquals(11.5, far[0][0], 1e-6);
+    assertEquals(-1.0, far[1][0], 1e-6);
+    assertEquals(3.0, far[2][0], 1e-6);
+    assertNull(PairNets.farRow(board, p, n, new double[] {55, 12}, true));
+    assertNull(PairNets.farRow(board, p, n, new double[] {2, 12}, false));
+    Pad q = board.pads.get(24);
+    Pad m = board.pads.get(25);
+    assertNull(PairNets.farRow(board, q, m, new double[] {2, 12}, true));
+    assertEquals(42.5, PairNets.farRow(board, q, m, new double[] {55, 12}, true)[0][0], 1e-6);
+  }
+
   /** Pins 9 and 10, at the end of the upper row: facing down they face into the part, facing up out of it. */
   @Test
   void anEndFacesIntoItsPartBetweenItsRows() {

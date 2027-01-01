@@ -466,6 +466,56 @@ class SitesTest {
   }
 
   /**
+   * T110: a wide trace that lies against a via of its net needs room on its other side all the same: what its extra width
+   * asks there beyond the room the via keeps clear counts, in the gate as made and in what the search reckons before the via
+   * is there. One of the base width, or one that fits in that room, counts nothing, as ever.
+   */
+  @Test
+  void aWideTraceAgainstAViaOfItsNetCountsWhatDoesNotFitInTheViasRoom() {
+    Board board = TestBoards.gridBoard();
+    for (double weight : new double[] {1.0, 1.5, 8.0}) {
+      PlanarMap pmap = grid(board);
+      TopoState state = new TopoState(pmap);
+      int t = roomiest(pmap);
+      double[] at = Sites.incentre(pmap, t);
+      double keep = Sites.keepOff(board.rules, -1);
+      double left = Math.max(0.0, 1.0 + (weight - 1.0) / 2.0 - (keep - Sites.atRule(pmap)) / pmap.pitch);
+      assertEquals(weight > 2.0, left > 0.0, "weight " + weight);
+      // a trace through the triangle before the via is there, as the search asks of it
+      int wire = 1;
+      for (int k = 0; k < 3; k++) {
+        int a = pmap.triV[3 * t + k];
+        int e = pmap.triE[3 * t + (k + 2) % 3];
+        state.insert(wire, List.of(new Step(e, -1, -1, 0)), weight, 3);
+        assertEquals(left, state.tallyCut(e, a, 1, 3, keep - Sites.atRule(pmap)), 1e-9);
+        assertEquals(weight, state.tallyCut(e, a, 1, 4, keep - Sites.atRule(pmap)), 1e-9); // (beside another net's via: in full)
+        state.remove(wire);
+      }
+      // and against the via
+      Site site = Sites.create(pmap, state, t, at);
+      Sites.setNet(pmap, state, site, 3, keep);
+      Search.Route r = Search.route(pmap, state, 0, site.pad, Search.options().net(3));
+      state.insert(wire, r.steps, weight, 3);
+      int seen = 0;
+      for (int e : r.gates()) {
+        if (site.spokes.contains(e)) {
+          assertEquals(left, state.load[e], 1e-9);
+          assertEquals(left, state.tally(e), 1e-9);
+          seen++;
+        }
+      }
+      assertTrue(seen > 0);
+      state.remove(wire);
+      for (int e : site.spokes) {
+        int first = site.hasVertex(pmap.edgeV[2 * e]) ? 0 : 1;
+        assertEquals(left > 0.0 ? Math.max(0.0, left - 0.1) : 0.0, TopoState.overAtOwnVia(pmap, e, 0, 0, 1L, 3, weight, 0.0, 0.1), 1e-9, "end " + first);
+        assertEquals(0.0, TopoState.overAtOwnVia(pmap, e, 0, 0, 1L, 4, weight, 0.0, 0.1));
+      }
+      assertTrue(state.checkInvariants());
+    }
+  }
+
+  /**
    * 10,000 random inserts, removes, new sites, and sites woken and put to sleep; the state's
    * invariants after every one, the map's own tables checked regularly, and no crossing in the
    * realised geometry at the end.

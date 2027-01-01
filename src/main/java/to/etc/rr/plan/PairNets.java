@@ -1115,6 +1115,12 @@ public final class PairNets {
   static final boolean CHANNEL = !"false".equals(System.getProperty("we.pairs.channel"));
 
   /**
+   * T103 ({@code -Dwe.pairs.rowsTwoByTwo}, off): {@link #CHANNEL} also at a part that is several two-row connectors in
+   * one footprint ({@link PadRows#twoByTwo}): cm5io's module, two of 2 x 50.
+   */
+  static final boolean ROWS_TWO_BY_TWO = Boolean.getBoolean("we.pairs.rowsTwoByTwo");
+
+  /**
    * T8 ({@code -Dwe.pairs.outward}, on since 2026-12-17): where the two ways of a pair tie (the other end lies
    * to the side) and one has an end facing into its own part's pads, that way is left for last; and
    * after the modes with and without fan-ins a third is tried, without, in which the port of an end may
@@ -1550,6 +1556,11 @@ public final class PairNets {
    * {the distance between the rows' lines}}; else null.
    */
   static double[][] farRow(Board board, Pad p, Pad n, double[] there) {
+    return farRow(board, p, n, there, ROWS_TWO_BY_TWO);
+  }
+
+  /** The same; {@code more}: also at a part of several two-row connectors ({@link PadRows#twoByTwo}). */
+  static double[][] farRow(Board board, Pad p, Pad n, double[] there, boolean more) {
     for (to.etc.rr.board.Component c : board.components) {
       if (!c.pads.contains(p.padId) || !c.pads.contains(n.padId) || c.pads.size() < 8) {
         continue;
@@ -1561,13 +1572,13 @@ public final class PairNets {
           pads.add(q);
         }
       }
-      List<PadRows.Row> rows = PadRows.rows(pads);
+      List<PadRows.Row> rows = more ? PadRows.twoByTwo(pads) : PadRows.rows(pads);
       if (rows == null) {
         return null;
       }
-      for (int k = 0; k < 2; k++) {
+      for (int k = 0; k < rows.size(); k++) {
         PadRows.Row mine = rows.get(k);
-        PadRows.Row other = rows.get(1 - k);
+        PadRows.Row other = rows.get(k ^ 1); // (the same connector's: 0 and 1, 2 and 3)
         Set<Integer> in = new HashSet<>();
         for (Pad q : mine.pads()) {
           in.add(q.padId);
@@ -4333,6 +4344,41 @@ public final class PairNets {
     double dy = b[1] - a[1];
     double len = Math.hypot(dx, dy);
     return len < 1e-12 ? new double[] {0, 0} : new double[] {-dy / len, dx / len};
+  }
+
+  /**
+   * The pairs whose wide net is routed from end to end, but so that {@link #split} leaves them open: P and N would
+   * cross at an end, or the pieces do not join up. By the lines as drawn, before they are split.
+   */
+  public static List<Pair> refused(
+      List<Fat> fats, Set<Integer> openNets, Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer, List<Pad> vias) {
+    List<Pair> out = new ArrayList<>();
+    for (Fat f : fats) {
+      if (openNets.contains(f.net())) {
+        continue;
+      }
+      List<Integer> mine = new ArrayList<>();
+      for (var e : wireNet.entrySet()) {
+        if (e.getValue() == f.net() && lines.containsKey(e.getKey())) {
+          mine.add(e.getKey());
+        }
+      }
+      if (mine.isEmpty()) {
+        continue; // (an end no trace can leave: counted as open by the routing)
+      }
+      List<Pad> its = new ArrayList<>();
+      for (Pad v : vias) {
+        if (v.netId == f.net()) {
+          its.add(v);
+        }
+      }
+      Chain c = chain(f, mine, lines, wireLayer, its);
+      if (c == null || c.pLeft() == 0) {
+        out.add(f.pair());
+      }
+    }
+    return out;
   }
 
   /** The pieces of a pair's route put in order from end a (or b) to the other; null if they do not join up. */

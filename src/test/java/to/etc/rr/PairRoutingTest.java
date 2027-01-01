@@ -200,6 +200,31 @@ class PairRoutingTest {
   }
 
   /**
+   * T108: the same among raced variants. The wide net is routed from end to end, but the pair is left open when it is
+   * split: each variant's key counts it as open, so that one that lays it would be kept before it, and none is complete.
+   */
+  @Test
+  void aCrossedPairCountsAsOpenInTheRace() {
+    Board board = pairBoard(true, false);
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsAlone = false;
+    o.vias = false;
+    o.portfolio = 2;
+    RoutingResult r = RouterTest.route(board, o);
+    assertEquals(2, r.stats.race.size());
+    for (var v : r.stats.race) {
+      assertEquals(1, v.key().open(), v.key()::toString);
+      assertTrue(v.left().isEmpty(), "the wide net is not routed: this board tests nothing"); // (no connection is open: only the crossing is)
+    }
+    // a pair that can be laid counts as it did
+    RoutingResult laid = RouterTest.route(pairBoard(false, false), o);
+    for (var v : laid.stats.race) {
+      assertTrue(v.key().complete(), v.key()::toString);
+    }
+  }
+
+  /**
    * The same with P and N allowed to change places at a connector ({@code -Dwe.pairs.swap}): the
    * pair is laid, P's trace on the connector J1's N pin, and the report says to swap them there.
    */
@@ -1411,5 +1436,56 @@ class PairRoutingTest {
     } finally {
       PairNets.CHANNEL_VIAS = was;
     }
+  }
+
+  /**
+   * T109: the check of the pads shut in looks at the board with the planes' vias on it, which go in before anything else
+   * is routed: pad S stands in a channel whose mouth the via of the plane pad before it closes (the mainboard's J1604-104).
+   * A pad alone in its net needs no way out, so it is not named.
+   */
+  @Test
+  void aPadThePlanesViasShutInIsNamedButNotOneAloneInItsNet() {
+    boolean was = PairsFirst.LEAVE_WIDE;
+    PairsFirst.LEAVE_WIDE = true;
+    try {
+      for (boolean via : new boolean[] {false, true}) {
+        for (boolean other : new boolean[] {true, false}) {
+          Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+          board.pads.add(Pad.rect(0, 5, 10, 1.0, 1.4, 0, 0, "P", Set.of(0)));
+          board.pads.add(Pad.rect(1, 8, 10, 0.4, 0.4, 1, 0, "S", Set.of(0)));
+          if (other) {
+            board.pads.add(Pad.rect(2, 25, 5, 0.4, 0.4, 1, 0, "S2", Set.of(0)));
+          }
+          for (double[] b : new double[][] {{6.45, 9.0, 9.0, 9.3}, {6.45, 10.7, 9.0, 11.0}, {8.8, 9.0, 9.0, 11.0}}) {
+            board.obstacles.add(new to.etc.rr.board.Obstacle(Geo.box(b[0], b[1], b[2], b[3]), 9, Set.of(0)));
+          }
+          if (via) {
+            board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
+            board.pours = new ArrayList<>(List.of(new to.etc.rr.board.Pour(0, 1, Geo.box(1, 1, 29, 19))));
+          }
+          assertEquals(via && other ? Set.of(1) : Set.of(), PairsFirst.shutPads(board, Set.of(0), Router.args().workers(1)), "via " + via + ", other " + other);
+        }
+      }
+    } finally {
+      PairsFirst.LEAVE_WIDE = was;
+    }
+  }
+
+  /**
+   * T109: where a pair is lost to the place kept round a pad, the pad's connection is laid with the pairs instead: to the
+   * nearest pad of its net that is not shut in itself; none for a pad of a plane net.
+   */
+  @Test
+  void aShutPadsConnectionGoesToTheNearestPadThatIsNotShutIn() {
+    Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+    for (int k = 0; k < 3; k++) {
+      board.pads.add(Pad.rect(k, 5 + 5 * k, 10, 0.4, 0.4, 7, 0, "", Set.of(0)));
+    }
+    to.etc.rr.plan.WaysLeft.Way first = to.etc.rr.plan.WaysLeft.round(board, board.pads.get(0)).get(0);
+    to.etc.rr.plan.WaysLeft.Way second = to.etc.rr.plan.WaysLeft.round(board, board.pads.get(1)).get(0);
+    org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {0, 1}, PairsFirst.connection(board, 0, List.of(first)));
+    org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {0, 2}, PairsFirst.connection(board, 0, List.of(first, second)));
+    board.planeNets = new java.util.LinkedHashSet<>(Set.of(7));
+    org.junit.jupiter.api.Assertions.assertNull(PairsFirst.connection(board, 0, List.of(first)));
   }
 }

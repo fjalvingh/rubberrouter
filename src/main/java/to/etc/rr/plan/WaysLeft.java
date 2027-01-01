@@ -27,8 +27,15 @@ public final class WaysLeft {
    */
   static final double SPARE = 0.005;
 
-  /** A ball's way on the board without the pairs: the ball's name and the way's copper (a stub, and a dog-bone's via). */
-  public record Way(String ball, List<Polygon> stub, int layer, Polygon via) {
+  /**
+   * A ball's way on the board without the pairs: the ball's name and the way's copper (a stub, and a dog-bone's via).
+   * {@code pad}: for the place round a pad that is no ball ({@link #round}) the pad, else -1.
+   */
+  public record Way(String ball, List<Polygon> stub, int layer, Polygon via, int pad) {
+    public Way(String ball, List<Polygon> stub, int layer, Polygon via) {
+      this(ball, stub, layer, via, -1);
+    }
+
     /**
      * The way as copper of no net, which the pairs go round: the stub on its layer, the via on every
      * layer, each larger by {@link #SPARE}.
@@ -46,6 +53,21 @@ public final class WaysLeft {
       }
       return out;
     }
+  }
+
+  /**
+   * T109: what is kept free round a pad that a trace of its net does not get away from: the pad and a trace's width round
+   * it, so that a trace runs along the pad with its clearance to what passes, a way on each layer the pad is on.
+   */
+  public static List<Way> round(Board board, Pad pad) {
+    double more = board.rules.width(pad.netId) + Math.max(0.0, board.rules.clearance(pad.netId) - board.rules.clearance(-1));
+    List<Way> out = new ArrayList<>();
+    for (int layer = 0; layer < board.layers.size(); layer++) {
+      if ((pad.layers == null || pad.layers.contains(layer)) && board.traces(layer, pad.netId)) {
+        out.add(new Way(pad.name + (out.isEmpty() ? "" : " on " + board.layers.get(layer)), to.etc.rr.geom.Geo.polygons(to.etc.rr.geom.Geo.buffer(pad.shape, more)), layer, null, pad.padId));
+      }
+    }
+    return out;
   }
 
   /** One board's ways: what {@link Breakout#place} and {@link Dogbone#place} give, as the router asks them. */

@@ -624,6 +624,7 @@ public final class Router {
     Context ctx =
         new Context(board, layers, pairs, runParams, options, a.seed, workers, progress, a.events);
     ctx.stop = a.stop;
+    ctx.fats = joinedPairs != null ? joinedPairs.fats() : List.of();
     ctx.given = given;
     if (!joins.isEmpty()) {
       ctx.reserve(joins);
@@ -3170,6 +3171,19 @@ public final class Router {
     return e + (at.length == 0 ? "" : " (" + at[0] + ")");
   }
 
+  /** The pairs this routing counts as routed that will be left open once they are split ({@link PairNets#refused}). */
+  private static List<to.etc.rr.board.Pair> refusedPairs(Context ctx, Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireNet) {
+    Set<Integer> open = new HashSet<>();
+    for (int w : ctx.unrouted) {
+      open.add(ctx.conns.get(w).netId);
+    }
+    Map<Integer, Integer> layer = new HashMap<>();
+    for (int w : lines.keySet()) {
+      layer.put(w, ctx.conns.get(w).layer);
+    }
+    return PairNets.refused(ctx.fats, open, lines, wireNet, layer, Sites.viaPads(ctx.layers.get(0).pmap, ctx.board.rules));
+  }
+
   private static Outcome variantTask(
       Context given,
       int drcRounds,
@@ -3195,6 +3209,10 @@ public final class Router {
     try {
       Realized r = routeOnce(ctx, drcRounds, dropViolators, resumed);
       Kept kept = keep(ctx, r.polylines(), r.violations(), r.wireNet(), null);
+      // (a pair routed so that P and N would cross at an end is left open when it is split, after the race: it counts
+      // as open here, so that a variant that lays it is kept before one that does not)
+      List<to.etc.rr.board.Pair> refused = ctx.fats.isEmpty() ? List.of() : refusedPairs(ctx, r.polylines(), r.wireNet());
+      kept.key = new Key(kept.key.open() + refused.size(), kept.key.violations(), kept.key.vias(), kept.key.copper());
       Raced raced =
           new Raced(index, kept.key, (System.nanoTime() - t0) / 1e9, List.copyOf(ctx.stages), Left.of(ctx));
       return new Outcome(raced, kept);

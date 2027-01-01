@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import to.etc.rr.board.Board;
 import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pad;
 import to.etc.rr.board.Rules;
@@ -45,5 +46,26 @@ public class WaysLeftTest {
     double nextEnd = 12 + w / 2.0;
     assertTrue(front - nextEnd >= w + 2 * c, "room " + (front - nextEnd) + " of " + (w + 2 * c));
     assertTrue(front - nextEnd <= w + 2 * c + 0.01); // (and no more than that)
+  }
+
+  /**
+   * T109: a pad is shut in for its own trace where a base trace still gets away (the mainboard's R50-1, 0.6 mm, beside a
+   * pair laid first): copper of another net all round it but for one gap, too narrow for the wide trace and then not.
+   */
+  @Test
+  void aPadIsShutInByAGapTooNarrowForItsOwnTrace() {
+    for (double gap : new double[] {0.9, 1.3}) {
+      Rules rules = new Rules(0.25, 0.2);
+      rules.netWidth.put(0, 0.6);
+      Board board = Board.rectangle(30, 20, rules, List.of("F.Cu", "B.Cu"));
+      board.pads.add(Pad.rect(0, 10, 10, 0.4, 0.4, 0, 0, "", Set.of(0)));
+      double half = gap / 2.0;
+      for (double[] b : new double[][] {{-2, -2, 2, -1.9}, {-2, 1.9, -half, 2}, {half, 1.9, 2, 2}, {-2, -1.9, -1.9, 1.9}, {1.9, -1.9, 2, 1.9}}) {
+        board.obstacles.add(new Obstacle((org.locationtech.jts.geom.Polygon) Geo.box(10 + b[0], 10 + b[1], 10 + b[2], 10 + b[3]), 1, Set.of(0)));
+      }
+      List<Layer> layers = List.of(new Layer(0, "F.Cu", to.etc.rr.topo.PlanarMap.build(board, 0)), new Layer(1, "B.Cu", to.etc.rr.topo.PlanarMap.build(board, 1)));
+      assertEquals(Context.OPEN, Context.reached(board, layers, 0, 0, false), "a base trace, gap " + gap);
+      assertEquals(gap > 1.0, Context.reached(board, layers, 0, 0, true) >= Context.OPEN, "its own trace, gap " + gap);
+    }
   }
 }

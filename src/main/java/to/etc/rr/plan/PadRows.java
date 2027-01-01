@@ -23,6 +23,21 @@ public final class PadRows {
    * line along it.
    */
   static List<Row> rows(List<Pad> pads) {
+    return all(pads, false);
+  }
+
+  /**
+   * The rows of a part that is several connectors of two rows in one footprint (a compute module's two
+   * connectors of 2 x 50, cm5io's Module1), two by two: rows 0 and 1 are the first connector's, 2 and 3 the
+   * next one's. As {@link #rows}, but for the number of rows: an even one, the two of a connector at most
+   * half as far apart as they are from the next connector's. (The rows of a ball grid are all as far
+   * apart, so that is none.) A part of just two rows gives those; null where it is neither.
+   */
+  static List<Row> twoByTwo(List<Pad> pads) {
+    return all(pads, true);
+  }
+
+  private static List<Row> all(List<Pad> pads, boolean more) {
     if (pads.size() < 8) {
       return null;
     }
@@ -48,7 +63,7 @@ public final class PadRows {
     // (the main axis of the centres, or the one square to it: a short part whose rows lie far apart, U58
     // on Glasgow, 2 mm long and 4.3 mm apart, has its main axis across them)
     for (double turn : new double[] {0.0, Math.PI / 2.0}) {
-      List<Row> out = along(pads, new double[] {Math.cos(angle + turn), Math.sin(angle + turn)});
+      List<Row> out = along(pads, new double[] {Math.cos(angle + turn), Math.sin(angle + turn)}, more);
       if (out != null) {
         return out;
       }
@@ -56,8 +71,8 @@ public final class PadRows {
     return null;
   }
 
-  /** The two rows along {@code u}, or null. */
-  private static List<Row> along(List<Pad> pads, double[] u) {
+  /** The two rows along {@code u}, or with {@code more} the rows two by two, or null. */
+  private static List<Row> along(List<Pad> pads, double[] u, boolean more) {
     List<Pad> sorted = new ArrayList<>(pads);
     sorted.sort((a, b) -> Double.compare(across(a, u), across(b, u)));
     List<List<Pad>> groups = new ArrayList<>();
@@ -79,8 +94,16 @@ public final class PadRows {
         rest += g.size();
       }
     }
-    if (rows.size() != 2 || rest > 4) {
+    if (rest > 4 || (more ? rows.isEmpty() || rows.size() % 2 != 0 : rows.size() != 2)) {
       return null;
+    }
+    for (int k = 2; k < rows.size(); k += 2) { // (from one connector to the next)
+      double gap = across(rows.get(k).get(0), u) - across(rows.get(k - 1).get(0), u);
+      double before = across(rows.get(k - 1).get(0), u) - across(rows.get(k - 2).get(0), u);
+      double after = across(rows.get(k + 1).get(0), u) - across(rows.get(k).get(0), u);
+      if (gap < 2.0 * Math.max(before, after)) {
+        return null;
+      }
     }
     List<Row> out = new ArrayList<>();
     for (List<Pad> g : rows) {
