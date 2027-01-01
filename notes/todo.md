@@ -4,15 +4,15 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T110**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T115**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: T60**; T51 and T52 (2026-12-31), T97 and T93 are done (2026-12-30), T95 too (2026-12-30), T63, T78, T94, T96, T98 and T99 (2026-12-29).
+- **Next: T111 and T113** (runs under way), **T92 and T103** (to be checked), then T114, T18 and T112: `state.md`, "Where to go on". Done on 2027-01-01: T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T108 (T106's consequence), T109, T110, T69, T18, T103 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T103 with T92 (the user, 2026-12-31), T111, T113, T114, T18, T112, then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -62,37 +62,37 @@ Each is judged by runs on the old boards and the new.
 - **What:** cm5io lays 19 of its 32 pairs. Nine of the thirteen others have to get to the other side of the module's connector, and only two pairs fit between its rows.
 - **Now:** `pairs.channel` (a pair of the far row goes down between the rows and on under the near row) did not know this part: two connectors in one footprint, four rows. `we.pairs.rowsTwoByTwo` (off, branch `t103-fence`) mends that: 27 pairs, and 29 with T92's `channelVias`, which leaves 3 other connections open after a short routing for 8.
   Of the nineteen boards here no other has such a part.
-  Whole runs with both (2026-12-31): 6, 6, 6 open in KiCad for 6, 7, 19, and 165 over the variants for 324. The suite with both on passes, the bench is the reference's byte for byte.
-- **Next:** the user's word, with T92.
+  Whole runs with both (2027-01-01): 7, 10, 8 open in KiCad for 9, 9, 9, and 215 over the variants for 258. The suite with both on passes, the bench is the reference's byte for byte.
+- **Next:** as T92: the default on `t92-default`, to be checked.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
 
-### T108. A pair whose P and N would cross at an end
+### T111. Traces side by side at the edge of an area, drawn as if all were outside it
 
-- **What:** a pair's way is searched as one wide trace; which side P arrives on is seen only afterwards, and a pair that arrives the wrong way round is refused. The mainboard's ETH_TRD2 hung on that: T106 lost it on four of five.
-- **Now:** the race counted a crossed pair as routed and could keep it before a variant that lays it; mended (branch `t108-sides`, merged into `t92-ways`), and ETH_TRD2 is laid. It goes in as the mend of a real defect.
-- **Next:** into `main` with T106: five mainboards lay 9 of 9 pairs, with no difference shown (2027-01-01, 02:50). After that only if a pair is lost that every variant crosses: a search that asks for the right side.
-- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 20:45, 21:15 and 21:50.
+- **What:** of several traces past a corner all were held to the rules where the farthest runs; near U1's outline the inner ones were drawn 0.351 mm apart for 0.316.
+- **Now:** mended, `we.keepEach`, on by default on branch `t111-keep`, with a test. 6 % fewer faults in the first drawings of five mainboards.
+- **Next:** with T113: five mainboards run (`chatelet:rr-t111/runs/five`, about 10:40), read beside `rr-t110/runs/five`; the bench is read (KiCad 5 open for 6 and 7 for 6, T114); its reference recorded anew, the whole check, then the user's word for `main`.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 
-### T109. The pairs' laying shuts in a pad of another net
+### T113. Two traces that part, one drawn past the point where the other reaches its pad
 
-- **What:** the pairs are laid first, alone, and the laying takes no account of the ways out of the pads it passes. On the mainboard MPU_PCIE_CLK beside R50-1 left some 4 % too little room for a trace of 0.6 mm, and two connections of `/mpu/MPU_3V3` stayed open in all 40 variants. A laying is shared by all variants, so one such place costs every one.
-- **Now:** `we.pairs.leaveWide`, the default on branch `t110-ownvia`: a pad shut in (the planes' vias counted) keeps a trace's width free round it, or where that costs a pair, has its connection laid with the pairs. Finds and mends both pads known (R50-1, and J1604-104 on `main` with `rr-helper`'s `we.planes.arraySites`); a laying that shuts nothing in stays the same.
-- **Next:** into `main` with T106, T108 and T110. It frees R50-1 on all five mainboards on which it was shut in.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50, 04:00 and 05:00.
+- **What:** nothing kept a trace off the point where its neighbour reaches its pad, if it passed no corner of that pad. SB14 and SB15 at ball M2: open in 23 of the baseline's 40 variants.
+- **Now:** mended, `we.keepParted`, on by default on branch `t111-keep`, with a test. At M2 the fault is gone from the first drawings (7 of 16 to 0).
+- **Next:** as T111; whether SB15 stays connected in the whole runs.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:00.
 
-### T110. A wide trace beside a via of its own net
+### T114. A ground plane called joined that KiCad finds cut
 
-- **What:** it was counted as needing no room there, also on its other side; a via was then put in where the trace had no way left, and the trace was dropped at the end (the mainboard's SD_3V3 at C1603).
-- **Now:** mended, branch `t110-ownvia`, with a test; the suite passes. A real defect.
-- **Next:** into `main`, with T106, T108 and T109. Five mainboards show no difference; the bench changes on one board, for the better.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 04:10.
+- **What:** on ulx3s (bench, with T111 and T113) traces cut U3-2, C3-2, C4-2, C5-2 and RB1-1 with their vias off from GND on all three layers. KiCad counts it open; the router's count (`Planes.count`) says "246 pads, joined", so nothing tries to mend it. Not T100: there the report names the pin.
+- **Now:** the count, written out (`we.planes.debug=GND`), has one piece on F.Cu, x 156.9 to 167.7, y -86.5 to -91.7, that joins U3-2's via to the via at (165.02, -87.79); KiCad's fill has separate pieces there (y 89.23 to 90.03 and 90.90 to 92.39). Read from a run not yet at its end.
+- **Next:** whether the last count says the same; then where the two fills differ there: the least width (0.254 on F.Cu), the gap round a pad, or a clearance. The mend must hold on every board's count (`tools/conn.py` against the router's).
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:20; `../rr-t111/runs/gnd` (`tools/path.py`, `isl2.py`, `gap.py`).
 
-### T106. A gap counted full for a trace that ends at its edge
+### T112. A thin trace beside a wide one, where the wide one's narrow end stops
 
-- **What:** the router counted a wide trace beside a pad it ends on as if it kept half its extra width from that pad; the drawing never does. On cm5io five of the twelve pairs not laid stopped at one gap for that.
-- **Now:** mended in the count, a via's room and the search (branch `t106-owncount`), with tests that fail without it. A real defect: it goes in (the user, 2026-12-31).
-- **Next:** into `main` with T108: together they lay 9 of 9 pairs on five mainboards, with no difference shown (2027-01-01, 02:50). The bench is recorded anew and the whole check passed on the branch.
-- **See:** the journal, 2026-12-31, 16:15.
+- **What:** a wide trace is narrow round the pad it ends on; a thin one beside it is spaced for the narrow piece and comes too near the wide one right behind the area's edge (EXT_PRESENT beside EXT_5V at C54-1: 0.57 mm for 1.30; `/mpu/MPU_3V3` at R49-1).
+- **Now:** in nearly every variant's first drawing; at the end one connection open in 5 to 8 variants of 40. `rr-helper`'s trial of a cut that grows wide was worse over all.
+- **Next:** whether the gap there is counted for the wide trace, and whether there is room at all.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 
 ### T18. Several traces in a gap that is exactly the rule
 
@@ -367,8 +367,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
 - **Now:** `we.pairs.channelVias` (off): both vias and their traces to the pins are placed with the end. Pairs alone, suite and bench are good.
-  The whole mainboard, seed 0: J1603-13 (GND) is joined, but 13 open for 7 and per variant 173 for 127.
-- **Next:** the user's word, with T103: on the mainboard no difference is shown (331 open for 317), on cm5io 29 pairs for 19 and about as many connections open (2027-01-01, 06:05 and 07:50).
+  Five whole mainboards with T103: level (331 open for 317).
+- **Next:** the default on branch `t92-default` with T103 (the user, 2027-01-01); the whole check, when the user says so; then the merge, asked for.
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation

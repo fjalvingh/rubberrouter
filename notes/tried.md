@@ -343,4 +343,4 @@ was open before the drawing** (`repOld=skip`, 2026-12-01): PocketBeagle 122 agai
 - `archive/t72/again.patch`, `again-counts.txt`.
 - **A try of `untangle` or `unvia` ended as soon as it has more copper than it may** (the same day; only timed): of `untangle`'s 88 s before the repairs 3.1 come after that point, of its 10 to 20 s a round about 1, of `unvia`'s nothing; and 6 of some 700 were
   kept in spite of it (a wire put back can be less than its straight line by what the last measure counts). The wires that go back are few, and the time is in the first of them. `archive/t72/doom.patch`.
-
+- **The ground vias moved out while the pairs are laid** (T103, 2026-12-31, `-Dwe.pairs.fence`): a via that leaves a gap a pair nearly fits in went up to 0.6 mm farther out along its stub. cm5io laid 20 of 32 pairs for 19, no more than another laying gives: the vias are not what holds the pairs back, `we.pairs.rowsTwoByTwo` was. `archive/t103/fence.patch`.
