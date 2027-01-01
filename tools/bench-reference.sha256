@@ -1,8 +1,8 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit d43d8ba (from the whole check's own sessions, runs/check: ulx3s and lily58-pro differ, by T123's drawings held whole and the parts of a doubled reference).
+# Recorded at commit 4399f04 (from the whole check's own sessions, runs/check: stm32h7-hdmi-sodimm differs, by T120's round cut-out of the edge taken as the circle itself; 278/278 for 277/278, complete by KiCad).
 fd4ef55112a12373cea1a02a49e8f2be5f83d2b9d069451dff9535235c8ed8a4  ulx3s.ses
 7d3aa954799721ad6693c1b3e08fcf955cf8138c7406ccf54c5cfc0e21b21012  km11g-big.ses
-4ca2c1cf9b3fcebbf392447b0796c8bd0ed9594d02e18d015cff8160e9682472  stm32h7-hdmi-sodimm.ses
+951f7c7bf032a51089563a73fc37a081292811ae2088120f95e7d6d4bf7721b2  stm32h7-hdmi-sodimm.ses
 3f1ecce02a8fef92ef88f13f4c21eeb25628729732660ecc601f5c637ff5d988  rp2350-pico2-bb48.ses
 1ce8d2402b5970eafee8904e5b3f083af54a3d2d7c016c7d26e59761acaefe19  km11g-small.ses
 63093bbdbd783ed734b896c49f24c8a747bbeb644f09028355171730d05581c3  rp2040-devboard.ses
