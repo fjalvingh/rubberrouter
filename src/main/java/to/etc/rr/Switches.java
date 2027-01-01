@@ -23,7 +23,7 @@ public final class Switches {
       Set.of(
           "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.exits", "we.atRule.open", "we.boneOffMiddle", "we.branches.viaEnd", "we.bridge",
           "we.bridge.merged", "we.capEmpty", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
-          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.customHeld", "we.cutWiden", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
+          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.customHeld", "we.cutWiden", "we.edgeAnchor", "we.edgeArcs", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.drawnStroke", "we.endsBeside", "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.gateOnce", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",

@@ -897,6 +897,7 @@ public final class Dsn {
     // areas let traces through.
     List<String> kicadProblems = new ArrayList<>();
     Kicad.KicadBoard kicad = Kicad.readKicad(path, kicadProblems);
+    board.outline = Kicad.trueEdge(board.outline, kicad); // (T120: the edge's circles and arcs themselves)
     int ignored = 0;
     for (Shape k : keepouts) {
       if (kicad != null && Kicad.open(kicad, k.geom(), k.layer())) {

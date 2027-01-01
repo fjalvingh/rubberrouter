@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.edgeArcs`](../pads/index.md#we-edgearcs) | on | default | A round cut-out or notch of the board's edge is the circle or arc of the board file itself, not the DSN's straight pieces, which lie in the cut. |
 | [`we.customHeld`](../pads/index.md#we-customheld) | on | default | A custom pad whose DSN shape falls short of its copper (round corners written as two straight pieces) takes the board file's own shape. |
 | [`we.widthBeside`](../widths/index.md#we-widthbeside) | on | default | The most width a custom rule allows in an area or courtyard holds beside it as far as a track's copper reaches, as KiCad counts it. |
 | [`we.drawnStroke`](../pads/index.md#we-drawnstroke) | on | default | The copper of a drawing's line on a copper layer is held whole: straight sides exactly, round corners as a polygon drawn round the true circle (they lay inside it as a buffer, and a trace rounding one came 0.9 um too near). |
