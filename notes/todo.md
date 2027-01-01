@@ -94,7 +94,7 @@ Each is judged by runs on the old boards and the new.
 - **Five whole mainboards (2026-12-31):** 319 open over the variants for 296, 0.57 a variant with a standard error of 0.63: no difference shown. KiCad 25 for 23.
 - **The perturbed bench (2026-12-31):** ulx3s 62 open for 52 over nine runs, the other eleven boards no difference. No gain anywhere: the switch stays off.
 - **Why no gain, found (2027-01-01):** the switch has next to no gap to act on. On the boards as read it counts one trace more in no gap of eleven bench boards (ulx3s among them), glasgow and pocketbeagle, and in 14 narrow gaps of the mainboard's 96 000. The differences measured are two routings of one board. The two cases named for it (USB_DP at U9-1, C1507) are gone from the baseline.
-- **Next:** the user's word on the switch: the default as the right count by the rule (the suite with it on and the bench recorded anew are owed), or off as it is. Then T18 closes; the connections dropped for a broken rule (94 of the baseline's 336) are read again from T111 and T113's five.
+- **Next (the user, 2027-01-01: "Make it default"):** the branch on the new `main` with the switch on by default and its documentation; the suite; after the new baseline the bench recorded anew, the whole check and five mainboards against that baseline; then the merge is asked for and T18 closes. The connections dropped for a broken rule (94 of the baseline's 336) are read again from T111 and T113's five.
 - **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md` 2026-12-26, 11:41 to 17:40, 2026-12-31, 12:50 and 23:59, 2027-01-01, 03:50; the text before in `done.md`.
 
 ### T112. A thin trace beside a wide one, where the wide one's narrow end stops
