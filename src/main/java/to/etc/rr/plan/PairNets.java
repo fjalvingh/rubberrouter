@@ -2925,7 +2925,7 @@ public final class PairNets {
               }
             }
             // (the wide via stood clear of the areas that forbid vias; set apart, each reaches further)
-            for (Geometry k : j.given().viaKeepouts) {
+            for (Geometry k : j.given().noViaAreas()) {
               if (bad == null && k.distance(Geo.point(v.centre()[0], v.centre()[1])) < v.radius - 1e-3) {
                 bad = "its vias, set apart where it turns, come into an area that forbids vias";
               }

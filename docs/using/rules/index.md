@@ -41,6 +41,7 @@ the board's minimum clearance.
 | `edge_clearance`, `hole_clearance`, `hole_to_hole` | one value for the whole board: the most any rule may ask of a trace or via (the clearance to a via's hole and to a pad's are two values) |
 | `annular_width`, `hole_size`, `via_diameter` | each net's via is made at least that large |
 | `disallow track` | the nets it holds for get no trace on its layers; their vias and pads may be there |
+| `physical_hole_clearance` between a via and pads ("no via in or against a surface-mount pad") | the pads it holds for keep every via that far off with its hole, a via of their own net too |
 | `diff_pair_gap`, `skew` within pairs | for the [differential pairs](../pairs/index.md) |
 
 A condition may name rule areas, courtyards, net classes, net names, layers, the kind of copper, the pads of a

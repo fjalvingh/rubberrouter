@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.viaOffPads`](../routing/index.md#we-viaoffpads) | on | default | A custom rule's distance between a via's hole and a pad whatever their nets (`physical_hole_clearance`) is kept: those pads keep every via off. |
 | [`we.drawnStroke`](../pads/index.md#we-drawnstroke) | on | default | The copper of a drawing's line on a copper layer is held whole: straight sides exactly, round corners as a polygon drawn round the true circle (they lay inside it as a buffer, and a trace rounding one came 0.9 um too near). |
 | [`we.branches.viaEnd`](../widths/index.md#we-branches-viaend) | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does. |
 | [`we.padArcs.sides`](../pads/index.md#we-padarcs-sides) | on | default | With `padArcs`: a pad is grown where the file's polygon falls short of an arc and nowhere else; its straight sides, and an oval the reader rounds itself, stay as they are. |

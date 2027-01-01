@@ -2221,6 +2221,7 @@ public final class Kicad {
     Locals l = named(design, kicad, on);
     l.courtyards.putAll(kicad.courtyards);
     List<String> used = new ArrayList<>();
+    Map<Dru.Rule, Locals.Cond> viaRules = Map.of();
     if (kicad.dru != null) {
       List<Dru.Rule> raw;
       try {
@@ -2229,7 +2230,22 @@ public final class Kicad {
         design.kicadProblems.add("the custom rules could not be read, and none is used: " + e.getMessage());
         raw = List.of();
       }
-      design.kicadProblems.addAll(notTaken(raw));
+      // (T123: a distance between a via's hole and a pad whatever their nets: the pads it holds for keep vias off)
+      Map<Dru.Rule, Locals.Cond> offPads = new LinkedHashMap<>();
+      for (Dru.Rule r : raw) {
+        Dru.Limits hole = r.constraints().get(HOLE_PHYSICAL);
+        if (VIA_OFF_PADS && hole != null && hole.min() > 0.0 && !r.severity().equals("ignore")) {
+          try {
+            offPads.put(r, compile(Dru.parseCondition(r.condition()), l, kicad, on, board));
+          } catch (to.etc.rr.board.BadInput e) {
+            throw e;
+          } catch (IllegalArgumentException e) {
+            // (not understood: named with the rules the router does not keep to)
+          }
+        }
+      }
+      viaRules = offPads;
+      design.kicadProblems.addAll(notTaken(raw, offPads.keySet()));
       for (Dru.Rule r : raw) {
         Dru.Limits clearance = r.constraints().get("clearance");
         Dru.Limits width = r.constraints().get("track_width");
@@ -2291,6 +2307,15 @@ public final class Kicad {
     rules.locals = l;
     List<String> out = new ArrayList<>();
     out.addAll(shut);
+    for (var h : viaRules.entrySet()) {
+      int n = viasOffPads(design, l, h.getKey(), h.getValue());
+      if (n > 0) {
+        out.add("vias kept " + Num.g(h.getKey().constraints().get(HOLE_PHYSICAL).min()) + " mm with their holes from " + n
+            + " pads, those of their own net too (custom rule '" + h.getKey().name() + "')");
+      } else {
+        design.kicadProblems.add("custom rule '" + h.getKey().name() + "' (" + HOLE_PHYSICAL + ") holds for no via and pad of this board as the router reads it");
+      }
+    }
     if (!used.isEmpty()) {
       out.add(used.size() + " custom rules for clearances and track widths (" + String.join(", ", used) + ")");
     }
@@ -2298,6 +2323,59 @@ public final class Kicad {
       out.add(n);
     }
     return String.join(", ", out);
+  }
+
+  /** The constraint of a distance between a hole and other copper whatever the nets. */
+  static final String HOLE_PHYSICAL = "physical_hole_clearance";
+
+  /**
+   * T123, on ({@code -Dwe.viaOffPads=false} off): a custom rule that asks a distance between a via's hole and a pad
+   * whatever their nets ({@code physical_hole_clearance}, "no via in or against a surface-mount pad") is kept. The
+   * router's own distances are between copper of different nets, so a via of a pad's own net stood on the pad or
+   * against it (a pad's via to its plane, a via inside a large pad), and the board's own check called each an error.
+   */
+  static final boolean VIA_OFF_PADS = !"false".equals(System.getProperty("we.viaOffPads"));
+
+  /**
+   * The pads rule {@code r} keeps vias off, added to {@link Board#viaOffPads}; returns how many. A pad counts where the
+   * rule's condition may hold for a via of a net no rule names and the pad, on a layer of the pad; of the pad's kind the
+   * condition names ({@code Pad_Type == 'SMD'}: not those with a hole). Each is grown by the distance less the
+   * narrowest ring of the board's vias, so that a via whose copper stays out of it has its hole the distance off.
+   */
+  private static int viasOffPads(Design design, Locals l, Dru.Rule r, Locals.Cond cond) {
+    Board board = design.board;
+    Rules rules = board.rules;
+    double ring = (rules.viaDiameter - rules.viaDrill) / 2.0;
+    for (double[] v : rules.netVia.values()) {
+      ring = Math.min(ring, (v[0] - v[1]) / 2.0);
+    }
+    double grow = r.constraints().get(HOLE_PHYSICAL).min() - ring;
+    boolean smd = r.condition().matches("(?s).*Pad_Type\\s*==\\s*'SMD'.*");
+    boolean holed = r.condition().matches("(?s).*Pad_Type\\s*==\\s*'Through-hole'.*");
+    int n = 0;
+    for (Pad pad : board.pads) {
+      boolean through = pad.drill > 0.0 || (pad.layers == null ? board.layers.size() : pad.layers.size()) > 1;
+      if (pad.isVia || (smd && through) || (holed && !through)) {
+        continue;
+      }
+      boolean holds = false;
+      for (int layer = 0; layer < board.layers.size() && !holds; layer++) {
+        if (pad.layers != null && !pad.layers.contains(layer)) {
+          continue;
+        }
+        Locals.Side via = new Locals.Side(Locals.NEUTRAL, Locals.VIA, layer, 0L, 0L, -1L);
+        Locals.Side it = Rules.side(pad.netId, Locals.PAD, layer, rules.maskOf(pad.shape, layer));
+        holds = cond.eval(l, via, it) != 0 || cond.eval(l, it, via) != 0;
+      }
+      if (holds) {
+        Geometry g = Math.abs(grow) < 1e-9 ? pad.shape : Geo.buffer(pad.shape, grow);
+        if (!g.isEmpty()) {
+          board.viaOffPads.add(g);
+          n++;
+        }
+      }
+    }
+    return n;
   }
 
   /**
@@ -2437,7 +2515,7 @@ public final class Kicad {
    * What the rules ask that the router does not keep to, a line for each kind of constraint with the
    * rules that have it. (A rule set to be ignored asks nothing.)
    */
-  static List<String> notTaken(List<Dru.Rule> rules) {
+  static List<String> notTaken(List<Dru.Rule> rules, Set<Dru.Rule> viaRules) {
     Map<String, List<String>> by = new LinkedHashMap<>();
     for (Dru.Rule r : rules) {
       if (r.severity().equals("ignore")) {
@@ -2445,7 +2523,8 @@ public final class Kicad {
       }
       for (String kind : r.constraints().keySet()) {
         boolean pair = kind.equals("skew") && r.flags().contains(WITHIN) || kind.equals(Dru.DISALLOW) && tracksOnly(r);
-        if (!TAKEN.contains(kind) && !Limits.KINDS.contains(kind) && !NOT_ROUTING.contains(kind) && !pair) {
+        boolean vias = kind.equals(HOLE_PHYSICAL) && viaRules.contains(r);
+        if (!TAKEN.contains(kind) && !Limits.KINDS.contains(kind) && !NOT_ROUTING.contains(kind) && !pair && !vias) {
           by.computeIfAbsent(kind, k -> new ArrayList<>()).add("'" + r.name() + "'");
         }
       }

@@ -241,6 +241,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.repair.tightest` | off | candidate | [drawing](drawing/index.md#we-repair-tightest) |
 | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
+| `we.viaOffPads` | on | default | [routing](routing/index.md#we-viaoffpads) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
 | `we.viaPoints.exact` | on | default | [routing](routing/index.md#we-viapoints-exact) |
 | `we.viaPitches.late` | 0 | out | [routing](routing/index.md#we-viapitches-late) |

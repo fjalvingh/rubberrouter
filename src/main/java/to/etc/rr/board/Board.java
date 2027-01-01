@@ -72,6 +72,24 @@ public final class Board {
   public List<Geometry> viaKeepouts = new ArrayList<>();
 
   /**
+   * Pads no via may stand on or against, a via of the pad's own net neither: a custom rule asks a distance between a
+   * via's hole and a pad whatever their nets (KiCad's {@code physical_hole_clearance}). Each is the pad grown so that a
+   * via whose copper stays out of it has its hole that far off; kept as {@link #viaKeepouts} are, and not dropped with
+   * the keepout areas.
+   */
+  public List<Geometry> viaOffPads = new ArrayList<>();
+
+  /** Every area a via's copper stays out of: {@link #viaKeepouts} and {@link #viaOffPads}. */
+  public List<Geometry> noViaAreas() {
+    if (viaOffPads.isEmpty()) {
+      return viaKeepouts;
+    }
+    List<Geometry> all = new ArrayList<>(viaKeepouts);
+    all.addAll(viaOffPads);
+    return all;
+  }
+
+  /**
    * How many areas that keep traces out and let vias through (a DSN's {@code wire_keepout}; in
    * KiCad a rule area that forbids tracks and not vias) are among the {@link #obstacles}: on a
    * layer traces are routed on such an area is a keepout, which keeps vias out of it too (more
@@ -154,6 +172,7 @@ public final class Board {
     b.loosePours = loosePours;
     b.margin = margin;
     b.viaKeepouts = viaKeepouts;
+    b.viaOffPads = viaOffPads;
     b.traceKeepouts = traceKeepouts;
     b.planeTraceKeepouts = planeTraceKeepouts;
     b.components = components;
@@ -186,10 +205,10 @@ public final class Board {
    * out of them by the rules' margin), or null if the board has none.
    */
   public Geometry noVias(double r) {
-    if (viaKeepouts.isEmpty()) {
+    if (viaKeepouts.isEmpty() && viaOffPads.isEmpty()) {
       return null;
     }
-    return Geo.buffer(Geo.union(viaKeepouts), r + rules.margin);
+    return Geo.buffer(Geo.union(noViaAreas()), r + rules.margin);
   }
 
   /** Whether traces may be routed on a layer: not on a power plane's. */
