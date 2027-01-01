@@ -41,8 +41,8 @@ part you need, not all of it.
 **The documentation is published** at https://etc.to/software/rubberrouter/, the user's website. It is made by
 sigeto from `~/git/fjalvingh.github.io`, whose `site/content/software/rubberrouter/include.txt` fetches `docs/`
 from this repository's `main` on GitHub. **The site is built only when its own repository gets a push** (GitHub
-Actions, "Build and publish site"), not when this one does. **The user rebuilds the site themselves** (2026-12-05): commit the `docs/` change, check it with `tools/docs-check.sh`, push `main` (free since 2027-01-01) and say it is ready;
-do not rerun the site's workflow. Never push the site repository; that is the user's.
+Actions, "Build and publish site"), not when this one does. **Publishing the documentation is allowed** (the user, 2027-01-01; before that the user did it): commit the `docs/` change, check it with `tools/docs-check.sh`, push `main`, then start the site's last build again:
+`gh run list -R fjalvingh/fjalvingh.github.io -L 1` for its id and `gh run rerun ID -R fjalvingh/fjalvingh.github.io` (it fetches `docs/` anew; no commit is needed in the site's repository, whose workflow starts on a push only). The site's repository may be pushed too, but holds the user's own work: change nothing there that this documentation does not need.
 
 `docs/` has one directory with an `index.md` a page, the pictures beside it, menu order by front matter (`menu:
 sort:` from 10 by 10), and links that stay inside `docs/`. Only how the router is used and how it works goes there.
@@ -89,7 +89,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Working rules
 
-- **Commits:** commit without asking, on a branch or on `main` (notes); **only a merge into `main` is asked for** (the user, 2027-01-01, replacing "commit only when asked"). Pushing this repository is free too (the user, the same day); the site's repository is never pushed. A blank line after the subject; end the message with the attribution lines
+- **Commits:** commit without asking, on a branch or on `main` (notes); **only a merge into `main` is asked for** (the user, 2027-01-01, replacing "commit only when asked"). Pushing this repository is free too (the user, the same day). A blank line after the subject; end the message with the attribution lines
   the session gives.
 - **Determinism:** the router stays deterministic, with no cut-offs that depend on timing. A change meant only for
   speed gives byte-identical SES on every bench board. A change of the routing is judged over perturbed runs
