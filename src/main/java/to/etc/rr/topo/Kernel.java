@@ -689,11 +689,16 @@ public final class Kernel {
         if (dirK > 0.0) {
           step += dirK * Math.abs(mid[2 * b + 1 - dirAxis] - mid[2 * e + 1 - dirAxis]);
         }
-        if (((ride[b] >> pb) & 1) != 0) {
+        boolean rides = ((ride[b] >> pb) & 1) != 0;
+        // (against a via of its net a wide wire needs room on its other side all the same)
+        double tight = rides && weight > 1.0 && kind[b] == 0 && !m.siteOfVertex.isEmpty()
+            ? TopoState.overAtOwnVia(m, b, pb, nb, ride[b], net, share == null ? weight : weight * share[mix[b]], load[b], cap[b])
+            : 0.0;
+        if (rides && tight <= 1e-9) {
           c += dear * step * (here ? RIDE : 1.0);
         } else {
           c += dear * step;
-          double over = load[b] + (share == null ? weight : weight * share[mix[b]]) - cap[b];
+          double over = tight > 0.0 ? tight : load[b] + (share == null ? weight : weight * share[mix[b]]) - cap[b];
           if (over > 1e-9 && weight > 1.0 && vertexNet != null && kind[b] == 0) {
             // (beside a corner of the pad it ends on a wide wire keeps less: TopoState.spared)
             boolean there = pb == 0 && vertexNet[edgeV[2 * b]] == net && (m.cornerOf(srcPad, edgeV[2 * b]) || m.cornerOf(dstPad, edgeV[2 * b]))

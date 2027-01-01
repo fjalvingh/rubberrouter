@@ -194,7 +194,8 @@ public final class TopoState {
   /**
    * The load on a gate, from the wires on it: every run of neighbours of one net counts once, as
    * its widest wire. A run at an end of the gate that is a via of its own net counts nothing: there
-   * it is the via's copper, inside the room the via keeps clear. A wide wire beside a corner of a pad
+   * it is the via's copper, inside the room the via keeps clear; of a wide one what does not fit in
+   * that room counts ({@link #besideOwnVia}). A wide wire beside a corner of a pad
    * it ends on keeps its extra width from the gate's other side only ({@link #spared}).
    */
   public double tally(int edgeId) {
@@ -215,12 +216,14 @@ public final class TopoState {
       int u = map.edgeU(edgeId);
       int v = map.edgeVv(edgeId);
       Site sv = vias.get(v);
-      if (sv != null && sv.net >= 0 && sv.net == netOf(row.at(-1))) {
-        runs.remove(runs.size() - 1);
-      }
       Site su = vias.get(u);
-      if (!runs.isEmpty() && su != null && su.net >= 0 && su.net == netOf(row.get(0))) {
-        runs.set(0, 0.0);
+      boolean atV = sv != null && sv.net >= 0 && sv.net == netOf(row.at(-1));
+      boolean atU = su != null && su.net >= 0 && su.net == netOf(row.get(0)) && !(atV && runs.size() == 1);
+      if (atV) {
+        runs.set(runs.size() - 1, besideOwnVia(map, edgeId, runs.get(runs.size() - 1), Sites.keepOf(map, sv)));
+      }
+      if (atU) {
+        runs.set(0, besideOwnVia(map, edgeId, runs.get(0), Sites.keepOf(map, su)));
       }
     }
     if (!runs.isEmpty()) {
@@ -238,6 +241,40 @@ public final class TopoState {
       sum += r;
     }
     return sum;
+  }
+
+  /**
+   * What a run that puts {@code on} on a gate counts beside a via of its own net at the gate's end, whose keep-off is
+   * {@code keep}. The run may lie on the via as far as its middle, so it needs nothing of the gate beyond the room the via
+   * keeps clear, as long as it fits in that: a wide wire keeps the half of its extra width from what is on its other side
+   * there too. Counted as nothing a via was put in between a wide trace of its net and a plane's via, where the trace, on
+   * the far side of the new via, had no way left (T110: the mainboard's SD_3V3 at C1603, 2027-01-01).
+   */
+  static double besideOwnVia(PlanarMap map, int edgeId, double on, double keep) {
+    return on > 1.0 ? Math.max(0.0, 1.0 + (on - 1.0) / 2.0 - (map.capacity(edgeId, keep) - map.capacity(edgeId, 0.0))) : 0.0;
+  }
+
+  /**
+   * By how much gate e of {@code load} is over {@code cap} with a wire of {@code net} that puts {@code on} on it at place
+   * {@code p} of its {@code n}, where that lies against a via of the net and not against a wire of it ({@code ride}: the
+   * places beside the net's copper, {@link #beside}); 0 where it has room or is at no such place.
+   */
+  static double overAtOwnVia(PlanarMap map, int e, int p, int n, long ride, int net, double on, double load, double cap) {
+    double over = 0.0;
+    for (int end = 0; end < 2; end++) {
+      if (p != (end == 0 ? 0 : n) || n > 0 && (ride >> (end == 0 ? 1 : n - 1) & 1L) != 0L) {
+        continue;
+      }
+      Site at = map.siteOfVertex.get(map.edgeV[2 * e + end]);
+      if (at == null || at.net != net || net < 0) {
+        continue;
+      }
+      double left = besideOwnVia(map, e, on, Sites.keepOf(map, at));
+      if (left > 0.0) {
+        over = Math.max(over, load + left - cap);
+      }
+    }
+    return over;
   }
 
   /**
@@ -280,10 +317,11 @@ public final class TopoState {
   /**
    * What the first {@code cnt} wires of an edge, counted from its end {@code a}, will put on a gate from that corner to a new
    * via of {@code net} ({@link #tally} of that gate, which carries exactly the wires that cut the corner): a run of one net
-   * counts once, one of the via's net beside the via nothing, one of the net of the via that stands at the corner nothing.
+   * counts once, one of the via's net beside the via, or of the net of the via that stands at the corner beside that, only
+   * what does not fit in the via's keep-off ({@link #besideOwnVia}; {@code keep}: the new via's).
    * -1: they are all of {@code net} and so is the corner's copper, so the gate is never over capacity ({@link #ownGap}).
    */
-  public double tallyCut(int edgeId, int a, int cnt, int net) {
+  public double tallyCut(int edgeId, int a, int cnt, int net, double keep) {
     IntList row = gateOrder.get(edgeId);
     int n = row.size();
     boolean fromU = a == map.edgeU(edgeId);
@@ -299,7 +337,7 @@ public final class TopoState {
       int w = row.get(fromU ? i : n - 1 - i);
       int its = netOf(w);
       if (i > 0 && (its < 0 || its != last)) {
-        sum += first && own >= 0 && own == last ? 0.0 : first ? Math.max(0.0, run - less) : run;
+        sum += first && own >= 0 && own == last ? besideOwnVia(map, edgeId, run, Sites.keepOf(map, at)) : first ? Math.max(0.0, run - less) : run;
         first = false;
         run = 0.0;
       }
@@ -313,8 +351,14 @@ public final class TopoState {
     if (mine) {
       return -1.0;
     }
-    if (!(net >= 0 && last == net) && !(first && own >= 0 && own == last)) {
-      sum += first ? Math.max(0.0, run - less) : run; // (the run beside the via)
+    // (the run beside the via)
+    if (net >= 0 && last == net) {
+      double left = besideOwnVia(map, edgeId, run, keep);
+      sum += first ? Math.max(0.0, left - less) : left;
+    } else if (first && own >= 0 && own == last) {
+      sum += besideOwnVia(map, edgeId, run, Sites.keepOf(map, at));
+    } else {
+      sum += first ? Math.max(0.0, run - less) : run;
     }
     return sum;
   }

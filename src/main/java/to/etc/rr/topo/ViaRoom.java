@@ -705,7 +705,7 @@ public final class ViaRoom {
     int[] triV = pmap.triV;
     for (int k = 0; k < 3; k++) {
       int cnt = state.corner[3 * t + k];
-      load[k] = cnt == 0 && !(net >= 0 && nets[triV[3 * t + k]] == net) ? 0.0 : state.tallyCut(pmap.triE[3 * t + (k + 2) % 3], triV[3 * t + k], cnt, net);
+      load[k] = cnt == 0 && !(net >= 0 && nets[triV[3 * t + k]] == net) ? 0.0 : state.tallyCut(pmap.triE[3 * t + (k + 2) % 3], triV[3 * t + k], cnt, net, mine - Sites.SITE_RADIUS);
     }
     of = t;
   }
