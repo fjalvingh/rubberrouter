@@ -80,6 +80,7 @@ Each is judged by runs on the old boards and the new.
 - **Five whole mainboards (2026-12-31):** 319 open over the variants for 296, 0.57 a variant with a standard error of 0.63: no difference shown. KiCad 25 for 23.
 - **The perturbed bench (2026-12-31):** ulx3s 62 open for 52 over nine runs, the other eleven boards no difference (0.008 a variant, standard error 0.057). No gain anywhere: the switch stays off.
 - **Next:** why the room the count gives does not become connections (on ulx3s: FLASH_nCS, open in 4 of 9 for none), before the switch is taken out or kept.
+- **Two cases to start from:** a via put in on the side of a standing trace where that has no room (journal, 2027-01-01, 03:50).
 - **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md` 2026-12-26, 11:41 to 17:40; the text before in `done.md`.
 
 ### T53. Run time and memory
