@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T111, T113, T114, T107 (the session `rr-helper`), **the pairs' clean-up of T68 (before T18: the user, 2027-01-01)**, T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T64, T67, T10, T23, T59, T87 |
 
@@ -210,16 +210,6 @@ Open, but the agreed order does not name them.
   two drill tools (MF16). For the user: whether a decoupling capacitor's branch may be long (C1510 on 10 mm of thin track: right by width).
 - **Now:** the import takes the mark off (2026-12-25): on a finished mainboard the 65 holes are 0.25 mm, KiCad's result the same. Left: the question.
 - **See:** `mainboard-findings-2.md` MF16, D16.
-
-### T84. The documentation's pictures draw the zones
-
-- **What:** a picture without its zones shows a trace or a via into a zone as ending in nothing: the nine spoke traces of rp2040-devboard on the comparison page looked like leftovers (the user, 2026-12-25).
-- **Now:** `tools/pictures/BoardPicture.java --zones` (2026-12-25, committed, the user: "it will be useful even when default off"): each layer's zones under the traces, faint in the layer's colour, open round other nets' copper by the clearance, by a mask in
-  the picture (nothing computed). A first picture: `runs/from-rr-t69b/t84/`; 78 kB where 43.
-- **Waits for the user** (2026-12-25, on the first picture): "I'll need to think about it. It is more realistic, but visually busy, and the small traces still look wrong as they are a different color. As it still looks
-  confusing it might be better to default this to off." It is an option and off unless asked for; no page is redrawn with it until they say.
-- **Next, when they have decided:** the look (two zones on top of each other turn muddy: the top's only, or another shade; keepouts and holes are not cut out yet); its line in `tools/pictures/README.md`; then the comparison page's four pictures drawn
-  again with it (the user: "Yes, let's do that"). Their sessions are on the laptop, Freerouting's among them: ours can be redrawn here from the same routing without teardrops, Freerouting's by the comparison session or from its files.
 
 ### T83. A plane via that closes a neighbour pad's way out
 

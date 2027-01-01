@@ -1299,6 +1299,12 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 
 ## Done on 2027-01-01 (moved from `todo.md`)
 
+### T84. The documentation's pictures draw the zones
+
+- **What:** a picture without its zones shows a trace or a via into a zone as ending in nothing: the nine spoke traces of rp2040-devboard on the comparison page looked like leftovers (the user, 2026-12-25).
+- **Done:** closed on 2027-01-01 by the user, who saw the first picture again (`runs/from-rr-t69b/t84/`): "Close and leave as is. Zones cannot be drawn like that." `tools/pictures/BoardPicture.java --zones` stays, off; no page is drawn with it. The comparison page's caption says what the nine stubs are.
+- **See:** `tools/pictures/README.md`; `18-review-3.md`, 2026-12-25.
+
 ### T92. A pair's two vias between the rows of a connector
 
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
