@@ -1437,4 +1437,37 @@ class PairRoutingTest {
       PairNets.CHANNEL_VIAS = was;
     }
   }
+
+  /**
+   * T109: the check of the pads shut in looks at the board with the planes' vias on it, which go in before anything else
+   * is routed: pad S stands in a channel whose mouth the via of the plane pad before it closes (the mainboard's J1604-104).
+   * A pad alone in its net needs no way out, so it is not named.
+   */
+  @Test
+  void aPadThePlanesViasShutInIsNamedButNotOneAloneInItsNet() {
+    boolean was = PairsFirst.LEAVE_WIDE;
+    PairsFirst.LEAVE_WIDE = true;
+    try {
+      for (boolean via : new boolean[] {false, true}) {
+        for (boolean other : new boolean[] {true, false}) {
+          Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+          board.pads.add(Pad.rect(0, 5, 10, 1.0, 1.4, 0, 0, "P", Set.of(0)));
+          board.pads.add(Pad.rect(1, 8, 10, 0.4, 0.4, 1, 0, "S", Set.of(0)));
+          if (other) {
+            board.pads.add(Pad.rect(2, 25, 5, 0.4, 0.4, 1, 0, "S2", Set.of(0)));
+          }
+          for (double[] b : new double[][] {{6.45, 9.0, 9.0, 9.3}, {6.45, 10.7, 9.0, 11.0}, {8.8, 9.0, 9.0, 11.0}}) {
+            board.obstacles.add(new to.etc.rr.board.Obstacle(Geo.box(b[0], b[1], b[2], b[3]), 9, Set.of(0)));
+          }
+          if (via) {
+            board.planeNets = new java.util.LinkedHashSet<>(Set.of(0));
+            board.pours = new ArrayList<>(List.of(new to.etc.rr.board.Pour(0, 1, Geo.box(1, 1, 29, 19))));
+          }
+          assertEquals(via && other ? Set.of(1) : Set.of(), PairsFirst.shutPads(board, Set.of(0), Router.args().workers(1)), "via " + via + ", other " + other);
+        }
+      }
+    } finally {
+      PairsFirst.LEAVE_WIDE = was;
+    }
+  }
 }

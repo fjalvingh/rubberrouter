@@ -1120,8 +1120,9 @@ little. Both connections of that pad then stayed open in every one of the forty 
 the same laid pairs.
 
 With this switch the router looks, after laying the pairs, for each pad that a trace of its own width could leave on the
-board without the pairs and can leave no more with them. A pad whose plane can still be reached by a via beside it does
-not count. Round each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of
+board without the pairs and can leave no more with them. The vias down to the planes, which go in right after the pairs,
+are counted: on the mainboard a pair once hooked round a connector's pin, and two such vias closed the last gap. A pad
+whose plane can still be reached by a via beside it does not count, nor does a pad with nothing to connect to. Round each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of
 `pairs.leaveWays`. When the pairs are tidied up afterwards, a laying that shuts such a pad in is refused as well.
 
 <a id="we-boneoffmiddle"></a>**`boneOffMiddle` (on since 2026-12-19): a via a little beside the middle of

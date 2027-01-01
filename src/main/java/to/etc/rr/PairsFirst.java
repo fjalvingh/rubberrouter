@@ -1478,13 +1478,20 @@ public final class PairsFirst {
   /** The pads of {@code with}, but those of the nets {@code not}, that neither a trace nor a via to their plane gets away from. */
   static Set<Integer> shutPads(Board with, Set<Integer> not, Router.Args args) {
     Set<Integer> down = new HashSet<>();
-    for (to.etc.rr.plan.Dogbone.Bone b : to.etc.rr.plan.Fanout.before(with).bones()) {
+    to.etc.rr.plan.Dogbone.Result planes = to.etc.rr.plan.Fanout.before(with);
+    for (to.etc.rr.plan.Dogbone.Bone b : planes.bones()) {
       down.add(b.ball());
     }
-    List<to.etc.rr.plan.Layer> layers = Router.layers(with, args.workers, args.maps);
+    // (With the planes' vias on it, which go in before anything else is routed: two of them and a pair that hooks round
+    // them shut the mainboard's J1604-104 in, 2027-01-01.)
+    List<to.etc.rr.plan.Layer> layers = Router.layers(LEAVE_WIDE ? planes.board() : with, args.workers, args.maps);
+    Map<Integer, Integer> of = new java.util.HashMap<>(); // (a pad alone in its net needs no way out)
+    for (Pad p : with.pads) {
+      of.merge(p.netId, 1, Integer::sum);
+    }
     Set<Integer> out = new HashSet<>();
     for (Pad p : with.pads) {
-      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && shut(with, layers, p)) {
+      if (p.netId >= 0 && !not.contains(p.netId) && !down.contains(p.padId) && (!LEAVE_WIDE || of.get(p.netId) > 1) && shut(with, layers, p)) {
         out.add(p.padId);
       }
     }
