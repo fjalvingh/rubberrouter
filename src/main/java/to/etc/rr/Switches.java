@@ -28,7 +28,7 @@ public final class Switches {
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.gateOnce", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
-          "we.inflateRoundOther", "we.inflateTangent", "we.keepFits", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mendPlaces", "we.mitreLimit",
+          "we.inflateRoundOther", "we.inflateTangent", "we.keepEach", "we.keepFits", "we.keepParted", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mendPlaces", "we.mitreLimit",
           "we.neckShut", "we.neg.longFirst", "we.neg.onePlan", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
           "we.pairs.channel", "we.pairs.channelVias", "we.pairs.check", "we.pairs.cleanup", "we.pairs.cleanup.slack", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit", "we.pairs.fanTurn", "we.pairs.rowsTwoByTwo",

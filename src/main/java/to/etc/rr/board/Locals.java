@@ -607,6 +607,36 @@ public final class Locals {
     return new Place(layer, sure, sure, may, sure, may);
   }
 
+  /**
+   * The place of a trace whose copper lies within {@code radius} of a point, all of it: in an area surely where that holds
+   * everything within that distance, maybe where it reaches into it. (Not for what is asked of copper near the trace: that
+   * may lie farther out, {@link #placeWithin}.)
+   */
+  public Place placeOfTrace(double x, double y, double radius, int layer) {
+    long sure = 0;
+    long may = 0;
+    Point at = null;
+    for (int i = 0; i < areas.size(); i++) {
+      Area a = areas.get(i);
+      Envelope box = a.shape.getEnvelopeInternal();
+      if (!a.on(layer) || x + radius < box.getMinX() || x - radius > box.getMaxX() || y + radius < box.getMinY() || y - radius > box.getMaxY()) {
+        continue;
+      }
+      if (at == null) {
+        at = Geo.point(x, y);
+      }
+      boolean in = a.exact.covers(at);
+      boolean clear = a.shape.getBoundary().distance(at) >= radius; // (the outline is farther away than the copper reaches)
+      if (in || !clear) {
+        may |= 1L << i;
+        if (in && clear) {
+          sure |= 1L << i;
+        }
+      }
+    }
+    return new Place(layer, sure, sure, may, sure, may);
+  }
+
   /** The place of a fixed item: its own areas, and what is near it. */
   public Place placeOf(Geometry shape, int layer) {
     long[] own = of(shape, layer);

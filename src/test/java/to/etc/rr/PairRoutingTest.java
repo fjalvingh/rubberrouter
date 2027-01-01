@@ -813,6 +813,7 @@ class PairRoutingTest {
     RoutingResult r = RouterTest.route(board, o);
     assertFalse(r.stopped, () -> r.stats.paired + " | " + String.join("; ", r.pairsFailed));
     assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted);
+    assertEquals(List.of(), r.violations, "the drawing breaks no rule");
     Map<String, Double> narrow = new java.util.TreeMap<>();
     for (int w : r.polylines.keySet()) {
       String name = design.board.netNames.getOrDefault(r.wireNet.get(w), "");
@@ -839,7 +840,8 @@ class PairRoutingTest {
     assertTrue(said.contains("necked down where needed: ") && !said.contains("(not laid)"), said);
     assertTrue(narrow.size() < 3, () -> "narrow at J1: " + narrow);
     for (String pair : List.of("A", "B", "C")) {
-      boolean necked = said.contains(pair + " at J1 (laid)");
+      // (a neck the pair turns out to fit without is taken off again: the channel is 2.26 wide, for 2.2)
+      boolean necked = said.contains(pair + " at J1 (laid)") && !said.matches(".*[:;] " + pair + " without its neck at J1 [^;]*: kept.*");
       assertEquals(necked, narrow.getOrDefault(pair, 0.0) > 2.0, () -> pair + " narrow at J1 " + narrow + " | " + said);
     }
   }
