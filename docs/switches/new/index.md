@@ -31,6 +31,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.inPadVias`](../routing/index.md#we-inpadvias) | on | candidate | A pad that no trace can leave on its own layer (the large pad in the middle of a part, on a net routed by traces) gets a via inside itself before the routing. |
 | [`we.viaInPad`](../routing/index.md#we-viainpad) | not said | candidate | A via on a small pad that no trace can leave and no via fits beside (a ball of a fine ball grid) is the board owner's choice: `true` makes them, `false` leaves the pads open, and with neither the router ends before it routes and names the pads. |
 | [`we.planes.inPad`](../planes/index.md#we-planes-inpad) | on | candidate | A large pad of a plane net with no place for its via beside it (a part's thermal pad, its pins all round it) gets the via inside itself. |
+| [`we.planes.joinBeside`](../planes/index.md#we-planes-joinbeside) | on | candidate | After the routing, a plane pad still not joined to its plane is joined by a straight stub to a pad of its net right beside it that has its via or its plane. |
 | [`we.planes.arraySites`](../planes/index.md#we-planes-arraysites) | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. |
 
 ## 2026-12-31

@@ -1044,10 +1044,13 @@ public final class Router {
       Set<Integer> joined = new HashSet<>(to.etc.rr.plan.PlaneStubs.served(ctx)); // (T10's trial: they have their via)
       List<String> names = new ArrayList<>();
       Map<String, List<Integer>> branchPads = new java.util.TreeMap<>(); // (net -> its pads joined so)
+      Set<Integer> beside = new HashSet<>(); // (the pads whose branch could not be laid: joined to the pad beside them, if that can be)
       for (Context.NetPair np : branches) {
         joined.add(np.a());
+        beside.add(np.a());
         for (Connection c : ctx.conns.values()) {
           if (c.parent == null && c.netId == np.net() && c.src == np.a() && c.dst == np.b() && c.routed()) {
+            beside.remove(np.a());
             for (Pad p : work.pads) {
               if (p.padId == np.a()) {
                 names.add(p.name);
@@ -1081,7 +1084,8 @@ public final class Router {
                             + (ids.size() == 1 ? "it is" : "each is")
                             + " joined to the plane by a trace to a via or pad of the net elsewhere")));
       }
-      Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined);
+      joined.removeAll(beside);
+      Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined, beside);
       planed = f.vias();
       // (a bridge lies on two pads of the board, and is joined as they are: if they are not, they are told of themselves)
       unplaned = f.left().stream().filter(p -> !bridgePads.contains(p.padId)).toList();
