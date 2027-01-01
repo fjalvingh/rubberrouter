@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T118**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T119**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: the new baseline** (runs on chatelet to about 13:10), then **T114, T18's gates and T107's second fix** on five mainboards against it, then T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -369,6 +369,13 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Now:** seen since 2026-12-22 in many changes' bench runs; 2 of 9 shaken runs with T94 and 2 of 9 without
 - **Next:** the fill is counted after the winner is chosen, so the race cannot see it: whether it can choose by it, and why the join of a cut-off group (`we.planes.join`) does not mend it
 - **See:** the journal, 2026-12-29, 11:30 and 13:40; `18-review-3.md`, line 746; `19-placement.md`, the edge connector's ground pads
+
+### T118. An outer layer typed "power" that carries parts
+
+- **What:** a layer the DSN types as power carries no traces; where it is an outer layer with SMD pads on it, those pads cannot be reached at all and the board stays open (the board collection, 2027-01-01: 19 of 757 boards type an outer layer so; three small ones go from 52/132, 3/84 and 104/110 to complete with `--route-power-layers`, KiCad finding nothing). The log then blames the pads' clearance, which is not the cause.
+- **Now:** found, nothing done. No place in the order yet.
+- **Next:** decide the rule (the user's): an outer layer with SMD pads is routed whatever its type, or only where the board cannot be routed without; and a reason in the log that names the layer.
+- **See:** `board-collection/_findings/2027-01-01-outer-power-layers/findings.md`; `docs/using/planes/index.md`.
 
 ### T116. Mutation runs of the tests
 
