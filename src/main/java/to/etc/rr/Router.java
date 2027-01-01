@@ -461,6 +461,16 @@ public final class Router {
       backed = Breakout.back(board);
       board = backed.board();
     }
+    // a via inside each pad that no trace can leave on its layer (plan.InPad)
+    if (options.vias) {
+      Dogbone.Result padded = to.etc.rr.plan.InPad.place(board);
+      if (!padded.bones().isEmpty()) {
+        List<Dogbone.Bone> all = new ArrayList<>(boned.bones());
+        all.addAll(padded.bones());
+        boned = new Dogbone.Result(padded.board(), all, boned.said().isEmpty() ? padded.said() : boned.said() + "; " + padded.said());
+        board = padded.board();
+      }
+    }
     // the vias down to the planes, while the board is empty (plan.Fanout.before)
     Dogbone.Result planedFirst = new Dogbone.Result(board, List.of(), "");
     List<Diagnosis.Open> whyFirst = new ArrayList<>(); // (the plane pads with no place on the empty board)

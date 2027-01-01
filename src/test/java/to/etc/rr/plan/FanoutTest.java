@@ -347,4 +347,49 @@ class FanoutTest {
     Pad far = Pad.rect(5, 20, 10, 0.8, 0.25, 0, 0, "", Set.of(0));
     assertEquals(List.of(next), Fanout.others(List.of(pin, next, thermal, other, through, far), pin, 0.225, 2));
   }
+
+  /**
+   * A pad of a plane net at (15, 10), {@code side} mm square, on the front, with copper of four other nets round it
+   * as the pins of its part are (a closed frame 0.3 mm from it, 0.8 mm wide); the net's plane is on the back.
+   */
+  static Board framedPad(double side) {
+    Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+    board.pads.add(Pad.rect(0, 15, 10, side, side, 0, 0, "", Set.of(0)));
+    double in = side / 2.0 + 0.3;
+    double mid = in + 0.4;
+    double len = 2.0 * (in + 0.8);
+    board.pads.add(Pad.rect(1, 15, 10 - mid, len, 0.8, 1, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(2, 15, 10 + mid, len, 0.8, 2, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(3, 15 - mid, 10, 0.8, len, 3, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(4, 15 + mid, 10, 0.8, len, 4, 0, "", Set.of(0)));
+    board.planeNets = new LinkedHashSet<>(Set.of(0));
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(1, 1, 29, 19))));
+    return board;
+  }
+
+  /**
+   * A part's thermal pad with its pins all round it has no place for a via beside it, and no trace gets to it
+   * between the pins: its via stands in the pad, the whole of it, beside the middle.
+   */
+  @Test
+  void aLargePadWithNoPlaceBesideItGetsItsViaInside() {
+    Board board = framedPad(5.0);
+    Fanout.Result r = fan(board);
+    assertTrue(r.left().isEmpty());
+    assertEquals(1, r.vias().size());
+    assertEquals(1, r.traces().size());
+    Pad via = r.vias().get(0);
+    assertTrue(board.pads.get(0).shape.contains(via.shape), () -> "via at " + via.centre()[0] + ", " + via.centre()[1]);
+    double off = apart(via.centre(), new double[] {15, 10});
+    assertTrue(off > 0.05 && off < 0.25, () -> "off the middle by " + off);
+    assertTrue(r.traces().get(0).copper().getArea() > 0.0);
+  }
+
+  /** A pad a via does not fit well into is left without one, as it was: a via in a small pad would have to be filled and capped. */
+  @Test
+  void aSmallPadWithNoPlaceBesideItIsLeft() {
+    Fanout.Result r = fan(framedPad(1.5));
+    assertTrue(r.vias().isEmpty());
+    assertEquals(1, r.left().size());
+  }
 }

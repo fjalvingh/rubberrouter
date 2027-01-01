@@ -77,6 +77,7 @@ public final class Fanout {
    */
   static final boolean OFF_PADS = Boolean.getBoolean("we.planes.offPads");
 
+
   private static final int KEEPOUT = Room.KEEPOUT;
 
   private Fanout() {}
@@ -492,6 +493,10 @@ public final class Fanout {
       if (spot == null && !sites.isEmpty()) {
         // the middle between the balls of an array, where the rays found no place
         spot = siteSpot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers), sites);
+      }
+      if (spot == null && IN_PAD && new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r) { // (the pad's own width, not its stub's)
+        // a large pad with no place beside it (a part's thermal pad, its pins all round it): the via stands in the pad
+        spot = inPadSpot(pad, r, legal::test);
       }
       if (spot == null) {
         left.add(pad);
@@ -914,6 +919,57 @@ public final class Fanout {
         if (legal.test(tr[1], tr[2])) {
           return new double[] {tr[1], tr[2]};
         }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * On ({@code -Dwe.planes.inPad=false} off): a pad several times a via across that has no place for its via beside
+   * it gets the via inside itself ({@link #inPadSpot}).
+   */
+  static final boolean IN_PAD = !"false".equals(System.getProperty("we.planes.inPad"));
+
+  /** A pad is large enough for a via of its own inside it where its narrower side is more than this many via radii (as {@link #others}). */
+  static final double IN_PAD_WIDE = 6.0;
+
+  /**
+   * A place inside {@code pad} for a via of its net, or null: the nearest to the pad's middle, along the rays of
+   * {@link #tries}, at which the whole via lies in the pad, {@link #GAP} from its edge. For a part's thermal pad
+   * with its pins all round it: beside it there is no place within reach, a trace cannot get to it between the
+   * pins, and a via in it is how such a pad is joined to its plane. Not at the middle itself: the stub from there
+   * to the via has a length.
+   */
+  static double[] inPadSpot(Pad pad, double r, Legal legal) {
+    double[] c = pad.centre();
+    Geometry inner = Geo.buffer(pad.shape, -(r + GAP));
+    if (inner.isEmpty()) {
+      return null;
+    }
+    List<double[]> tries = new ArrayList<>(); // (t, k, x, y)
+    for (int k = 0; k < DIRECTIONS; k++) {
+      double dx = Math.cos(2 * Math.PI * k / DIRECTIONS);
+      double dy = Math.sin(2 * Math.PI * k / DIRECTIONS);
+      for (double t = STEP; t < 20.0; t += STEP) {
+        if (!inner.contains(Geo.point(c[0] + t * dx, c[1] + t * dy))) {
+          break;
+        }
+        tries.add(new double[] {t, k, c[0] + t * dx, c[1] + t * dy});
+      }
+    }
+    tries.sort(
+        (a, b) -> {
+          for (int i = 0; i < 4; i++) {
+            int cmp = Double.compare(a[i], b[i]);
+            if (cmp != 0) {
+              return cmp;
+            }
+          }
+          return 0;
+        });
+    for (double[] tr : tries) {
+      if (legal.test(tr[2], tr[3])) {
+        return new double[] {tr[2], tr[3]};
       }
     }
     return null;

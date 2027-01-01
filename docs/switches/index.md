@@ -214,6 +214,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.count` | on | default | [planes](planes/index.md#we-planes-count) |
 | `we.planes.dear` | 1 | candidate | [planes](planes/index.md#we-planes-dear) |
 | `we.planes.debug` | off | tool | [planes](planes/index.md#we-planes-debug) |
+| `we.planes.inPad` | on | candidate | [planes](planes/index.md#we-planes-inpad) |
 | `we.planes.join` | on | default | [planes](planes/index.md#we-planes-join) |
 | `we.planes.joinNear` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinnear) |
 | `we.planes.keptOut` | on | default | [planes](planes/index.md#we-planes-keptout) |
@@ -299,6 +300,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t9.ownVias` | on | default | [routing](routing/index.md#we-t9-ownvias) |
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
+| `we.inPadVias` | on | candidate | [routing](routing/index.md#we-inpadvias) |
 | `we.ownClearance` | on | default | [routing](routing/index.md#we-ownclearance) |
 | `we.ownClearance.vias` | on | default | [routing](routing/index.md#we-ownclearance-vias) |
 | `we.t9.repLegal` | `try` (`rip` with `--fast`) | default | [drawing](drawing/index.md#we-t9-replegal) |
