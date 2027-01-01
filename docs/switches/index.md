@@ -101,12 +101,14 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.check.viaRoom` | off | tool | [tools](tools/index.md#we-check-viaroom) |
 | `we.check.vias` | off | tool | [tools](tools/index.md#we-check-vias) |
 | `we.cornerCut` | on | default | [map](map/index.md#we-cornercut) |
+| `we.customHeld` | on | default | [pads](pads/index.md#we-customheld) |
 | `we.cutBones` | on | default | [drawing](drawing/index.md#we-cutbones) |
 | `we.cutBones.whole` | on | default | [drawing](drawing/index.md#we-cutbones-whole) |
 | `we.cutLine` | on | default | [drawing](drawing/index.md#we-cutline) |
 | `we.cutWiden` | on | default | [drawing](drawing/index.md#we-cutwiden) |
 | `we.drawnStroke` | on | default | [pads](pads/index.md#we-drawnstroke) |
 | `we.edgeAnchor` | on | default | [pads](pads/index.md#we-edgeanchor) |
+| `we.edgeArcs` | on | default | [pads](pads/index.md#we-edgearcs) |
 | `we.ends.shared` | on (since 2026-12-26) | default | [widths](widths/index.md#we-ends-shared) |
 | `we.ends.toNeck` | on | default | [widths](widths/index.md#we-ends-toneck) |
 | `we.endsAlways` | on | default | [widths](widths/index.md#we-endsalways) |
@@ -318,6 +320,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.viaWideEnd` | on | default | [widths](widths/index.md#we-viawideend) |
 | `we.widen` | on | default | [widths](widths/index.md#we-widen) |
 | `we.wideNarrow` | 0 | knob | [widths](widths/index.md#we-widenarrow) |
+| `we.widthBeside` | on | default | [widths](widths/index.md#we-widthbeside) |
 | `we.x.catchUp` | on | default | [routing](routing/index.md#we-x-catchup) |
 | `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |
 | `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |

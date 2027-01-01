@@ -19,6 +19,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
 | <a id="we-endsleast"></a>`we.endsLeast` | on | default | Such an end may be as narrow as the board's least width, not only down to the board's own trace width (PCBWorld 0071: every trace 2 mm, a pad of 1.9 mm). |
 | <a id="we-endsbeside"></a>`we.endsBeside` | on | default | An end is narrow enough for the end on the pad beside it: where two pads of different nets stand nearer than two traces may come, each end is narrower than its pad by what the two lack between them. The stub from a plane's pad to its via likewise. [More](#the-end-on-the-pad-beside-it). |
+| `we.widthBeside` | on | default | The most a custom rule lets a track be wide in an area or a courtyard holds beside it too, as far as a track's copper reaches. [More](#we-widthbeside). `io.Kicad`. |
 | <a id="we-neckshut"></a>`we.neckShut` | on | default | Where a part's pads cannot be reached at the default width, the nets that end inside its courtyard are narrowed there: halfway to the board's least width if that reaches them, else to it (PCBWorld 0024). `Router.neckShut`. |
 | <a id="we-ringapart"></a>`we.ringApart` | off | out | With `neckShut`: the pads of one net on such a part are each joined from outside it, not to each other (0024's ring of four ground bars). The pairs change, the routes still run bar to bar. Not solved. |
 | <a id="we-viawideend"></a>`we.viaWideEnd` | on | default | A via keeps other nets' traces as far off as the trace of its net that ends on it needs, where that trace is wider than the via (PCBWorld 0099: a 2.06 mm trace on a 0.889 mm via). `topo.Sites.keepOff`. |
@@ -158,3 +159,19 @@ detour's (PCBWorld 0044: a 0.5 mm trace through seven such gates). With `wideNar
 K x `presCap` from the first search on. At 4 it costs more than two vias. On the bench it touches only the
 boards with wide nets, which stay fully routed with more vias or copper (km11g-small 219 vias at 0, 230 at
 K = 1, 239 at K = 4); on the mainboard, with the corner cut, it is not worse and gains nothing.
+
+## <a id="we-widthbeside"></a>The most width of an area, beside the area: `widthBeside`
+
+A custom rule can say how wide a track may be at most in a rule area or inside a part's courtyard
+(`A.intersectsCourtyard('U7')` with `track_width (max 0.4mm)`: the pads of a fine part take no wider trace). KiCad
+counts a track as in the area when its **copper** touches it. The router gives a trace the width of the areas its
+**centre line** is in, so a trace of 1 mm that runs 0.4 mm outside the courtyard, or comes up to its edge before it
+becomes narrow, has copper in the courtyard at 1 mm, and KiCad reports each such piece: 26 on one board, on the
+layer under the part as well, for a courtyard holds on every layer.
+
+With `we.widthBeside` (on) such a rule also holds in its areas grown by half the widest trace of the board: nearer
+than that, a wider trace's copper is in the area. Only the rule's most width holds there, not its least or its best
+width, and only for a rule that names an area and has no "not" in its condition. A trace no wider than the rule's
+most is not changed.
+
+!i `-Dwe.widthBeside=false` gives the earlier reading.

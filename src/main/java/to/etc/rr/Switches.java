@@ -23,7 +23,7 @@ public final class Switches {
       Set.of(
           "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.exits", "we.atRule.open", "we.boneOffMiddle", "we.branches.viaEnd", "we.bridge",
           "we.bridge.merged", "we.capEmpty", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
-          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.cutWiden", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
+          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.customHeld", "we.cutWiden", "we.edgeAnchor", "we.edgeArcs", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.drawnStroke", "we.endsBeside", "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.gateOnce", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
@@ -55,7 +55,7 @@ public final class Switches {
           "we.t9.ownVias", "we.t9.redraw", "we.t9.redraw.net", "we.t9.redraw.out", "we.t9.repBlk",
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
           "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
-          "we.viaInPad", "we.viaOffPads", "we.viaPitches", "we.viaPoints.exact", "we.viaRoom", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
+          "we.viaInPad", "we.viaOffPads", "we.viaPitches", "we.viaPoints.exact", "we.viaRoom", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.widthBeside", "we.x.catchUp", "we.x.hist", "we.x.hold",
           "we.x.paths", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
 
   /** Those that were taken out: still in the documentation, read by nothing. */
