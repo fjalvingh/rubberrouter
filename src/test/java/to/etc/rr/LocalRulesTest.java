@@ -232,6 +232,33 @@ class LocalRulesTest {
     assertTrue(design.kicadProblems.stream().anyMatch(m -> m.contains("'B: a band'") && m.contains("Width is not supported")), design.kicadProblems::toString);
   }
 
+  /**
+   * T123: the most a rule lets a track be wide in an area holds beside the area as far as a track's copper reaches:
+   * KiCad counts a track as in the area when its copper touches it, and a trace of 0.2 mm 0.05 mm outside an area
+   * whose most is 0.1 has copper in it.
+   */
+  @Test
+  void theMostWidthOfAnAreaHoldsBesideItAsFarAsCopperReaches() throws Exception {
+    Path dir = hvBoard();
+    Files.writeString(
+        dir.resolve("hv.kicad_dru"),
+        """
+        (version 1)
+        (rule "thin in HV"
+          (condition "A.Type == 'Track' && A.insideArea('HV')")
+          (constraint track_width (min 0.05mm) (opt 0.08mm) (max 0.1mm)))
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    Rules rules = design.board.rules;
+    int a = design.netIds.get("A");
+    assertEquals(0.08, rules.widthIn(a, 0, rules.maskAt(10, -4, 0)), 1e-9); // (in the area: what the rule would best have)
+    assertEquals(0.1, rules.widthIn(a, 0, rules.maskAt(10, -5.05, 0)), 1e-9); // (beside it: the most, no more)
+    assertEquals(0.1, rules.widthIn(a, 0, rules.maskAt(10, -5.1, 0)), 1e-9); // (half the widest trace away: its copper still touches)
+    assertEquals(0.2, rules.widthIn(a, 0, rules.maskAt(10, -5.2, 0)), 1e-9); // (clear of it: the class's width)
+    assertEquals(0.05, rules.locals.leastWidth(a), 1e-9); // (the rule's least is not doubled)
+  }
+
   /** A board 20 x 10 with nets A and B and an area HV (board y above -5) asking 0.5 mm. */
   private Path hvBoard() throws Exception {
     Path dir = Files.createDirectories(tmp.resolve("hv"));
