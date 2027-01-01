@@ -187,6 +187,9 @@ public final class Cli {
       names.add(pads.get(p).name);
     }
     names.sort(null);
+    if (names.size() == 1) {
+      return "1 pad of a plane net is not reached by its plane and has no room beside it for a via: " + names.get(0) + " (join it in KiCad)";
+    }
     return names.size()
         + " pads of a plane net are not reached by its plane and have no room beside them for a"
         + " via: "
