@@ -708,21 +708,26 @@ public final class Relax {
 
     /** {@link #keep(int, int)} for the wires of a gate, listed from the vertex on, at a place. */
     private double[] keep(int[] row, int vertex, double via, int net, Locals.Place p, boolean free, double mu) {
-      return keep(row, vertex, via, net, p, free, mu, 0, 0.0);
+      double[] out = new double[row.length];
+      keep(out, row, vertex, via, net, p, p, free, mu, 0, row.length, 0.0);
+      return out;
     }
 
-    /** The same for the wires from the {@code from}th on, the one before it at {@code before} (the others 0). */
-    private double[] keep(int[] row, int vertex, double via, int net, Locals.Place p, boolean free, double mu, int from, double before) {
+    /**
+     * The same for the wires {@code from} to {@code to} of it, the one before them at {@code before}; the wires keep from
+     * each other what the rules ask at {@code q}.
+     */
+    private void keep(double[] out, int[] row, int vertex, double via, int net, Locals.Place p, Locals.Place q, boolean free, double mu,
+        int from, int to, double before) {
       double total = from > 0 ? before : free || own.get(row[0]).contains(vertex) ? 0.0 : beside(row[0], p, vertex);
       if (from == 0 && open != 0.0 && !(free || own.get(row[0]).contains(vertex)) && pmap.onCopper(vertex)) {
         // (the copper here is grown `open` less than the rule: that first, then the margin there is room for)
         total += open + mu;
       }
-      double[] out = new double[row.length];
-      for (int i = from; i < row.length; i++) {
+      for (int i = from; i < to; i++) {
         int w = row[i];
         if (i != 0) {
-          double s = spacing(row[i - 1], w, p);
+          double s = spacing(row[i - 1], w, q);
           // (a spacing has the whole margin in it: with AT_RULE only what there is room for)
           total += open != 0.0 && s > 0.0 ? s - (wish - mu) : s;
         }
@@ -734,28 +739,36 @@ public final class Relax {
         }
         out[i] = total;
       }
-      return out;
     }
 
     /**
      * T111 ({@link #KEEP_EACH}): {@code out}, each wire by the rules that may hold within its own distance of the vertex.
      * A wire runs up to what it keeps away from the vertex, and the one before it no further: what the wires beyond
-     * them come near is nothing to these two.
+     * them come near is nothing to these two. What two wires keep from each other goes by where their own copper may be,
+     * which is that distance and half a trace: not by what may lie beside them yet ({@link Locals#reach}).
      */
     private void keepEach(double[] out, int[] row, int vertex, double via, int net, Locals.Place at, boolean free, double mu) {
+      double x = pmap.vx[vertex];
+      double y = pmap.vy[vertex];
       Locals.Place p = at;
+      Locals.Place q = null;
+      double[] one = new double[row.length];
       for (int i = 0; i < row.length; i++) {
+        double wide = i == 0 ? 0.0 : Math.max(view.width(wireNet.get(row[i - 1]), p, true), view.width(wireNet.get(row[i]), p, true)) / 2.0;
+        double before = i == 0 ? 0.0 : out[i - 1];
+        double far = before;
         for (int pass = 0; pass < 4; pass++) {
-          Locals.Place q =
-              Locals.join(p, board.rules.locals.placeWithin(pmap.vx[vertex], pmap.vy[vertex], out[i], pmap.layer));
-          if (q.equals(p)) {
+          Locals.Place p1 = Locals.join(p, board.rules.locals.placeWithin(x, y, far, pmap.layer));
+          Locals.Place q1 = i == 0 ? null : board.rules.locals.placeOfTrace(x, y, far + wide, pmap.layer);
+          if (pass > 0 && p1.equals(p) && java.util.Objects.equals(q1, q)) {
             break;
           }
-          p = q;
-          // (from this wire on; those before it stand)
-          double[] now = keep(row, vertex, via, net, p, free, mu, i, i == 0 ? 0.0 : out[i - 1]);
-          System.arraycopy(now, i, out, i, row.length - i);
+          p = p1;
+          q = q1;
+          keep(one, row, vertex, via, net, p, q, free, mu, i, i + 1, before);
+          far = Math.max(far, one[i]);
         }
+        out[i] = one[i];
       }
     }
 
@@ -3052,7 +3065,7 @@ public final class Relax {
 
   /**
    * T111 ({@code -Dwe.keepEach}; off): what each wire keeps from a corner goes by the rules within its own distance of it,
-   * not within that of the farthest wire of the gap.
+   * not within that of the farthest wire of the gap, and what two wires keep from each other by where they run themselves.
    */
   static final boolean KEEP_EACH = Boolean.getBoolean("we.keepEach");
 
