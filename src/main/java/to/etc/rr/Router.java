@@ -1792,6 +1792,54 @@ public final class Router {
   static final double ENDS = 1.25;
 
   /**
+   * T117 ({@code -Dwe.ends.rowFits=false} goes back): a pin of a {@link #rows row} of its net's pins keeps the trace's
+   * full width only where a trace that wide, ending on the pin's own middle, keeps its clearance from the foreign copper
+   * beside the row. The trace ends on one pin, not on the middle of the row: at the row's last pin half of it stands
+   * out towards the next pin of the part, which is another net's (two +3V3 pins of 0.25 mm at 0.5 mm, a 0.5 mm trace:
+   * 0.129 mm from the pin beside them where 0.15 is asked, the connection taken off for it on every run; the designer
+   * made those ends 0.3 mm). Such a pin gets an end area as wide as fits there ({@link #rowFits}).
+   */
+  static final boolean ROW_FITS = !"false".equals(System.getProperty("we.ends.rowFits"));
+
+  /**
+   * How wide a trace of a pad's net can be that ends on the pad's middle, by the foreign pads and other copper beside
+   * the pad: twice what the nearest of them leaves between the middle and the trace's clearance from it, a step of
+   * 5 um under what fits exactly (as {@link #endWidth}); infinite where nothing stands near.
+   */
+  static double rowFits(Board board, Pad pad) {
+    Rules rules = board.rules;
+    double[] at = pad.centre();
+    org.locationtech.jts.geom.Point middle = Geo.point(at[0], at[1]);
+    double far = rules.width(pad.netId) / 2.0 + rules.widestAny() + rules.margin;
+    double least = Double.POSITIVE_INFINITY;
+    for (int layer = 0; layer < board.layers.size(); layer++) {
+      if (!pad.on(layer) || !board.traces(layer)) {
+        continue;
+      }
+      Locals.Side trace = Rules.track(pad.netId, layer, rules.maskAt(at[0], at[1], layer));
+      for (Pad q : board.padsOn(layer)) {
+        if (q == pad || (q.netId >= 0 && q.netId == pad.netId)) {
+          continue;
+        }
+        double d = q.shape.getEnvelopeInternal().distance(middle.getEnvelopeInternal());
+        if (d > far) {
+          continue;
+        }
+        Locals.Side side = Rules.side(q.netId, q.isVia ? Locals.VIA : Locals.PAD, layer, rules.maskOf(q.shape, layer));
+        least = Math.min(least, 2.0 * (q.shape.distance(middle) - Drc.need(rules, trace, side, q.clearance)));
+      }
+      for (to.etc.rr.board.Obstacle o : board.obstaclesOn(layer)) {
+        if ((o.netId >= 0 && o.netId == pad.netId) || o.shape.getEnvelopeInternal().distance(middle.getEnvelopeInternal()) > far) {
+          continue;
+        }
+        Locals.Side side = Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer));
+        least = Math.min(least, 2.0 * (o.shape.distance(middle) - Drc.need(rules, trace, side, o.clearance)));
+      }
+    }
+    return Double.isInfinite(least) ? least : Math.floor(least / 0.005 + 1e-9) * 0.005 - 0.005;
+  }
+
+  /**
    * The rows of a net's pins: pads of one part, of the net, on the same layers, each nearer to the
    * next than the net's trace is wide, with no other net's pad in the hull of the two (a power
    * transistor's drain pins 5 to 8). A trace ending there lies across the row as across one pad,
@@ -2265,7 +2313,12 @@ public final class Router {
         }
         Double row = rowSide.get(id);
         if (row != null && width < ENDS * row && !(pinched(board, p) > 1e-9)) {
-          continue; // (a pin of a row of its net's pins, which the trace may lie across as on one pad)
+          double fits = ROW_FITS ? rowFits(board, p) : Double.POSITIVE_INFINITY;
+          if (fits >= width - 1e-9) {
+            continue; // (a pin of a row of its net's pins, which the trace may lie across as on one pad)
+          }
+          // (the trace ends on this pin's middle, not on the row's: as wide as the copper beside the row lets it be there)
+          end = Math.max(end, fits);
         }
         Set<Integer> on = p.layers == null ? Set.of() : Set.copyOf(p.layers);
         zones.computeIfAbsent(on, k -> new ArrayList<>()).add(endZone(board, p, width));

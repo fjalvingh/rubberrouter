@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.ends.rowFits`](../widths/index.md#we-ends-rowfits) | on | default | A pin in a row of its own net's pins gets a narrow end where the full-width trace, ending on that pin's middle, would stand too near the foreign pin beside the row. |
 | [`we.edgeArcs`](../pads/index.md#we-edgearcs) | on | default | A round cut-out or notch of the board's edge is the circle or arc of the board file itself, not the DSN's straight pieces, which lie in the cut. |
 | [`we.customHeld`](../pads/index.md#we-customheld) | on | default | A custom pad whose DSN shape falls short of its copper (round corners written as two straight pieces) takes the board file's own shape. |
 | [`we.widthBeside`](../widths/index.md#we-widthbeside) | on | default | The most width a custom rule allows in an area or courtyard holds beside it as far as a track's copper reaches, as KiCad counts it. |

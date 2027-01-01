@@ -776,6 +776,83 @@ class LocalRulesTest {
     assertTrue(result.violations.isEmpty(), result.violations::toString);
   }
 
+  /**
+   * T117 ({@code we.ends.rowFits}): two pins of W (1.0 mm) stand side by side in a part, a pin of B on either side of
+   * the two (0.4 mm pins, 0.2 mm apart). The two are a row 1.0 mm wide, which the trace would lie across as on one pad;
+   * but it ends on one pin's middle, and 1.0 mm wide there it would lie over the pin of B beside it. Each of the two
+   * gets an end no wider than fits on its own middle, and the board is routed without a violation.
+   */
+  @Test
+  void aRowOfPinsBetweenForeignPinsIsNarrowedToWhatFitsOnOnePin() throws Exception {
+    Path dir = Files.createDirectories(tmp.resolve("rowbeside"));
+    Files.writeString(
+        dir.resolve("rowbeside.dsn"),
+        """
+        (pcb rowbeside
+          (parser (host_cad weaveengine))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -10000 0 -10000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component IMG6 (place P3 4000 -3000 front 0) (place X1 4000 -7000 front 0))
+            (component ROW (place Q1 14000 -6000 front 0))
+          )
+          (library
+            (image IMG6 (pin SQ6 1 0 0))
+            (image ROW (pin BAR 1 0 0) (pin BAR 2 0 600) (pin BAR 3 0 1200) (pin BAR 4 0 1800))
+            (padstack SQ6 (shape (polygon F.Cu 0 -500 -500 500 -500 500 500 -500 500 -500 -500)) (attach off))
+            (padstack BAR (shape (polygon F.Cu 0 -600 -200 600 -200 600 200 -600 200 -600 -200)) (attach off))
+          )
+          (network
+            (net W (pins P3-1 Q1-2 Q1-3))
+            (net B (pins X1-1 Q1-1 Q1-4))
+            (class kicad_default B (rule (width 200) (clearance 200)))
+            (class wide W (rule (width 1000) (clearance 200)))
+          )
+          (wiring)
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("rowbeside.kicad_pcb"),
+        """
+        (kicad_pcb (version 20240108) (generator "test")
+          (layers (0 "F.Cu" signal))
+          (footprint "IMG6" (layer "F.Cu") (at 4 3)
+            (property "Reference" "P3" (at 0 0) (layer "F.SilkS"))
+            (fp_rect (start -0.8 -0.8) (end 0.8 0.8) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd")))
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("rowbeside.dsn").toString());
+    java.util.Map<String, to.etc.rr.board.Pad> pads = new java.util.HashMap<>();
+    for (to.etc.rr.board.Pad p : design.board.pads) {
+      pads.put(p.name, p);
+    }
+    // 0.6 from a pin's middle to the middle of the pin beside it, 0.2 of that pin, 0.2 of clearance: 0.4 fits, less the step
+    double fits = Router.rowFits(design.board, pads.get("Q1-2"));
+    assertTrue(fits < 0.4 + 1e-9 && fits > 0.37, String.valueOf(fits));
+    Router.Necked n = Router.ends(design.board);
+    to.etc.rr.board.Locals l = n.board().rules.locals;
+    int areas = 0;
+    for (var e : l.ends.entrySet()) {
+      to.etc.rr.board.Locals.Area area = l.areas.get(e.getKey());
+      if (area.name.equals("ends of W") && area.shape.intersects(pads.get("Q1-2").shape)) {
+        areas++;
+        assertTrue(area.shape.intersects(pads.get("Q1-3").shape));
+        assertTrue(e.getValue().width() <= 0.4 + 1e-9, String.valueOf(e.getValue().width()));
+      }
+    }
+    assertEquals(1, areas, n.said());
+    RoutingResult result = Router.routeBoard(design.board);
+    assertEquals(0, result.unrouted.size(), result.stats.necked);
+    assertTrue(result.violations.isEmpty(), result.violations::toString);
+  }
+
   // -- boards ------------------------------------------------------------------------------
 
   /**

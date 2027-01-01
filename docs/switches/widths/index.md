@@ -15,6 +15,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 |---|---|---|---|
 | `we.branches.viaEnd` | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does ([below](#we-branches-viaend)). Off: the via grown by the trace's width, no more. |
 | <a id="we-ends-shared"></a>`we.ends.shared` | on | default | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
+| <a id="we-ends-rowfits"></a>`we.ends.rowFits` | on | default | A pin in a row of its own net's pins keeps the trace's full width only where a trace that wide, ending on that pin's middle, keeps its clearance from the foreign pin beside the row; else it gets an end as wide as fits there ([below](#pins-of-one-net-side-by-side-endsrowfits)). Off: no pin of such a row got an end area. |
 | <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
 | <a id="we-endsleast"></a>`we.endsLeast` | on | default | Such an end may be as narrow as the board's least width, not only down to the board's own trace width (PCBWorld 0071: every trace 2 mm, a pad of 1.9 mm). |
@@ -113,6 +114,24 @@ three; over all the variants 18 % fewer are open, 388 against 472, and a run tak
 !i A pin turned by another angle than a quarter turn is measured by its upright box and looks wider than it is, so a
 !i chip that stands at 45 degrees gets no end areas; where its pins cannot be reached, the neck inside its courtyard
 !i does it.
+
+### Pins of one net side by side: `ends.rowFits`
+
+Several pins of one part that belong to one net and stand side by side (the drain pins of a power transistor) are a
+row: a wide trace lies across them as across one pad, and gets no narrow end there. That holds where the trace has the
+row to itself. On a fine chip two supply pins often stand side by side with a pin of another net next to them: two
+pins 0.25 mm wide at 0.5 mm, a supply trace of 0.5 mm. The trace ends on the middle of one pin, not on the middle of
+the two, so half of it stands out towards the foreign pin: 0.13 mm from it where the board asks 0.15. The check
+found that in every drawing, and the connection was taken off.
+
+With `ends.rowFits` a pin of such a row is asked one thing more: whether a trace of the full width, ending on this
+pin's middle, keeps its clearance from the foreign pads and other copper beside it. Where it does, nothing changes.
+Where it does not, the pin gets an end area like any pad narrower than its trace, as wide as fits on its middle (a
+step of 5 um under what fits exactly, and never narrower than the pin's own end would be).
+
+!i On the board it was found on (a synthesiser's controller: two such pins at a regulator, 6 or 7 connections open
+!i over five seeds) 4 are open with it on every seed. Thirteen other small boards route as before, run for run. Its
+!i test is `LocalRulesTest.aRowOfPinsBetweenForeignPinsIsNarrowedToWhatFitsOnOnePin`.
 
 ### A chip left to its neck: `ends.toNeck`
 
