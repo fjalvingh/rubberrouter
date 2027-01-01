@@ -90,7 +90,7 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 
 ## Working rules
 
-- **Commits:** commit only when asked. A blank line after the subject; end the message with the attribution lines
+- **Commits:** commit without asking, on a branch or on `main` (notes); **only a merge into `main` is asked for** (the user, 2027-01-01, replacing "commit only when asked"). A push of `main` waits for the user's word as before. A blank line after the subject; end the message with the attribution lines
   the session gives.
 - **Determinism:** the router stays deterministic, with no cut-offs that depend on timing. A change meant only for
   speed gives byte-identical SES on every bench board. A change of the routing is judged over perturbed runs

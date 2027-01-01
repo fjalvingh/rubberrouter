@@ -14,7 +14,7 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
 
 ## Where to go on (2027-01-01, 09:45)
 
-`main` is c29562e on GitHub: T92 and T103 are the default (merged after the whole check, the user's word). After it, local, **not pushed** (a push needs the user's word): the reviewer's R7 (6c2c296), the notes, and T107's mend (ef053ec). The user's six answers of this morning: `decisions.md`, 2027-01-01.
+`main` is 3ddb288 on GitHub (pushed 10:12 by the user's word): T92 and T103 the default (c29562e), the reviewer's R7, T107's mend (ef053ec), the notes up to T116. Notes after it are local: a push needs the user's word; commits need none, a merge into `main` is asked for (`decisions.md`). The user's six answers of this morning: `decisions.md`, 2027-01-01.
 
 1. **Runs: T111 and T113 on five whole mainboards**, `chatelet:rr-t111/runs/five` (jar e66d553c4af24ba8, started 08:52, on its own), about 10:40; done when `END` is there, `log.txt` has a line a seed.
    Read beside `chatelet:rr-t110/runs/five` (336 open, KiCad 24; a copy in `../rr-t110/runs/five`): `python3 -I tools/open_tally.py --top 20 A.json... -- B.json...`. The mark for T113: SB15 RN801-8 > U1-M2 open in 23 of 40 variants before (`rr-t101/runs/five`), to about none;
