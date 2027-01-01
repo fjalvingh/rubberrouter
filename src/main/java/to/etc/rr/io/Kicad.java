@@ -1747,10 +1747,12 @@ public final class Kicad {
             }
           }
         }
-        if (bestOutline != null
-            && (bestOutline.getArea() < pad.shape.getArea() * 0.98 || (CUSTOM_HELD && short_(pad.shape, bestOutline)))) {
+        if (bestOutline != null && bestOutline.getArea() < pad.shape.getArea() * 0.98) {
           pad.shape = bestOutline;
           pad.anchor = new double[] {bestPad.x, bestPad.y};
+          shaped++;
+        } else if (bestOutline != null && CUSTOM_HELD && short_(pad.shape, bestOutline)) {
+          pad.shape = bestOutline; // (its copper is its hull: traces join it where they did, at its middle)
           shaped++;
         }
       }
