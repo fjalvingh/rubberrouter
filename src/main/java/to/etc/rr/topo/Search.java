@@ -620,6 +620,7 @@ public final class Search {
     q.seedX = seeds.xs();
     q.seedY = seeds.ys();
     q.dstPad = dstPad;
+    q.srcPad = start.size() == 1 && seeds.tris().length == 0 ? start.keySet().iterator().next() : -1;
     q.relaxed = relaxed;
     q.noTwice = o.gateOnce && (o.hardCap || o.gateOnceAll) && !relaxed;
     q.pres = o.congestion ? params.presFac : 0.0;

@@ -34,7 +34,8 @@ that a later change can be measured against them again.
 | `we.pairs.others` | 10 | default | With `pairs.alone` (0: off): while the pairs are laid, a gate costs this many median pad pitches for each straight line of the other nets that crosses it on a layer both ends of the line are on ([see below](#we-pairs-others)). |
 | <a id="we-pairs-leftloose"></a>`we.pairs.leftLoose` | off | out | Taken out on 2026-12-17: no gain on whole boards. It was: with `pairs.alone`, a pair left out of the laying (its ends too far apart, more than two) was routed as two loose nets while the pairs were laid, so that they left it a way. On three seeds the FPGA board with 29 pairs ended with 13, 20 and 23 connections open in KiCad against 15, 22 and 13 without it, ulx3s with 7, 5 and 7 against 6, 7 and 6. |
 | `we.pairs.channel` | on | default | With `pairs`: a pair whose pads stand in the far row of a two-row connector starts under the near row, by a via pair in the channel beside its pads ([see below](#we-pairs-channel)). |
-| `we.pairs.channelVias` | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there ([see below](#we-pairs-channelvias)). |
+| `we.pairs.rowsTwoByTwo` | on | default | With `pairs.channel`: a part that is several two-row connectors in one footprint counts as those connectors ([see below](#we-pairs-rowstwobytwo)). |
+| `we.pairs.channelVias` | on | default | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there ([see below](#we-pairs-channelvias)). |
 | `we.pairs.outward` | on | default | With `pairs`: where a pair's two ways tie, an end that would face into its own part goes last, and a port may stand behind the other end's start where nothing else serves ([see below](#we-pairs-outward)). |
 | `we.pairs.portLeads` | on | default | With `pairs`: the port of an end with more pads of its nets is placed where its leads to those pads are shortest and do not cross ([see below](#we-pairs-outward)). |
 | `we.pairs.leadsFree` | on | default | With `pairs.others`: the leads from a pair's port to its pads do not pay for the other nets' lines they cross ([see below](#we-pairs-leadsfree)). |
@@ -46,6 +47,7 @@ that a later change can be measured against them again.
 | `we.pairs.cleanup.slack` | 10 | knob | With `pairs.cleanup`: by how many mm a pair may come out worse with less neck and be kept so. A large figure leaves a neck only where the pair cannot be laid without it. |
 | `we.pairs.neckPitch` | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch, so both traces are narrow over the same stretch ([see below](#we-pairs-neckpitch)). |
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
+| `we.pairs.leaveWide` | on | default | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
 | `we.boneOffMiddle` | on | default | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
 | <a id="we-keptnobone"></a>`we.keptNoBone` | off | out | Taken out on 2026-12-19: worse on two boards of three. It was: a ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) got no way out and no dog-bone, where it otherwise gets them and has them taken out again at the end (on Glasgow 17 second vias under U8). With `pairs.leaveWays` and `boneOffMiddle` on, the mainboard, five seeds, ended with 13.6 connections open in KiCad on average against 11.6 without it, worse on four seeds and better on none; Glasgow, three seeds, with 9.7 against 7.0; ulx3s, five seeds, with 4.6 either way. |
@@ -1000,7 +1002,21 @@ Without that fallback the mainboard's stage stopped on every seed with 6 of its 
 !w `pairs.channel` needs [`pairs.moveVias`](#we-pairs-movevias): with it alone the mainboard lays 7 of its 9 pairs
 !w and the run stops, with both all 9. Turn them off together.
 
-<a id="we-pairs-channelvias"></a>**`pairs.channelVias` (off, a candidate): the two vias between the rows.** With
+<a id="we-pairs-rowstwobytwo"></a>**`pairs.rowsTwoByTwo` (on since 2027-01-01): two connectors in one part.** A compute
+module sits on two connectors of two rows each, and its footprint has them as one part of four rows. `pairs.channel` looks for a
+part of just two rows, so at such a module it did nothing. On a carrier board with 32 pairs, nine have to get to the
+other side of their connector, and all that was left for them was the 2.4 mm between the rows, where two pairs fit: 19 of the
+32 were laid. With the switch a part whose rows stand two by two, the rows of one connector at most half as far apart as
+they are from the next one's, counts as several connectors, each with a far row and a near row of its own. The rows of a ball grid
+are all as far apart, so a grid is not taken for one.
+
+By itself it lays 27 of the 32, but the last bits from the pair's end to the pins then run on under the pair's own row to
+vias outside the connector. With [`pairs.channelVias`](#we-pairs-channelvias) those vias stand between the rows, and 29 of the 32
+are laid. KiCad finds no new error in either. A board without such a part is routed as before.
+
+![One of the module's two connectors: before, only two pairs come through between the rows; with the switch the others pass under the near row; with `channelVias` too their vias stand between the rows](sw-pairs-rowstwobytwo.png)
+
+<a id="we-pairs-channelvias"></a>**`pairs.channelVias` (on since 2027-01-01): the two vias between the rows.** With
 `pairs.channel` the pair ends between the rows, and its two nets still have to come up to their pins. Those last
 bits were routed as nets of their own, after the vias to the planes had been placed. Where the ground vias of the
 pins beside it had taken the channel, there was no room left between the rows, and both traces went on under the far row to a via outside
@@ -1095,6 +1111,26 @@ traces between the pair and the ends. Where the pairs shut in no ball, as on the
 boards are in [the table below](#we-leaveways-boards), measured together with `boneOffMiddle`.
 
 `-Dwe.pairs.leaveWays=false` turns it off.
+
+<a id="we-pairs-leavewide"></a>**`pairs.leaveWide` (on since 2027-01-01): room for a wide trace.** `pairs.leaveWays` asks
+only about the balls of a ball grid. But the pairs can also shut in a pad of any other part, and most easily one whose
+net has wide traces: where a thin trace still slips out between the pair and the next pad, a supply trace of 0.6 mm does
+not. On the benchmark mainboard one laying of the pairs passed close round a resistor's pad (R50-1) and left some 4 % too
+little. Both connections of that pad then stayed open in every one of the forty variants, because all of them start from
+the same laid pairs.
+
+With this switch the router looks, after laying the pairs, for each pad that a trace of its own width could leave on the
+board without the pairs and can leave no more with them. The vias down to the planes, which go in right after the pairs,
+are counted: on the mainboard a pair once hooked round a connector's pin, and two such vias closed the last gap. A pad
+whose plane can still be reached by a via beside it does not count, nor does a pad with nothing to connect to. Round
+each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of `pairs.leaveWays`.
+Where that room costs a pair its way, it is given back, and the pad's own connection is laid together with the pairs
+instead: that asks for one way out, not for room on all sides. When the pairs are tidied up afterwards, a laying that
+shuts such a pad in is refused as well. Where no pad is shut in, the laying stays as it was.
+
+Each round lays all pairs again, which takes its time. Two rounds in a row that bring nothing are therefore the end of it, and where
+the first laying already left a pair out there are none at all: there is no room to give, and the run ends after the pairs
+anyway unless it is told to go on. `-Dwe.pairs.leaveWide=false` turns it off.
 
 <a id="we-boneoffmiddle"></a>**`boneOffMiddle` (on since 2026-12-19): a via a little beside the middle of
 its gap.** A ball deep in a ball grid gets its via in the middle of one of the four gaps round it, where it is as far
@@ -1205,7 +1241,8 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
 - **`viaRoom`**: the whole of that correction. For each corner of the triangle the search works out what the gate
   from the via to that corner will carry and what it will hold, as the commit does when the via is there. What it
   carries: neighbours of one net count once, as the widest of them; a wire of the via's own net beside the via, or of
-  the net of a via at the corner beside that one, counts nothing; a wide wire counts as wide as it is. What it holds:
+  the net of a via at the corner beside that one, counts nothing but for what of a wide one does not fit in the via's own
+  keep-off; a wide wire counts as wide as it is. What it holds:
   the way to the corner, or to the copper the corner belongs to where that is nearer, less the keep-off of both vias,
   in wires as the local rules at that place count them. Asked in the middle of two boards' routing, one point in 3000,
   with the via made there and its gates looked at: 12 721 points offered, none over; 3998 refused rightly, 12 refused that

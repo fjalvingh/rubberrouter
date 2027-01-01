@@ -88,7 +88,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.arrayMarks` | on | default | [pads](pads/index.md#we-arraymarks) |
 | `we.asDrawn` | off | tool | [tools](tools/index.md#we-asdrawn) |
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
-| `we.atRule.gates` | off | candidate | [map](map/index.md#we-atrule-gates) |
+| `we.atRule.gates` | on | default | [map](map/index.md#we-atrule-gates) |
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
@@ -152,7 +152,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.others` | 10 | default | [routing](routing/index.md#we-pairs-others) |
 | `we.pairs.leftLoose` | off | out | [routing](routing/index.md#we-pairs-leftloose) |
 | `we.pairs.channel` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-channel) |
-| `we.pairs.channelVias` | off | candidate | [routing](routing/index.md#we-pairs-channelvias) |
+| `we.pairs.channelVias` | on | default | [routing](routing/index.md#we-pairs-channelvias) |
 | `we.pairs.outward` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.portLeads` | on (since 2026-12-17) | default | [routing](routing/index.md#we-pairs-outward) |
 | `we.pairs.leadsFree` | on | default | [routing](routing/index.md#we-pairs-leadsfree) |
@@ -164,6 +164,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.neckPitch` | on | default | [routing](routing/index.md#we-pairs-neckpitch) |
 | `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
 | `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
+| `we.pairs.leaveWide` | on | default | [routing](routing/index.md#we-pairs-leavewide) |
 | `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |
 | `we.boneOffMiddle` | on (since 2026-12-19) | default | [routing](routing/index.md#we-boneoffmiddle) |
 | `we.keptNoBone` | off | out | [routing](routing/index.md#we-keptnobone) |
@@ -200,7 +201,9 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.trimVia` | on | default | [routing](routing/index.md#we-pairs-trimvia) |
 | `we.pairs.viaEnd` | on (since 2026-12-27) | default | [routing](routing/index.md#we-pairs-viaend) |
 | `we.pairs.debug` | off | tool | [routing](routing/index.md#we-pairs-debug) |
+| `we.pairs.rowsTwoByTwo` | on | default | [routing](routing/index.md#we-pairs-rowstwobytwo) |
 | `we.placeLog` | off | tool | [tools](tools/index.md#we-placelog) |
+| `we.planes.arraySites` | on | default | [planes](planes/index.md#we-planes-arraysites) |
 | `we.planes.count` | on | default | [planes](planes/index.md#we-planes-count) |
 | `we.planes.dear` | 1 | candidate | [planes](planes/index.md#we-planes-dear) |
 | `we.planes.debug` | off | tool | [planes](planes/index.md#we-planes-debug) |

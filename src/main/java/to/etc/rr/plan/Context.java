@@ -322,7 +322,7 @@ public final class Context {
     Rules rules = board.rules;
     Connection c = new Connection(id, np.net(), np.a(), np.b());
     c.airLen = Geo.hypot(a[0] - b[0], a[1] - b[1]);
-    c.weight = 1.0 + 2.0 * (rules.extra(np.net()) + rules.clearanceExtra(np.net())) / rules.gatePitch();
+    c.weight = weight(rules, np.net());
     IntList on = new IntList();
     for (Layer l : layers) {
       if (board.traces(l.index, np.net())
@@ -349,6 +349,9 @@ public final class Context {
 
   /** The joins that have been made connections, in the order they were. */
   public Set<Integer> joined = new LinkedHashSet<>();
+
+  /** The pairs routed as one wide net each ({@link PairNets#join}); empty where none are. */
+  public List<PairNets.Fat> fats = List.of();
 
   /**
    * Sets ids aside for {@code pairs}, after those of the connections: to be called before anything
@@ -442,6 +445,7 @@ public final class Context {
     c.given = given;
     c.joins = joins;
     c.joined = new LinkedHashSet<>(joined);
+    c.fats = fats;
     c.trail = null; // (a copy records nothing of what went in before it)
     c.alone = alone;
     c.checkpoint = checkpoint;
@@ -827,6 +831,17 @@ public final class Context {
    * and between the stubs of its neighbours on the near one.)
    */
   public static boolean shutIn(Board board, List<Layer> layers, int pad, int net) {
+    return reached(board, layers, pad, net, false) < OPEN;
+  }
+
+  /**
+   * T109: {@link #shutIn} for a trace as wide as the net's own ({@code wide}; else for a base trace): what a gap asks of
+   * it there ({@link PlanarMap#on}), its end's narrower width by a pad taken in. The number of triangles reached on the
+   * layer where it is most, {@link #OPEN} at most.
+   */
+  public static int reached(Board board, List<Layer> layers, int pad, int net, boolean wide) {
+    double weight = wide ? weight(board.rules, net) : 1.0;
+    int most = 0;
     for (Layer layer : layers) {
       PlanarMap pmap = layer.pmap;
       List<Integer> edges = board.traces(layer.index, net) ? pmap.padEdges.get(pad) : null;
@@ -847,7 +862,8 @@ public final class Context {
         int t = todo.poll();
         for (int k = 0; k < 3; k++) {
           int e = pmap.triE[3 * t + k];
-          if (pmap.edgeKind[e] != PlanarMap.GATE || pmap.capacity(e, pmap.edgeWidth[e]) < 1.0 - 1e-9) {
+          if (pmap.edgeKind[e] != PlanarMap.GATE
+              || pmap.capacity(e, pmap.edgeWidth[e]) < (wide ? Math.max(1.0, pmap.on(e, weight, net)) : 1.0) - 1e-9) {
             continue;
           }
           for (int side = 0; side < 2; side++) {
@@ -858,11 +874,22 @@ public final class Context {
           }
         }
       }
-      if (seen.size() >= OPEN) {
-        return false;
+      most = Math.max(most, Math.min(OPEN, seen.size()));
+      if (most >= OPEN) {
+        break;
       }
     }
-    return true;
+    return most;
+  }
+
+  /** {@link #shutIn} for a trace of the net's own width. */
+  public static boolean shutInForItsOwn(Board board, List<Layer> layers, int pad, int net) {
+    return reached(board, layers, pad, net, true) < OPEN;
+  }
+
+  /** What a trace of {@code net} takes of a gap, in base traces. */
+  private static double weight(Rules rules, int net) {
+    return 1.0 + 2.0 * (rules.extra(net) + rules.clearanceExtra(net)) / rules.gatePitch();
   }
 
   private static boolean sharesLayer(Pad a, Pad b) {

@@ -24,7 +24,7 @@ gaps with nothing to spare (to-do item T18, "exact against the rule").
 | `we.grownBase` | on | default | Near the edge of a rule area, a gate's room, and what a drawn wire keeps from a vertex, are counted for the trace width the copper there was in fact grown for. See below. `board.Locals`, `PlanarMap.vBase`. |
 | <a id="we-grownsites"></a>`we.grownSites` | off | out | With `grownBase`: a via site's vertices carry the board's base width. PCBWorld unchanged, the mainboard's U1 subset worse (121 open per variant against 64). |
 | `we.atRule` | on | default | A passage exactly as wide as the rules ask takes its trace: the map, the capacity, the drawing and the routed vias at the rule itself. See below. `board.Rules`. |
-| `we.atRule.gates` | off | candidate | With `atRule`: several traces fit through a gap that is exactly their widths and clearances; the margin between them is not counted. |
+| `we.atRule.gates` | on | default | With `atRule`: several traces fit through a gap that is exactly their widths and clearances; the margin between them is not counted. |
 | <a id="we-atrule-open"></a>`we.atRule.open` | 0.0005 | knob | With `atRule`: by how much (mm) the map's copper is grown less than the rule. |
 
 ## <a id="we-cornercut"></a>Corners: `cornerCut`
@@ -79,7 +79,12 @@ The drawing shares out whatever room a gap has, up to the whole margin, between 
 traces come as near as the rule only where there is no more room.
 
 Measured on a small board, one to five traces through one lane: each number fits the lane that is exactly the rule for it,
-and none fits one half a micrometre narrower. Off until it is judged on whole boards.
+and none fits one half a micrometre narrower.
+
+It matters on a board whose rules are sized to its gaps. Of the boards the router is tested on none is: counted on each
+board as it is read, no gap holds a trace more on eleven of the twelve bench boards, and 14 narrow gaps do of the
+mainboard's 96 000. So five whole mainboards and the perturbed bench show no difference either way (2026-12-31); it is
+on because it is the count the rules give. **On by default since 2027-01-01**; `-Dwe.atRule.gates=false` is the way back.
 
 ## <a id="we-grownbase"></a>Where the base width changes: `grownBase`
 

@@ -14,11 +14,19 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2027-01-01
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
+| [`we.planes.arraySites`](../planes/index.md#we-planes-arraysites) | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. |
+
 ## 2026-12-31
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.atRule.gates`](../map/index.md#we-atrule-gates) | off | candidate | Several traces fit through a gap that is exactly their widths and clearances: the margin between them is not counted. |
+| [`we.atRule.gates`](../map/index.md#we-atrule-gates) | on | default | Several traces fit through a gap that is exactly their widths and clearances: the margin between them is not counted. |
+| [`we.pairs.rowsTwoByTwo`](../routing/index.md#we-pairs-rowstwobytwo) | on | default | A part that is several two-row connectors in one footprint (a compute module) counts as those connectors for `pairs.channel`. |
 | [`we.pairs.tune.low`](../routing/index.md#we-pairs-tune-low) | on | default | A pair's meander has low and long bumps and stands where the two lengths come apart, not one high bump on the first stretch with room. |
 | [`we.neg.onePlan`](../routing/index.md#we-neg-oneplan) | on | default | In the negotiation a connection gets one plan a round, and its next plan in the next round. It came with [`gateOnce`](../routing/index.md#we-gateonce) for every search, the negotiation's too (`-Dwe.gateOnce=hard` is the day before's). |
 
@@ -56,7 +64,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.pairs.channelVias`](../routing/index.md#we-pairs-channelvias) | off | candidate | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there. |
+| [`we.pairs.channelVias`](../routing/index.md#we-pairs-channelvias) | on | default | With `pairs`: a pair in the far row of a two-row connector gets its two vias between the rows, and the short traces from them to its pads, before anything else is placed there. |
 | [`we.unvia.limit`](../routing/index.md#we-unvia-limit) | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. The default since 2026-12-28; `3:12` is the pass as it was. |
 | [`we.x.viaKeeps`](../routing/index.md#we-x-viakeeps) | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
 | [`we.viaRoom`](../routing/index.md#we-viaroom) | on | default | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |

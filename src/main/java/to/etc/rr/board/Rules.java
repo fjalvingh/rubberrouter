@@ -474,13 +474,13 @@ public final class Rules {
   public boolean atRule = AT_RULE;
 
   /**
-   * T18, several traces in a passage that is exactly the rule ({@code -Dwe.atRule.gates=true}, off):
+   * T18, several traces in a passage that is exactly the rule ({@code -Dwe.atRule.gates=false} turns it off):
    * with {@link #AT_RULE} a gate gives up the margin at the copper on its two sides; with this also
    * between the traces in it, so that n traces fit where their widths and clearances do by the rule
    * (two of 0.1 mm at 0.1 between balls 0.5 apart: the margin between them made it 0.501). Only the
    * counting: the drawing keeps the margin wherever the gate has the room ({@code Relax.marginAt}).
    */
-  public static final boolean GATES_AT_RULE = Boolean.getBoolean("we.atRule.gates");
+  public static final boolean GATES_AT_RULE = !"false".equals(System.getProperty("we.atRule.gates"));
 
   /** {@link #GATES_AT_RULE} for these rules (a test sets it). */
   public boolean gatesAtRule = GATES_AT_RULE;

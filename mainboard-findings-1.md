@@ -152,10 +152,10 @@ user's.
 | Finding | Status | Maintainer's answer | Reviewer's check |
 |---|---|---|---|
 | MF1 | accepted | The laying does change with the board, and "9 of 9" on every seed is one draw (all 21 stored mainboard logs that name it say 9 of 9). The cause is not known. See D1 | Agreed: a perturbed set of the pair stage next, if the user places it |
-| MF2 | accepted | A fault, and wider than the finding: one 0.35 mm pin narrows every plane join of its net. The guess on the via is right for `BUS_5V`. See D2 | Both causes seen in the copper. `BUS_5V_F` explained, `+5V` withdrawn, the MGT rails lowered. See R2 **Report: good, one gap. Width (off): the narrowing is gone on the power nets alone, but 25.8 mOhm; one via still carries it all. My 18 mOhm was wrong. See R6** |
+| MF2 | accepted | A fault, and wider than the finding: one 0.35 mm pin narrows every plane join of its net. The guess on the via is right for `BUS_5V`. See D2 | Both causes seen in the copper. `BUS_5V_F` explained, `+5V` withdrawn, the MGT rails lowered. See R2 **Report: good, one gap. Width (off): the narrowing is gone on the power nets alone, but 25.8 mOhm; one via still carries it all. My 18 mOhm was wrong. See R6** **The report's gap: mended, verified. See R7** |
 | MF3 | the rule kept to; crossings reported (T65) | Since 2026-12-24 the router keeps to the rule of D3: eight of nine on F.Cu, PCIE_REFCLK open (T67), detours (T68). Before: Not modelled (E9); no layer rule for pairs is read today. Form proposed: KiCad's own `disallow track` with a `layer`. See D3 | The proposed rule works in KiCad: reference 0 hits, `mbg-s0` 199. See R3 **Verified: the rule on a whole board, and the report. See R6** |
 | MF4 | accepted, the measure disputed | Known (T58). The ratio of 6 to 8 comes mostly from the 0.45 mm limit; at 0.55 mm it is 1.4 and 1.7. See D4 | Your objection holds; new measure proposed. See R4 |
-| MF5 | accepted | A fault, cause found: neither pour is a target for the routing. One thing is wrong: `EXT_5V` is reported, as pad U10-6. See D5 | Agreed. My "no entry in the list" was wrong: it is there by pad **The name: verified. The pours (off): `EXT_5V` joined on the two nets alone; a whole board is owed. See R6** |
+| MF5 | accepted | A fault, cause found: neither pour is a target for the routing. One thing is wrong: `EXT_5V` is reported, as pad U10-6. See D5 | Agreed. My "no entry in the list" was wrong: it is there by pad **The name: verified. The pours (off): `EXT_5V` joined on the two nets alone; a whole board is owed. See R6** **Narrow necks: mended where a pad is cut out, verified. See R7** |
 | MF6 | known | T26, T11, T12. Not looked into again now. The tail (nets over 1.5 times) is a good measure, and T26 already counts Glasgow that way | Agreed |
 | MF7 | fixed (T65) | The dump has it (`status` 4, `stopped` true); `run_board.sh` prints only the exit status of `DumpRoute`, which is 0 by design. Fix: name both in the result line. See D7 | Agreed; edit the script once `s0-goon` has ended **Verified. See R6** |
 
@@ -397,3 +397,17 @@ ETH_TRD3 181 (78), ETH_TRD2 173 (95). It has 22 open against 11 for `mbg-s0`. It
 board's own 0.10 mm KiCad gives it 162 errors. **0.09 mm is the board's decision, not the router's**; not agreed.
 
 **Owed before either switch becomes a default:** whole mainboards, several seeds, on the benchmark board.
+
+### 2026-12-24, reviewer: R7, the two gaps of R6 (f443396)
+
+No router run was made. The code before and after compiled apart, with small boards of mine and your `PoursTest` and `ThinTest`.
+
+- **`Thin` and the loose pours: verified.** The narrow run into a pour of one pad: told 0 times before, 1 after.
+- **`Pours.cut` and the least width: verified.** Zone of 0.2 mm, neck left by another net's pad: 0.15 and 0.19 mm give two islands
+  (one before), 0.21 and 0.30 mm stay one.
+- Your two new tests fail on the old code and pass on the new; the 14 others pass on both.
+- **Left, small:** the opening is done only where a pad was cut out. A pour *drawn* with a strip narrower than its own least
+  width, with nothing cut from it, stays one island (0.15 mm in a 0.2 mm zone). Not seen on a real board; the same step without
+  the `left != pour.outline()` test would settle it.
+
+Not looked at: the fill settings a loose pour now gets in `Kicad`, on a board read from KiCad. Whole boards are still owed, as in R6.

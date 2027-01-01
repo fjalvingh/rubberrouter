@@ -1296,3 +1296,51 @@ Seen beside it: km11g-small's J1-AC2, now T100.
   pair's leads at U1) is decided (the user, 2026-12-25: the gap counted by the rule itself, not a smaller margin) and is T18's `we.atRule.gates`: with it the width no longer shuts PCIE_REFCLK in, but its N lead finds its way crossed by
   the pair's own P and PCIE_FPGA_TX. So this waits for T18's mainboards; then which lead takes which lane.
 - **See:** `18-review-3.md` 2026-12-24, "a rule that keeps nets off a layer", 19:49 to 20:45 (`viaGap`), and 2026-12-25 13:07; `20-days-from-2026-12-26.md` (the three mainboards). The same on the reviewer's own board (`today-findings-1.md` TF2, D18).
+
+## Done on 2027-01-01 (moved from `todo.md`)
+
+### T84. The documentation's pictures draw the zones
+
+- **What:** a picture without its zones shows a trace or a via into a zone as ending in nothing: the nine spoke traces of rp2040-devboard on the comparison page looked like leftovers (the user, 2026-12-25).
+- **Done:** closed on 2027-01-01 by the user, who saw the first picture again (`runs/from-rr-t69b/t84/`): "Close and leave as is. Zones cannot be drawn like that." `tools/pictures/BoardPicture.java --zones` stays, off; no page is drawn with it. The comparison page's caption says what the nine stubs are.
+- **See:** `tools/pictures/README.md`; `18-review-3.md`, 2026-12-25.
+
+### T92. A pair's two vias between the rows of a connector
+
+- **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
+- **Done:** `we.pairs.channelVias` places both vias and their traces to the pins with the end. The default, in `main` since 2027-01-01 (c29562e, with T103; the user's word), after the whole check. Five whole mainboards with T103: level (331 open for 317, KiCad 20 for 17).
+- **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows", and 2027-01-01, 07:50 and 09:40.
+
+### T103. Pairs that cannot cross under a connector
+
+- **What:** cm5io laid 19 of its 32 pairs: nine of the others have to get to the other side of the module's connector, two connectors in one footprint with four rows, which `pairs.channel` did not know.
+- **Done:** `we.pairs.rowsTwoByTwo` mends that. The default, in `main` since 2027-01-01 (c29562e, with T92; the user's word), after the whole check (655 tests, the bench the reference's bytes). cm5io with both: 29 pairs of 32, KiCad 7, 10, 8 open for 9, 9, 9, and 215 open over the variants for 258. Of the nineteen boards here no other has such a part.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20, and 2027-01-01, 07:50 and 09:40.
+
+### T106. A gap counted full for a trace that ends at its edge
+
+- **What:** the router counted a wide trace beside a pad it ends on as if it kept half its extra width from that pad; the drawing never does. On cm5io five of the twelve pairs not laid stopped at one gap for that.
+- **Now:** mended in the count, a via's room and the search (branch `t106-owncount`), with tests that fail without it. A real defect: it goes in (the user, 2026-12-31).
+- **Done:** in `main` since 2027-01-01 (338867d, the user's word), the four together: 336 open over the 40 variants of five mainboards for 309 (SE 0.69 a variant: level), KiCad 24 for 15.
+- **See:** the journal, 2026-12-31, 16:15.
+
+### T108. A pair whose P and N would cross at an end
+
+- **What:** a pair's way is searched as one wide trace; which side P arrives on is seen only afterwards, and a pair that arrives the wrong way round is refused. The mainboard's ETH_TRD2 hung on that: T106 lost it on four of five.
+- **Now:** the race counted a crossed pair as routed and could keep it before a variant that lays it; mended (branch `t108-sides`, merged into `t92-ways`), and ETH_TRD2 is laid. It goes in as the mend of a real defect.
+- **Done:** in `main` since 2027-01-01 (338867d, the user's word), the four together: 336 open over the 40 variants of five mainboards for 309 (SE 0.69 a variant: level), KiCad 24 for 15.
+- **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 20:45, 21:15 and 21:50.
+
+### T109. The pairs' laying shuts in a pad of another net
+
+- **What:** the pairs are laid first, alone, and the laying takes no account of the ways out of the pads it passes. On the mainboard MPU_PCIE_CLK beside R50-1 left some 4 % too little room for a trace of 0.6 mm, and two connections of `/mpu/MPU_3V3` stayed open in all 40 variants. A laying is shared by all variants, so one such place costs every one.
+- **Now:** `we.pairs.leaveWide`, the default on branch `t110-ownvia`: a pad shut in (the planes' vias counted) keeps a trace's width free round it, or where that costs a pair, has its connection laid with the pairs. Finds and mends both pads known (R50-1, and J1604-104 on `main` with `rr-helper`'s `we.planes.arraySites`); a laying that shuts nothing in stays the same.
+- **Done:** in `main` since 2027-01-01 (338867d, the user's word), the four together: 336 open over the 40 variants of five mainboards for 309 (SE 0.69 a variant: level), KiCad 24 for 15.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50, 04:00 and 05:00.
+
+### T110. A wide trace beside a via of its own net
+
+- **What:** it was counted as needing no room there, also on its other side; a via was then put in where the trace had no way left, and the trace was dropped at the end (the mainboard's SD_3V3 at C1603).
+- **Now:** mended, branch `t110-ownvia`, with a test; the suite passes. A real defect.
+- **Done:** in `main` since 2027-01-01 (338867d, the user's word), the four together: 336 open over the 40 variants of five mainboards for 309 (SE 0.69 a variant: level), KiCad 24 for 15.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 04:10.

@@ -513,6 +513,7 @@ public final class PlanarMap {
           new FreeSpace(freeSpace.free(), freeSpace.rings(), freeSpace.ringObs(), freeSpace.ringOwner(),
               new LinkedHashMap<>(freeSpace.obsGeom()), freeSpace.inflatedPads(), null);
     }
+    m.cornersOf = cornersOf;
     m.outlines = outlines;
     m.spots = spots;
     m.tris = tris == null ? null : tris.clone();
@@ -1388,6 +1389,26 @@ public final class PlanarMap {
     int[] net = vertexNets();
     int a = net[edgeV[2 * e]];
     return a >= 0 && a == net[edgeV[2 * e + 1]] ? a : -1;
+  }
+
+  /** By pad of the board, the corners of its outline ({@link #cornerOf}); a pad's edges never change, so the copies share it. */
+  private Map<Integer, int[]> cornersOf = new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** Whether vertex {@code v} is a corner of {@code pad}, a pad of the board on this layer (not a via site). */
+  public boolean cornerOf(int pad, int v) {
+    if (pad < 0 || sites.containsKey(pad)) {
+      return false;
+    }
+    int[] at = cornersOf.get(pad);
+    if (at == null) {
+      List<Integer> edges = padEdges.get(pad);
+      if (edges == null) {
+        return false;
+      }
+      at = edges.stream().flatMapToInt(e -> java.util.stream.IntStream.of(edgeV[2 * e], edgeV[2 * e + 1])).sorted().distinct().toArray();
+      cornersOf.put(pad, at);
+    }
+    return Arrays.binarySearch(at, v) >= 0;
   }
 
   /** What a wire of weight {@code w} and of {@code net} puts on gate e. */
