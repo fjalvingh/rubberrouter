@@ -46,4 +46,21 @@ class InflateTest {
           "angle " + i / 2.0);
     }
   }
+
+  /**
+   * A keepout over the whole board (a rule area that forbids tracks everywhere, on a board its designer routed all
+   * the same) leaves a layer no room: that is said as the input's doing, with the layer and the way out, and is
+   * no fault of the router.
+   */
+  @Test
+  void aLayerWithNoRoomIsTheInputsDoing() {
+    to.etc.rr.board.Board board = to.etc.rr.board.Board.rectangle(20, 10, new to.etc.rr.board.Rules(0.25, 0.2), null);
+    board.pads.add(Pad.circle(0, 5, 5, 0.5, 0));
+    board.pads.add(Pad.circle(1, 15, 5, 0.5, 0));
+    board.obstacles.add(new to.etc.rr.board.Obstacle(Geo.box(-1, -1, 21, 11)));
+    to.etc.rr.board.BadInput e =
+        org.junit.jupiter.api.Assertions.assertThrows(to.etc.rr.board.BadInput.class, () -> Inflate.preprocess(board, 0));
+    assertTrue(e.getMessage().startsWith("layer " + board.layers.get(0) + " has no room for a trace anywhere"), e::getMessage);
+    assertTrue(e.getMessage().contains("--ignore-keepouts"), e::getMessage);
+  }
 }

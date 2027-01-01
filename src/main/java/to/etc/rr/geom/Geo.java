@@ -318,12 +318,36 @@ public final class Geo {
 
   /** {@code a} less {@code b} (OverlayNG). */
   public static Geometry difference(Geometry a, Geometry b) {
-    return OverlayNGRobust.overlay(a, b, OverlayNG.DIFFERENCE);
+    return OverlayNGRobust.overlay(unmixed(a), unmixed(b), OverlayNG.DIFFERENCE);
+  }
+
+  /**
+   * A collection of parts of different dimension, reduced to those of the highest. Where two areas overlap and also
+   * touch along a side, what they share is an area and a line, and no overlay takes such a collection again ("Overlay
+   * input is mixed-dimension", which ended a run in the count of a plane's pieces); the line has no area to give or take.
+   * Anything else comes back as it is.
+   */
+  public static Geometry unmixed(Geometry g) {
+    if (g.getClass() != org.locationtech.jts.geom.GeometryCollection.class || g.isEmpty()) {
+      return g;
+    }
+    int dim = g.getDimension();
+    List<Geometry> parts = new ArrayList<>();
+    for (int i = 0; i < g.getNumGeometries(); i++) {
+      Geometry part = unmixed(g.getGeometryN(i));
+      for (int k = 0; k < part.getNumGeometries(); k++) {
+        Geometry one = part.getGeometryN(k);
+        if (!one.isEmpty() && one.getDimension() == dim) {
+          parts.add(one);
+        }
+      }
+    }
+    return F.buildGeometry(parts);
   }
 
   /** What {@code a} and {@code b} share (OverlayNG). */
   public static Geometry intersection(Geometry a, Geometry b) {
-    return OverlayNGRobust.overlay(a, b, OverlayNG.INTERSECTION);
+    return OverlayNGRobust.overlay(unmixed(a), unmixed(b), OverlayNG.INTERSECTION);
   }
 
   /** What is in one of {@code a} and {@code b} and not in the other (OverlayNG). */

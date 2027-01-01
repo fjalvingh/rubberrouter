@@ -78,3 +78,8 @@ the group to the main body of the plane (`planes.join`, on).
 !i is more than KiCad asks.
 
 `--ignore-keepouts` drops the DSN's keepout areas for one run.
+
+!w A rule area that forbids tracks over a whole layer leaves the router nothing to route on there. It then stops
+!w before it starts, with an error that names the layer ("layer F.Cu has no room for a trace anywhere") and the status
+!w of an input that cannot be used. Some designs carry such an area and are routed all the same; for those,
+!w `--ignore-keepouts` is the way.
