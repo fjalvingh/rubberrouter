@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T116**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T117**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: T111 and T113** (runs under way), **T114** (the cause is found), then T18, T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T111, T113, T114, T107 (the session `rr-helper`), T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T8, T8b, T64, T67, T10, T23, T59, T87 |
 
@@ -382,6 +382,14 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Now:** seen since 2026-12-22 in many changes' bench runs; 2 of 9 shaken runs with T94 and 2 of 9 without
 - **Next:** the fill is counted after the winner is chosen, so the race cannot see it: whether it can choose by it, and why the join of a cut-off group (`we.planes.join`) does not mend it
 - **See:** the journal, 2026-12-29, 11:30 and 13:40; `18-review-3.md`, line 746; `19-placement.md`, the edge connector's ground pads
+
+### T116. Mutation runs of the tests
+
+- **What:** mutants of the code are made one by one and the suite is run against each; where a mutant survives, no test pins that code (T114's defect stood in such a place). The user, 2027-01-01: "It might be a good plan to run a set of mutation testing runs to validate our tests."
+- **Now:** not begun. **A separate session on the laptop has it** (the user, 2027-01-01); the router session does not work on it. Measured: 81 000 lines of code, 655 tests with 513 s of test time, the median test 0.01 s, eight tests 350 s of it.
+- **Next:** a pilot, said before it what it decides: `geom`, then `board.Rules`, `Locals` and `plan.Planes`; the share killed and the time a mutant. First whether the tool reads class files of Java 25; it goes into `build.gradle` for development only, and nothing of it into `docs/`.
+  Then the user's word on the whole code over a night, and the survivors against the four bench boards that route in 6 to 12 s, to tell "only the bench sees it" from "nothing sees it".
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 10:05; `~/RUNS.md` for the laptop's room (other sessions run there).
 
 ## 4. Lower
 
