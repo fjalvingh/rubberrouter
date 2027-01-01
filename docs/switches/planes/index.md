@@ -24,6 +24,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
 | <a id="we-planes-mainvias"></a>`we.planes.mainVias` | on | default | When the board is finished, a main path that goes into a plane or changes layer gets as many vias as its width asks ([below](#more-vias-where-a-main-path-enters-a-plane-planesmainvias)). |
 | `we.planes.arraySites` | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. Under an array a via fits only there. See [below](#we-planes-arraysites). `Fanout.siteSpot`. `=false` to go back. |
+| `we.planes.inPad` | on | candidate | A pad of a plane net several times a via across that has no place for its via beside it gets the via inside itself: a part's thermal pad, with its pins all round it. See [below](#we-planes-inpad). `Fanout.inPadSpot`. `=false` to go back. |
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
@@ -184,6 +185,30 @@ where 52 did.)
 !i bench boards has a pad that gains a place, so they route as before.
 !i 
 !i `-Dwe.planes.arraySites=false` gives the earlier behaviour.
+
+
+## <a id="we-planes-inpad"></a>A via inside a part's thermal pad: `planes.inPad` (a candidate, on)
+
+A pad of a plane net that its plane does not reach gets a via **beside** it: the places tried start where a via is
+clear of the pad and go outwards, up to 2 mm. For most pads that is right, since a via in a pad that a pin is soldered
+to must be filled and capped.
+
+The large pad under a part (the exposed pad of a QFN or a QFP, a regulator's tab) has nothing beside it but the part's
+own pins, all round. No via fits among them, and the stub from the pad could not get through them to a place beyond.
+Such a pad was told to have **no place for a via**. It then got a trace to a via of its net elsewhere instead, and
+that trace cannot be laid either: between the pins there is no way out of the pad on its own layer. The pad stayed
+cut off from its plane, and its connection was reported as walled in.
+
+A designer joins such a pad by vias in the pad itself. With this switch the router does too, where nothing else is
+left: a pad whose narrower side is more than three via diameters, and that found no place beside it and none at the
+middle between an array's balls, gets its via inside itself. The place is the one nearest the middle of the pad at
+which the whole via lies in the pad and keeps every distance a via keeps, on every layer. Every other pad is treated
+as before: a pad with a place beside it keeps that place, and a small pad never gets a via in it.
+
+!i Found on 2027-01-01 on small boards of other designers, 18 of them with connections reported as walled in. With
+!i the switch five of the 18 leave fewer connections open, none more, and the other thirteen route exactly as before;
+!i three of the five are then complete by KiCad's count. On those boards the designers had put six to nine vias in
+!i the same pad.
 
 ## <a id="we-planes-offpads"></a>A plane via kept off the pad's neighbours: `planes.offPads` (a trial, off)
 

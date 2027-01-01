@@ -28,6 +28,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.keepParted`](../drawing/index.md#we-keepparted) | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond. |
 | [`we.planes.keptOut`](../planes/index.md#we-planes-keptout) | on | default | A rule area that keeps zone fills out is left empty in every count of a plane's pieces, so that a plane cut at such an area is not called joined. |
 | [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
+| [`we.planes.inPad`](../planes/index.md#we-planes-inpad) | on | candidate | A large pad of a plane net with no place for its via beside it (a part's thermal pad, its pins all round it) gets the via inside itself. |
 | [`we.planes.arraySites`](../planes/index.md#we-planes-arraysites) | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. |
 
 ## 2026-12-31
