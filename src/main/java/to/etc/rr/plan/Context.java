@@ -889,7 +889,7 @@ public final class Context {
 
   /** What a trace of {@code net} takes of a gap, in base traces. */
   private static double weight(Rules rules, int net) {
-    return 1.0 + 2.0 * (rules.extra(net) + rules.clearanceExtra(net)) / rules.pitch();
+    return 1.0 + 2.0 * (rules.extra(net) + rules.clearanceExtra(net)) / rules.gatePitch();
   }
 
   private static boolean sharesLayer(Pad a, Pad b) {

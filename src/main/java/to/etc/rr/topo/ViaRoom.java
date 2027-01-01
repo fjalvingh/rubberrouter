@@ -747,7 +747,7 @@ public final class ViaRoom {
     double off = pmap.open != 0.0 && !site && pmap.vObs[a] >= 0 ? pmap.open - PlanarMap.SNAP : 0.0; // (PlanarMap.atRule: the via awake)
     if (pmap.view == null) {
       if (asked == null || askedOff != off) {
-        asked = new Coef(pmap.pitch, pmap.pitch - off);
+        asked = new Coef(pmap.gatePitch, pmap.gatePitch - off); // (as PlanarMap.capacity counts it)
         askedOff = off;
       }
       return asked;
@@ -758,7 +758,7 @@ public final class ViaRoom {
     // (what the place gives is asked of the view once for the same place and base after one another, as they mostly are)
     if (asked == null || !askedAt.equals(place) || Double.compare(base, askedBase) != 0 || askedOff != off) {
       double via = pmap.vBase == null ? Double.NaN : pmap.siteBase;
-      asked = new Coef(view.scale(place) * pmap.pitch, -view.widthFor(0.0, place, pmap.pitch, base, via) - off);
+      asked = new Coef(view.scale(place) * pmap.gatePitch, -view.widthFor(0.0, place, pmap.gatePitch, base, via) - off);
       askedAt = place;
       askedBase = base;
       askedOff = off;

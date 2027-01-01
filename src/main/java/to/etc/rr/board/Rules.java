@@ -117,6 +117,7 @@ public final class Rules {
     r.holeToHole = holeToHole;
     r.margin = margin;
     r.atRule = atRule;
+    r.gatesAtRule = gatesAtRule;
     r.minWidth = minWidth;
     r.netDrawn = new LinkedHashMap<>(netDrawn);
     r.netClass = new LinkedHashMap<>(netClass);
@@ -471,6 +472,28 @@ public final class Rules {
 
   /** {@link #AT_RULE} for these rules (a test sets it). */
   public boolean atRule = AT_RULE;
+
+  /**
+   * T18, several traces in a passage that is exactly the rule ({@code -Dwe.atRule.gates=false} turns it off):
+   * with {@link #AT_RULE} a gate gives up the margin at the copper on its two sides; with this also
+   * between the traces in it, so that n traces fit where their widths and clearances do by the rule
+   * (two of 0.1 mm at 0.1 between balls 0.5 apart: the margin between them made it 0.501). Only the
+   * counting: the drawing keeps the margin wherever the gate has the room ({@code Relax.marginAt}).
+   */
+  public static final boolean GATES_AT_RULE = !"false".equals(System.getProperty("we.atRule.gates"));
+
+  /** {@link #GATES_AT_RULE} for these rules (a test sets it). */
+  public boolean gatesAtRule = GATES_AT_RULE;
+
+  /** mm: the margin that the room of a trace in a gate is counted without ({@link #gatesAtRule}). */
+  public double uncounted() {
+    return atRule && gatesAtRule ? margin : 0.0;
+  }
+
+  /** The room of a trace of the base width in a gate: {@link #pitch}, less {@link #uncounted}. */
+  public double gatePitch() {
+    return pitch() - uncounted();
+  }
 
   /** How much less than its clearance (the margin in it) the map's copper is grown by. */
   public double mapShift() {

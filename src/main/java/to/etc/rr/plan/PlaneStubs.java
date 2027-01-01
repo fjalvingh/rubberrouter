@@ -190,7 +190,7 @@ public final class PlaneStubs {
         1.0
             + 2.0
                 * (ctx.board.rules.extra(pad.netId) + ctx.board.rules.clearanceExtra(pad.netId))
-                / ctx.board.rules.pitch();
+                / ctx.board.rules.gatePitch();
     double[][] taken = Paths.taken(ctx, List.of());
     List<Place> places = new ArrayList<>();
     int maps = 0;

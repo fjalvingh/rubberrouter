@@ -1364,7 +1364,7 @@ public final class Locals {
 
     /** The first trace's room at p, between ends grown for these base widths. */
     private double here(Place p, double baseU, double baseV) {
-      double here = pitch(p);
+      double here = pitch(p) - r.uncounted(); // ({@code pitch} is without it too: PlanarMap.gatePitch)
       if (GROWN_BASE && !(Double.isNaN(baseU) && Double.isNaN(baseV))) {
         double b = baseWidth(p);
         here += ((Double.isNaN(baseU) ? b : baseU) + (Double.isNaN(baseV) ? b : baseV)) / 2.0 - b;
@@ -1427,7 +1427,7 @@ public final class Locals {
     private double taken(int n, Place p) {
       double there = width(n, p, true) + 2 * ask(n, TRACK, p) - baseClearance(p);
       double class_ = r.width(n) + 2 * r.clearance(n) - r.baseClearance();
-      return there / class_;
+      return (there - r.uncounted()) / (class_ - r.uncounted());
     }
 
     /** The number of kinds of routed net: one for each signature and width. */

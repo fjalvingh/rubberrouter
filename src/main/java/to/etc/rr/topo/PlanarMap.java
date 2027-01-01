@@ -300,6 +300,9 @@ public final class PlanarMap {
   /** Base trace width + clearance. */
   public double pitch = 1.0;
 
+  /** The room a trace of the base width is counted for in a gate ({@code Rules.gatePitch}): {@link #pitch}, or that less the margin. */
+  public double gatePitch = 1.0;
+
   /**
    * mm: how far inside the rule the map's grown copper stands ({@code Rules.mapOpen}; 0 unless
    * {@code Rules.AT_RULE}). A gate's capacity is counted without it ({@link #atRule}).
@@ -524,6 +527,7 @@ public final class PlanarMap {
     m.ringAt = ringAt;
     m.places = places;
     m.pitch = pitch;
+    m.gatePitch = gatePitch;
     m.open = open;
     m.shift = shift;
     m.layer = layer;
@@ -669,6 +673,7 @@ public final class PlanarMap {
             centres, nets, layer, tri.vNbr(), fs);
     pmap.view = board.rules.view(board.routedNets());
     pmap.open = board.rules.mapOpen();
+    pmap.gatePitch = board.rules.gatePitch();
     pmap.shift = board.rules.mapShift();
     pmap.ringAt = new int[pmap.numVertices];
     if (!"false".equals(System.getProperty("we.viaRoom"))) {
@@ -892,6 +897,7 @@ public final class PlanarMap {
     m.edgeOwner = edgeOwner;
     m.edgeWidth = width;
     m.pitch = pitch;
+    m.gatePitch = pitch;
     m.layer = layer;
     if (padCentre != null) {
       m.padCentre = new LinkedHashMap<>(padCentre);
@@ -1175,21 +1181,21 @@ public final class PlanarMap {
   }
 
   /**
-   * The capacity of gate e if it were {@code width} wide, in wires of weight 1: {@code width / pitch
+   * The capacity of gate e if it were {@code width} wide, in wires of weight 1: {@code width / gatePitch
    * + 1}, or where local rules hold, that for the base and the room of a wire where the gate is
    * ({@link Locals.View#capacity}).
    */
   public double capacity(int e, double width) {
     width = atRule(e, width);
     if (view == null) {
-      return width / pitch + 1.0;
+      return width / gatePitch + 1.0;
     }
     double[] u = {vx[edgeV[2 * e]], vy[edgeV[2 * e]]};
     double[] v = {vx[edgeV[2 * e + 1]], vy[edgeV[2 * e + 1]]};
     if (vBase == null) {
-      return view.capacity(width, view.gate(u, v, layer), pitch);
+      return view.capacity(width, view.gate(u, v, layer), gatePitch);
     }
-    return view.capacity(width, view.gate(u, v, layer), pitch, vBase[edgeV[2 * e]], vBase[edgeV[2 * e + 1]]);
+    return view.capacity(width, view.gate(u, v, layer), gatePitch, vBase[edgeV[2 * e]], vBase[edgeV[2 * e + 1]]);
   }
 
   /**
@@ -1443,10 +1449,10 @@ public final class PlanarMap {
     return v >= 0 && v < vObs.length && vObs[v] >= 0 && !siteOfVertex.containsKey(v);
   }
 
-  /** {@link #capacity} whole: {@code floor(width / pitch) + 1} without local rules. */
+  /** {@link #capacity} whole: {@code floor(width / gatePitch) + 1} without local rules. */
   public int capInt(int e, double width) {
     if (view == null) {
-      return (int) Math.floor(atRule(e, width) / pitch + 1e-9) + 1;
+      return (int) Math.floor(atRule(e, width) / gatePitch + 1e-9) + 1;
     }
     return (int) Math.floor(capacity(e, width) - 1.0 + 1e-9) + 1;
   }
