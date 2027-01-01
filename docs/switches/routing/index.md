@@ -1122,8 +1122,11 @@ the same laid pairs.
 With this switch the router looks, after laying the pairs, for each pad that a trace of its own width could leave on the
 board without the pairs and can leave no more with them. The vias down to the planes, which go in right after the pairs,
 are counted: on the mainboard a pair once hooked round a connector's pin, and two such vias closed the last gap. A pad
-whose plane can still be reached by a via beside it does not count, nor does a pad with nothing to connect to. Round each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of
-`pairs.leaveWays`. When the pairs are tidied up afterwards, a laying that shuts such a pad in is refused as well.
+whose plane can still be reached by a via beside it does not count, nor does a pad with nothing to connect to. Round
+each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of `pairs.leaveWays`.
+Where that room costs a pair its way, it is given back, and the pad's own connection is laid together with the pairs
+instead: that asks for one way out, not for room on all sides. When the pairs are tidied up afterwards, a laying that
+shuts such a pad in is refused as well. Where no pad is shut in, the laying stays as it was.
 
 <a id="we-boneoffmiddle"></a>**`boneOffMiddle` (on since 2026-12-19): a via a little beside the middle of
 its gap.** A ball deep in a ball grid gets its via in the middle of one of the four gaps round it, where it is as far
