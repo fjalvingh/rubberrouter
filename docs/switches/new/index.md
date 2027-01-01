@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.ends.onMiddle`](../widths/index.md#we-ends-onmiddle) | on | default | A pad whose box is as wide as the trace (a pin at an angle) gets a narrow end where the full-width trace on its middle would stand too near the copper beside it. |
 | [`we.ends.rowFits`](../widths/index.md#we-ends-rowfits) | on | default | A pin in a row of its own net's pins gets a narrow end where the full-width trace, ending on that pin's middle, would stand too near the foreign pin beside the row. |
 | [`we.slotBare`](../pads/index.md#we-slotbare) | on | default | A plated slot longer than its pad's copper, on a pad without a net, is kept clear of as a hole is, along all its length. |
 | [`we.viaOffPads`](../routing/index.md#we-viaoffpads) | on | default | A custom rule's distance between a via's hole and a pad whatever their nets (`physical_hole_clearance`) is kept: those pads keep every via off. |

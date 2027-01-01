@@ -898,6 +898,83 @@ class LocalRulesTest {
     assertTrue(result.violations.isEmpty(), result.violations::toString);
   }
 
+  /**
+   * T117 ({@code we.ends.onMiddle}): a part at 45 degrees, three pins 0.4 mm wide and 0.6 mm apart; the middle one is
+   * of W (1.0 mm), the two beside it of B. The pin's box is 1.13 mm square, wider than the trace, so by its box the
+   * pin needed no end; but a 1.0 mm trace on its middle lies over both pins beside it. It gets an end as wide as fits
+   * on its middle, and the board is routed without a violation.
+   */
+  @Test
+  void aPinAtAnAngleGetsAnEndWhereTheTraceDoesNotFitOnItsMiddle() throws Exception {
+    Path dir = Files.createDirectories(tmp.resolve("slanted"));
+    Files.writeString(
+        dir.resolve("slanted.dsn"),
+        """
+        (pcb slanted
+          (parser (host_cad weaveengine))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -12000 0 -12000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component IMG6 (place P3 4000 -3000 front 0) (place X1 4000 -9000 front 0))
+            (component ROW (place Q1 14000 -6000 front 0))
+          )
+          (library
+            (image IMG6 (pin SQ6 1 0 0))
+            (image ROW (pin BAR 1 0 0) (pin BAR 2 -424 424) (pin BAR 3 -848 848))
+            (padstack SQ6 (shape (polygon F.Cu 0 -500 -500 500 -500 500 500 -500 500 -500 -500)) (attach off))
+            (padstack BAR (shape (polygon F.Cu 0 283 566 566 283 -283 -566 -566 -283 283 566)) (attach off))
+          )
+          (network
+            (net W (pins P3-1 Q1-2))
+            (net B (pins X1-1 Q1-1 Q1-3))
+            (class kicad_default B (rule (width 200) (clearance 200)))
+            (class wide W (rule (width 1000) (clearance 200)))
+          )
+          (wiring)
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("slanted.kicad_pcb"),
+        """
+        (kicad_pcb (version 20240108) (generator "test")
+          (layers (0 "F.Cu" signal))
+          (footprint "IMG6" (layer "F.Cu") (at 4 3)
+            (property "Reference" "P3" (at 0 0) (layer "F.SilkS"))
+            (fp_rect (start -0.8 -0.8) (end 0.8 0.8) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd")))
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("slanted.dsn").toString());
+    to.etc.rr.board.Pad pin = null;
+    for (to.etc.rr.board.Pad p : design.board.pads) {
+      if (p.name.equals("Q1-2")) {
+        pin = p;
+      }
+    }
+    org.locationtech.jts.geom.Envelope box = pin.shape.getEnvelopeInternal();
+    assertTrue(Math.min(box.getWidth(), box.getHeight()) > 1.0, "the pin's box is wider than the trace");
+    Router.Necked n = Router.ends(design.board);
+    to.etc.rr.board.Locals l = n.board().rules.locals;
+    int areas = 0;
+    for (var e : l.ends.entrySet()) {
+      to.etc.rr.board.Locals.Area area = l.areas.get(e.getKey());
+      if (area.name.equals("ends of W") && area.shape.intersects(pin.shape)) {
+        areas++;
+        assertTrue(e.getValue().width() <= 0.4 + 1e-9 && e.getValue().width() > 0.37, String.valueOf(e.getValue().width()));
+      }
+    }
+    assertEquals(1, areas, n.said());
+    RoutingResult result = Router.routeBoard(design.board);
+    assertEquals(0, result.unrouted.size(), result.stats.necked);
+    assertTrue(result.violations.isEmpty(), result.violations::toString);
+  }
+
   // -- boards ------------------------------------------------------------------------------
 
   /**
