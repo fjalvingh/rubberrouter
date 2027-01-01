@@ -289,7 +289,7 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
 | `we.capEmpty` | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates ([below](#we-capempty)). |
 | `we.cutLine` | on | default | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself ([below](#we-cutline)). |
-| `we.cutWiden` | on | candidate | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. ([below](#we-cutwiden)). |
+| `we.cutWiden` | on | default | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. ([below](#we-cutwiden)). |
 | `we.repair.floor` | on | default | The repair narrows a gap to nothing at the least, not below ([below](#we-repair-floor)). |
 | `we.repair.holds` | on | default | A gap the repair narrowed stays narrowed until the repairs are over ([below](#we-repair-holds)). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
