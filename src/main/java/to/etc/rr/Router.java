@@ -318,6 +318,8 @@ public final class Router {
    * Session} for the event types).
    */
   public static RoutingResult routeBoard(Board board, Args a) {
+    // pads only a via on the pad itself can join, and no word on whether such vias are made: the run ends here
+    to.etc.rr.plan.InPad.check(board, a.options != null ? a.options : new Options());
     a.dropped.clear();
     RoutingResult routed = routeAll(board, a);
     RoutingResult r = to.etc.rr.realize.LastCheck.oneRun(() -> finished(board, a, routed));
@@ -1042,10 +1044,13 @@ public final class Router {
       Set<Integer> joined = new HashSet<>(to.etc.rr.plan.PlaneStubs.served(ctx)); // (T10's trial: they have their via)
       List<String> names = new ArrayList<>();
       Map<String, List<Integer>> branchPads = new java.util.TreeMap<>(); // (net -> its pads joined so)
+      Set<Integer> beside = new HashSet<>(); // (the pads whose branch could not be laid: joined to the pad beside them, if that can be)
       for (Context.NetPair np : branches) {
         joined.add(np.a());
+        beside.add(np.a());
         for (Connection c : ctx.conns.values()) {
           if (c.parent == null && c.netId == np.net() && c.src == np.a() && c.dst == np.b() && c.routed()) {
+            beside.remove(np.a());
             for (Pad p : work.pads) {
               if (p.padId == np.a()) {
                 names.add(p.name);
@@ -1079,7 +1084,8 @@ public final class Router {
                             + (ids.size() == 1 ? "it is" : "each is")
                             + " joined to the plane by a trace to a via or pad of the net elsewhere")));
       }
-      Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined);
+      joined.removeAll(beside);
+      Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined, beside);
       planed = f.vias();
       // (a bridge lies on two pads of the board, and is joined as they are: if they are not, they are told of themselves)
       unplaned = f.left().stream().filter(p -> !bridgePads.contains(p.padId)).toList();
@@ -2829,7 +2835,9 @@ public final class Router {
       for (Dogbone.Bone b : bones) {
         if (b.net() == ctx.conns.get(wires.get(0)).netId) {
           parent.put(root.apply(b.ball()), root.apply(b.via()));
-          parent.put(root.apply(b.stub()), root.apply(b.via()));
+          if (b.stub() >= 0) { // (a via on its pad has none)
+            parent.put(root.apply(b.stub()), root.apply(b.via()));
+          }
         }
       }
       List<Integer> sorted = new ArrayList<>(wires);

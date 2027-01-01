@@ -74,11 +74,52 @@ class InPadTest {
     assertSame(board, r.board());
   }
 
-  /** A pad the whole via does not fit into gets none, closed in or not. */
+  /** A pad the whole via does not fit into gets none inside it, closed in or not: it is listed as one that a via on the pad would join. */
   @Test
-  void aPadTooSmallForTheViaGetsNone() {
+  void aPadTooSmallForTheViaGetsNoneInsideAndIsListed() {
     Board board = part(0.6, 5, false);
-    assertTrue(InPad.place(board).bones().isEmpty());
+    InPad.Found f = InPad.scan(board, false);
+    assertTrue(f.result().bones().isEmpty());
+    assertSame(board, f.result().board());
+    assertEquals(1, f.small().size());
+    assertEquals("U1-EP", f.small().get(0).name);
+  }
+
+  /** Where vias on pads are made, the small pad gets one on its middle, with no stub, and the via stands for it. */
+  @Test
+  void aSmallPadInAPocketGetsAViaOnItsMiddleWhereSuchAreMade() {
+    Board board = part(0.6, 5, false);
+    InPad.Found f = InPad.scan(board, true);
+    assertTrue(f.small().isEmpty());
+    assertEquals(1, f.result().bones().size());
+    Dogbone.Bone b = f.result().bones().get(0);
+    assertEquals(-1, b.stub());
+    assertEquals(1, b.line().size());
+    Pad via = f.result().board().pad(b.via());
+    assertEquals(15.0, via.centre()[0], 1e-9);
+    assertEquals(10.0, via.centre()[1], 1e-9);
+    assertEquals(via.padId, f.result().board().pad(b.ball()).boned);
+    assertTrue(f.result().said().contains("1 via on a pad"), f.result().said());
+  }
+
+  /** A small pad with a way out between the pins is neither given a via nor listed. */
+  @Test
+  void aSmallPadWithAWayOutIsNotListed() {
+    InPad.Found f = InPad.scan(part(0.6, 9, true), true);
+    assertTrue(f.result().bones().isEmpty());
+    assertTrue(InPad.scan(part(0.6, 9, true), false).small().isEmpty());
+  }
+
+  /** With no word on vias on pads, a board that has such a pad is not routed: the run ends and names the pad. */
+  @Test
+  void aBoardThatNeedsAViaOnAPadIsNotRoutedUntilItIsSaid() {
+    to.etc.rr.board.BadInput e =
+        org.junit.jupiter.api.Assertions.assertThrows(to.etc.rr.board.BadInput.class, () -> InPad.check(part(0.6, 5, false), new Options()));
+    assertTrue(e.getMessage().startsWith("1 pad of this board can be joined only by a via on the pad itself"), e.getMessage());
+    assertTrue(e.getMessage().contains("U1: 1 (U1-EP)"), e.getMessage());
+    assertTrue(e.getMessage().contains("-Dwe.viaInPad=true") && e.getMessage().contains("-Dwe.viaInPad=false"), e.getMessage());
+    InPad.check(part(0.6, 9, true), new Options()); // (a way out: nothing to say)
+    InPad.check(part(3.0, 9, false), new Options()); // (a large pad: it gets its via inside, which needs no word)
   }
 
   /** Another pad of the net in the pocket is reached on the pad's own layer, which a via inside the pad would end: none. */
