@@ -96,7 +96,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** a third of what the baseline leaves open (112 of 331) was dropped for a broken rule. Of the faults left after the last repair (59 in 16 variants), 20 are a trace too near a via another connection placed, 8 of them by under 0.02 mm; and two traces that end on neighbouring vias under U1 are 0.3004 mm apart for 0.316 at the same places in every seed.
 - **Now:** counted from `rr-helper`'s look on the baseline (2027-01-01); nothing mended. The 0.3004 is in the first drawing: the outer of two traces is held off one corner of the shape round a via and not off the next, when it ends on the neighbouring via; a small board has it (`runs/day0101/t117/v3.dsn`, 0.2 s), where the repair mends it and on the mainboard it does not. Place in the order proposed by this session, not yet the user's word.
-- **Next:** why the first drawing gives the outer trace one corner only (on the small board), and a mend there; then why the mainboard's repair leaves it; then why the repair's disc at a routed via leaves a trace 0.01 mm short.
+- **Next:** one whole mainboard (seed 0) with the look (`runs/day0101/t117/cutsay.jar`, `-Dwe.x.cutSay`), which says for the small faults of that seed what the repair tried and why it was refused; the mend follows from that. The first drawing's gap is by design (discs come from the gates crossed) and is the repair's to close.
 - **See:** journal, 2027-01-01, "the baseline's faults before the drop"; `runs/day0101/breaks.py`.
 
 ### T115. A zone's edge that gives way to another net's trace
