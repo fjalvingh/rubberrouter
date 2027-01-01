@@ -1368,3 +1368,21 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **Next:** five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three; its whole check passed and no bench board changes.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 - **Done (2027-01-01):** five whole mainboards against the baseline of that day: 274 open over the variants for 331 (-1.43 a variant, SE 0.50), KiCad 11 for 19; merged into `main` with the user's yes (779b102). Journal, 2027-01-01, "T112's five are in and better".
+
+### T114. A ground plane called joined that KiCad finds cut
+
+- **What:** on ulx3s (bench, with T111 and T113) traces cut U3-2, C3-2, C4-2, C5-2 and RB1-1 with their vias off from GND on all three layers. KiCad counts it open; the router's count (`Planes.count`) says "246 pads, joined", so nothing tries to mend it. Not T100: there the report names the pin.
+- **Now:** the cause is found. The board has rule areas that keep a fill out; the count the routing goes by leaves them out of the fill only in its strict form (`Planes.strict`). North of RB1-1 on B.Cu it has fill inside such an area, which joins two pieces KiCad keeps apart. (The reading of 09:20, a piece on F.Cu, was of another routing.)
+- **Next:** the mend is made (`we.planes.keptOut`, branch `t114-nofill`, `../rr-t114`), with a test on a small board. On the bench only ulx3s routes differently (KiCad 6 open, as recorded); ulx3s with T113 and the mend has KiCad 6 open for 7, the island joined. Documented; a picture is owed. **Not into `main` before the new baseline** (the user, 2027-01-01): then five mainboards against it (the mainboard has 3 such areas).
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:20 and 09:40; `../rr-t111/runs/gnd3` (`tools/path2.py`, `near.py`, `gap.py`, `isl2.py`).
+- **Done (2027-01-01):** `we.planes.keptOut` in `main` by the merge of `small-1` (40b5b9d), with the user's yes; ulx3s's reference recorded (KiCad 6 open for 7). On the mainboard it ran only inside the set of three (level). A picture for its documentation is still owed.
+
+
+### T118. An outer layer typed "power" that carries parts
+
+- **What:** a layer the DSN types as power carries no traces; where it is an outer layer with SMD pads on it, those pads cannot be reached at all and the board stays open (the board collection, 2027-01-01: 19 of 757 boards type an outer layer so; three small ones go from 52/132, 3/84 and 104/110 to complete with `--route-power-layers`, KiCad finding nothing). The log then blames the pads' clearance, which is not the cause.
+- **Now:** the rule is decided (the user, 2027-01-01: "Outer layers with SMD pads are routed"): an outer layer typed power that carries surface-mount pads is a signal layer, traces are routed on it and a zone on it is a pour traces may cut; inner layers typed power stay planes; the log says so in one line. Nothing made yet. First of the small-board items after the crash fix and T114.
+- **Next:** make it; the five power boards of the working set complete and clean by KiCad; the bench and the suite.
+- **See:** `board-collection/_findings/2027-01-01-outer-power-layers/findings.md`; `docs/using/planes/index.md`.
+- **Done (2027-01-01):** the rule the user chose ("Outer layers with SMD pads are routed") is `we.outerPower`, in `main` by the merge of `small-1` (40b5b9d). Four boards of the collection: 52/132, 3/84, 7/56, 0/87 become 132/132, 131/131, 55/56, 88/91 (KiCad 0, 0, 1, 3 open). afriorbit's board, whose power layer has through-hole pads only, gets `--route-power-layers` as its own rule in the working set.
+

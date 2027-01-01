@@ -11,4 +11,4 @@ rp2040-devboard 6 none
 rp2040-minimal 0 none
 rp2350-pico2-bb48 14 none
 stm32h7-hdmi-sodimm 0 none
-ulx3s 7 starved_thermal=4
+ulx3s 6 starved_thermal=4

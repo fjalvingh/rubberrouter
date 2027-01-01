@@ -52,6 +52,14 @@ public final class Planes {
   static final String DEBUG = System.getProperty("we.planes.debug");
 
   /**
+   * T114: an area that keeps a fill out is left empty in every count ({@code
+   * -Dwe.planes.keptOut=false}: only in the strict one, as before). With fill in such an area the
+   * count called pieces joined that the CAD tool fills apart, and nothing was done for the pads
+   * cut off.
+   */
+  static final boolean KEPT_OUT = !"false".equals(System.getProperty("we.planes.keptOut"));
+
+  /**
    * One plane net: its pads, the groups they fall into, the size of the largest group, how many
    * pads are a group of their own, per layer with a pour of it the pieces its fill is in, and the
    * pads (ids) of every group but the largest, the smallest groups first. {@code groupOf}: for
@@ -319,6 +327,22 @@ public final class Planes {
             int other = (Integer) j;
             if (other > i && own.get(i).intersects(own.get(other))) {
               join(parent, ownNode.get(i), ownNode.get(other));
+              if (DEBUG != null && DEBUG.equals(given.netNames.get(net))) {
+                String[] what = {"?", "?"};
+                for (var e : node.entrySet()) {
+                  if (e.getValue().equals(ownNode.get(i))) {
+                    what[0] = String.valueOf(e.getKey());
+                  }
+                  if (e.getValue().equals(ownNode.get(other))) {
+                    what[1] = String.valueOf(e.getKey());
+                  }
+                }
+                double[] c = Geo.centroid(own.get(i));
+                double[] d = Geo.centroid(own.get(other));
+                System.err.printf(
+                    "planes-debug own layer %d: %s at %.2f,%.2f touches %s at %.2f,%.2f%n",
+                    layer, what[0], c[0], c[1], what[1], d[0], d[1]);
+              }
             }
           }
         }
@@ -342,8 +366,8 @@ public final class Planes {
           double least = how != null && how.least() > 0 ? how.least() : rules.baseWidth();
           double zone = how != null ? how.clearance() : 0.0;
           Geometry region = Geo.intersection(pour.outline(), inside);
-          if (sink != null) {
-            // (T38: where a rule area keeps the fill out; the CAD tool leaves it empty)
+          if (sink != null || KEPT_OUT) {
+            // (T38, T114: where a rule area keeps the fill out; the CAD tool leaves it empty)
             List<Geometry> kept = new ArrayList<>();
             for (Pour no : work.noFill) {
               if (no.layer() == layer && no.outline().intersects(region)) {
@@ -524,6 +548,9 @@ public final class Planes {
             for (int q = 0; q < made.size(); q++) {
               if (prep.intersects(made.get(q))) {
                 join(parent, me, madeNode.get(q));
+                if (DEBUG != null && DEBUG.equals(given.netNames.get(net))) {
+                  System.err.printf("planes-debug   piece %d touches an earlier piece of the layer, node %d%n", n - 1, madeNode.get(q));
+                }
               }
             }
             made.add(piece);

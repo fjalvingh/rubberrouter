@@ -20,9 +20,11 @@ A new switch gets its line here, under its day, as well as its row and explanati
 |---|---|---|---|
 | [`we.padArcs.sides`](../pads/index.md#we-padarcs-sides) | on | default | With `padArcs`: a pad is grown where the file's polygon falls short of an arc and nowhere else; its straight sides, and an oval the reader rounds itself, stay as they are. |
 | [`we.atRule.exits`](../pads/index.md#we-atrule-exits) | on | default | A way out of a pad that keeps exactly the rule is one: the stub is held to the rule as the map is, not to the rule and the margin. |
+| [`we.outerPower`](../planes/index.md#we-outerpower) | on | default | An outer layer that the design types as power and that carries surface-mount pads is routed as a signal layer; `=false` keeps every layer typed power free of traces. |
 | [`we.cutWiden`](../drawing/index.md#we-cutwiden) | on | default | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. |
 | [`we.keepEach`](../drawing/index.md#we-keepeach) | on | default | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs. |
 | [`we.keepParted`](../drawing/index.md#we-keepparted) | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond. |
+| [`we.planes.keptOut`](../planes/index.md#we-planes-keptout) | on | default | A rule area that keeps zone fills out is left empty in every count of a plane's pieces, so that a plane cut at such an area is not called joined. |
 | [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
 | [`we.planes.arraySites`](../planes/index.md#we-planes-arraysites) | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. |
 

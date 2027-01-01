@@ -250,7 +250,9 @@ whether there is an outline.
    `Board.powerLayers`: it keeps its map, so that vias through it are checked
    and its planes are joined to their pads, but no search runs on it
    (`Board.traces`, asked in `Context`, `Context.decompose` and `Paths.find`).
-   `Options.planes` off (`--route-power-layers`) clears the set.
+   `Options.planes` off (`--route-power-layers`) clears the set. An outer layer typed power that carries
+   surface-mount pads is not in the set: the reader takes it as a signal layer (`Dsn.outerPowerRouted`,
+   `Board.powerRouted`).
    **Widths.** A trace keeps its class's width but for where it ends on a
    single part, or where a rule of the board says otherwise.
    **Neck.** `Router.neck` necks traces down inside the courtyards of

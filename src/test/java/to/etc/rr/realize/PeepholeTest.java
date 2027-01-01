@@ -136,6 +136,19 @@ class PeepholeTest {
     assertEquals(20.0, length(r, 1), 0.01);
   }
 
+  /**
+   * Two traces from one place on a trace to one free end, by different ways: together a loop that joins nothing. Pulled straight it
+   * has no length (a keyboard of 440 pads, 2027-01-01: "Invalid number of points in LineString (found 1 ...)").
+   */
+  @Test
+  void aLoopBackToWhereItStartedIsLeftOut() {
+    Board b = board();
+    Peephole.Result r =
+        tidy(b, List.of(), Set.of(), trace(1, 0, 5, 10, 25, 10), trace(1, 0, 5, 10, 4.7, 10.5, 5, 10.9), trace(1, 0, 5, 10.9, 5.3, 10.5, 5, 10));
+    assertEquals(20.0, length(r, 1), 0.01);
+    assertClean(b, r);
+  }
+
   /** What ends nowhere on a net with a connection open is where routing by hand starts: it stays. */
   @Test
   void anEndOfAnOpenNetStays() {
