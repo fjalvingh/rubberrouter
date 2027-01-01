@@ -21,7 +21,7 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
    send the count to the session `rr-helper`, which keeps a move of the plane via as its fallback. Then: the bench's reference recorded anew (`tools/bench.sh JAR OUT --record`, seven boards change), the whole check, and **the user is asked** to take branch `t111-keep` into `main`.
 2. **T92 and T103 are the default on branch `t92-default`** (`../rr-t92d`, 4c221f2, from `main`; the user's yes of 2027-01-01, 09:10). It compiles; **nothing is checked: the user said to wait with the check** until the restart is done. Then `TOGETHER=1 tools/check.sh runs/check`
    (about 14 minutes on pere, up to 28 GB), then the user is asked to merge.
-3. **T114** (new, `todo.md`): the router calls a ground plane joined that KiCad finds cut (ulx3s with T113). The cause is half found.
+3. **T114** (new, `todo.md`): the router calls a ground plane joined that KiCad finds cut (ulx3s with T113). The cause is half found. The run that writes the plane's pieces down goes on by itself (`pere:../rr-t111/runs/gnd2`, done when `END` is there; then `python3 -I tools/path.py` in that directory).
 4. Then **T18** (case 2: USB_DP at U9-1, a via that covers the pad's edge; +1V0 at C1507-1, open in 14 variants for 7; why the gates' room does not become connections), **T112**, and T53 to T58.
 
 **Memory:** pere within 45 GB for all sessions' runs from 09:40 (`~/RUNS.md`, `~/.run-room/limits`).
