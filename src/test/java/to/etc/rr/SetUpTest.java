@@ -130,6 +130,28 @@ class SetUpTest {
     assertEquals("", String.join("\n", d));
   }
 
+  /**
+   * T123: the option that ignores the keepout areas drops those, and leaves what else has no net: a hole without
+   * plating, a text or a drawing on copper.
+   */
+  @Test
+  void ignoringTheKeepoutsLeavesTheHolesAndTheCopperOfNoNet() throws Exception {
+    Design design = Dsn.readDsn("boards/pic-programmer.dsn");
+    design.board.obstacles.clear();
+    org.locationtech.jts.geom.Polygon square = to.etc.rr.geom.Geo.box(1, -2, 2, -1);
+    to.etc.rr.board.Obstacle area = new to.etc.rr.board.Obstacle(square, -1, null);
+    to.etc.rr.board.Obstacle hole = new to.etc.rr.board.Obstacle(square, -1, null);
+    hole.copper = true;
+    to.etc.rr.board.Obstacle fixed = new to.etc.rr.board.Obstacle(square, 0, null);
+    design.board.obstacles.addAll(List.of(area, hole, fixed));
+    SetUp s = new SetUp();
+    s.ignoreKeepouts = true;
+    List<String> said = new ArrayList<>();
+    s.apply(design, said::add);
+    assertEquals(List.of(hole, fixed), design.board.obstacles);
+    assertEquals(1, said.stream().filter(m -> m.startsWith("ignoring 1 keepout areas")).count(), said.toString());
+  }
+
   @Test
   void theKeepoutsAreIgnoredAlike() throws Exception {
     List<String> d = new ArrayList<>();

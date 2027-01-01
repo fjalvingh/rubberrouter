@@ -79,7 +79,9 @@ public final class SetUp {
     if (ignoreKeepouts) {
       List<Obstacle> kept = new ArrayList<>();
       for (Obstacle o : design.board.obstacles) {
-        if (o.netId >= 0) {
+        // (T123: a hole without plating, a text or a drawing on copper has no net either and is no keepout area:
+        // with those dropped too, tracks and vias were laid through a connector's locating holes)
+        if (o.netId >= 0 || o.copper) {
           kept.add(o);
         }
       }
