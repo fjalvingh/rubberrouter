@@ -13,6 +13,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| `we.branches.viaEnd` | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does ([below](#we-branches-viaend)). Off: the via grown by the trace's width, no more. |
 | <a id="we-ends-shared"></a>`we.ends.shared` | on | default | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
 | <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
@@ -113,6 +114,22 @@ connections open at the median (12 to 13) where 15 (13 to 15) with an area a net
 shared; on the other 13 (12 to 15) where 13 (11 to 14) and 13 (11 to 13), a draw. No rule broken. The 43 areas being
 gone, a run takes about a minute as it does with `--no-ends`. Of the other 23 boards tried none has such a part: the
 switch changes nothing there. **On by default since 2026-12-26**; `-Dwe.ends.toNeck=false` is the way back.
+
+### <a id="we-branches-viaend"></a>The end at a via, beside another pad: `branches.viaEnd`
+
+A pad of a plane net that has no place for a via of its own is joined to its plane by a trace to the nearest via of its
+net, which often is the via of a capacitor a few millimetres away. That trace has the class's width and is narrowed
+near both its ends, as every wide trace is near a narrow pad.
+
+Near the pad the narrow area reaches over the foreign pads beside it, as far as the trace at its full width must keep
+from them: where the full width begins, it is clear of them. Near the via the area was the via grown by the trace's
+width and no more. A via of a capacitor stands a millimetre from the capacitor's other pad, which is of another net: a
+2 mm trace that came to the via past that pad was still 2 mm wide there, 1.185 mm from the pad where its width and the
+clearance ask 1.201. The check found it, the repairs could not move a trace that wide by what was missing, and the
+connection was dropped: the same fault, to the last digit, in 5 of the 40 variants of five runs of the large test board.
+
+With `branches.viaEnd` the area at the via is made by the rule of the area at a pad. None of the twelve bench boards
+changes. **On by default since 2027-01-01**; `-Dwe.branches.viaEnd=false` is the way back.
 
 ## <a id="we-widenarrow"></a>A wide trace through narrow gates: `wideNarrow`
 
