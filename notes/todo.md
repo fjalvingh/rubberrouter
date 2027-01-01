@@ -92,14 +92,14 @@ Each is judged by runs on the old boards and the new.
 - **What:** of several traces past a corner all were held to the rules where the farthest runs; near U1's outline the inner ones were drawn 0.351 mm apart for 0.316.
 - **Now:** mended, `we.keepEach` (off, branch `t111-keep`), with a test. 6 % fewer faults in the first drawings of five mainboards; it does not mend ball M2 (`rr-helper`'s).
 - **Next:** the bench and five mainboards (`chatelet:rr-t111/runs/five`) beside `rr-t110/runs/five`; then the default.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:20.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 
 ### T112. A thin trace beside a wide one, where the wide one's narrow end stops
 
 - **What:** a wide trace is narrow round the pad it ends on; a thin one beside it is spaced for the narrow piece and comes too near the wide one right behind the area's edge (EXT_PRESENT beside EXT_5V at C54-1: 0.57 mm for 1.30; `/mpu/MPU_3V3` at R49-1).
 - **Now:** in nearly every variant's first drawing; at the end one connection open in 5 to 8 variants of 40. `rr-helper`'s trial of a cut that grows wide was worse over all.
 - **Next:** whether the gap there is counted for the wide trace, and whether there is room at all.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:20.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 
 ### T106. A gap counted full for a trace that ends at its edge
 
