@@ -20,6 +20,21 @@ class CliTrapsTest {
     assertEquals("board", Cli.rsplitDot("board"));
   }
 
+  /** The line of the plane pads left without a via speaks of one pad as of one. */
+  @Test
+  void onePlanePadLeftIsSaidAsOne() {
+    to.etc.rr.board.Board b =
+        to.etc.rr.board.Board.rectangle(10, 10, new to.etc.rr.board.Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+    b.pads.add(to.etc.rr.board.Pad.rect(0, 3, 5, 1, 1, 0, 0, "D4-2", null));
+    b.pads.add(to.etc.rr.board.Pad.rect(1, 7, 5, 1, 1, 0, 0, "C1-1", null));
+    assertEquals(
+        "1 pad of a plane net is not reached by its plane and has no room beside it for a via: D4-2 (join it in KiCad)",
+        Cli.planeLeftNote(List.of(0), b));
+    assertEquals(
+        "2 pads of a plane net are not reached by its plane and have no room beside them for a via: C1-1, D4-2 (join them in KiCad)",
+        Cli.planeLeftNote(List.of(0, 1), b));
+  }
+
   @Test
   void valuesThatCannotBeMeantAreRefused() {
     assertThrows(RuntimeException.class, () -> Cli.parse(List.of("b.dsn", "--margin", "-0.1")));

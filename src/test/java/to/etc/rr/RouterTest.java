@@ -2633,7 +2633,11 @@ class RouterTest {
     Options off = new Options();
     off.branches = false;
     RoutingResult without = route(board, off);
-    assertEquals(1, without.stats.planeLeft.size());
+    // (the join of the plane net reaches the pad then, and it is not left; with neither it is)
+    assertEquals(List.of(), without.stats.planeLeft);
+    assertEquals(1, without.planes.get(0).groups());
+    off.planeJoin = false;
+    assertEquals(1, route(board, off).stats.planeLeft.size());
     assertEquals("", without.stats.branched);
   }
 
@@ -2744,7 +2748,14 @@ class RouterTest {
     Options last = new Options();
     last.fanoutFirst = false;
     RoutingResult after = route(make.get(), last);
-    assertEquals(List.of(0), after.stats.planeLeft); // (as it stands: the pad at the edge is left)
+    // (as it stands: the pad at the edge has no place for a via, and the join of the plane net reaches it with a
+    // trace, so it is not left; without the joins it is)
+    assertEquals(List.of(), after.stats.planeLeft);
+    assertEquals(1, after.planes.get(0).groups());
+    Options bare = new Options();
+    bare.fanoutFirst = false;
+    bare.planeJoin = false;
+    assertEquals(List.of(0), route(make.get(), bare).stats.planeLeft);
 
     boolean was = to.etc.rr.plan.PlaneStubs.on;
     to.etc.rr.plan.PlaneStubs.on = true;
@@ -2752,9 +2763,10 @@ class RouterTest {
       Board board = make.get();
       RoutingResult result = route(board, last);
       assertTrue(result.unrouted.isEmpty(), () -> String.valueOf(result.unrouted));
-      // (the pad at the edge is still left: its one place is in a triangle the trace runs along,
-      // which has no room for a site, and a trace along an edge is not pushed off it)
-      assertEquals(List.of(0), result.stats.planeLeft);
+      // (the pad at the edge still has no via: its one place is in a triangle the trace runs along,
+      // which has no room for a site, and a trace along an edge is not pushed off it; the join reaches it)
+      assertEquals(List.of(), result.stats.planeLeft);
+      assertEquals(1, result.planes.get(0).groups());
       assertEquals(0, result.stats.fanout); // (none placed among the drawn traces: pad 3 has its stub)
       assertClean(board, result);
       // each pad has a trace from it to a via of its net inside the plane

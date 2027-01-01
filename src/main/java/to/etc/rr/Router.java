@@ -356,7 +356,46 @@ public final class Router {
     if (PourEnds.ON && !r.stopped) {
       r = PourEnds.apply(board, r);
     }
+    dropJoined(board, r);
     return r;
+  }
+
+  /**
+   * Takes out of the plane pads left without a via ({@code Stats.planeLeft}, and their lines in {@code why}) those the
+   * routing has joined all the same: a pad in one group, by the count of the plane nets ({@link
+   * to.etc.rr.plan.Planes#count}), with a pad of its net that is not left, which its plane reaches or which has its
+   * via. A net with one small pour and pads all over the board is a plane net whose pads far from the pour have "no
+   * copper of the plane within reach"; the joins of the plane net ({@link #joinPlanes}) reach them with traces. They
+   * stayed in the list, so a board said "9 pads of a plane net are not reached by its plane ... (join them in KiCad)"
+   * beside a count of the same net with one pad cut off, which is what was open. What is said changes, the copper does
+   * not; without the count ({@code -Dwe.planes.count=false}, a run stopped) the list stays as the fan-out left it.
+   */
+  static void dropJoined(Board given, RoutingResult r) {
+    if (r.stats.planeLeft.isEmpty() || r.planes == null || r.planes.isEmpty()) {
+      return;
+    }
+    Set<Integer> left = new HashSet<>(r.stats.planeLeft);
+    Set<Integer> joined = new HashSet<>();
+    for (to.etc.rr.plan.Planes.Count c : r.planes) {
+      Set<Integer> held = new HashSet<>(); // (the groups with a pad that is in its plane)
+      for (Pad p : given.pads) {
+        Integer g = p.netId == c.net() && !p.isVia && !left.contains(p.padId) ? c.groupOf().get(p.padId) : null;
+        if (g != null) {
+          held.add(g);
+        }
+      }
+      for (int id : left) {
+        Integer g = c.groupOf().get(id);
+        if (g != null && held.contains(g)) {
+          joined.add(id);
+        }
+      }
+    }
+    if (joined.isEmpty()) {
+      return;
+    }
+    r.stats.planeLeft = r.stats.planeLeft.stream().filter(id -> !joined.contains(id)).toList();
+    r.why = r.why.stream().filter(o -> !(o.planePad() && joined.contains(o.src()))).toList();
   }
 
   private static RoutingResult routeAll(Board board, Args a) {
