@@ -25,6 +25,12 @@ public final class Board {
    */
   public Set<Integer> powerLayers = new LinkedHashSet<>();
 
+  /**
+   * Outer layers the design types as power that carry surface-mount pads, and so are routed as signal layers (T118,
+   * {@code io.Dsn}): not in {@link #powerLayers}; kept to say so.
+   */
+  public Set<Integer> powerRouted = new LinkedHashSet<>();
+
   /** Nets connected by a copper plane: not routed as traces. */
   public Set<Integer> planeNets = new LinkedHashSet<>();
 
@@ -139,6 +145,7 @@ public final class Board {
     b.netNames = netNames;
     b.layers = layers;
     b.powerLayers = powerLayers;
+    b.powerRouted = powerRouted;
     b.planeNets = planeNets;
     b.branchNets = branchNets;
     b.shutParts = shutParts;

@@ -33,7 +33,9 @@ fills them: a plane does not count where another net's zone lies over it, and no
 priorities are in the `.kicad_pcb`, not in the DSN: one more reason to keep the KiCad files beside it.
 
 Layers that the DSN declares as power planes carry no traces at all; vias pass through them. `--route-power-layers`
-routes traces on them too.
+routes traces on them too. **One exception:** the top or the bottom layer, when it is typed power and carries
+surface-mount pads, is routed as a signal layer, since such a pad can be reached on its own layer only; the log
+says so ([`we.outerPower`](../../switches/planes/index.md#we-outerpower)).
 
 ## Pours on signal layers
 

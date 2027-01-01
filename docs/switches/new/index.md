@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.outerPower`](../planes/index.md#we-outerpower) | on | default | An outer layer that the design types as power and that carries surface-mount pads is routed as a signal layer; `=false` keeps every layer typed power free of traces. |
 | [`we.cutWiden`](../drawing/index.md#we-cutwiden) | on | default | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. |
 | [`we.keepEach`](../drawing/index.md#we-keepeach) | on | default | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs. |
 | [`we.keepParted`](../drawing/index.md#we-keepparted) | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond. |

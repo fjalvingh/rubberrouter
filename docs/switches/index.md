@@ -201,6 +201,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.keepExits` | on | default | [routing](routing/index.md#we-pairs-keepexits) |
 | `we.pairs.first` | off | candidate | [routing](routing/index.md#we-pairs-first) |
 | `we.pairs.trimVia` | on | default | [routing](routing/index.md#we-pairs-trimvia) |
+| `we.outerPower` | on | default | [planes](planes/index.md#we-outerpower) |
 | `we.pairs.viaEnd` | on (since 2026-12-27) | default | [routing](routing/index.md#we-pairs-viaend) |
 | `we.pairs.debug` | off | tool | [routing](routing/index.md#we-pairs-debug) |
 | `we.pairs.rowsTwoByTwo` | on | default | [routing](routing/index.md#we-pairs-rowstwobytwo) |
