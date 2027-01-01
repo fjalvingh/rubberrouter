@@ -2620,6 +2620,9 @@ public final class Relax {
           if (CUT_LINE && round == 0 && !pushed) {
             pushed = cutLine(state, report.spacing, cuts, touched, v);
           }
+          if (CUT_WIDEN && !pushed) {
+            pushed = cutWiden(state, board, report.spacing, cuts, touched, lines, wireNet, pmap.layer, v);
+          }
           more |= pushed;
         } else if (v.kind.equals("clearance")) {
           for (Pad p : vias) {
@@ -2671,6 +2674,62 @@ public final class Relax {
       why(state, cuts, lastLines, lastViolations, bestRound, rounds, perRound.toString());
     }
     return new Realized(bestLines, bestViolations, wireNet);
+  }
+
+  /**
+   * T112 ({@code -Dwe.cutWiden=false} goes back): a trace beside one that is held narrow in an area (a wide net's end on a small pad)
+   * was spaced, at the corners inside the area, for the narrow trace, and then ran on beside it as near as that where
+   * the other leaves the area and takes its whole width. The discs of the repair go round what the other is pulled
+   * against, which lies inside the area and too far off to reach the fault, so none was taken and the fault stood
+   * through every round although there was room beside it. With it on, a trace that got no disc for a spacing fault
+   * gets one round the point where the other changes its width, as wide as the check asks there.
+   */
+  static final boolean CUT_WIDEN = !"false".equals(System.getProperty("we.cutWiden"));
+
+  /** The push of {@link #CUT_WIDEN}: a disc for one trace of v round the point near the fault where the other changes its width; false if none was taken. */
+  static boolean cutWiden(
+      TopoState state, Board board, Spacing spacing, Map<Integer, Map<CutKey, Cut>> cuts, Map<Integer, List<Touch>> touched,
+      Map<Integer, List<double[]>> lines, Map<Integer, Integer> wireNet, int layer, Drc.Violation v) {
+    if (!board.rules.local()) {
+      return false;
+    }
+    boolean pushed = false;
+    for (int pass = 0; pass < 2; pass++) {
+      int other = v.wires[1 - pass];
+      double[] s = widens(board, lines.get(other), wireNet.get(other), layer, v.at, v.required);
+      if (s != null) {
+        pushed |= cutAll(state, spacing, cuts, touched, v.wires[pass], v.at, s[0], s[1], v.required);
+      }
+    }
+    return pushed;
+  }
+
+  /**
+   * The point of line nearest to at, and no farther from it than reach, where the trace changes its width (a point
+   * the rules' split put in at an area's edge); null if there is none.
+   */
+  static double[] widens(Board board, List<double[]> line, int net, int layer, double[] at, double reach) {
+    if (line == null || line.size() < 3) {
+      return null;
+    }
+    double[] best = null;
+    double least = reach;
+    for (int i = 1; i + 1 < line.size(); i++) {
+      double[] p = line.get(i);
+      double dist = Geo.hypot(p[0] - at[0], p[1] - at[1]);
+      if (dist > least) {
+        continue;
+      }
+      double[] a = line.get(i - 1);
+      double[] c = line.get(i + 1);
+      double before = board.rules.widthIn(net, layer, board.rules.maskAt((a[0] + p[0]) / 2.0, (a[1] + p[1]) / 2.0, layer));
+      double after = board.rules.widthIn(net, layer, board.rules.maskAt((p[0] + c[0]) / 2.0, (p[1] + c[1]) / 2.0, layer));
+      if (Math.abs(before - after) > 1e-9) {
+        best = p;
+        least = dist;
+      }
+    }
+    return best;
   }
 
   /**
