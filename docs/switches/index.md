@@ -109,6 +109,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.drawnStroke` | on | default | [pads](pads/index.md#we-drawnstroke) |
 | `we.edgeAnchor` | on | default | [pads](pads/index.md#we-edgeanchor) |
 | `we.edgeArcs` | on | default | [pads](pads/index.md#we-edgearcs) |
+| `we.ends.rowFits` | on | default | [widths](widths/index.md#we-ends-rowfits) |
 | `we.ends.shared` | on (since 2026-12-26) | default | [widths](widths/index.md#we-ends-shared) |
 | `we.ends.toNeck` | on | default | [widths](widths/index.md#we-ends-toneck) |
 | `we.endsAlways` | on | default | [widths](widths/index.md#we-endsalways) |

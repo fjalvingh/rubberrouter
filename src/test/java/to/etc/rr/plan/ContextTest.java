@@ -1079,6 +1079,21 @@ class ContextTest {
           List.of(new Diagnosis.Blocker(Diagnosis.Kind.WIRE, other, ctx.conns.get(other).netId, "")),
           broke.blockers());
     }
+    // T117: a trace too near a pad: the pad the check names is what it is with, not the pad nearest the place
+    // (which is the trace's own where it leaves one).
+    to.etc.rr.realize.Drc.Violation pad =
+        new to.etc.rr.realize.Drc.Violation("clearance", new int[] {w}, 0.15, 0.2, new double[] {3.5, -2.25}, 0);
+    Pad far = null;
+    for (Pad p : ctx.board.pads) {
+      if (p.netId != ctx.conns.get(w).netId
+          && (far == null || p.shape.distance(to.etc.rr.geom.Geo.point(3.5, -2.25)) > far.shape.distance(to.etc.rr.geom.Geo.point(3.5, -2.25)))) {
+        far = p;
+      }
+    }
+    pad.pad = far;
+    ctx.broke.put(w, pad);
+    Diagnosis.Open named = Diagnosis.connections(ctx).stream().filter(o -> o.wire() == w).findFirst().orElseThrow();
+    assertEquals(List.of(new Diagnosis.Blocker(Diagnosis.Kind.PAD, far.padId, far.netId, far.name)), named.blockers());
   }
 
   /**

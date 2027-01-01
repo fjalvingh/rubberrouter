@@ -223,6 +223,10 @@ public final class Diagnosis {
       }
       if (v.kind.equals("outline")) {
         with.add(new Blocker(Kind.EDGE, 0, -1, ""));
+      } else if (with.isEmpty() && v.pad != null) {
+        // (T117: the pad the check measured against. The nearest pad to the place is the trace's own where it
+        // leaves one: "with pad U3-3" for a trace of U3-3 that came too near U3-2.)
+        with.add(who.named(v.pad));
       } else if (with.isEmpty() && v.at != null && v.layer >= 0 && v.layer < ctx.layers.size()) {
         Blocker b = who.near(ctx.layers.get(v.layer), v.at[0], v.at[1]); // (the copper it came too near)
         if (b != null) {
@@ -699,6 +703,11 @@ public final class Diagnosis {
       Pad p = byId.get(pad);
       Pad of = p != null && p.boneOf >= 0 ? byId.get(p.boneOf) : p;
       return of == null ? "via" + pad : of.name;
+    }
+
+    /** A pad as something in the way. */
+    Blocker named(Pad p) {
+      return of(ctx.board, p, byId);
     }
 
     /** The pad of layer {@code l} nearest to a point where a trace came too near copper, or null. */
