@@ -1085,6 +1085,41 @@ class IoTest {
   }
 
   /**
+   * T123: two parts of one reference (two fiducials both called R1 here). The DSN has the second as R1_1, a name the
+   * board does not have; it is the board's R1 at that place, and gets what that part asks (its own clearance).
+   */
+  @Test
+  void thePartRenamedForADoubledReferenceIsFoundOnTheBoard() throws Exception {
+    String dsn =
+        KICAD_STYLE.replace("(pcb demo.dsn", "(pcb twice.dsn")
+            .replace("(place R2 15000 -5000 front 90)", "(place R1_1 15000 -5000 front 0)")
+            .replace("R2-1", "R1_1-1")
+            .replace("R2-2", "R1_1-2");
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "R_0805" (layer "F.Cu") (at 5 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "1" smd rect (at -0.9 0) (size 1 1.3) (layers "F.Cu") (clearance 0.3))
+            (pad "2" smd rect (at 0.9 0) (size 1 1.3) (layers "F.Cu")))
+          (footprint "R_0805" (layer "F.Cu") (at 15 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (clearance 0.6)
+            (pad "1" smd rect (at -0.9 0) (size 1 1.3) (layers "F.Cu"))
+            (pad "2" smd rect (at 0.9 0) (size 1 1.3) (layers "F.Cu") (clearance 0.45)))
+        )
+        """;
+    Files.writeString(tmp.resolve("twice.dsn"), dsn, StandardCharsets.UTF_8);
+    Files.writeString(tmp.resolve("twice.kicad_pcb"), pcb, StandardCharsets.UTF_8);
+    Map<String, Pad> pads = byName(Dsn.readDsn(tmp.resolve("twice.dsn").toString()).board);
+    assertEquals(0.3, pads.get("R1-1").clearance, 1e-9); // (the first part's own, not the second's)
+    assertEquals(0.0, pads.get("R1-2").override, 1e-9);
+    assertEquals(0.6, pads.get("R1_1-1").clearance, 1e-9); // (the second part's: its footprint's)
+    assertEquals(0.45, pads.get("R1_1-2").clearance, 1e-9);
+  }
+
+  /**
    * A trace inside another net's solder-mask opening is bared beside it (KiCad's solder mask
    * bridge): a pad whose opening reaches past the clearance asks that of foreign copper, and mask
    * left open on purpose (drawn on a mask layer) keeps traces out on the copper below.

@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -1578,6 +1579,21 @@ public final class Kicad {
   }
 
   /**
+   * T123: the key of a design pad among the parts whose references are {@code refs}. Two parts of one reference (two
+   * fiducials both called Fid6, logos, mounting holes) are written to the DSN as REF and REF_1 (REF_2, ...): a name
+   * the board does not have, by which the second part found nothing of its own there (its clearance, its mask
+   * opening, how a zone joins it). Such a name is the board's REF; which of the parts it is, its place says.
+   */
+  private static Key keyOf(String name, Set<String> refs) {
+    Key k = keyOf(name);
+    int u = k.ref().lastIndexOf('_');
+    if (u > 0 && !refs.contains(k.ref()) && k.ref().substring(u + 1).matches("\\d+") && refs.contains(k.ref().substring(0, u))) {
+      return new Key(k.ref().substring(0, u), k.number());
+    }
+    return k;
+  }
+
+  /**
    * Puts into {@code design} (as {@link Dsn#readDsn} made it) what {@code kicad} adds: the board's
    * minimum clearance, vias as large as its minimum ring and drill, the hole clearance (from vias,
    * from pads whose ring is narrow, and from holes on layers their pad has no copper on), local
@@ -1683,6 +1699,10 @@ public final class Kicad {
     }
     // Custom pads: their own copper. A DSN gives only its convex hull, which can
     // cover another pad (a reversible part's jumpers, bent round each other's pins).
+    Set<String> refs = new HashSet<>(); // (the board's references: `keyOf`)
+    for (KicadPad kp : kicad.pads) {
+      refs.add(kp.ref);
+    }
     Map<Key, List<KicadPad>> customs = new LinkedHashMap<>();
     for (KicadPad kp : kicad.pads) {
       if (!kp.outlines.isEmpty()) {
@@ -1695,7 +1715,7 @@ public final class Kicad {
         double bestOff = 0;
         Polygon bestOutline = null;
         KicadPad bestPad = null;
-        for (KicadPad kp : customs.getOrDefault(keyOf(pad.name), List.of())) {
+        for (KicadPad kp : customs.getOrDefault(keyOf(pad.name, refs), List.of())) {
           // (as placed and mirrored: the one whose hull is the DSN's)
           for (Polygon outline : kp.outlines) {
             double off =
@@ -1727,7 +1747,7 @@ public final class Kicad {
     int narrow = 0;
     int masked = 0;
     for (Pad pad : board.pads) {
-      List<KicadPad> mine = found.get(keyOf(pad.name));
+      List<KicadPad> mine = found.get(keyOf(pad.name, refs));
       if (mine == null || mine.isEmpty()) {
         continue;
       }
@@ -2728,8 +2748,16 @@ public final class Kicad {
    */
   private static long padsOf(String pattern, Locals l, Board board) {
     Map<Set<Integer>, List<Geometry>> by = new LinkedHashMap<>();
+    Set<String> refs = new HashSet<>(); // (the references but for those with _N: REF_1 is then the second REF)
     for (Pad p : board.pads) {
-      if (Dru.matches(pattern, keyOf(p.name).ref())) {
+      String ref = keyOf(p.name).ref();
+      int u = ref.lastIndexOf('_');
+      if (!(u > 0 && ref.substring(u + 1).matches("\\d+"))) {
+        refs.add(ref);
+      }
+    }
+    for (Pad p : board.pads) {
+      if (Dru.matches(pattern, keyOf(p.name).ref()) || Dru.matches(pattern, keyOf(p.name, refs).ref())) {
         by.computeIfAbsent(p.layers == null ? Set.of() : p.layers, k -> new ArrayList<>()).add(p.shape);
       }
     }
