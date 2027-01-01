@@ -81,6 +81,68 @@ public final class Fanout {
 
   private Fanout() {}
 
+  /**
+   * T121, on ({@code -Dwe.endsBeside=false} off): a trace's end on a pad, and a plane pad's stub, is narrow enough for the
+   * one on the pad beside it. Two pads of different nets may stand nearer than two traces may (a rule for a fine part's
+   * pads: 0.1 mm to the pads of an LGA at 0.35 mm, under a class that asks 0.2 of traces); each got an end as wide as
+   * itself, and the two ends were then as near as the pads: under the clearance of traces, which KiCad reports and the
+   * routing's own checks did not.
+   */
+  public static final boolean ENDS_BESIDE = !"false".equals(System.getProperty("we.endsBeside"));
+
+  /**
+   * By how much a pad beside {@code pad}, of another net and with a connection of its own, stands nearer to it than
+   * a trace of the one net may come to a trace of the other (0: none does): each of the two ends, as wide as its pad,
+   * must be narrower than the pad by this ({@code Router.pinched} is the same for copper that stays as it is).
+   */
+  public static double besideEnds(Board board, Pad pad) {
+    Rules rules = board.rules;
+    double[] at = pad.centre();
+    double far = rules.widestAny() + rules.margin;
+    org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
+    double most = 0.0;
+    for (int layer = 0; layer < board.layers.size(); layer++) {
+      if (!pad.on(layer) || !board.traces(layer)) {
+        continue;
+      }
+      Locals.Side trace = Rules.track(pad.netId, layer, rules.maskAt(at[0], at[1], layer));
+      for (Pad q : board.padsOn(layer)) {
+        if (q == pad || q.isVia || q.netId < 0 || q.netId == pad.netId || box.distance(q.shape.getEnvelopeInternal()) > far) {
+          continue;
+        }
+        int pads = 0; // (of its net, a plane's too: one pad alone gets no trace)
+        for (Pad o : board.pads) {
+          if (o.netId == q.netId && !o.isVia && ++pads > 1) {
+            break;
+          }
+        }
+        if (pads < 2) { // (one pad alone gets no trace)
+          continue;
+        }
+        double[] c = q.centre();
+        Locals.Side other = Rules.track(q.netId, layer, rules.maskAt(c[0], c[1], layer));
+        most = Math.max(most, to.etc.rr.realize.Drc.need(rules, trace, other, 0.0) - pad.shape.distance(q.shape));
+      }
+    }
+    return most;
+  }
+
+  /**
+   * The width a stub that leaves {@code pad} is at most: the pad's narrow side, and with {@link #ENDS_BESIDE} a step
+   * under what the end on the pad beside it leaves room for ({@link #besideEnds}), where the board's least width allows.
+   */
+  public static double stubCap(Board board, Pad pad) {
+    double across = new MinimumDiameter(pad.shape).getLength();
+    double beside = ENDS_BESIDE ? besideEnds(board, pad) : 0.0;
+    if (beside > 1e-9 && board.rules.minWidth > 0.0) {
+      double fit = Math.floor((across - beside) / 0.005 + 1e-9) * 0.005 - 0.005;
+      if (fit >= board.rules.minWidth - 1e-9) {
+        across = Math.min(across, fit);
+      }
+    }
+    return across;
+  }
+
   /** Other copper to keep clear of (a teardrop): its shape, net and layer. */
   public record Shape(Geometry shape, int net, int layer) {}
 
@@ -317,7 +379,7 @@ public final class Fanout {
               ? anchors.get(layer).get(pad.padId)
               : pad.centre();
       // (a stub wider than its pad carries no more than the pad does, and may not get away from it)
-      final double cap = new MinimumDiameter(pad.shape).getLength();
+      final double cap = stubCap(board, pad); // (T121: and no wider than the stub or end on the pad beside it leaves room for)
       double half =
           rules.cappedIn(pad.netId, layer, local ? rules.maskAt(start[0], start[1], layer) : 0L, cap)
               / 2.0;
