@@ -1126,7 +1126,11 @@ whose plane can still be reached by a via beside it does not count, nor does a p
 each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of `pairs.leaveWays`.
 Where that room costs a pair its way, it is given back, and the pad's own connection is laid together with the pairs
 instead: that asks for one way out, not for room on all sides. When the pairs are tidied up afterwards, a laying that
-shuts such a pad in is refused as well. Where no pad is shut in, the laying stays as it was. `-Dwe.pairs.leaveWide=false` turns it off.
+shuts such a pad in is refused as well. Where no pad is shut in, the laying stays as it was.
+
+Each round lays all pairs again, which takes its time. Two rounds in a row that bring nothing are therefore the end of it, and where
+the first laying already left a pair out there are none at all: there is no room to give, and the run ends after the pairs
+anyway unless it is told to go on. `-Dwe.pairs.leaveWide=false` turns it off.
 
 <a id="we-boneoffmiddle"></a>**`boneOffMiddle` (on since 2026-12-19): a via a little beside the middle of
 its gap.** A ball deep in a ball grid gets its via in the middle of one of the four gaps round it, where it is as far
@@ -1237,7 +1241,8 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
 - **`viaRoom`**: the whole of that correction. For each corner of the triangle the search works out what the gate
   from the via to that corner will carry and what it will hold, as the commit does when the via is there. What it
   carries: neighbours of one net count once, as the widest of them; a wire of the via's own net beside the via, or of
-  the net of a via at the corner beside that one, counts nothing; a wide wire counts as wide as it is. What it holds:
+  the net of a via at the corner beside that one, counts nothing but for what of a wide one does not fit in the via's own
+  keep-off; a wide wire counts as wide as it is. What it holds:
   the way to the corner, or to the copper the corner belongs to where that is nearer, less the keep-off of both vias,
   in wires as the local rules at that place count them. Asked in the middle of two boards' routing, one point in 3000,
   with the via made there and its gates looked at: 12 721 points offered, none over; 3998 refused rightly, 12 refused that
