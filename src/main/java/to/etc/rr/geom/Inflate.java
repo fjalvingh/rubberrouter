@@ -327,7 +327,11 @@ public final class Inflate {
       }
     }
     if (polys.isEmpty()) {
-      throw new IllegalArgumentException("board has no routable free space");
+      // (the board's own doing, not a fault: a rule area that forbids tracks over the whole board, say)
+      throw new to.etc.rr.board.BadInput(
+          "layer " + board.layers.get(layer) + " has no room for a trace anywhere: what stands on it (a keepout or rule area over"
+              + " the whole board, or its copper) leaves nothing free. If the keepouts are not meant for the routing,"
+              + " --ignore-keepouts routes as if they were not there");
     }
     free = Geo.ofPolygons(polys);
 
