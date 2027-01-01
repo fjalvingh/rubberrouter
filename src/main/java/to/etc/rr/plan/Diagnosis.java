@@ -227,6 +227,9 @@ public final class Diagnosis {
         // (T117: the pad the check measured against. The nearest pad to the place is the trace's own where it
         // leaves one: "with pad U3-3" for a trace of U3-3 that came too near U3-2.)
         with.add(who.named(v.pad));
+      } else if (with.isEmpty() && v.obstacle != null) {
+        // (copper that is no pad, a hole or an area: not the pad nearest the place, which may be the trace's own)
+        with.add(new Blocker(Kind.COPPER, 0, v.obstacle.wired ? v.obstacle.netId : -1, ""));
       } else if (with.isEmpty() && v.at != null && v.layer >= 0 && v.layer < ctx.layers.size()) {
         Blocker b = who.near(ctx.layers.get(v.layer), v.at[0], v.at[1]); // (the copper it came too near)
         if (b != null) {

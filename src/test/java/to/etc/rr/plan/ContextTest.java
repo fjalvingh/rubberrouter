@@ -1094,6 +1094,13 @@ class ContextTest {
     ctx.broke.put(w, pad);
     Diagnosis.Open named = Diagnosis.connections(ctx).stream().filter(o -> o.wire() == w).findFirst().orElseThrow();
     assertEquals(List.of(new Diagnosis.Blocker(Diagnosis.Kind.PAD, far.padId, far.netId, far.name)), named.blockers());
+    // and too near copper that is no pad (an area, a hole): that, not the pad nearest the place
+    to.etc.rr.realize.Drc.Violation area =
+        new to.etc.rr.realize.Drc.Violation("clearance", new int[] {w}, 0.15, 0.2, new double[] {3.5, -2.25}, 0);
+    area.obstacle = new to.etc.rr.board.Obstacle(to.etc.rr.geom.Geo.polygon(List.of(new double[] {3, -3}, new double[] {4, -3}, new double[] {4, -2.5})), -1, java.util.Set.of(0));
+    ctx.broke.put(w, area);
+    named = Diagnosis.connections(ctx).stream().filter(o -> o.wire() == w).findFirst().orElseThrow();
+    assertEquals(List.of(new Diagnosis.Blocker(Diagnosis.Kind.COPPER, 0, -1, "")), named.blockers());
   }
 
   /**
