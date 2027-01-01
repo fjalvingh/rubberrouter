@@ -47,6 +47,30 @@ class PlanesTest {
     return got.get(0);
   }
 
+  /**
+   * T114: an area that keeps the fill out cuts the pour as the CAD tool fills it, in the count the
+   * routing goes by too, not only in the strict one: across the whole pour it parts the pads, and
+   * one that stops halfway does not.
+   */
+  @Test
+  void anAreaThatKeepsTheFillOutCutsItsPadsApart() {
+    Board b = board(null);
+    b.noFill.add(new Pour(-1, 0, Geo.box(14, 0, 16, 20)));
+    Planes.Count cut = count(b);
+    assertEquals(2, cut.groups());
+    assertEquals(1, cut.open());
+    assertEquals(2, (int) cut.pieces().get(0));
+
+    Board half = board(null);
+    half.noFill.add(new Pour(-1, 0, Geo.box(14, 0, 16, 10)));
+    assertEquals(1, count(half).groups());
+
+    // (an area on another layer keeps nothing out of this one)
+    Board other = board(null);
+    other.noFill.add(new Pour(-1, 1, Geo.box(14, 0, 16, 20)));
+    assertEquals(1, count(other).groups());
+  }
+
   /** A trace across the whole pour cuts it in two; one that stops halfway does not. */
   @Test
   void aTraceAcrossThePourCutsItsPadsApart() {
