@@ -154,6 +154,12 @@ public final class Kicad {
     /** The hole as a shape, if it has one. */
     public Geometry hole;
 
+    /**
+     * A slot with plating, of a pad without a net, that reaches past the pad's copper ({@link #SLOT_BARE}): the hole
+     * is kept clear of on every layer, as one without plating is.
+     */
+    public boolean slotBare;
+
     /** A custom pad's copper, as placed and as placed mirrored (see {@link #apply}). */
     public List<Polygon> outlines = List.of();
 
@@ -1133,6 +1139,27 @@ public final class Kicad {
                     Math.min(w, h) / 2.0 * AROUND,
                     ARC_STEPS / 4)
                 : Geo.buffer(Geo.point(0, 0), w / 2.0 * AROUND, ARC_STEPS / 4);
+        if (SLOT_BARE && oval && Math.abs(w - h) > 1e-9 && size.size() == 2 && netless(item)) {
+          // (the pad's copper about the hole, both before they are turned)
+          List<Double> off = numbers(child(drill, "offset"), 2);
+          double[] c = {at(off, 0), at(off, 1)};
+          double cw = size.get(0);
+          double ch = size.get(1);
+          Object shape = item.size() > 3 ? item.get(3) : "rect";
+          Geometry copper =
+              "custom".equals(shape)
+                  ? null
+                  : "circle".equals(shape) || ("oval".equals(shape) && Math.abs(cw - ch) < 1e-9)
+                      ? Geo.buffer(Geo.point(c[0], c[1]), cw / 2.0)
+                      : "oval".equals(shape)
+                          ? Geo.buffer(
+                              cw >= ch
+                                  ? Geo.line(new double[] {c[0] - (cw - ch) / 2.0, c[1]}, new double[] {c[0] + (cw - ch) / 2.0, c[1]})
+                                  : Geo.line(new double[] {c[0], c[1] - (ch - cw) / 2.0}, new double[] {c[0], c[1] + (ch - cw) / 2.0}),
+                              Math.min(cw, ch) / 2.0)
+                          : Geo.box(c[0] - cw / 2.0, c[1] - ch / 2.0, c[0] + cw / 2.0, c[1] + ch / 2.0);
+          pad.slotBare = copper != null && !Geo.buffer(copper, 0.01).contains(hole);
+        }
         // (the pad's angle in the file includes its part's)
         pad.hole = Geo.translate(Geo.affinityRotate(hole, turn), hxy[0], hxy[1]);
       }
@@ -1945,7 +1972,7 @@ public final class Kicad {
         }
       }
       Set<Integer> bare = new TreeSet<>(every);
-      if (kp.plated) {
+      if (kp.plated && !kp.slotBare) {
         bare.removeAll(has);
       }
       if (!bare.isEmpty()) {
@@ -2443,6 +2470,24 @@ public final class Kicad {
       out.add(n);
     }
     return String.join(", ", out);
+  }
+
+  /**
+   * T123, on ({@code -Dwe.slotBare=false} off): a slot with plating that is longer than its pad's copper, on a pad
+   * without a net (a switch's mounting slot drawn as a plated pad smaller than its hole), is kept clear of as a hole
+   * is. A pad's hole was kept clear of through its pad, by what the ring lacks of the hole clearance, which goes by
+   * the slot's smaller side: a track passed the slot's ends at 0.05 mm where 0.2 is asked.
+   */
+  static final boolean SLOT_BARE = !"false".equals(System.getProperty("we.slotBare"));
+
+  /** Whether a pad of the board file has no net. */
+  private static boolean netless(List<Object> item) {
+    List<Object> net = child(item, "net");
+    if (net == null || net.size() < 2) {
+      return true;
+    }
+    String last = Dsn.str(net.get(net.size() - 1));
+    return last.isEmpty() || (net.size() == 2 && last.equals("0"));
   }
 
   /** The constraint of a distance between a hole and other copper whatever the nets. */

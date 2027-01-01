@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.slotBare`](../pads/index.md#we-slotbare) | on | default | A plated slot longer than its pad's copper, on a pad without a net, is kept clear of as a hole is, along all its length. |
 | [`we.viaOffPads`](../routing/index.md#we-viaoffpads) | on | default | A custom rule's distance between a via's hole and a pad whatever their nets (`physical_hole_clearance`) is kept: those pads keep every via off. |
 | [`we.edgeArcs`](../pads/index.md#we-edgearcs) | on | default | A round cut-out or notch of the board's edge is the circle or arc of the board file itself, not the DSN's straight pieces, which lie in the cut. |
 | [`we.customHeld`](../pads/index.md#we-customheld) | on | default | A custom pad whose DSN shape falls short of its copper (round corners written as two straight pieces) takes the board file's own shape. |
