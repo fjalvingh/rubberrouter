@@ -84,7 +84,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** it was counted as needing no room there, also on its other side; a via was then put in where the trace had no way left, and the trace was dropped at the end (the mainboard's SD_3V3 at C1603).
 - **Now:** mended, branch `t110-ownvia`, with a test; the suite passes. A real defect.
-- **Next:** five mainboards (`chatelet:rr-t110/runs/five`), beside T106 with T108; then into `main`. The bench: one board of twelve changes, three vias and one starved thermal fewer.
+- **Next:** into `main`, with T106, T108 and T109. Five mainboards show no difference; the bench changes on one board, for the better.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 04:10.
 
 ### T106. A gap counted full for a trace that ends at its edge
