@@ -14,12 +14,12 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
 
 ## Where to go on (2027-01-01, 09:45)
 
-`main` is c29562e, pushed: T92 and T103 are the default (merged after the whole check, the user's word). After it, local: the reviewer's R7 (6c2c296) and the notes of 09:45. The user's six answers of this morning: `decisions.md`, 2027-01-01.
+`main` is c29562e on GitHub: T92 and T103 are the default (merged after the whole check, the user's word). After it, local, **not pushed** (a push needs the user's word): the reviewer's R7 (6c2c296), the notes, and T107's mend (ef053ec). The user's six answers of this morning: `decisions.md`, 2027-01-01.
 
 1. **Runs: T111 and T113 on five whole mainboards**, `chatelet:rr-t111/runs/five` (jar e66d553c4af24ba8, started 08:52, on its own), about 10:40; done when `END` is there, `log.txt` has a line a seed.
    Read beside `chatelet:rr-t110/runs/five` (336 open, KiCad 24; a copy in `../rr-t110/runs/five`): `python3 -I tools/open_tally.py --top 20 A.json... -- B.json...`. The mark for T113: SB15 RN801-8 > U1-M2 open in 23 of 40 variants before (`rr-t101/runs/five`), to about none;
    send the count to the session `rr-helper`. Then: `main` merged into `t111-keep`, the bench's reference recorded anew (`tools/bench.sh JAR OUT --record`, seven boards change), the whole check, and **the user is asked** to take the branch into `main`.
-2. **T107's mend goes into `main` before the baseline** (the user, 2027-01-01, 09:48): `rr-helper` carries its branch `t107-sites` (0f56821 in the clone `../rr-1`) onto c29562e and checks it whole there; when it reports the check passed, merge it (`git fetch ../rr-1 t107-sites`; the notes will conflict: `todo.md`, `decisions.md`). Its own five mainboards are not run.
+2. **T107's mend (`we.planes.arraySites`, `rr-helper`'s) is in the local `main`** (ef053ec, before the baseline by the user's word; its whole check passed on 9b4a74e, `rr-t107s/runs/check-5`: 657 tests, the bench the reference's bytes). Its own five mainboards are not run.
 3. **The new baseline** (the user, 2027-01-01): five whole mainboards of `main` with T92, T103, T107's mend, T111 and T113 at its defaults, on chatelet, as soon as all are in; `rr-helper` is told when its `END` is there and where it is. If T111 and T113 do not go in: `main` without them, and `rr-helper` told at once.
 4. **T114**: the cause is found (`todo.md`; the journal, 09:40): the plain count of a plane leaves the rule areas that keep a fill out in the fill. Next the mend on a branch from `main` (`../rr-t114`). The debug lines for the count's other joins: `../rr-t111/runs/gnd3/planes-debug-more.patch`.
 5. Then **T18** (case 2: USB_DP at U9-1, a via that covers the pad's edge; +1V0 at C1507-1, open in 14 variants for 7; why the gates' room does not become connections), **T112**, **T115** (T69's next form; `we.pours.join` stays off), and T53 to T58.
