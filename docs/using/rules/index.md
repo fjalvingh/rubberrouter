@@ -25,6 +25,10 @@ From the `.kicad_pcb` and `.kicad_pro`:
   width and thermal relief; the pads that are **not to be joined by their zone**, which get a trace or a via;
 - the net classes' **differential pair** width and gap.
 
+A project file that holds no board settings at all (one written before the board was set up: only its libraries and
+sheets) gives the rules KiCad takes for a new board: 0.5 mm from copper to the edge, 0.25 mm hole clearance, a least
+track width of 0.2 mm, a least via of 0.5 mm with a 0.3 mm drill.
+
 ## Custom rules
 
 From the `.kicad_dru` the router takes the **custom design rules**. As in KiCad, the last rule that holds counts,

@@ -5,6 +5,7 @@ Copies NAME.kicad_pcb/.kicad_pro/.kicad_dru into OUT_DIR/NAME/, strips the copy,
 and, beside it, the stripped board as OUT_DIR/NAME.kicad_pcb (saved by pcbnew) with the project and the
 custom rules (NAME.kicad_pro, NAME.kicad_dru): what the router reads beside a DSN.
 The source is only read.
+The teardrops of a routed board (zones that belong to its tracks) are removed with the tracks.
 Rule areas that forbid neither tracks, vias nor pads (they only scope .kicad_dru rules) are removed
 before the export too: ExportSpecctraDSN writes every rule area as a full keepout, whatever it forbids.
 The board saved beside the DSN keeps them, for the rules that name them.
@@ -63,6 +64,11 @@ removed = []
 for t in tracks:                             # remove last, keep them referenced
     board.Remove(t)
     removed.append(t)
+# A teardrop is a zone on its track's net: left in, the export writes it as a pour of that net.
+drops = [z for z in board.Zones() if z.IsTeardropArea()]
+for z in drops:
+    board.Remove(z)
+    removed.append(z)
 # The board beside the DSN keeps the scoping rule areas: the .kicad_dru rules name them.
 pcbnew.SaveBoard(os.path.join(out, name + '.kicad_pcb'), board)
 for t in areas:
@@ -87,8 +93,8 @@ for ext in ('.kicad_pro', '.kicad_dru'):
     if os.path.exists(os.path.join(work, name + ext)):
         shutil.copy2(os.path.join(work, name + ext), os.path.join(out, name + ext))
 pads = sum(len(list(f.Pads())) for f in board.GetFootprints())
-print('%s: removed %s, kept locked %s, scoping rule areas %s; %d footprints, %d pads, %d nets, net classes %s, %d copper layers, %d zones; export %s -> %s' % (
-    name, kinds, kept, area_names, len(board.GetFootprints()), pads, board.GetNetCount(), sorted(classes),
+print('%s: removed %s and %d teardrops, kept locked %s, scoping rule areas %s; %d footprints, %d pads, %d nets, net classes %s, %d copper layers, %d zones; export %s -> %s' % (
+    name, kinds, len(drops), kept, area_names, len(board.GetFootprints()), pads, board.GetNetCount(), sorted(classes),
     board.GetCopperLayerCount(), len(list(board.Zones())), ok, dsn))
 if not ok:
     raise SystemExit('the export failed')
