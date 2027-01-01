@@ -1845,4 +1845,83 @@ class IoTest {
     assertEquals(1, back.wires().size());
     assertEquals("CLK A", back.wires().get(0).net());
   }
+
+  /**
+   * T123: nets whose name has a line break in it (a sheet whose name ends in one), written by KiCad's export as they
+   * are, without quotes. Read by their first token they were one net, and their pins were routed together. They are
+   * read apart, under the names the board file has; a class's list finds them; the session has each name on one
+   * line, and the check of the session reads it as the design's again.
+   */
+  @Test
+  void aNetNameWithALineBreakIsOneName() throws Exception {
+    String dsn =
+        """
+        (pcb broken
+          (parser (string_quote ") (host_cad "KiCad's Pcbnew"))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -10000 0 -10000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component IMG (place P1 4000 -3000 front 0) (place P2 16000 -3000 front 0)
+              (place P3 4000 -7000 front 0) (place P4 16000 -7000 front 0))
+          )
+          (library
+            (image IMG (pin SQ 1 0 0))
+            (padstack SQ (shape (polygon F.Cu 0 -200 -200 200 -200 200 200 -200 200 -200 -200)) (attach off))
+          )
+          (network
+            (net /USB2
+        /VBUS
+              (pins P1-1 P2-1)
+            )
+            (net /USB2
+        /DP
+              (pins P3-1 P4-1)
+            )
+            (class kicad_default /USB2
+        /DP
+              (circuit (use_via Via))
+              (rule (width 200) (clearance 200))
+            )
+            (class wide /USB2
+        /VBUS (rule (width 400) (clearance 200)))
+          )
+          (wiring)
+        )
+        """;
+    Path file = tmp.resolve("broken.dsn");
+    Files.writeString(file, dsn, StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(file.toString());
+    assertEquals(List.of("/USB2\n/VBUS", "/USB2\n/DP"), new ArrayList<>(design.netIds.keySet()));
+    Board board = design.board;
+    Map<String, Integer> netOf = new LinkedHashMap<>();
+    for (Pad pad : board.pads) {
+      netOf.put(pad.name, pad.netId);
+    }
+    assertEquals(netOf.get("P1-1"), netOf.get("P2-1"));
+    assertEquals(netOf.get("P3-1"), netOf.get("P4-1"));
+    assertFalse(netOf.get("P1-1").equals(netOf.get("P3-1")), "two nets, not one");
+    assertEquals(0.4, board.rules.width(design.netIds.get("/USB2\n/VBUS")), 1e-9); // (its class found it)
+    assertEquals(0.2, board.rules.width(design.netIds.get("/USB2\n/DP")), 1e-9);
+    to.etc.rr.RoutingResult result = to.etc.rr.Router.routeBoard(board);
+    assertEquals(0, result.unrouted.size());
+    Path ses = tmp.resolve("broken.ses");
+    Ses.writeSes(design, result, ses.toString(), false);
+    String text = Files.readString(ses);
+    assertTrue(text.contains("(net \"/USB2\\n/VBUS\"") && text.contains("(net \"/USB2\\n/DP\""), text);
+    assertFalse(text.contains("/USB2\n/"), "no name over two lines: KiCad refuses such a session");
+    Check.Measured measured = Check.measure(design, ses.toString());
+    assertTrue(measured.ok(), measured::toString);
+    Set<String> nets = new TreeSet<>();
+    for (Check.Wire w : Check.named(Check.readSession(ses.toString()), design).wires()) {
+      nets.add(w.net());
+    }
+    assertEquals(Set.of("/USB2\n/VBUS", "/USB2\n/DP"), nets);
+    assertEquals("/USB2\\n/DP", Ses.oneLine("/USB2\n/DP"));
+    assertEquals("plain", Ses.oneLine("plain"));
+  }
 }

@@ -358,7 +358,7 @@ public final class Ses {
     nets.addAll(viasByNet.keySet());
     for (int net : nets) {
       String width = w(board.rules.drawn(net), factor);
-      out.add("      (net " + q(quote, names.getOrDefault(net, "N" + net)));
+      out.add("      (net " + q(quote, oneLine(names.getOrDefault(net, "N" + net))));
       List<Integer> wires = new ArrayList<>(byNet.getOrDefault(net, List.of()));
       wires.sort(null);
       for (int wire : wires) {
@@ -489,6 +489,16 @@ public final class Ses {
    * Always quoted, as KiCad and Freerouting write them: references and net names may contain '-',
    * which is the pin separator when bare.
    */
+  /**
+   * T123: a name on one line. A net's name may hold a line break (a sheet's name that ends in one); written as it is,
+   * inside quotes or bare, KiCad refuses the whole session. The break is written as the two characters backslash and n,
+   * which KiCad reads (it then finds no net of that name, and gives the track the net of the pad it touches, or none);
+   * {@link Check} reads it back as the break.
+   */
+  public static String oneLine(String name) {
+    return name.indexOf('\n') < 0 ? name : name.replace("\n", "\\n");
+  }
+
   private static String q(char quote, String name) {
     return quote + name.replace(String.valueOf(quote), "") + quote;
   }

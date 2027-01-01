@@ -620,9 +620,68 @@ public final class Dsn {
     return new RuleOf(width, clearance);
   }
 
+  /**
+   * T123: a net's name with a line break in it, put together again. KiCad lets a sheet's name end in a line break, the
+   * nets of that sheet are then called {@code /USB2<break>/VBUS}, and its export writes such a name as it is, without
+   * quotes: two tokens. Read as its first token, every net of that sheet was one net ({@code /USB2}), and their pins
+   * were routed together: a short. A name is one token by the file's own rules, so where a {@code net} or a {@code
+   * plane} has more than one before its first list (a number apart: a net's number) they are one name, joined by the
+   * line break KiCad's own board file has in it; a class's list of nets is read with those names known.
+   */
+  static void brokenNames(List<Object> root) {
+    java.util.Set<String> broken = new java.util.LinkedHashSet<>();
+    joinNames(root, broken);
+    if (broken.isEmpty()) {
+      return;
+    }
+    List<Object> network = child(root, "network");
+    if (network == null) {
+      return;
+    }
+    for (List<Object> cls : children(network, "class")) {
+      for (int i = 2; i < cls.size() && cls.get(i) instanceof String; i++) {
+        StringBuilder name = new StringBuilder((String) cls.get(i));
+        for (int k = i + 1; k < cls.size() && k <= i + 4 && cls.get(k) instanceof String next; k++) {
+          name.append('\n').append(next);
+          if (broken.contains(name.toString())) {
+            cls.set(i, name.toString());
+            cls.subList(i + 1, k + 1).clear();
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  private static void joinNames(List<Object> list, java.util.Set<String> broken) {
+    if (list.size() > 2 && list.get(0) instanceof String head && (head.equals("net") || head.equals("plane"))) {
+      int end = 1; // (a bare number after the name is the net's number, which some writers give)
+      while (end < list.size() && list.get(end) instanceof String t && (end == 1 || !t.matches("-?\\d+"))) {
+        end++;
+      }
+      if (end > 2) {
+        StringBuilder name = new StringBuilder();
+        for (int i = 1; i < end; i++) {
+          name.append(i > 1 ? "\n" : "").append((String) list.get(i));
+        }
+        list.set(1, name.toString());
+        list.subList(2, end).clear();
+        broken.add(name.toString());
+      }
+    }
+    for (Object o : list) {
+      if (o instanceof List<?> sub) {
+        @SuppressWarnings("unchecked")
+        List<Object> l = (List<Object>) sub;
+        joinNames(l, broken);
+      }
+    }
+  }
+
   private static Design read(String path, List<String> layers, boolean held, boolean flat) throws IOException {
     String text = Dsn.readText(Path.of(path));
     List<Object> root = parseSpecctra(text);
+    brokenNames(root);
     if (!str(root.get(0)).toLowerCase(java.util.Locale.ROOT).equals("pcb")) {
       throw new IllegalArgumentException("not a Specctra DSN file");
     }

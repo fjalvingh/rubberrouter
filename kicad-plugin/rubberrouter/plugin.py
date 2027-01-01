@@ -375,6 +375,21 @@ def set_drills(board, ses):
                 t.SetDrill(pcbnew.FromMM(drill))
 
 
+def name_broken_nets(board, ses):
+    """Gives the copper of the nets with a line break in their name its net, which the import could not
+    (`core.broken_net_points`); returns how many tracks and vias."""
+    points = core.broken_net_points(ses, [str(n) for n in board.GetNetsByName().keys()])
+    n = 0
+    if points:
+        for t in board.GetTracks():
+            if not str(t.GetNetname()):
+                net = core.net_at(points, [(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)])
+                if net is not None:
+                    t.SetNet(board.FindNet(net))
+                    n += 1
+    return n
+
+
 def move_parts(board, places):
     """Moves the parts to where the router put them; returns how many. A locked one is never moved."""
     parts = {str(f.GetReference()): f for f in board.GetFootprints() if not f.IsLocked()}
@@ -519,6 +534,7 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             wx.MessageBox("The traces could not be imported from " + ses, "RubberRouter", wx.ICON_ERROR, parent)
             return
         set_drills(board, ses)
+        name_broken_nets(board, ses)
         if s["teardrops"] == "kicad":
             teardrops_on(board)
             wx.CallLater(200, fill_all_zones, parent)  # (KiCad's own command, once this one has ended)

@@ -134,6 +134,19 @@ class Files(unittest.TestCase):
         self.assertEqual(0.3, core.drill_at(drills, -0.005, -0.004))
         self.assertIsNone(core.drill_at(drills, 153.95, 165.9734))
 
+    def test_the_copper_of_a_net_with_a_line_break_in_its_name_is_found_by_place(self):
+        ses = self.path("n.ses", '(session "b"\n (routes\n  (resolution um 10)\n  (library_out)\n  (network_out\n'
+                        '   (net "/USB2\\n/VBUS"\n    (wire (path F.Cu 1270 100 -100 20000 -100 20000 -5000))\n'
+                        '    (via "Via[0-3]_500:200_um" 20000 -5000))\n'
+                        '   (net "/USB2\\n/DP"\n    (wire (qarc F.Cu 1270 100 -9000 300 -9100 200 -9000)))\n'
+                        '   (net "GND"\n    (wire (path F.Cu 1270 100 -19000 20000 -19000))))))\n')
+        points = core.broken_net_points(ses, ["GND", "/USB2\n/VBUS", "/USB2\n/DP"])
+        self.assertEqual("/USB2\n/VBUS", core.net_at(points, [(5, 5), (2000000, 10000)]))
+        self.assertEqual("/USB2\n/VBUS", core.net_at(points, [(2000001, 500000)]))  # (its via, a nm off)
+        self.assertEqual("/USB2\n/DP", core.net_at(points, [(10000, 900000)]))
+        self.assertIsNone(core.net_at(points, [(10000, 1900000), (2000000, 1900000)]))  # (GND's: named by the import)
+        self.assertEqual({}, core.broken_net_points(ses, ["GND", "A"]))
+
     def test_the_notes_of_a_new_routing_start_undone(self):
         board = self.path("b.kicad_pcb")
         routed = self.path("n.json", json.dumps({"notes": [{"id": "x", "kind": "open", "title": "é"}], "done": {"x": {}}}))

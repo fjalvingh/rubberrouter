@@ -328,6 +328,39 @@ def via_drills(ses):
     return out
 
 
+def broken_net_points(ses, names):
+    """Where the copper of the nets with a line break in their name lies: {(x, y) in nm of the board: the net's name},
+    for every point of their wires and vias in the session. A sheet whose name ends in a line break gives its nets
+    such names; the session has the break as backslash and n (KiCad refuses a name over two lines), KiCad's import
+    finds no net of that name and leaves the copper without one. `names` are the board's net names."""
+    broken = {n.replace("\n", "\\n"): n for n in names if "\n" in n}
+    if not broken:
+        return {}
+    with open(ses, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    res = re.search(r"\(routes\s*\(resolution\s+(\w+)\s+(\d+)\)", text)
+    nm = {"um": 1000.0, "mm": 1e6, "mil": 25400.0, "inch": 2.54e7}[res.group(1).lower()] / float(res.group(2))
+    out = {}
+    for m in re.finditer(r'\(net "([^"\n]*)"(.*?)(?=\n\s*\(net |\Z)', text, re.S):
+        if m.group(1) not in broken:
+            continue
+        for w in re.finditer(r"\((?:path|qarc) \S+ \S+((?:\s+-?[\d.]+)+)\)|\(via \S+\s+(-?[\d.]+) (-?[\d.]+)\)", m.group(2)):
+            v = [float(x) for x in (w.group(1).split() if w.group(1) else [w.group(2), w.group(3)])]
+            for i in range(0, len(v) - 1, 2):
+                out[(round(v[i] * nm), round(-v[i + 1] * nm))] = broken[m.group(1)]
+    return out
+
+
+def net_at(points, ends):
+    """The net whose copper has one of these ends (`broken_net_points`; nm), or None: a nm either way is the same."""
+    for x, y in ends:
+        for dx in (0, -1, 1):
+            for dy in (0, -1, 1):
+                if (x + dx, y + dy) in points:
+                    return points[(x + dx, y + dy)]
+    return None
+
+
 def drill_at(drills, x_mm, y_mm):
     """The drill of the via at that place of the board (`via_drills`), or None: a um either way is the same place."""
     x, y = round(x_mm * 1000), round(y_mm * 1000)
