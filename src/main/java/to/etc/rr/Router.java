@@ -1658,6 +1658,12 @@ public final class Router {
         RoutingResult.Remark.of(topic, "info", "", List.of(), List.copyOf(parts), cut > 0 ? title.substring(0, cut) : title, line));
   }
 
+  /**
+   * On ({@code -Dwe.branches.viaEnd=false}: the earlier way): the area in which a branch stays narrow at the via it
+   * goes to reaches over the foreign copper beside that via, as the area at a pad does ({@link #endZone}).
+   */
+  static final boolean VIA_END_ZONE = !"false".equals(System.getProperty("we.branches.viaEnd"));
+
   /** What {@link #branches} gives: the board, and a connection for each pad. */
   public record Branched(Board board, List<Context.NetPair> pairs) {}
 
@@ -1671,6 +1677,11 @@ public final class Router {
    * traces run on, at the width of the net's class and no wider than the pad and the via near
    * those ({@link #ends}'s areas, where the rules have areas left). The board returned names the
    * nets as routed ({@code Board.branchNets}); the input is not changed.
+   *
+   * <p>The area at the far end is an end's area ({@link #endZone}) at a via as at a pad: it reaches over the foreign
+   * copper beside the via too. (It was the via grown by the trace's width and no more, so a 2 mm trace came to its via
+   * at full width past the other pad of the capacitor the via stands beside, 1.185 mm from it where 1.201 is asked: on
+   * the mainboard the branch to R1401-2 of +5V was dropped for that in 5 of 40 variants, the same fault each time.)
    */
   public static Branched branches(Board board, List<Diagnosis.Open> left) {
     return branches(board, left, Set.of());
@@ -1723,7 +1734,7 @@ public final class Router {
       double width = rules.width(pad.netId);
       org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
       zones.computeIfAbsent(pad.netId, k -> new ArrayList<>()).add(endZone(board, pad, width));
-      zones.get(pad.netId).add(best.isVia ? Geo.buffer(best.shape, width) : endZone(board, best, width));
+      zones.get(pad.netId).add(best.isVia && !VIA_END_ZONE ? Geo.buffer(best.shape, width) : endZone(board, best, width));
       least.merge(pad.netId, endWidth(board, pad, Math.min(Math.min(box.getWidth(), box.getHeight()), rules.viaDiameter(pad.netId))), Math::min);
       if (!best.isVia) {
         org.locationtech.jts.geom.Envelope other = best.shape.getEnvelopeInternal();
