@@ -283,7 +283,8 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | <a id="we-t9-repsettle-row"></a>`we.t9.repSettle` | on (off with `--fast`) | default | A repair round ends with the whole settle (refine, untangle, vias planned again, rescue) in place of the plain legalise, so what the round rips is placed again where there is room before it is drawn. Default since 2026-12-16; `=false` to go back. [Explained below](#we-t9-repsettle). |
 | `we.repair.negotiate` | `adapt` | default | Which repair rounds negotiate. `adapt`: every one until a negotiation of the variant ends no better than it began, after that only a round that begins with at most two connections open. `always`: every one (as it was until 2026-12-28). `clean`: only a round that begins with nothing open. `never`: none. [Explained below](#we-repair-negotiate). |
 | `we.keepFits` | on | default | A trace whose distance to a corner leaves it no place in the gap beside it keeps the distance the rules ask in the gap itself: a net that is narrow near a pad and wide further on is then not held as wide in the gap ([below](#we-keepfits)). |
-| `we.keepEach` | off | candidate | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs ([below](#we-keepeach)). |
+| `we.keepEach` | on | default | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs ([below](#we-keepeach)). |
+| `we.keepParted` | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond ([below](#we-keepparted)). |
 | `we.capPiece` | on | default | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
 | `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
 | `we.capEmpty` | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates ([below](#we-capempty)). |
@@ -442,7 +443,21 @@ the answer. Where only the fourth trace from the corner comes near the edge, the
 were drawn 0.351 mm apart where the rules ask 0.316. Beside a ball of a grid there is no room for that: the
 second trace was drawn in a hook round the end of its own way out, too near to the first.
 
-With `keepEach` the question is asked for each trace in turn, with its own distance from the corner.
+With `keepEach` the question is asked for each trace in turn, with its own distance from the corner. And where its own
+place is known and no copper stands near it, the rules of that place hold. The first drawings of forty variants of the
+mainboard have 1561 faults for 1659. It is on since 2027-01-01; `-Dwe.keepEach=false` turns it off.
+
+### <a id="we-keepparted"></a>Two traces that part (`we.keepParted`)
+
+Two traces run side by side through a gap, and behind it each turns off to its own pad. In the gap they keep their
+distance. Past it, a trace was kept away from the point where the other reaches its pad only if it also passed a corner
+of that pad. One that turned off before it was drawn straight on, past that point. Beside ball M2 of the mainboard's FPGA
+it passed at 0.258 mm where 0.316 is asked, though there were 0.339 mm of room. The repair then took one of the two out, and
+the connection to M2 stayed open in 23 of forty variants.
+
+With `keepParted` a drawn trace that passes such a point too near is drawn again, kept away from it. If that brings it no
+farther from the point, or costs it a detour, the first drawing stays. In sixteen first drawings of the mainboard the
+fault at M2 went from seven to none, and all faults from 627 to 611. It is on since 2027-01-01; `-Dwe.keepParted=false` turns it off.
 
 ### <a id="we-keepfits"></a>A net that is wide a little further on (`we.keepFits`)
 

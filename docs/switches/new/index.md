@@ -18,7 +18,8 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.keepEach`](../drawing/index.md#we-keepeach) | off | candidate | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs. |
+| [`we.keepEach`](../drawing/index.md#we-keepeach) | on | default | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs. |
+| [`we.keepParted`](../drawing/index.md#we-keepparted) | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond. |
 | [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
 
 ## 2026-12-31

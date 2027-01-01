@@ -1105,6 +1105,14 @@ public final class Relax {
 
     record Guard(int other, double px, double py) {}
 
+    /**
+     * T113 (on; {@code -Dwe.keepParted=false} off): a trace keeps its spacing from the point where a neighbour leaves its pad just
+     * beyond the last gate the two share, also where it passes no corner of that pad ({@link #leaving} hangs the point on those).
+     * The mainboard's ball M2 (2027-01-01): SB14 turns off to M1 and SB15 to M2 behind one gate, and SB14 passed SB15's point at
+     * 0.258 mm for 0.316.
+     */
+    static boolean KEEP_PARTED = !"false".equals(System.getProperty("we.keepParted")); // (not final: a test sets it)
+
     record Turned(double turn, Disc disc) {}
 
     static final Comparator<Turned> TURNED_ORDER =
@@ -1358,6 +1366,122 @@ public final class Relax {
         }
       }
       return near;
+    }
+
+    /** The distance from point p to a line. */
+    private static double distance(List<double[]> line, double[] p) {
+      double best = Double.POSITIVE_INFINITY;
+      for (int i = 0; i + 1 < line.size(); i++) {
+        double[] a = line.get(i);
+        double[] b = line.get(i + 1);
+        double dx = b[0] - a[0];
+        double dy = b[1] - a[1];
+        double l2 = dx * dx + dy * dy;
+        double t = l2 == 0.0 ? 0.0 : Math.max(0.0, Math.min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+        best = Math.min(best, Geo.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]));
+      }
+      return best;
+    }
+
+    private static double length(List<double[]> line) {
+      double sum = 0.0;
+      for (int i = 0; i + 1 < line.size(); i++) {
+        sum += Geo.hypot(line.get(i + 1)[0] - line.get(i)[0], line.get(i + 1)[1] - line.get(i)[1]);
+      }
+      return sum;
+    }
+
+    /**
+     * {@link #KEEP_PARTED}: the traces that come too near to where a neighbour leaves its pad just beyond the last gate they
+     * share are pulled again with a disc at that point. {@code with}: the discs of the traces that have more than their sleeve.
+     */
+    private void keepParted(Map<Integer, List<Disc>> with) {
+      Map<Integer, List<Disc>> todo = new LinkedHashMap<>();
+      Map<Integer, List<Guard>> why = new HashMap<>();
+      for (var entry : where.entrySet()) {
+        int other = entry.getKey();
+        List<Step> path = state.wirePath.get(other);
+        int n = path.size();
+        for (int end = 0; end < 2; end++) {
+          double[] p = point(path.get(end == 0 ? 0 : n - 1).edge(), entry.getValue()[end]);
+          Set<Integer> seen = new HashSet<>();
+          for (int j = 1; j < n - 1; j++) {
+            int i = end == 0 ? j : n - 1 - j;
+            int g = path.get(i).edge();
+            if (Geo.hypot(pmap.edgeMid[2 * g] - p[0], pmap.edgeMid[2 * g + 1] - p[1]) > 4.0 * d + pmap.edgeLen[g] / 2.0) {
+              break;
+            }
+            int beyond = end == 0 ? path.get(i).tri() : path.get(i + 1).tri(); // (the triangle on the pad's side of the gate)
+            IntList gate = order.get(g);
+            int k = gate.index(other);
+            for (int side = -1; side <= 1; side += 2) {
+              if (k + side < 0 || k + side >= gate.size()) {
+                continue;
+              }
+              int w = gate.get(k + side);
+              if (!seen.add(w) || w == other || wireNet.get(w).equals(wireNet.get(other)) || lines.get(w) == null) {
+                continue;
+              }
+              double room = spacing(other, w, view == null ? null : board.rules.locals.placeWithin(p[0], p[1], d, pmap.layer));
+              if (distance(lines.get(w), p) >= room - 1e-4) {
+                continue;
+              }
+              List<Step> own = state.wirePath.get(w);
+              int at = -1;
+              for (int q = 1; q < own.size() - 1; q++) {
+                at = own.get(q).edge() == g ? q : at;
+              }
+              if (at < 0) {
+                continue;
+              }
+              int t = own.get(at).tri();
+              double hx = pmap.edgeMid[2 * g] - pmap.triCen[2 * t];
+              double hy = pmap.edgeMid[2 * g + 1] - pmap.triCen[2 * t + 1];
+              int u = pmap.edgeV[2 * g];
+              boolean uLeft = hx * (pmap.vy[u] - pmap.edgeMid[2 * g + 1]) - hy * (pmap.vx[u] - pmap.edgeMid[2 * g]) > 0;
+              boolean left = (side > 0) == uLeft; // (w stands after the other on the gate: the other is on u's side)
+              boolean onward = t != beyond;
+              List<Disc> discs = todo.containsKey(w) ? todo.get(w) : new ArrayList<>(with.getOrDefault(w, sleeves.get(w)));
+              Map<Integer, Integer> stepOf = new HashMap<>();
+              for (int q = 0; q < own.size(); q++) {
+                stepOf.putIfAbsent(own.get(q).edge(), q);
+              }
+              int to = 2;
+              for (int q = 2; q < discs.size() - 2; q++) {
+                Integer step = stepOf.get(discs.get(q).e()); // (none for a disc of the repair)
+                if (step != null && (onward ? step <= at : step < at)) {
+                  to = q + 1;
+                }
+              }
+              Disc by = discs.get(to - 1);
+              discs.add(to, new Disc(p[0], p[1], room, left, -1, g, gate.index(w), Math.PI, by.place()));
+              todo.put(w, discs);
+              why.computeIfAbsent(w, z -> new ArrayList<>()).add(new Guard(other, p[0], p[1]));
+            }
+          }
+        }
+      }
+      if (todo.isEmpty()) {
+        return;
+      }
+      Map<Integer, Pulled> was = new HashMap<>();
+      for (int w : todo.keySet()) {
+        was.put(w, new Pulled(lines.get(w), where.get(w), touch.get(w)));
+      }
+      pull(todo, false);
+      for (int w : todo.keySet()) {
+        Pulled had = was.get(w);
+        boolean better = length(lines.get(w)) < length(had.line()) + 2.0 * d;
+        for (Guard g : why.get(w)) {
+          double[] p = {g.px(), g.py()};
+          better &= distance(lines.get(w), p) > distance(had.line(), p);
+        }
+        if (!better) { // (no room there, or the string wound round the point)
+          lines.put(w, had.line());
+          where.put(w, had.where());
+          touch.put(w, had.touch());
+        }
+      }
     }
 
     /**
@@ -1869,6 +1993,10 @@ public final class Relax {
           last.put(w, g != null ? g : sleeves.get(w));
         }
         pull(last, true);
+        again = last;
+      }
+      if (KEEP_PARTED) {
+        keepParted(again);
       }
 
       if (report != null) {
@@ -3067,7 +3195,7 @@ public final class Relax {
    * T111 ({@code -Dwe.keepEach}; off): what each wire keeps from a corner goes by the rules within its own distance of it,
    * not within that of the farthest wire of the gap, and what two wires keep from each other by where they run themselves.
    */
-  static final boolean KEEP_EACH = Boolean.getBoolean("we.keepEach");
+  static final boolean KEEP_EACH = !"false".equals(System.getProperty("we.keepEach"));
 
   /**
    * mm: by how much what is kept must be more than there is room for before {@link #KEEP_FITS} gives way. Less than
