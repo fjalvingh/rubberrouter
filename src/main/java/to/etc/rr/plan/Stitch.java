@@ -389,7 +389,7 @@ public final class Stitch {
   private static boolean inCopper(
       Map<Integer, Geometry> copper, List<Geometry> planes, Geometry centres, Geometry margin, double x, double y, double r, double drill) {
     Point pt = Geo.point(x, y);
-    if (!centres.contains(pt)) {
+    if (!Room.in(centres, pt)) {
       return false;
     }
     Geometry hole = Pad.circlePolygon(x, y, drill / 2.0 + INSIDE);

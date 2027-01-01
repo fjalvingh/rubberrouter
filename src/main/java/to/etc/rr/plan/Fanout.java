@@ -502,7 +502,7 @@ public final class Fanout {
             // (inside a plane on a layer the pad has no copper on: a via into its own layer's plane
             // joins nothing)
             Point pt = Geo.point(x, y);
-            if (!insideVia.contains(pt)) {
+            if (!Room.in(insideVia, pt)) {
               return false;
             }
             boolean inPlane = false;
@@ -633,7 +633,7 @@ public final class Fanout {
           }
           Set<Diagnosis.Blocker> by = new LinkedHashSet<>();
           Geometry disc = Pad.circlePolygon(x, y, r);
-          if (!insideVia.contains(pt)) {
+          if (!Room.in(insideVia, pt)) {
             Geometry inEdgeVia = inEdgeVias.computeIfAbsent(r, k -> Geo.buffer(board.outline, -(edge + k)));
             by.add(inEdgeVia.contains(pt) ? new Diagnosis.Blocker(Diagnosis.Kind.COPPER, -1, -1, "") : theEdge);
           } else if (marginF != null && disc.intersects(marginF)) {
