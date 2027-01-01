@@ -237,6 +237,40 @@ class IoTest {
     assertTrue(planes.planeTraceKeepouts.get(0).tracesOnly);
   }
 
+  /**
+   * T119: a pad's polygon is grown where the file's points fall short of an arc, and nowhere else. An oval (a path) is
+   * rounded by the reader, outside the true copper already; a rounded rectangle's straight sides are where the file has
+   * them. Grown all round, a pad 0.2 mm wide at a pitch of 0.4 left no way out under rules of 0.2 and 0.2.
+   */
+  @Test
+  void aRoundedPadKeepsItsStraightSides() throws Exception {
+    String oval =
+        KICAD_STYLE.replace(
+            "(padstack Rect[T]Pad_1000x1300_um (shape (rect F.Cu -500 -650 500 650)) (attach off))",
+            "(padstack Rect[T]Pad_1000x1300_um (shape (path F.Cu 200  0 -200  0 200)) (attach off))");
+    assertTrue(oval.contains("(path F.Cu 200"));
+    double[] o = Geo.bounds(byName(load("oval.dsn", oval).board).get("R1-1").shape);
+    assertEquals(0.2, o[2] - o[0], 1e-9);
+    assertEquals(0.6, o[3] - o[1], 1e-9);
+    String corners =
+        "-100 354.926 -97.099 369.509 -86.048 386.048 -69.509 397.099 -54.926 400 54.926 400 69.509 397.099 86.048 386.048"
+            + " 97.099 369.509 100 354.926 100 -354.926 97.099 -369.509 86.048 -386.048 69.509 -397.099 54.926 -400 -54.926 -400"
+            + " -69.509 -397.099 -86.048 -386.048 -97.099 -369.509 -100 -354.926 -100 354.926";
+    String rounded =
+        KICAD_STYLE.replace(
+            "(padstack Rect[T]Pad_1000x1300_um (shape (rect F.Cu -500 -650 500 650)) (attach off))",
+            "(padstack Rect[T]Pad_1000x1300_um (shape (polygon F.Cu 0 " + corners + ")) (attach off))");
+    Pad pad = byName(load("rounded.dsn", rounded).board).get("R1-1");
+    double[] r = Geo.bounds(pad.shape);
+    assertEquals(0.2, r[2] - r[0], 1e-9);
+    assertEquals(0.8, r[3] - r[1], 1e-9);
+    // (and its corners are held: the shape reaches beyond the file's polygon there, by the sag of a chord and 1 um)
+    Pad plain = byName(Dsn.readDsn(tmp.resolve("rounded.dsn").toString(), null, false, Pad.FLAT_ON_AXES).board).get("R1-1");
+    assertTrue(pad.shape.covers(plain.shape));
+    double more = pad.shape.getArea() - plain.shape.getArea();
+    assertTrue(more > 1e-5 && more < 1e-3, "grown by " + more); // (all round it would be 4e-3)
+  }
+
   @Test
   void dsnRoundTrip() throws Exception {
     Board board = Generators.channel(6, 8);

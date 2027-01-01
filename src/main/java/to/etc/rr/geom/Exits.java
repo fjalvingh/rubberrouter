@@ -394,6 +394,9 @@ public final class Exits {
     return out;
   }
 
+  /** T119: a way out of a pad is held to the rule as the map is ({@code Rules.mapShift}); on, {@code -Dwe.atRule.exits=false} the earlier way. */
+  static final boolean AT_RULE_EXITS = !"false".equals(System.getProperty("we.atRule.exits"));
+
   /** T18 experiment ({@code -Dwe.exitEdge}): the exit windows keep the board edge too. */
   static final boolean EXIT_EDGE = Boolean.getBoolean("we.exitEdge");
 
@@ -452,6 +455,10 @@ public final class Exits {
       maxHalf = Math.max(maxHalf, half[n]);
     }
     double reachAll = Math.max(maxAsks, rules.widestAny()) + maxHalf;
+    // (T119: a way out that keeps exactly the rule is one: the map's copper is grown by the rule less a little (Rules.AT_RULE),
+    // and the stub is held to the same, not to the rule and the margin, which shut every pad of a part whose pitch is
+    // exactly a trace and two clearances)
+    double atRule = AT_RULE_EXITS ? rules.mapShift() : 0.0;
     Geometry edge = board.outline.getBoundary(); // (the edge and its cutouts)
     boolean[] legal = new boolean[edges.size() * SAMPLES];
     java.util.Arrays.fill(legal, true);
@@ -502,7 +509,7 @@ public final class Exits {
             need = Drc.need(rules, stubHere, cu.side(), cu.own());
             needs[k] = need;
           }
-          double least = need + halfHere - SLACK;
+          double least = need + halfHere - SLACK - atRule;
           if (Spatial.nearer(line, cu.shape(), least) && (least <= reachAll || line.isWithinDistance(cu.shape(), reachAll))) {
             legal[i] = false;
             if (pad.facing != null && Boolean.getBoolean("we.pairs.debug")) {
