@@ -109,6 +109,61 @@ public final class Dsn {
   }
 
   /**
+   * T118 ({@code -Dwe.outerPower=false} goes back): an outer layer the design types as power that carries surface-mount pads is
+   * routed as a signal layer. Such a pad can be reached on its own layer only, so with no trace there its connections stay
+   * open, and in KiCad the type is a label that forbids nothing: the designers of such boards routed there. A zone on the
+   * layer is then a pour among traces, as on any signal layer, and an area that keeps traces out of it counts. Inner layers
+   * typed power stay planes.
+   */
+  static final boolean OUTER_POWER = !"false".equals(System.getProperty("we.outerPower"));
+
+  static void outerPowerRouted(Board board) {
+    if (!OUTER_POWER || board.powerLayers.isEmpty()) {
+      return;
+    }
+    int last = board.layers.size() - 1;
+    Set<Integer> now = new TreeSet<>();
+    for (int outer : last > 0 ? new int[] {0, last} : new int[] {0}) {
+      if (!board.powerLayers.contains(outer)) {
+        continue;
+      }
+      for (Pad p : board.pads) {
+        if (!p.isVia && p.layers != null && p.layers.size() == 1 && p.layers.contains(outer)) {
+          now.add(outer);
+          break;
+        }
+      }
+    }
+    if (now.isEmpty()) {
+      return;
+    }
+    board.powerLayers.removeAll(now);
+    board.powerRouted.addAll(now);
+    // (the areas that keep traces out of those layers were set apart, as no trace was to be routed there)
+    List<Obstacle> apart = new ArrayList<>();
+    for (Obstacle o : board.planeTraceKeepouts) {
+      Set<Integer> routed = new TreeSet<>(o.layers);
+      routed.retainAll(now);
+      if (routed.isEmpty()) {
+        apart.add(o);
+        continue;
+      }
+      Obstacle on = new Obstacle(o.shape, -1, routed);
+      on.tracesOnly = true;
+      board.obstacles.add(on);
+      board.traceKeepouts++;
+      Set<Integer> rest = new TreeSet<>(o.layers);
+      rest.removeAll(now);
+      if (!rest.isEmpty()) {
+        Obstacle left = new Obstacle(o.shape, -1, rest);
+        left.tracesOnly = true;
+        apart.add(left);
+      }
+    }
+    board.planeTraceKeepouts = apart;
+  }
+
+  /**
    * {@link #parseSexpr} for a Specctra file (a DSN, a session): a quoted string ends at the next
    * quote, and a backslash is a character like any other. KiCad writes a value that ends in one as
    * {@code "| \"}; read as an escape, that backslash took the closing quote and the string ran on
@@ -1127,6 +1182,8 @@ public final class Dsn {
         }
       }
     }
+
+    outerPowerRouted(board);
 
     // Nets with a copper plane are connected by that plane, not by traces. Pours
     // are not modelled, so those nets are left alone. KiCad writes every zone as
