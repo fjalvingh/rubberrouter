@@ -76,7 +76,7 @@ Each is judged by runs on the old boards and the new.
 ### T115. A zone's edge that gives way to another net's trace
 
 - **What:** T69's next form. Three nets share the lane beside U10, 1.3 mm wide where they need 1.4; today they pass through the edge of EXT_IN's zone, whose fill gives way to them, and a zone made solid shuts one out. A trace of another net may enter a zone's edge at a price, as long as the zone's own pads stay joined through what is left.
-- **Now:** not begun (the user, 2027-01-01: after T114, T18 and T112).
+- **Now:** not begun (the user, 2027-01-01: after T114, T18 and T112). A small board with the other side of it (`rr-helper`, 2027-01-01): riteshsalikeripatil--esp32-iot-development-board, U1-17 and U1-19, where the zones of /VBAT and +5V are taken as copper by their outline 0.023 and 0.123 mm from the pins, so nothing leaves them (`rr-1/runs/day30/t91-t93/findings.md` H7z40, H7z48); aokblast's board the same kind.
 - **Next:** the odds and the whole cost said first; at best it wins the 8 open connections at U10. It builds on the mends of branch `t69-end`.
 - **See:** T69.
 
@@ -351,17 +351,17 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Next:** (1) the whole check with the reference recorded, what it does to the bench boards said, then the merge asked for. (2) The fan-out's stub at a pitch that is exactly the rule (`Fanout.stubOk`, `Room.clear`: kawa, techy-robot, hdd-synth by `rr-helper`): copper laid at the rule itself, or a narrower stub. (3) The other kinds of the class, each its own: an exposed pad the designer joined by a via inside it (tkey, voltera, ice40-catears, troika: **`rr-helper`'s**, as a dog-bone of the pad, after its `we.planes.inPad`), a zone of another net beside the pad taken as solid (aokblast: T115), a fine BGA's inner balls (voxsense), pads in a keepout (chipfoundry: T25). (4) sina-yeganeh's board fails the router's own check on `main`: T121.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "T119 made"; `runs/day0101/t119`; `board-collection/_findings/2027-01-01-small-boards-open/findings.md` (`causes.txt`); `runs/day0101/newboards/techy-*.log`; T88, T18.
 
-### T121. A custom rule by a footprint's membership is taken for an area
+### T121. Two ends on pads that stand nearer than two traces may come
 
-- **What:** a board's rule `clearance 0.1 mm where A or B is a member of footprint U7` holds between a pad of U7 and anything else. The router lets two tracks near U7 come closer than the class's 0.2 too (0.148): KiCad has 3 clearance errors, and the router's own measure at the end says VIOLATIONS while the run's checks passed it.
-- **Now:** found on sina-yeganeh's lora-gps-tracker (46 s a variant), `main`. Not looked into: how `Locals` reads a condition on `memberOfFootprint`.
-- **Next:** the rule read as it is written (a pair with a pad of that footprint, not a place); the board clean by KiCad; a test. A real defect: before the pairs and the gap class.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "a custom rule by footprint".
+- **What:** a board's rule lets copper come to 0.1 mm of one part's pads (`A.memberOfFootprint('U7') || B.memberOfFootprint('U7')`), where two traces keep 0.2. The rule is read rightly. The fault: each of two neighbouring pads (0.2 wide, 0.15 apart) got an end, or a stub to its plane's via, as wide as itself, and the two lay 0.148 to 0.19 from each other: 3 clearance errors by KiCad.
+- **Now:** mended on branch `t121-ends` (`../rr-t121`, b0df1d2; `we.endsBeside`, on, with a test and the documentation): the end, the fan-out's stub and the tidy step's stub are narrower than the pad by what the two lack between them, down to the board's least width. The board (sina-yeganeh's lora-gps-tracker): no clearance error by KiCad, 87 of 93 routed (5 open by KiCad for 4 with the three errors).
+- **Next:** its whole check and the merge asked for, together with T119's (one check for the set). Then the other boards with copper errors by KiCad in the router's result (the collection's list, jar e4ff6dd, not analysed; * has a `.kicad_dru`): imagestream--kicad--ap3000 370 (clearance 171, shorts 199), johnneville--sunsprout--sunsprouthub* 33 (clearance 28, width 5), maillouski--model-2-io-board-for-m2m3* 8 (width), nihcoc--perir 4, nekonaute--pogobot--pogobot-head 3, cookiemonsternz--eurorack-digi 3 and badgineer--mp2-esc 1 (hole clearance), dhruvbhatia0--bluebird--totem-trackpoint 1. Each is wrong copper until shown otherwise.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "a custom rule by footprint" and "T121 made"; `runs/day0101/t121`.
 
 ### T120. A track a hair too near an arc of the board's edge
 
 - **What:** on boards whose outline has arcs KiCad finds tracks 0.001 to 0.002 mm under the edge clearance (garden36: 22 tracks at 0.498 to 0.4991 for 0.5) where the router's own measure says 0.5009. The board file gives an arc of the edge as straight pieces, and on an arc that bends into the board they lie outside the true edge.
-- **Now:** seen, not looked into. The collection's table has the same kind on other boards (fomu 4, phaseloom 20).
+- **Now:** seen, not looked into. The collection's table has the same kind on other boards (fomu 4, phaseloom 20). At a round cut-out too (`rr-helper`: hdd-synth, a VSYS trace 0.4989 from a circle on the edge layer where 0.5 is asked, `rr-1/runs/day30/t91-t93/t107/own/jb18`).
 - **Next:** find how the edge's arcs are read (the KiCad file beside the DSN has them) and keep the edge clearance from the true arc; a small board of the collection as the test. No place in the order yet.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "the small boards, first evening"; `runs/day0101/t118/k-shnaps--garden36/kicad/drc.json`.
 
