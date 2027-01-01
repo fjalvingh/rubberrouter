@@ -63,7 +63,7 @@ Each is judged by runs on the old boards and the new.
 - **Now:** `pairs.channel` (a pair of the far row goes down between the rows and on under the near row) did not know this part: two connectors in one footprint, four rows. `we.pairs.rowsTwoByTwo` (off, branch `t103-fence`) mends that: 27 pairs, and 29 with T92's `channelVias`, which leaves 3 other connections open after a short routing for 8.
   Of the nineteen boards here no other has such a part.
   Whole runs with both (2026-12-31): 6, 6, 6 open in KiCad for 6, 7, 19, and 165 over the variants for 324. The suite with both on passes, the bench is the reference's byte for byte.
-- **Next:** the five mainboards (2027-01-01) show no gain, most of it by one draw of the laying (T109): both stay off. Looked at again once T109 is done.
+- **Next:** with T92: no difference shown on the mainboard, a clear gain on cm5io, which is measured again on the final version (`rr-t110/runs/cm5`); then to the user.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
 
 ### T108. A pair whose P and N would cross at an end
@@ -77,7 +77,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** the pairs are laid first, alone, and the laying takes no account of the ways out of the pads it passes. On the mainboard MPU_PCIE_CLK beside R50-1 left some 4 % too little room for a trace of 0.6 mm, and two connections of `/mpu/MPU_3V3` stayed open in all 40 variants. A laying is shared by all variants, so one such place costs every one.
 - **Now:** `we.pairs.leaveWide`, the default on branch `t110-ownvia`: a pad shut in (the planes' vias counted) keeps a trace's width free round it, or where that costs a pair, has its connection laid with the pairs. Finds and mends both pads known (R50-1, and J1604-104 on `main` with `rr-helper`'s `we.planes.arraySites`); a laying that shuts nothing in stays the same.
-- **Next:** into `main` with T106, T108 and T110. Seeds 1 and 4 with T92's and T103's switches decide on those two.
+- **Next:** into `main` with T106, T108 and T110. It frees R50-1 on all five mainboards on which it was shut in.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50, 04:00 and 05:00.
 
 ### T110. A wide trace beside a via of its own net
@@ -368,7 +368,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
 - **Now:** `we.pairs.channelVias` (off): both vias and their traces to the pins are placed with the end. Pairs alone, suite and bench are good.
   The whole mainboard, seed 0: J1603-13 (GND) is joined, but 13 open for 7 and per variant 173 for 127.
-- **Next:** on today's code with T103's switch, five mainboards (2027-01-01): nine of nine pairs on all, but 417 open for 309 and KiCad 28 for 15; 80 of the 108 more are one pad the laying shuts in (T109). Off until T109 is done, then again.
+- **Next:** with T109 and T103's switch the five mainboards show no difference (2027-01-01, 06:05: 331 open for 317). Six runs of cm5io on the final version, with and without the two (`rr-t110/runs/cm5`); then to the user, with T103.
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
