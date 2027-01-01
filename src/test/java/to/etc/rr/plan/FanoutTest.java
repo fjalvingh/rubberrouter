@@ -220,6 +220,72 @@ class FanoutTest {
     assertTrue(fan(lonelyPad(29)).why().isEmpty());
   }
 
+  /** The middle between four balls that {@link #underArray} puts the pad beside. */
+  static final double[] MIDDLE = {19.5, 19.5};
+
+  /**
+   * 5 x 5 balls of 0.5 mm at 1.0 mm on the front of a three-layer board, and on the back a pad of a
+   * plane net beside the middle between four of them. The net's plane is on the inner layer: a
+   * little square round that middle, and {@code more}. The via is 0.02 mm smaller than what just
+   * fits between the balls, so it may stand within a few hundredths of the middle only.
+   */
+  static Board underArray(List<Geometry> more) {
+    Rules rules = new Rules(0.2, 0.15);
+    double r = Math.sqrt(0.5) - 0.25 - rules.clearance - 0.02;
+    rules.viaDiameter = 2 * r;
+    rules.viaDrill = 0.2;
+    Board board = Board.rectangle(40, 40, rules, List.of("F.Cu", "In1.Cu", "B.Cu"));
+    to.etc.rr.board.Component u1 = new to.etc.rr.board.Component("U1");
+    for (int i = 0; i < 5; i++) {
+      for (int j = 0; j < 5; j++) {
+        int id = 100 + i * 5 + j;
+        board.pads.add(Pad.circle(id, 18.0 + i, 18.0 + j, 0.25, id, "U1-" + id, Set.of(0), false));
+        u1.pads.add(id);
+      }
+    }
+    board.components.add(u1);
+    board.pads.add(Pad.rect(0, MIDDLE[0] + 0.6, MIDDLE[1] + 0.08, 0.5, 0.5, 0, 0, "C1-1", Set.of(2)));
+    board.planeNets = new LinkedHashSet<>(Set.of(0));
+    double half = r + 0.06;
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(MIDDLE[0] - half, MIDDLE[1] - half, MIDDLE[0] + half, MIDDLE[1] + half))));
+    for (Geometry g : more) {
+      board.pours.add(new Pour(0, 1, g));
+    }
+    return board;
+  }
+
+  /**
+   * Under an area array a via fits only in the middle between four balls, within a few hundredths
+   * of a millimetre: no place tried on the rays from the pad comes that near, and the pad still gets
+   * its via, at the middle.
+   */
+  @Test
+  void aPadUnderAnArrayGetsItsViaInTheMiddleBetweenFourBalls() {
+    Board board = underArray(List.of());
+    Pad pad = board.pads.get(board.pads.size() - 1);
+    for (double[] tr : Fanout.tries(pad, board.rules.viaDiameter / 2)) {
+      assertTrue(apart(new double[] {tr[2], tr[3]}, MIDDLE) > 0.03, () -> "a ray's place at the middle: " + tr[2] + ", " + tr[3]);
+    }
+    Fanout.Result f = fan(board);
+    assertTrue(f.left().isEmpty(), () -> "left: " + f.why());
+    assertEquals(1, f.vias().size());
+    assertEquals(0.0, apart(f.vias().get(0).centre(), MIDDLE), 1e-9);
+  }
+
+  /**
+   * The same pad with its plane also outside the array, where a ray from the pad does find a place:
+   * the via stands there, as it did. The middles are for a pad the rays give no place (a middle
+   * taken wherever it is nearer put vias into the ball field that need not be there).
+   */
+  @Test
+  void aPadUnderAnArrayWithAPlaceOnARayKeepsIt() {
+    Board board = underArray(List.of(Geo.box(19.6, 16.6, 20.6, 17.6)));
+    Fanout.Result f = fan(board);
+    assertTrue(f.left().isEmpty(), () -> "left: " + f.why());
+    assertEquals(1, f.vias().size());
+    assertTrue(apart(f.vias().get(0).centre(), MIDDLE) > 1.0, () -> "at " + java.util.Arrays.toString(f.vias().get(0).centre()));
+  }
+
   /**
    * A stub's copper as the router keeps clear of it holds all of the copper the file has: the round
    * end of a 2 mm stub too (mainboard, 2026-11-22: a trace 0.1908 mm from such an end where 0.2 is

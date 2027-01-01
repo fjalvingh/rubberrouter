@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T111, T113, T114, T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T111, T113, T114, T107 (the session `rr-helper`), T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -77,6 +77,15 @@ Each is judged by runs on the old boards and the new.
 - **Now:** the cause is found. The board has rule areas that keep a fill out; the count the routing goes by leaves them out of the fill only in its strict form (`Planes.strict`). North of RB1-1 on B.Cu it has fill inside such an area, which joins two pieces KiCad keeps apart. (The reading of 09:20, a piece on F.Cu, was of another routing.)
 - **Next:** the areas taken out in the plain count too, on a branch from `main` (`../rr-t114`), with a test on a small board; then what it changes: the bench (which boards have such areas), KiCad's count against the router's on each (`tools/conn.py`), the mainboard.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:20 and 09:40; `../rr-t111/runs/gnd3` (`tools/path2.py`, `near.py`, `gap.py`, `isl2.py`).
+
+### T107. The connections that come back open
+
+- **What:** the same few connections are open at the end in many variants: a wide net's branch to a small part (/power/BUS_5V_F to R26), a way out of the BGA that ends in a pocket (SB15 at U1-M2, 23 of 40), the +1V0 capacitors under the FPGA. The session `rr-helper` has it (2026-12-31).
+- **Now:** **a fix of the fan-out is the default** (`we.planes.arraySites`, 2027-01-01): the rays from a pad miss the middle between four balls, the only place a via fits under an array, so C1507 (+1V0) had "no place". A middle is taken only for a pad the rays find no place for: the bench is as it was.
+  The pocket at M2 is the whole cause of SB15 coming back open (a trial that moved the plane via beside it: 23 of 40 to 0), and its mend is in the drawing, the router session's (T113): the neighbour's trace keeps no spacing from the point where the other leaves its pad.
+  Out (`tried.md`, 2027-01-01): a middle wherever it is nearer than the rays' place; a plane via put where it leaves every way out's exit open; a trace pushed off the point where a wide neighbour leaves its narrowing area (the case is T112); twelve repair rounds for eight; a rescue that lifts more traces; narrowing three times as far round a small part's pad.
+- **Next:** the fix is in `main` before the mainboard's new baseline is run, so that baseline has it and its five are not run apart (the user, 2027-01-01). Then C1510 (+1V0), which has no pad of its net within 4 mm: a via for it within 3 mm instead of 2, a trial of its own. Last, the narrow branch as a width of the connection's own (the user, 2026-12-31; about fifteen places): with T106 R26 is open in 2 of 40.
+- **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md` (not in git), H7y to H7z22, `t107` and `look` beside it.
 
 ### T18. Several traces in a gap that is exactly the rule
 

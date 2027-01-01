@@ -202,6 +202,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.debug` | off | tool | [routing](routing/index.md#we-pairs-debug) |
 | `we.pairs.rowsTwoByTwo` | on | default | [routing](routing/index.md#we-pairs-rowstwobytwo) |
 | `we.placeLog` | off | tool | [tools](tools/index.md#we-placelog) |
+| `we.planes.arraySites` | on | default | [planes](planes/index.md#we-planes-arraysites) |
 | `we.planes.count` | on | default | [planes](planes/index.md#we-planes-count) |
 | `we.planes.dear` | 1 | candidate | [planes](planes/index.md#we-planes-dear) |
 | `we.planes.debug` | off | tool | [planes](planes/index.md#we-planes-debug) |
