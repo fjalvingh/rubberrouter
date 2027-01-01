@@ -1470,4 +1470,22 @@ class PairRoutingTest {
       PairsFirst.LEAVE_WIDE = was;
     }
   }
+
+  /**
+   * T109: where a pair is lost to the place kept round a pad, the pad's connection is laid with the pairs instead: to the
+   * nearest pad of its net that is not shut in itself; none for a pad of a plane net.
+   */
+  @Test
+  void aShutPadsConnectionGoesToTheNearestPadThatIsNotShutIn() {
+    Board board = Board.rectangle(30, 20, new Rules(0.25, 0.2), List.of("F.Cu", "B.Cu"));
+    for (int k = 0; k < 3; k++) {
+      board.pads.add(Pad.rect(k, 5 + 5 * k, 10, 0.4, 0.4, 7, 0, "", Set.of(0)));
+    }
+    to.etc.rr.plan.WaysLeft.Way first = to.etc.rr.plan.WaysLeft.round(board, board.pads.get(0)).get(0);
+    to.etc.rr.plan.WaysLeft.Way second = to.etc.rr.plan.WaysLeft.round(board, board.pads.get(1)).get(0);
+    org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {0, 1}, PairsFirst.connection(board, 0, List.of(first)));
+    org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {0, 2}, PairsFirst.connection(board, 0, List.of(first, second)));
+    board.planeNets = new java.util.LinkedHashSet<>(Set.of(7));
+    org.junit.jupiter.api.Assertions.assertNull(PairsFirst.connection(board, 0, List.of(first)));
+  }
 }
