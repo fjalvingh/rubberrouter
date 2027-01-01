@@ -2245,6 +2245,7 @@ public final class Kicad {
         }
         Locals.Cond cond;
         String unknown;
+        Dru.Expr parsed;
         try {
           Dru.Expr e = Dru.parseCondition(r.condition());
           // (T123: "narrower than this is an error" is a least width of that; not beside a clearance, which the
@@ -2256,6 +2257,7 @@ public final class Kicad {
           }
           unknown = Dru.unknown(e);
           cond = compile(e, l, kicad, on, board);
+          parsed = e;
         } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
           throw e;
         } catch (IllegalArgumentException e) {
@@ -2273,6 +2275,7 @@ public final class Kicad {
         if (Double.isNaN(c) && !rule.width()) {
           continue;
         }
+        beside(r.name(), rule, parsed, layers, rules, l, kicad, on, board);
         l.rules.add(rule);
         used.add(r.name());
         if (!unknown.isEmpty()) {
@@ -2779,6 +2782,56 @@ public final class Kicad {
   }
 
   /** The condition as the rules evaluate it, its areas named on the board. */
+  /**
+   * T123, on ({@code -Dwe.widthBeside=false} off): the most a rule lets a track be wide in an area holds beside the
+   * area too, as far as a track's copper reaches. KiCad counts a track as in an area ({@code intersectsCourtyard},
+   * {@code insideArea}) when its copper touches it; the router gives a trace the width of the areas its centre line
+   * is in. A trace wider than the rule's most that runs beside the area, or comes up to it, then has copper in the
+   * area at its own width: 1 mm where 0.4 is the most, 26 times on one board by KiCad.
+   */
+  static final boolean WIDTH_BESIDE = !"false".equals(System.getProperty("we.widthBeside"));
+
+  /**
+   * Adds, before {@code rule} (so that it yields to it), the rule that holds its most width in its areas grown by
+   * half the widest trace of the board: nearer than that a wider trace's copper is in the area. Nothing for a rule
+   * without a most width, one no net is wider than, one whose condition names no area, or one with a "not" in it
+   * (grown, its area would then say the opposite).
+   */
+  private static void beside(
+      String name, Locals.Rule rule, Dru.Expr e, Set<Integer> layers, Rules rules, Locals l, KicadBoard kicad,
+      java.util.function.Function<String, Integer> on, Board board) {
+    if (!WIDTH_BESIDE || Double.isNaN(rule.maxWidth())) {
+      return;
+    }
+    double widest = rules.traceWidth;
+    for (double w : rules.netWidth.values()) {
+      widest = Math.max(widest, w);
+    }
+    if (widest <= rule.maxWidth() + 1e-9 || hasNot(e)) {
+      return;
+    }
+    int before = l.areas.size();
+    l.grow = widest / 2.0 + 2.0 * YARD_WITHIN;
+    Locals.Cond grown;
+    try {
+      grown = compile(e, l, kicad, on, board);
+    } finally {
+      l.grow = 0.0;
+    }
+    if (l.areas.size() > before) {
+      l.rules.add(new Locals.Rule(name + " (beside)", grown, layers, Double.NaN, Double.NaN, Double.NaN, rule.maxWidth()));
+    }
+  }
+
+  private static boolean hasNot(Dru.Expr e) {
+    return switch (e) {
+      case Dru.Not n -> true;
+      case Dru.And a -> hasNot(a.left()) || hasNot(a.right());
+      case Dru.Or o -> hasNot(o.left()) || hasNot(o.right());
+      default -> false;
+    };
+  }
+
   static Locals.Cond compile(
       Dru.Expr e, Locals l, KicadBoard kicad, java.util.function.Function<String, Integer> on, Board board) {
     switch (e) {
@@ -2887,7 +2940,10 @@ public final class Kicad {
                   layers.add(i);
                 }
               }
-              mask |= 1L << l.area(arg, AREA_EDGE && what.equals("area") ? within(area.shape(), AREA_WITHIN) : area.shape(), all ? null : layers);
+              mask |=
+                  1L << (l.grow > 0.0
+                      ? l.area(arg + " (beside)", Geo.buffer(area.shape(), l.grow), all ? null : layers)
+                      : l.area(arg, AREA_EDGE && what.equals("area") ? within(area.shape(), AREA_WITHIN) : area.shape(), all ? null : layers));
             }
           }
           if (mask == 0) {
@@ -2898,7 +2954,11 @@ public final class Kicad {
           for (int side = 0; side < 2; side++) {
             boolean wanted = what.equals("courtyard") || what.equals(side == 0 ? "front" : "back");
             if (wanted && yard != null && yard[side] != null) {
-              mask |= 1L << l.area("courtyard of " + arg + (side == 0 ? " (front)" : " (back)"), AREA_EDGE ? within(yard[side], YARD_WITHIN) : yard[side], null);
+              String yardName = "courtyard of " + arg + (side == 0 ? " (front)" : " (back)");
+              mask |=
+                  1L << (l.grow > 0.0
+                      ? l.area(yardName + " (beside)", Geo.buffer(yard[side], l.grow), null)
+                      : l.area(yardName, AREA_EDGE ? within(yard[side], YARD_WITHIN) : yard[side], null));
             }
           }
           if (mask == 0) {

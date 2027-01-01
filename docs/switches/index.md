@@ -313,6 +313,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.viaWideEnd` | on | default | [widths](widths/index.md#we-viawideend) |
 | `we.widen` | on | default | [widths](widths/index.md#we-widen) |
 | `we.wideNarrow` | 0 | knob | [widths](widths/index.md#we-widenarrow) |
+| `we.widthBeside` | on | default | [widths](widths/index.md#we-widthbeside) |
 | `we.x.catchUp` | on | default | [routing](routing/index.md#we-x-catchup) |
 | `we.x.hist` | off | out | [routing](routing/index.md#we-x-hist) |
 | `we.x.hold` | on | default | [routing](routing/index.md#we-x-hold) |

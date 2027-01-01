@@ -329,6 +329,12 @@ public final class Locals {
     return false;
   }
 
+  /**
+   * While a condition is compiled for what holds beside its areas (a rule's most width, `Kicad.beside`): how far (mm)
+   * each area it names is grown; 0 otherwise.
+   */
+  public double grow;
+
   /** The bit of a new area (or of the one there is of that name and shape). */
   public int area(String name, Geometry shape, Set<Integer> layers) {
     for (int i = 0; i < areas.size(); i++) {
