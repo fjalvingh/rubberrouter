@@ -298,16 +298,34 @@ public final class Kicad {
     return e;
   }
 
-  /** {@code json["board"]["design_settings"]["rules"]}. */
+  /**
+   * {@code json["board"]["design_settings"]["rules"]}. A project that holds no such part (a project file written
+   * before its board was set up has only its libraries and sheets) has the rules KiCad gives a board of its own
+   * accord ({@link #NO_RULES}): KiCad opens such a project and checks the board by those.
+   */
   static JsonObject projectRulesNode(String path) throws IOException {
-    JsonElement root = readJson(path);
-    return root.getAsJsonObject()
-        .get("board")
-        .getAsJsonObject()
-        .get("design_settings")
-        .getAsJsonObject()
-        .get("rules")
-        .getAsJsonObject();
+    JsonElement at = readJson(path).getAsJsonObject();
+    for (String key : List.of("board", "design_settings", "rules")) {
+      at = at.getAsJsonObject().get(key);
+      if (at == null) {
+        return NO_RULES.deepCopy();
+      }
+    }
+    return at.getAsJsonObject();
+  }
+
+  /** The rules of a project that gives none: what KiCad takes for a new board (mm). */
+  private static final JsonObject NO_RULES = new JsonObject();
+
+  static {
+    NO_RULES.addProperty("min_copper_edge_clearance", 0.5);
+    NO_RULES.addProperty("min_hole_clearance", 0.25);
+    NO_RULES.addProperty("min_clearance", 0.0);
+    NO_RULES.addProperty("min_track_width", 0.2);
+    NO_RULES.addProperty("min_via_annular_width", 0.1);
+    NO_RULES.addProperty("min_via_diameter", 0.5);
+    NO_RULES.addProperty("min_through_hole_diameter", 0.3);
+    NO_RULES.addProperty("min_hole_to_hole", 0.25);
   }
 
   /** {@code float(rules.get(key) or 0.0)}. */

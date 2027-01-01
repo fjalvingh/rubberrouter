@@ -555,6 +555,25 @@ class IoTest {
         Check.kicadProjectRules(pro.toString()));
   }
 
+  /** A project file with no board settings (only its libraries and sheets) has the rules a new board has, and stops no run. */
+  @Test
+  void aProjectWithoutBoardSettingsHasTheRulesOfANewBoard() throws Exception {
+    Path pro = tmp.resolve("bare.kicad_pro");
+    Files.writeString(
+        pro,
+        "{\"meta\": {\"filename\": \"bare.kicad_pro\", \"version\": 1}, \"libraries\": {}, \"schematic\": {}, \"sheets\": [], \"text_variables\": {}}",
+        StandardCharsets.UTF_8);
+    assertEquals(
+        Map.of("edge_clearance", 0.5, "hole_clearance", 0.25, "min_clearance", 0.0, "min_track_width", 0.2),
+        Check.kicadProjectRules(pro.toString()));
+    assertEquals(0.5, Kicad.projectRules(pro.toString()).get("via_diameter"));
+    Files.writeString(pro, "{\"board\": {\"design_settings\": {}}}", StandardCharsets.UTF_8);
+    assertEquals(0.5, Check.kicadProjectRules(pro.toString()).get("edge_clearance"));
+    // (what is no project at all is refused as before)
+    Files.writeString(pro, "[1, 2]", StandardCharsets.UTF_8);
+    org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> Check.kicadProjectRules(pro.toString()));
+  }
+
   /** Part outlines, references and values come from the DSN, for display and selection. */
   @Test
   void componentsOutlinesAndValuesAreRead() throws Exception {
