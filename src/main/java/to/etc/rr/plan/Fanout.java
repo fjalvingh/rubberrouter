@@ -297,6 +297,7 @@ public final class Fanout {
     for (Pad p : OFF_PADS ? board.pads : List.<Pad>of()) {
       ofNet.computeIfAbsent(p.netId, k -> new ArrayList<>()).add(p);
     }
+    List<double[]> sites = ARRAY_SITES ? arraySites(board) : List.of();
     for (Pad pad : lonely) {
       int layer0 = 0;
       for (int i = 0; i < nlayers; i++) {
@@ -426,6 +427,10 @@ public final class Fanout {
         continue;
       }
       double[] spot = spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
+      if (spot == null && !sites.isEmpty()) {
+        // the middle between the balls of an array, where the rays found no place
+        spot = siteSpot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers), sites);
+      }
       if (spot == null) {
         left.add(pad);
         // Why: how far the copper of its plane is, and if that is within reach, what refuses each
@@ -772,6 +777,80 @@ public final class Fanout {
         }
         if (legal.test(tr[2], tr[3])) {
           return new double[] {tr[2], tr[3]};
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The middles between the balls of an area array within reach are places for a pad's via too,
+   * besides those of {@link #tries}: one is taken where the rays have no place ({@code
+   * -Dwe.planes.arraySites=false}: not). Under an array a via fits only there, and often within a
+   * few hundredths of a millimetre of the middle: a 0.6 mm via between 0.5 mm balls at 1.0 mm has
+   * 0.157 mm to each where 0.15 is asked, so the place is under 0.01 mm across, and a ray in steps
+   * of {@link #STEP} does not come by it. (The mainboard, 2027-01-01: a capacitor of +1V0 under the
+   * FPGA had "no place", with two free middles beside its pad, and was cut off from its plane in 7
+   * of 40 variants.) Only for a pad without a place: a middle taken wherever it is nearer than the
+   * rays' place was tried and is out: it puts vias into the ball field that need not be there
+   * (ulx3s over its perturbed set: 71 connections open where 52 were).
+   */
+  static final boolean ARRAY_SITES = !"false".equals(System.getProperty("we.planes.arraySites"));
+
+  /** The middles between the balls of every area array of the board, and one ring of them outside it. */
+  static List<double[]> arraySites(Board board) {
+    List<double[]> out = new ArrayList<>();
+    for (Dogbone.Field f : Dogbone.fields(board)) {
+      for (int i = f.imin() - 1; i <= f.imax(); i++) {
+        for (int j = f.jmin() - 1; j <= f.jmax(); j++) {
+          out.add(f.lat().point(i + 0.5, j + 0.5));
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The nearest of {@code sites} within {@link #REACH} of {@code pad} a via of its net may stand
+   * at, or null; as {@link #spot}, first those {@link #GAP} clear of all of {@code others}.
+   */
+  static double[] siteSpot(Pad pad, double r, Legal legal, List<Pad> others, List<double[]> sites) {
+    List<double[]> tries = new ArrayList<>(); // (gap, x, y)
+    org.locationtech.jts.geom.Envelope box = pad.shape.getEnvelopeInternal();
+    double far = REACH + r;
+    for (double[] at : sites) {
+      if (at[0] < box.getMinX() - far || at[0] > box.getMaxX() + far || at[1] < box.getMinY() - far || at[1] > box.getMaxY() + far) {
+        continue;
+      }
+      double gap = pad.shape.distance(Geo.point(at[0], at[1])) - r;
+      if (gap >= GAP - 1e-9 && gap <= REACH) {
+        tries.add(new double[] {gap, at[0], at[1]});
+      }
+    }
+    tries.sort(
+        (a, b) -> {
+          for (int i = 0; i < 3; i++) {
+            int cmp = Double.compare(a[i], b[i]);
+            if (cmp != 0) {
+              return cmp;
+            }
+          }
+          return 0;
+        });
+    for (int round = others.isEmpty() ? 1 : 0; round < 2; round++) {
+      for (double[] tr : tries) {
+        if (!others.isEmpty()) {
+          Point pt = Geo.point(tr[1], tr[2]);
+          boolean clear = true;
+          for (Pad p : others) {
+            clear &= p.shape.distance(pt) >= r + GAP - 1e-9;
+          }
+          if (clear != (round == 0)) {
+            continue;
+          }
+        }
+        if (legal.test(tr[1], tr[2])) {
+          return new double[] {tr[1], tr[2]};
         }
       }
     }

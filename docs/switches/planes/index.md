@@ -22,6 +22,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-joinrescue"></a>`we.planes.joinRescue` | on | knob | With `planes.join`: a join for which no way had room is given one by `Ripup.rescue` (what of the router's own is in its way goes out, the join goes in, they are put back where they fit), kept only if the board then draws clean and nothing is open that was not. |
 | `we.planes.dear` | 1 | candidate | K > 1: on a layer that holds the only pour of a plane net, over half the board, another net's trace counts K times its length in every search. On ulx3s (K = 2) a third less trace on that layer, but the traces cut the other plane instead, and the end is no better and slower. Stays off. |
 | <a id="we-planes-mainvias"></a>`we.planes.mainVias` | on | default | When the board is finished, a main path that goes into a plane or changes layer gets as many vias as its width asks ([below](#more-vias-where-a-main-path-enters-a-plane-planesmainvias)). |
+| `we.planes.arraySites` | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. Under an array a via fits only there. See [below](#we-planes-arraysites). `Fanout.siteSpot`. `=false` to go back. |
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
@@ -108,6 +109,32 @@ It does what it says. On ulx3s at K = 2 there is a third less trace on In1.Cu (t
 the end is no better: KiCad open 2, 3, 6 against 4, 1, 3 on three seeds, and up to twice as slow. The traces
 kept off In1.Cu go to In2.Cu, which carries the GND pour, so the cutting moves to the other plane, and the
 signals lose a layer's worth of room. With the joins in place the cuts were mended already. It stays off.
+
+## <a id="we-planes-arraysites"></a>A plane via between the balls of an array: `planes.arraySites` (the default)
+
+A pad of a plane net that its plane does not reach gets a via beside it, at the nearest place a via may stand. The
+places are tried on 24 rays from the pad, 0.1 mm apart along each, the nearest first, and each is tested against
+everything on the board. That finds the nearest place, near enough, wherever there is some room.
+
+Under an area array there is none to spare. A via through the board must keep its distance from four balls on the
+other side, and it fits only in the middle between them: a 0.6 mm via between 0.5 mm balls at 1.0 mm pitch has
+0.157 mm to each ball where 0.15 is asked, so the place where it may stand is less than 0.01 mm across. No ray's step
+comes by such a place. A pad under the array was then told to have **no place for a via**, with free middles right
+beside it, and was joined by a trace to a via of its net elsewhere, through the field of the balls' own vias, where it
+competes with every signal that leaves the array.
+
+With this switch the middles between the balls of every area array within reach of the pad (2 mm) are places as well,
+tested as the others are. The nearest of them is taken where the rays found no place. Every other via stands where it
+stood: a pad with a place on a ray keeps it, also where a middle is nearer. (Taking the nearer middle was tried. It
+puts vias into the ball field that need not be there, and on ulx3s, over its perturbed set, 71 connections stayed open
+where 52 did.)
+
+!i Found on 2027-01-01 on the mainboard, at the capacitors on the back under the FPGA. C1507 (+1V0) was one of 17
+!i plane pads without a place, and its trace to the next capacitor was left open in 7 of 40 runs' variants, which cuts
+!i the capacitor off from its plane; with the switch it has its via in the middle next to its pad. None of the twelve
+!i bench boards has a pad that gains a place, so they route as before.
+!i 
+!i `-Dwe.planes.arraySites=false` gives the earlier behaviour.
 
 ## <a id="we-planes-offpads"></a>A plane via kept off the pad's neighbours: `planes.offPads` (a trial, off)
 
