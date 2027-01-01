@@ -18,7 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | off | candidate | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
+| [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
 
 ## 2026-12-31
 

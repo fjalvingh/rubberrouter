@@ -754,13 +754,13 @@ public final class PairsFirst {
   static final boolean LEAVE_WAYS = !"false".equals(System.getProperty("we.pairs.leaveWays"));
 
   /**
-   * T109 ({@code -Dwe.pairs.leaveWide}, off): {@link #LEAVE_WAYS} also for a pad of any other part that a trace of its
+   * T109 (on; {@code -Dwe.pairs.leaveWide=false} off): {@link #LEAVE_WAYS} also for a pad of any other part that a trace of its
    * net's own width gets away from without the pairs and not with them: a trace's width round it is kept free. And a
    * laying that shuts such a pad in is not kept by the clean-up ({@link #pinsShut}). The mainboard's R50-1 (2027-01-01):
    * a pair beside it left some 4 % too little for a trace of 0.6 mm, and its two connections were open in all forty
    * variants.
    */
-  static boolean LEAVE_WIDE = Boolean.getBoolean("we.pairs.leaveWide"); // (not final: a test sets it)
+  static boolean LEAVE_WIDE = !"false".equals(System.getProperty("we.pairs.leaveWide")); // (not final: a test sets it)
 
   /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
   static final int LEAVE_ROUNDS = 6;

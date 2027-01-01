@@ -47,7 +47,7 @@ that a later change can be measured against them again.
 | `we.pairs.cleanup.slack` | 10 | knob | With `pairs.cleanup`: by how many mm a pair may come out worse with less neck and be kept so. A large figure leaves a neck only where the pair cannot be laid without it. |
 | `we.pairs.neckPitch` | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch, so both traces are narrow over the same stretch ([see below](#we-pairs-neckpitch)). |
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
-| `we.pairs.leaveWide` | off | candidate | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
+| `we.pairs.leaveWide` | on | default | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
 | `we.boneOffMiddle` | on | default | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
 | <a id="we-keptnobone"></a>`we.keptNoBone` | off | out | Taken out on 2026-12-19: worse on two boards of three. It was: a ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) got no way out and no dog-bone, where it otherwise gets them and has them taken out again at the end (on Glasgow 17 second vias under U8). With `pairs.leaveWays` and `boneOffMiddle` on, the mainboard, five seeds, ended with 13.6 connections open in KiCad on average against 11.6 without it, worse on four seeds and better on none; Glasgow, three seeds, with 9.7 against 7.0; ulx3s, five seeds, with 4.6 either way. |
@@ -1112,7 +1112,7 @@ boards are in [the table below](#we-leaveways-boards), measured together with `b
 
 `-Dwe.pairs.leaveWays=false` turns it off.
 
-<a id="we-pairs-leavewide"></a>**`pairs.leaveWide` (off, a candidate): room for a wide trace.** `pairs.leaveWays` asks
+<a id="we-pairs-leavewide"></a>**`pairs.leaveWide` (on since 2027-01-01): room for a wide trace.** `pairs.leaveWays` asks
 only about the balls of a ball grid. But the pairs can also shut in a pad of any other part, and most easily one whose
 net has wide traces: where a thin trace still slips out between the pair and the next pad, a supply trace of 0.6 mm does
 not. On the benchmark mainboard one laying of the pairs passed close round a resistor's pad (R50-1) and left some 4 % too
@@ -1123,7 +1123,8 @@ With this switch the router looks, after laying the pairs, for each pad that a t
 board without the pairs and can leave no more with them. The vias down to the planes, which go in right after the pairs,
 are counted: on the mainboard a pair once hooked round a connector's pin, and two such vias closed the last gap. A pad
 whose plane can still be reached by a via beside it does not count, nor does a pad with nothing to connect to. Round each pad found, the width of its trace is kept free, and the pairs are laid again in the rounds of
-`pairs.leaveWays`. When the pairs are tidied up afterwards, a laying that shuts such a pad in is refused as well.
+`pairs.leaveWays`. When the pairs are tidied up afterwards, a laying that shuts such a pad in is refused as well. Where no pad is shut in, the laying stays as it was.
+`-Dwe.pairs.leaveWide=false` turns it off.
 
 <a id="we-boneoffmiddle"></a>**`boneOffMiddle` (on since 2026-12-19): a via a little beside the middle of
 its gap.** A ball deep in a ball grid gets its via in the middle of one of the four gaps round it, where it is as far
