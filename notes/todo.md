@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T123 (on `t123-names`: its check, the merge asked) (the other copper errors by KiCad), T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01), T120 (a track a hair too near an arc of the edge, 2027-01-01) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T18 (2027-01-01), T8, T8b, T64, T67, T10, T23, T59, T87 |
 
@@ -354,16 +354,9 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T123. The other copper errors by KiCad in the router's results on the collection
 
 - **What:** wrong copper by KiCad that is the reader's doing, kind by kind, each with a test and its board clean by KiCad.
-- **Now:** in `main` (c8c0faa): a net name with a line break (ap3000), a drawing's round corners on copper (`we.drawnStroke`), the second part of a doubled reference, a least width named by `A.Width <` (sunsprouthub: no clearance or width error left). On `t123-beside` (`../rr-t123b`): `we.widthBeside`, a rule's most width in an area held beside it as far as copper reaches (maillouski: 26 width errors to 0).
-- **Next:** `t123-beside`'s whole check, then into `collection`. Then maillouski's corner pads (0.1972 for 0.2 at U4's custom pads), a track's end off its via's centre (sunsprouthub 22), `physical_hole_clearance` (esc4in1 40, mp2-esc 1), `track_angle` (sunsprouthub), glasgow's 49 with `--ignore-keepouts`, and the unsorted (perir 4, pogobot-head 3, eurorack-digi 3, totem-trackpoint 1).
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "three more kinds of copper error" and "T123's first four mends"; `runs/day0101/t123`.
-
-### T120. A track a hair too near an arc of the board's edge
-
-- **What:** on boards whose outline has arcs KiCad finds tracks 0.001 to 0.002 mm under the edge clearance (garden36: 22 tracks at 0.498 to 0.4991 for 0.5) where the router's own measure says 0.5009. The board file gives an arc of the edge as straight pieces, and on an arc that bends into the board they lie outside the true edge.
-- **Now:** seen, not looked into. The collection's table has the same kind on other boards (fomu 4, phaseloom 20). At a round cut-out too (`rr-helper`: hdd-synth, a VSYS trace 0.4989 from a circle on the edge layer where 0.5 is asked, `rr-1/runs/day30/t91-t93/t107/own/jb18`).
-- **Next:** find how the edge's arcs are read (the KiCad file beside the DSN has them) and keep the edge clearance from the true arc; a small board of the collection as the test. No place in the order yet.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "the small boards, first evening"; `runs/day0101/t118/k-shnaps--garden36/kicad/drc.json`.
+- **Now:** in `main` (c8c0faa): a net name with a line break, a drawing's round corners (`we.drawnStroke`), a doubled reference, a least width named by `A.Width <`. In `collection` (5413aef): `we.widthBeside` (a rule's most width holds beside its area) and `we.customHeld` (a custom pad's round corners): maillouski has no copper error over nine seeds, median 21 open for 41. On `t123-holes` (`../rr-t123h`, whole check owed): `we.viaOffPads` (a rule's `physical_hole_clearance` between a via and pads: esc4in1's 40) and `we.slotBare` (a plated slot longer than its pad: eurorack-digi's 3).
+- **Next:** esc4in1's and gammapi-zero's results with `we.viaOffPads`, the whole check of `t123-holes`, into `collection`. Left after that: mp2-esc's 1 (a via's hole 0.2 for 0.25 from a net tie's polygon without a net), a trace that goes round its own net's via at 0.025 mm (sunsprouthub, by chance of the run), `track_angle` (sunsprouthub 199, a rule the router says it does not keep), glasgow's 49 with `--ignore-keepouts`, perir's 4 (28 minutes a run).
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "the night, first part"; `runs/day0101/t123`.
 
 ### T116. Mutation runs of the tests
 
