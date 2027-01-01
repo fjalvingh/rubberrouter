@@ -101,6 +101,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.check.viaRoom` | off | tool | [tools](tools/index.md#we-check-viaroom) |
 | `we.check.vias` | off | tool | [tools](tools/index.md#we-check-vias) |
 | `we.cornerCut` | on | default | [map](map/index.md#we-cornercut) |
+| `we.customHeld` | on | default | [pads](pads/index.md#we-customheld) |
 | `we.cutBones` | on | default | [drawing](drawing/index.md#we-cutbones) |
 | `we.cutBones.whole` | on | default | [drawing](drawing/index.md#we-cutbones-whole) |
 | `we.cutLine` | on | default | [drawing](drawing/index.md#we-cutline) |

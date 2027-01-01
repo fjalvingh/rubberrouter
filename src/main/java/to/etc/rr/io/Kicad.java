@@ -1579,6 +1579,25 @@ public final class Kicad {
   }
 
   /**
+   * T123, on ({@code -Dwe.customHeld=false} off): a custom pad whose DSN shape falls short of its copper takes the
+   * board file's own shape. KiCad's export writes a custom pad as the hull of its copper with each round corner as two
+   * straight pieces, which lie up to 8 % of the corner's radius inside the true arc (3.8 um for a drawn line of 0.1
+   * mm); a trace that rounds the corner at its clearance was that much too near (0.1972 mm for 0.2, by the board's own
+   * check). Before, only a pad whose copper is clearly less than its hull (a bent one) took its own shape.
+   */
+  static final boolean CUSTOM_HELD = !"false".equals(System.getProperty("we.customHeld"));
+
+  /** Whether {@code copper} reaches more than half a micrometre outside {@code read}. */
+  private static boolean short_(Geometry read, Geometry copper) {
+    for (org.locationtech.jts.geom.Coordinate c : copper.getCoordinates()) {
+      if (read.distance(Geo.point(c.x, c.y)) > 0.0005) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * T123: the key of a design pad among the parts whose references are {@code refs}. Two parts of one reference (two
    * fiducials both called Fid6, logos, mounting holes) are written to the DSN as REF and REF_1 (REF_2, ...): a name
    * the board does not have, by which the second part found nothing of its own there (its clearance, its mask
@@ -1728,7 +1747,8 @@ public final class Kicad {
             }
           }
         }
-        if (bestOutline != null && bestOutline.getArea() < pad.shape.getArea() * 0.98) {
+        if (bestOutline != null
+            && (bestOutline.getArea() < pad.shape.getArea() * 0.98 || (CUSTOM_HELD && short_(pad.shape, bestOutline)))) {
           pad.shape = bestOutline;
           pad.anchor = new double[] {bestPad.x, bestPad.y};
           shaped++;

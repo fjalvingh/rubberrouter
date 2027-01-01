@@ -1062,6 +1062,73 @@ class IoTest {
   }
 
   /**
+   * T123: a custom pad whose copper is its hull (a drawn rectangle with a line width: round corners). KiCad's export
+   * writes each round corner as two straight pieces, inside the true arc; the pad takes the board file's shape, which
+   * holds all of its copper.
+   */
+  @Test
+  void aCustomPadWithRoundCornersHoldsAllOfItsCopper() throws Exception {
+    Geometry drawn = Geo.polygon(List.of(new double[] {-0.35, -0.05}, new double[] {0.35, -0.05}, new double[] {0.35, 0.05}, new double[] {-0.35, 0.05}));
+    List<String> hullPts = new ArrayList<>();
+    for (Coordinate c : drawn.buffer(0.05, 2).getCoordinates()) { // (two pieces a quarter, as the export writes)
+      hullPts.add(Num.roundToLong(c.x * 1000) + " " + Num.roundToLong(c.y * 1000));
+    }
+    String dsn =
+        """
+        (pcb corner.dsn
+          (parser (string_quote ") (space_in_quoted_tokens on) (host_cad "KiCad's Pcbnew"))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal) (property (index 0)))
+            (layer B.Cu (type signal) (property (index 1)))
+            (boundary (path pcb 0  0 0  20000 0  20000 -10000  0 -10000  0 0))
+            (via "Via[0-1]_600:300_um")
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component J (place J1 8000 -3000 front 0))
+            (component TP (place TP1 16000 -3000 front 0))
+          )
+          (library
+            (image J (pin Cust[T]Pad 1 0 0))
+            (image TP (pin Round[T]Pad_600_um 1 0 0))
+            (padstack Cust[T]Pad (shape (polygon F.Cu 0  HULL)) (attach off))
+            (padstack Round[T]Pad_600_um (shape (circle F.Cu 600)) (attach off))
+          )
+          (network
+            (net A (pins J1-1 TP1-1))
+          )
+          (wiring)
+        )
+        """
+            .replace("HULL", String.join(" ", hullPts));
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "J" (layer "F.Cu") (at 8 3)
+            (property "Reference" "J1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "1" smd custom (at 0 0) (size 0.1 0.1) (layers "F.Cu") (net 1 "A")
+              (options (clearance outline) (anchor circle))
+              (primitives (gr_poly (pts (xy -0.35 -0.05) (xy 0.35 -0.05) (xy 0.35 0.05) (xy -0.35 0.05)) (width 0.1) (fill yes)))))
+        )
+        """;
+    Path folder = Files.createDirectories(tmp.resolve("corner"));
+    Files.writeString(folder.resolve("corner.dsn"), dsn, StandardCharsets.UTF_8);
+    Geometry truth = org.locationtech.jts.geom.util.AffineTransformation.translationInstance(8, -3).transform(drawn.buffer(0.05, 256));
+    Pad hulled = byName(Dsn.readDsn(folder.resolve("corner.dsn").toString()).board).get("J1-1");
+    assertTrue(truth.difference(hulled.shape).getArea() > 1e-6, "the DSN's shape alone falls short of the copper");
+    Files.writeString(folder.resolve("corner.kicad_pcb"), pcb, StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(folder.resolve("corner.dsn").toString());
+    Pad real = byName(design.board).get("J1-1");
+    assertTrue(real.shape.buffer(1e-5).contains(truth), "all of its copper");
+    assertEquals(0.8, real.shape.getEnvelopeInternal().getWidth(), 1e-9); // (and its straight sides where they are)
+    assertEquals(0.2, real.shape.getEnvelopeInternal().getHeight(), 1e-9);
+    assertTrue(design.kicad.contains("the shapes of 1 custom pads"), design.kicad);
+  }
+
+  /**
    * A thermal pad with a plated hole in its middle is two pads of one number on one centre: each DSN pin gets
    * what the pad of its size asks, whichever stands first in the file (rp2350-pico2-bb48, U3-81: the pad's
    * 0.254 was lost to the hole's nothing).
