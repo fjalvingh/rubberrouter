@@ -1373,9 +1373,48 @@ public final class Kicad {
     if (shape instanceof Polygon p && !solid) {
       shape = p.getExteriorRing();
     }
-    return !(shape instanceof Polygon && width <= 0)
-        ? Geo.buffer(shape, Math.max(width, 1e-3) / 2.0, 4)
-        : shape;
+    return !(shape instanceof Polygon && width <= 0) ? stroked(shape, Math.max(width, 1e-3) / 2.0) : shape;
+  }
+
+  /**
+   * T123, on ({@code -Dwe.drawnStroke=false} off): the copper of a drawing's line is held whole. A drawing on copper
+   * (a rectangle, a polygon, a line, a custom pad's primitive) has a line width, and its copper reaches half of that
+   * beyond its points, round at every corner. As a buffer of four segments a quarter, that round corner lay inside the
+   * true one by up to 2 % of the half width (0.96 um for a line of 0.1 mm), and a trace that rounds the corner at its
+   * clearance was that much too near: 0.0991 mm where 0.1 is asked, by the board's own check.
+   */
+  static final boolean DRAWN_STROKE = !"false".equals(System.getProperty("we.drawnStroke"));
+
+  /**
+   * {@code shape} with a line of {@code half} the width round it (a polygon: and its inside): every straight side
+   * exactly, every corner and end a polygon drawn round the true circle ({@code Geo.stroke}).
+   */
+  static Geometry stroked(Geometry shape, double half) {
+    if (DRAWN_STROKE && (shape instanceof org.locationtech.jts.geom.LineString || shape instanceof Polygon)) {
+      List<Geometry> parts = new ArrayList<>();
+      List<org.locationtech.jts.geom.LineString> lines = new ArrayList<>();
+      if (shape instanceof Polygon p) {
+        parts.add(p);
+        lines.add(p.getExteriorRing());
+        for (int i = 0; i < p.getNumInteriorRing(); i++) {
+          lines.add(p.getInteriorRingN(i));
+        }
+      } else {
+        lines.add((org.locationtech.jts.geom.LineString) shape);
+      }
+      for (org.locationtech.jts.geom.LineString line : lines) {
+        List<double[]> pts = new ArrayList<>();
+        for (org.locationtech.jts.geom.Coordinate c : line.getCoordinates()) {
+          pts.add(new double[] {c.x, c.y});
+        }
+        parts.add(Geo.stroke(pts, half));
+      }
+      Geometry whole = parts.size() == 1 ? parts.get(0) : Geo.union(parts);
+      if (whole instanceof Polygon && !whole.isEmpty()) {
+        return whole;
+      }
+    }
+    return Geo.buffer(shape, half, 4);
   }
 
   private static final Set<String> TEXT_KINDS =

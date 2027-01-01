@@ -926,8 +926,8 @@ class IoTest {
         "from strip.kicad_pcb/.kicad_pro: the shapes of 1 custom pads (a DSN has only their"
             + " outline's hull)",
         designs.get("beside").kicad);
-    assertEquals(1.0451457670920805, real.shape.getArea(), 1e-12);
-    assertEquals(27, real.shape.getNumPoints());
+    assertEquals(1.0468064592747046, real.shape.getArea(), 1e-12); // (T123: its line held whole; 1.0451457670920805 as a buffer)
+    assertEquals(59, real.shape.getNumPoints()); // (27 as a buffer)
   }
 
   /** A DSN beside a KiCad board of the same name, which the reader takes in. */
@@ -1923,5 +1923,33 @@ class IoTest {
     assertEquals(Set.of("/USB2\n/VBUS", "/USB2\n/DP"), nets);
     assertEquals("/USB2\\n/DP", Ses.oneLine("/USB2\n/DP"));
     assertEquals("plain", Ses.oneLine("plain"));
+  }
+
+  /**
+   * T123: a drawing on copper with a line width. Its copper reaches half the width beyond its points and is round at
+   * the corners; the shape read holds all of that (a buffer's corners lay inside the true arc, and a trace that rounds
+   * the corner at its clearance came 0.9 um too near) and keeps the straight sides where they are.
+   */
+  @Test
+  void aDrawingsLineIsHeldWhole() {
+    Geometry rect = Geo.polygon(List.of(new double[] {0, 0}, new double[] {2, 0}, new double[] {2, 1}, new double[] {0, 1}));
+    double half = 0.05;
+    Geometry held = Kicad.stroked(rect, half);
+    Geometry truth = rect.buffer(half, 256); // (the true copper, to a hundredth of a um)
+    assertTrue(held.buffer(1e-5).contains(truth), "all of the copper");
+    assertFalse(Geo.buffer(rect, half, 4).buffer(1e-5).contains(truth), "the buffer of four segments a quarter does not hold it");
+    org.locationtech.jts.geom.Envelope box = held.getEnvelopeInternal();
+    assertEquals(-half, box.getMinX(), 1e-9);
+    assertEquals(2 + half, box.getMaxX(), 1e-9);
+    assertEquals(-half, box.getMinY(), 1e-9);
+    assertEquals(1 + half, box.getMaxY(), 1e-9);
+    assertTrue(held.getArea() - truth.getArea() < 4 * 0.02 * half * half, "and no more than the corners' polygons");
+    // a line: its sides exactly, its ends round the true end
+    Geometry line = Geo.line(new double[] {0, 0}, new double[] {3, 0});
+    Geometry drawn = Kicad.stroked(line, 0.1);
+    assertTrue(drawn.buffer(1e-5).contains(line.buffer(0.1, 256)));
+    assertEquals(-0.1, drawn.getEnvelopeInternal().getMinY(), 1e-9);
+    assertEquals(0.1, drawn.getEnvelopeInternal().getMaxY(), 1e-9);
+    assertEquals(3.1, drawn.getEnvelopeInternal().getMaxX(), 1e-9);
   }
 }

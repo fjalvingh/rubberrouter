@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.drawnStroke`](../pads/index.md#we-drawnstroke) | on | default | The copper of a drawing's line on a copper layer is held whole: straight sides exactly, round corners as a polygon drawn round the true circle (they lay inside it as a buffer, and a trace rounding one came 0.9 um too near). |
 | [`we.padArcs.sides`](../pads/index.md#we-padarcs-sides) | on | default | With `padArcs`: a pad is grown where the file's polygon falls short of an arc and nowhere else; its straight sides, and an oval the reader rounds itself, stay as they are. |
 | [`we.atRule.exits`](../pads/index.md#we-atrule-exits) | on | default | A way out of a pad that keeps exactly the rule is one, for a trace that cannot be narrower (at the board's least width): the stub is held to the rule as the map is, not to the rule and the margin. |
 | [`we.endsBeside`](../widths/index.md#we-endsbeside) | on | default | The end of a trace on a pad, and the stub from a plane's pad to its via, is narrow enough for the end on the pad beside it where a rule lets two pads of a part stand nearer than two traces may come. |
