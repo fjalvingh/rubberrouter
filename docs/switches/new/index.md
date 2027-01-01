@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.branches.viaEnd`](../widths/index.md#we-branches-viaend) | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does. |
 | [`we.padArcs.sides`](../pads/index.md#we-padarcs-sides) | on | default | With `padArcs`: a pad is grown where the file's polygon falls short of an arc and nowhere else; its straight sides, and an oval the reader rounds itself, stay as they are. |
 | [`we.atRule.exits`](../pads/index.md#we-atrule-exits) | on | default | A way out of a pad that keeps exactly the rule is one, for a trace that cannot be narrower (at the board's least width): the stub is held to the rule as the map is, not to the rule and the margin. |
 | [`we.endsBeside`](../widths/index.md#we-endsbeside) | on | default | The end of a trace on a pad, and the stub from a plane's pad to its via, is narrow enough for the end on the pad beside it where a rule lets two pads of a part stand nearer than two traces may come. |
