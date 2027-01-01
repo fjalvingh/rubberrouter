@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T117**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T118**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: the new baseline** (runs on chatelet to about 13:10), then **T114, T18's gates and T107's second fix** on five mainboards against it, then T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -91,6 +91,13 @@ Each is judged by runs on the old boards and the new.
 - **Cause (2027-01-01):** the repair's disc goes round the wide trace's point inside its end area, too far from the fault to hold the thin trace there, and is refused; nothing else pushes. **The mend** is on the branch (`we.cutWiden`, 7891bdc): a disc round the point where the other changes its width, where no other disc was taken.
 - **Next:** five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three; its whole check passed and no bench board changes.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
+
+### T117. The faults that stand through the repair: beside a routed via, and at neighbouring vias
+
+- **What:** a third of what the baseline leaves open (112 of 331) was dropped for a broken rule. Of the faults left after the last repair (59 in 16 variants), 20 are a trace too near a via another connection placed, 8 of them by under 0.02 mm; and two traces that end on neighbouring vias under U1 are 0.3004 mm apart for 0.316 at the same places in every seed.
+- **Now:** counted from `rr-helper`'s look on the baseline (2027-01-01); nothing mended. Place in the order proposed by this session, not yet the user's word.
+- **Next:** a small board for the two traces at neighbouring vias (a fixed figure, so a fixed cause); then why the repair's disc at a routed via leaves a trace 0.01 mm short.
+- **See:** journal, 2027-01-01, "the baseline's faults before the drop"; `runs/day0101/breaks.py`.
 
 ### T115. A zone's edge that gives way to another net's trace
 
