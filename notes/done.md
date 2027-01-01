@@ -1358,3 +1358,13 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **Now:** mended, branch `t110-ownvia`, with a test; the suite passes. A real defect.
 - **Done:** in `main` since 2027-01-01 (338867d, the user's word), the four together: 336 open over the 40 variants of five mainboards for 309 (SE 0.69 a variant: level), KiCad 24 for 15.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 04:10.
+
+### T112. A thin trace beside a wide one, where the wide one's narrow end stops
+
+- **What:** a wide trace is narrow round the pad it ends on; a thin one beside it is spaced for the narrow piece and comes too near the wide one right behind the area's edge (EXT_PRESENT beside EXT_5V at C54-1: 0.57 mm for 1.30; `/mpu/MPU_3V3` at R49-1).
+- **Now:** in nearly every variant's first drawing; at the end one connection open in 5 to 8 variants of 40. `rr-helper`'s trial of a cut that grows wide was worse over all.
+- **Found (2027-01-01):** there is room (the board east of the thin trace is empty). A small board has the fault in its first drawing and the drawing's own repair mends it there (`WideNeighbourTest`, branch `t112-shoulder`, `../rr-t112`); on the mainboard the same repair leaves it.
+- **Cause (2027-01-01):** the repair's disc goes round the wide trace's point inside its end area, too far from the fault to hold the thin trace there, and is refused; nothing else pushes. **The mend** is on the branch (`we.cutWiden`, 7891bdc): a disc round the point where the other changes its width, where no other disc was taken.
+- **Next:** five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three; its whole check passed and no bench board changes.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
+- **Done (2027-01-01):** five whole mainboards against the baseline of that day: 274 open over the variants for 331 (-1.43 a variant, SE 0.50), KiCad 11 for 19; merged into `main` with the user's yes (779b102). Journal, 2027-01-01, "T112's five are in and better".

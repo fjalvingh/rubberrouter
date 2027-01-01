@@ -7,16 +7,16 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T120**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **Next: the new baseline** (runs on chatelet to about 13:10), then **T114, T18's gates and T107's second fix** on five mainboards against it, then T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
+- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: the tidy step's crash (branch `peephole-point`, its check and merge) and T114 split off the three, then **T118, T119, T117, T68's pairs, the gap class**. The walled-in class is `rr-helper`'s (T107). The mainboard's five run nightly on what is in `main`, as the guard; no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T69, T114, T107 (the session `rr-helper`), T18, T112, T115 (the user, 2027-01-01), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T114 (its merge), T118, T119, T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
-| [5. Parked](#5-parked) | T8, T8b, T64, T67, T10, T23, T59, T87 |
+| [5. Parked](#5-parked) | T18 (2027-01-01), T8, T8b, T64, T67, T10, T23, T59, T87 |
 
 ## 1. In order
 
@@ -73,31 +73,11 @@ Each is judged by runs on the old boards and the new.
 - **Next:** the fix is in `main` before the mainboard's new baseline is run, so that baseline has it and its five are not run apart (the user, 2027-01-01). Then C1510 (+1V0), which has no pad of its net within 4 mm: a via for it within 3 mm instead of 2, a trial of its own. Last, the narrow branch as a width of the connection's own (the user, 2026-12-31; about fifteen places): with T106 R26 is open in 2 of 40.
 - **See:** `~/git/routing/rr-1/runs/day30/t91-t93/findings.md` (not in git), H7y to H7z22, `t107` and `look` beside it.
 
-### T18. Several traces in a gap that is exactly the rule
-
-- **What:** two traces of 0.1 mm at 0.1 mm just fit between balls 0.5 mm apart; the router counts its margin between them and lets one through.
-- **Now:** `we.atRule.gates` (off) on today's `main`, branch `t18-gates` (`../rr-t18g`, fcb1bae); the room beside a via (T94) counts with it. The exact test of a via's place, the larger part of T18's gain on the bench of 2026-12-26 (385 open to about 360, with the gates 342), is in `main` since T63.
-- **Five whole mainboards (2026-12-31):** 319 open over the variants for 296, 0.57 a variant with a standard error of 0.63: no difference shown. KiCad 25 for 23.
-- **The perturbed bench (2026-12-31):** ulx3s 62 open for 52 over nine runs, the other eleven boards no difference. No gain anywhere: the switch stays off.
-- **Why no gain, found (2027-01-01):** the switch has next to no gap to act on. On the boards as read it counts one trace more in no gap of eleven bench boards (ulx3s among them), glasgow and pocketbeagle, and in 14 narrow gaps of the mainboard's 96 000. The differences measured are two routings of one board. The two cases named for it (USB_DP at U9-1, C1507) are gone from the baseline.
-- **As the default, five mainboards (2027-01-01, with T114 and `rr-helper`'s `viaEnd`: branch `three`, whole check passed):** 356 open for the baseline's 331 (+0.62 a variant, SE 0.74), KiCad 19 for 19, dropped for a broken rule 64 for 112. Two connections at R50-1 are open in all forty variants: with the gates at rule the pair /mpu/MPU_PCIE_CLK is laid with a hook round its own end when R50-1's place is kept, cannot be split, and the pad is given back (T109's case back). Without those two: 276 for 331.
-- **Next (the user, 2027-01-01: "Make it default"):** the hook at the pair's end mended or got round (the pairs' laying, T68), then five mainboards again and the merge of `three` asked for.
-- **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md` 2026-12-26, 11:41 to 17:40, 2026-12-31, 12:50 and 23:59, 2027-01-01, 03:50; the text before in `done.md`.
-
-### T112. A thin trace beside a wide one, where the wide one's narrow end stops
-
-- **What:** a wide trace is narrow round the pad it ends on; a thin one beside it is spaced for the narrow piece and comes too near the wide one right behind the area's edge (EXT_PRESENT beside EXT_5V at C54-1: 0.57 mm for 1.30; `/mpu/MPU_3V3` at R49-1).
-- **Now:** in nearly every variant's first drawing; at the end one connection open in 5 to 8 variants of 40. `rr-helper`'s trial of a cut that grows wide was worse over all.
-- **Found (2027-01-01):** there is room (the board east of the thin trace is empty). A small board has the fault in its first drawing and the drawing's own repair mends it there (`WideNeighbourTest`, branch `t112-shoulder`, `../rr-t112`); on the mainboard the same repair leaves it.
-- **Cause (2027-01-01):** the repair's disc goes round the wide trace's point inside its end area, too far from the fault to hold the thin trace there, and is refused; nothing else pushes. **The mend** is on the branch (`we.cutWiden`, 7891bdc): a disc round the point where the other changes its width, where no other disc was taken.
-- **Next:** five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three; its whole check passed and no bench board changes.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
-
 ### T117. The faults that stand through the repair: beside a routed via, and at neighbouring vias
 
 - **What:** a third of what the baseline leaves open (112 of 331) was dropped for a broken rule. Of the faults left after the last repair (59 in 16 variants), 20 are a trace too near a via another connection placed, 8 of them by under 0.02 mm; and two traces that end on neighbouring vias under U1 are 0.3004 mm apart for 0.316 at the same places in every seed.
 - **Now:** the look on the baseline's seed 0 is in (`runs/day0101/t117/look-s0`, the baseline's bytes): two kinds. **A**, the repair's disc is refused by the trace's corridor (the 0.3004 under U1, and one more place): the outer trace is asked 0.0156 mm further off and `corridorCap` gives it nothing; which side holds it is not known. **B**, the trace has its disc and is held on its other side by a corner (the faults beside a routed via): the gap it was let through is narrower than a trace's room, so it is the count's (T18's gates at rule), not the repair's. Place in the order proposed by this session, not yet the user's word.
-- **Next:** for A, one more whole mainboard with the side named (`runs/day0101/t117/cutsay2.patch`, its jar beside it), then the mend; for B, read the faults beside a via again in the set that has the gates at rule.
+- **Next (the user, 2027-01-01: "Read the run, go on with small boards"):** read the second look (`runs/day0101/t117/look2-s0`, the side named) and write A's cause down; then the seven small boards that drop a connection for a broken rule (tiny-gpu, ice40-catears, phaseloom first) sorted into A and B with the look's jar, and the mend made and judged on those. No new mainboard run for it.
 - **See:** journal, 2027-01-01, "the baseline's faults before the drop" and "T117's look is in"; `runs/day0101/breaks.py`.
 
 ### T115. A zone's edge that gives way to another net's trace
@@ -374,8 +354,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T118. An outer layer typed "power" that carries parts
 
 - **What:** a layer the DSN types as power carries no traces; where it is an outer layer with SMD pads on it, those pads cannot be reached at all and the board stays open (the board collection, 2027-01-01: 19 of 757 boards type an outer layer so; three small ones go from 52/132, 3/84 and 104/110 to complete with `--route-power-layers`, KiCad finding nothing). The log then blames the pads' clearance, which is not the cause.
-- **Now:** found, nothing done. No place in the order yet.
-- **Next:** decide the rule (the user's): an outer layer with SMD pads is routed whatever its type, or only where the board cannot be routed without; and a reason in the log that names the layer.
+- **Now:** the rule is decided (the user, 2027-01-01: "Outer layers with SMD pads are routed"): an outer layer typed power that carries surface-mount pads is a signal layer, traces are routed on it and a zone on it is a pour traces may cut; inner layers typed power stay planes; the log says so in one line. Nothing made yet. First of the small-board items after the crash fix and T114.
+- **Next:** make it; the five power boards of the working set complete and clean by KiCad; the bench and the suite.
 - **See:** `board-collection/_findings/2027-01-01-outer-power-layers/findings.md`; `docs/using/planes/index.md`.
 
 ### T119. Pads of a fine-pitch part called unreachable on boards their designer routed
@@ -449,6 +429,17 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ## 5. Parked
 
 Not to be started without the user.
+
+### T18. Several traces in a gap that is exactly the rule
+
+- **What:** two traces of 0.1 mm at 0.1 mm just fit between balls 0.5 mm apart; the router counts its margin between them and lets one through.
+- **Now:** `we.atRule.gates` (off) on today's `main`, branch `t18-gates` (`../rr-t18g`, fcb1bae); the room beside a via (T94) counts with it. The exact test of a via's place, the larger part of T18's gain on the bench of 2026-12-26 (385 open to about 360, with the gates 342), is in `main` since T63.
+- **Five whole mainboards (2026-12-31):** 319 open over the variants for 296, 0.57 a variant with a standard error of 0.63: no difference shown. KiCad 25 for 23.
+- **The perturbed bench (2026-12-31):** ulx3s 62 open for 52 over nine runs, the other eleven boards no difference. No gain anywhere: the switch stays off.
+- **Why no gain, found (2027-01-01):** the switch has next to no gap to act on. On the boards as read it counts one trace more in no gap of eleven bench boards (ulx3s among them), glasgow and pocketbeagle, and in 14 narrow gaps of the mainboard's 96 000. The differences measured are two routings of one board. The two cases named for it (USB_DP at U9-1, C1507) are gone from the baseline.
+- **As the default, five mainboards (2027-01-01, with T114 and `rr-helper`'s `viaEnd`: branch `three`, whole check passed):** 356 open for the baseline's 331 (+0.62 a variant, SE 0.74), KiCad 19 for 19, dropped for a broken rule 64 for 112. Two connections at R50-1 are open in all forty variants: with the gates at rule the pair /mpu/MPU_PCIE_CLK is laid with a hook round its own end when R50-1's place is kept, cannot be split, and the pad is given back (T109's case back). Without those two: 276 for 331.
+- **Parked, the switch stays off (the user, 2027-01-01, about 17:08: "Park it, switch stays off"):** the code stays on the branches `t18-gates` and `three`, not in `main`. Four small boards of the gap class with it: 5, 1, 7, 4 open for about 4, 2, 6, 4 (one variant). Taken up again if a small board shows a gap where it decides, or when the pairs' laying no longer trips over it.
+- **See:** `18-review-3.md` 2026-12-25, 13:30 to 23:46; `20-days-from-2026-12-26.md` 2026-12-26, 11:41 to 17:40, 2026-12-31, 12:50 and 23:59, 2027-01-01, 03:50; the text before in `done.md`.
 
 ### T8. Differential pairs: what was parked
 
