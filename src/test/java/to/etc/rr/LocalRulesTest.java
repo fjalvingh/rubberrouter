@@ -302,6 +302,17 @@ class LocalRulesTest {
     assertEquals(4, design.board.viaOffPads.size(), design.kicad);
     // (less than the ring: a via's copper may overlap the pad's edge by 0.05, its hole 0.1 off)
     assertEquals(0.1, design.board.viaOffPads.get(0).getEnvelopeInternal().getWidth(), 1e-9);
+
+    // the project sets the hole clearance to be ignored: the board's own check lets such a via pass, the router too
+    Files.writeString(
+        dir.resolve("hv.kicad_pro"),
+        """
+        {"board": {"design_settings": {"rule_severities": {"hole_clearance": "ignore"}, "rules": {}}}}
+        """,
+        StandardCharsets.UTF_8);
+    design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    assertTrue(design.board.viaOffPads.isEmpty(), design.kicad);
+    assertTrue(design.kicad.contains("is not kept: the project sets the hole clearance to be ignored"), design.kicad);
   }
 
   /** A board 20 x 10 with nets A and B and an area HV (board y above -5) asking 0.5 mm. */
@@ -819,6 +830,87 @@ class LocalRulesTest {
     RoutingResult result = Router.routeBoard(design.board);
     assertEquals(0, result.unrouted.size(), result.stats.necked);
     assertTrue(result.violations.isEmpty(), result.violations::toString);
+  }
+
+  /**
+   * T117 ({@code we.ends.rowBeside}): two pins of W and two of V stand side by side in a part (0.25 mm pins at
+   * 0.5 mm; both nets 0.8 mm, keeping 0.2). Each pair is a row, and each pin at the seam gets an end as wide as fits
+   * on its middle: by the other net's pin alone that is 0.35 mm, and two such ends on the two pins at the seam have
+   * 0.15 mm between them. By the other's end it is what two equal ends share of the 0.5 mm: 0.3.
+   */
+  @Test
+  void twoRowsOfTwoNetsSideBySideShareWhatIsBetweenTheirPins() throws Exception {
+    Path dir = Files.createDirectories(tmp.resolve("rowsbeside"));
+    Files.writeString(
+        dir.resolve("rowsbeside.dsn"),
+        """
+        (pcb rowsbeside
+          (parser (host_cad weaveengine))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -10000 0 -10000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component IMG6 (place P3 4000 -3000 front 0) (place X1 4000 -7000 front 0))
+            (component ROW (place Q1 14000 -6000 front 0))
+          )
+          (library
+            (image IMG6 (pin SQ6 1 0 0))
+            (image ROW (pin BAR 1 0 0) (pin BAR 2 0 500) (pin BAR 3 0 1000) (pin BAR 4 0 1500))
+            (padstack SQ6 (shape (polygon F.Cu 0 -500 -500 500 -500 500 500 -500 500 -500 -500)) (attach off))
+            (padstack BAR (shape (polygon F.Cu 0 -600 -125 600 -125 600 125 -600 125 -600 -125)) (attach off))
+          )
+          (network
+            (net W (pins P3-1 Q1-1 Q1-2))
+            (net V (pins X1-1 Q1-3 Q1-4))
+            (class wide W V (rule (width 800) (clearance 200)))
+          )
+          (wiring)
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("rowsbeside.kicad_pcb"),
+        """
+        (kicad_pcb (version 20240108) (generator "test")
+          (layers (0 "F.Cu" signal))
+          (footprint "IMG6" (layer "F.Cu") (at 4 3)
+            (property "Reference" "P3" (at 0 0) (layer "F.SilkS"))
+            (fp_rect (start -0.8 -0.8) (end 0.8 0.8) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd")))
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("rowsbeside.dsn").toString());
+    java.util.Map<String, to.etc.rr.board.Pad> pads = new java.util.HashMap<>();
+    for (to.etc.rr.board.Pad p : design.board.pads) {
+      pads.put(p.name, p);
+    }
+    // by the pin of V alone: 0.375 from the middle to it, 0.2 of clearance: twice 0.175 fits, less the step
+    double alone = Router.rowFits(design.board, pads.get("Q1-2"));
+    assertEquals(0.345, alone, 1e-9);
+    // by an end as wide on that pin: 0.5 between the middles less 0.2 of clearance, less the step
+    double shared = Router.rowFits(design.board, pads.get("Q1-2"), java.util.Set.of(pads.get("Q1-3").padId));
+    assertEquals(0.295, shared, 1e-9);
+    Router.Necked n = Router.ends(design.board);
+    to.etc.rr.board.Locals l = n.board().rules.locals;
+    double w = Double.NaN;
+    double v = Double.NaN;
+    for (var e : l.ends.entrySet()) {
+      to.etc.rr.board.Locals.Area area = l.areas.get(e.getKey());
+      if (area.shape.intersects(pads.get("Q1-2").shape) && area.name.equals("ends of W")) {
+        w = e.getValue().width();
+      }
+      if (area.shape.intersects(pads.get("Q1-3").shape) && (area.name.equals("ends of V") || area.name.equals("ends of W"))) {
+        v = e.getValue().width();
+      }
+    }
+    // the two ends on the pins at the seam, 0.5 mm from middle to middle, keep the traces' 0.2 mm
+    assertTrue(w / 2.0 + v / 2.0 + 0.2 <= 0.5 + 1e-9, w + " " + v);
+    RoutingResult result = Router.routeBoard(design.board);
+    assertEquals(0, result.unrouted.size(), String.valueOf(result.unrouted));
   }
 
   /**

@@ -16,6 +16,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 | `we.branches.viaEnd` | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does ([below](#we-branches-viaend)). Off: the via grown by the trace's width, no more. |
 | <a id="we-ends-shared"></a>`we.ends.shared` | on | default | Nets whose end areas are nearly the same, as those of a row of fine pins are, share one area ([below](#one-area-for-a-row-of-pins-endsshared)). |
 | <a id="we-ends-onmiddle"></a>`we.ends.onMiddle` | on | default | A pad gets a narrow end also where its box is as wide as the trace but the trace at its full width, ending on the pad's middle, would stand too near the copper beside it: a pin of a chip that stands at an angle ([below](#a-pin-at-an-angle-endsonmiddle)). Off: a pad was judged by the narrower side of its box alone. |
+| <a id="we-ends-rowbeside"></a>`we.ends.rowBeside` | on | default | What fits on a pin's middle is also what the end on the pin beside it leaves, where that pin is one of a row of its own net's pins: two rows of two nets side by side share the room between their pins ([below](#pins-of-one-net-side-by-side-endsrowfits)). Off: only the pin's copper counted, and the two ends stood too near each other. |
 | <a id="we-ends-rowfits"></a>`we.ends.rowFits` | on | default | A pin in a row of its own net's pins keeps the trace's full width only where a trace that wide, ending on that pin's middle, keeps its clearance from the foreign pin beside the row; else it gets an end as wide as fits there ([below](#pins-of-one-net-side-by-side-endsrowfits)). Off: no pin of such a row got an end area. |
 | <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
@@ -134,6 +135,12 @@ step of 5 um under what fits exactly, and never narrower than the pin's own end 
 !i On the board it was found on (a synthesiser's controller: two such pins at a regulator, 6 or 7 connections open
 !i over five seeds) 4 are open with it on every seed. Thirteen other small boards route as before, run for run. Its
 !i test is `LocalRulesTest.aRowOfPinsBetweenForeignPinsIsNarrowedToWhatFitsOnOnePin`.
+
+Two such rows can stand side by side: pins 12 and 13 of one output, 14 and 15 of the next, each 0.25 mm wide at
+0.5 mm, with traces of 0.4 mm that keep 0.2 mm from each other. By the other net's pin alone an end of 0.345 mm fits
+on pin 13, and as much on pin 14; the two ends are then 0.155 mm apart. With `ends.rowBeside` a pin of a row of its
+own net counts as carrying an end as wide as this one, so the two share what is between the pins' middles: 0.295 mm
+each. Its test is `LocalRulesTest.twoRowsOfTwoNetsSideBySideShareWhatIsBetweenTheirPins`.
 
 ### A pin at an angle: `ends.onMiddle`
 
