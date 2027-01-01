@@ -211,6 +211,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.debug` | off | tool | [planes](planes/index.md#we-planes-debug) |
 | `we.planes.join` | on | default | [planes](planes/index.md#we-planes-join) |
 | `we.planes.joinNear` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinnear) |
+| `we.planes.keptOut` | on | default | [planes](planes/index.md#we-planes-keptout) |
 | `we.planes.joinRounds` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrounds) |
 | `we.planes.joinRescue` | 3, 6, on | knob | [planes](planes/index.md#we-planes-joinrescue) |
 | `we.planes.mainVias` | on | default | [planes](planes/index.md#we-planes-mainvias) |
