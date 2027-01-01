@@ -95,9 +95,9 @@ Each is judged by runs on the old boards and the new.
 ### T117. The faults that stand through the repair: beside a routed via, and at neighbouring vias
 
 - **What:** a third of what the baseline leaves open (112 of 331) was dropped for a broken rule. Of the faults left after the last repair (59 in 16 variants), 20 are a trace too near a via another connection placed, 8 of them by under 0.02 mm; and two traces that end on neighbouring vias under U1 are 0.3004 mm apart for 0.316 at the same places in every seed.
-- **Now:** counted from `rr-helper`'s look on the baseline (2027-01-01); nothing mended. The 0.3004 is in the first drawing: the outer of two traces is held off one corner of the shape round a via and not off the next, when it ends on the neighbouring via; a small board has it (`runs/day0101/t117/v3.dsn`, 0.2 s), where the repair mends it and on the mainboard it does not. Place in the order proposed by this session, not yet the user's word.
-- **Next:** one whole mainboard (seed 0) with the look (`runs/day0101/t117/cutsay.jar`, `-Dwe.x.cutSay`), which says for the small faults of that seed what the repair tried and why it was refused; the mend follows from that. The first drawing's gap is by design (discs come from the gates crossed) and is the repair's to close.
-- **See:** journal, 2027-01-01, "the baseline's faults before the drop"; `runs/day0101/breaks.py`.
+- **Now:** the look on the baseline's seed 0 is in (`runs/day0101/t117/look-s0`, the baseline's bytes): two kinds. **A**, the repair's disc is refused by the trace's corridor (the 0.3004 under U1, and one more place): the outer trace is asked 0.0156 mm further off and `corridorCap` gives it nothing; which side holds it is not known. **B**, the trace has its disc and is held on its other side by a corner (the faults beside a routed via): the gap it was let through is narrower than a trace's room, so it is the count's (T18's gates at rule), not the repair's. Place in the order proposed by this session, not yet the user's word.
+- **Next:** for A, one more whole mainboard with the side named (`runs/day0101/t117/cutsay2.patch`, its jar beside it), then the mend; for B, read the faults beside a via again in the set that has the gates at rule.
+- **See:** journal, 2027-01-01, "the baseline's faults before the drop" and "T117's look is in"; `runs/day0101/breaks.py`.
 
 ### T115. A zone's edge that gives way to another net's trace
 
