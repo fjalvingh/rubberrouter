@@ -64,7 +64,7 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2026-12-31)
+## Now (2027-01-01)
 
 Kept short on purpose (the user, 2026-12-10: the tokens). It says where to read and what is under way, nothing more:
 where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Replace this list, do not append.
@@ -73,7 +73,8 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The order of work** (the user, 2026-12-24 to 30): T60, then T69, T18, T53 to T58 (T72's two sets, T68 and T93 are in `main`; T72 rests until a baseline goes over a time limit).
   The benchmark mainboard is fixed and everything is judged by it; how a change is judged: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way:** T106 (a wide trace beside a pad it ends on; branch `t106-owncount`, goes in after release 0.2.0), T69's and T92's five mainboards (chatelet), T72's heap; T107 with the session `rr-helper`. The mainboard's baseline is that of 2026-12-31 with T51 and T101 (`chatelet:rr-t101/runs/five`; `notes/state.md`).
+- **Under way:** T111 and T113 (traces at the edge of an area, and where two part; branch `t111-keep`, five mainboards on chatelet), then T18 and T112; T92 and T103 wait for the user; T107 with the session `rr-helper`.
+  The mainboard's baseline is that of 2027-01-01 with T106 to T110 (`chatelet:rr-t110/runs/five`; `notes/state.md`).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone (pere 32 GB since 2026-12-30, 09:30). `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
