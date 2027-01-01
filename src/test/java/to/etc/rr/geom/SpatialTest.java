@@ -185,4 +185,49 @@ class SpatialTest {
     }
     assertTrue(near > 10000 && far > 10000, "both answers are tried");
   }
+
+  /**
+   * Two areas that overlap and also touch along a side share an area and a line: a collection of mixed dimension,
+   * which no overlay takes again. {@link Geo#difference} and {@link Geo#intersection} take its areas.
+   */
+  @Test
+  void anOverlayTakesTheAreasOfAMixedCollection() throws Exception {
+    org.locationtech.jts.io.WKTReader wkt = new org.locationtech.jts.io.WKTReader();
+    Geometry mixed = wkt.read("GEOMETRYCOLLECTION (POLYGON ((0 0, 4 0, 4 4, 0 4, 0 0)), LINESTRING (4 4, 8 4), MULTIPOLYGON (((10 0, 12 0, 12 2, 10 2, 10 0))))");
+    Geometry hole = wkt.read("POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1))");
+    assertEquals(16.0 + 4.0, Geo.unmixed(mixed).getArea(), 1e-12);
+    assertEquals(2, Geo.unmixed(mixed).getDimension());
+    assertEquals(16.0 - 4.0 + 4.0, Geo.difference(mixed, hole).getArea(), 1e-9);
+    assertEquals(4.0, Geo.intersection(hole, mixed).getArea(), 1e-9);
+    assertEquals(12.0, Geo.difference(wkt.read("POLYGON ((0 0, 4 0, 4 4, 0 4, 0 0))"), Geo.unmixed(wkt.read("GEOMETRYCOLLECTION (POLYGON ((1 1, 3 1, 3 3, 1 3, 1 1)), POINT (9 9))"))).getArea(), 1e-9);
+    // (what is of one kind comes back as it is)
+    assertTrue(Geo.unmixed(hole) == hole);
+    Geometry lines = wkt.read("GEOMETRYCOLLECTION (LINESTRING (0 0, 1 1), LINESTRING (2 2, 3 3))");
+    assertEquals(1, Geo.unmixed(lines).getDimension());
+    assertEquals(2, Geo.unmixed(lines).getNumGeometries());
+  }
+
+  /**
+   * A face of the map and a piece of copper whose corners are a last digit apart: the classic test of whether they
+   * meet gives up on them (a {@code TopologyException}, which ended a whole run: a collection board, 2027-01-01), and
+   * {@link Spatial.Tree#meets} answers by the robust one.
+   */
+  @Test
+  void twoShapesAHairApartStillAnswerWhetherTheyMeet() throws Exception {
+    org.locationtech.jts.io.WKTReader wkt = new org.locationtech.jts.io.WKTReader();
+    Geometry face = wkt.read("POLYGON ((84.00967355623443 -33.09352198927662, 84.30847684495993 -33.49527315504009, 84.01355262206975 -33.193446725194434, 84.00967355623443 -33.09352198927662))");
+    Geometry copper = wkt.read("POLYGON ((84.00967355623443 -33.093521989276624, 84.00579449039911 -32.99359725335881, 84.26010958922132 -32.712113715546366, 84.67999999999999 -33.0675, 84.00967355623443 -33.093521989276624))");
+    boolean gaveUp = false;
+    try {
+      face.intersects(copper);
+    } catch (org.locationtech.jts.geom.TopologyException e) {
+      gaveUp = true;
+    }
+    assertTrue(gaveUp, "the case is the one the classic test gives up on");
+    assertEquals(face.distance(copper) == 0.0, Spatial.Tree.meets(face, copper));
+    // (and where the classic test answers, its answer)
+    Geometry far = wkt.read("POLYGON ((0 0, 1 0, 1 1, 0 0))");
+    assertFalse(Spatial.Tree.meets(face, far));
+    assertTrue(Spatial.Tree.meets(far, far));
+  }
 }

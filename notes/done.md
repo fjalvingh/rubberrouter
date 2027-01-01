@@ -1392,3 +1392,10 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **How:** mended on branch `t121-ends` (`../rr-t121`, b0df1d2; `we.endsBeside`, on, with a test and the documentation): the end, the fan-out's stub and the tidy step's stub are narrower than the pad by what the two lack between them, down to the board's least width. The board (sina-yeganeh's lora-gps-tracker): no clearance error by KiCad, 87 of 93 routed (5 open by KiCad for 4 with the three errors).
 - **Done:** merged into `main` by `small-2` (2a7d4a3, 2027-01-01, the user's yes) after the whole check. The other boards with copper errors by KiCad are T123.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "a custom rule by footprint" and "T121 made"; `runs/day0101/t121`.
+
+### T122. Three boards of the collection that end in a fault
+
+- **What:** esc4in1 ("Overlay input is mixed-dimension" in the count of a plane's pieces), retro-tv (a `TopologyException` in the last try's copper test), glasgow ("no routable free space": a rule area forbids tracks over the whole board, and its designer routed in it).
+- **Done (2027-01-01, in `main` 6d59c9c):** all three mended, with tests: the overlays take the areas of a mixed collection, the intersection test falls back to the robust one, and a layer with no room is said as the input's doing with `--ignore-keepouts` named. The two boards routed with it: see the journal.
+- **The whole check:** 670 tests, the bench the reference's bytes, KiCad as recorded. glasgow gets `--ignore-keepouts` in the collection's `router-args.json` (`rr-newboards`).
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "three crashes"; `board-collection/_findings/2027-01-01-three-crashes`; `runs/day0101/crash2`.

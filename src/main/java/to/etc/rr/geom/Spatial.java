@@ -86,11 +86,24 @@ public final class Spatial {
       return n == out.length ? out : Arrays.copyOf(out, n);
     }
 
+    /**
+     * Whether two geometries intersect. The classic test gives up on a shape with two sides a hair apart (a
+     * {@code TopologyException}, "side location conflict": a drawn trace's copper that all but touches itself, which ended
+     * a whole run in the last try's count); there the robust one answers.
+     */
+    static boolean meets(Geometry a, Geometry b) {
+      try {
+        return a.intersects(b);
+      } catch (org.locationtech.jts.geom.TopologyException e) {
+        return org.locationtech.jts.operation.relateng.RelateNG.relate(a, b, org.locationtech.jts.operation.relateng.RelatePredicate.intersects());
+      }
+    }
+
     /** The geometries that intersect {@code g}. */
     public int[] intersects(Geometry g) {
       List<Integer> out = new ArrayList<>();
       for (int i : candidates(g, 0.0)) {
-        if (g.intersects(geoms.get(i))) {
+        if (meets(g, geoms.get(i))) {
           out.add(i);
         }
       }
