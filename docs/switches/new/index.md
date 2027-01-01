@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.branches.viaEnd`](../widths/index.md#we-branches-viaend) | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does. |
 | [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
 | [`we.planes.arraySites`](../planes/index.md#we-planes-arraysites) | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. |
 

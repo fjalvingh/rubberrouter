@@ -624,6 +624,54 @@ class LocalRulesTest {
   }
 
   /**
+   * A plane pad with no place for a via is joined by a trace to a via of its net, and the area in which that trace
+   * stays narrow at the via reaches over the foreign pad beside the via, as far as the trace at its full width keeps
+   * from it: the via grown by the trace's width alone leaves the wide trace too near that pad on its far side.
+   */
+  @Test
+  void theAreaOfABranchAtItsViaReachesOverThePadBesideTheVia() throws Exception {
+    Design design = endsBoard();
+    Board board = design.board;
+    Pad far = null;
+    for (Pad p : board.pads) {
+      double[] c = p.centre();
+      if (Math.abs(c[0] - 16.0) < 1e-6 && Math.abs(c[1] + 5.0) < 1e-6) {
+        far = p;
+      }
+    }
+    assertTrue(far != null);
+    int id = 0;
+    for (Pad p : board.pads) {
+      id = Math.max(id, p.padId + 1);
+    }
+    // a via of W in its plane at (5, -5.8), 0.5 mm from the pad of B at (4, -5.8)
+    Pad via = Pad.circle(id, 5.0, -5.8, 0.3, far.netId);
+    via.isVia = true;
+    via.fanout = true;
+    board.pads.add(via);
+    board.planeNets = new java.util.LinkedHashSet<>(java.util.Set.of(far.netId));
+    to.etc.rr.plan.Diagnosis.Open left =
+        new to.etc.rr.plan.Diagnosis.Open(
+            -1, far.netId, far.padId, -1, to.etc.rr.plan.Diagnosis.Cause.NO_PLANE, List.of(), List.of(), Double.NaN, 0, "");
+    Router.Branched b = Router.branches(board, List.of(left));
+    assertEquals(1, b.pairs().size());
+    assertEquals(via.padId, b.pairs().get(0).b());
+    Locals l = b.board().rules.locals;
+    Geometry zone = null;
+    for (int bit : l.ends.keySet()) {
+      if (l.areas.get(bit).name.startsWith("branches of ")) {
+        zone = l.areas.get(bit).shape;
+      }
+    }
+    assertTrue(zone != null);
+    assertTrue(zone.contains(Geo.point(5.0, -5.8))); // the via
+    assertTrue(zone.contains(Geo.point(6.2, -5.8))); // the trace's width from it
+    // west of the pad of B (its side at x = 3.8), 1.8 mm from the via: a 1.0 mm trace keeps 0.5 + 0.2 from the pad
+    assertTrue(zone.contains(Geo.point(3.2, -5.8)));
+    assertFalse(zone.contains(Geo.point(2.9, -5.8)));
+  }
+
+  /**
    * Net W (1.0 mm) ends on a 0.4 mm pad between two pads of B, on a 0.6 mm pad with nothing beside
    * it, and on a row of four 0.4 mm pins of one part: an end area at 0.4 round the first, one of
    * its own at 0.6 round the second (6 mm away: not as narrow as the first), and none over the

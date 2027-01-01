@@ -89,6 +89,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.asDrawn` | off | tool | [tools](tools/index.md#we-asdrawn) |
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
+| `we.branches.viaEnd` | on | default | [widths](widths/index.md#we-branches-viaend) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
 | `we.capEmpty` | on | default | [drawing](drawing/index.md#we-capempty) |
