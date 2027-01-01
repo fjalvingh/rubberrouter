@@ -839,7 +839,8 @@ class PairRoutingTest {
     assertTrue(said.contains("necked down where needed: ") && !said.contains("(not laid)"), said);
     assertTrue(narrow.size() < 3, () -> "narrow at J1: " + narrow);
     for (String pair : List.of("A", "B", "C")) {
-      boolean necked = said.contains(pair + " at J1 (laid)");
+      // (a neck the pair turns out to fit without is taken off again: the channel is 2.26 wide, for 2.2)
+      boolean necked = said.contains(pair + " at J1 (laid)") && !said.matches(".*[:;] " + pair + " without its neck at J1 [^;]*: kept.*");
       assertEquals(necked, narrow.getOrDefault(pair, 0.0) > 2.0, () -> pair + " narrow at J1 " + narrow + " | " + said);
     }
   }
