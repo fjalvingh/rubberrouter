@@ -415,7 +415,7 @@ public final class Dogbone {
             Pad ball = w.ball();
             int net = ball.netId;
             Point pt = Geo.point(at[0], at[1]);
-            if (!insideOf.apply(rad).contains(pt)) {
+            if (!Room.in(insideOf.apply(rad), pt)) {
               return null;
             }
             if (w.plane()) {

@@ -415,7 +415,7 @@ public final class Check {
     Spatial.Tree tree = new Spatial.Tree(geoms);
     // The vias themselves: none in an area that forbids them, their holes apart.
     out.requiredHoles = rules.holeToHole;
-    Geometry noVias = board.viaKeepouts.isEmpty() ? null : Geo.union(board.viaKeepouts);
+    Geometry noVias = board.noViaAreas().isEmpty() ? null : Geo.union(board.noViaAreas());
     List<Via> drilled = session.vias();
     for (int i = 0; i < drilled.size(); i++) {
       Via v = drilled.get(i);

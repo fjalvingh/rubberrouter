@@ -243,6 +243,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.repair.tightest` | off | candidate | [drawing](drawing/index.md#we-repair-tightest) |
 | `we.replan.more` | 0 | knob | [routing](routing/index.md#we-replan-more) |
 | `we.replan.worth` | 30 | knob | [routing](routing/index.md#we-replan-worth) |
+| `we.viaOffPads` | on | default | [routing](routing/index.md#we-viaoffpads) |
 | `we.viaPitches` | 46 | default | [routing](routing/index.md#we-viapitches) |
 | `we.viaPoints.exact` | on | default | [routing](routing/index.md#we-viapoints-exact) |
 | `we.viaPitches.late` | 0 | out | [routing](routing/index.md#we-viapitches-late) |
@@ -254,6 +255,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.roundPads` | on | default | [pads](pads/index.md#we-roundpads) |
 | `we.severity` | on | default | [pads](pads/index.md#we-severity) |
 | `we.tieDeclared` | on | default | [pads](pads/index.md#we-tiedeclared) |
+| `we.slotBare` | on | default | [pads](pads/index.md#we-slotbare) |
 | `we.stageTimes` | off | tool | [tools](tools/index.md#we-stagetimes) |
 | `we.stopAt` | off | tool | [tools](tools/index.md#we-stopat) |
 | `we.t1.apex` | off | out | [drawing](drawing/index.md#we-t1-apex) |
