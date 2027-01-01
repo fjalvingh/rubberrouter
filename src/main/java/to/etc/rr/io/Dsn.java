@@ -1127,7 +1127,11 @@ public final class Dsn {
           for (Object d : padstacks.getOrDefault(stack, List.of())) {
             Shape g = shape(d, scale, flat);
             if (g != null) {
-              shapes.add(held && g.radius() == null ? new Shape(heldArcs(g.geom()), g.layer(), null) : g);
+              // (only a polygon the file wrote has its points on the arcs; a path's round ends and a quarter arc are
+              // made here, outside the true copper already: grown once more an oval pad stood 3 um too wide all round,
+              // and at a pitch that is exactly the rule no trace could leave it: T119)
+              boolean written = !EXACT_SIDES || "polygon".equals(asList(d).get(0));
+              shapes.add(held && written && g.radius() == null ? new Shape(heldArcs(g.geom()), g.layer(), null) : g);
             }
           }
           List<String> names = new ArrayList<>();
@@ -1358,6 +1362,14 @@ public final class Dsn {
   private static final Pattern VIA_NAME =
       Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
 
+  /**
+   * T119: what {@link #heldArcs} grows is the arcs alone. The shapes the reader rounds itself (a path, a quarter arc) are
+   * outside the true copper already and are not grown again, and a polygon's straight sides stay where the file has them.
+   * Grown all round, a pad 0.2 mm wide stood 2 to 3 um wider on either side, and at a pitch that is exactly the rule (0.4
+   * mm with 0.2 and 0.2) no trace could leave it. On, {@code -Dwe.padArcs.sides=false} the earlier way.
+   */
+  static final boolean EXACT_SIDES = !"false".equals(System.getProperty("we.padArcs.sides"));
+
   /** T18: a pad polygon's arcs held ({@link #heldArcs}); on, {@code -Dwe.padArcs=false} the old way. */
   static final boolean PAD_ARCS = !"false".equals(System.getProperty("we.padArcs"));
 
@@ -1409,7 +1421,56 @@ public final class Dsn {
         sag = Math.max(sag, len / 2.0 * Math.tan(t / 4.0));
       }
     }
-    return sag > 0 && sag <= 0.01 ? Geo.bufferMitre(g, sag + 1e-3, 2.0) : g;
+    if (!(sag > 0 && sag <= 0.01)) {
+      return g;
+    }
+    Geometry grown = Geo.bufferMitre(g, sag + 1e-3, 2.0);
+    if (!EXACT_SIDES) {
+      return grown;
+    }
+    // (a convex shape's copper lies within the line of each straight side: the growth is cut back to those lines,
+    // and stays where the arcs are; a shape that turns both ways is grown all round, as before)
+    double area = 0;
+    boolean left = false;
+    boolean right = false;
+    for (int i = 0; i < n; i++) {
+      Coordinate a = c[(i - 1 + n) % n];
+      Coordinate b = c[i];
+      Coordinate d = c[(i + 1) % n];
+      area += b.x * d.y - d.x * b.y;
+      double cross = (b.x - a.x) * (d.y - b.y) - (b.y - a.y) * (d.x - b.x);
+      left |= cross > 1e-12;
+      right |= cross < -1e-12;
+    }
+    if (left && right) {
+      return grown;
+    }
+    double far = 100.0 * Math.max(g.getEnvelopeInternal().getWidth(), g.getEnvelopeInternal().getHeight()) + 1.0;
+    double in = area > 0 ? 1.0 : -1.0; // (the inside is to the left of a ring that runs anticlockwise)
+    for (int i = 0; i < n; i++) {
+      int h = (i - 1 + n) % n;
+      int j = (i + 1) % n;
+      int k = (i + 2) % n;
+      boolean arc = turn[h] > lo && turn[h] < hi && turn[i] > lo && turn[i] < hi && turn[j] > lo && turn[j] < hi;
+      boolean arc2 = turn[i] > lo && turn[i] < hi && turn[j] > lo && turn[j] < hi && turn[k] > lo && turn[k] < hi;
+      double len = c[i].distance(c[j]);
+      double near = Math.min(c[h].distance(c[i]), c[j].distance(c[k]));
+      if (len < 1e-9 || ((arc || arc2) && len <= 1.6 * near)) {
+        continue; // (a chord of an arc: the copper is outside it)
+      }
+      double ux = (c[j].x - c[i].x) / len;
+      double uy = (c[j].y - c[i].y) / len;
+      double nx = -uy * in;
+      double ny = ux * in;
+      Geometry side =
+          Geo.polygon(List.of(
+              new double[] {c[i].x - far * ux, c[i].y - far * uy},
+              new double[] {c[j].x + far * ux, c[j].y + far * uy},
+              new double[] {c[j].x + far * ux + far * nx, c[j].y + far * uy + far * ny},
+              new double[] {c[i].x - far * ux + far * nx, c[i].y - far * uy + far * ny}));
+      grown = grown.intersection(side);
+    }
+    return grown instanceof org.locationtech.jts.geom.Polygon && !grown.isEmpty() ? grown : Geo.bufferMitre(g, sag + 1e-3, 2.0);
   }
 
   private static final Set<String> SHAPE_KINDS = Set.of("path", "polygon", "rect", "circle", "qarc");

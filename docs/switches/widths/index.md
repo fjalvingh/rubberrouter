@@ -17,6 +17,7 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 | <a id="we-ends-toneck"></a>`we.ends.toNeck` | on | default | A part with a courtyard, half or more of whose pads are as wide as the trace and only pinched by their neighbours, gets no end areas; the neck inside its courtyard does it ([below](#a-chip-left-to-its-neck-endstoneck)). |
 | <a id="we-endsalways"></a>`we.endsAlways` | on | default | A trace wider than the pad it ends on is narrowed near the pad (`Router.ends`) also on a board whose KiCad files hold no local rules. Off: there the end kept its width up to the pad's middle (PCBWorld 0045: a 1.07 mm trace on pads of 0.6 and 0.5 mm, its neighbours drawn into its end). |
 | <a id="we-endsleast"></a>`we.endsLeast` | on | default | Such an end may be as narrow as the board's least width, not only down to the board's own trace width (PCBWorld 0071: every trace 2 mm, a pad of 1.9 mm). |
+| <a id="we-endsbeside"></a>`we.endsBeside` | on | default | An end is narrow enough for the end on the pad beside it: where two pads of different nets stand nearer than two traces may come, each end is narrower than its pad by what the two lack between them. The stub from a plane's pad to its via likewise. [More](#the-end-on-the-pad-beside-it). |
 | <a id="we-neckshut"></a>`we.neckShut` | on | default | Where a part's pads cannot be reached at the default width, the nets that end inside its courtyard are narrowed there: halfway to the board's least width if that reaches them, else to it (PCBWorld 0024). `Router.neckShut`. |
 | <a id="we-ringapart"></a>`we.ringApart` | off | out | With `neckShut`: the pads of one net on such a part are each joined from outside it, not to each other (0024's ring of four ground bars). The pairs change, the routes still run bar to bar. Not solved. |
 | <a id="we-viawideend"></a>`we.viaWideEnd` | on | default | A via keeps other nets' traces as far off as the trace of its net that ends on it needs, where that trace is wider than the via (PCBWorld 0099: a 2.06 mm trace on a 0.889 mm via). `topo.Sites.keepOff`. |
@@ -31,6 +32,24 @@ controls (`--no-ends`, `--no-narrowing`, `--narrow-nets`; see [the command line 
 wider than the pad, the cap stands out of the pad on both sides, and a trace that passes the pad at its
 clearance from the *pad* is too near the *cap*. `Router.ends` narrows the trace near the pad to the pad's width.
 `endsAlways` does that on every board; `endsLeast` lets the end go below the board's normal trace width.
+
+#### The end on the pad beside it
+
+A board may hold a rule that lets copper come nearer to the pads of one fine part than the clearance of its classes:
+0.1 mm to the pads of a package with 0.35 mm between its pins, say, on a board whose traces keep 0.2 mm from each
+other. The pads are 0.2 mm wide and 0.15 mm apart, which that rule allows. But the rule speaks of the pads only: two
+*traces* still keep 0.2 mm, and an end as wide as its pad on each of two neighbouring pads lies 0.15 mm from the other.
+The router's own measure of the finished board reported it, and KiCad lists it as a clearance error between two tracks.
+
+With `endsBeside` the width of an end also looks at the pad beside it. Where that pad is of another net and gets a
+connection of its own, and the two pads are nearer than a trace of the one net may come to a trace of the other, each
+end is narrower than its pad by the difference, a step of 5 um under what fits exactly, and never under the board's
+least width (where that does not fit, the end keeps its width as before). The two ends above become 0.145 mm wide and
+lie 0.205 mm apart. The same width holds for the short stub that joins a pad to the via of its plane, and for the stub
+the tidy step lays when it moves a via off its pad.
+
+!i On the board it was found on (a tracker with such a package, three clearance errors by KiCad at that part) no
+!i error is left; its test is `LocalRulesTest.twoEndsOnPadsNearerThanTracesMayCome`.
 
 ### Wide again where there is room: `widen`
 

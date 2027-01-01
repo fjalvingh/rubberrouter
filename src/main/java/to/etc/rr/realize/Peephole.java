@@ -18,6 +18,7 @@ import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.index.quadtree.Quadtree;
+import to.etc.rr.plan.Fanout;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Locals;
 import to.etc.rr.board.Pad;
@@ -1218,7 +1219,7 @@ public final class Peephole {
             continue;
           }
           int layer = p.layers.iterator().next();
-          double cap = new org.locationtech.jts.algorithm.MinimumDiameter(p.shape).getLength();
+          double cap = Fanout.stubCap(board, p);
           List<double[]> line = List.of(p.centre(), q);
           if (!clear(v.netId, layer, cap, line, may)) {
             good = false;
