@@ -362,6 +362,26 @@ class IoTest {
     assertEquals(Map.of("teardrop", false, "pour", true, "both", true), found);
   }
 
+  /**
+   * A Specctra file has no escapes: KiCad writes the value of a backslash key as {@code "| \"},
+   * and the string ends at that quote. A KiCad board has them ({@code "a \" b"} is one string).
+   */
+  @Test
+  void aBackslashEndsNoStringInASpecctraFile() {
+    assertEquals(
+        List.of("place", "SW9", List.of("PN", "| \\"), List.of("PN", "0 (num)")),
+        Dsn.parseSpecctra("(place SW9 (PN \"| \\\") (PN \"0 (num)\"))"));
+    assertEquals(
+        List.of("plane", "/GPIO4\\SPI0_RX(MISO)", "/GPIO2\\I2C1_SDA"),
+        Dsn.parseSpecctra("(plane \"/GPIO4\\SPI0_RX(MISO)\" /GPIO2\\I2C1_SDA)"));
+    assertEquals(
+        List.of("property", "a \\\" b"), Dsn.parseSexpr("(property \"a \\\" b\")"));
+    IllegalArgumentException e =
+        assertThrows(IllegalArgumentException.class, () -> Dsn.parseSpecctra("(pcb\n (a))\n)"));
+    assertEquals(
+        "unbalanced ')' in DSN at line 3 (or a quote that is not closed before it)", e.getMessage());
+  }
+
   /** KiCad writes a pin of a reference containing '-' as "Out-I"-1. */
   @Test
   void joinedQuotedPinReferences() {
