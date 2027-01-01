@@ -194,6 +194,44 @@ class LocalRulesTest {
     assertTrue(found.stream().noneMatch(v -> v.kind.equals("outline")), found::toString);
   }
 
+  /**
+   * T123: "a track of this net narrower than 0.5 mm is an error" ({@code A.Width < 0.5mm} with a least track width of
+   * 0.5) is a least width of 0.5 for that net; the term is not a part the router cannot tell. Beside a second thing
+   * asked of the width, or under an "or", it stays one.
+   */
+  @Test
+  void aRuleThatNamesTheWidthItBitesUnderIsALeastWidth() throws Exception {
+    Dru.Expr e = Dru.parseCondition("A.NetName == 'A' && A.Width < 0.5mm");
+    assertEquals(0.5, Dru.widthFloor(e), 1e-12);
+    assertEquals("", Dru.unknown(Dru.withoutWidthFloor(e)));
+    assertEquals(0.0254, Dru.widthFloor(Dru.parseCondition("A.Width < 1mil && A.Type == 'Track'")), 1e-12);
+    assertTrue(Double.isNaN(Dru.widthFloor(Dru.parseCondition("A.NetName == 'A' || A.Width < 0.5mm"))));
+    assertTrue(Double.isNaN(Dru.widthFloor(Dru.parseCondition("A.Width > 0.5mm"))));
+    assertTrue(Double.isNaN(Dru.widthFloor(Dru.parseCondition("B.Width < 0.5mm"))));
+    assertTrue(Double.isNaN(Dru.widthFloor(Dru.parseCondition("!(A.Width < 0.5mm)"))));
+    Path dir = hvBoard();
+    Files.writeString(
+        dir.resolve("hv.kicad_dru"),
+        """
+        (version 1)
+        (rule "A: below 0.5 is an error"
+          (condition "A.NetName == 'A' && A.Width < 0.5mm")
+          (constraint track_width (min 0.8mm)))
+        (rule "B: a band"
+          (condition "A.NetName == 'B' && A.Width >= 0.3mm && A.Width < 0.6mm")
+          (constraint track_width (min 0.6mm)))
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    Rules rules = design.board.rules;
+    rules.minWidth = 0.1;
+    long none = rules.maskAt(10, -8, 0);
+    assertEquals(0.5, rules.leastIn(design.netIds.get("A"), 0, none), 1e-9); // (the smaller of 0.8 and 0.5)
+    assertEquals(0.1, rules.leastIn(design.netIds.get("B"), 0, none), 1e-9); // (a band is no least width)
+    assertTrue(design.kicadProblems.stream().noneMatch(m -> m.contains("'A: below 0.5 is an error'")), design.kicadProblems::toString);
+    assertTrue(design.kicadProblems.stream().anyMatch(m -> m.contains("'B: a band'") && m.contains("Width is not supported")), design.kicadProblems::toString);
+  }
+
   /** A board 20 x 10 with nets A and B and an area HV (board y above -5) asking 0.5 mm. */
   private Path hvBoard() throws Exception {
     Path dir = Files.createDirectories(tmp.resolve("hv"));

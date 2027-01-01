@@ -926,8 +926,8 @@ class IoTest {
         "from strip.kicad_pcb/.kicad_pro: the shapes of 1 custom pads (a DSN has only their"
             + " outline's hull)",
         designs.get("beside").kicad);
-    assertEquals(1.0451457670920805, real.shape.getArea(), 1e-12);
-    assertEquals(27, real.shape.getNumPoints());
+    assertEquals(1.0468064592747046, real.shape.getArea(), 1e-12); // (T123: its line held whole; 1.0451457670920805 as a buffer)
+    assertEquals(59, real.shape.getNumPoints()); // (27 as a buffer)
   }
 
   /** A DSN beside a KiCad board of the same name, which the reader takes in. */
@@ -1082,6 +1082,41 @@ class IoTest {
       assertEquals(0.4, thermal.clearance, 1e-9);
       assertEquals(0.4, thermal.override, 1e-9);
     }
+  }
+
+  /**
+   * T123: two parts of one reference (two fiducials both called R1 here). The DSN has the second as R1_1, a name the
+   * board does not have; it is the board's R1 at that place, and gets what that part asks (its own clearance).
+   */
+  @Test
+  void thePartRenamedForADoubledReferenceIsFoundOnTheBoard() throws Exception {
+    String dsn =
+        KICAD_STYLE.replace("(pcb demo.dsn", "(pcb twice.dsn")
+            .replace("(place R2 15000 -5000 front 90)", "(place R1_1 15000 -5000 front 0)")
+            .replace("R2-1", "R1_1-1")
+            .replace("R2-2", "R1_1-2");
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "R_0805" (layer "F.Cu") (at 5 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "1" smd rect (at -0.9 0) (size 1 1.3) (layers "F.Cu") (clearance 0.3))
+            (pad "2" smd rect (at 0.9 0) (size 1 1.3) (layers "F.Cu")))
+          (footprint "R_0805" (layer "F.Cu") (at 15 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (clearance 0.6)
+            (pad "1" smd rect (at -0.9 0) (size 1 1.3) (layers "F.Cu"))
+            (pad "2" smd rect (at 0.9 0) (size 1 1.3) (layers "F.Cu") (clearance 0.45)))
+        )
+        """;
+    Files.writeString(tmp.resolve("twice.dsn"), dsn, StandardCharsets.UTF_8);
+    Files.writeString(tmp.resolve("twice.kicad_pcb"), pcb, StandardCharsets.UTF_8);
+    Map<String, Pad> pads = byName(Dsn.readDsn(tmp.resolve("twice.dsn").toString()).board);
+    assertEquals(0.3, pads.get("R1-1").clearance, 1e-9); // (the first part's own, not the second's)
+    assertEquals(0.0, pads.get("R1-2").override, 1e-9);
+    assertEquals(0.6, pads.get("R1_1-1").clearance, 1e-9); // (the second part's: its footprint's)
+    assertEquals(0.45, pads.get("R1_1-2").clearance, 1e-9);
   }
 
   /**
@@ -1844,5 +1879,112 @@ class IoTest {
     Check.Session back = Check.readSession(ses.toString());
     assertEquals(1, back.wires().size());
     assertEquals("CLK A", back.wires().get(0).net());
+  }
+
+  /**
+   * T123: nets whose name has a line break in it (a sheet whose name ends in one), written by KiCad's export as they
+   * are, without quotes. Read by their first token they were one net, and their pins were routed together. They are
+   * read apart, under the names the board file has; a class's list finds them; the session has each name on one
+   * line, and the check of the session reads it as the design's again.
+   */
+  @Test
+  void aNetNameWithALineBreakIsOneName() throws Exception {
+    String dsn =
+        """
+        (pcb broken
+          (parser (string_quote ") (host_cad "KiCad's Pcbnew"))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -10000 0 -10000 0 0))
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component IMG (place P1 4000 -3000 front 0) (place P2 16000 -3000 front 0)
+              (place P3 4000 -7000 front 0) (place P4 16000 -7000 front 0))
+          )
+          (library
+            (image IMG (pin SQ 1 0 0))
+            (padstack SQ (shape (polygon F.Cu 0 -200 -200 200 -200 200 200 -200 200 -200 -200)) (attach off))
+          )
+          (network
+            (net /USB2
+        /VBUS
+              (pins P1-1 P2-1)
+            )
+            (net /USB2
+        /DP
+              (pins P3-1 P4-1)
+            )
+            (class kicad_default /USB2
+        /DP
+              (circuit (use_via Via))
+              (rule (width 200) (clearance 200))
+            )
+            (class wide /USB2
+        /VBUS (rule (width 400) (clearance 200)))
+          )
+          (wiring)
+        )
+        """;
+    Path file = tmp.resolve("broken.dsn");
+    Files.writeString(file, dsn, StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(file.toString());
+    assertEquals(List.of("/USB2\n/VBUS", "/USB2\n/DP"), new ArrayList<>(design.netIds.keySet()));
+    Board board = design.board;
+    Map<String, Integer> netOf = new LinkedHashMap<>();
+    for (Pad pad : board.pads) {
+      netOf.put(pad.name, pad.netId);
+    }
+    assertEquals(netOf.get("P1-1"), netOf.get("P2-1"));
+    assertEquals(netOf.get("P3-1"), netOf.get("P4-1"));
+    assertFalse(netOf.get("P1-1").equals(netOf.get("P3-1")), "two nets, not one");
+    assertEquals(0.4, board.rules.width(design.netIds.get("/USB2\n/VBUS")), 1e-9); // (its class found it)
+    assertEquals(0.2, board.rules.width(design.netIds.get("/USB2\n/DP")), 1e-9);
+    to.etc.rr.RoutingResult result = to.etc.rr.Router.routeBoard(board);
+    assertEquals(0, result.unrouted.size());
+    Path ses = tmp.resolve("broken.ses");
+    Ses.writeSes(design, result, ses.toString(), false);
+    String text = Files.readString(ses);
+    assertTrue(text.contains("(net \"/USB2\\n/VBUS\"") && text.contains("(net \"/USB2\\n/DP\""), text);
+    assertFalse(text.contains("/USB2\n/"), "no name over two lines: KiCad refuses such a session");
+    Check.Measured measured = Check.measure(design, ses.toString());
+    assertTrue(measured.ok(), measured::toString);
+    Set<String> nets = new TreeSet<>();
+    for (Check.Wire w : Check.named(Check.readSession(ses.toString()), design).wires()) {
+      nets.add(w.net());
+    }
+    assertEquals(Set.of("/USB2\n/VBUS", "/USB2\n/DP"), nets);
+    assertEquals("/USB2\\n/DP", Ses.oneLine("/USB2\n/DP"));
+    assertEquals("plain", Ses.oneLine("plain"));
+  }
+
+  /**
+   * T123: a drawing on copper with a line width. Its copper reaches half the width beyond its points and is round at
+   * the corners; the shape read holds all of that (a buffer's corners lay inside the true arc, and a trace that rounds
+   * the corner at its clearance came 0.9 um too near) and keeps the straight sides where they are.
+   */
+  @Test
+  void aDrawingsLineIsHeldWhole() {
+    Geometry rect = Geo.polygon(List.of(new double[] {0, 0}, new double[] {2, 0}, new double[] {2, 1}, new double[] {0, 1}));
+    double half = 0.05;
+    Geometry held = Kicad.stroked(rect, half);
+    Geometry truth = rect.buffer(half, 256); // (the true copper, to a hundredth of a um)
+    assertTrue(held.buffer(1e-5).contains(truth), "all of the copper");
+    assertFalse(Geo.buffer(rect, half, 4).buffer(1e-5).contains(truth), "the buffer of four segments a quarter does not hold it");
+    org.locationtech.jts.geom.Envelope box = held.getEnvelopeInternal();
+    assertEquals(-half, box.getMinX(), 1e-9);
+    assertEquals(2 + half, box.getMaxX(), 1e-9);
+    assertEquals(-half, box.getMinY(), 1e-9);
+    assertEquals(1 + half, box.getMaxY(), 1e-9);
+    assertTrue(held.getArea() - truth.getArea() < 4 * 0.02 * half * half, "and no more than the corners' polygons");
+    // a line: its sides exactly, its ends round the true end
+    Geometry line = Geo.line(new double[] {0, 0}, new double[] {3, 0});
+    Geometry drawn = Kicad.stroked(line, 0.1);
+    assertTrue(drawn.buffer(1e-5).contains(line.buffer(0.1, 256)));
+    assertEquals(-0.1, drawn.getEnvelopeInternal().getMinY(), 1e-9);
+    assertEquals(0.1, drawn.getEnvelopeInternal().getMaxY(), 1e-9);
+    assertEquals(3.1, drawn.getEnvelopeInternal().getMaxX(), 1e-9);
   }
 }

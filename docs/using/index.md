@@ -83,6 +83,11 @@ board.kicad_pcb` ([placing parts](placing/index.md)).
 !i hole of the class `Default` the hole of its own net's class instead, so for a net whose class has another one the
 !i session names a hole a millionth of a millimetre larger. [The plugin](kicad-plugin/index.md) sets the exact hole.
 
+!w **A sheet whose name ends in a line break** gives its nets a name with a line break in it. Such a design is
+!w routed (the router says so at the start), but KiCad's import of the session finds no net by such a name and leaves
+!w their tracks without one, which the design rules check then reports as shorts. [The plugin](kicad-plugin/index.md)
+!w gives those tracks their net; by hand, rename the sheet and export again.
+
 ## Reading the result
 
 When the routing is done the router measures the session it wrote against the rules, and says so. A run on a

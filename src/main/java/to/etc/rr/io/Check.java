@@ -233,6 +233,31 @@ public final class Check {
   private static final java.util.regex.Pattern DRILL =
       java.util.regex.Pattern.compile("_(\\d+(?:\\.\\d+)?):(\\d+(?:\\.\\d+)?)_um");
 
+  /**
+   * The session with the names the design has: a net's name with a line break in it is written on one line
+   * ({@link Ses#oneLine}), and is the design's again here.
+   */
+  static Session named(Session session, Design design) {
+    Map<String, String> back = new LinkedHashMap<>();
+    for (String name : design.netIds.keySet()) {
+      if (name.indexOf('\n') >= 0) {
+        back.put(Ses.oneLine(name), name);
+      }
+    }
+    if (back.isEmpty()) {
+      return session;
+    }
+    List<Wire> wires = new ArrayList<>();
+    for (Wire w : session.wires()) {
+      wires.add(new Wire(back.getOrDefault(w.net(), w.net()), w.layer(), w.width(), w.points(), w.centre()));
+    }
+    List<Via> vias = new ArrayList<>();
+    for (Via v : session.vias()) {
+      vias.add(new Via(back.getOrDefault(v.net(), v.net()), v.x(), v.y(), v.diameter(), v.drill()));
+    }
+    return new Session(wires, vias);
+  }
+
   /** (wires, vias) of a SES file in mm: wires are (net, layer, width, points), vias (net, x, y). */
   public static Session readSession(String path) throws IOException {
     List<Object> root =
@@ -322,7 +347,7 @@ public final class Check {
     double cl = clearance == null ? rules.clearance : clearance;
     double ed = edge == null ? rules.edgeClearanceOrDefault() : edge;
     Measured out = new Measured(cl, ed);
-    Session session = readSession(sesPath);
+    Session session = named(readSession(sesPath), design);
     out.traces = session.wires().size();
     out.vias = session.vias().size();
     Geometry outline = board.outline.getBoundary(); // the edge and its cutouts

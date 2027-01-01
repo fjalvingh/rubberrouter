@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -1373,9 +1374,48 @@ public final class Kicad {
     if (shape instanceof Polygon p && !solid) {
       shape = p.getExteriorRing();
     }
-    return !(shape instanceof Polygon && width <= 0)
-        ? Geo.buffer(shape, Math.max(width, 1e-3) / 2.0, 4)
-        : shape;
+    return !(shape instanceof Polygon && width <= 0) ? stroked(shape, Math.max(width, 1e-3) / 2.0) : shape;
+  }
+
+  /**
+   * T123, on ({@code -Dwe.drawnStroke=false} off): the copper of a drawing's line is held whole. A drawing on copper
+   * (a rectangle, a polygon, a line, a custom pad's primitive) has a line width, and its copper reaches half of that
+   * beyond its points, round at every corner. As a buffer of four segments a quarter, that round corner lay inside the
+   * true one by up to 2 % of the half width (0.96 um for a line of 0.1 mm), and a trace that rounds the corner at its
+   * clearance was that much too near: 0.0991 mm where 0.1 is asked, by the board's own check.
+   */
+  static final boolean DRAWN_STROKE = !"false".equals(System.getProperty("we.drawnStroke"));
+
+  /**
+   * {@code shape} with a line of {@code half} the width round it (a polygon: and its inside): every straight side
+   * exactly, every corner and end a polygon drawn round the true circle ({@code Geo.stroke}).
+   */
+  static Geometry stroked(Geometry shape, double half) {
+    if (DRAWN_STROKE && (shape instanceof org.locationtech.jts.geom.LineString || shape instanceof Polygon)) {
+      List<Geometry> parts = new ArrayList<>();
+      List<org.locationtech.jts.geom.LineString> lines = new ArrayList<>();
+      if (shape instanceof Polygon p) {
+        parts.add(p);
+        lines.add(p.getExteriorRing());
+        for (int i = 0; i < p.getNumInteriorRing(); i++) {
+          lines.add(p.getInteriorRingN(i));
+        }
+      } else {
+        lines.add((org.locationtech.jts.geom.LineString) shape);
+      }
+      for (org.locationtech.jts.geom.LineString line : lines) {
+        List<double[]> pts = new ArrayList<>();
+        for (org.locationtech.jts.geom.Coordinate c : line.getCoordinates()) {
+          pts.add(new double[] {c.x, c.y});
+        }
+        parts.add(Geo.stroke(pts, half));
+      }
+      Geometry whole = parts.size() == 1 ? parts.get(0) : Geo.union(parts);
+      if (whole instanceof Polygon && !whole.isEmpty()) {
+        return whole;
+      }
+    }
+    return Geo.buffer(shape, half, 4);
   }
 
   private static final Set<String> TEXT_KINDS =
@@ -1539,6 +1579,21 @@ public final class Kicad {
   }
 
   /**
+   * T123: the key of a design pad among the parts whose references are {@code refs}. Two parts of one reference (two
+   * fiducials both called Fid6, logos, mounting holes) are written to the DSN as REF and REF_1 (REF_2, ...): a name
+   * the board does not have, by which the second part found nothing of its own there (its clearance, its mask
+   * opening, how a zone joins it). Such a name is the board's REF; which of the parts it is, its place says.
+   */
+  private static Key keyOf(String name, Set<String> refs) {
+    Key k = keyOf(name);
+    int u = k.ref().lastIndexOf('_');
+    if (u > 0 && !refs.contains(k.ref()) && k.ref().substring(u + 1).matches("\\d+") && refs.contains(k.ref().substring(0, u))) {
+      return new Key(k.ref().substring(0, u), k.number());
+    }
+    return k;
+  }
+
+  /**
    * Puts into {@code design} (as {@link Dsn#readDsn} made it) what {@code kicad} adds: the board's
    * minimum clearance, vias as large as its minimum ring and drill, the hole clearance (from vias,
    * from pads whose ring is narrow, and from holes on layers their pad has no copper on), local
@@ -1644,6 +1699,10 @@ public final class Kicad {
     }
     // Custom pads: their own copper. A DSN gives only its convex hull, which can
     // cover another pad (a reversible part's jumpers, bent round each other's pins).
+    Set<String> refs = new HashSet<>(); // (the board's references: `keyOf`)
+    for (KicadPad kp : kicad.pads) {
+      refs.add(kp.ref);
+    }
     Map<Key, List<KicadPad>> customs = new LinkedHashMap<>();
     for (KicadPad kp : kicad.pads) {
       if (!kp.outlines.isEmpty()) {
@@ -1656,7 +1715,7 @@ public final class Kicad {
         double bestOff = 0;
         Polygon bestOutline = null;
         KicadPad bestPad = null;
-        for (KicadPad kp : customs.getOrDefault(keyOf(pad.name), List.of())) {
+        for (KicadPad kp : customs.getOrDefault(keyOf(pad.name, refs), List.of())) {
           // (as placed and mirrored: the one whose hull is the DSN's)
           for (Polygon outline : kp.outlines) {
             double off =
@@ -1688,7 +1747,7 @@ public final class Kicad {
     int narrow = 0;
     int masked = 0;
     for (Pad pad : board.pads) {
-      List<KicadPad> mine = found.get(keyOf(pad.name));
+      List<KicadPad> mine = found.get(keyOf(pad.name, refs));
       if (mine == null || mine.isEmpty()) {
         continue;
       }
@@ -2188,6 +2247,13 @@ public final class Kicad {
         String unknown;
         try {
           Dru.Expr e = Dru.parseCondition(r.condition());
+          // (T123: "narrower than this is an error" is a least width of that; not beside a clearance, which the
+          // term would then no longer bound, nor beside another thing asked of the width)
+          double floor = width == null || clearance != null || Double.isNaN(width.min()) ? Double.NaN : Dru.widthFloor(e);
+          if (!Double.isNaN(floor) && !Dru.unknown(Dru.withoutWidthFloor(e)).contains("Width")) {
+            e = Dru.withoutWidthFloor(e);
+            width = new Dru.Limits(Math.min(width.min(), floor), width.opt(), width.max());
+          }
           unknown = Dru.unknown(e);
           cond = compile(e, l, kicad, on, board);
         } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
@@ -2689,8 +2755,16 @@ public final class Kicad {
    */
   private static long padsOf(String pattern, Locals l, Board board) {
     Map<Set<Integer>, List<Geometry>> by = new LinkedHashMap<>();
+    Set<String> refs = new HashSet<>(); // (the references but for those with _N: REF_1 is then the second REF)
     for (Pad p : board.pads) {
-      if (Dru.matches(pattern, keyOf(p.name).ref())) {
+      String ref = keyOf(p.name).ref();
+      int u = ref.lastIndexOf('_');
+      if (!(u > 0 && ref.substring(u + 1).matches("\\d+"))) {
+        refs.add(ref);
+      }
+    }
+    for (Pad p : board.pads) {
+      if (Dru.matches(pattern, keyOf(p.name).ref()) || Dru.matches(pattern, keyOf(p.name, refs).ref())) {
         by.computeIfAbsent(p.layers == null ? Set.of() : p.layers, k -> new ArrayList<>()).add(p.shape);
       }
     }

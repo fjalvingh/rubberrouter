@@ -136,6 +136,20 @@ public final class SetUp {
     for (String problem : design.kicadProblems) {
       say.accept("WARNING: " + problem);
     }
+    List<String> broken = new ArrayList<>();
+    for (String name : design.netIds.keySet()) {
+      if (name.indexOf('\n') >= 0) {
+        broken.add(to.etc.rr.io.Ses.oneLine(name));
+      }
+    }
+    if (!broken.isEmpty()) { // (T123)
+      say.accept(
+          "WARNING: " + broken.size() + (broken.size() == 1 ? " net has" : " nets have") + " a line break in the name (written \\n here: "
+              + String.join(", ", broken.subList(0, Math.min(5, broken.size()))) + (broken.size() > 5 ? ", ..." : "")
+              + "), which a sheet's name that ends in one gives. They are routed, but KiCad's own import of a session finds no"
+              + " net by such a name and leaves their tracks without one (the plugin gives them their net by their place)."
+              + " Better: rename the sheet and export again");
+    }
     if (design.boardUnread != null && !dsnAlone) {
       throw new to.etc.rr.board.BadInput(
           design.boardUnread + ". Mend or remove that file, or route without it all the same (" + (window ? "Settings, Rules" : "--dsn-alone") + ")");

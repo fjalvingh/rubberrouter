@@ -22,6 +22,7 @@ act before routing starts, so they change every variant alike.
 | `we.bridge` | on | default | A pad no trace can leave is joined by a straight trace at its net's width to the nearest pad of its net, where that keeps every clearance (blinkSP1 58 of 58). `geom.Exits`. |
 | `we.padArcs.sides` | on | default | With `padArcs`: only the arcs of a pad's polygon are grown; straight sides and the ovals the reader rounds itself are left as they are. [More](#we-padarcs-sides). `io.Dsn`. |
 | `we.atRule.exits` | on | default | A way out of a pad at exactly the rule is one, for a trace that cannot be narrower. [More](#we-atrule-exits). `geom.Exits`. |
+| <a id="we-drawnstroke"></a>`we.drawnStroke` | on | default | The copper of a drawing's line (a rectangle, polygon or line on a copper layer, a custom pad's primitive) is held whole: its straight sides exactly, its round corners and ends as a polygon drawn round the true circle. Off: as a buffer, whose corners lay inside the true arc by up to 2 % of half the line's width; a trace that rounds such a corner at its clearance was that much too near (0.0991 mm where 0.1 is asked, 28 times on one board, by the board's own check). `io.Kicad`. |
 | `we.bridge.merged` | on | default | Two pads of one net so near that the map merges their grown copper are joined by a straight trace before routing, where the trace lies within what the two pads shut off already (PCBWorld 0034). A bridge gets no teardrops. `geom.Exits`. |
 
 ## <a id="we-roundpads"></a><a id="we-padarcs"></a>A pad's shape: `padArcs` and `roundPads`

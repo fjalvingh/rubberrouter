@@ -23,6 +23,20 @@ for t in back:
     t.SetLocked(True)
     b.Add(t)
     t.thisown = False
+# A net whose name holds a line break (a sheet's name that ends in one) is written in the session with the break as
+# backslash and n, since KiCad refuses a session with a name over two lines; its import then finds no such net and
+# leaves the copper without one (but for a track on a pad). Each such track, arc and via gets its net here, by its
+# place in the session.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kicad-plugin', 'rubberrouter'))
+import core
+points = core.broken_net_points(ses, [str(n) for n in b.GetNetsByName().keys()])
+renamed = 0
+for t in b.GetTracks() if points else []:
+    if not str(t.GetNetname()):
+        net = core.net_at(points, [(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)])
+        if net is not None:
+            t.SetNet(b.FindNet(net))
+            renamed += 1
 vias = tracks = 0
 sizes = {}
 for t in b.GetTracks():
@@ -38,4 +52,5 @@ for t in b.GetTracks():
     else: tracks += 1
 b.Save(pcb)
 print(f'{tracks} tracks, {vias} vias ' + ', '.join(f'{n} of {d}/{h}' for (d, h), n in sorted(sizes.items())))
+if points: print(f'{renamed} tracks and vias of nets with a line break in the name given their net by place')
 if locked: print(f'{len(locked)} locked before the import (counted above), {len(there)} still there after it, {len(back)} put back')
