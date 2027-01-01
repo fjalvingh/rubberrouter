@@ -1444,6 +1444,13 @@ public final class Peephole {
             nothing.put(r.id, changed.size());
             break;
           }
+          if (!runs.contains(r)) { // (a loop that joined nothing: taken out)
+            changed.add(box);
+            pieces += n;
+            won += had;
+            big += had > 0.5 ? 1 : 0;
+            break;
+          }
           box.expandToInclude(Geo.line(r.pts).getEnvelopeInternal());
           changed.add(box);
           double got = had - length(r.pts);
@@ -1562,6 +1569,15 @@ public final class Peephole {
       return 0;
     }
     out = Relax.simplify(Tidy.distinct(build));
+    if (out.size() < 2) {
+      // Pulled straight it has no length: a loop that leaves a place and comes back to it (two traces from a pad to one free
+      // end, joined there into one run). It joins nothing, so it goes; a run between two places is left as it was.
+      if (r.a != r.b) {
+        return 0;
+      }
+      drop(r);
+      return made;
+    }
     leave(r);
     r.pts = out;
     enter(r);
