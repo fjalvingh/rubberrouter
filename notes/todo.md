@@ -75,7 +75,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** on ulx3s (bench, with T111 and T113) traces cut U3-2, C3-2, C4-2, C5-2 and RB1-1 with their vias off from GND on all three layers. KiCad counts it open; the router's count (`Planes.count`) says "246 pads, joined", so nothing tries to mend it. Not T100: there the report names the pin.
 - **Now:** the cause is found. The board has rule areas that keep a fill out; the count the routing goes by leaves them out of the fill only in its strict form (`Planes.strict`). North of RB1-1 on B.Cu it has fill inside such an area, which joins two pieces KiCad keeps apart. (The reading of 09:20, a piece on F.Cu, was of another routing.)
-- **Next:** the mend is made (`we.planes.keptOut`, branch `t114-nofill`, `../rr-t114`), with a test on a small board. What it changes on the bench is being read (ulx3s, pico-vga, rp2350-pico2-bb48 and the two km11g boards have such areas). **Not into `main` before the new baseline** (the user, 2027-01-01): then five mainboards against it (the mainboard has 3 such areas).
+- **Next:** the mend is made (`we.planes.keptOut`, branch `t114-nofill`, `../rr-t114`), with a test on a small board. On the bench only ulx3s routes differently (KiCad 6 open, as recorded); ulx3s with T113 and the mend has KiCad 6 open for 7, the island joined. Documented; a picture is owed. **Not into `main` before the new baseline** (the user, 2027-01-01): then five mainboards against it (the mainboard has 3 such areas).
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:20 and 09:40; `../rr-t111/runs/gnd3` (`tools/path2.py`, `near.py`, `gap.py`, `isl2.py`).
 
 ### T107. The connections that come back open
