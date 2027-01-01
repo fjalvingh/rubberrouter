@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T120**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T122**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: the tidy step's crash (branch `peephole-point`, its check and merge) and T114 split off the three, then **T118, T119, T117, T68's pairs, the gap class**. The walled-in class is `rr-helper`'s (T107). The mainboard's five run nightly on what is in `main`, as the guard; no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -14,7 +14,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 |---|---|
 | [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T114 (its merge), T118, T119, T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01), T120 (a track a hair too near an arc of the edge, 2027-01-01), T121 (a custom rule by footprint taken for an area: clearance errors, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T18 (2027-01-01), T8, T8b, T64, T67, T10, T23, T59, T87 |
 
@@ -77,7 +77,7 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** a third of what the baseline leaves open (112 of 331) was dropped for a broken rule. Of the faults left after the last repair (59 in 16 variants), 20 are a trace too near a via another connection placed, 8 of them by under 0.02 mm; and two traces that end on neighbouring vias under U1 are 0.3004 mm apart for 0.316 at the same places in every seed.
 - **Now:** the look on the baseline's seed 0 is in (`runs/day0101/t117/look-s0`, the baseline's bytes): two kinds. **A**, the repair's disc is refused by the trace's corridor (the 0.3004 under U1, and one more place): the outer trace is asked 0.0156 mm further off and `corridorCap` gives it nothing; which side holds it is not known. **B**, the trace has its disc and is held on its other side by a corner (the faults beside a routed via): the gap it was let through is narrower than a trace's room, so it is the count's (T18's gates at rule), not the repair's. Place in the order proposed by this session, not yet the user's word.
-- **Next (the user, 2027-01-01: "Read the run, go on with small boards"):** read the second look (`runs/day0101/t117/look2-s0`, the side named) and write A's cause down; then the seven small boards that drop a connection for a broken rule (tiny-gpu, ice40-catears, phaseloom first) sorted into A and B with the look's jar, and the mend made and judged on those. No new mainboard run for it.
+- **Next (the user, 2027-01-01: "Read the run, go on with small boards"):** A's cause is named by the second look: `Relax.corridorCap` caps the push at a gate the wire's way does not cross, at a flat half pitch, though the gate is 1.23 mm long with one wire on it. Next the seven small boards that drop a connection for a broken rule (tiny-gpu, ice40-catears, phaseloom first) sorted into A and B with the look's jar, and the cap at such a gate made what the gate really has, judged on those. No new mainboard run for it.
 - **See:** journal, 2027-01-01, "the baseline's faults before the drop" and "T117's look is in"; `runs/day0101/breaks.py`.
 
 ### T115. A zone's edge that gives way to another net's trace
@@ -361,9 +361,23 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T119. Pads of a fine-pitch part called unreachable on boards their designer routed
 
 - **What:** on 8 of 60 small boards of the board collection (2027-01-01) the router says pads "sit closer to other copper than the clearance and the narrowest trace allow" and leaves their connections open, where the designer's routing has no DRC error. One has 60 such pads (`techy-robot--…-battery-controller`, 123/186 routed, 14 s): U4's pads are 0.2 mm wide with 0.2 mm between them under rules of 0.2/0.2, so a trace leaves a pad along its axis at exactly the rule.
-- **Now:** seen again here with `main` and with the gates at rule (branch `three`): 60 pads both times, so T18's gates do not take it away; the collection tried a clearance of 0.198: 59 pads. Why `Context.decompose` calls them buried is not found. No place in the order yet.
-- **Next:** that board as the case (its pads one by one: which copper shuts which way out), then the other seven.
-- **See:** `board-collection/_findings/2027-01-01-small-boards-open/findings.md` (`causes.txt`); `runs/day0101/newboards/techy-*.log`; T88, T18.
+- **Now:** the cause of the first kind is found and mended on branch `t119-ovals` (`../rr-t119`, 169fa3c; `we.padArcs.sides`, `we.atRule.exits`, with a test and the documentation): a pad was grown 2 to 3 um beyond its copper on its straight sides, and a way out at exactly the rule was held to the margin. techy-robot's board: 60 pads out of reach become none, 123 of 186 connections 160, KiCad without a clearance error. It changes the routing of nearly every board (the pads are smaller): the bench reference is to be recorded anew.
+- **Next:** (1) the whole check with the reference recorded, what it does to the bench boards said, then the merge asked for. (2) The fan-out's stub at a pitch that is exactly the rule (`Fanout.stubOk`, `Room.clear`: kawa, techy-robot, hdd-synth by `rr-helper`): copper laid at the rule itself, or a narrower stub. (3) The other kinds of the class, each its own: an exposed pad the designer joined by a via inside it (tkey, voltera, ice40-catears, troika: **`rr-helper`'s**, as a dog-bone of the pad, after its `we.planes.inPad`), a zone of another net beside the pad taken as solid (aokblast: T115), a fine BGA's inner balls (voxsense), pads in a keepout (chipfoundry: T25). (4) sina-yeganeh's board fails the router's own check on `main`: T121.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "T119 made"; `runs/day0101/t119`; `board-collection/_findings/2027-01-01-small-boards-open/findings.md` (`causes.txt`); `runs/day0101/newboards/techy-*.log`; T88, T18.
+
+### T121. A custom rule by a footprint's membership is taken for an area
+
+- **What:** a board's rule `clearance 0.1 mm where A or B is a member of footprint U7` holds between a pad of U7 and anything else. The router lets two tracks near U7 come closer than the class's 0.2 too (0.148): KiCad has 3 clearance errors, and the router's own measure at the end says VIOLATIONS while the run's checks passed it.
+- **Now:** found on sina-yeganeh's lora-gps-tracker (46 s a variant), `main`. Not looked into: how `Locals` reads a condition on `memberOfFootprint`.
+- **Next:** the rule read as it is written (a pair with a pad of that footprint, not a place); the board clean by KiCad; a test. A real defect: before the pairs and the gap class.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "a custom rule by footprint".
+
+### T120. A track a hair too near an arc of the board's edge
+
+- **What:** on boards whose outline has arcs KiCad finds tracks 0.001 to 0.002 mm under the edge clearance (garden36: 22 tracks at 0.498 to 0.4991 for 0.5) where the router's own measure says 0.5009. The board file gives an arc of the edge as straight pieces, and on an arc that bends into the board they lie outside the true edge.
+- **Now:** seen, not looked into. The collection's table has the same kind on other boards (fomu 4, phaseloom 20).
+- **Next:** find how the edge's arcs are read (the KiCad file beside the DSN has them) and keep the edge clearance from the true arc; a small board of the collection as the test. No place in the order yet.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "the small boards, first evening"; `runs/day0101/t118/k-shnaps--garden36/kicad/drc.json`.
 
 ### T116. Mutation runs of the tests
 
