@@ -301,6 +301,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.holesApart` | on | default | [routing](routing/index.md#we-holesapart) |
 | `we.holesMoved` | on | default | [routing](routing/index.md#we-holesmoved) |
 | `we.inPadVias` | on | candidate | [routing](routing/index.md#we-inpadvias) |
+| `we.viaInPad` | not said | candidate | [routing](routing/index.md#we-viainpad) |
 | `we.ownClearance` | on | default | [routing](routing/index.md#we-ownclearance) |
 | `we.ownClearance.vias` | on | default | [routing](routing/index.md#we-ownclearance-vias) |
 | `we.t9.repLegal` | `try` (`rip` with `--fast`) | default | [drawing](drawing/index.md#we-t9-replegal) |

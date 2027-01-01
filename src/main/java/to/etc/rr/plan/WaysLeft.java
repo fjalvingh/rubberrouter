@@ -112,7 +112,7 @@ public final class WaysLeft {
         out.add(
             new Way(
                 byId.get(b.ball()).name,
-                bone ? List.of(byId.get(b.stub()).shape) : onward(r.board().rules, b),
+                bone ? (b.stub() >= 0 ? List.of(byId.get(b.stub()).shape) : List.of()) : onward(r.board().rules, b),
                 b.layer(),
                 bone ? via.shape : null));
       }

@@ -205,6 +205,36 @@ class Files(unittest.TestCase):
             self.assertLess(cmd.index(off), cmd.index("-jar"))
         self.assertTrue(core.DEFAULTS["stop_at_pairs"])
 
+    def test_via_in_pad(self):
+        # not said: no switch, so the router ends before it routes where the board needs such vias
+        self.assertEqual("ask", core.DEFAULTS["via_in_pad"])
+        for make in (lambda **k: core.router_command("java", "rr.jar", 4, 6, "-Dwe.tidy=false", "b.dsn", "b.ses", **k),
+                     lambda **k: core.window_command("java", "rr.jar", 4, "-Dwe.tidy=false", "b.dsn", "b.ses", **k)):
+            self.assertFalse([a for a in make() if "viaInPad" in a])
+            self.assertFalse([a for a in make(via_in_pad="ask") if "viaInPad" in a])
+            for choice in ("true", "false"):
+                cmd = make(via_in_pad=choice)
+                self.assertIn("-Dwe.viaInPad=" + choice, cmd)
+                self.assertLess(cmd.index("-Dwe.viaInPad=" + choice), cmd.index("-Dwe.tidy=false"))  # (what is typed goes last)
+                self.assertLess(cmd.index("-Dwe.viaInPad=" + choice), cmd.index("-jar"))
+
+    def test_refused_text(self):
+        log = ("== Routing\n   java -jar rr.jar b.dsn\n"
+               "rr: error: 2 pads of this board can be joined only by a via on the pad itself: no trace can leave them between the pads round them,"
+               " and no via fits beside them (U1: 2 (U1-B2, U1-D3)). A via on a pad that a pin is soldered to must be filled and capped by the board's maker."
+               " Say which it is to be: -Dwe.viaInPad=true makes these vias; -Dwe.viaInPad=false routes the board without them, and the connections of these pads stay open."
+               " (Or change the board: a narrower trace or a smaller clearance for these nets in its rules may let a trace through.)\n")
+        said = core.refused_text(log)
+        self.assertIn("U1-B2, U1-D3", said)
+        self.assertIn("filled and capped", said)
+        self.assertNotIn("-Dwe.viaInPad", said)  # (the plugin names its own setting)
+        self.assertIn(core.VIA_IN_PAD_LABEL, said)
+        self.assertEqual(1, said.count("Or change the board"))
+        self.assertTrue(core.verdict(6, False, "no-such-notes.json", log).startswith("Router: 2 pads of this board"))
+        self.assertEqual("", core.refused_text("== Routing\nnothing of the kind\n"))
+        self.assertEqual("there is no file b.dsn", core.refused_text("rr: error: there is no file b.dsn\n"))
+        self.assertIn("exit status 6", core.verdict(6, False, "no-such-notes.json", ""))
+
     def test_a_routing_without_notes_is_told(self):
         self.assertEqual("Nothing to look at", core.nothing_text({"summary": {"exit": 0}, "notes": []})[0])
         self.assertEqual(("No notes", "Some are open."), core.nothing_text({"summary": {"exit": 1, "said": "Some are open."}}))

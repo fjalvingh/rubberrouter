@@ -392,4 +392,37 @@ class FanoutTest {
     assertTrue(r.vias().isEmpty());
     assertEquals(1, r.left().size());
   }
+
+  /**
+   * A small plane pad that the board's own pads shut in is one that only a via on the pad itself joins: not said
+   * whether such are made, it is left and listed; made, the via stands on its middle; refused, it is left.
+   */
+  @Test
+  void aSmallPadShutInGetsAViaOnItselfOnlyWhereSuchAreMade() {
+    Board board = framedPad(0.6);
+    Fanout.Result unsaid = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "");
+    assertTrue(unsaid.vias().isEmpty());
+    assertEquals(1, unsaid.left().size());
+    assertEquals(1, unsaid.wantOnPad().size());
+    assertEquals(0, unsaid.wantOnPad().get(0).padId);
+    Fanout.Result made = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "true");
+    assertTrue(made.left().isEmpty());
+    assertTrue(made.wantOnPad().isEmpty());
+    assertEquals(1, made.vias().size());
+    assertEquals(0.0, apart(made.vias().get(0).centre(), new double[] {15, 10}), 1e-9);
+    Fanout.Result refused = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "false");
+    assertTrue(refused.vias().isEmpty());
+    assertEquals(1, refused.left().size());
+    assertTrue(refused.wantOnPad().isEmpty());
+  }
+
+  /** A small pad with no place for a via beside it but a way out for a trace is not such a pad: left, and not listed. */
+  @Test
+  void aSmallPadWithAWayOutIsNotListedForAViaOnItself() {
+    Board board = framedPad(0.6);
+    board.pads.remove(4); // (the frame's right side: open)
+    board.pads.add(Pad.rect(4, 15 + 0.6 / 2.0 + 0.3 + 0.4, 12.0, 0.8, 1.0, 4, 0, "", Set.of(0)));
+    Fanout.Result r = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "");
+    assertTrue(r.wantOnPad().isEmpty());
+  }
 }

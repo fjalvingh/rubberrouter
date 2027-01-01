@@ -94,6 +94,17 @@ class SettingsDialog(wx.Dialog):
         )
         grid.Add(self.teardrops)
         grid.Add((0, 0))
+        grid.Add(wx.StaticText(self, label=core.VIA_IN_PAD_LABEL), 0, wx.ALIGN_CENTER_VERTICAL)
+        self.via_in_pad = wx.Choice(self, choices=[label for _, label in core.VIA_IN_PAD])
+        self.via_in_pad.SetSelection([key for key, _ in core.VIA_IN_PAD].index(s["via_in_pad"]))
+        self.via_in_pad.SetToolTip(
+            "A pad that no trace can leave and no via fits beside (a ball of a fine ball grid) can be joined only by a via\n"
+            "on the pad itself. Such a via must be filled and capped by the board's maker: ask whether yours does that.\n"
+            "Stop and say so: the router ends before it routes, and names the pads. Make them: it places these vias.\n"
+            "Never: the board is routed without them, and the connections of those pads stay open."
+        )
+        grid.Add(self.via_in_pad)
+        grid.Add((0, 0))
         self.fill = wx.CheckBox(self, label="Fill the zones after the traces are in")
         self.fill.SetValue(bool(s["fill_zones"]))
         self.stop_at_pairs = wx.CheckBox(self, label=core.STOP_LABEL)
@@ -167,6 +178,7 @@ class SettingsDialog(wx.Dialog):
             teardrops=core.TEARDROPS[self.teardrops.GetSelection()][0],
             fill_zones=self.fill.GetValue(),
             stop_at_pairs=self.stop_at_pairs.GetValue(),
+            via_in_pad=core.VIA_IN_PAD[self.via_in_pad.GetSelection()][0],
             window=self.window.GetValue(),
         )
         return s
@@ -268,6 +280,10 @@ class RunDialog(wx.Dialog):
                 self.take.Enable()
                 self.EndModal(wx.ID_OK)  # (the window asked already: import at once)
                 return
+            if rc == 6 and core.refused_text(self.log_text()):
+                self.verdict(rc)  # (the router took no board, and said why)
+                self.Layout()
+                return
             if rc != 0:
                 self.status.SetLabel("The router's window failed (exit status %s); nothing was changed. Log: %s" % (rc, os.path.join(self.work, "rubberrouter.log")))
                 self.Layout()
@@ -277,8 +293,16 @@ class RunDialog(wx.Dialog):
             self.verdict(rc)
         self.Layout()
 
+    def log_text(self):
+        """The run's log as written so far ("" if it cannot be read)."""
+        try:
+            with open(os.path.join(self.work, "rubberrouter.log"), encoding="utf-8", errors="replace") as f:
+                return f.read()
+        except OSError:
+            return ""
+
     def verdict(self, rc):
-        self.status.SetLabel(core.verdict(rc, os.path.isfile(self.ses), os.path.join(self.work, "board.notes.json")))
+        self.status.SetLabel(core.verdict(rc, os.path.isfile(self.ses), os.path.join(self.work, "board.notes.json"), self.log_text()))
         self.status.Wrap(max(300, self.GetClientSize().width - 360))
         if rc in core.WITH_RESULT and os.path.isfile(self.ses):
             self.take.Enable()
@@ -504,9 +528,9 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
             return
         core.stage_project(name, work)
         if s["window"]:
-            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes, s["teardrops"], s["stop_at_pairs"])
+            route = core.window_command(java, jar, s["memory_gb"], s["options"], dsn, ses, routed_notes, s["teardrops"], s["stop_at_pairs"], s["via_in_pad"])
         else:
-            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes, s["teardrops"], s["stop_at_pairs"])
+            route = core.router_command(java, jar, s["memory_gb"], s["workers"], s["options"], dsn, ses, routed_notes, s["teardrops"], s["stop_at_pairs"], s["via_in_pad"])
         steps = [("Export", core.prepare_command(python, pcb, dsn)), ("Routing", route)]
         with RunDialog(parent, steps, work, ses, s["window"]) as run:
             take = run.ShowModal() == wx.ID_OK

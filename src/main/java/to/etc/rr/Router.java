@@ -318,6 +318,8 @@ public final class Router {
    * Session} for the event types).
    */
   public static RoutingResult routeBoard(Board board, Args a) {
+    // pads only a via on the pad itself can join, and no word on whether such vias are made: the run ends here
+    to.etc.rr.plan.InPad.check(board, a.options != null ? a.options : new Options());
     a.dropped.clear();
     RoutingResult routed = routeAll(board, a);
     RoutingResult r = to.etc.rr.realize.LastCheck.oneRun(() -> finished(board, a, routed));
@@ -2829,7 +2831,9 @@ public final class Router {
       for (Dogbone.Bone b : bones) {
         if (b.net() == ctx.conns.get(wires.get(0)).netId) {
           parent.put(root.apply(b.ball()), root.apply(b.via()));
-          parent.put(root.apply(b.stub()), root.apply(b.via()));
+          if (b.stub() >= 0) { // (a via on its pad has none)
+            parent.put(root.apply(b.stub()), root.apply(b.via()));
+          }
         }
       }
       List<Integer> sorted = new ArrayList<>(wires);
