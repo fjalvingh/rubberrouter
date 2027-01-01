@@ -494,7 +494,7 @@ public final class Fanout {
         // the middle between the balls of an array, where the rays found no place
         spot = siteSpot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers), sites);
       }
-      if (spot == null && IN_PAD && cap > IN_PAD_WIDE * r) {
+      if (spot == null && IN_PAD && new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r) { // (the pad's own width, not its stub's)
         // a large pad with no place beside it (a part's thermal pad, its pins all round it): the via stands in the pad
         spot = inPadSpot(pad, r, legal::test);
       }
