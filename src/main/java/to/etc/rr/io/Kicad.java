@@ -254,6 +254,12 @@ public final class Kicad {
     /** Drawings on the Margin layer (lines, as drawn). */
     public List<Geometry> margin = new ArrayList<>();
 
+    /** The circles of the board's edge (Edge.Cuts): each {x, y of the centre, radius}. */
+    public List<double[]> edgeCircles = new ArrayList<>();
+
+    /** The arcs of the board's edge (Edge.Cuts): each {start x, y, mid x, y, end x, y}. */
+    public List<double[]> edgeArcs = new ArrayList<>();
+
     /** Solder mask left open on purpose. */
     public List<Opening> openings = new ArrayList<>();
 
@@ -1252,6 +1258,20 @@ public final class Kicad {
         bared.add(MASKED.get(l));
       }
     }
+    if (names.contains("Edge.Cuts") && kind.endsWith("circle")) {
+      double[] c = pt(child(item, "center"), place);
+      double[] e = pt(child(item, "end"), place);
+      if (c != null && e != null) {
+        out.edgeCircles.add(new double[] {c[0], c[1], Geo.hypot(c[0] - e[0], c[1] - e[1])});
+      }
+    } else if (names.contains("Edge.Cuts") && kind.endsWith("arc")) {
+      double[] s = pt(child(item, "start"), place);
+      double[] m = pt(child(item, "mid"), place);
+      double[] e = pt(child(item, "end"), place);
+      if (s != null && m != null && e != null) {
+        out.edgeArcs.add(new double[] {s[0], s[1], m[0], m[1], e[0], e[1]});
+      }
+    }
     if (names.contains("Margin")) {
       Geometry shape = shape(item, place, kind);
       if (shape != null) {
@@ -1576,6 +1596,81 @@ public final class Kicad {
     String s = at >= 0 ? name.substring(0, at) : name;
     int dash = s.lastIndexOf('-');
     return dash < 0 ? new Key("", s) : new Key(s.substring(0, dash), s.substring(dash + 1));
+  }
+
+  /**
+   * T120, on ({@code -Dwe.edgeArcs=false} off): the board's edge where it is round. A DSN has a circle or an arc of
+   * the edge as straight pieces between points on it. Where the curve bends into the board (a round cut-out, a notch)
+   * those pieces lie in the cut, off the board, and the board as read reached past its true edge by the sag of each
+   * piece: a trace at the edge clearance from the pieces was that much too near the edge (0.198 mm where 0.2 is
+   * asked at a cut-out of 3 mm radius, by the board's own check). The board file has the circle and the arc
+   * themselves: what lies between the straight pieces and the true curve is taken off the board. A curve that bends
+   * outward (a rounded corner) has its pieces inside the board and is left as it is.
+   */
+  static final boolean EDGE_ARCS = !"false".equals(System.getProperty("we.edgeArcs"));
+
+  /** {@code outline} without what the edge's circles and arcs of {@code kicad} cut from it ({@link #EDGE_ARCS}). */
+  static Polygon trueEdge(Polygon outline, KicadBoard kicad) {
+    if (!EDGE_ARCS || kicad == null || (kicad.edgeCircles.isEmpty() && kicad.edgeArcs.isEmpty())) {
+      return outline;
+    }
+    Geometry out = outline;
+    for (double[] c : kicad.edgeCircles) {
+      // (a cut-out: its middle is off the board; a round board's own edge has it on the board)
+      if (c[2] > 1e-6 && !outline.contains(Geo.point(c[0], c[1]))) {
+        out = Geo.difference(out, around(c[0], c[1], c[2], 0.0, 2.0 * Math.PI, true));
+      }
+    }
+    for (double[] a : kicad.edgeArcs) {
+      double d = 2.0 * (a[0] * (a[3] - a[5]) + a[2] * (a[5] - a[1]) + a[4] * (a[1] - a[3]));
+      if (Math.abs(d) < 1e-12) {
+        continue;
+      }
+      double sa = a[0] * a[0] + a[1] * a[1];
+      double sb = a[2] * a[2] + a[3] * a[3];
+      double sc = a[4] * a[4] + a[5] * a[5];
+      double ux = (sa * (a[3] - a[5]) + sb * (a[5] - a[1]) + sc * (a[1] - a[3])) / d;
+      double uy = (sa * (a[4] - a[2]) + sb * (a[0] - a[4]) + sc * (a[2] - a[0])) / d;
+      double r = Geo.hypot(a[0] - ux, a[1] - uy);
+      double t0 = Math.atan2(a[1] - uy, a[0] - ux);
+      double span = Num.floorMod(Math.atan2(a[5] - uy, a[4] - ux) - t0, 2.0 * Math.PI);
+      if (Num.floorMod(Math.atan2(a[3] - uy, a[2] - ux) - t0, 2.0 * Math.PI) > span) { // (mid is the other way round)
+        span -= 2.0 * Math.PI;
+      }
+      // (a notch: just inside the arc is off the board; a rounded corner has the board there)
+      if (r > 1e-6 && !outline.contains(Geo.point(ux + 0.9 * (a[2] - ux), uy + 0.9 * (a[3] - uy)))) {
+        out = Geo.difference(out, around(ux, uy, r, t0, span, false));
+      }
+    }
+    Polygon best = null;
+    for (int i = 0; i < out.getNumGeometries(); i++) {
+      if (out.getGeometryN(i) instanceof Polygon p && (best == null || p.getArea() > best.getArea())) {
+        best = p;
+      }
+    }
+    return best == null ? outline : best;
+  }
+
+  /**
+   * The part of a circle from angle {@code t0} over {@code span}, as a polygon drawn round it (its sides touch the
+   * circle): all of the circle, or what lies between the arc and its chord.
+   */
+  private static Geometry around(double x, double y, double r, double t0, double span, boolean whole) {
+    int n = Math.max(2, (int) Math.ceil(Math.abs(span) / (Math.PI / 32.0)));
+    double step = span / n;
+    double reach = r / Math.cos(step / 2.0);
+    List<double[]> pts = new ArrayList<>();
+    if (!whole) {
+      pts.add(new double[] {x + r * Math.cos(t0), y + r * Math.sin(t0)});
+    }
+    for (int i = 0; i < n; i++) {
+      double t = t0 + (i + 0.5) * step;
+      pts.add(new double[] {x + reach * Math.cos(t), y + reach * Math.sin(t)});
+    }
+    if (!whole) {
+      pts.add(new double[] {x + r * Math.cos(t0 + span), y + r * Math.sin(t0 + span)});
+    }
+    return Geo.buffer(Geo.polygon(pts), 0);
   }
 
   /**

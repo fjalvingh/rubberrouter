@@ -25,6 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
 import to.etc.rr.bench.Generators;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Obstacle;
@@ -1059,6 +1060,69 @@ class IoTest {
             // (0.952 x 0.8 + 2 x 0.2) x (1.8 x 0.8 + 2 x 0.2) = 1.1616 x 1.84)
             "-1 [0] 0.0 true 2.137344 5"),
         obstacles(design.board));
+  }
+
+  /**
+   * T120: a round cut-out and a round notch in the board's edge. The DSN has them as straight pieces between points
+   * on the curve, which lie in the cut: the board as read reaches past its true edge. With the board file beside it
+   * the circle and the arc themselves bound the board; a rounded corner, whose pieces lie inside the board, stays.
+   */
+  @Test
+  void aRoundCutInTheEdgeIsTheCircleItself() throws Exception {
+    StringBuilder notch = new StringBuilder();
+    for (int k = 0; k <= 8; k++) { // (centre 4, 0, radius 1, from 3, 0 down round to 5, 0)
+      double t = Math.PI + k * Math.PI / 8.0;
+      notch.append(Num.roundToLong((4 + Math.cos(t)) * 10000) / 10.0).append(' ').append(Num.roundToLong(Math.sin(t) * 10000) / 10.0).append("  ");
+    }
+    StringBuilder corner = new StringBuilder();
+    for (int k = 0; k <= 4; k++) { // (centre 19, -9, radius 1, from 20, -9 round to 19, -10)
+      double t = -k * Math.PI / 8.0;
+      corner.append(Num.roundToLong((19 + Math.cos(t)) * 10000) / 10.0).append(' ').append(Num.roundToLong((-9 + Math.sin(t)) * 10000) / 10.0).append("  ");
+    }
+    StringBuilder hole = new StringBuilder();
+    for (int k = 0; k <= 16; k++) { // (centre 10, -5, radius 1.5)
+      double t = k * Math.PI / 8.0;
+      hole.append(Num.roundToLong((10 + 1.5 * Math.cos(t)) * 10000) / 10.0).append(' ').append(Num.roundToLong((-5 + 1.5 * Math.sin(t)) * 10000) / 10.0).append("  ");
+    }
+    String dsn =
+        KICAD_STYLE.replace("(pcb demo.dsn", "(pcb round.dsn")
+            .replace("(boundary (path pcb 0  0 0  20000 0  20000 -10000  0 -10000  0 0))", "(boundary (path pcb 0  0 0  " + notch + " 20000 0  " + corner + " 0 -10000  0 0))")
+            .replace("(keepout \"\" (rect F.Cu 9000 -6000 11000 -4000))", "(keepout \"\" (polygon signal 0  " + hole + "))");
+    assertTrue(dsn.contains("polygon signal") && dsn.contains("-10000  0 0))") && !dsn.contains("20000 -10000"), dsn);
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (gr_arc (start 3 0) (mid 4 1) (end 5 0) (layer "Edge.Cuts"))
+          (gr_arc (start 20 9) (mid 19.7071068 9.7071068) (end 19 10) (layer "Edge.Cuts"))
+          (gr_circle (center 10 5) (end 11.5 5) (layer "Edge.Cuts"))
+        )
+        """;
+    Path folder = Files.createDirectories(tmp.resolve("round"));
+    Files.writeString(folder.resolve("round.dsn"), dsn, StandardCharsets.UTF_8);
+    Polygon alone = Dsn.readDsn(folder.resolve("round.dsn").toString()).board.outline;
+    Files.writeString(folder.resolve("round.kicad_pcb"), pcb, StandardCharsets.UTF_8);
+    Polygon real = Dsn.readDsn(folder.resolve("round.dsn").toString()).board.outline;
+    int shortAlone = 0;
+    for (int k = 0; k < 360; k++) {
+      double t = Math.toRadians(k + 0.5);
+      Point inHole = Geo.point(10 + (1.5 - 1e-6) * Math.cos(t), -5 + (1.5 - 1e-6) * Math.sin(t));
+      assertFalse(real.contains(inHole), "the board reaches into the round cut-out at " + k);
+      shortAlone += alone.contains(inHole) ? 1 : 0;
+      if (k >= 180) { // (the notch's half)
+        Point inNotch = Geo.point(4 + (1 - 1e-6) * Math.cos(t), (1 - 1e-6) * Math.sin(t));
+        assertFalse(real.contains(inNotch), "the board reaches into the notch at " + k);
+        shortAlone += alone.contains(inNotch) ? 1 : 0;
+      }
+    }
+    assertTrue(shortAlone > 300, "the DSN alone has the board past its true edge: " + shortAlone);
+    // (the cut-out: pi 1.5^2 less its 16 pieces' polygon, 0.18; the notch: half of pi less its 8 pieces', 0.04)
+    assertEquals(0.23, alone.getArea() - real.getArea(), 0.02, "only the slivers are taken off");
+    // the rounded corner is as the DSN has it: the middle of one of its straight pieces is on the board's edge
+    double t = -Math.PI / 16.0;
+    Point onPiece = Geo.point(19 + Math.cos(Math.PI / 16.0) * Math.cos(t), -9 + Math.cos(Math.PI / 16.0) * Math.sin(t));
+    assertTrue(real.getBoundary().distance(onPiece) < 1e-4);
+    assertEquals(1, real.getNumInteriorRing());
   }
 
   /**
