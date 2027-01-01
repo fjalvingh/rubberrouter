@@ -90,9 +90,16 @@ Each is judged by runs on the old boards and the new.
 ### T111. Traces side by side at the edge of an area, drawn as if all were outside it
 
 - **What:** of several traces past a corner all were held to the rules where the farthest runs; near U1's outline the inner ones were drawn 0.351 mm apart for 0.316.
-- **Now:** mended, `we.keepEach` (off, branch `t111-keep`), with a test. 6 % fewer faults in the first drawings of five mainboards; it does not mend ball M2 (`rr-helper`'s).
-- **Next:** the bench and five mainboards (`chatelet:rr-t111/runs/five`) beside `rr-t110/runs/five`; then the default.
+- **Now:** mended, `we.keepEach`, on by default on branch `t111-keep`, with a test. 6 % fewer faults in the first drawings of five mainboards.
+- **Next:** with T113: the bench and five mainboards (`chatelet:rr-t111/runs/five`) beside `rr-t110/runs/five`; then the user's word for `main`.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
+
+### T113. Two traces that part, one drawn past the point where the other reaches its pad
+
+- **What:** nothing kept a trace off the point where its neighbour reaches its pad, if it passed no corner of that pad. SB14 and SB15 at ball M2: open in 23 of the baseline's 40 variants.
+- **Now:** mended, `we.keepParted`, on by default on branch `t111-keep`, with a test. At M2 the fault is gone from the first drawings (7 of 16 to 0).
+- **Next:** as T111; whether SB15 stays connected in the whole runs.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:00.
 
 ### T112. A thin trace beside a wide one, where the wide one's narrow end stops
 
