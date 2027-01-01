@@ -1833,6 +1833,21 @@ class IoTest {
   }
 
   /**
+   * A keepout that only touches a pad covers none of it and is not why no trace reaches the pad: a connector's area
+   * between its two pad rows, drawn to where the pads begin (the DF12 connectors of a board of the collection, whose
+   * 36 pads at a pitch of exactly the rule were said to be inside a keepout).
+   */
+  @Test
+  void aPadThatAKeepoutOnlyTouchesIsNotSaidToBeInIt() {
+    Board board = Board.rectangle(20, 10, new Rules(0.2, 0.2), null);
+    board.pads.add(Pad.rect(0, 10, 6.8, 0.3, 1.6, 0, 0.0, "J1-2", null)); // from y = 6.0 up
+    board.obstacles.add(new Obstacle(Geo.box(5, 4, 15, 6), -1, null)); // up to y = 6.0
+    assertEquals("crowded", to.etc.rr.cli.Cli.whyBuried(board, board.pads.get(0)));
+    board.obstacles.set(0, new Obstacle(Geo.box(5, 4, 15, 6.1), -1, null)); // over 0.1 mm of the pad
+    assertEquals("keepout", to.etc.rr.cli.Cli.whyBuried(board, board.pads.get(0)));
+  }
+
+  /**
    * A DSN that quotes its strings with another character than the double quote ({@code
    * (string_quote ')}, {@link #OTHER_CAD}): its names are read without the quotes, a quoted name with a space
    * in it is one name, and the session quotes its names the same way and says so, so that it reads
