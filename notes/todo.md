@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T119**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T120**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **Next: the new baseline** (runs on chatelet to about 13:10), then **T114, T18's gates and T107's second fix** on five mainboards against it, then T112 and T115: `state.md`, "Where to go on". Done on 2027-01-01: T92, T103, T106, T108, T109, T110; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -376,6 +376,13 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Now:** found, nothing done. No place in the order yet.
 - **Next:** decide the rule (the user's): an outer layer with SMD pads is routed whatever its type, or only where the board cannot be routed without; and a reason in the log that names the layer.
 - **See:** `board-collection/_findings/2027-01-01-outer-power-layers/findings.md`; `docs/using/planes/index.md`.
+
+### T119. Pads of a fine-pitch part called unreachable on boards their designer routed
+
+- **What:** on 8 of 60 small boards of the board collection (2027-01-01) the router says pads "sit closer to other copper than the clearance and the narrowest trace allow" and leaves their connections open, where the designer's routing has no DRC error. One has 60 such pads (`techy-robot--…-battery-controller`, 123/186 routed, 14 s): U4's pads are 0.2 mm wide with 0.2 mm between them under rules of 0.2/0.2, so a trace leaves a pad along its axis at exactly the rule.
+- **Now:** seen again here with `main` and with the gates at rule (branch `three`): 60 pads both times, so T18's gates do not take it away; the collection tried a clearance of 0.198: 59 pads. Why `Context.decompose` calls them buried is not found. No place in the order yet.
+- **Next:** that board as the case (its pads one by one: which copper shuts which way out), then the other seven.
+- **See:** `board-collection/_findings/2027-01-01-small-boards-open/findings.md` (`causes.txt`); `runs/day0101/newboards/techy-*.log`; T88, T18.
 
 ### T116. Mutation runs of the tests
 
