@@ -119,6 +119,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.gateOnce` | on | default | [routing](routing/index.md#we-gateonce) |
 | `we.giveBack.drawn` | on | default | [drawing](drawing/index.md#we-giveback-drawn) |
 | `we.giveBack.rest` | on (since 2026-12-19) | default | [drawing](drawing/index.md#we-giveback-rest) |
+| `we.keepEach` | off | candidate | [drawing](drawing/index.md#we-keepeach) |
 | `we.keepFits` | on | default | [drawing](drawing/index.md#we-keepfits) |
 | `we.mendPlaces` | on | default | [drawing](drawing/index.md#we-mendplaces) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
