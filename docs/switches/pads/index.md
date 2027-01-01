@@ -21,7 +21,7 @@ act before routing starts, so they change every variant alike.
 | <a id="we-exitedge"></a>`we.exitEdge` | off | candidate | The windows of a pad's edge from which a stub may leave keep the board's edge as well. Measured beside `padArcs`: it adds nothing (2026-12-01). `geom.Exits`. |
 | `we.bridge` | on | default | A pad no trace can leave is joined by a straight trace at its net's width to the nearest pad of its net, where that keeps every clearance (blinkSP1 58 of 58). `geom.Exits`. |
 | `we.padArcs.sides` | on | default | With `padArcs`: only the arcs of a pad's polygon are grown; straight sides and the ovals the reader rounds itself are left as they are. [More](#we-padarcs-sides). `io.Dsn`. |
-| `we.atRule.exits` | on | default | A way out of a pad at exactly the rule is one. [More](#we-atrule-exits). `geom.Exits`. |
+| `we.atRule.exits` | on | default | A way out of a pad at exactly the rule is one, for a trace that cannot be narrower. [More](#we-atrule-exits). `geom.Exits`. |
 | `we.bridge.merged` | on | default | Two pads of one net so near that the map merges their grown copper are joined by a straight trace before routing, where the trace lies within what the two pads shut off already (PCBWorld 0034). A bridge gets no teardrops. `geom.Exits`. |
 
 ## <a id="we-roundpads"></a><a id="we-padarcs"></a>A pad's shape: `padArcs` and `roundPads`
@@ -58,7 +58,15 @@ Three things each shut that one way out, by micrometres:
 
 With `we.padArcs.sides` (on) a pad is grown where the file's points fall short of an arc and nowhere else: an oval,
 which the reader rounds itself, is not grown, and the growth of a convex polygon is cut back to the lines of its
-straight sides. With `we.atRule.exits` (on) the stub of a way out is held to the rule as the map is.
+straight sides. With `we.atRule.exits` (on) the stub of a way out is held to the rule as the map is, for a trace that cannot be
+narrower: one at the board's least width, or on a board whose least width is not known.
+
+Only for such a trace, because the margin is worth keeping where it can be kept. Where the board allows a narrower
+trace, a pad shut in at its own width is the sign by which the router necks the traces down inside the part, or
+narrows the end a step under its pad ([widths](../widths/index.md)), and the narrower copper then keeps the rule and
+the margin both. Letting every trace out at the rule took that sign away: on a board with such a QFN and a least width
+under its pads' the traces left at the pads' width, lay at exactly the rule from each other, and 17 connections stayed
+open for 6.
 
 On a board with two such parts (an ESP32-S3 module's QFN-56 turned by 45 degrees and a 28-pad charger, 0.4 mm
 pitch, rules 0.2 and 0.2) the router had 60 pads it could not reach and laid 123 of 186 connections; with the two

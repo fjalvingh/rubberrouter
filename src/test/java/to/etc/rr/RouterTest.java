@@ -2454,12 +2454,18 @@ class RouterTest {
   /**
    * Three pins 0.2 wide at 0.398 pitch, each to a pad of its own far off. A trace joins a pin at
    * its centre, 0.298 from the next pin's edge: room for a 0.2 trace at 0.19 clearance, not for the
-   * class's 0.25, nor for 0.2 with all of the 0.01 margin (0.3).
+   * class's 0.25, nor for 0.2 with all of the 0.01 margin (0.3). With a way out held to the rule and the margin
+   * ({@code Rules.atRuleExits} off, as before T119), so that a pin cannot be left by an end as wide as itself.
    */
   static Board pinsBoard(double minWidth) {
+    return pinsBoard(minWidth, false);
+  }
+
+  static Board pinsBoard(double minWidth, boolean atRuleExits) {
     Rules rules = new Rules(0.25, 0.19 + 0.01);
     rules.margin = 0.01;
     rules.minWidth = minWidth;
+    rules.atRuleExits = atRuleExits;
     Board board = Board.rectangle(20, 10, rules, null);
     double[] ys = {4.602, 5.0, 5.398};
     for (int net = 0; net < 3; net++) {
@@ -2498,6 +2504,29 @@ class RouterTest {
     // the board routed is left as it was
     assertTrue(board.rules.netWidth.isEmpty() && board.rules.netDrawn.isEmpty());
     assertClean(board, result);
+    // T119: with a way out held to the rule itself, as the map is, an end as wide as its pin leaves it (0.198 from
+    // the next pin where the rule is 0.19): no pin is out of reach, no net is narrowed, each ends at its pin's width.
+    // (Not assertClean: its oracle takes a wire at its net's width from the pad's middle on, and these ends lie in
+    // their pins.)
+    Board atRule = pinsBoard(0.2, true);
+    RoutingResult reached = route(atRule);
+    assertTrue(reached.stats.buriedPads.isEmpty() && reached.unrouted.isEmpty());
+    assertTrue(reached.stats.narrowed.isEmpty());
+    assertTrue(reached.violations.isEmpty(), () -> "violations: " + reached.violations);
+    assertEquals(3, reached.stats.endsNarrowed.size());
+    for (Router.EndNarrowed e : reached.stats.endsNarrowed) {
+      assertEquals(0.2, e.to(), 1e-9);
+    }
+    // (without a least width no end is narrowed, and a trace of the class's width cannot leave: 0.125 and 0.19)
+    assertEquals(List.of(0, 2, 4), route(pinsBoard(0.0, true)).stats.buriedPads);
+    // where the board allows a narrower trace the end is a step under its pin, and keeps the margin as well: only a
+    // trace that cannot be narrower is let out at the rule itself
+    RoutingResult under = route(pinsBoard(0.1, true));
+    assertTrue(under.stats.buriedPads.isEmpty() && under.unrouted.isEmpty() && under.violations.isEmpty());
+    assertEquals(3, under.stats.endsNarrowed.size());
+    for (Router.EndNarrowed e : under.stats.endsNarrowed) {
+      assertEquals(0.19, e.to(), 1e-9);
+    }
   }
 
   /**

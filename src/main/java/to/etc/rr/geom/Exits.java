@@ -394,9 +394,6 @@ public final class Exits {
     return out;
   }
 
-  /** T119: a way out of a pad is held to the rule as the map is ({@code Rules.mapShift}); on, {@code -Dwe.atRule.exits=false} the earlier way. */
-  static final boolean AT_RULE_EXITS = !"false".equals(System.getProperty("we.atRule.exits"));
-
   /** T18 experiment ({@code -Dwe.exitEdge}): the exit windows keep the board edge too. */
   static final boolean EXIT_EDGE = Boolean.getBoolean("we.exitEdge");
 
@@ -457,8 +454,9 @@ public final class Exits {
     double reachAll = Math.max(maxAsks, rules.widestAny()) + maxHalf;
     // (T119: a way out that keeps exactly the rule is one: the map's copper is grown by the rule less a little (Rules.AT_RULE),
     // and the stub is held to the same, not to the rule and the margin, which shut every pad of a part whose pitch is
-    // exactly a trace and two clearances)
-    double atRule = AT_RULE_EXITS ? rules.mapShift() : 0.0;
+    // exactly a trace and two clearances. Only for a trace that cannot be narrower, at the board's least width or where
+    // none is known: one that can is necked down in the part or at its end, and then keeps the margin too.)
+    double atRuleAll = rules.atRuleExits ? rules.mapShift() : 0.0;
     Geometry edge = board.outline.getBoundary(); // (the edge and its cutouts)
     boolean[] legal = new boolean[edges.size() * SAMPLES];
     java.util.Arrays.fill(legal, true);
@@ -495,6 +493,13 @@ public final class Exits {
           double d = Geo.hypot(q[0] - c[0], q[1] - c[1]);
           double in = Math.min(d, 4.0 * halfHere);
           line = Geo.line(new double[] {q[0] + (c[0] - q[0]) * in / Math.max(d, 1e-9), q[1] + (c[1] - q[1]) * in / Math.max(d, 1e-9)}, q);
+        }
+        double atRule = 0.0;
+        if (atRuleAll > 0.0) {
+          long at = rules.local() ? rules.maskAt(c[0], c[1], layer) : 0L;
+          if (rules.minWidth == 0.0 || 2.0 * halfHere <= rules.leastIn(pad.netId, layer, at) + 1e-9) {
+            atRule = atRuleAll;
+          }
         }
         int i = n * SAMPLES + s;
         for (int k = 0; k < about.length; k++) {

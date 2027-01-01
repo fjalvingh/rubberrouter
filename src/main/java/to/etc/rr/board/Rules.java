@@ -117,6 +117,7 @@ public final class Rules {
     r.holeToHole = holeToHole;
     r.margin = margin;
     r.atRule = atRule;
+    r.atRuleExits = atRuleExits;
     r.minWidth = minWidth;
     r.netDrawn = new LinkedHashMap<>(netDrawn);
     r.netClass = new LinkedHashMap<>(netClass);
@@ -471,6 +472,12 @@ public final class Rules {
 
   /** {@link #AT_RULE} for these rules (a test sets it). */
   public boolean atRule = AT_RULE;
+
+  /**
+   * T119 ({@code -Dwe.atRule.exits=false} off; a test sets it): a way out of a pad is held to the rule as the map is
+   * ({@link #mapShift}), not to the rule and the margin ({@code geom.Exits}).
+   */
+  public boolean atRuleExits = !"false".equals(System.getProperty("we.atRule.exits"));
 
   /** How much less than its clearance (the margin in it) the map's copper is grown by. */
   public double mapShift() {
