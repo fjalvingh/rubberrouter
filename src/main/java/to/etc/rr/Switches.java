@@ -21,7 +21,7 @@ public final class Switches {
   /** Every switch the code reads. */
   public static final Set<String> NAMES =
       Set.of(
-          "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
+          "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.exits", "we.atRule.open", "we.boneOffMiddle", "we.bridge",
           "we.bridge.merged", "we.capEmpty", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.cutWiden", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
@@ -29,7 +29,7 @@ public final class Switches {
           "we.gateOnce", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
           "we.holesMoved", "we.inflateOutside", "we.inflateRound", "we.inflateRoundAll", "we.inflateRoundMap",
           "we.inflateRoundOther", "we.inflateTangent", "we.keepEach", "we.keepFits", "we.keepParted", "we.lastTry", "we.layerDir", "we.layerDir.layers", "we.mendPlaces", "we.mitreLimit",
-          "we.neckShut", "we.neg.longFirst", "we.neg.onePlan", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs",
+          "we.neckShut", "we.neg.longFirst", "we.neg.onePlan", "we.neg.stall", "we.negLog", "we.oldText", "we.ownClearance", "we.ownClearance.vias", "we.padArcs", "we.padArcs.sides",
           "we.pairs", "we.pairs.again", "we.pairs.again.passes", "we.pairs.alone", "we.pairs.boneFirst",
           "we.outerPower", "we.pairs.channel", "we.pairs.channelVias", "we.pairs.check", "we.pairs.cleanup", "we.pairs.cleanup.slack", "we.pairs.debug", "we.pairs.fan", "we.pairs.fanExit", "we.pairs.fanTurn", "we.pairs.rowsTwoByTwo",
           "we.pairs.first", "we.pairs.joinNear", "we.pairs.keepExits", "we.pairs.leadsFree", "we.pairs.leadsWide", "we.pairs.leaveWays", "we.pairs.leaveWide",
