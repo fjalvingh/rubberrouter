@@ -768,6 +768,85 @@ class LocalRulesTest {
    * -5); pads of a net B at (4, -4.2) and (4, -5.8), 0.4 mm from the first pad of W. With a KiCad
    * board beside it (for the minimum width).
    */
+  /**
+   * T121: two pads of one part, of different nets, 0.15 mm apart under a rule that lets copper come to 0.1 mm of that
+   * part's pads, while two traces keep 0.2 mm. An end as wide as its pad (0.2 mm) on each lay 0.15 mm from the other:
+   * each is narrow enough for the two to keep the traces' clearance, and the board is clean by the measure of the
+   * file written.
+   */
+  @Test
+  void twoEndsOnPadsNearerThanTracesMayCome() throws Exception {
+    Path dir = Files.createDirectories(tmp.resolve("beside"));
+    String dsn =
+        """
+        (pcb beside
+          (parser (host_cad weaveengine))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal))
+            (boundary (path pcb 0 0 0 20000 0 20000 -10000 0 -10000 0 0))
+            (rule (width 250) (clearance 200))
+          )
+          (placement
+            (component LGA (place U7 10000 -3000 front 0))
+            (component ONE (place P1 9000 -8000 front 0) (place P2 11350 -8000 front 0))
+          )
+          (library
+            (image LGA (pin FINE 1 0 0) (pin FINE 2 350 0))
+            (image ONE (pin SQ 1 0 0))
+            (padstack FINE (shape (polygon F.Cu 0 -100 -160 100 -160 100 160 -100 160 -100 -160)) (attach off))
+            (padstack SQ (shape (polygon F.Cu 0 -400 -400 400 -400 400 400 -400 400 -400 -400)) (attach off))
+          )
+          (network
+            (net A (pins U7-1 P1-1))
+            (net B (pins U7-2 P2-1))
+            (class kicad_default A B (rule (width 250) (clearance 200)))
+          )
+          (wiring)
+        )
+        """;
+    Files.writeString(dir.resolve("beside.dsn"), dsn, StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("beside.kicad_pcb"),
+        """
+        (kicad_pcb (version 20240108) (generator "test")
+          (layers (0 "F.Cu" signal))
+        )
+        """,
+        StandardCharsets.UTF_8);
+    Files.writeString(
+        dir.resolve("beside.kicad_dru"),
+        """
+        (version 1)
+        (rule "fine" (constraint clearance (min 0.1mm)) (condition "A.memberOfFootprint('U7') || B.memberOfFootprint('U7')"))
+        (rule "least" (constraint track_width (min 0.12mm)))
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("beside.dsn").toString());
+    assertEquals(List.of(), design.kicadProblems);
+    assertTrue(design.board.rules.minWidth > 0.0 && design.board.rules.minWidth <= 0.145, () -> "least width " + design.board.rules.minWidth);
+    for (var pad : design.board.pads) {
+      if (pad.name.startsWith("U7")) { // (0.05: what the two ends lack between them at the pads' width)
+        assertEquals(0.05, to.etc.rr.plan.Fanout.besideEnds(design.board, pad), 1e-6, pad.name);
+        assertEquals(0.145, to.etc.rr.plan.Fanout.stubCap(design.board, pad), 1e-9, pad.name);
+      } else {
+        assertEquals(0.0, Math.max(0.0, to.etc.rr.plan.Fanout.besideEnds(design.board, pad)), 1e-9, pad.name);
+      }
+    }
+    RoutingResult result = Router.routeBoard(design.board);
+    assertEquals(0, result.unrouted.size(), result.stats.necked);
+    assertTrue(result.violations.isEmpty(), result.violations::toString);
+    assertEquals(2, result.stats.endsNarrowed.size(), result.stats.endsNarrowed::toString);
+    for (Router.EndNarrowed e : result.stats.endsNarrowed) {
+      assertEquals(0.145, e.to(), 1e-9, e::toString);
+    }
+    Path ses = tmp.resolve("beside.ses");
+    Ses.writeSes(design, result, ses.toString(), false);
+    Check.Measured measured = Check.measure(design, ses.toString());
+    assertTrue(measured.ok(), measured::toString);
+  }
+
   private Design endsBoard() throws Exception {
     Path dir = Files.createDirectories(tmp.resolve("ends"));
     String dsn =

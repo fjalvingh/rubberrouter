@@ -1902,7 +1902,7 @@ public final class Router {
    * margin of 0.01.)
    */
   static boolean squeezed(Board board, Pad pad, double side, double width) {
-    return pinched(board, pad) > 1e-9 || (width - side) / 2.0 > board.rules.margin + 1e-9;
+    return pinched(board, pad) > 1e-9 || (Fanout.ENDS_BESIDE && Fanout.besideEnds(board, pad) > 1e-9) || (width - side) / 2.0 > board.rules.margin + 1e-9;
   }
 
   /**
@@ -2009,9 +2009,11 @@ public final class Router {
     Rules rules = board.rules;
     double least = ENDS_LEAST ? rules.minWidth : Math.max(rules.traceWidth, rules.minWidth);
     double w = Math.max(least, Math.floor(side / 0.005 + 1e-9) * 0.005);
-    double by = pinched(board, pad);
+    // (copper that stays takes its shortfall from this end on its side; the end on the pad beside it gives way as much
+    // as this one, so the two share theirs)
+    double by = Math.max(2.0 * pinched(board, pad), Fanout.ENDS_BESIDE ? Fanout.besideEnds(board, pad) : 0.0);
     if (by > 1e-9) {
-      double fit = Math.floor((side - 2.0 * by) / 0.005 + 1e-9) * 0.005 - 0.005;
+      double fit = Math.floor((side - by) / 0.005 + 1e-9) * 0.005 - 0.005;
       if (fit >= rules.minWidth - 1e-9) {
         w = Math.min(w, fit);
       }
