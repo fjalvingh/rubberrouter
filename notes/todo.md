@@ -88,7 +88,8 @@ Each is judged by runs on the old boards and the new.
 - **What:** a wide trace is narrow round the pad it ends on; a thin one beside it is spaced for the narrow piece and comes too near the wide one right behind the area's edge (EXT_PRESENT beside EXT_5V at C54-1: 0.57 mm for 1.30; `/mpu/MPU_3V3` at R49-1).
 - **Now:** in nearly every variant's first drawing; at the end one connection open in 5 to 8 variants of 40. `rr-helper`'s trial of a cut that grows wide was worse over all.
 - **Found (2027-01-01):** there is room (the board east of the thin trace is empty). A small board has the fault in its first drawing and the drawing's own repair mends it there (`WideNeighbourTest`, branch `t112-shoulder`, `../rr-t112`); on the mainboard the same repair leaves it.
-- **Next:** why it is left on the mainboard (a look: one variant to its first drawing with the repair's reasons, `rr-t112/runs/why1`); then the mend, with the small board made to show it.
+- **Cause (2027-01-01):** the repair's disc goes round the wide trace's point inside its end area, too far from the fault to hold the thin trace there, and is refused; nothing else pushes. **The mend** is on the branch (`we.cutWiden`, 7891bdc): a disc round the point where the other changes its width, where no other disc was taken.
+- **Next:** its bench and whole check; then five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 
 ### T115. A zone's edge that gives way to another net's trace
