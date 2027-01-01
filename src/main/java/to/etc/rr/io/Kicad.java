@@ -2378,7 +2378,10 @@ public final class Kicad {
       Map<Dru.Rule, Locals.Cond> offPads = new LinkedHashMap<>();
       for (Dru.Rule r : raw) {
         Dru.Limits hole = r.constraints().get(HOLE_PHYSICAL);
-        if (VIA_OFF_PADS && hole != null && hole.min() > 0.0 && !r.severity().equals("ignore")) {
+        if (VIA_OFF_PADS && hole != null && hole.min() > 0.0 && !r.severity().equals("ignore") && kicad.holeIgnored) {
+          // (the board's own check does not look at holes at all: what it lets pass, the router does not forbid itself)
+          l.notes.add("rule '" + r.name() + "' (" + HOLE_PHYSICAL + ") is not kept: the project sets the hole clearance to be ignored");
+        } else if (VIA_OFF_PADS && hole != null && hole.min() > 0.0 && !r.severity().equals("ignore")) {
           try {
             offPads.put(r, compile(Dru.parseCondition(r.condition()), l, kicad, on, board));
           } catch (to.etc.rr.board.BadInput e) {
@@ -2498,6 +2501,9 @@ public final class Kicad {
    * whatever their nets ({@code physical_hole_clearance}, "no via in or against a surface-mount pad") is kept. The
    * router's own distances are between copper of different nets, so a via of a pad's own net stood on the pad or
    * against it (a pad's via to its plane, a via inside a large pad), and the board's own check called each an error.
+   * Not where the project sets the hole clearance to be ignored ({@link #SEVERITY}): KiCad reports this rule under that
+   * check, so the board's own check lets every such via pass, and a ball grid could not be left by vias between its
+   * balls if the router kept it.
    */
   static final boolean VIA_OFF_PADS = !"false".equals(System.getProperty("we.viaOffPads"));
 

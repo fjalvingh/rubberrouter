@@ -302,6 +302,17 @@ class LocalRulesTest {
     assertEquals(4, design.board.viaOffPads.size(), design.kicad);
     // (less than the ring: a via's copper may overlap the pad's edge by 0.05, its hole 0.1 off)
     assertEquals(0.1, design.board.viaOffPads.get(0).getEnvelopeInternal().getWidth(), 1e-9);
+
+    // the project sets the hole clearance to be ignored: the board's own check lets such a via pass, the router too
+    Files.writeString(
+        dir.resolve("hv.kicad_pro"),
+        """
+        {"board": {"design_settings": {"rule_severities": {"hole_clearance": "ignore"}, "rules": {}}}}
+        """,
+        StandardCharsets.UTF_8);
+    design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    assertTrue(design.board.viaOffPads.isEmpty(), design.kicad);
+    assertTrue(design.kicad.contains("is not kept: the project sets the hole clearance to be ignored"), design.kicad);
   }
 
   /** A board 20 x 10 with nets A and B and an area HV (board y above -5) asking 0.5 mm. */
