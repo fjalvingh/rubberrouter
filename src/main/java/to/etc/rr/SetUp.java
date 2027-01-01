@@ -221,6 +221,16 @@ public final class SetUp {
               + " nets have a copper plane and are not routed as traces: "
               + String.join(", ", planes));
     }
+    if (!design.board.powerRouted.isEmpty()) {
+      List<String> outer = new ArrayList<>();
+      for (int i : design.board.powerRouted) {
+        outer.add(design.board.layers.get(i));
+      }
+      say.accept(
+          outer.size() == 1
+              ? "layer " + outer.get(0) + " is typed power and carries surface-mount pads: traces are routed on it as on a signal layer, a zone there is a pour among them"
+              : "layers " + String.join(", ", outer) + " are typed power and carry surface-mount pads: traces are routed on them as on signal layers, a zone there is a pour among them");
+    }
     if (!design.board.powerLayers.isEmpty()) {
       List<String> power = new ArrayList<>();
       for (int i : design.board.powerLayers) {

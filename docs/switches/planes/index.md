@@ -15,6 +15,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| `we.outerPower` | on | default | An outer layer that the design types as power and that carries surface-mount pads is routed as a signal layer, its zones pours among the traces; inner layers typed power stay planes. `=false`: no layer typed power gets a trace. [More](#we-outerpower) |
 | <a id="we-planes-count"></a>`we.planes.count` | on | default | At the end of every run, a report of what the routing leaves of each plane net that has a pour: the pour's fill (its outline less every other net's copper grown by the clearance, less what is narrower than the zone's least width), each pad joined to it directly or by the thermal spokes that are left, the pads in groups, the pads cut off named. Agrees with KiCad's count on Glasgow, CPArti and the mainboard on every net, ulx3s within one to four connections. Changes no routing. `plan.Planes`. |
 | `we.planes.join` | on | default | A group of a plane net's pads that the routing has cut off is a connection to route. See below. `Router.joinPlanes`. Default since 2026-12-05; `=false` to go back. |
 | <a id="we-planes-joinnear"></a>`we.planes.joinNear` | 3 | knob | With `planes.join`: besides the spanning tree's joins, each pad has a waiting join to this many nearest pads of its net. |
@@ -27,6 +28,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
 | `we.pours.overlap` | on | default | When the board is finished, a trace that meets a zone of its net by a touch gets a piece of its own width into the zone ([below](#we-pours-overlap)). `PourEnds` |
+| `we.planes.keptOut` | on | default | A rule area that keeps zone fills out is left empty in every count of a plane's pieces, as KiCad's fill leaves it. Before, the count the routing goes by had fill there, and a plane cut at such an area was called joined. See [below](#we-planes-keptout). |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -97,6 +99,25 @@ count came down on every board with planes: ulx3s from 25 to 26 to 1 to 2 on thr
 8, 6 to 3, 4, 1, CPArti from 79 to 63, Glasgow from 31 to 25, and the mainboard's open signals from 25.0 to
 22.0 (a mean over three seeds). Default since 2026-12-05.
 
+## <a id="we-planes-keptout"></a>An area that keeps the fill out: `planes.keptOut` (the default)
+
+A board may have rule areas that keep zone fills out: under an antenna, round a crystal, beside a part that must
+not stand on copper. KiCad leaves the fill empty there. The router reads these areas, but the count of a plane's
+pieces that the routing goes by (`planes.count`, and with it `planes.join`) had fill in them; only the count of a
+pad's spokes left them empty. Where such an area and a few traces together cut a piece of the fill off, the router
+called the plane joined, did nothing for the pads on the island, and KiCad reported them open.
+
+With the switch every count leaves these areas empty. The island is then a group that is cut off, and
+`planes.join` routes a join for it as for any other. `-Dwe.planes.keptOut=false` gives the count as it was.
+
+!i Found on ulx3s, which has 32 such areas. In one routing of it five ground pads (U3-2, three capacitors and
+!i RB1-1) stood on an island beside an area on the back: two pieces of fill that the area parts were counted as
+!i one, the report said "GND: 246 pads, joined", and KiCad counted 7 connections open. With the switch the run has
+!i one connection more to route, routes it, and KiCad counts 6.
+!i
+!i Of the twelve bench boards five have such areas (ulx3s, pico-vga, rp2350-pico2-bb48 and the two km11g
+!i boards); only ulx3s is routed differently with the switch, and KiCad's count of it stays 6.
+
 ## <a id="we-planes-dear"></a>Keeping traces off a plane's layer: `planes.dear` (tried, off)
 
 The joins mend what the traces cut. The other way is to cut less: on a layer that holds the only pour of one
@@ -109,6 +130,34 @@ It does what it says. On ulx3s at K = 2 there is a third less trace on In1.Cu (t
 the end is no better: KiCad open 2, 3, 6 against 4, 1, 3 on three seeds, and up to twice as slow. The traces
 kept off In1.Cu go to In2.Cu, which carries the GND pour, so the cutting moves to the other plane, and the
 signals lose a layer's worth of room. With the joins in place the cuts were mended already. It stays off.
+
+## <a id="we-outerpower"></a>An outer layer typed power that carries parts: `outerPower` (the default)
+
+A board file gives every copper layer a type, and a layer typed *power* is a plane's: the router lays no trace on it,
+vias pass through it, and its zones join their pads. For an inner layer that is what the type means. On an outer
+layer it goes wrong as soon as parts are soldered there: a surface-mount pad has copper on its own layer only, so
+with no trace allowed on that layer nothing can leave the pad, and each of its connections stays open. The type is a
+label the designer sets in the board's setup; it forbids nothing in the editor, and boards are made with the top or
+the bottom typed power, a ground zone over it, and the signal traces drawn through that zone.
+
+With `we.outerPower` (on), the reader looks at the top and the bottom layer: one that is typed power **and carries
+at least one surface-mount pad** is taken as a signal layer. Traces are routed on it; a zone on it is a pour among
+the traces, handled as on any signal layer (see [Pours on signal layers](../../using/planes/index.md)); an area
+that keeps traces out of it counts. An outer layer typed power without surface-mount pads stays a plane's, and so
+does every inner layer. The log says which layers were taken so:
+
+```
+layer B.Cu is typed power and carries surface-mount pads: traces are routed on it as on a signal layer, a zone there is a pour among them
+```
+
+Four small boards whose designers typed an outer layer power and routed on it all the same show what it does. Without
+the switch the router laid 52 of 132, 3 of 84, 7 of 56 and none of 87 connections, and called the pads unreachable;
+with it 132 of 132, 131 of 131, 55 of 56 and 88 of 91, in 15 to 45 seconds each, and KiCad finds nothing open on the
+first two. Of 757 collected boards 19 type an outer layer so. The bench boards have no such layer and route as
+before.
+
+!i `--route-power-layers` goes further: it routes on every layer typed power, inner ones too, and joins no plane.
+!i `-Dwe.outerPower=false` gives the earlier reading: no trace on any layer typed power.
 
 ## <a id="we-planes-arraysites"></a>A plane via between the balls of an array: `planes.arraySites` (the default)
 

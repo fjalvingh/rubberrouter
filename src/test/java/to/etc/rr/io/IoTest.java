@@ -181,6 +181,44 @@ class IoTest {
   }
 
   /**
+   * T118: an outer layer typed power that carries surface-mount pads is routed as a signal layer, as such a pad is reached on
+   * its own layer only; one without them stays a plane's, and so does every inner layer. An area that keeps traces out of
+   * the layer counts then.
+   */
+  @Test
+  void anOuterPowerLayerWithSurfacePadsIsRouted() throws Exception {
+    // (the resistors are on the front; the back has the through-hole test point only)
+    Board front = load("front.dsn", KICAD_STYLE.replace("(layer F.Cu (type signal)", "(layer F.Cu (type power)")).board;
+    assertEquals(Set.of(), front.powerLayers);
+    assertEquals(Set.of(0), front.powerRouted);
+    assertTrue(front.traces(0) && front.traces(1));
+    Board back = load("back.dsn", KICAD_STYLE.replace("(layer B.Cu (type signal)", "(layer B.Cu (type power)")).board;
+    assertEquals(Set.of(1), back.powerLayers);
+    assertEquals(Set.of(), back.powerRouted);
+    String four =
+        KICAD_STYLE
+            .replace("(layer F.Cu (type signal)", "(layer F.Cu (type power)")
+            .replace(
+                "(layer B.Cu (type signal) (property (index 1)))",
+                "(layer GND (type power) (property (index 1)))\n(layer B.Cu (type signal) (property (index 2)))");
+    Board inner = load("inner.dsn", four).board;
+    assertEquals(Set.of(1), inner.powerLayers);
+    assertEquals(Set.of(0), inner.powerRouted);
+    String keep =
+        KICAD_STYLE
+            .replace("(layer F.Cu (type signal)", "(layer F.Cu (type power)")
+            .replace(
+                "(via \"Via[0-1]_800:400_um\")",
+                "(wire_keepout \"\" (polygon F.Cu 0  2000 -1000  8000 -1000  8000 -3000  2000 -3000  2000 -1000))\n"
+                    + "(via \"Via[0-1]_800:400_um\")");
+    Board kept = load("keep.dsn", keep).board;
+    assertTrue(kept.planeTraceKeepouts.isEmpty());
+    assertEquals(1, kept.traceKeepouts);
+    assertEquals(front.obstacles.size() + 1, kept.obstacles.size());
+    assertTrue(kept.obstacles.get(kept.obstacles.size() - 1).tracesOnly);
+  }
+
+  /**
    * An area that forbids vias only is written once for each of its layers: it is one area, and no
    * obstacle to traces.
    */
