@@ -214,7 +214,7 @@ public final class InPad {
               r,
               (x, y) -> {
                 Point pt = Geo.point(x, y);
-                if (!inside.contains(pt)) {
+                if (!Room.in(inside, pt)) {
                   return false;
                 }
                 Geometry disc = Pad.circlePolygon(x, y, r);
@@ -285,7 +285,7 @@ public final class InPad {
         double[] at = want.centre();
         Point pt = Geo.point(at[0], at[1]);
         Geometry disc = Pad.circlePolygon(at[0], at[1], r);
-        boolean ok = inside.contains(pt) && !(marginF != null && disc.intersects(marginF));
+        boolean ok = Room.in(inside, pt) && !(marginF != null && disc.intersects(marginF));
         // (what the via's hole asks, without the margin: the via stands on the pad's own middle, a place of the
         // board's, as exact as the pads round it; a ball grid at the very pitch of its rules is the case)
         double keep = Math.max(rules.clearance(net), rules.viaClearance);

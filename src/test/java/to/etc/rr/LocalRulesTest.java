@@ -259,6 +259,51 @@ class LocalRulesTest {
     assertEquals(0.05, rules.locals.leastWidth(a), 1e-9); // (the rule's least is not doubled)
   }
 
+  /**
+   * T123: "no via in or against a surface-mount pad" ({@code physical_hole_clearance}, a distance between a hole and
+   * copper whatever the nets). The pads the rule holds for keep every via off, one of their own net too: each is grown
+   * so that a via whose copper stays out of it has its hole the distance away.
+   */
+  @Test
+  void aHoleRuleBetweenAViaAndAPadKeepsViasOffThePad() throws Exception {
+    Path dir = hvBoard();
+    Files.writeString(
+        dir.resolve("hv.kicad_dru"),
+        """
+        (version 1)
+        (rule "no via at a pad"
+          (condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD' && B.NetName != 'B'")
+          (constraint physical_hole_clearance (min 0.25mm)))
+        """,
+        StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    Board board = design.board;
+    assertEquals(2, board.viaOffPads.size(), design.kicad + " | " + design.kicadProblems); // (the two pads of net A)
+    // the default via is 0.6 with a hole of 0.3: its ring is 0.15, so the pad (0.2 square) is grown by 0.1
+    assertEquals(0.4, board.viaOffPads.get(0).getEnvelopeInternal().getWidth(), 1e-9);
+    Geometry none = board.noVias(0.3);
+    assertTrue(none.contains(Geo.point(1.0 + 0.1 + 0.25 + 0.15 - 0.01, -5.05)), "a hole 0.24 mm from the pad of its own net");
+    assertFalse(none.contains(Geo.point(1.0 + 0.1 + 0.25 + 0.15 + 0.01 + board.rules.margin, -5.05)), "a hole 0.26 mm from it");
+    assertFalse(none.contains(Geo.point(1.3, -5.55)), "net B's pad is not the rule's");
+    assertTrue(design.kicad.contains("vias kept 0.25 mm with their holes from 2 pads"), design.kicad);
+    assertTrue(design.kicadProblems.stream().noneMatch(m -> m.contains("physical_hole_clearance")), design.kicadProblems::toString);
+    assertTrue(board.viaKeepouts.isEmpty()); // (no keepout area: the option that drops those leaves the rule)
+
+    Files.writeString(
+        dir.resolve("hv.kicad_dru"),
+        """
+        (version 1)
+        (rule via_in_pad
+          (constraint physical_hole_clearance (min 0.1mm))
+          (condition "B.Pad_Type == 'SMD'"))
+        """,
+        StandardCharsets.UTF_8);
+    design = Dsn.readDsn(dir.resolve("hv.dsn").toString());
+    assertEquals(4, design.board.viaOffPads.size(), design.kicad);
+    // (less than the ring: a via's copper may overlap the pad's edge by 0.05, its hole 0.1 off)
+    assertEquals(0.1, design.board.viaOffPads.get(0).getEnvelopeInternal().getWidth(), 1e-9);
+  }
+
   /** A board 20 x 10 with nets A and B and an area HV (board y above -5) asking 0.5 mm. */
   private Path hvBoard() throws Exception {
     Path dir = Files.createDirectories(tmp.resolve("hv"));

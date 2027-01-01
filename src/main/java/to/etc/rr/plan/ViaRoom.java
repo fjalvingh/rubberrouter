@@ -29,7 +29,7 @@ public final class ViaRoom {
 
   /** Whether {@code via}, put at (x, y), keeps what it must from everything but itself where it stands now. */
   public boolean fits(Pad via, double x, double y) {
-    if (!centres.computeIfAbsent(via.radius, r -> Room.viaCentres(board, r, edge)).contains(Geo.point(x, y))) {
+    if (!Room.in(centres.computeIfAbsent(via.radius, r -> Room.viaCentres(board, r, edge)), Geo.point(x, y))) {
       return false;
     }
     Geometry disc = Pad.circlePolygon(x, y, via.radius);

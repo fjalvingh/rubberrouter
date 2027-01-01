@@ -136,7 +136,20 @@ final class Room {
   static Geometry viaCentres(Board board, double r, double edge) {
     Geometry inside = Geo.buffer(board.outline, -(edge + r));
     Geometry none = board.noVias(r);
-    return none == null ? inside : Geo.difference(inside, none);
+    Geometry out = none == null ? inside : Geo.difference(inside, none);
+    // (asked point by point, thousands of times: with hundreds of pads that keep vias off, the plain test walks
+    // every one of them each time; {@link #in} asks the index kept here)
+    if (out instanceof org.locationtech.jts.geom.Polygonal && !out.isEmpty()) {
+      out.setUserData(new org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator(out));
+    }
+    return out;
+  }
+
+  /** Whether {@code pt} lies inside {@code centres} (of {@link #viaCentres}), not on its edge: what {@code contains} says of a point. */
+  static boolean in(Geometry centres, org.locationtech.jts.geom.Point pt) {
+    return centres.getUserData() instanceof org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator index
+        ? index.locate(pt.getCoordinate()) == org.locationtech.jts.geom.Location.INTERIOR
+        : centres.contains(pt);
   }
 
   /** What a via of {@code net} keeps from foreign copper. */

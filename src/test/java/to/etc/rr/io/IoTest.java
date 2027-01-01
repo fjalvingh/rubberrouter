@@ -960,6 +960,41 @@ class IoTest {
   }
 
   /**
+   * T123: a switch's mounting slot drawn as a plated pad smaller than its hole, without a net. The slot is kept clear
+   * of along all its length, on every layer; a slot inside its pad's copper, and one of a pad with a net, are left
+   * to the pad.
+   */
+  @Test
+  void aPlatedSlotLongerThanItsPadIsKeptClearOfAsAHole() throws Exception {
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "SW" (layer "F.Cu") (at 10 3)
+            (property "Reference" "SW1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "" thru_hole oval (at 0 0 90) (size 1 1) (drill oval 2.2 1.6) (layers "*.Cu" "*.Mask"))
+            (pad "" thru_hole oval (at 5 0) (size 3 2.4) (drill oval 2.2 1.6) (layers "*.Cu" "*.Mask"))
+            (pad "1" thru_hole oval (at -5 0) (size 1 1) (drill oval 2.2 1.6) (layers "*.Cu" "*.Mask") (net 1 "A")))
+        )
+        """;
+    Design design = withBoard("slot", pcb);
+    List<Obstacle> at = new ArrayList<>();
+    for (Obstacle o : design.board.obstacles) {
+      if (o.copper && o.shape.distance(Geo.point(10, -3)) < 1e-9) {
+        at.add(o);
+      }
+    }
+    assertEquals(1, at.size(), design.kicad);
+    assertNull(at.get(0).layers); // (every layer)
+    // (turned by 90 degrees: the slot's ends are 1.1 mm above and below its middle, 0.8 to the sides)
+    assertTrue(at.get(0).shape.covers(Geo.point(10, -3 + 1.09)) && at.get(0).shape.covers(Geo.point(10, -3 - 1.09)));
+    assertFalse(at.get(0).shape.covers(Geo.point(10 + 0.85, -3)));
+    for (double x : new double[] {15, 5}) { // (inside its copper; a pad with a net)
+      assertTrue(design.board.obstacles.stream().noneMatch(o -> o.copper && o.shape.distance(Geo.point(x, -3)) < 1e-9), "at " + x);
+    }
+  }
+
+  /**
    * A hole is drawn as a polygon round its circle, not inside it: inside, a 3.4 mm switch hole came
    * 0.03 mm short, and traces passed it at 0.21 mm against a hole clearance of 0.25.
    */
