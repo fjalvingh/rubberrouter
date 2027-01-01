@@ -89,7 +89,7 @@ Each is judged by runs on the old boards and the new.
 - **Now:** in nearly every variant's first drawing; at the end one connection open in 5 to 8 variants of 40. `rr-helper`'s trial of a cut that grows wide was worse over all.
 - **Found (2027-01-01):** there is room (the board east of the thin trace is empty). A small board has the fault in its first drawing and the drawing's own repair mends it there (`WideNeighbourTest`, branch `t112-shoulder`, `../rr-t112`); on the mainboard the same repair leaves it.
 - **Cause (2027-01-01):** the repair's disc goes round the wide trace's point inside its end area, too far from the fault to hold the thin trace there, and is refused; nothing else pushes. **The mend** is on the branch (`we.cutWiden`, 7891bdc): a disc round the point where the other changes its width, where no other disc was taken.
-- **Next:** its bench and whole check; then five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three.
+- **Next:** five mainboards for "not worse" (it can win a tenth of a connection a variant, which a set cannot show), after the set of the three; its whole check passed and no bench board changes.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 07:00.
 
 ### T115. A zone's edge that gives way to another net's trace
