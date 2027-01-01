@@ -1115,10 +1115,10 @@ public final class PairNets {
   static final boolean CHANNEL = !"false".equals(System.getProperty("we.pairs.channel"));
 
   /**
-   * T103 ({@code -Dwe.pairs.rowsTwoByTwo}, off): {@link #CHANNEL} also at a part that is several two-row connectors in
+   * T103 (on; {@code -Dwe.pairs.rowsTwoByTwo=false} off): {@link #CHANNEL} also at a part that is several two-row connectors in
    * one footprint ({@link PadRows#twoByTwo}): cm5io's module, two of 2 x 50.
    */
-  static final boolean ROWS_TWO_BY_TWO = Boolean.getBoolean("we.pairs.rowsTwoByTwo");
+  static final boolean ROWS_TWO_BY_TWO = !"false".equals(System.getProperty("we.pairs.rowsTwoByTwo"));
 
   /**
    * T8 ({@code -Dwe.pairs.outward}, on since 2026-12-17): where the two ways of a pair tie (the other end lies
@@ -1732,12 +1732,12 @@ public final class PairNets {
   }
 
   /**
-   * T92 ({@code -Dwe.pairs.channelVias}, off, a trial): a far-row end that starts in the channel ({@link #CHANNEL})
+   * T92 (on; {@code -Dwe.pairs.channelVias=false} off): a far-row end that starts in the channel ({@link #CHANNEL})
    * gets its two vias and the traces from them to its pads with it, where the channel has room for them ({@link
    * Risers}), as fixed copper. Without it the two are routed as nets of their own once the vias to the planes stand,
    * and where those took the channel they go outside it.
    */
-  public static boolean CHANNEL_VIAS = Boolean.getBoolean("we.pairs.channelVias"); // (not final: a test sets it)
+  public static boolean CHANNEL_VIAS = !"false".equals(System.getProperty("we.pairs.channelVias")); // (not final: a test sets it)
 
   /** A port whose leads go to the two vias {@code two}, which stand for the pads of its P and N. */
   private static Ported risenPort(Risers.Two two, Pad p, Pad n, double[] spot, double[] f, double[] anchor, Polygon rect, double width, Set<Integer> on) {
