@@ -76,7 +76,7 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 - **Under way** (`notes/state.md`, "Where to go on", has the commands): T111 and T113 (branch `t111-keep`, five mainboards on chatelet since 2027-01-01, 08:52); T114 (the cause is found, the mend is next), then T18, T112 and T115. T92 and T103 are in `main` (c29562e). T107 is the session `rr-helper`'s.
   The mainboard's baseline is that of 2027-01-01 with T106 to T110 (`chatelet:rr-t110/runs/five`); **a new one is owed once T107's mend (`rr-helper`'s, before the baseline), T111 and T113 are in, on chatelet** (the user, 2027-01-01).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
-  processes alone (pere 45 GB from 2027-01-01, 10:00). `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
+  processes alone. **The limits and their times stand there and nowhere else** (the user, 2027-01-01): not here, not in the notes. `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
 - **Other sessions** work beside this one (the placement mode, the reviewer on the omnibone board, the comparison
   pages). Unfinished work stands in a worktree of its own (`../rr-tNN`), so that `main` stays clean; `notes/state.md`
@@ -112,10 +112,8 @@ toolkits; the repository is to become public, so nothing secret goes into it. Sc
 - **Machines:** since 2026-12-14 the work runs on **pere** (Core Ultra 9 285K, 24 cores, 60 GB). Every time
   in the journal before then is **chatelet**'s (48 threads, 60 GB): time a baseline on pere before comparing.
   chatelet is used as well, driven from here (`ssh chatelet.local`; the worktrees there are under `~/git/routing/`).
-- **Memory:** the machine has 60 GB; the IDE and browsers take 30 to 42 GB. **From 2027-01-01, 10:00 all sessions' runs together may take 45 GB on pere**, the user's own programs not counted
-  (32 GB from 2026-12-30; **the figure that holds is the row in `~/RUNS.md`**; `TOGETHER=1 tools/check.sh` takes up to 28). When that period ends, the rule is again: while the user works, all runs
-  together "not more than about 16GB": two 6 GB runs, or PCBWorld at 4 jobs (`pw.sh JAR RUN 4`); no perturbed
-  set, no mainboard, no `bench2.sh` (5 x 6 GB) without asking. Every run gets at most `-Xmx8g`, subset runs
+- **Memory:** what all sessions' runs together may take on each machine, and until when, is the row in `~/RUNS.md`: read it and `free -g` before a run, and write no figure or hour of it
+  anywhere else. What a run takes: `TOGETHER=1 tools/check.sh` up to 28 GB; every run gets at most `-Xmx8g`, subset runs
   `-Xmx4g`; a mainboard at `--heat 8` takes `-Xmx10g`, 11 GB resident (2026-12-28; 9 GB is to be tried), and only with memory free (`free -g` first). Nights and agreed
   windows are as agreed then. Claude Code stops background commands when memory runs low. (Measurements:
   `notes/10-days-2026-11-22-to-12-03.md`, "Memory".)

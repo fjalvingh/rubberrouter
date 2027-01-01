@@ -24,7 +24,7 @@ against under `baselines/` (not in git, on both machines); `chatelet:` before a 
 4. **T114**: the cause is found (`todo.md`; the journal, 09:40): the plain count of a plane leaves the rule areas that keep a fill out in the fill. Next the mend on a branch from `main` (`../rr-t114`). The debug lines for the count's other joins: `../rr-t111/runs/gnd3/planes-debug-more.patch`.
 5. Then **T18** (case 2: USB_DP at U9-1, a via that covers the pad's edge; +1V0 at C1507-1, open in 14 variants for 7; why the gates' room does not become connections), **T112**, **T115** (T69's next form; `we.pours.join` stays off), and T53 to T58.
 
-**Memory:** pere within 45 GB for all sessions' runs from 10:00 (`~/RUNS.md`, `~/.run-room/limits`).
+**Memory and machines:** what the runs may take on each machine, and until when: `~/RUNS.md`, and only there (the user, 2027-01-01).
 **Worktrees with work:** `../rr-t111` (`t111-keep`), `../rr-t18g` (`t18-gates`), `../rr-t69c` (`t69-end`: T69's three mends and notes, not in `main`; T115 builds on them). `../rr-t92d` is merged and may go. Scratch, may go after T111 is in: `../rr-t111m` (`runs/base` holds the 2026-12-31 baseline's states before the settle, 47 GB; a copy on the laptop), `../rr-t109m`, `../rr-t109s`.
 **Keep** `chatelet:rr-t101/runs/five` until T111 is in; `rr-helper` needs its states no more.
 
