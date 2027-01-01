@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T108 (T106's consequence), T109, T69, T18, T103 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **T68** (what is left of it), **T60** (the user, 2026-12-26), T108 (T106's consequence), T109, T110, T69, T18, T103 (the user, 2026-12-31), then T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T84, T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T92 (a pair's vias between the rows, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -79,6 +79,13 @@ Each is judged by runs on the old boards and the new.
 - **Now:** `we.pairs.leaveWide` (off, branch `t109-shut`): the pad keeps a trace's width free round it and the pairs are laid again. The pairs alone are good: R50-1 free, nine of nine; a laying that shuts nothing in stays the same. With `rr-helper`'s `we.planes.arraySites` on `main` J1604-104 was shut in the same way, by a pair and two plane vias: found and mended too since the check counts those vias.
 - **Next:** five mainboards with T92, T103, T106 and T108 (`rr-t109/runs/five`).
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50 and 04:00.
+
+### T110. A wide trace beside a via of its own net
+
+- **What:** it was counted as needing no room there, also on its other side; a via was then put in where the trace had no way left, and the trace was dropped at the end (the mainboard's SD_3V3 at C1603).
+- **Now:** mended, branch `t110-ownvia`, with a test; the suite passes. A real defect.
+- **Next:** the bench and five mainboards (`cite:rr-t110/runs/bench`, `chatelet:rr-t110/runs/five`), beside T106 with T108.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 04:10.
 
 ### T106. A gap counted full for a trace that ends at its edge
 
