@@ -21,7 +21,8 @@ class WideNeighbourTest {
   /**
    * As at the mainboard's C54-1: W (2 mm) ends on a pad of 0.96 mm and runs 19 mm straight to a corner; T (0.2 mm) passes
    * the pad's side and runs beside W to the same corner, where it lies outside W. Between the two corners T was a
-   * straight line, 0.8 mm from W's middle where W becomes wide, for the 1.3 that is asked.
+   * straight line, 0.8 mm from W's middle where W becomes wide, for the 1.3 that is asked, and no disc of the repair
+   * reached it ({@code Relax.cutWiden}).
    */
   @Test
   void aThinTraceKeepsOffWhereItsWideNeighbourLeavesItsNarrowEnd() throws Exception {
@@ -58,30 +59,10 @@ class WideNeighbourTest {
         )
         """, StandardCharsets.UTF_8);
     Board board = Dsn.readDsn(tmp.resolve("w.dsn").toString()).board;
-    System.out.println("T112 ends: " + Router.ends(Dsn.readDsn(tmp.resolve("w.dsn").toString()).board).said());
-    RoutingResult raw = Router.routeBoard(board, Router.args().drcRounds(0).dropViolators(false)); // (as drawn: no repair)
-    System.out.println("T112 raw: unrouted " + raw.unrouted.size() + " violations " + raw.violations);
-    for (var e : raw.polylines.entrySet()) {
-      StringBuilder s = new StringBuilder("T112 wire " + e.getKey() + " net " + raw.wireNet.get(e.getKey()) + ":");
-      double[] last = null;
-      for (double[] q : e.getValue()) {
-        if (last == null || Math.hypot(q[0] - last[0], q[1] - last[1]) > 0.3) {
-          s.append(String.format(java.util.Locale.ROOT, " %.3f,%.3f", q[0], q[1]));
-          last = q;
-        }
-      }
-      System.out.println(s);
-    }
-    to.etc.rr.io.Design design = Dsn.readDsn(tmp.resolve("w.dsn").toString());
-    RoutingResult r = Router.routeBoard(design.board);
-    to.etc.rr.io.Ses.writeSes(design, r, tmp.resolve("w.ses").toString(), false);
-    for (String l : Files.readAllLines(tmp.resolve("w.ses"))) {
-      if (l.contains("path") || l.contains("(net ")) {
-        System.out.println("T112 ses " + l.strip());
-      }
-    }
-    System.out.println("T112 whole: unrouted " + r.unrouted.size() + " violations " + r.violations);
-    assertEquals(0, r.unrouted.size());
-    assertTrue(r.violations.isEmpty(), "" + r.violations);
+    assertEquals("1 net ends no wider than the pads they end on", Router.ends(Dsn.readDsn(tmp.resolve("w.dsn").toString()).board).said());
+    // (as drawn, with the drawing's own repair and none of the router's: that one mends it by another way for T)
+    RoutingResult drawn = Router.routeBoard(board, Router.args().drcRounds(0).dropViolators(false));
+    assertEquals(0, drawn.unrouted.size());
+    assertTrue(drawn.violations.isEmpty(), "" + drawn.violations);
   }
 }

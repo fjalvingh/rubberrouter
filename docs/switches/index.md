@@ -102,6 +102,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.cutBones` | on | default | [drawing](drawing/index.md#we-cutbones) |
 | `we.cutBones.whole` | on | default | [drawing](drawing/index.md#we-cutbones-whole) |
 | `we.cutLine` | on | default | [drawing](drawing/index.md#we-cutline) |
+| `we.cutWiden` | on | candidate | [drawing](drawing/index.md#we-cutwiden) |
 | `we.edgeAnchor` | on | default | [pads](pads/index.md#we-edgeanchor) |
 | `we.ends.shared` | on (since 2026-12-26) | default | [widths](widths/index.md#we-ends-shared) |
 | `we.ends.toNeck` | on | default | [widths](widths/index.md#we-ends-toneck) |

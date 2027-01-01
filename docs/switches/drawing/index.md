@@ -289,6 +289,7 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
 | `we.capEmpty` | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates ([below](#we-capempty)). |
 | `we.cutLine` | on | default | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself ([below](#we-cutline)). |
+| `we.cutWiden` | on | candidate | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. ([below](#we-cutwiden)). |
 | `we.repair.floor` | on | default | The repair narrows a gap to nothing at the least, not below ([below](#we-repair-floor)). |
 | `we.repair.holds` | on | default | A gap the repair narrowed stays narrowed until the repairs are over ([below](#we-repair-holds)). |
 | <a id="we-t9-reprip"></a>`we.t9.repRip` | `all` | out | `excess`: an over-full gate in the repair's negotiation loses only its excess, the neighbours before the violators. No effect on the mainboard. |
@@ -514,6 +515,25 @@ counts 22 open on the kept boards for 28 and 33. Connections left open because t
 each other: 8 for 52.
 
 !v The default since 2026-12-30.
+
+### <a id="we-cutwiden"></a>Beside a wide trace's narrow end (`we.cutWiden`)
+
+A wide net that ends on a small pad is drawn narrow round that pad and takes its whole width a little way off (the
+[narrowed ends](../widths/index.md#we-endsalways)). A thin trace that passes the pad beside it was spaced, at the corners
+there, for the narrow trace: that is right inside the area. From there it ran straight on to the next corner both go
+round, and so stayed as near as that where the wide trace is wide again: 0.57 mm between their middles on one board
+where 1.3 is asked.
+
+The drawing's repair pushes a trace away from what the other bends round. Here that lies inside the area, too far from
+the fault for a push from it to reach, so none was made and the fault stood through every round, with free board beside
+the thin trace. The routing then took the thin trace away and often found no other way for it.
+
+With `cutWiden`, a trace that got no push for a spacing fault is pushed away from the point near the fault where the
+other changes its width, as far as the check asks there. It acts only on a board with areas of their own rules, and only
+where the other pushes did nothing.
+
+On a board made for it (a 2 mm trace from a pad of 0.96 mm, a thin one beside it for 19 mm) the drawing has two faults
+without it and none with it.
 
 ### <a id="we-repair-floor"></a>A gap narrowed to nothing at the least (`we.repair.floor`)
 
