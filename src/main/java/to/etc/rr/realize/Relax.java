@@ -3192,7 +3192,7 @@ public final class Relax {
   static final boolean KEEP_FITS = !"false".equals(System.getProperty("we.keepFits"));
 
   /**
-   * T111 ({@code -Dwe.keepEach}; off): what each wire keeps from a corner goes by the rules within its own distance of it,
+   * T111 (on; {@code -Dwe.keepEach=false} off): what each wire keeps from a corner goes by the rules within its own distance of it,
    * not within that of the farthest wire of the gap, and what two wires keep from each other by where they run themselves.
    */
   static final boolean KEEP_EACH = !"false".equals(System.getProperty("we.keepEach"));

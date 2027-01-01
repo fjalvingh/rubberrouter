@@ -766,6 +766,13 @@ public final class PairsFirst {
   static final int LEAVE_ROUNDS = 6;
 
   /**
+   * After so many rounds in a row for a pad of {@link #LEAVE_WIDE} that come to nothing it is given up: a second often does it (the
+   * place given back, the connection laid with the pairs), and on a board full of such pads every round shuts in others (cm5io,
+   * 2027-01-01: 17 minutes of a run of 40 for nothing).
+   */
+  static final int LEAVE_IDLE = 2;
+
+  /**
    * The rounds of {@link #LEAVE_WAYS}. A pair that was laid and is not with the places kept free may
    * first have a lead turned (as {@link #turnWhereNeeded} gives it), and if it had that already, the
    * kept place nearest to where it is stuck is given back, for good. For a pad of {@link #LEAVE_WIDE} its connection is
@@ -776,11 +783,14 @@ public final class PairsFirst {
     long t0 = System.nanoTime();
     Options options = args.options != null ? args.options : new Options();
     RoutingResult best = first;
-    List<WaysLeft.Way> shut = shutInAll(board, first, options, pairNets, args);
+    // (with a pair missing there is no room to give: such a run ends after the pairs unless asked to go on)
+    boolean wide = first.pairLaid.values().stream().allMatch(l -> l.outcome() == PairNets.Outcome.LAID);
+    List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets, args, wide);
     if (shut.isEmpty()) {
       return new Necked(first, "");
     }
     Set<String> laid = laidPairs(first);
+    int idle = 0;
     List<String> rounds = new ArrayList<>(List.of(laid.size() + " laid, " + names(shut) + " shut in"));
     List<WaysLeft.Way> now = shut;
     Map<String, WaysLeft.Way> kept = new LinkedHashMap<>();
@@ -831,7 +841,7 @@ public final class PairsFirst {
       }
       alone.pads = withNets(pads, board, joined);
       last = Router.routeOnce(alone, args);
-      now = shutInAll(board, last, options, pairNets, args);
+      now = shutIn(board, last, options, pairNets, args, wide);
       Set<String> has = laidPairs(last);
       Set<String> lost = new java.util.TreeSet<>(laid);
       lost.removeAll(has);
@@ -841,8 +851,11 @@ public final class PairsFirst {
         best = last;
         bestPads = alone.pads;
         shut = now;
+        idle = 0;
+      } else if (kept.values().stream().anyMatch(w -> w.pad() >= 0) || !joined.isEmpty()) {
+        idle++;
       }
-      if (shut.isEmpty()) {
+      if (shut.isEmpty() || idle == LEAVE_IDLE) {
         break;
       }
     }
@@ -852,6 +865,12 @@ public final class PairsFirst {
         + " (" + (best == first ? "no round kept" : shut.size() + " left")
         + (givenBack.isEmpty() ? "" : "; given back: " + String.join(", ", givenBack))
         + ", " + Num.fixed((System.nanoTime() - t0) / 1e9, 1) + " s)");
+  }
+
+  /** {@link #shutInAll}; without {@code wide} only the balls of an array. */
+  private static List<WaysLeft.Way> shutIn(Board board, RoutingResult r, Options options, Set<Integer> pairNets, Router.Args args, boolean wide) {
+    List<WaysLeft.Way> all = shutInAll(board, r, options, pairNets, args);
+    return wide ? all : all.stream().filter(w -> w.pad() < 0).toList();
   }
 
   /**

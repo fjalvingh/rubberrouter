@@ -63,7 +63,7 @@ Each is judged by runs on the old boards and the new.
 - **Now:** `pairs.channel` (a pair of the far row goes down between the rows and on under the near row) did not know this part: two connectors in one footprint, four rows. `we.pairs.rowsTwoByTwo` (off, branch `t103-fence`) mends that: 27 pairs, and 29 with T92's `channelVias`, which leaves 3 other connections open after a short routing for 8.
   Of the nineteen boards here no other has such a part.
   Whole runs with both (2026-12-31): 6, 6, 6 open in KiCad for 6, 7, 19, and 165 over the variants for 324. The suite with both on passes, the bench is the reference's byte for byte.
-- **Next:** with T92: no difference shown on the mainboard, a clear gain on cm5io, which is measured again on the final version (`rr-t110/runs/cm5`); then to the user.
+- **Next:** the user's word, with T92.
 - **See:** `20-days-from-2026-12-26.md`, 2026-12-31, 11:38 to 12:20; `archive/t103` on the branch.
 
 ### T108. A pair whose P and N would cross at an end
@@ -382,7 +382,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **What:** a pair that ends between the rows had its last bits routed after the ground vias, and went outside the connector (ETH_TRD0 at J1603; the user, 2026-12-27).
 - **Now:** `we.pairs.channelVias` (off): both vias and their traces to the pins are placed with the end. Pairs alone, suite and bench are good.
   The whole mainboard, seed 0: J1603-13 (GND) is joined, but 13 open for 7 and per variant 173 for 127.
-- **Next:** with T109 and T103's switch the five mainboards show no difference (2027-01-01, 06:05: 331 open for 317). Six runs of cm5io on the final version, with and without the two (`rr-t110/runs/cm5`); then to the user, with T103.
+- **Next:** the user's word, with T103: on the mainboard no difference is shown (331 open for 317), on cm5io 29 pairs for 19 and about as many connections open (2027-01-01, 06:05 and 07:50).
 - **See:** `20-days-from-2026-12-26.md`, "a pair's two vias between the rows"; `runs/day27/trd0` (not in git).
 
 ### T101. The search mended everywhere, with one via plan a round in the negotiation
