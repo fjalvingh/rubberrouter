@@ -4934,7 +4934,10 @@ public final class Router {
       Connection c = ctx.conns.get(v.wires[i]);
       wires[i] = c == null ? v.wires[i] : c.whole();
     }
-    return new Drc.Violation(v.kind, wires, v.distance, v.required, v.at, v.layer);
+    Drc.Violation out = new Drc.Violation(v.kind, wires, v.distance, v.required, v.at, v.layer);
+    out.pad = v.pad; // (the diagnosis names it)
+    out.obstacle = v.obstacle;
+    return out;
   }
 
   /** What one layer's realisation gives: the wires straightened, and the geometry. */
