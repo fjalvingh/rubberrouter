@@ -168,8 +168,15 @@ public final class Dru {
 
   public record Literal(boolean value) implements Expr {}
 
-  /** A part of a condition the router cannot tell: {@code why} says what of it. */
-  public record Unknown(String why) implements Expr {}
+  /**
+   * A part of a condition the router cannot tell: {@code why} says what of it. {@code below} is the width (mm) of
+   * {@code A.Width < below}, NaN for anything else ({@link #widthFloor}).
+   */
+  public record Unknown(String why, double below) implements Expr {
+    public Unknown(String why) {
+      this(why, Double.NaN);
+    }
+  }
 
   /** The functions understood (lower case) -> what they test. */
   public static final Map<String, String> FUNCTIONS =
@@ -210,6 +217,35 @@ public final class Dru {
       throw new IllegalArgumentException("not understood from '" + text.substring(p.at) + "'");
     }
     return e;
+  }
+
+  /**
+   * T123: the width under which a rule of a least track width bites, for a condition that says so itself
+   * ({@code A.NetClass == 'Power' && A.Width < 1.6mm} with {@code track_width (min 1.6mm)}: "a track of this class
+   * narrower than 1.6 is an error"). The term is one of the condition's top-level {@code &&} parts; NaN if there is
+   * none. A track at least that wide is not asked anything by the rule, a narrower one breaks it wherever the rule's
+   * least width is not under it: the rule is a least width of the smaller of the two, without the term
+   * ({@link #withoutWidthFloor}).
+   */
+  public static double widthFloor(Expr e) {
+    return switch (e) {
+      case Unknown u -> u.below();
+      case And a -> {
+        double l = widthFloor(a.left());
+        yield Double.isNaN(l) ? widthFloor(a.right()) : l;
+      }
+      default -> Double.NaN;
+    };
+  }
+
+  /** {@code e} with its first top-level {@code A.Width < value} taken as true ({@link #widthFloor}). */
+  public static Expr withoutWidthFloor(Expr e) {
+    return switch (e) {
+      case Unknown u when !Double.isNaN(u.below()) -> new Literal(true);
+      case And a when !Double.isNaN(widthFloor(a.left())) -> new And(withoutWidthFloor(a.left()), a.right());
+      case And a -> new And(a.left(), withoutWidthFloor(a.right()));
+      default -> e;
+    };
   }
 
   /** What of a condition the router cannot tell ("" for nothing). */
@@ -380,7 +416,11 @@ public final class Dru {
       skip();
       boolean text = at < s.length() && (s.charAt(at) == '\'' || s.charAt(at) == '"');
       if (!PROPERTIES.contains(lower) || !text || !(how.equals("==") || how.equals("!="))) {
+        int from = at;
         operand();
+        if (lower.equals("width") && side == 'A' && how.equals("<") && !text) {
+          return new Unknown("the property " + name + " is not supported", millimetres(s.substring(from, at).strip()));
+        }
         return new Unknown(
             PROPERTIES.contains(lower)
                 ? "the property " + name + " is compared with a string by == or != only"

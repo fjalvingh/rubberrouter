@@ -2247,6 +2247,13 @@ public final class Kicad {
         String unknown;
         try {
           Dru.Expr e = Dru.parseCondition(r.condition());
+          // (T123: "narrower than this is an error" is a least width of that; not beside a clearance, which the
+          // term would then no longer bound, nor beside another thing asked of the width)
+          double floor = width == null || clearance != null || Double.isNaN(width.min()) ? Double.NaN : Dru.widthFloor(e);
+          if (!Double.isNaN(floor) && !Dru.unknown(Dru.withoutWidthFloor(e)).contains("Width")) {
+            e = Dru.withoutWidthFloor(e);
+            width = new Dru.Limits(Math.min(width.min(), floor), width.opt(), width.max());
+          }
           unknown = Dru.unknown(e);
           cond = compile(e, l, kicad, on, board);
         } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
