@@ -27,6 +27,7 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
 | `we.pours.overlap` | on | default | When the board is finished, a trace that meets a zone of its net by a touch gets a piece of its own width into the zone ([below](#we-pours-overlap)). `PourEnds` |
+| `we.planes.keptOut` | on | default | A rule area that keeps zone fills out is left empty in every count of a plane's pieces, as KiCad's fill leaves it. Before, the count the routing goes by had fill there, and a plane cut at such an area was called joined. See [below](#we-planes-keptout). |
 | <a id="we-planes-debug"></a>`we.planes.debug` | off | tool | `=NET`: each piece of that net's fill, with its area and bounds, printed. |
 | `we.planes.stubs` | off | candidate | A trial, with `--fanout-last`: the vias that join pads to their net's plane are laid in the routing when a variant has routed, each with a short trace from its pad, and the board is drawn with them. See below. `plan.PlaneStubs`, `Router.planeStubs`. |
 | <a id="we-planes-stubs-reach"></a>`we.planes.stubs.reach` | 3.0 | knob | With `planes.stubs`: mm from the pad's centre within which a place for its via is looked for. |
@@ -96,6 +97,25 @@ On the night of 2026-12-04 (with `atRule` and `giveBack.drawn`, against runs wit
 count came down on every board with planes: ulx3s from 25 to 26 to 1 to 2 on three seeds, PocketBeagle from 8,
 8, 6 to 3, 4, 1, CPArti from 79 to 63, Glasgow from 31 to 25, and the mainboard's open signals from 25.0 to
 22.0 (a mean over three seeds). Default since 2026-12-05.
+
+## <a id="we-planes-keptout"></a>An area that keeps the fill out: `planes.keptOut` (the default)
+
+A board may have rule areas that keep zone fills out: under an antenna, round a crystal, beside a part that must
+not stand on copper. KiCad leaves the fill empty there. The router reads these areas, but the count of a plane's
+pieces that the routing goes by (`planes.count`, and with it `planes.join`) had fill in them; only the count of a
+pad's spokes left them empty. Where such an area and a few traces together cut a piece of the fill off, the router
+called the plane joined, did nothing for the pads on the island, and KiCad reported them open.
+
+With the switch every count leaves these areas empty. The island is then a group that is cut off, and
+`planes.join` routes a join for it as for any other. `-Dwe.planes.keptOut=false` gives the count as it was.
+
+!i Found on ulx3s, which has 32 such areas. In one routing of it five ground pads (U3-2, three capacitors and
+!i RB1-1) stood on an island beside an area on the back: two pieces of fill that the area parts were counted as
+!i one, the report said "GND: 246 pads, joined", and KiCad counted 7 connections open. With the switch the run has
+!i one connection more to route, routes it, and KiCad counts 6.
+!i
+!i Of the twelve bench boards five have such areas (ulx3s, pico-vga, rp2350-pico2-bb48 and the two km11g
+!i boards); only ulx3s is routed differently with the switch, and KiCad's count of it stays 6.
 
 ## <a id="we-planes-dear"></a>Keeping traces off a plane's layer: `planes.dear` (tried, off)
 
