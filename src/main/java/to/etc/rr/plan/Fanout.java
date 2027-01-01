@@ -159,7 +159,12 @@ public final class Fanout {
    * The vias to add, the traces to add, the pads that were left with no place for one, and of each
    * of those why ({@link Diagnosis}).
    */
-  public record Result(List<Pad> vias, List<Trace> traces, List<Pad> left, List<Diagnosis.Open> why) {}
+  public record Result(List<Pad> vias, List<Trace> traces, List<Pad> left, List<Diagnosis.Open> why, List<Pad> wantOnPad) {
+    /** Without {@code wantOnPad}: the pads left that only a via on the pad itself would join, where it is not said whether such are made ({@link InPad#VIA_IN_PAD}). */
+    public Result(List<Pad> vias, List<Trace> traces, List<Pad> left, List<Diagnosis.Open> why) {
+      this(vias, traces, left, why, List.of());
+    }
+  }
 
   /**
    * Whether a plane of the pad's net reaches the pad: on a layer it has copper on, or by a via kept on
@@ -262,10 +267,67 @@ public final class Fanout {
       Collection<Shape> shapes,
       List<Map<Integer, double[]>> anchors,
       Set<Integer> joined) {
+    return fanout(board, lines, wireNet, wireLayer, shapes, anchors, joined, null, InPad.VIA_IN_PAD);
+  }
+
+  /**
+   * The same; {@code beside} not null: this is the fan-out after the routing, and a pad that is left is joined to the
+   * pad of its net beside it where that one has its via or its plane ({@link #JOIN_BESIDE}). The pads in {@code
+   * beside} are those whose trace to the plane could not be laid: they get that try alone, and are not among the
+   * pads left if it fails (their open connection says so).
+   */
+  public static Result fanout(
+      Board board,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Collection<Shape> shapes,
+      List<Map<Integer, double[]>> anchors,
+      Set<Integer> joined,
+      Set<Integer> beside) {
+    return fanout(board, lines, wireNet, wireLayer, shapes, anchors, joined, beside, InPad.VIA_IN_PAD);
+  }
+
+  /** The same; {@code onPads}: whether a via is made on a small pad that the board's own pads shut in ({@link InPad#VIA_IN_PAD}: "true", "false", or "" for not said). */
+  static Result fanout(
+      Board board,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Collection<Shape> shapes,
+      List<Map<Integer, double[]>> anchors,
+      Set<Integer> joined,
+      String onPads) {
+    return fanout(board, lines, wireNet, wireLayer, shapes, anchors, joined, null, onPads);
+  }
+
+  /** The same, with both: {@code beside} as the one above takes it, {@code onPads} as the other. */
+  static Result fanout(
+      Board board,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Collection<Shape> shapes,
+      List<Map<Integer, double[]>> anchors,
+      Set<Integer> joined,
+      Set<Integer> beside,
+      String onPads) {
     Rules rules = board.rules;
     List<Pad> lonely = lonely(board);
-    lonely.removeIf(p -> joined.contains(p.padId));
-    if (lonely.isEmpty()) {
+    Set<Integer> lone = new HashSet<>(); // (every pad its plane does not reach of itself, those joined by a trace too)
+    for (Pad p : lonely) {
+      lone.add(p.padId);
+    }
+    List<Pad> onlyJoin = new ArrayList<>();
+    if (beside != null) {
+      for (Pad p : lonely) {
+        if (beside.contains(p.padId)) {
+          onlyJoin.add(p);
+        }
+      }
+    }
+    lonely.removeIf(p -> joined.contains(p.padId) || (beside != null && beside.contains(p.padId)));
+    if (lonely.isEmpty() && onlyJoin.isEmpty()) {
       return new Result(List.of(), List.of(), List.of(), List.of());
     }
     Room room = new Room(board);
@@ -347,6 +409,7 @@ public final class Fanout {
     List<Pad> vias = new ArrayList<>();
     List<Trace> traces = new ArrayList<>();
     List<Pad> left = new ArrayList<>();
+    List<Pad> wantOnPad = new ArrayList<>();
     List<Diagnosis.Open> why = new ArrayList<>();
     Map<Double, Geometry> inEdgeVias = new HashMap<>();
     int nextId = -1;
@@ -385,6 +448,9 @@ public final class Fanout {
           rules.cappedIn(pad.netId, layer, local ? rules.maskAt(start[0], start[1], layer) : 0L, cap)
               / 2.0;
 
+      interface XyKeep {
+        boolean test(double x, double y, double keep, boolean stubbed);
+      }
       interface Xy {
         boolean test(double x, double y);
       }
@@ -430,8 +496,9 @@ public final class Fanout {
       }
 
       List<PourFill> mine = pours.getOrDefault(pad.netId, List.of());
-      Xy legal =
-          (x, y) -> {
+      // ({@code keepHere}: what the via keeps from foreign copper; {@code stubbed}: its stub from the pad must be legal too)
+      XyKeep legalKeep =
+          (x, y, keepHere, stubbed) -> {
             // (inside a plane on a layer the pad has no copper on: a via into its own layer's plane
             // joins nothing)
             Point pt = Geo.point(x, y);
@@ -461,12 +528,13 @@ public final class Fanout {
               }
             }
             for (int i = 0; i < nlayers; i++) {
-              if (!room.clear(disc, pad.netId, i, keep, true)) {
+              if (!room.clear(disc, pad.netId, i, keepHere, true)) {
                 return false;
               }
             }
-            return stubOk.test(x, y);
+            return !stubbed || stubOk.test(x, y);
           };
+      Xy legal = (x, y) -> legalKeep.test(x, y, keep, true);
 
       // A plane of its net on its own layer that stops short of it: a short trace into the plane,
       // no via.
@@ -497,6 +565,19 @@ public final class Fanout {
       if (spot == null && IN_PAD && new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r) { // (the pad's own width, not its stub's)
         // a large pad with no place beside it (a part's thermal pad, its pins all round it): the via stands in the pad
         spot = inPadSpot(pad, r, legal::test);
+      }
+      if (spot == null && !onPads.equals("false") && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
+        // a small pad that the board's own pads shut in (a ball of a fine ball grid): only a via on the pad itself joins
+        // it, which is made where that is allowed, and listed where it is not said (InPad.check). Its hole at exactly
+        // what the rules ask of it, without the margin: the place is the pad's own middle.
+        double[] mid = pad.centre();
+        if (InPad.shut(board, pad, layer) && legalKeep.test(mid[0], mid[1], Math.max(clearance, rules.viaClearance), false)) {
+          if (onPads.equals("true")) {
+            spot = mid;
+          } else {
+            wantOnPad.add(pad);
+          }
+        }
       }
       if (spot == null) {
         left.add(pad);
@@ -624,8 +705,127 @@ public final class Fanout {
       room.addTrack(copper, pad.netId, layer, own(pad));
       served.put(via.padId, pad);
     }
-    return new Result(vias, traces, left, why);
+    if (JOIN_BESIDE && beside != null && !(left.isEmpty() && onlyJoin.isEmpty())) {
+      // After the routing: a pad left, or one whose trace to its plane could not be laid, with a pad of its net right
+      // beside it that has its via or its plane (two pins of a part side by side on one net): a straight stub from
+      // the one to the other, as a designer joins them. Also to the via of a pad whose turn came after its own.
+      // Until none is joined any more: a third in the row goes by the second. Not before the routing: there the pad
+      // gets a trace to its plane if one can be laid, and a stub put down first stands in the way of its
+      // neighbourhood (the-eagle's C213-2: two thirds of a connection a run).
+      // A pad joined to its plane by a trace is not one to join to: where its trace ends is not known here, and it may
+      // be this very pad (the-eagle's FB201-1 and its neighbour, one island).
+      List<Pad> todo = new ArrayList<>(left);
+      todo.addAll(onlyJoin);
+      Map<Integer, Integer> viaOf = new HashMap<>(); // a pad that is joined -> its via (-1: its plane, on its own layer)
+      for (Trace t : traces) {
+        viaOf.put(t.pad(), t.via());
+      }
+      Map<Integer, Pad> byId = new HashMap<>();
+      for (Pad p : board.pads) {
+        byId.put(p.padId, p);
+      }
+      for (Pad v : vias) {
+        byId.put(v.padId, v);
+      }
+      boolean any = true;
+      while (any) {
+        any = false;
+        for (Pad pad : new ArrayList<>(todo)) {
+          int layer0 = 0;
+          for (int i = 0; i < nlayers; i++) {
+            if (pad.on(i)) {
+              layer0 = i;
+              break;
+            }
+          }
+          final int layer = layer0;
+          final double r = rules.viaDiameter(pad.netId) / 2.0;
+          double clearance = rules.clearance(pad.netId);
+          double[] start = anchors != null && anchors.get(layer).containsKey(pad.padId) ? anchors.get(layer).get(pad.padId) : pad.centre();
+          final double cap = new MinimumDiameter(pad.shape).getLength();
+          double half = rules.cappedIn(pad.netId, layer, local ? rules.maskAt(start[0], start[1], layer) : 0L, cap) / 2.0;
+          List<double[]> ends = new ArrayList<>(); // x, y, the via's id, how far
+          for (Pad q : board.pads) {
+            if (q == pad || q.netId != pad.netId) {
+              continue;
+            }
+            double[] qc = q.isVia || anchors == null || !anchors.get(layer).containsKey(q.padId) ? q.centre() : anchors.get(layer).get(q.padId);
+            if (q.isVia) { // (a via of the board that stands in the net's plane, as the first round takes it)
+              if (standing.getOrDefault(pad.netId, List.of()).contains(q) && pad.shape.distance(Geo.point(qc[0], qc[1])) - r <= SHARE) {
+                ends.add(new double[] {qc[0], qc[1], q.padId, Geo.hypot(qc[0] - start[0], qc[1] - start[1])});
+              }
+              continue;
+            }
+            if (q.boneOf >= 0 || !q.on(layer) || pad.shape.distance(q.shape) > SHARE) {
+              continue;
+            }
+            Integer via = viaOf.get(q.padId);
+            if (via == null && q.boned >= 0) {
+              Pad stands = byId.get(q.boned);
+              via = stands != null && stands.isVia ? q.boned : -1;
+            }
+            if (via == null && !lone.contains(q.padId) && q.terminal()) { // (a pad its plane reaches of itself)
+              via = -1;
+            }
+            if (via != null) {
+              ends.add(new double[] {qc[0], qc[1], via, Geo.hypot(qc[0] - start[0], qc[1] - start[1])});
+            }
+          }
+          for (Pad v : vias) {
+            double[] vc = v.centre();
+            if (v.netId == pad.netId && pad.shape.distance(Geo.point(vc[0], vc[1])) - r <= SHARE) {
+              ends.add(new double[] {vc[0], vc[1], v.padId, Geo.hypot(vc[0] - start[0], vc[1] - start[1])});
+            }
+          }
+          ends.sort((a, b) -> a[3] != b[3] ? Double.compare(a[3], b[3]) : Double.compare(a[2], b[2]));
+          for (double[] e : ends) {
+            List<double[]> line = List.of(start, new double[] {e[0], e[1]});
+            if (!(e[3] > 1e-9)) {
+              continue;
+            }
+            Geometry copper = stub(rules, local, pad.netId, layer, line, half, cap);
+            if ((marginF != null && copper.difference(pad.shape).intersects(marginF))
+                || !inEdge.contains(copper)
+                || !room.clear(copper, pad.netId, layer, clearance, false)) {
+              continue;
+            }
+            traces.add(new Trace(pad.netId, layer, line, cap, pad.padId, (int) e[2], copper));
+            room.addTrack(copper, pad.netId, layer, own(pad));
+            viaOf.put(pad.padId, (int) e[2]);
+            todo.remove(pad);
+            left.remove(pad);
+            why.removeIf(o -> o.src() == pad.padId);
+            any = true;
+            break;
+          }
+        }
+      }
+    }
+    return new Result(vias, traces, left, why, wantOnPad);
   }
+
+  /**
+   * The plane pads of {@code board}, nothing routed yet, that only a via on the pad itself would join (no place
+   * beside them, shut in by the board's own pads, the via legal on their middle), where it is not said whether such
+   * vias are made: for {@link InPad#check}.
+   */
+  static List<Pad> wanting(Board board) {
+    if (board.pours.isEmpty()) {
+      return List.of();
+    }
+    List<Map<Integer, double[]>> anchors = new ArrayList<>();
+    for (int i = 0; i < board.layers.size(); i++) {
+      anchors.add(Exits.anchors(board, i));
+    }
+    return fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of()).wantOnPad();
+  }
+
+  /**
+   * On ({@code -Dwe.planes.joinBeside=false} off): after the routing, a pad left without a via and without a trace to
+   * its plane is joined by a straight stub to a pad of its net beside it (within {@link #SHARE}) that has its via or
+   * its plane, or to a via placed after its own turn.
+   */
+  static final boolean JOIN_BESIDE = !"false".equals(System.getProperty("we.planes.joinBeside"));
 
   /**
    * The board with the vias and stubs of {@link #fanout} put on it before anything is routed, the

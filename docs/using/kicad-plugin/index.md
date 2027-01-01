@@ -47,6 +47,7 @@ Press **RubberRouter**. The plugin asks what to route with:
 | Teardrops | **KiCad's own**, as short tracks, or none: see [below](#teardrops) |
 | Fill the zones | refill every zone once the traces are in (always done with KiCad's own teardrops) |
 | Stop when a differential pair cannot be laid | on unless you untick it. The pairs are laid first; with the tick the routing ends there if one of them cannot be, so that you can lay it by hand. Without it the whole board is routed, and such a pair as two loose traces: see [below](#when-routing-stops-after-the-pairs) |
+| Vias on pads | what to do on a board with pads that only a via on the pad itself can join: **stop and say so** (as it is set at first), **make them**, or **never**: see [below](#when-the-board-needs-vias-on-pads) |
 | Watch the routing in the router's window | on unless you untick it: see below |
 | Override Java (optional) | another Java, 25 or later. Empty: `JAVA_HOME`'s, else the one on the path |
 | Override router jar (optional) | another build of the router. Empty: the one that came with the plugin |
@@ -146,6 +147,25 @@ notes. You have two ways on:
   what was in its way, with [a picture](../pairs/index.md#when-a-pair-cannot-be-laid).
 - **Route the whole board all the same**: press **RubberRouter** again and untick **Stop when a differential pair cannot be
   laid**. Such a pair is then routed as two loose traces, which are not coupled and may differ in length.
+
+## When the board needs vias on pads
+
+A ball in the middle of a fine ball grid, with no room between the balls for a trace and none for a via beside it,
+can be joined only by a via on its own pad. Such a via must be **filled and capped** by the board's maker, which is
+yours to decide, so the router asks before it routes: the run ends at once, nothing is changed on the board, and the
+plugin's window names the pads. Press **RubberRouter** again and set **Vias on pads**:
+
+- **Make them (filled and capped vias)**: each such pad gets a via on its middle, and the notes list every one, so
+  that you can tell the board's maker.
+- **Never: such pads stay open**: the board is routed without them, and the connections of those pads are in the
+  notes as open.
+
+Or change the board and leave the setting as it is: whether a trace can leave a pad is judged by the rules of the
+pad's own net, so a supply ball of a wide net class is shut in where a signal's finer class gets through. A finer
+class for that net, or a rule area under the part, may be all it takes.
+
+With **Stop and say so** a board that has no such pads is routed as always. The setting is the router's
+[`-Dwe.viaInPad`](../../switches/routing/index.md#we-viainpad).
 
 ## Placing parts
 
