@@ -76,15 +76,15 @@ Each is judged by runs on the old boards and the new.
 ### T109. The pairs' laying shuts in a pad of another net
 
 - **What:** the pairs are laid first, alone, and the laying takes no account of the ways out of the pads it passes. On the mainboard MPU_PCIE_CLK beside R50-1 left some 4 % too little room for a trace of 0.6 mm, and two connections of `/mpu/MPU_3V3` stayed open in all 40 variants. A laying is shared by all variants, so one such place costs every one.
-- **Now:** `we.pairs.leaveWide` (off, branch `t109-shut`): the pad keeps a trace's width free round it and the pairs are laid again. The pairs alone are good: R50-1 free, nine of nine; a laying that shuts nothing in stays the same. With `rr-helper`'s `we.planes.arraySites` on `main` J1604-104 was shut in the same way, by a pair and two plane vias: found and mended too since the check counts those vias.
-- **Next:** five mainboards with T92, T103, T106 and T108 (`rr-t109/runs/five`).
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50 and 04:00.
+- **Now:** `we.pairs.leaveWide`, the default on branch `t110-ownvia`: a pad shut in (the planes' vias counted) keeps a trace's width free round it, or where that costs a pair, has its connection laid with the pairs. Finds and mends both pads known (R50-1, and J1604-104 on `main` with `rr-helper`'s `we.planes.arraySites`); a laying that shuts nothing in stays the same.
+- **Next:** into `main` with T106, T108 and T110. Seeds 1 and 4 with T92's and T103's switches decide on those two.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 00:05, 00:50, 04:00 and 05:00.
 
 ### T110. A wide trace beside a via of its own net
 
 - **What:** it was counted as needing no room there, also on its other side; a via was then put in where the trace had no way left, and the trace was dropped at the end (the mainboard's SD_3V3 at C1603).
 - **Now:** mended, branch `t110-ownvia`, with a test; the suite passes. A real defect.
-- **Next:** the bench and five mainboards (`cite:rr-t110/runs/bench`, `chatelet:rr-t110/runs/five`), beside T106 with T108.
+- **Next:** five mainboards (`chatelet:rr-t110/runs/five`), beside T106 with T108; then into `main`. The bench: one board of twelve changes, three vias and one starved thermal fewer.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 04:10.
 
 ### T106. A gap counted full for a trace that ends at its edge
