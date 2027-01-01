@@ -18,6 +18,9 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.padArcs.sides`](../pads/index.md#we-padarcs-sides) | on | default | With `padArcs`: a pad is grown where the file's polygon falls short of an arc and nowhere else; its straight sides, and an oval the reader rounds itself, stay as they are. |
+| [`we.atRule.exits`](../pads/index.md#we-atrule-exits) | on | default | A way out of a pad that keeps exactly the rule is one, for a trace that cannot be narrower (at the board's least width): the stub is held to the rule as the map is, not to the rule and the margin. |
+| [`we.endsBeside`](../widths/index.md#we-endsbeside) | on | default | The end of a trace on a pad, and the stub from a plane's pad to its via, is narrow enough for the end on the pad beside it where a rule lets two pads of a part stand nearer than two traces may come. |
 | [`we.outerPower`](../planes/index.md#we-outerpower) | on | default | An outer layer that the design types as power and that carries surface-mount pads is routed as a signal layer; `=false` keeps every layer typed power free of traces. |
 | [`we.cutWiden`](../drawing/index.md#we-cutwiden) | on | default | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. |
 | [`we.keepEach`](../drawing/index.md#we-keepeach) | on | default | Of several traces side by side past a corner each keeps what the rules ask where it runs itself, not what they ask where the farthest of them runs. |

@@ -452,6 +452,11 @@ public final class Exits {
       maxHalf = Math.max(maxHalf, half[n]);
     }
     double reachAll = Math.max(maxAsks, rules.widestAny()) + maxHalf;
+    // (T119: a way out that keeps exactly the rule is one: the map's copper is grown by the rule less a little (Rules.AT_RULE),
+    // and the stub is held to the same, not to the rule and the margin, which shut every pad of a part whose pitch is
+    // exactly a trace and two clearances. Only for a trace that cannot be narrower, at the board's least width or where
+    // none is known: one that can is necked down in the part or at its end, and then keeps the margin too.)
+    double atRuleAll = rules.atRuleExits ? rules.mapShift() : 0.0;
     Geometry edge = board.outline.getBoundary(); // (the edge and its cutouts)
     boolean[] legal = new boolean[edges.size() * SAMPLES];
     java.util.Arrays.fill(legal, true);
@@ -489,6 +494,13 @@ public final class Exits {
           double in = Math.min(d, 4.0 * halfHere);
           line = Geo.line(new double[] {q[0] + (c[0] - q[0]) * in / Math.max(d, 1e-9), q[1] + (c[1] - q[1]) * in / Math.max(d, 1e-9)}, q);
         }
+        double atRule = 0.0;
+        if (atRuleAll > 0.0) {
+          long at = rules.local() ? rules.maskAt(c[0], c[1], layer) : 0L;
+          if (rules.minWidth == 0.0 || 2.0 * halfHere <= rules.leastIn(pad.netId, layer, at) + 1e-9) {
+            atRule = atRuleAll;
+          }
+        }
         int i = n * SAMPLES + s;
         for (int k = 0; k < about.length; k++) {
           Copper cu = copper.get(about[k]);
@@ -502,7 +514,7 @@ public final class Exits {
             need = Drc.need(rules, stubHere, cu.side(), cu.own());
             needs[k] = need;
           }
-          double least = need + halfHere - SLACK;
+          double least = need + halfHere - SLACK - atRule;
           if (Spatial.nearer(line, cu.shape(), least) && (least <= reachAll || line.isWithinDistance(cu.shape(), reachAll))) {
             legal[i] = false;
             if (pad.facing != null && Boolean.getBoolean("we.pairs.debug")) {
