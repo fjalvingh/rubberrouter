@@ -7,14 +7,14 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T122**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: the tidy step's crash (branch `peephole-point`, its check and merge) and T114 split off the three, then **T118, T119, T117, T68's pairs, the gap class**. The walled-in class is `rr-helper`'s (T107). The mainboard's five run nightly on what is in `main`, as the guard; no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
+- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: **T119** (branch `t119-ovals`: its check with the reference recorded, then the merge asked), **T121** (a real defect), **T117, T68's pairs, the gap class**. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run nightly on what is in `main`, as the guard (not arranged: nothing starts on chatelet for now); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T114 (its merge), T118, T119, T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T119, T121, T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
-| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01), T120 (a track a hair too near an arc of the edge, 2027-01-01), T121 (a custom rule by footprint taken for an area: clearance errors, 2027-01-01) |
+| [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01), T120 (a track a hair too near an arc of the edge, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
 | [5. Parked](#5-parked) | T18 (2027-01-01), T8, T8b, T64, T67, T10, T23, T59, T87 |
 
@@ -56,13 +56,6 @@ Each is judged by runs on the old boards and the new.
 - **Now:** `we.pours.join` (off, in `main`) makes such a pour copper to end on. With the three mends of branch `t69-end` (not in `main`) three mainboards were worse: the zone made solid shuts out one of the three nets that pass its edge beside U10. **It stays off** (the user, 2027-01-01).
 - **Next:** T115. The branch's mends wait for it; one of them (the last try goes round a pour it would part) acts with the switch off too and needs mainboards of its own before `main`. From the reviewer's R7: a pour drawn with a strip narrower than its least width stays one island.
 - **See:** the journal on branch `t69-end`, 2026-12-31, 16:30 and 22:10; `mainboard-findings-1.md` D5, R7; `18-review-3.md` 2026-12-24, 15:20, and 2026-12-25, 19:05 to 22:50.
-
-### T114. A ground plane called joined that KiCad finds cut
-
-- **What:** on ulx3s (bench, with T111 and T113) traces cut U3-2, C3-2, C4-2, C5-2 and RB1-1 with their vias off from GND on all three layers. KiCad counts it open; the router's count (`Planes.count`) says "246 pads, joined", so nothing tries to mend it. Not T100: there the report names the pin.
-- **Now:** the cause is found. The board has rule areas that keep a fill out; the count the routing goes by leaves them out of the fill only in its strict form (`Planes.strict`). North of RB1-1 on B.Cu it has fill inside such an area, which joins two pieces KiCad keeps apart. (The reading of 09:20, a piece on F.Cu, was of another routing.)
-- **Next:** the mend is made (`we.planes.keptOut`, branch `t114-nofill`, `../rr-t114`), with a test on a small board. On the bench only ulx3s routes differently (KiCad 6 open, as recorded); ulx3s with T113 and the mend has KiCad 6 open for 7, the island joined. Documented; a picture is owed. **Not into `main` before the new baseline** (the user, 2027-01-01): then five mainboards against it (the mainboard has 3 such areas).
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 09:20 and 09:40; `../rr-t111/runs/gnd3` (`tools/path2.py`, `near.py`, `gap.py`, `isl2.py`).
 
 ### T107. The connections that come back open
 
@@ -350,13 +343,6 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 - **Now:** seen since 2026-12-22 in many changes' bench runs; 2 of 9 shaken runs with T94 and 2 of 9 without
 - **Next:** the fill is counted after the winner is chosen, so the race cannot see it: whether it can choose by it, and why the join of a cut-off group (`we.planes.join`) does not mend it
 - **See:** the journal, 2026-12-29, 11:30 and 13:40; `18-review-3.md`, line 746; `19-placement.md`, the edge connector's ground pads
-
-### T118. An outer layer typed "power" that carries parts
-
-- **What:** a layer the DSN types as power carries no traces; where it is an outer layer with SMD pads on it, those pads cannot be reached at all and the board stays open (the board collection, 2027-01-01: 19 of 757 boards type an outer layer so; three small ones go from 52/132, 3/84 and 104/110 to complete with `--route-power-layers`, KiCad finding nothing). The log then blames the pads' clearance, which is not the cause.
-- **Now:** the rule is decided (the user, 2027-01-01: "Outer layers with SMD pads are routed"): an outer layer typed power that carries surface-mount pads is a signal layer, traces are routed on it and a zone on it is a pour traces may cut; inner layers typed power stay planes; the log says so in one line. Nothing made yet. First of the small-board items after the crash fix and T114.
-- **Next:** make it; the five power boards of the working set complete and clean by KiCad; the bench and the suite.
-- **See:** `board-collection/_findings/2027-01-01-outer-power-layers/findings.md`; `docs/using/planes/index.md`.
 
 ### T119. Pads of a fine-pitch part called unreachable on boards their designer routed
 
