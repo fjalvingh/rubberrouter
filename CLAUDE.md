@@ -41,9 +41,9 @@ part you need, not all of it.
 **The documentation is published** at https://etc.to/software/rubberrouter/, the user's website. It is made by
 sigeto from `~/git/fjalvingh.github.io`, whose `site/content/software/rubberrouter/include.txt` fetches `docs/`
 from this repository's `main` on GitHub. **The site is built only when its own repository gets a push** (GitHub
-Actions, "Build and publish site"), not when this one does. **The user pushes `main` and rebuilds the site
-themselves** (2026-12-05): commit the `docs/` change, check it with `tools/docs-check.sh`, and say it is ready;
-do not push or rerun the site's workflow. Never push the site repository; that is the user's.
+Actions, "Build and publish site"), not when this one does. **`rr-routing` pushes `main`; the
+user rebuilds the site themselves** (2027-01-02; the site so since 2026-12-05): commit the `docs/` change, check it with
+`tools/docs-check.sh`, and say it is ready; do not rerun the site's workflow. Never push the site repository; that is the user's.
 
 `docs/` has one directory with an `index.md` a page, the pictures beside it, menu order by front matter (`menu:
 sort:` from 10 by 10), and links that stay inside `docs/`. Only how the router is used and how it works goes there.
@@ -98,6 +98,11 @@ Agreed with the user, 2027-01-02, to use fewer tokens at about the same pace.
   what goes where, and decides when a branch is merged into `main` and pushed. A session keeps to the work it was given.
 - **Messages between sessions** only when the other is blocked, or its work is no longer valid. Anything else goes in a file;
   a message is one or two lines with the file's path. No acknowledgements.
+- **A merge into `main` takes at most two messages** (the user, 2027-01-02). *Ready*: the working session merges `main` into its
+  branch, runs the whole check, writes the results in its notes, then sends `rr-routing` one line: the branch, the commit, the
+  evidence's path. *Refused*: `rr-routing` answers only when the branch does not go in, with the reason; that it went in
+  is seen in git. `rr-routing` may merge several ready branches together and run the whole check once on the result.
+- **What goes where** is written in `notes/todo.md`, not sent round in messages; the user starts a session with its item.
 - **Routine work goes to the agent `checker`** (Sonnet, `.claude/agents/checker.md`): `tools/check.sh`, the bench, reading
   logs, tabulating results. Give it the worktree, the command and the question. Not for a single short command, and
   the judgement of a result stays with the session.
