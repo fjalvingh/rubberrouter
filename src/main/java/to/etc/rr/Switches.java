@@ -40,7 +40,7 @@ public final class Switches {
           "we.pairs.swap", "we.pairs.takeBack", "we.pairs.trimVia", "we.pairs.tune", "we.pairs.tune.high",
           "we.pairs.tune.low", "we.pairs.tune.round", "we.pairs.turn", "we.pairs.turnNeeded", "we.pairs.turnSide",
           "we.pairs.viaAhead", "we.pairs.viaEnd", "we.pairs.wayOn", "we.pairs.wrap", "we.peephole.say", "we.placeLog",
-          "we.planes.arraySites", "we.planes.stubFits", "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.inPad", "we.planes.join", "we.planes.joinBeside", "we.planes.joinNear", "we.planes.keptOut",
+          "we.planes.arraySites", "we.planes.stubFits", "we.planes.rowExits", "we.planes.rowExits.vias", "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.inPad", "we.planes.join", "we.planes.joinBeside", "we.planes.joinNear", "we.planes.keptOut",
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
           "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.floor", "we.repair.holds", "we.repair.negotiate", "we.repair.replan", "we.repair.tightest", "we.replan.more",

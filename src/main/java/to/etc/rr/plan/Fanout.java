@@ -312,6 +312,24 @@ public final class Fanout {
       Set<Integer> joined,
       Set<Integer> beside,
       String onPads) {
+    return fanout(board, lines, wireNet, wireLayer, shapes, anchors, joined, beside, onPads, null);
+  }
+
+  /**
+   * The same; {@code rowWays} ({@link #rowExits}, or null): ways a via and its stub keep clear of as of copper, but for a
+   * pad that finds no place so, which is tried once more without them.
+   */
+  static Result fanout(
+      Board board,
+      Map<Integer, List<double[]>> lines,
+      Map<Integer, Integer> wireNet,
+      Map<Integer, Integer> wireLayer,
+      Collection<Shape> shapes,
+      List<Map<Integer, double[]>> anchors,
+      Set<Integer> joined,
+      Set<Integer> beside,
+      String onPads,
+      Collection<Shape> rowWays) {
     Rules rules = board.rules;
     List<Pad> lonely = lonely(board);
     Set<Integer> lone = new HashSet<>(); // (every pad its plane does not reach of itself, those joined by a trace too)
@@ -425,6 +443,7 @@ public final class Fanout {
     }
     List<double[]> sites = ARRAY_SITES ? arraySites(board) : List.of();
     List<Pad> order = new ArrayList<>(lonely);
+    Set<Integer> unheld = new HashSet<>(); // (a pad taken once more without the ways held: it had no place with them)
     Map<Integer, Double> narrow = new HashMap<>(); // (a pad taken once more: the width its stub is then at most, STUB_FITS)
     for (int turn = 0; turn < order.size(); turn++) {
       final Pad pad = order.get(turn);
@@ -455,12 +474,27 @@ public final class Fanout {
       interface Xy {
         boolean test(double x, double y);
       }
+      // (the ways held near this pad, ROW_EXITS: none on its second turn)
+      final List<Shape> ways = new ArrayList<>();
+      if (rowWays != null && !unheld.contains(pad.padId)) {
+        org.locationtech.jts.geom.Envelope pe = pad.shape.getEnvelopeInternal();
+        for (Shape h : rowWays) {
+          if (h.net() != pad.netId && h.shape().getEnvelopeInternal().distance(pe) <= REACH + 2.0 * r + clearance) {
+            ways.add(h);
+          }
+        }
+      }
       Xy stubOk =
           (x, y) -> {
             Geometry stub =
                 stub(rules, local, pad.netId, layer, List.of(start, new double[] {x, y}), half, cap);
             if (marginF != null && stub.difference(pad.shape).intersects(marginF)) {
               return false;
+            }
+            for (Shape h : ways) {
+              if (h.layer() == layer && stub.distance(h.shape()) < clearance - 1e-9) {
+                return false;
+              }
             }
             return inEdge.contains(stub) && room.clear(stub, pad.netId, layer, clearance, false);
           };
@@ -524,6 +558,11 @@ public final class Fanout {
               double far = Geo.hypot(x - vc[0], y - vc[1]);
               if (far < r + v.radius + room.mostApart(pad.netId, v.netId)
                   && far < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - 1e-9) {
+                return false;
+              }
+            }
+            for (Shape h : ways) {
+              if (disc.distance(h.shape()) < keep - 1e-9) {
                 return false;
               }
             }
@@ -599,6 +638,14 @@ public final class Fanout {
           turn--;
           continue;
         }
+      }
+      if (spot == null && !ways.isEmpty()) {
+        // no place with its neighbours' ways out held: once more without them; a via in a neighbour's way is better
+        // than no via
+        unheld.add(pad.padId);
+        narrow.remove(pad.padId);
+        turn--;
+        continue;
       }
       if (spot == null && !onPads.equals("false") && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
         // a small pad that the board's own pads shut in (a ball of a fine ball grid): only a via on the pad itself joins
@@ -851,7 +898,8 @@ public final class Fanout {
     for (int i = 0; i < board.layers.size(); i++) {
       anchors.add(Exits.anchors(board, i));
     }
-    return fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of()).wantOnPad();
+    return fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of(), null, InPad.VIA_IN_PAD, held(board))
+        .wantOnPad();
   }
 
   /**
@@ -905,7 +953,7 @@ public final class Fanout {
     for (int i = 0; i < board.layers.size(); i++) {
       anchors.add(Exits.anchors(board, i));
     }
-    return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip), why);
+    return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip, null, InPad.VIA_IN_PAD, held(board)), why);
   }
 
   /**
@@ -1003,6 +1051,110 @@ public final class Fanout {
       }
     }
     return out;
+  }
+
+  /**
+   * A trial, off ({@code -Dwe.planes.rowExits=true}): a plane pad's via keeps out of the straight way out of the pins
+   * beside it, in a row whose pitch is finer than the via. A via in line with its pin there stands nearer to the
+   * line straight out of each neighbour than a trace may come to it: both have to leave at a slant through what is
+   * left between the via and the next pin, and often find nothing (lora-gps-tracker's U3-41, sunsprouthub's U8-13).
+   * The ways out are held as copper of the neighbours' nets while the vias are placed, as the pairs' are
+   * ({@link #pairExits}): the via then stands farther out, where the row has room to spread, or on the other side.
+   */
+  static final boolean ROW_EXITS = "true".equals(System.getProperty("we.planes.rowExits"));
+
+  /** With {@link #ROW_EXITS}: how far out of its pin a neighbour's way is held, in diameters of the via ({@code -Dwe.planes.rowExits.vias}, 2). */
+  static final double ROW_EXIT_VIAS = Double.parseDouble(System.getProperty("we.planes.rowExits.vias", "2"));
+
+  /** With {@link #ROW_EXITS}, {@link #rowExits}; else null. */
+  static List<Shape> held(Board board) {
+    return ROW_EXITS ? rowExits(board) : null;
+  }
+
+  /**
+   * For every pad of a plane net that stands in a row (longer than wide, a pin of a part): the straight way out of
+   * each pin beside it that is of another net with a connection, where a via in line with the plane's pin would stand
+   * too near that way: the neighbour's trace from its outer end on, {@link #ROW_EXIT_VIAS} via diameters long. Outer:
+   * away from the middle of the part's pads; both ends where the part is one row.
+   */
+  static List<Shape> rowExits(Board board) {
+    Rules rules = board.rules;
+    Map<String, double[]> sum = new HashMap<>(); // part -> (x, y, pads)
+    Map<Integer, Integer> padsOf = new HashMap<>();
+    for (Pad q : board.pads) {
+      if (q.isVia) {
+        continue;
+      }
+      padsOf.merge(q.netId, 1, Integer::sum);
+      String part = part(q);
+      if (part != null) {
+        double[] c = q.centre();
+        double[] t = sum.computeIfAbsent(part, k -> new double[3]);
+        t[0] += c[0];
+        t[1] += c[1];
+        t[2]++;
+      }
+    }
+    List<Shape> out = new ArrayList<>();
+    Set<String> done = new HashSet<>();
+    for (Pad p : board.pads) {
+      String part = part(p);
+      if (p.isVia || part == null || !board.planeNets.contains(p.netId)) {
+        continue;
+      }
+      org.locationtech.jts.geom.Envelope pb = p.shape.getEnvelopeInternal();
+      boolean upright = pb.getHeight() > 1.2 * pb.getWidth();
+      if (!upright && !(pb.getWidth() > 1.2 * pb.getHeight())) {
+        continue; // (no pin of a row)
+      }
+      double r = rules.viaDiameter(p.netId) / 2.0;
+      double[] pc = p.centre();
+      double[] mid = sum.get(part);
+      for (Pad q : board.pads) {
+        if (q == p || q.isVia || q.netId < 0 || q.netId == p.netId || board.planeNets.contains(q.netId)
+            || padsOf.getOrDefault(q.netId, 0) < 2 || !part.equals(part(q))) {
+          continue;
+        }
+        org.locationtech.jts.geom.Envelope qb = q.shape.getEnvelopeInternal();
+        if ((qb.getHeight() > 1.2 * qb.getWidth()) != upright || (!upright && !(qb.getWidth() > 1.2 * qb.getHeight()))) {
+          continue;
+        }
+        double[] qc = q.centre();
+        double across = upright ? Math.abs(qc[0] - pc[0]) : Math.abs(qc[1] - pc[1]);
+        double along = upright ? Math.abs(qc[1] - pc[1]) : Math.abs(qc[0] - pc[0]);
+        double length = upright ? pb.getHeight() : pb.getWidth();
+        double w = rules.drawn(q.netId);
+        if (along > 0.25 * length || across < 1e-6 || across >= r + rules.clearance(p.netId) + w / 2.0) {
+          continue; // (not beside it in its row, or far enough for a via in line)
+        }
+        double from = upright ? qc[1] - mid[1] / mid[2] : qc[0] - mid[0] / mid[2];
+        for (int sign = -1; sign <= 1; sign += 2) {
+          if (Math.abs(from) > 0.25 * length && Math.signum(from) != sign) {
+            continue; // (the inner end)
+          }
+          if (!done.add(q.padId + ":" + sign)) {
+            continue;
+          }
+          double end = upright ? (sign > 0 ? qb.getMaxY() : qb.getMinY()) : (sign > 0 ? qb.getMaxX() : qb.getMinX());
+          double far = end + sign * ROW_EXIT_VIAS * 2.0 * r;
+          List<double[]> line =
+              upright ? List.of(new double[] {qc[0], end}, new double[] {qc[0], far}) : List.of(new double[] {end, qc[1]}, new double[] {far, qc[1]});
+          Geometry g = Geo.buffer(Geo.line(line), w / 2.0);
+          for (int l = 0; l < board.layers.size(); l++) {
+            if (q.on(l) && p.on(l)) {
+              out.add(new Shape(g, q.netId, l));
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The part a pad is a pin of, by its name ("U8-13": "U8"), or null. */
+  private static String part(Pad p) {
+    int dash = p.name == null ? -1 : p.name.lastIndexOf('-');
+    return dash > 0 ? p.name.substring(0, dash) : null;
   }
 
   /**
