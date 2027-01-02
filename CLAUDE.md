@@ -72,7 +72,7 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The plan:** the small fast boards first, the larger numbers of errors first; how: "How we work on the router", below. What is next: `notes/todo.md`.
 - **Under way** (`notes/state.md`, "Where to go on"): `collection`, the night of 2027-01-01 and the morning after, is in `main` since 2027-01-02 (the user). The daily guard on chatelet (`tools/nightly.sh`, from cron; the hour in `~/RUNS.md`)
-  is the first to measure all of it on whole mainboards, on 2027-01-03: read `chatelet:rr-nightly/runs/nightly/log.txt` when it is done. Nothing else starts on chatelet until the user says so. The last set of five is `runs/main-five` (305 open, KiCad 19, `main` before that merge).
+  is the first to measure all of it on whole mainboards, on 2027-01-03: read `chatelet:rr-nightly/runs/nightly/log.txt` when it is done. chatelet is free to share for all else (`~/RUNS.md`). The last set of five is `runs/main-five` (305 open, KiCad 19, `main` before that merge).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone. **The limits and their times stand there and nowhere else** (the user, 2027-01-01): not here, not in the notes. `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
