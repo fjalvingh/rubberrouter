@@ -134,6 +134,20 @@ public final class Pairs {
   }
 
   /**
+   * A laid pair measured anew in the whole routing {@code r}, its branches routed after it ({@code we.pairs.branches}); {@code after} is
+   * the report of that later routing alone, which knows what stayed open of them.
+   */
+  public static Report again(Board board, Report after, to.etc.rr.RoutingResult r) {
+    Set<Integer> lost = new HashSet<>();
+    for (Half h : List.of(after.p(), after.n())) {
+      if (!h.routed()) {
+        lost.add(h.net());
+      }
+    }
+    return reportOf(board, board.pads, after.pair(), lost, List.copyOf(new TreeSet<>(r.polylines.keySet())), r.polylines, r.wireNet, r.wireLayer, r.vias, after.pair().width());
+  }
+
+  /**
    * The report of one pair: {@code lost} the nets with something open, {@code wires} in order;
    * {@code width} the width the two nets' traces are drawn at (NaN: each net's own).
    */

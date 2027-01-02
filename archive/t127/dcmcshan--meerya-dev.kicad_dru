@@ -1,0 +1,6 @@
+(version 1)
+
+(rule "as the designer did under IC1"
+  (condition "A.intersectsArea('IC1_FINE')")
+  (constraint track_width (min 0.082mm) (opt 0.082mm))
+  (constraint clearance (min 0.082mm)))

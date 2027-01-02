@@ -100,11 +100,19 @@ public final class SetUp {
     if (clearance != 0.0) {
       rules.setClearance(clearance); // one for every net
     }
+    double wasDiameter = rules.viaDiameter;
+    double wasDrill = rules.viaDrill;
     if (viaDiameter != 0.0) {
       rules.viaDiameter = viaDiameter;
     }
     if (viaDrill != 0.0) {
       rules.viaDrill = viaDrill;
+    }
+    if (Math.abs(rules.viaDiameter - wasDiameter) > 1e-9 || Math.abs(rules.viaDrill - wasDrill) > 1e-9) {
+      // (the session's vias are of the size routed with: KiCad draws what the padstack's name and shape say, not the rules)
+      design.viaShapes = new ArrayList<>();
+      design.viaPadstack =
+          "Via[0-" + (design.board.layers.size() - 1) + "]_" + Num.roundToLong(rules.viaDiameter * 1000) + ":" + Num.roundToLong(rules.viaDrill * 1000) + "_um";
     }
     String loose = pairsByName(design);
     if (pairWidth != 0.0 || pairGap != 0.0) {

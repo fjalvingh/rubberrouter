@@ -42,7 +42,7 @@ part you need, not all of it.
 sigeto from `~/git/fjalvingh.github.io`, whose `site/content/software/rubberrouter/include.txt` fetches `docs/`
 from this repository's `main` on GitHub. **The site is built only when its own repository gets a push** (GitHub
 Actions, "Build and publish site"), not when this one does. **Publishing the documentation is allowed** (the user, 2027-01-01; before that the user did it): commit the `docs/` change, check it with `tools/docs-check.sh`, push `main`, then start the site's last build again:
-`gh run list -R fjalvingh/fjalvingh.github.io -L 1` for its id and `gh run rerun ID -R fjalvingh/fjalvingh.github.io` (it fetches `docs/` anew; no commit is needed in the site's repository, whose workflow starts on a push only). The site's repository may be pushed too, but holds the user's own work: change nothing there that this documentation does not need.
+`gh run list -R fjalvingh/fjalvingh.github.io -L 1` for its id and `gh run rerun ID -R fjalvingh/fjalvingh.github.io` (it fetches `docs/` anew; no commit is needed in the site's repository, whose workflow starts on a push only). **Only start the build: do not wait for it or look at the site afterwards** (the user, 2027-01-02, who checks it regularly). The site's repository may be pushed too, but holds the user's own work: change nothing there that this documentation does not need.
 
 `docs/` has one directory with an `index.md` a page, the pictures beside it, menu order by front matter (`menu:
 sort:` from 10 by 10), and links that stay inside `docs/`. Only how the router is used and how it works goes there.
@@ -70,10 +70,9 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 
 - **Read `notes/state.md` first** (its "Where to go on"), then the item in `notes/todo.md`. The journal from 2026-12-26 is
   `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
-- **The plan** (the user, 2027-01-01): **the small boards first.** Fixes are found and judged on the board collection's working set (`~/git/routing/board-collection/_findings/2027-01-01-working-set/`), which routes in seconds; the designer's routing is the measure there (where it does what the router forbids, that board gets a rule that allows the same). The order, cheapest first: T123, T117, the pairs (T68), the gap class; the walled-in class is the session `rr-helper`'s (T107), T116 the session `rr-mutation`'s.
-  **The mainboard's five run once a day, late in the morning, on what is in `main`**, as the guard (chatelet); no mainboard run for a single change. The benchmark mainboard stays fixed. How a change is judged otherwise: the six points of 2026-12-29 (`notes/decisions.md`).
+- **The plan:** the small fast boards first, the larger numbers of errors first; how: "How we work on the router", below. What is next: `notes/todo.md`.
 - **Under way** (`notes/state.md`, "Where to go on"): `collection`, the night of 2027-01-01 and the morning after, is in `main` since 2027-01-02 (the user). The daily guard on chatelet (`tools/nightly.sh`, from cron; the hour in `~/RUNS.md`)
-  is the first to measure all of it on whole mainboards, on 2027-01-03: read `chatelet:rr-nightly/runs/nightly/log.txt` when it is done. Nothing else starts on chatelet until the user says so. The last set of five is `runs/main-five` (305 open, KiCad 19, `main` before that merge).
+  is the first to measure all of it on whole mainboards, on 2027-01-03: read `chatelet:rr-nightly/runs/nightly/log.txt` when it is done. chatelet is free to share for all else (`~/RUNS.md`). The last set of five is `runs/main-five` (305 open, KiCad 19, `main` before that merge).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone. **The limits and their times stand there and nowhere else** (the user, 2027-01-01): not here, not in the notes. `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
@@ -86,6 +85,28 @@ where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Re
 acknowledgement of its author on the front page and in the README, 2026-12-15), nor to other programs or
 toolkits; the repository is to become public, so nothing secret goes into it. Scratch of earlier days:
 `notes/boards.md`.
+
+## How we work on the router (every session, for the coming time)
+
+The user, 2027-01-02. **This section is the one place for it**; where an older note asks for more runs, this holds.
+
+- **The larger numbers first, on the small fast boards.** Choose the work by how many open connections share a cause on boards that route
+  in under a minute or two; count from logs that exist before routing anything. A cause worth a few connections is written down and waits.
+- **The designer's routing is the measure.** Look first at what the designer did at that spot. Where it does what our rules forbid, that
+  board gets a rule that allows the same; where it keeps our rules, the router lacks something.
+
+**Testing a change, in this order; stop at the first step that says no:**
+
+1. **The one board it is for**, one run, seconds to a minute or so: `tools/small.sh JAR OUTDIR BOARD`. A change that does not mend its own board
+   goes no further: find out why first.
+2. **The small boards once**, when that board improves: `tools/small.sh JAR OUTDIR` (the 82 that route in under 60 s, 5:30 on pere with nothing beside it, KiCad's
+   check with it). It names the boards that differ from the reference. A few connections either way on a board may be chance.
+3. **Several seeds only when step 2 is too close to call**, and only on the boards that differ.
+4. **The whole check once** (`tools/check.sh`), when the change is ready to hand over; then the merge rules below.
+
+**Not for a single change:** the collection's 149 boards (9.5 hours of routing; now and then, before a release say), perturbed sets of the bench, mainboards.
+The mainboard's five run once a day on what is in `main`, as the guard (chatelet); the benchmark mainboard stays fixed. A set that
+seems to need more than this is asked for first, with what it decides and how long it takes, on chatelet too.
 
 ## Sessions and tokens
 
@@ -110,14 +131,16 @@ Agreed with the user, 2027-01-02, to use fewer tokens at about the same pace.
 
 ## Working rules
 
+- **Work from an up-to-date `main`** (the user, 2027-01-02): "always work from an up-to-date main, unless the work is clearly related to some regression which needs
+  an earlier branch/version." So `git fetch` and `git merge --ff-only origin/main` before reading the notes or making a worktree.
 - **Commits:** commit without asking, on a branch or on `main` (notes); **into `main` only the router session (`rr-routing`) merges**; the others hand it their branches. Without asking: what changes no router code (tests, notes, tools) and a fix of a real bug, each once its checks pass, and the user is told. **Any other change of the router is asked for first** (the user, 2027-01-02, replacing "only a merge into `main` is asked for"). Pushing this repository is free too (the user, the same day). A blank line after the subject; end the message with the attribution lines
   the session gives.
 - **Determinism:** the router stays deterministic, with no cut-offs that depend on timing. A change meant only for
-  speed gives byte-identical SES on every bench board. A change of the routing is judged over perturbed runs
-  (`bench.Perturb`), never on one run; the mainboard over several seeds, variant by variant.
+  speed gives byte-identical SES on every bench board. A change of the routing is judged as
+  "How we work on the router" says.
 - **Long runs:** estimate a run before starting it (time a small one when unsure: a subset's time is not its
   net count); ask before anything that will run more than 30 minutes on pere (the mainboard, perturbed sets).
-  **On chatelet no ask** (the user, 2026-12-16): a run of any length that fits an agreed task starts at once. Never cap
+  **On chatelet no ask** (the user, 2026-12-16) for a run that "How we work on the router" has a place for. Never cap
   a run with `timeout`. A run that is sound but takes longer than expected, past the agreed end time: leave it
   and tell the user, who decides whether it may finish. A run that is going wrong or is no longer useful may be
   stopped (say so, and note it in the journal): that gives the time to something else (the user, 2026-12-10,

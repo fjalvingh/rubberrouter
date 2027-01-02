@@ -382,7 +382,7 @@ public final class Dogbone {
         int j = lat.at()[k][1];
         int ring = 1 + Math.min(Math.min(i - imin, imax - i), Math.min(j - jmin, jmax - j));
         boolean plane = board.planeNets.contains(ball.netId);
-        if (ball.netId < 0
+        if (ball.netId < 0 || ball.boned >= 0
             || (plane ? Fanout.covered(board, ball) || !inner.containsKey(ball.netId)
                 : !routed.contains(ball.netId) || (ring < depth && !ball.boneAlways) || !leads(board, layer, ball.netId))) {
           continue;

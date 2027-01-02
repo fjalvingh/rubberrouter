@@ -1,0 +1,889 @@
+diff --git a/src/main/java/to/etc/rr/Switches.java b/src/main/java/to/etc/rr/Switches.java
+index f6005ae..ebcb74d 100644
+--- a/src/main/java/to/etc/rr/Switches.java
++++ b/src/main/java/to/etc/rr/Switches.java
+@@ -51,7 +51,7 @@ public final class Switches {
+           "we.t1.judgeStall", "we.t1.kinds", "we.t1.near", "we.t1.nearExits", "we.t1.penLoad", "we.t1.portal",
+           "we.t1.relaxRounds", "we.t1.relaxWhy", "we.t1.repairOrder", "we.t1.ripExcess", "we.t1.split",
+           "we.t1.splitAll", "we.t1.splitList", "we.t1.splitPairs", "we.t1.splitStuck", "we.t1.squeeze",
+-          "we.t1.viaBlame", "we.t1.viaRoom", "we.t1.withdraw", "we.t1.withdrawLast", "we.t9.cutBeyond",
++          "we.t1.viaBlame", "we.t1.viaRoom", "we.x.cutSay", "we.x.endSay", "we.x.endsOffVias", "we.x.waysOpen", "we.t1.withdraw", "we.t1.withdrawLast", "we.t9.cutBeyond",
+           "we.t9.cutCopper", "we.t9.cutOpposite", "we.t9.discs", "we.t9.guardOnward", "we.t9.newOpen",
+           "we.t9.ownVias", "we.t9.redraw", "we.t9.redraw.net", "we.t9.redraw.out", "we.t9.repBlk",
+           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
+diff --git a/src/main/java/to/etc/rr/plan/Context.java b/src/main/java/to/etc/rr/plan/Context.java
+index f37b22c..214ea57 100644
+--- a/src/main/java/to/etc/rr/plan/Context.java
++++ b/src/main/java/to/etc/rr/plan/Context.java
+@@ -235,6 +235,15 @@ public final class Context {
+      */
+     private final Map<List<?>, Legal> sized = new HashMap<>();
+ 
++    private WaysOpen ways;
++
++    synchronized WaysOpen ways(Context ctx) {
++      if (ways == null) {
++        ways = new WaysOpen(ctx);
++      }
++      return ways;
++    }
++
+     synchronized Legal get(Context ctx) {
+       if (legal == null) {
+         legal = new Legal(ctx);
+@@ -1175,6 +1184,11 @@ public final class Context {
+     return legal.get(this, net);
+   }
+ 
++  /** Whether a via of {@code net} at x y leaves the pads of other nets a way out ({@link WaysOpen}); the pairs laid alone first do not ask. */
++  boolean leavesWays(int net, double x, double y) {
++    return !WaysOpen.ON || params.alone || legal.ways(this).leaves(net, x, y);
++  }
++
+   public double[] padCentre(int pad) {
+     for (Layer layer : layers) {
+       double[] c = layer.pmap.padCentre.get(pad);
+@@ -1224,7 +1238,7 @@ public final class Context {
+     if (!sure) {
+       Site moved = layers.get(0).pmap.sites.get(pad);
+       int net = moved == null ? -1 : moved.net;
+-      if (!legal(net).exactly(point[0], point[1])) {
++      if (!legal(net).exactly(point[0], point[1]) || !leavesWays(net, point[0], point[1])) {
+         return false;
+       }
+       // (centre to centre: the two radii, the widest clearance and a little; and where the rings
+@@ -1756,7 +1770,7 @@ public final class Context {
+             where[i] = Paths.locate(layers.get(i).pmap, point[0], point[1]);
+             least = Math.min(least, where[i]);
+           }
+-          if (least < 0 || !legal(conn.netId).exactly(point[0], point[1])) {
++          if (least < 0 || !legal(conn.netId).exactly(point[0], point[1]) || !leavesWays(conn.netId, point[0], point[1])) {
+             throw new Refused("no via there", new Refusal("no via may stand there", point, -1, -1, new int[0]));
+           }
+           // The search keeps a via's copper off the routed vias that stand; where the rings are
+diff --git a/src/main/java/to/etc/rr/plan/Paths.java b/src/main/java/to/etc/rr/plan/Paths.java
+index 9994b98..0e67e27 100644
+--- a/src/main/java/to/etc/rr/plan/Paths.java
++++ b/src/main/java/to/etc/rr/plan/Paths.java
+@@ -729,12 +729,12 @@ public final class Paths {
+             (rules.viaDiameter(net) + rules.largestVia()) / 2.0 + rules.widestAny() + 0.02,
+             X_VIA_KEEPS && !ctx.params.alone ? Sites.vertexKeep(pmap) : null,
+             gates(ctx, ctx.layers.get(la), net));
+-    if (legal.cut != null) { // (Legal.EXACT_POINTS: the kernel knows the cells; the points of a cell an outline cuts are asked one by one)
++    if (legal.cut != null || WaysOpen.ON && !ctx.params.alone) { // (Legal.EXACT_POINTS: the kernel knows the cells; the points of a cell an outline cuts are asked one by one)
+       int m = v.x().length;
+       int kept = 0;
+       boolean[] ok = new boolean[m];
+       for (int i = 0; i < m; i++) {
+-        ok[i] = legal.stands(v.x()[i], v.y()[i]);
++        ok[i] = (legal.cut == null || legal.stands(v.x()[i], v.y()[i])) && ctx.leavesWays(net, v.x()[i], v.y()[i]);
+         if (ok[i]) {
+           kept++;
+         }
+diff --git a/src/main/java/to/etc/rr/plan/WaysOpen.java b/src/main/java/to/etc/rr/plan/WaysOpen.java
+new file mode 100644
+index 0000000..3317525
+--- /dev/null
++++ b/src/main/java/to/etc/rr/plan/WaysOpen.java
+@@ -0,0 +1,165 @@
++package to.etc.rr.plan;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import org.locationtech.jts.algorithm.Distance;
++import org.locationtech.jts.geom.Coordinate;
++import to.etc.rr.board.Board;
++import to.etc.rr.board.Locals;
++import to.etc.rr.board.Pad;
++import to.etc.rr.board.Rules;
++import to.etc.rr.geom.Exits;
++import to.etc.rr.realize.Drc;
++import to.etc.rr.topo.PlanarMap;
++
++/**
++ * T117 (being judged, {@code -Dwe.x.waysOpen=true}): where a via of another net would shut a pad's every way out.
++ *
++ * <p>A trace leaves its pad by a straight stub from the pad's middle to a point of the keep-off ring round it, and only by the
++ * points from which that stub keeps clear of the board's copper ({@link Exits}): a pin of a fine row by a piece of a quarter of a
++ * millimetre in front of its end. The gates of the map count the wires that pass between a via and the pad, not the one that
++ * begins there, so a via could be made so near those few points that no trace can begin at any of them: the gates said there is
++ * room, the drawing broke the rule beside the via, no push could mend it (the end of the trace itself stands too near), and the
++ * connection was taken off.
++ *
++ * <p>Such a via is no place for a via of any net but the pad's, whatever else is laid, as long as the pad is to be joined on that
++ * layer. So it is known from the board alone: made once, shared by the copies of a context, read only. A pad that traces can
++ * reach on more than one layer is left out (another layer may join it), and so is one that is open on several sides: no one via
++ * is near all of its ways out.
++ */
++final class WaysOpen {
++  static final boolean ON = Boolean.getBoolean("we.x.waysOpen");
++
++  /** mm: the side of a cell of the table the pads are looked up in. */
++  private static final double CELL = 1.0;
++
++  /** Points tried along the part of a pad edge a trace may leave through. */
++  private static final int SAMPLES = 9;
++
++  /** A pad: its net, where its trace ends, the points it may leave by (x, y by turns), half its trace, the trace as the rules see it. */
++  private record Door(int net, int layer, double x, double y, double[] out, double half, Locals.Side stub) {}
++
++  private final Rules rules;
++  private final Map<Long, List<Door>> near = new HashMap<>();
++
++  /** The pads looked at: the others have ways out too far apart for one via. */
++  final int size;
++
++  WaysOpen(Context ctx) {
++    Board board = ctx.board;
++    this.rules = board.rules;
++    Set<Integer> routed = board.routedNets();
++    Map<Integer, Integer> layersOf = new HashMap<>();
++    for (Layer l : ctx.layers) {
++      for (int pad : l.pmap.padEdges.keySet()) {
++        layersOf.merge(pad, 1, Integer::sum);
++      }
++    }
++    double most = largest() / 2.0 / Math.cos(Math.PI / 16.0) + rules.widestAny();
++    int n = 0;
++    for (Layer l : ctx.layers) {
++      PlanarMap m = l.pmap;
++      for (Pad p : board.padsOn(l.index)) {
++        List<Integer> edges = m.padEdges.get(p.padId);
++        if (p.isVia || edges == null || edges.isEmpty() || !routed.contains(p.netId) || !board.traces(l.index, p.netId) || layersOf.get(p.padId) > 1) {
++          continue;
++        }
++        double[] c = m.padAnchor.containsKey(p.padId) ? m.padAnchor.get(p.padId) : p.centre();
++        long here = rules.maskAt(c[0], c[1], l.index);
++        double half = rules.widthIn(p.netId, l.index, here) / 2.0;
++        double[] out = out(m, edges);
++        if (spread(out) >= 2.0 * (most + half)) {
++          continue;
++        }
++        Door d = new Door(p.netId, l.index, c[0], c[1], out, half, Rules.track(p.netId, l.index, here));
++        n++;
++        // (a via that shuts the pad is near its first way out, as near all the others)
++        double reach = most + half;
++        for (int i = cell(out[0] - reach); i <= cell(out[0] + reach); i++) {
++          for (int j = cell(out[1] - reach); j <= cell(out[1] + reach); j++) {
++            near.computeIfAbsent(key(i, j), k -> new ArrayList<>()).add(d);
++          }
++        }
++      }
++    }
++    size = n;
++  }
++
++  private double largest() {
++    return rules.largestVia();
++  }
++
++  private static int cell(double v) {
++    return (int) Math.floor(v / CELL);
++  }
++
++  private static long key(int i, int j) {
++    return (long) i << 32 | j & 0xFFFFFFFFL;
++  }
++
++  /** The points of the edges a trace may leave by. */
++  private static double[] out(PlanarMap m, List<Integer> edges) {
++    double[] out = new double[2 * SAMPLES * edges.size()];
++    int k = 0;
++    for (int e : edges) {
++      double len = m.edgeLen[e];
++      double[] win = m.exitWindow.get(e);
++      double lo = win == null ? 0.0 : win[0] / len;
++      double hi = win == null ? 1.0 : win[1] / len;
++      int u = m.edgeV[2 * e];
++      int v = m.edgeV[2 * e + 1];
++      for (int s = 0; s < SAMPLES; s++) {
++        double f = lo + (hi - lo) * s / (SAMPLES - 1);
++        out[k++] = m.vx[u] + f * (m.vx[v] - m.vx[u]);
++        out[k++] = m.vy[u] + f * (m.vy[v] - m.vy[u]);
++      }
++    }
++    return out;
++  }
++
++  /** The longer side of the box round the points. */
++  private static double spread(double[] p) {
++    double x0 = p[0];
++    double x1 = p[0];
++    double y0 = p[1];
++    double y1 = p[1];
++    for (int i = 2; i < p.length; i += 2) {
++      x0 = Math.min(x0, p[i]);
++      x1 = Math.max(x1, p[i]);
++      y0 = Math.min(y0, p[i + 1]);
++      y1 = Math.max(y1, p[i + 1]);
++    }
++    return Math.max(x1 - x0, y1 - y0);
++  }
++
++  /** Whether a via of {@code net} at x y leaves every pad of another net a way out. */
++  boolean leaves(int net, double x, double y) {
++    List<Door> doors = near.get(key(cell(x), cell(y)));
++    if (doors == null) {
++      return true;
++    }
++    for (Door d : doors) {
++      if (d.net != net && shuts(d, net, x, y)) {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  private boolean shuts(Door d, int net, double x, double y) {
++    long mask = rules.maskAt(x, y, d.layer);
++    double need = rules.viaDiameter(net) / 2.0 / (rules.atRule ? 1.0 : Math.cos(Math.PI / 16.0))
++        + Drc.need(rules, d.stub, Locals.Side.exact(net, Locals.VIA, d.layer, mask, mask), rules.viaClearance(net)) + d.half - Exits.SLACK;
++    Coordinate via = new Coordinate(x, y);
++    Coordinate end = new Coordinate(d.x, d.y);
++    for (int i = 0; i < d.out.length; i += 2) {
++      if (Distance.pointToSegment(via, end, new Coordinate(d.out[i], d.out[i + 1])) >= need) {
++        return false;
++      }
++    }
++    return true;
++  }
++}
+diff --git a/src/main/java/to/etc/rr/realize/EndRoom.java b/src/main/java/to/etc/rr/realize/EndRoom.java
+new file mode 100644
+index 0000000..6593a94
+--- /dev/null
++++ b/src/main/java/to/etc/rr/realize/EndRoom.java
+@@ -0,0 +1,66 @@
++package to.etc.rr.realize;
++
++import java.util.List;
++import org.locationtech.jts.algorithm.Distance;
++import org.locationtech.jts.geom.Coordinate;
++import to.etc.rr.board.Board;
++import to.etc.rr.board.Locals;
++import to.etc.rr.board.Pad;
++import to.etc.rr.board.Rules;
++import to.etc.rr.geom.Exits;
++import to.etc.rr.geom.Geo;
++import to.etc.rr.topo.PlanarMap;
++
++/** T117: the room a trace has beside the vias where it leaves its pad. */
++final class EndRoom {
++  /** Points tried along the part of a pad edge a trace may leave through. */
++  private static final int SAMPLES = 9;
++
++  private EndRoom() {}
++
++  /**
++   * mm: the most, over the points of edge e of {@code pad} a trace may leave by ({@link PlanarMap#exitWindow}), that the stub from
++   * the pad's middle has to spare beside the nearest via of another net; negative: no point of the edge has room.
++   */
++  static double of(Board board, PlanarMap pmap, int e, Pad pad, List<Pad> vias) {
++    Rules rules = board.rules;
++    double len = pmap.edgeLen[e];
++    double[] win = pmap.exitWindow.get(e);
++    double lo = win == null ? 0.0 : win[0] / len;
++    double hi = win == null ? 1.0 : win[1] / len;
++    int u = pmap.edgeV[2 * e];
++    int v = pmap.edgeV[2 * e + 1];
++    double[] c = pmap.padAnchor.containsKey(pad.padId) ? pmap.padAnchor.get(pad.padId) : pad.centre();
++    long here = rules.maskAt(c[0], c[1], pmap.layer);
++    double half = rules.widthIn(pad.netId, pmap.layer, here) / 2.0;
++    Locals.Side stub = Rules.track(pad.netId, pmap.layer, here);
++    Coordinate end = new Coordinate(c[0], c[1]);
++    double[] least = new double[SAMPLES];
++    java.util.Arrays.fill(least, Double.POSITIVE_INFINITY);
++    Coordinate[] out = new Coordinate[SAMPLES];
++    for (int s = 0; s < SAMPLES; s++) {
++      double f = lo + (hi - lo) * s / (SAMPLES - 1);
++      out[s] = new Coordinate(pmap.vx[u] + f * (pmap.vx[v] - pmap.vx[u]), pmap.vy[u] + f * (pmap.vy[v] - pmap.vy[u]));
++    }
++    double reach = Geo.hypot(out[0].x - c[0], out[0].y - c[1]) + len + half + rules.largestVia() + rules.widestAny();
++    for (Pad via : vias) {
++      if (via.netId == pad.netId) {
++        continue;
++      }
++      double[] m = via.centre();
++      if (Math.abs(m[0] - c[0]) > reach || Math.abs(m[1] - c[1]) > reach) {
++        continue;
++      }
++      double need = via.radius + Drc.need(rules, stub, Rules.side(via.netId, Locals.VIA, pmap.layer, rules.maskOf(via.shape, pmap.layer)), via.clearance) + half - Exits.SLACK;
++      Coordinate at = new Coordinate(m[0], m[1]);
++      for (int s = 0; s < SAMPLES; s++) {
++        least[s] = Math.min(least[s], Distance.pointToSegment(at, end, out[s]) - need);
++      }
++    }
++    double best = Double.NEGATIVE_INFINITY;
++    for (double d : least) {
++      best = Math.max(best, d);
++    }
++    return best;
++  }
++}
+diff --git a/src/main/java/to/etc/rr/realize/Relax.java b/src/main/java/to/etc/rr/realize/Relax.java
+index ba4e9af..a1a6384 100644
+--- a/src/main/java/to/etc/rr/realize/Relax.java
++++ b/src/main/java/to/etc/rr/realize/Relax.java
+@@ -1821,6 +1821,14 @@ public final class Relax {
+         discs.add(
+             i + 1,
+             new Disc(cut.x(), cut.y(), cut.r(), cut.left(), -1, -1, 0, 1.5 * Math.PI, cut.place()));
++        if (SAY.length > 0 && say(new double[] {cut.x(), cut.y()})) {
++          StringBuilder sb = new StringBuilder("cutsay   insert cut " + f4(cut.x()) + "," + f4(cut.y()) + " r " + f4(cut.r()) + " left " + cut.left() + " place " + cut.place() + " until " + cut.until() + " at index " + (i + 1) + " of:");
++          for (int j = 0; j < discs.size(); j++) {
++            Disc dj = discs.get(j);
++            sb.append(" [").append(j).append(": ").append(f4(dj.x())).append(",").append(f4(dj.y())).append(" r ").append(f4(dj.r())).append(dj.left() ? " L" : " R").append(" v").append(dj.vertex()).append("]");
++          }
++          System.out.println(sb);
++        }
+       }
+       return discs;
+     }
+@@ -2491,6 +2499,9 @@ public final class Relax {
+         vias.add(p);
+       }
+     }
++    if (Boolean.getBoolean("we.x.endSay")) {
++      endSay(state, board, vias);
++    }
+     Map<Integer, Map<CutKey, Cut>> cuts = new LinkedHashMap<>();
+     Map<Integer, List<double[]>> bestLines = null;
+     List<Drc.Violation> bestViolations = null;
+@@ -2592,6 +2603,27 @@ public final class Relax {
+         }
+       }
+       for (Drc.Violation v : NEAR == 1 ? List.<Drc.Violation>of() : violations) {
++        boolean say = SAY.length > 0 && say(v.at);
++        if (say) {
++          System.err.println("cutsay " + Thread.currentThread().getName() + " layer " + pmap.layer + " round " + round + " of " + repairRounds
++              + " (" + violations.size() + " faults): " + v.kind + " " + f4(v.distance) + " for " + f4(v.required) + " at " + f4(v.at[0]) + "," + f4(v.at[1])
++              + " wires " + java.util.Arrays.toString(v.wires) + " nets " + wireNet.get(v.wires[0]) + (v.wires.length > 1 ? "," + wireNet.get(v.wires[1]) : ""));
++          for (int w : v.wires) {
++            StringBuilder sb = new StringBuilder("cutsay   wire " + w + " touches");
++            for (Touch t : touched.getOrDefault(w, List.of())) {
++              if (Geo.hypot(t.x() - v.at[0], t.y() - v.at[1]) < 2.0) {
++                sb.append(" [").append(t.place()).append(": ").append(f4(t.x())).append(",").append(f4(t.y())).append(" r ").append(f4(t.r())).append(" on ").append(t.on()).append("]");
++              }
++            }
++            sb.append(" cuts");
++            for (Cut c : cuts.getOrDefault(w, Map.of()).values()) {
++              if (Geo.hypot(c.x() - v.at[0], c.y() - v.at[1]) < 2.0) {
++                sb.append(" [").append(f4(c.x())).append(",").append(f4(c.y())).append(" r ").append(f4(c.r())).append(" left ").append(c.left()).append("]");
++              }
++            }
++            System.err.println(sb);
++          }
++        }
+         if (v.kind.equals("spacing")) {
+           // Each of the two keeps clear of what the other is pulled against there.
+           boolean pushed = false;
+@@ -2613,12 +2645,25 @@ public final class Relax {
+                 if (CUT_BEYOND && t.r() > 0.0) {
+                   want = beyond(state.map, report.spacing, touched, wireNet, a, t, want);
+                 }
+-                pushed |= cutAll(state, report.spacing, cuts, touched, a, v.at, t.x(), t.y(), want);
++                CUT_WHY.set("");
++                boolean got = cutAll(state, report.spacing, cuts, touched, a, v.at, t.x(), t.y(), want);
++                pushed |= got;
++                if (say) {
++                  System.err.println("cutsay   wire " + a + " off touch " + q + " of " + b + " at " + f4(t.x()) + "," + f4(t.y()) + " want " + f4(want) + ": " + got + "; its own: " + CUT_WHY.get());
++                }
++              } else if (say) {
++                System.err.println("cutsay   wire " + a + ": touch " + q + " of " + b + " at " + f4(t.x()) + "," + f4(t.y()) + " r " + f4(t.r()) + " on " + t.on() + " is on its own side (side " + f4(side) + ")");
+               }
+             }
+           }
+           if (CUT_LINE && round == 0 && !pushed) {
+             pushed = cutLine(state, report.spacing, cuts, touched, v);
++            if (say) {
++              System.err.println("cutsay   cutLine: " + pushed + "; " + CUT_WHY.get());
++            }
++          }
++          if (say) {
++            System.err.println("cutsay   pushed " + pushed);
+           }
+           if (CUT_WIDEN && !pushed) {
+             pushed = cutWiden(state, board, report.spacing, cuts, touched, lines, wireNet, pmap.layer, v);
+@@ -2630,16 +2675,31 @@ public final class Relax {
+             double reach = p.radius / (board.rules.atRule ? 1.0 : Math.cos(Math.PI / 16.0)) + v.required;
+             double[] c = p.centre();
+             if (p.netId != wireNet.get(v.wires[0]) && Geo.hypot(c[0] - v.at[0], c[1] - v.at[1]) < reach) {
+-              more |= cutAll(state, report.spacing, cuts, touched, v.wires[0], v.at, c[0], c[1], reach);
++              CUT_WHY.set("");
++              boolean got = cutAll(state, report.spacing, cuts, touched, v.wires[0], v.at, c[0], c[1], reach);
++              more |= got;
++              if (say) {
++                System.err.println("cutsay   wire " + v.wires[0] + " off via " + p.padId + " at " + f4(c[0]) + "," + f4(c[1]) + " radius " + f4(p.radius) + " reach " + f4(reach) + ": " + got + "; its own: " + CUT_WHY.get());
++              }
++            } else if (say && Geo.hypot(c[0] - v.at[0], c[1] - v.at[1]) < 2.0 * reach) {
++              System.err.println("cutsay   via " + p.padId + " net " + p.netId + " at " + f4(c[0]) + "," + f4(c[1]) + " is " + f4(Geo.hypot(c[0] - v.at[0], c[1] - v.at[1])) + " from the fault, reach " + f4(reach) + ": no disc");
+             }
+           }
++          if (say) {
++            System.err.println("cutsay   clearance: pad " + (v.pad == null ? "none" : v.pad.padId + " via " + v.pad.isVia + " net " + v.pad.netId) + " obstacle " + (v.obstacle != null) + "; vias on the layer " + vias.size());
++          }
+           if (CUT_COPPER) {
+             Geometry copper = v.pad != null ? (v.pad.isVia ? null : v.pad.shape) : v.obstacle != null ? v.obstacle.shape : null;
+             if (copper != null) {
+               // (its point nearest to the trace: from the middle between the two, the same point)
+               org.locationtech.jts.geom.Coordinate c =
+                   org.locationtech.jts.operation.distance.DistanceOp.nearestPoints(copper, Geo.point(v.at[0], v.at[1]))[0];
+-              more |= cutAll(state, report.spacing, cuts, touched, v.wires[0], v.at, c.x, c.y, v.required);
++              CUT_WHY.set("");
++              boolean got = cutAll(state, report.spacing, cuts, touched, v.wires[0], v.at, c.x, c.y, v.required);
++              more |= got;
++              if (say) {
++                System.err.println("cutsay   wire " + v.wires[0] + " off copper at " + f4(c.x) + "," + f4(c.y) + " want " + f4(v.required) + ": " + got + "; its own: " + CUT_WHY.get());
++              }
+             }
+           }
+         }
+@@ -2662,9 +2722,25 @@ public final class Relax {
+           .append(" by gate-not-crossed ").append(cc[4]).append(" (with wires ").append(cc[8]).append(" empty ").append(cc[9])
+           .append(") gate-beyond ").append(cc[5]).append(" copper ").append(cc[6]).append(" fit-if-nothing-kept ").append(cc[7]);
+     }
++    if (SAY.length > 0) {
++      for (Drc.Violation v : bestViolations) {
++        if (say(v.at)) {
++          System.err.println("cutsay " + Thread.currentThread().getName() + " layer " + pmap.layer + " kept round " + bestRound + " of " + rounds + " (" + bestCount + " faults) has "
++              + v.kind + " " + f4(v.distance) + " for " + f4(v.required) + " at " + f4(v.at[0]) + "," + f4(v.at[1]) + " wires " + java.util.Arrays.toString(v.wires));
++        }
++      }
++    }
+     if (MEND_PLACES && drawn.size() > 1 && !bestViolations.isEmpty()) {
+       Map<Integer, List<double[]>> put = byPlace(board, bestLines, bestViolations, bestRound, drawn, wireNet, pmap.layer);
+       List<Drc.Violation> left = put == null ? null : Drc.check(board, put, wireNet, pmap.layer);
++      if (SAY.length > 0) {
++        for (Drc.Violation v : left == null ? bestViolations : left) {
++          if (say(v.at)) {
++            System.err.println("cutsay " + Thread.currentThread().getName() + " layer " + pmap.layer + " after byPlace (put " + (put != null) + ", left " + (left == null ? -1 : left.size()) + " for " + bestCount + "): "
++                + v.kind + " " + f4(v.distance) + " for " + f4(v.required) + " at " + f4(v.at[0]) + "," + f4(v.at[1]) + " wires " + java.util.Arrays.toString(v.wires));
++          }
++        }
++      }
+       if (left != null && left.size() < bestCount) {
+         bestLines = put;
+         bestViolations = left;
+@@ -2745,6 +2821,140 @@ public final class Relax {
+   static final double CUT_LINE_MOST = 0.05;
+ 
+   /** The push of {@link #CUT_LINE}: gives one of the two traces of v a disc at the other's line; false if neither took one. */
++  /** T117 look: -Dwe.x.cutSay=x,y,r[;x,y,r]: what the repair does with the faults within r of (x, y). */
++  /** Trial look (T117): the trace ends whose whole window on their pad edge lies too near a foreign via. */
++  static void endSay(TopoState state, Board board, List<Pad> vias) {
++    PlanarMap pmap = state.map;
++    Map<Integer, Pad> pads = new HashMap<>();
++    for (Pad p : board.padsOn(pmap.layer)) {
++      pads.put(p.padId, p);
++    }
++    StringBuilder sb = new StringBuilder();
++    int shut = 0;
++    int ends = 0;
++    for (var w : state.wirePath.entrySet()) {
++      List<Step> st = w.getValue();
++      for (int end = 0; end < 2; end++) {
++        int e = st.get(end == 0 ? 0 : st.size() - 1).edge();
++        Pad pad = pads.get(pmap.edgeOwner[e]);
++        if (pad == null || pad.isVia) {
++          continue;
++        }
++        ends++;
++        double best = room(board, pmap, e, pad, vias, null);
++        if (best < -1e-4) {
++          shut++;
++          int[] by = new int[1];
++          room(board, pmap, e, pad, vias, by);
++          double other = Double.NEGATIVE_INFINITY;
++          int edges = 0;
++          for (int x : pmap.padEdges.getOrDefault(pad.padId, List.of())) {
++            other = Math.max(other, room(board, pmap, x, pad, vias, null));
++            edges++;
++          }
++          sb.append("endsay   ").append(pad.name).append(" net ").append(board.netNames.getOrDefault(pad.netId, "?")).append(" wire ").append(w.getKey())
++              .append(" short ").append(f4(-best)).append(" by via ").append(by[0]).append("; best of its ").append(edges).append(" edges ").append(f4(other)).append('\n');
++        }
++      }
++    }
++    for (Pad pad : board.padsOn(pmap.layer)) {
++      if (pad.isVia || pad.netId < 0 || pmap.sites.containsKey(pad.padId)) {
++        continue;
++      }
++      double most = Double.NEGATIVE_INFINITY;
++      int[] by = new int[1];
++      List<Integer> its = pmap.padEdges.getOrDefault(pad.padId, List.of());
++      for (int x : its) {
++        int[] b1 = new int[1];
++        double r = room(board, pmap, x, pad, vias, b1);
++        if (r > most) {
++          most = r;
++          by[0] = b1[0];
++        }
++      }
++      if (its.isEmpty() || most < -1e-4) {
++        sb.append("endsay   PAD ").append(pad.name).append(" net ").append(board.netNames.getOrDefault(pad.netId, "?")).append(" edges ").append(its.size())
++            .append(" short ").append(f4(its.isEmpty() ? 0.0 : -most)).append(" by via ").append(by[0]).append('\n');
++      }
++    }
++    System.err.print("endsay " + Thread.currentThread().getName() + " layer " + pmap.layer + " ends " + ends + " shut " + shut + "\n" + sb);
++  }
++
++  /** The most room, over the points of edge e's window, that the stub to the pad's end leaves beside the foreign vias (negative: short). */
++  static double room(Board board, PlanarMap pmap, int e, Pad pad, List<Pad> vias, int[] by) {
++    double[] win = pmap.exitWindow.get(e);
++    double len = pmap.edgeLen[e];
++    double lo = win == null ? 0.0 : win[0];
++    double hi = win == null ? len : win[1];
++    int u = pmap.edgeV[2 * e];
++    int v = pmap.edgeV[2 * e + 1];
++    double[] c = pmap.padAnchor.containsKey(pad.padId) ? pmap.padAnchor.get(pad.padId) : pad.centre();
++    long here = board.rules.maskAt(c[0], c[1], pmap.layer);
++    double half = board.rules.widthIn(pad.netId, pmap.layer, here) / 2.0;
++    Locals.Side stub = Rules.track(pad.netId, pmap.layer, here);
++    double best = Double.NEGATIVE_INFINITY;
++    for (int s = 0; s <= 16; s++) {
++      double f = (lo + (hi - lo) * s / 16.0) / len;
++      double[] q = {pmap.vx[u] + f * (pmap.vx[v] - pmap.vx[u]), pmap.vy[u] + f * (pmap.vy[v] - pmap.vy[u])};
++      double least = Double.POSITIVE_INFINITY;
++      int who = -1;
++      for (Pad via : vias) {
++        if (via.netId == pad.netId) {
++          continue;
++        }
++        double[] m = via.centre();
++        if (Math.abs(m[0] - q[0]) > 3.0 || Math.abs(m[1] - q[1]) > 3.0) {
++          continue;
++        }
++        double need = Drc.need(board.rules, stub, Rules.side(via.netId, Locals.VIA, pmap.layer, board.rules.maskOf(via.shape, pmap.layer)), via.clearance) + half + via.radius;
++        double d = Geo.hypot(m[0] - q[0], m[1] - q[1]) - need;
++        if (d < least) {
++          least = d;
++          who = via.padId;
++        }
++      }
++      if (least > best) {
++        best = least;
++        if (by != null) {
++          by[0] = who;
++        }
++      }
++    }
++    return best;
++  }
++
++  static final double[][] SAY = sayBoxes();
++
++  private static double[][] sayBoxes() {
++    String t = System.getProperty("we.x.cutSay");
++    if (t == null || t.isBlank()) {
++      return new double[0][];
++    }
++    String[] parts = t.split(";");
++    double[][] out = new double[parts.length][];
++    for (int i = 0; i < parts.length; i++) {
++      String[] f = parts[i].split(",");
++      out[i] = new double[] {Double.parseDouble(f[0]), Double.parseDouble(f[1]), Double.parseDouble(f[2])};
++    }
++    return out;
++  }
++
++  static boolean say(double[] at) {
++    for (double[] b : SAY) {
++      if (Geo.hypot(at[0] - b[0], at[1] - b[1]) <= b[2]) {
++        return true;
++      }
++    }
++    return false;
++  }
++
++  static final ThreadLocal<String> CUT_WHY = ThreadLocal.withInitial(() -> "");
++  static final ThreadLocal<String> WALL = ThreadLocal.withInitial(() -> "");
++
++  static String f4(double v) {
++    return String.format(java.util.Locale.ROOT, "%.4f", v);
++  }
++
+   static boolean cutLine(TopoState state, Spacing spacing, Map<Integer, Map<CutKey, Cut>> cuts, Map<Integer, List<Touch>> touched, Drc.Violation v) {
+     if (v.required - v.distance > CUT_LINE_MOST) {
+       return false;
+@@ -3129,6 +3339,20 @@ public final class Relax {
+           cc[state.gateOrder.get(e).size() > 0 ? 8 : 9]++;
+         }
+       }
++      if (SAY.length > 0 && say(new double[] {cx, cy})) {
++        StringBuilder sb = new StringBuilder();
++        sb.append("wall edge ").append(e).append(" kind ").append(pmap.edgeKind[e]).append(pmap.edgeKind[e] == PlanarMap.GATE ? " (gate)" : pmap.edgeKind[e] == PlanarMap.TERMINAL ? " (copper)" : "")
++            .append(" from ").append(f4(pmap.vx[a])).append(",").append(f4(pmap.vy[a])).append(" to ").append(f4(pmap.vx[b])).append(",").append(f4(pmap.vy[b]))
++            .append(" owner ").append(pmap.edgeOwner[e]).append(" net ").append(pmap.padNet.getOrDefault(pmap.edgeOwner[e], -1))
++            .append(" crossed by its own way ").append(crossed.contains(e)).append(", other triangle ").append(other).append(" on its way ").append(other >= 0 && tris.contains(other))
++            .append("; wires on it");
++        to.etc.rr.util.IntList on = state.gateOrder.get(e);
++        for (int q = 0; q < on.size(); q++) {
++          sb.append(" ").append(on.get(q)).append("(net ").append(state.netOf(on.get(q))).append(")");
++        }
++        sb.append("; hit at ").append(f4(best)).append(" keep ").append(f4(keep)).append(" sin ").append(f4(sin)).append(" gates passed ").append(spill).append(" own net ").append(net).append(" cap ").append(f4(cap));
++        WALL.set(sb.toString());
++      }
+       return cap;
+     }
+     return r;
+@@ -3436,6 +3660,7 @@ public final class Relax {
+     if (WITHDRAW) {
+       Set<CutKey> banned = BANNED.get().get(w);
+       if (banned != null && banned.contains(key)) {
++        CUT_WHY.set("banned");
+         return false;
+       }
+     }
+@@ -3449,19 +3674,23 @@ public final class Relax {
+         }
+       }
+       if (room <= Geo.hypot(foot[0] - x, foot[1] - y) + 1e-6) {
++        CUT_WHY.set("opposite");
+         return false; // (no room for it at all)
+       }
+       r = room;
+     }
+     if (CUT_CAP && known.containsKey(new CutKey(key.x(), key.y(), !left))) {
++      CUT_WHY.set("cutCap");
+       return false; // (a disc there on its other side already: the two cannot both hold)
+     }
+     if (CORRIDOR) {
+       Object[] ctx = CORRIDOR_CTX.get();
+       if (ctx != null) {
++        WALL.set("");
+         double capped = corridorCap((TopoState) ctx[0], (Board) ctx[1], w, foot, x, y, r);
+         if (capped <= Geo.hypot(foot[0] - x, foot[1] - y) + 1e-6) {
+           CORRIDOR_COUNT.get()[2]++;
++          CUT_WHY.set("corridor: capped " + f4(capped) + " of " + f4(r) + ", foot " + f4(foot[0]) + "," + f4(foot[1]) + " is " + f4(Geo.hypot(foot[0] - x, foot[1] - y)) + " from the centre; " + WALL.get());
+           return false; // (the corridor leaves it no room to move away from the disc)
+         }
+         if (capped < r) {
+@@ -3473,8 +3702,10 @@ public final class Relax {
+     }
+     Cut had = known.get(key);
+     if (had != null && had.r() >= r - 1e-9) {
++      CUT_WHY.set("had it already, r " + f4(had.r()) + " (now " + f4(r) + "), left " + left);
+       return false;
+     }
++    CUT_WHY.set("given, r " + f4(r) + ", left " + left + ", foot " + f4(foot[0]) + "," + f4(foot[1]) + (had != null ? ", was " + f4(had.r()) : ""));
+     known.put(
+         key,
+         new Cut(
+diff --git a/src/main/java/to/etc/rr/realize/Terminals.java b/src/main/java/to/etc/rr/realize/Terminals.java
+index 98f4e69..446446c 100644
+--- a/src/main/java/to/etc/rr/realize/Terminals.java
++++ b/src/main/java/to/etc/rr/realize/Terminals.java
+@@ -8,6 +8,7 @@ import java.util.Map;
+ import java.util.Set;
+ import java.util.TreeSet;
+ import to.etc.rr.board.Board;
++import to.etc.rr.board.Pad;
+ import to.etc.rr.topo.PlanarMap;
+ import to.etc.rr.topo.Step;
+ import to.etc.rr.topo.TopoState;
+@@ -74,12 +75,12 @@ public final class Terminals {
+       i++;
+     }
+     if (i + 1 >= steps.size()) {
+-      return false;
++      return no(1);
+     }
+     for (Step s : steps.subList(0, i + 1)) {
+       int edge = s.edge();
+       if (s.slot() != (edgeV[2 * edge] == vertex ? 0 : order.get(edge).size() - 1)) {
+-        return false; // another wire lies between this one and the corner
++        return no(2); // another wire lies between this one and the corner
+       }
+     }
+     int exitGate = steps.get(i + 1).edge();
+@@ -101,7 +102,7 @@ public final class Terminals {
+       if (here != tri
+           && !atVia
+           && state.corner[3 * here + pmap.localVertex(here, vertex)] != 0) {
+-        return false;
++        return no(3);
+       }
+       int x = -1;
+       int found = 0;
+@@ -115,11 +116,11 @@ public final class Terminals {
+         }
+       }
+       if (found != 1) {
+-        return false;
++        return no(4);
+       }
+       if (kind[x] == PlanarMap.TERMINAL) {
+         if (pmap.edgeOwner[x] != pad || !state.fits(x, weight, net)) {
+-          return false;
++          return no(5);
+         }
+         newEdge = x;
+         break;
+@@ -135,10 +136,10 @@ public final class Terminals {
+         }
+       }
+       if (kind[x] != 0 || beyond < 0 || fan.size() > 32 || onRoute) {
+-        return false;
++        return no(6);
+       }
+       if (order.get(x).size() >= 15 || !state.fits(x, weight, net)) {
+-        return false; // no room on this gate
++        return no(7); // no room on this gate
+       }
+       fan.add(new int[] {x, beyond});
+       here = beyond;
+@@ -160,6 +161,13 @@ public final class Terminals {
+     return true;
+   }
+ 
++  static int why;
++
++  private static boolean no(int n) {
++    why = n;
++    return false;
++  }
++
+   private static int atCorner(TopoState state, int edge, int vertex) {
+     return state.map.edgeV[2 * edge] == vertex ? 0 : state.gateOrder.get(edge).size();
+   }
+@@ -204,9 +212,76 @@ public final class Terminals {
+         break;
+       }
+     }
++    if (OFF_VIAS) { // (after the rest, which would take an end back to where its trace is shortest)
++      offVias(state, board, changed);
++    }
+     return changed;
+   }
+ 
++  /**
++   * T117 (being judged, {@code -Dwe.x.endsOffVias=true}): a trace's end on a pad edge that a via of another net has shut, every
++   * point a trace may leave it by too near the via, is moved round the pad to the nearest edge that has room. The search took the
++   * edge with the cheapest path, and the gates count what passes between the via and the pad, not what begins there: the drawing
++   * had the trace too near the via, and a push cannot move the end off its edge (korken89--ssla: a ball with 14 edges, its trace
++   * on the one beside a via made later).
++   */
++  static final boolean OFF_VIAS = Boolean.getBoolean("we.x.endsOffVias");
++
++  /** The most edges an end is moved on by. */
++  private static final int OFF_VIAS_MOST = 4;
++
++  private static void offVias(TopoState state, Board board, Set<Integer> changed) {
++    PlanarMap pmap = state.map;
++    Map<Integer, Pad> pads = new HashMap<>();
++    List<Pad> vias = new ArrayList<>();
++    for (Pad p : board.padsOn(pmap.layer)) {
++      pads.put(p.padId, p);
++      if (p.isVia) {
++        vias.add(p);
++      }
++    }
++    for (int wire : new TreeSet<>(state.wirePath.keySet())) {
++      for (int end = 0; end < 2; end++) {
++        boolean atStart = end == 0;
++        int e = edgeOf(state, wire, atStart);
++        Pad pad = pads.get(pmap.edgeOwner[e]);
++        if (pad == null || pad.isVia || EndRoom.of(board, pmap, e, pad, vias) >= 0.0) {
++          continue;
++        }
++        // (round one side, then, if that finds none, round the other)
++        for (int way = 0; way < 2; way++) {
++          List<Integer> over = new ArrayList<>();
++          boolean found = false;
++          int vertex = pmap.edgeV[2 * e + way];
++          while (over.size() < OFF_VIAS_MOST && hop(state, wire, atStart, vertex)) {
++            over.add(vertex);
++            int now = edgeOf(state, wire, atStart);
++            if (EndRoom.of(board, pmap, now, pad, vias) >= 0.0) {
++              found = true;
++              break;
++            }
++            vertex = pmap.edgeV[2 * now] == vertex ? pmap.edgeV[2 * now + 1] : pmap.edgeV[2 * now];
++          }
++          if (Boolean.getBoolean("we.x.endSay")) {
++            System.err.println("offvias " + pad.name + " wire " + wire + " way " + way + " over " + over + " found " + found + " refused by " + why + " at vertex " + vertex + " edge " + edgeOf(state, wire, atStart) + " path " + state.wirePath.get(wire).subList(0, Math.min(4, state.wirePath.get(wire).size())));
++          }
++          if (found) {
++            changed.add(wire);
++            break;
++          }
++          for (int k = over.size() - 1; k >= 0; k--) { // (back to where it was)
++            if (!hop(state, wire, atStart, over.get(k))) {
++              break; // (it stays where it got: another edge of the same pad)
++            }
++          }
++          if (!over.isEmpty()) {
++            changed.add(wire); // (its path was written anew)
++          }
++        }
++      }
++    }
++  }
++
+   private static int edgeOf(TopoState state, int wire, boolean atStart) {
+     List<Step> path = state.wirePath.get(wire);
+     return atStart ? path.get(0).edge() : path.get(path.size() - 1).edge();
+diff --git a/src/test/java/to/etc/rr/plan/WaysOpenTest.java b/src/test/java/to/etc/rr/plan/WaysOpenTest.java
+new file mode 100644
+index 0000000..ff80330
+--- /dev/null
++++ b/src/test/java/to/etc/rr/plan/WaysOpenTest.java
+@@ -0,0 +1,55 @@
++package to.etc.rr.plan;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++import java.util.Set;
++import org.junit.jupiter.api.Test;
++import to.etc.rr.board.Board;
++import to.etc.rr.board.Pad;
++import to.etc.rr.board.Rules;
++
++/** T117: a via may not stand where it shuts a pad's every way out ({@link WaysOpen}). */
++class WaysOpenTest {
++  /**
++   * The left row of a part with its pins 0.5 mm apart, 0.875 by 0.25 mm, and a pin of each net across the board: a trace of
++   * 0.25 mm that keeps 0.2 leaves a pin by its outer end only.
++   */
++  private static Board row() {
++    Rules rules = new Rules(0.25, 0.2);
++    rules.viaDiameter = 0.8;
++    rules.viaDrill = 0.4;
++    Board board = Board.rectangle(30, 20, rules, null);
++    for (int i = 0; i < 5; i++) {
++      board.pads.add(Pad.rect(i, 15, 9 + 0.5 * i, 0.875, 0.25, i, 0.0, "", Set.of(0)));
++      board.pads.add(Pad.circle(10 + i, 4, 4 + 3 * i, 0.5, i));
++    }
++    board.pads.add(Pad.rect(20, 17.4, 10, 3.2, 3.2, 20, 0.0, "", Set.of(0))); // (the pad under the part: no way out between it and the pins)
++    return board;
++  }
++
++  @Test
++  void aViaInFrontOfThePinBesideItsOwnShutsThatPin() {
++    Context ctx = ContextTest.context(row(), new Options());
++    WaysOpen ways = new WaysOpen(ctx);
++    assertEquals(5, ways.size, "the pins of the row; no one via is near all the ways out of a round pad");
++    // Pin 2 at (15, 10). The via of pin 1 beside it, as ice40-catears had it: 1.109 mm out from the pins' middles,
++    // 0.056 mm off pin 1's line: 0.64 mm from where pin 2's trace begins, which needs 0.73.
++    double x = 15 - 1.109;
++    double y = 10 - 0.444;
++    assertTrue(ctx.legal(1).exactly(x, y), "clear of the copper there is");
++    assertFalse(ways.leaves(1, x, y), "pin 2 has no way out beside it");
++    assertFalse(ways.leaves(3, x, y), "whichever other net's it is");
++    assertTrue(ways.leaves(1, x - 0.5, y), "half a millimetre further out it leaves one");
++  }
++
++  @Test
++  void aPadsOwnViaMayStandInFrontOfIt() {
++    Context ctx = ContextTest.context(row(), new Options());
++    WaysOpen ways = new WaysOpen(ctx);
++    assertTrue(ctx.legal(2).exactly(15 - 1.4, 10), "clear of the copper there is");
++    assertFalse(ways.leaves(1, 15 - 1.4, 10), "straight in front of pin 2, for another net");
++    assertTrue(ways.leaves(2, 15 - 1.4, 10), "its own: the pins on either side still have a way out");
++  }
++}

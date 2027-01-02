@@ -1,0 +1,15 @@
+A = ~/git/routing/rr-t68k/runs/kawa/p9/true, B = ~/git/routing/rr-t68k/runs/kawa/p9/shut
+
+Routed, open, vias, copper: median (min to max). More / same / fewer: by the connections left open (B fewer open = more). B-A: per perturbation, over those where both left as many open with as many violations.
+
+| board | runs | routed A | routed B | open A | open B | B routed more / same / fewer | violations A | violations B | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| andersbnielsen--phaseloom | 9 | 95 / 96 | 92 / 92 | 1 | 0 | 9 / 0 / 0 | 0 | 0 | 80 | 82 (81 to 85) | - | - | 33.2 (27.4 to 38.1) | 21.5 (19.2 to 27.6) |
+| codinga593--raptortvc | 9 | 211 (211 to 212) / 218 | 211 (210 to 211) / 217 | 6 | 6 | 0 / 9 / 0 | 0 | 0 | 247 (239 to 249) | 245 (239 to 246) | -2 (-4 to 3) | 1.42 (-5.98 to 1.81) | 138.4 (121.9 to 151.2) | 126.2 (89.1 to 138.5) |
+| coffeebreakkeyboards--kawa--pcb | 9 | 148 / 152 | 150 / 152 | 4 | 2 | 9 / 0 / 0 | 0 | 0 | 40 (35 to 40) | 39 (37 to 39) | - | - | 56.4 (47.2 to 61.7) | 45.0 (32.3 to 58.7) |
+| mfkiwl--kiwisdr-pcb--kiwi | 9 | 150 / 157 | 150 / 157 | 7 | 7 | 0 / 9 / 0 | 0 | 0 | 240 (239 to 240) | 240 (239 to 240) | 0 | 0.22 (0.22 to 0.38) | 124.3 (104.3 to 135.4) | 105.8 (73.1 to 127.0) |
+| michalvarsanyi--voxlink--voxsense | 9 | 181 (178 to 184) / 211 | 177 (172 to 179) / 195 | 26 (24 to 31) | 18 (16 to 23) | 9 / 0 / 0 | 0 | 0 | 108 (100 to 115) | 104 (102 to 116) | - | - | 150.8 (106.7 to 160.9) | 93.4 (68.5 to 122.8) |
+| someonelse20--flight-controller | 9 | 124 / 130 | 124 (123 to 124) / 130 | 6 | 6 | 0 / 9 / 0 | 0 | 0 | 158 (158 to 162) | 166 (161 to 166) | 5 (-1 to 8) | -0.70 (-2.10 to 0.02) | 49.6 (43.1 to 65.1) | 55.2 (42.5 to 69.5) |
+| tamaroh--maggie42cs--pcb-l | 9 | 162 (161 to 167) / 169 | 161 (160 to 166) / 168 | 3 (2 to 6) | 3 (2 to 6) | 0 / 9 / 0 | 0 | 0 | 65 (55 to 68) | 65 (55 to 68) | 0 | 0.00 | 75.3 (61.9 to 110.6) | 69.2 (54.7 to 99.0) |
+| tinyfpga--tinyfpga-b-series | 9 | 130 (127 to 131) / 133 | 130 (127 to 131) / 133 | 3 (2 to 6) | 3 (2 to 6) | 0 / 8 / 1 | 0 | 0 | 30 (27 to 36) | 30 (27 to 36) | 0 | 0.00 | 46.7 (31.3 to 57.4) | 42.2 (30.9 to 57.2) |
+| westonb--biwheel-coil--integrated | 9 | 294 (293 to 296) / 298 | 292 (292 to 295) / 297 | 0 (0 to 2) | 0 (0 to 2) | 0 / 9 / 0 | 0 | 0 | 251 (251 to 254) | 251 (251 to 254) | 0 | 0.00 | 72.9 (52.3 to 78.7) | 73.1 (44.7 to 93.3) |

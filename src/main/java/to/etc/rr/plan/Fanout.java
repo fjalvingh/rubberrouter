@@ -288,7 +288,7 @@ public final class Fanout {
     return fanout(board, lines, wireNet, wireLayer, shapes, anchors, joined, beside, InPad.VIA_IN_PAD);
   }
 
-  /** The same; {@code onPads}: whether a via is made on a small pad that the board's own pads shut in ({@link InPad#VIA_IN_PAD}: "true", "false", or "" for not said). */
+  /** The same; {@code onPads}: whether a via is made on a small pad that the board's own pads shut in ({@link InPad#VIA_IN_PAD}: "true", "all", "false", or "" for not said); "only": {@link #onPads(Board)}. */
   static Result fanout(
       Board board,
       Map<Integer, List<double[]>> lines,
@@ -452,9 +452,6 @@ public final class Fanout {
           rules.cappedIn(pad.netId, layer, local ? rules.maskAt(start[0], start[1], layer) : 0L, cap)
               / 2.0;
 
-      interface XyKeep {
-        boolean test(double x, double y, double keep, boolean stubbed);
-      }
       interface Xy {
         boolean test(double x, double y);
       }
@@ -500,9 +497,8 @@ public final class Fanout {
       }
 
       List<PourFill> mine = pours.getOrDefault(pad.netId, List.of());
-      // ({@code keepHere}: what the via keeps from foreign copper; {@code stubbed}: its stub from the pad must be legal too)
-      XyKeep legalKeep =
-          (x, y, keepHere, stubbed) -> {
+      Xy legal =
+          (x, y) -> {
             // (inside a plane on a layer the pad has no copper on: a via into its own layer's plane
             // joins nothing)
             Point pt = Geo.point(x, y);
@@ -532,13 +528,21 @@ public final class Fanout {
               }
             }
             for (int i = 0; i < nlayers; i++) {
-              if (!room.clear(disc, pad.netId, i, keepHere, true)) {
+              if (!room.clear(disc, pad.netId, i, keep, true)) {
                 return false;
               }
             }
-            return !stubbed || stubOk.test(x, y);
+            return stubOk.test(x, y);
           };
-      Xy legal = (x, y) -> legalKeep.test(x, y, keep, true);
+      // (a via on the pad itself: in a plane of its net on another layer, its place judged by the rules alone)
+      Xy onPad =
+          (x, y) -> {
+            Point pt = Geo.point(x, y);
+            return Room.in(insideVia, pt)
+                && mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt))
+                && !(marginF != null && Pad.circlePolygon(x, y, r).intersects(marginF))
+                && room.refusersOnPad(new double[] {x, y}, r, pad.netId).isEmpty();
+          };
 
       // A plane of its net on its own layer that stops short of it: a short trace into the plane,
       // no via.
@@ -561,7 +565,22 @@ public final class Fanout {
         room.addTrack(copper, pad.netId, layer, own(pad));
         continue;
       }
-      double[] spot = spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
+      // (only the small pads that take a via on themselves are asked about: InPad.onAll)
+      double[] onIt = null;
+      if (onPads.equals("only")) {
+        if (!(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
+          for (double[] q : InPad.spots(pad, true)) {
+            if (onPad.test(q[0], q[1])) {
+              onIt = q;
+              break;
+            }
+          }
+        }
+        if (onIt == null) {
+          continue;
+        }
+      }
+      double[] spot = onIt != null ? onIt : spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
       if (spot == null && !sites.isEmpty()) {
         // the middle between the balls of an array, where the rays found no place
         spot = siteSpot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers), sites);
@@ -586,8 +605,8 @@ public final class Fanout {
         // it, which is made where that is allowed, and listed where it is not said (InPad.check). Its hole at exactly
         // what the rules ask of it, without the margin: the place is the pad's own middle.
         double[] mid = pad.centre();
-        if (InPad.shut(board, pad, layer) && legalKeep.test(mid[0], mid[1], Math.max(clearance, rules.viaClearance), false)) {
-          if (onPads.equals("true")) {
+        if (InPad.shut(board, pad, layer) && onPad.test(mid[0], mid[1])) {
+          if (onPads.equals("true") || onPads.equals("all")) {
             spot = mid;
           } else {
             wantOnPad.add(pad);
@@ -886,7 +905,26 @@ public final class Fanout {
     for (int i = 0; i < board.layers.size(); i++) {
       anchors.add(Exits.anchors(board, i));
     }
-    Result f = fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip);
+    return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip), why);
+  }
+
+  /**
+   * {@link #before} for the small pads alone that have a place for their via on themselves, or a via of their net close
+   * beside them to share ({@link InPad#onAll}); the others are left to {@link #before}.
+   */
+  static Dogbone.Result onPads(Board board) {
+    if (board.pours.isEmpty()) {
+      return new Dogbone.Result(board, List.of(), "");
+    }
+    List<Map<Integer, double[]>> anchors = new ArrayList<>();
+    for (int i = 0; i < board.layers.size(); i++) {
+      anchors.add(Exits.anchors(board, i));
+    }
+    return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of(), null, "only"), null);
+  }
+
+  /** The board with what {@code f} made put on it as dog-bones are ({@link #before(Board)}). */
+  private static Dogbone.Result put(Board board, Result f, List<Diagnosis.Open> why) {
     if (why != null) {
       why.addAll(f.why());
     }

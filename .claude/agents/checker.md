@@ -19,7 +19,7 @@ You run checks and read results for RubberRouter, and report briefly. The sessio
 - Before a run of more than a minute or 4 GB: read `~/RUNS.md` and `free -g` on that machine. Add a line to `~/RUNS.md`
   (machine, start time, project, what it is, memory, expected end) and remove only that line when the run is done.
   If there is no room, report that and stop.
-- `run_board.sh`, `trial.sh` and `bench.sh` queue for room by themselves (`tools/room.py --list` shows the queue).
+- `run_board.sh`, `trial.sh`, `bench.sh` and `small.sh` queue for room by themselves (`tools/room.py --list` shows the queue).
   `tools/check.sh` takes about thirteen minutes; use `TOGETHER=1` only when asked and 28 GB is free.
 - Start anything longer than a few minutes with `run_in_background`, output to a file, and wait for its completion
   notice. Do not poll, do not use `timeout`, and do not test for it with `pgrep -f`.

@@ -306,6 +306,9 @@ public final class Kicad {
     /** Rule areas that have a name (several may share one), for the custom rules. */
     public List<Area> areas = new ArrayList<>();
 
+    /** The library names of the parts ({@code library:footprint}) by reference, for the custom rules. */
+    public Map<String, Set<String>> libraryNames = new LinkedHashMap<>();
+
     /** Each part's courtyard (reference -> front, back; either null), for the custom rules. */
     public Map<String, Geometry[]> courtyards = new LinkedHashMap<>();
 
@@ -893,6 +896,9 @@ public final class Kicad {
       if (text.size() > 2 && "reference".equals(text.get(1))) {
         ref = Dsn.str(text.get(2));
       }
+    }
+    if (item.size() > 1 && item.get(1) instanceof String library) {
+      out.libraryNames.computeIfAbsent(ref, k -> new LinkedHashSet<>()).add(library);
     }
     double own = localClearance(item);
     Double mask = maskMargin(item);
@@ -2095,6 +2101,7 @@ public final class Kicad {
     // another net there would be bared beside what is there (KiCad's "solder mask bridge").
     // Copper of the one net it already bares may.
     int opened = 0;
+    double leastAsked = kicad.openings.isEmpty() ? 0.0 : leastRuled(kicad);
     for (Opening op : kicad.openings) {
       Geometry shape = op.shape();
       Integer i = on.apply(op.layer());
@@ -2105,10 +2112,14 @@ public final class Kicad {
         shape = Geo.buffer(shape, kicad.mask);
       }
       Set<Integer> nets = new LinkedHashSet<>();
+      List<Geometry> held = new ArrayList<>(); // (where the pads in it keep copper of other nets out themselves)
       if (tree != null) {
         for (int j : tree.intersects(shape)) {
-          if (pads.get(j).layers == null || pads.get(j).layers.contains(i)) {
-            nets.add(pads.get(j).netId);
+          Pad p = pads.get(j);
+          if (p.layers == null || p.layers.contains(i)) {
+            nets.add(p.netId);
+            double c = Math.min(leastAsked, rules.clearance(p.netId) - rules.margin);
+            held.add(Geo.buffer(p.shape, p.override > 0 ? Math.min(c, p.override) : c));
           }
         }
       }
@@ -2116,6 +2127,12 @@ public final class Kicad {
         continue;
       }
       int net = !nets.isEmpty() ? nets.iterator().next() : -1;
+      // T119: an opening drawn over a pad and a little larger than it asks nothing more than the pad does: a trace has to
+      // stay out of the opening, not the clearance away from it. Taken as copper of the pad's net it shut the pins
+      // beside it in, in a row at 0.5 mm (110 pads of two connectors, each with an opening 0.055 mm larger).
+      if (net >= 0 && Geo.union(held).covers(shape)) {
+        continue;
+      }
       Dsn.addObstacle(board, shape, net, Set.of(i), 0.0, net >= 0);
       opened++;
     }
@@ -2214,6 +2231,24 @@ public final class Kicad {
               + (asked.varies() ? " (" + by + " would let it be less for a part of the board)" : ", by " + by));
     }
     return asked.most();
+  }
+
+  /** The smallest clearance a custom rule gives, wherever it holds (rules that cannot be read give none); infinite without one. */
+  private static double leastRuled(KicadBoard kicad) {
+    double least = Double.POSITIVE_INFINITY;
+    if (kicad.dru != null) {
+      try {
+        for (Dru.Rule r : Dru.parse(kicad.dru)) {
+          Dru.Limits c = r.constraints().get("clearance");
+          if (c != null && !Double.isNaN(c.min())) {
+            least = Math.min(least, c.min());
+          }
+        }
+      } catch (RuntimeException e) {
+        // (said where the rules are applied)
+      }
+    }
+    return Math.max(0.0, least);
   }
 
   /** The nets' vias at least as large as the custom rules ask ({@link Limits#via}), in place of the board's minimums. */
@@ -3034,10 +3069,10 @@ public final class Kicad {
   }
 
   /**
-   * The pads of the parts called {@code pattern}, as areas of the rules, one for each set of layers
-   * they are on: the bits. (What is asked of them is asked of pads only.)
+   * The pads of the parts called {@code pattern} (a reference, or as KiCad has it a library name where there is a colon in
+   * it: {@code Library:Foot*}), as areas of the rules, one for each set of layers they are on: the bits. (What is asked of them is asked of pads only.)
    */
-  private static long padsOf(String pattern, Locals l, Board board) {
+  private static long padsOf(String pattern, Locals l, Board board, KicadBoard kicad) {
     Map<Set<Integer>, List<Geometry>> by = new LinkedHashMap<>();
     Set<String> refs = new HashSet<>(); // (the references but for those with _N: REF_1 is then the second REF)
     for (Pad p : board.pads) {
@@ -3048,7 +3083,10 @@ public final class Kicad {
       }
     }
     for (Pad p : board.pads) {
-      if (Dru.matches(pattern, keyOf(p.name).ref()) || Dru.matches(pattern, keyOf(p.name, refs).ref())) {
+      String ref = keyOf(p.name, refs).ref();
+      if (Dru.matches(pattern, keyOf(p.name).ref())
+          || Dru.matches(pattern, ref)
+          || (pattern.contains(":") && kicad.libraryNames.getOrDefault(ref, Set.of()).stream().anyMatch(n -> Dru.matches(pattern, n)))) {
         by.computeIfAbsent(p.layers == null ? Set.of() : p.layers, k -> new ArrayList<>()).add(p.shape);
       }
     }
@@ -3197,7 +3235,7 @@ public final class Kicad {
           };
         }
         if (what.equals("member")) {
-          long pads = padsOf(arg, l, board);
+          long pads = padsOf(arg, l, board, kicad);
           return (lx, a, b) -> {
             Locals.Side s = first ? a : b;
             if (s.kind() != Locals.PAD) {
