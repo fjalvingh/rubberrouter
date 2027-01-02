@@ -134,6 +134,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.keepFits` | on | default | [drawing](drawing/index.md#we-keepfits) |
 | `we.keepParted` | on | default | [drawing](drawing/index.md#we-keepparted) |
 | `we.mendPlaces` | on | default | [drawing](drawing/index.md#we-mendplaces) |
+| `we.openAgain` | on | default | [drawing](drawing/index.md#we-openagain) |
 | `we.tidy` | on | default | [drawing](drawing/index.md#we-tidy) |
 | `we.tidy.pass` | on | knob | [drawing](drawing/index.md#we-tidy-pass) |
 | `we.lastTry` | on (since 2026-12-26) | default | [drawing](drawing/index.md#we-lasttry) |
@@ -270,7 +271,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.t1.cutRoom` | off | out | [drawing](drawing/index.md#we-t1-cutroom) |
 | `we.t9.cutOpposite` | off | candidate | [drawing](drawing/index.md#we-t9-cutopposite) |
 | `we.t9.cutBeyond` | off | candidate | [drawing](drawing/index.md#we-t9-cutbeyond) |
-| `we.t9.cutCopper` | off | candidate | [drawing](drawing/index.md#we-t9-cutcopper) |
+| `we.t9.cutCopper` | on | default | [drawing](drawing/index.md#we-t9-cutcopper) |
 | `we.t1.bestRepair` | off | out | [drawing](drawing/index.md#we-t1-bestrepair) |
 | `we.t1.gentle` | off | out | [drawing](drawing/index.md#we-t1-gentle) |
 | `we.t1.repairOrder` | off | out | [drawing](drawing/index.md#we-t1-repairorder) |

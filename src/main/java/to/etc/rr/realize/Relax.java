@@ -3295,13 +3295,13 @@ public final class Relax {
   public static final boolean CUT_OPPOSITE = Boolean.getBoolean("we.t9.cutOpposite");
 
   /**
-   * T9 trial ({@code -Dwe.t9.cutCopper}, off): the repair also gives a trace a disc where it comes
+   * T9 and T117 ({@code -Dwe.t9.cutCopper=false} off; on since 2027-01-02, with {@code we.openAgain}): the repair also gives a trace a disc where it comes
    * too near a pad or other fixed copper, at the copper's point nearest to it. Without it the repair
    * answers only a spacing between two traces and a via too near: a trace bending round a corner of
    * copper that is in none of its own triangles (ulx3s's FPDI_D0 round the way out of U1-A17, 0.017
    * mm short with free board beyond, 2026-12-17) was never mended, and its connection taken off.
    */
-  public static final boolean CUT_COPPER = Boolean.getBoolean("we.t9.cutCopper");
+  public static final boolean CUT_COPPER = !"false".equals(System.getProperty("we.t9.cutCopper"));
 
   /**
    * T9 experiment ({@code -Dwe.t9.cutBeyond}): a disc the repair gives wire a round a corner that b
