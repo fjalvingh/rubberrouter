@@ -1246,12 +1246,14 @@ class PairRoutingTest {
     Options o = new Options();
     o.pairs = true;
     o.pairsAlone = true;
-    boolean was = PairsFirst.BRANCHES;
+    String was = PairsFirst.BRANCHES;
     try {
-      PairsFirst.BRANCHES = true;
-      RoutingResult kept = RouterTest.route(board, o);
-      assertFalse(kept.stats.paired.contains("branches"), kept.stats.paired);
-      PairsFirst.BRANCHES = false;
+      for (String as : List.of("true", "shut")) { // (no pad is shut in here)
+        PairsFirst.BRANCHES = as;
+        RoutingResult kept = RouterTest.route(board, o);
+        assertFalse(kept.stats.paired.contains("branches"), kept.stats.paired);
+      }
+      PairsFirst.BRANCHES = "false";
       RoutingResult r = RouterTest.route(board, o);
       assertTrue(r.stats.paired.matches(".*; [1-9][0-9]* traces of branches left to the rest.*"), r.stats.paired);
       assertTrue(r.pairsFailed.isEmpty(), () -> String.join("; ", r.pairsFailed));

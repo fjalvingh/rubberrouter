@@ -159,6 +159,12 @@ public final class Options {
   public boolean onePlan = Paths.ONE_PLAN;
 
   /**
+   * T68: of a pair laid first only the pair is kept, not the joins to the further pads at its ends. Set by {@code PairsFirst} for the
+   * run it is in ({@code -Dwe.pairs.branches}), not by a caller.
+   */
+  public boolean pairsBranchesLeft = false;
+
+  /**
    * T68 ({@code -Dwe.pairs.cleanup}, the default since 2026-12-30, the user; {@code =false} is the way back): once the pairs are laid, each one that was given a
    * neck is laid once more by itself, the others standing, without the neck; kept if it is laid so and is
    * no worse. A neck is given a pair, or a pair in its way, when one could not be laid at a part, and then
@@ -270,6 +276,7 @@ public final class Options {
   /** A copy. */
   public Options copy() {
     Options o = new Options();
+    o.pairsBranchesLeft = pairsBranchesLeft;
     o.globalSelection = globalSelection;
     o.regretOrder = regretOrder;
     o.lookahead = lookahead;

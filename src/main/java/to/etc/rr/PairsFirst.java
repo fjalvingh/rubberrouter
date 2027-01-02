@@ -152,6 +152,8 @@ public final class PairsFirst {
       first = t.result();
       necked += t.said();
     }
+    firstArgs.options = (a.options != null ? a.options : new Options()).copy();
+    firstArgs.options.pairsBranchesLeft = BRANCHES.equals("false") || (BRANCHES.equals("shut") && branchesShut(board, first, firstArgs, pairNets));
     if (LEAVE_WAYS) {
       Necked t = waysLeftWhereNeeded(board, alone, firstArgs, first, pairNets);
       first = t.result();
@@ -184,8 +186,8 @@ public final class PairsFirst {
         why.put(p.name(), failedNote(p, first, padNames, reportOf.get(p.name())));
       }
     }
-    Copper laid = held(board, first, keptOf);
-    if (!BRANCHES) {
+    Copper laid = held(board, first, keptOf, firstArgs.options);
+    if (firstArgs.options.pairsBranchesLeft) {
       int left = Copper.of(first, keptOf).wires().size() - laid.wires().size();
       necked += "; " + left + " traces of branches left to the rest";
     }
@@ -394,7 +396,7 @@ public final class PairsFirst {
       Pairs.Report one = firstReport.get(r.pair().name());
       PairNets.Laid l = was.pairLaid().get(r.pair().name());
       if (one != null && l != null && l.outcome() == PairNets.Outcome.LAID) {
-        int left = BRANCHES ? 0 : leftToJoin(rest, r.pair().p()) + leftToJoin(rest, r.pair().n());
+        int left = BRANCHES.equals("true") ? 0 : leftToJoin(rest, r.pair().p()) + leftToJoin(rest, r.pair().n());
         reports.add(
             left == 0
                 ? one.withHow(one.how() + ", laid alone first and kept")
@@ -415,7 +417,7 @@ public final class PairsFirst {
     int counted = 0;
     for (Pair p : laid) {
       for (int net : new int[] {p.p(), p.n()}) {
-        counted += Math.max(0, padNames.getOrDefault(net, List.of()).size() - 1) - (BRANCHES ? 0 : leftToJoin(rest, net));
+        counted += Math.max(0, padNames.getOrDefault(net, List.of()).size() - 1) - (BRANCHES.equals("true") ? 0 : leftToJoin(rest, net));
       }
     }
     out.stats.connections += counted;
@@ -1725,7 +1727,7 @@ public final class PairsFirst {
     }
     Board with = ready.shallowCopy();
     with.obstacles = new ArrayList<>(ready.obstacles);
-    with.obstacles.addAll(held(board, r, nets).obstacles(board.rules));
+    with.obstacles.addAll(held(board, r, nets, options).obstacles(board.rules));
     return new Board[] {ready, with};
   }
 
@@ -1880,17 +1882,37 @@ public final class PairsFirst {
   }
 
   /**
-   * T68, a trial ({@code -Dwe.pairs.branches=false}): of a laid pair's two nets only the pair itself is kept, with the
+   * T68, a trial ({@code -Dwe.pairs.branches}: {@code true}, the default, {@code false}, or {@code shut}, only where that frees a pad the
+   * laid pairs shut in, {@link #branchesShut}). With {@code false}, of a laid pair's two nets only the pair itself is kept, with the
    * shortest way from each port to a pad. The other joins of its pads at a port (a USB-C socket's second row, a protection
    * part's four pins) are plain traces of one net, laid in stage 1 before any other net has a trace there: kept, they shut in
    * the pads they go round (kawa: F1-1 and U3-5). Left out they are routed in stage 2 with the rest.
    */
-  static boolean BRANCHES = !"false".equals(System.getProperty("we.pairs.branches")); // (not final: a test sets it)
+  static String BRANCHES = System.getProperty("we.pairs.branches", "true"); // (not final: a test sets it)
+
+  static {
+    if (!Set.of("true", "false", "shut").contains(BRANCHES)) {
+      throw new IllegalArgumentException("-Dwe.pairs.branches=" + BRANCHES + ": true, false or shut");
+    }
+  }
+
+  /** Whether fewer pads are shut in by the laid pairs of {@code r} without the branches of their ends than with them. */
+  private static boolean branchesShut(Board board, RoutingResult r, Router.Args args, Set<Integer> pairNets) {
+    Options with = args.options.copy();
+    with.pairsBranchesLeft = false;
+    int shut = shutInAll(board, r, with, pairNets, args).size();
+    if (shut == 0) {
+      return false;
+    }
+    Options without = with.copy();
+    without.pairsBranchesLeft = true;
+    return shutInAll(board, r, without, pairNets, args).size() < shut;
+  }
 
   /** The copper of {@code nets} in {@code r} that the rest of the run is routed round. */
-  private static Copper held(Board board, RoutingResult r, Set<Integer> nets) {
+  private static Copper held(Board board, RoutingResult r, Set<Integer> nets, Options options) {
     Copper all = Copper.of(r, nets);
-    return BRANCHES ? all : withoutBranches(board, r, all);
+    return options.pairsBranchesLeft ? withoutBranches(board, r, all) : all;
   }
 
   /** How many joins of net {@code net} the copper on {@code board} leaves to be made. */
