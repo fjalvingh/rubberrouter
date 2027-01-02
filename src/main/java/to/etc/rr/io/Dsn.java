@@ -1463,22 +1463,12 @@ public final class Dsn {
       }
       turn[i] = Math.abs(t);
     }
-    // An arc: three corners in a row that each turn a little (KiCad: 22.5 degrees); an octagon's 45
-    // degrees are its shape, not an arc. A sag of more than 10 um is no chord of an arc either.
-    double lo = Math.toRadians(0.5);
-    double hi = Math.toRadians(30);
-    double sag = 0;
+    double sag = 0; // (a sag of more than 10 um is no chord of an arc)
     for (int i = 0; i < n; i++) {
-      int h = (i - 1 + n) % n;
       int j = (i + 1) % n;
-      int k = (i + 2) % n;
-      boolean arc = turn[h] > lo && turn[h] < hi && turn[i] > lo && turn[i] < hi && turn[j] > lo && turn[j] < hi;
-      boolean arc2 = turn[i] > lo && turn[i] < hi && turn[j] > lo && turn[j] < hi && turn[k] > lo && turn[k] < hi;
-      double len = c[i].distance(c[j]);
-      double near = Math.min(c[h].distance(c[i]), c[j].distance(c[k])); // (an arc's chords are alike;
-      if ((arc || arc2) && len <= 1.6 * near) { //  a straight side between two arcs is no chord)
+      if (chordOfArc(c, turn, i)) {
         double t = (turn[i] + turn[j]) / 2.0;
-        sag = Math.max(sag, len / 2.0 * Math.tan(t / 4.0));
+        sag = Math.max(sag, c[i].distance(c[j]) / 2.0 * Math.tan(t / 4.0));
       }
     }
     if (!(sag > 0 && sag <= 0.01)) {
@@ -1508,14 +1498,9 @@ public final class Dsn {
     double far = 100.0 * Math.max(g.getEnvelopeInternal().getWidth(), g.getEnvelopeInternal().getHeight()) + 1.0;
     double in = area > 0 ? 1.0 : -1.0; // (the inside is to the left of a ring that runs anticlockwise)
     for (int i = 0; i < n; i++) {
-      int h = (i - 1 + n) % n;
       int j = (i + 1) % n;
-      int k = (i + 2) % n;
-      boolean arc = turn[h] > lo && turn[h] < hi && turn[i] > lo && turn[i] < hi && turn[j] > lo && turn[j] < hi;
-      boolean arc2 = turn[i] > lo && turn[i] < hi && turn[j] > lo && turn[j] < hi && turn[k] > lo && turn[k] < hi;
       double len = c[i].distance(c[j]);
-      double near = Math.min(c[h].distance(c[i]), c[j].distance(c[k]));
-      if (len < 1e-9 || ((arc || arc2) && len <= 1.6 * near)) {
+      if (len < 1e-9 || chordOfArc(c, turn, i)) {
         continue; // (a chord of an arc: the copper is outside it)
       }
       double ux = (c[j].x - c[i].x) / len;
@@ -1531,6 +1516,55 @@ public final class Dsn {
       grown = grown.intersection(side);
     }
     return grown instanceof org.locationtech.jts.geom.Polygon && !grown.isEmpty() ? grown : Geo.bufferMitre(g, sag + 1e-3, 2.0);
+  }
+
+  /**
+   * Whether the side from corner {@code i} of a pad's ring to the next one is a chord of an arc; {@code turn} is how
+   * much the ring turns at each corner. An arc: three corners in a row that each turn a little (KiCad: 22.5 degrees);
+   * an octagon's 45 degrees are its shape, not an arc. An arc's chords are alike, so a side much longer than a
+   * neighbour is none. A short straight side between two arcs is told by its corners ({@link #straightBetweenArcs}),
+   * and is no measure for its neighbours: beside a very short one the arc's last chord is much the longer, and taken
+   * for straight and cut back it lost copper.
+   */
+  private static boolean chordOfArc(Coordinate[] c, double[] turn, int i) {
+    int n = turn.length;
+    int h = (i - 1 + n) % n;
+    int j = (i + 1) % n;
+    int k = (i + 2) % n;
+    boolean arc = littleTurn(turn[h]) && littleTurn(turn[i]) && littleTurn(turn[j]);
+    boolean arc2 = littleTurn(turn[i]) && littleTurn(turn[j]) && littleTurn(turn[k]);
+    if (!(arc || arc2) || straightBetweenArcs(turn, i)) {
+      return false;
+    }
+    double near = Double.POSITIVE_INFINITY;
+    if (!straightBetweenArcs(turn, h)) {
+      near = c[h].distance(c[i]);
+    }
+    if (!straightBetweenArcs(turn, j)) {
+      near = Math.min(near, c[j].distance(c[k]));
+    }
+    return c[i].distance(c[j]) <= 1.6 * near;
+  }
+
+  /**
+   * Whether the side from corner {@code i} leaves an arc along it and enters the next one along it: it turns at both
+   * ends half as much as the arc does at its next corner. A wrong "yes" cuts copper off, so that is taken only when both
+   * ends are within a tenth of the half.
+   */
+  private static boolean straightBetweenArcs(double[] turn, int i) {
+    int n = turn.length;
+    double before = turn[(i - 1 + n) % n];
+    double after = turn[(i + 2) % n];
+    return littleTurn(before) && littleTurn(after) && halfOf(turn[i], before) && halfOf(turn[(i + 1) % n], after);
+  }
+
+  private static boolean littleTurn(double t) {
+    return t > Math.toRadians(0.5) && t < Math.toRadians(30);
+  }
+
+  /** Whether {@code t} is half of {@code whole}, within a tenth of that half (KiCad: 0.47 to 0.50 of it). */
+  private static boolean halfOf(double t, double whole) {
+    return Math.abs(t - whole / 2.0) <= 0.05 * whole;
   }
 
   private static final Set<String> SHAPE_KINDS = Set.of("path", "polygon", "rect", "circle", "qarc");

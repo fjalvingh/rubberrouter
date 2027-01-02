@@ -63,7 +63,9 @@ Three things each shut that one way out, by micrometres:
 
 With `we.padArcs.sides` (on) a pad is grown where the file's points fall short of an arc and nowhere else: an oval,
 which the reader rounds itself, is not grown, and the growth of a convex polygon is cut back to the lines of its
-straight sides. With `we.atRule.exits` (on) the stub of a way out is held to the rule as the map is, for a trace that cannot be
+straight sides. A short straight side between two rounded corners is told from a piece of the arc by its two
+ends: it leaves each corner along it, so it turns there half as much as the arc does between two of its own
+pieces. With `we.atRule.exits` (on) the stub of a way out is held to the rule as the map is, for a trace that cannot be
 narrower: one at the board's least width, or on a board whose least width is not known.
 
 Only for such a trace, because the margin is worth keeping where it can be kept. Where the board allows a narrower

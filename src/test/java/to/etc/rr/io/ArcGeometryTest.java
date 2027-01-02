@@ -51,7 +51,7 @@ class ArcGeometryTest {
   /** An 0603's pad, and others, either way round and turned: all of the copper is held, the straight sides stay. */
   @Test
   void aRoundedPadHoldsItsCopperAndItsSidesStayWhereTheyAre() {
-    for (double[] size : new double[][] {{0.9, 0.95, 0.22}, {0.2, 1.2, 0.05}, {2.0, 1.4, 0.4}}) {
+    for (double[] size : new double[][] {{0.9, 0.95, 0.22}, {0.2, 1.2, 0.05}, {2.0, 1.4, 0.4}, {2.0, 1.0, 0.4}}) {
       double w = size[0];
       double h = size[1];
       double r = size[2];
@@ -79,6 +79,77 @@ class ArcGeometryTest {
             assertEquals(-3 - h / 2, e.getMinY(), 1e-9, at);
           }
         }
+      }
+    }
+  }
+
+  /**
+   * A pad as KiCad 10 writes it (2.5 x 2.0 mm, rounded): its chords start with a shorter one, and the straight sides at
+   * left and right are shorter than 1.6 of that. They turn 0.47 of their neighbours' turn, not a half, and stay.
+   */
+  @Test
+  void aShortStraightSideAsKicadWritesItStays() {
+    double[] quarter = {
+      1250, 59.893, 1239.41, 178.975, 1183.58, 374.117, 1089.6, 554.024, 961.332, 711.332, 804.024, 839.599,
+      624.117, 933.575, 428.975, 989.413, 309.892, 999.999
+    };
+    List<double[]> pts = new ArrayList<>();
+    for (int q = 0; q < 4; q++) {
+      for (int i = 0; i < quarter.length; i += 2) {
+        int at = q % 2 == 0 ? i : quarter.length - 2 - i; // (the other way along in every second quarter)
+        pts.add(new double[] {(q == 1 || q == 2 ? -1 : 1) * quarter[at] / 1000, (q > 1 ? -1 : 1) * quarter[at + 1] / 1000});
+      }
+    }
+    Polygon file = Geo.polygon(pts);
+    Geometry held = Dsn.heldArcs(file);
+    assertTrue(held.covers(Geo.buffer(file, -1e-9)));
+    Envelope e = held.getEnvelopeInternal();
+    assertEquals(1.25, e.getMaxX(), 2e-6);
+    assertEquals(-1.25, e.getMinX(), 2e-6);
+    assertEquals(1.0, e.getMaxY(), 2e-6);
+    assertEquals(-1.0, e.getMinY(), 2e-6);
+  }
+
+  /** Sides of 20 and 70 um beside chords of 190 um: the chords are no straight sides, and their copper is held. */
+  @Test
+  void theChordBesideAVeryShortSideKeepsItsCopper() {
+    double w = 1.0;
+    double h = 1.05;
+    double r = 0.49;
+    for (boolean back : new boolean[] {false, true}) {
+      List<double[]> pts = roundedRect(w, h, r, 4);
+      Geometry held = Dsn.heldArcs(Geo.polygon(back ? reversed(pts) : pts));
+      for (double[] p : trueCorners(w, h, r)) {
+        assertTrue(held.distance(Geo.point(p[0], p[1])) < 1e-9, back + ": the copper sticks out at " + p[0] + "," + p[1]);
+      }
+      Envelope e = held.getEnvelopeInternal();
+      assertEquals(w / 2, e.getMaxX(), 1e-9);
+      assertEquals(h / 2, e.getMaxY(), 1e-9);
+    }
+  }
+
+  /**
+   * Chords of an arc that are not alike: a shorter one between longer ones turns less than they do at either end, but
+   * more than half, and is still a chord: its copper is held.
+   */
+  @Test
+  void aShorterChordInAnArcIsNoStraightSide() {
+    double w = 2.0;
+    double h = 1.4;
+    double r = 0.4;
+    for (double part : new double[] {0.65, 0.8}) {
+      double step = 90 / (4 + part); // (four chords of a step and one of part of it, fourth in the quarter)
+      double[] at = {0, step, 2 * step, 3 * step, step * (3 + part), 90};
+      double[][] centres = {{w / 2 - r, h / 2 - r}, {-w / 2 + r, h / 2 - r}, {-w / 2 + r, -h / 2 + r}, {w / 2 - r, -h / 2 + r}};
+      List<double[]> pts = new ArrayList<>();
+      for (int q = 0; q < 4; q++) {
+        for (double a : at) {
+          pts.add(on(centres[q][0], centres[q][1], r, 90 * q + a));
+        }
+      }
+      Geometry held = Dsn.heldArcs(Geo.polygon(pts));
+      for (double[] p : trueCorners(w, h, r)) {
+        assertTrue(held.distance(Geo.point(p[0], p[1])) < 1e-9, part + ": the copper sticks out at " + p[0] + "," + p[1]);
       }
     }
   }
