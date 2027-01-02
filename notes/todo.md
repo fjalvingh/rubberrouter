@@ -4,15 +4,15 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T127**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T128**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: **T117's rest, the pairs (T68, T124), the gap class**; T123 is in `main` with low leftovers, T119's first part, T121, T122 and T126 are in `main`. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run once a day on what is in `main`, as the guard (chatelet, from 2027-01-03); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
+- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), the larger numbers first (the user, 2027-01-02): **T127, the pairs (T68, T124), the gap class**, then T117's rest; T123 is in `main` with low leftovers, T119's first part, T121, T122 and T126 are in `main`. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run once a day on what is in `main`, as the guard (chatelet, from 2027-01-03); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T117, T68 and T124 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T125, T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T127, T68 and T124 (the pairs on the small boards), the gap class, T117; T107 (the session `rr-helper`: the walled-in class)**; then T125, T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -21,6 +21,13 @@ What is still to be done, **in the order it will be done**: the first item is ne
 ## 1. In order
 
 Each is judged by runs on the old boards and the new.
+
+### T127. The fast boards with the most open: ends with no way out at all
+
+- **What:** of the 349 connections open on the 107 small boards that route in under 120 s, 233 are "no way at all": an end shut in, mostly by the board's own pads. Half of the 349 are on five boards their designers routed whole: flashkeeper--fpga 53 and --fpga-notab 37, ttdbv3-fpga-ice40up5k 36, meerya-dev 28, machxo2-kicad-board 20.
+- **Now:** counted from the logs of 557823c; no cause read yet. machxo2 and meerya are routed with wider traces or vias than most of the designer's round the fine parts; the flashkeeper boards with the designer's own sizes.
+- **Next:** the two flashkeeper boards (35 s): the designer's way out of a shut-in pad beside what the router says of it. Judged by one run of the board itself; then the boards under 60 s once (82 boards, some minutes); no seeds and no set of 149 for it.
+- **See:** journal, 2027-01-02, 14:50; `runs/day0102/t117/tally.py`; `tried.md`, "The connections that come back open" (what was tried on walled-in pads).
 
 ### T72. The time of a mainboard run, held under its limit
 
@@ -88,8 +95,8 @@ Each is judged by runs on the old boards and the new.
 
 - **What:** connections taken off for a broken rule: a third of what the mainboard's baseline leaves open (112 of 331), and 53 connections on 19 of the collection's boards on c8c0faa.
 - **Now:** judged on fourteen small boards over five seeds (`runs/day0101/t117/seeds`): 641 open becomes 590. In `collection`: **`we.ends.rowFits`** (a pin of a row of its net's pins gets an end where the full width does not fit on it), **`we.ends.onMiddle`** (a pin at an angle was judged by its box), **`we.ends.rowBeside`** (two rows of two nets side by side share the room between their pins), and the message names the copper the trace was too near. Also in `collection`: **`we.capOwnNet`** (the mainboard's kind A: `Relax.corridorCap` held a push at a gate the way does not cross whose only trace is of its own net). **`we.t9.cutCopper` is on, with `we.openAgain`** (a drawing without a fault gets the repair's rounds for what is open: the missing rounds were why the disc for a pad lost): 590 becomes 565, 20 runs better and 1 worse.
-- **Next:** what is left on those boards, by kind: (1) the night's five mainboards are the pair's measure there; (2) a trace that has its disc and does not move: on lora-gps-tracker the end of the trace is held in a window of 0.027 mm where it takes its full width, 0.294 mm from the plane via of the pin beside for 0.326; (3) pins at exactly the rule, 0.5 to 1 um short (esp32-s3-single-motor: five connections a run), which belongs to T119's second part; (4) `rr-helper`'s tally: the repair loses 30 connections on eight boards, and on rc-charger a via placed by a violator routed again shuts the next one in, with nothing asked to give way.
-- **In `collection` since 2027-01-02, 09:25:** `t117-ports` (the two round ports of a pair's end left out of `we.ends.onMiddle`); not in the night's five.
+- **Next:** rests behind T127 (the user, 2027-01-02: the larger numbers first): 33 connections on 15 of the 149 boards are left. Found and not mended: a via that shuts the pin beside its own, a trace's end on a side of its pad a via has shut, the repair's rounds that make more faults than they mend. Two trials did not mend their boards (`archive/t117/vias-trials-on-275fb54.patch`); pins at exactly the rule belong to T119.
+- **See also:** journal, 2027-01-02, 14:50.
 - **See:** journal, 2027-01-02, "the night, second part" and "third part", "fifth part" and "sixth part"; `runs/day0101/t117` (`seeds/result.csv`, the looks, `cutsay5.patch`).
 
 ### T115. A zone's edge that gives way to another net's trace
