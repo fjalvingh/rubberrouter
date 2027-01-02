@@ -1,0 +1,10 @@
+A = ~/git/routing/rr-t68k/runs/kawa/p4/true, B = ~/git/routing/rr-t68k/runs/kawa/p4/false
+
+Routed, open, vias, copper: median (min to max). More / same / fewer: by the connections left open (B fewer open = more). B-A: per perturbation, over those where both left as many open with as many violations.
+
+| board | runs | routed A | routed B | open A | open B | B routed more / same / fewer | violations A | violations B | vias A | vias B | vias B-A | copper B-A (%) | wall A | wall B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| coolachlanke--usb-c-pd-trigger | 9 | 91 (90 to 91) / 94 | 90 (90 to 91) / 94 | 3 (3 to 4) | 4 (3 to 4) | 0 / 3 / 6 | 0 | 0 | 86 (78 to 86) | 84 (84 to 85) | 1 (-2 to 7) | 1.52 (-5.05 to 2.39) | 63.1 (48.8 to 100.2) | 64.3 (38.8 to 98.3) |
+| formulaslug--fs-3-schematics--bms | 9 | 142 (139 to 145) / 146 | 142 (137 to 144) / 145 | 1 (1 to 3) | 2 (1 to 4) | 2 / 2 / 5 | 0 | 0 | 57 (47 to 67) | 50 (44 to 57) | -8 (-13 to -3) | 2.10 (1.77 to 2.43) | 63.1 (41.6 to 93.4) | 56.9 (35.1 to 98.1) |
+| glanc1--tinyfpga-up | 9 | 81 (76 to 85) / 94 | 82 (77 to 88) / 93 | 10 (7 to 13) | 9 (5 to 10) | 6 / 2 / 1 | 0 | 0 | 84 (78 to 88) | 87 (82 to 92) | -2 | -1.20 (-1.22 to -1.17) | 87.1 (73.0 to 122.6) | 99.2 (45.6 to 182.0) |
+| serych--pico-habakuk | 9 | 145 (144 to 145) / 145 | 143 (143 to 144) / 144 | 0 (0 to 1) | 1 (0 to 1) | 1 / 3 / 5 | 0 | 0 | 64 (57 to 64) | 52 (52 to 60) | -4 (-10 to 3) | 2.19 (-5.60 to 3.18) | 48.5 (32.6 to 61.5) | 50.1 (15.1 to 77.7) |

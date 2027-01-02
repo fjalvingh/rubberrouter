@@ -1,0 +1,7 @@
+board,commit,date,seconds,unconnected,copper_errors,errors,vias,length_mm,designer_vias,designer_length_mm,failed
+controlpaths--cp-som-one,ee06338,2027-01-02,712.1,22,0,,340,3254,250,1754,
+nanographs--scan-gen-glasgow-testing--glasgow,ee06338,2027-01-02,1111.7,62,0,footprint_type_mismatch:4 items_not_allowed:17,335,6087,416,4437,
+maillouski--model-2-io-board-for-m2m3,ee06338,2027-01-02,1514.5,21,0,,176,10478,328,10069,
+abourdim--4wd-camera-robot,ee06338,2027-01-02,2313.2,9,0,courtyards_overlap:2,153,11593,558,6445,
+abdulajadi1--fpga-board,ee06338,2027-01-02,3401.1,68,0,hole_to_hole:4 solder_mask_bridge:113 starved_thermal:1,925,15062,1402,12544,
+nihcoc--perir,ee06338,2027-01-02,3637.1,43,0,,657,8057,1786,5578,
