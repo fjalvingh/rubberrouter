@@ -267,6 +267,20 @@ without that correction, the default since 2026-12-23, they go stale on its boar
 off and requires the same decisions; switch it on in a test of any new pass
 of that kind.
 
+### Mutation runs
+
+A mutant is one small change of the code (`<` to `<=`, a sign, a call left out); the suite is run against it, and one
+that survives shows code no test holds. They are for work on the tests, not for every change of the code.
+
+`tools/mutation.sh OUTDIR` runs the whole code (about twelve hours on the laptop); one class:
+`./gradlew --no-daemon mutation -Ptargets='to.etc.rr.plan.Planes,to.etc.rr.plan.Planes$*' -Pthreads=4 -Pout=runs/mutation/planes`.
+
+**Test work on a class with mutation runs is finished** (the user, 2027-01-02) when each mutant still not caught is
+written down in the work's journal entry with its reason: nothing to see (`<` for `<=` on a distance), not worth a test
+(debug output, a figure of a report, wording, the screen, an experiment), or left, and why. No percentage is asked for:
+what can be caught at all differs from code to code, and a percentage is met by the easy ones. The share caught is
+written down too, as information.
+
 ## 4. Reproducible routing
 
 The rules that make the same input give the same routing:
