@@ -1413,6 +1413,55 @@ class IoTest {
   }
 
   /**
+   * T123: to KiCad a net tie's copper has no net, so the hole of every via keeps the hole clearance from it, a via of a
+   * tied net too, and from the part of it that lies inside its pads (which the router cuts out of the copper it keeps
+   * traces off). The whole of it is an area vias stay out of, grown so that the hole is the hole clearance off.
+   */
+  @Test
+  void theHoleOfAViaKeepsTheHoleClearanceFromAllOfANetTie() throws Exception {
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "R_0805" (layer "F.Cu") (at 5 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (net_tie_pad_groups "1, 2")
+            (fp_poly (pts (xy -0.9 -0.1) (xy 0.9 -0.1) (xy 0.9 0.1) (xy -0.9 0.1)) (stroke (width 0)) (fill yes) (layer "F.Cu")))
+          (footprint "Jumper_NC" (layer "F.Cu") (at 9 5)
+            (property "Reference" "JP1" (at 0 0 0) (layer "F.SilkS"))
+            (fp_poly (pts (xy -0.4 -0.5) (xy 0.4 -0.5) (xy 0.4 0.5) (xy -0.4 0.5)) (stroke (width 0.1)) (fill yes) (layer "F.Cu")))
+        )
+        """;
+    Files.writeString(
+        tmp.resolve("tiehole.kicad_pro"),
+        "{\"board\": {\"design_settings\": {\"rules\": {\"min_hole_clearance\": 0.25}}}}",
+        StandardCharsets.UTF_8);
+    Design design = withBoard("tiehole", pcb);
+    Board board = design.board;
+    assertEquals(0.25, board.rules.holeClearance, 1e-9);
+    assertEquals(1, board.viaOffPads.size(), design.kicad); // (the tie's; the jumper's bridge is no tie)
+    double grow = 0.25 - (board.rules.viaDiameter - board.rules.viaDrill) / 2.0;
+    org.locationtech.jts.geom.Envelope e = board.viaOffPads.get(0).getEnvelopeInternal();
+    assertEquals(1.8 + 2 * grow, e.getWidth(), 1e-6);
+    assertEquals(0.2 + 2 * grow, e.getHeight(), 1e-6);
+    assertEquals(5.0, e.centre().x, 1e-9);
+    assertEquals(-5.0, e.centre().y, 1e-9);
+    // (the part inside the tie's pads is in it, though cut out of the copper)
+    boolean inPad = false;
+    for (Pad p : board.pads) {
+      if (p.name.startsWith("R1-")) {
+        Geometry in = Geo.intersection(p.shape, Geo.polygon(List.of(new double[] {4.1, -5.1}, new double[] {5.9, -5.1}, new double[] {5.9, -4.9}, new double[] {4.1, -4.9})));
+        assertTrue(in.getArea() > 1e-6, p.name);
+        assertTrue(board.viaOffPads.get(0).buffer(1e-9).contains(in), p.name);
+        inPad = true;
+      }
+    }
+    assertTrue(inPad);
+    // (a via's copper that stays out of the area has its hole the hole clearance from the tie)
+    assertEquals(board.noViaAreas().size(), board.viaKeepouts.size() + 1);
+  }
+
+  /**
    * The DSN's keepout, a square of 2 mm on F.Cu, is left out where a rule area of that shape on that layer
    * lets traces through, and only then (review 3, C18): not for an area on another layer, not for one of
    * another shape in the same box, and not where an area that keeps traces out has the same outline.

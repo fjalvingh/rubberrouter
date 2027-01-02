@@ -260,6 +260,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.roundPads` | on | default | [pads](pads/index.md#we-roundpads) |
 | `we.severity` | on | default | [pads](pads/index.md#we-severity) |
 | `we.tieDeclared` | on | default | [pads](pads/index.md#we-tiedeclared) |
+| `we.tieHoles` | on | default | [pads](pads/index.md#we-tieholes) |
 | `we.slotBare` | on | default | [pads](pads/index.md#we-slotbare) |
 | `we.stageTimes` | off | tool | [tools](tools/index.md#we-stagetimes) |
 | `we.stopAt` | off | tool | [tools](tools/index.md#we-stopat) |

@@ -196,6 +196,25 @@ public final class Kicad {
    */
   public static final boolean TIE_DECLARED = !"false".equals(System.getProperty("we.tieDeclared"));
 
+  /**
+   * T123, on ({@code -Dwe.tieHoles=false} off): the hole of a via keeps the board's hole clearance from the copper of a
+   * net tie, whatever the via's net. To KiCad that copper has no net, so the hole of a via of a tied net is held to it
+   * as any other is, while the via's copper may touch it. The router cuts the tie's pads out of its copper, and where
+   * a tie reaches into a large pad of one of its nets (a sense line tied to the pad of a shunt) a via of that net inside
+   * the pad stood against copper the router no longer had: mp2-esc, a ground via 0.2 mm from the tie where 0.25 is asked.
+   * Not where the project has the hole clearance ignored (the board's hole clearance is 0 then).
+   */
+  static final boolean TIE_HOLES = !"false".equals(System.getProperty("we.tieHoles"));
+
+  /** The narrowest ring of the board's vias, the default's and every class's. */
+  private static double narrowestRing(Rules rules) {
+    double ring = (rules.viaDiameter - rules.viaDrill) / 2.0;
+    for (double[] v : rules.netVia.values()) {
+      ring = Math.min(ring, (v[0] - v[1]) / 2.0);
+    }
+    return ring;
+  }
+
   public record Copper(Geometry shape, String layer, String what, boolean tie) {
     public Copper(Geometry shape, String layer, String what) {
       this(shape, layer, what, false);
@@ -2036,6 +2055,15 @@ public final class Kicad {
         nets.add(p.netId);
       }
       boolean tie = nets.size() > 1 && (cu.tie() || !TIE_DECLARED);
+      if (tie && TIE_HOLES && board.rules.holeClearance > 0.0) {
+        // (the whole of it, the part inside its pads too: grown so that a via whose copper stays out has its hole
+        // the hole clearance off, as for the pads a rule keeps vias off)
+        double grow = board.rules.holeClearance - narrowestRing(board.rules);
+        Geometry off = Math.abs(grow) < 1e-9 ? shape : Geo.buffer(shape, grow);
+        if (!off.isEmpty()) {
+          board.viaOffPads.add(off);
+        }
+      }
       if (tie) {
         List<Geometry> ts = new ArrayList<>();
         for (Pad p : touched) {
@@ -2516,11 +2544,7 @@ public final class Kicad {
   private static int viasOffPads(Design design, Locals l, Dru.Rule r, Locals.Cond cond) {
     Board board = design.board;
     Rules rules = board.rules;
-    double ring = (rules.viaDiameter - rules.viaDrill) / 2.0;
-    for (double[] v : rules.netVia.values()) {
-      ring = Math.min(ring, (v[0] - v[1]) / 2.0);
-    }
-    double grow = r.constraints().get(HOLE_PHYSICAL).min() - ring;
+    double grow = r.constraints().get(HOLE_PHYSICAL).min() - narrowestRing(rules);
     boolean smd = r.condition().matches("(?s).*Pad_Type\\s*==\\s*'SMD'.*");
     boolean holed = r.condition().matches("(?s).*Pad_Type\\s*==\\s*'Through-hole'.*");
     int n = 0;

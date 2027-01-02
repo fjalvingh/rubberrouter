@@ -75,7 +75,8 @@ public final class Board {
    * Pads no via may stand on or against, a via of the pad's own net neither: a custom rule asks a distance between a
    * via's hole and a pad whatever their nets (KiCad's {@code physical_hole_clearance}). Each is the pad grown so that a
    * via whose copper stays out of it has its hole that far off; kept as {@link #viaKeepouts} are, and not dropped with
-   * the keepout areas.
+   * the keepout areas. Also the copper of a net tie, which to KiCad has no net: the hole clearance holds between it and
+   * the hole of any via ({@code we.tieHoles}).
    */
   public List<Geometry> viaOffPads = new ArrayList<>();
 
