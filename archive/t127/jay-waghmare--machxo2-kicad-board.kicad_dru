@@ -1,0 +1,6 @@
+(version 1)
+
+(rule "as the designer did under U6"
+  (condition "A.intersectsCourtyard('U6') || A.memberOfFootprint('U6')")
+  (constraint track_width (min 0.082mm) (opt 0.082mm))
+  (constraint clearance (min 0.072mm)))
