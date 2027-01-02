@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.pairs.branches`](../routing/index.md#we-pairs-branches) | on | candidate | `=false`: of a pair laid first only the pair itself stays as laid; the other joins of its pads at a part with more of them are routed with the rest of the board. |
 | [`we.pairs.leaveWide.loose`](../routing/index.md#we-pairs-leavewide-loose) | on | default | The pairs are laid again for a pad they shut in also on a board where another pair is routed as two loose nets. |
 | [`we.pairs.leaveWays.slack`](../routing/index.md#we-pairs-leaveways-slack) | 10.0 | knob | Laying the pairs again to free a pad may not make a pair more than this many mm longer, nor take it out of its length limit. |
 | [`we.tieHoles`](../pads/index.md#we-tieholes) | on | default | The hole of a via keeps the hole clearance from all of a net tie's copper, the part inside its pads too, whatever the via's net. |

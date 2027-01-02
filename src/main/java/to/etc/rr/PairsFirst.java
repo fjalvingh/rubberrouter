@@ -184,7 +184,11 @@ public final class PairsFirst {
         why.put(p.name(), failedNote(p, first, padNames, reportOf.get(p.name())));
       }
     }
-    Copper laid = Copper.of(first, keptOf);
+    Copper laid = held(board, first, keptOf);
+    if (!BRANCHES) {
+      int left = Copper.of(first, keptOf).wires().size() - laid.wires().size();
+      necked += "; " + left + " traces of branches left to the rest";
+    }
     Stage1 one =
         new Stage1(
             laid, first.pairLaid, first.pairs, first.stats.paired, necked, why, crossed(board, others, laid, price), firstSeconds,
@@ -390,7 +394,11 @@ public final class PairsFirst {
       Pairs.Report one = firstReport.get(r.pair().name());
       PairNets.Laid l = was.pairLaid().get(r.pair().name());
       if (one != null && l != null && l.outcome() == PairNets.Outcome.LAID) {
-        reports.add(one.withHow(one.how() + ", laid alone first and kept"));
+        int left = BRANCHES ? 0 : leftToJoin(rest, r.pair().p()) + leftToJoin(rest, r.pair().n());
+        reports.add(
+            left == 0
+                ? one.withHow(one.how() + ", laid alone first and kept")
+                : Pairs.again(board, r, out).withHow(one.how() + ", laid alone first and kept, " + left + (left == 1 ? " branch" : " branches") + " routed with the rest"));
       } else if (one != null && l != null && l.outcome() == PairNets.Outcome.SHORT) {
         reports.add(r.withHow("routed as two loose nets, a warning: " + reason(one)));
       } else if (one != null && l != null) {
@@ -406,8 +414,9 @@ public final class PairsFirst {
     out.pairsShort = List.copyOf(warned);
     int counted = 0;
     for (Pair p : laid) {
-      counted += Math.max(0, padNames.getOrDefault(p.p(), List.of()).size() - 1);
-      counted += Math.max(0, padNames.getOrDefault(p.n(), List.of()).size() - 1);
+      for (int net : new int[] {p.p(), p.n()}) {
+        counted += Math.max(0, padNames.getOrDefault(net, List.of()).size() - 1) - (BRANCHES ? 0 : leftToJoin(rest, net));
+      }
     }
     out.stats.connections += counted;
     out.stats.routed += counted;
@@ -1716,7 +1725,7 @@ public final class PairsFirst {
     }
     Board with = ready.shallowCopy();
     with.obstacles = new ArrayList<>(ready.obstacles);
-    with.obstacles.addAll(Copper.of(r, nets).obstacles(board.rules));
+    with.obstacles.addAll(held(board, r, nets).obstacles(board.rules));
     return new Board[] {ready, with};
   }
 
@@ -1868,6 +1877,156 @@ public final class PairsFirst {
   private static String ends(Pair p, Map<Integer, List<String>> padNames) {
     return "P " + String.join(", ", padNames.getOrDefault(p.p(), List.of()))
         + "; N " + String.join(", ", padNames.getOrDefault(p.n(), List.of()));
+  }
+
+  /**
+   * T68, a trial ({@code -Dwe.pairs.branches=false}): of a laid pair's two nets only the pair itself is kept, with the
+   * shortest way from each port to a pad. The other joins of its pads at a port (a USB-C socket's second row, a protection
+   * part's four pins) are plain traces of one net, laid in stage 1 before any other net has a trace there: kept, they shut in
+   * the pads they go round (kawa: F1-1 and U3-5). Left out they are routed in stage 2 with the rest.
+   */
+  static boolean BRANCHES = !"false".equals(System.getProperty("we.pairs.branches")); // (not final: a test sets it)
+
+  /** The copper of {@code nets} in {@code r} that the rest of the run is routed round. */
+  private static Copper held(Board board, RoutingResult r, Set<Integer> nets) {
+    Copper all = Copper.of(r, nets);
+    return BRANCHES ? all : withoutBranches(board, r, all);
+  }
+
+  /** How many joins of net {@code net} the copper on {@code board} leaves to be made. */
+  private static int leftToJoin(Board board, int net) {
+    List<Obstacle> copper = new ArrayList<>();
+    for (Obstacle o : board.obstacles) {
+      if (o.wired && o.netId == net) {
+        copper.add(o);
+      }
+    }
+    return Math.max(0, new HashSet<>(to.etc.rr.plan.Context.keptGroups(board, net, copper).values()).size() - 1);
+  }
+
+  /** A trace, via or pad of one net: where it is, and what going through it costs. */
+  private record Bit(Geometry shape, Set<Integer> layers, double length, int wire, Pad via, boolean pad, boolean body) {
+    boolean meets(Bit o) {
+      if (layers != null && o.layers != null && java.util.Collections.disjoint(layers, o.layers)) {
+        return false;
+      }
+      return shape.distance(o.shape) < 1e-6;
+    }
+  }
+
+  /** {@code all} without the branches of its nets' ends ({@link #BRANCHES}). */
+  private static Copper withoutBranches(Board board, RoutingResult r, Copper all) {
+    Set<Integer> leadNets = new HashSet<>();
+    for (PairNets.Laid l : r.pairLaid.values()) {
+      leadNets.addAll(l.leads());
+    }
+    Map<Integer, List<Bit>> of = new TreeMap<>();
+    for (int w : all.wires()) {
+      int net = r.wireNet.get(w);
+      int layer = r.wireLayer.getOrDefault(w, 0);
+      List<Geometry> parts = new ArrayList<>();
+      for (Run run : runs(r, r.board.rules, w)) {
+        for (Obstacle o : Copper.trace(run, net, layer)) {
+          parts.add(o.shape);
+        }
+      }
+      if (!parts.isEmpty()) {
+        boolean lead = leadNets.contains(r.widthNet.getOrDefault(w, net));
+        of.computeIfAbsent(net, k -> new ArrayList<>())
+            .add(new Bit(Geo.F.buildGeometry(parts).union(), Set.of(layer), Geo.line(r.polylines.get(w)).getLength(), w, null, false, !lead));
+      }
+    }
+    Set<Integer> wires = new HashSet<>();
+    List<Pad> vias = new ArrayList<>();
+    for (var e : of.entrySet()) {
+      List<Bit> bits = e.getValue();
+      List<Bit> body = new ArrayList<>(bits.stream().filter(Bit::body).toList());
+      for (Pad v : all.vias()) {
+        if (v.netId == e.getKey()) {
+          Bit b = new Bit(v.shape, v.layers, 0.0, -1, v, false, false);
+          boolean its = body.stream().anyMatch(x -> x.wire() >= 0 && x.meets(b));
+          Bit as = new Bit(v.shape, v.layers, 0.0, -1, v, false, its);
+          bits.add(as);
+          if (its) {
+            body.add(as);
+          }
+        }
+      }
+      for (Pad p : board.pads) {
+        if (p.netId == e.getKey()) {
+          bits.add(new Bit(p.shape, p.layers, 0.0, -1, null, true, false));
+        }
+      }
+      Set<Bit> keep = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+      keep.addAll(body);
+      Set<Bit> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+      for (Bit from : bits) {
+        if (from.body() || from.pad() || seen.contains(from)) {
+          continue;
+        }
+        List<Bit> group = new ArrayList<>(List.of(from)); // (the leads that hang together without the pair and the pads)
+        seen.add(from);
+        for (int i = 0; i < group.size(); i++) {
+          for (Bit b : bits) {
+            if (!b.body() && !b.pad() && !seen.contains(b) && b.meets(group.get(i))) {
+              seen.add(b);
+              group.add(b);
+            }
+          }
+        }
+        keep.addAll(toNearestPad(group, body, bits.stream().filter(Bit::pad).toList()));
+      }
+      for (Bit b : keep) {
+        if (b.wire() >= 0) {
+          wires.add(b.wire());
+        }
+      }
+      for (Pad v : all.vias()) {
+        if (v.netId == e.getKey() && keep.stream().anyMatch(b -> b.via() == v)) {
+          vias.add(v);
+        }
+      }
+    }
+    return new Copper(r, all.wires().stream().filter(wires::contains).toList(), vias, null);
+  }
+
+  /** Of the leads {@code group}: the shortest way from {@code body} to one of {@code pads}; none where the pair is not met or no pad is. */
+  private static List<Bit> toNearestPad(List<Bit> group, List<Bit> body, List<Bit> pads) {
+    int n = group.size();
+    double[] cost = new double[n];
+    int[] before = new int[n];
+    boolean[] done = new boolean[n];
+    for (int i = 0; i < n; i++) {
+      Bit b = group.get(i);
+      cost[i] = body.stream().anyMatch(b::meets) ? b.length() : Double.POSITIVE_INFINITY;
+      before[i] = -1;
+    }
+    while (true) {
+      int best = -1;
+      for (int i = 0; i < n; i++) {
+        if (!done[i] && cost[i] < Double.POSITIVE_INFINITY && (best < 0 || cost[i] < cost[best])) {
+          best = i;
+        }
+      }
+      if (best < 0) {
+        return List.of();
+      }
+      done[best] = true;
+      Bit at = group.get(best);
+      if (pads.stream().anyMatch(at::meets)) {
+        List<Bit> out = new ArrayList<>();
+        for (int i = best; i >= 0; i = before[i]) {
+          out.add(group.get(i));
+        }
+        return out;
+      }
+      for (int i = 0; i < n; i++) {
+        if (!done[i] && group.get(i).meets(at) && cost[best] + group.get(i).length() < cost[i]) {
+          cost[i] = cost[best] + group.get(i).length();
+          before[i] = best;
+        }
+      }
+    }
   }
 
   /** Which pair, where its ends are, why it was not laid, and where its routing stayed open. */

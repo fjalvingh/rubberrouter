@@ -161,6 +161,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.loose` | off | knob | [routing](routing/index.md#we-pairs-loose) |
 | `we.pairs.short` | 5 | default | [routing](routing/index.md#we-pairs-short) |
 | `we.pairs.alone` | on | candidate | [routing](routing/index.md#we-pairs-alone) |
+| `we.pairs.branches` | on | candidate | [routing](routing/index.md#we-pairs-branches) |
 | `we.pairs.stop` | on | candidate | [routing](routing/index.md#we-pairs-stop) |
 | `we.pairs.only` | off | tool | [routing](routing/index.md#we-pairs-only) |
 | `we.pairs.others` | 10 | default | [routing](routing/index.md#we-pairs-others) |
