@@ -25,9 +25,9 @@ Each is judged by runs on the old boards and the new.
 ### T127. The fast boards with the most open: ends with no way out at all
 
 - **What:** half of the 349 connections open on the small boards under 120 s were on five boards their designers routed whole: flashkeeper--fpga 53 and --fpga-notab 37, ttdbv3-fpga-ice40up5k 36, meerya-dev 28, machxo2-kicad-board 20.
-- **Now:** in `main` (2027-01-02): `we.viaInPad=all` (a via on every small pad, where the board's owner asks for it) takes the flashkeepers to 15 and 10; a rule with the designer's sizes under U6 takes machxo2 to 1; `--via` mended (the session had the DSN's via size).
-- **Next:** in the collection: `-Dwe.viaInPad=all` for the two flashkeepers, machxo2's `.kicad_dru` (`archive/t127`) beside its board. Then meerya: its small vias at IC1 alone (a via on a ball takes the default size, whatever its net's class): 1 open with them on the whole board, which is looser than its designer's. Then `all` on the boards whose designers put many vias on small pads (cp-som-one, qssc, sunsprouthub). ttdbv3 is T119's and T83's.
-- **See:** journal, 2027-01-02, 15:50; `archive/t127`.
+- **Now:** three of the five, 110 open to 26, by settings that stand in the collection (`we.viaInPad=all` for the flashkeepers, and for cp-som-one; machxo2's rule file). meerya waits for the next point. ttdbv3 is T83's. The designers' smaller vias were tried on 22 boards: no cause they share.
+- **Next, asked of the user:** a via size for a place, from a custom rule (`via_diameter` and `hole_size` with a condition, which the router takes as one value for the whole board). Five boards have a small via under one fine part: meerya 28 to 1, glasgow 62 to 27, airgrep 22 to 6, aems 23 to 9, linux-sbc 26 to 20, each with the small via on the whole board, so at most that.
+- **See:** journal, 2027-01-02, 15:50 and 16:55; `archive/t127`.
 
 ### T72. The time of a mainboard run, held under its limit
 
