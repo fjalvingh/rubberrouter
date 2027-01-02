@@ -71,23 +71,41 @@ public final class InPad {
   /** TRIAL T127 ({@code -Dwe.x.onPads=array,balls,all,plane}), with {@link #VIA_IN_PAD} true. */
   static final Set<String> X = VIA_IN_PAD.equals("true") ? Set.of(System.getProperty("we.x.onPads", "none").split(",")) : Set.of();
 
+  /** TRIAL: the board with the vias on pads, those of routed nets and those down to planes. */
+  public record First(Board board, List<Dogbone.Bone> routed, List<Dogbone.Bone> plane, String said) {}
+
   /** TRIAL: the vias on pads before any way out is laid. */
-  public static Dogbone.Result first(Board board) {
-    java.util.function.Predicate<Pad> every = null;
-    if (X.contains("all")) {
-      every = p -> true;
-    } else if (X.contains("array") || X.contains("balls")) {
-      java.util.Set<Integer> ids = new java.util.HashSet<>();
-      for (Dogbone.Field f : Dogbone.fields(board)) {
-        for (int k = 0; k < f.balls().size(); k++) {
-          if (X.contains("balls") || f.ring(k) >= 2) {
-            ids.add(f.balls().get(k).padId);
-          }
+  public static First first(Board board) {
+    java.util.Set<Integer> balls = new java.util.HashSet<>();
+    for (Dogbone.Field f : Dogbone.fields(board)) {
+      for (int k = 0; k < f.balls().size(); k++) {
+        if (!X.contains("array") || f.ring(k) >= 2) {
+          balls.add(f.balls().get(k).padId);
         }
       }
-      every = p -> ids.contains(p.padId);
     }
-    return every == null ? new Dogbone.Result(board, List.of(), "") : scan(board, true, every).result();
+    List<Dogbone.Bone> routed = new ArrayList<>();
+    List<Dogbone.Bone> plane = new ArrayList<>();
+    List<String> said = new ArrayList<>();
+    if (X.contains("all") || X.contains("balls") || X.contains("array")) {
+      Dogbone.Result r = scan(board, true, p -> balls.contains(p.padId)).result();
+      board = r.board();
+      routed.addAll(r.bones());
+      said.add(r.said());
+    }
+    if (X.contains("plane")) {
+      Dogbone.Result r = Fanout.onPads(board);
+      board = r.board();
+      plane.addAll(r.bones());
+    }
+    if (X.contains("all")) {
+      Dogbone.Result r = scan(board, true, p -> !balls.contains(p.padId)).result();
+      board = r.board();
+      routed.addAll(r.bones());
+      said.add(r.said());
+    }
+    said.removeIf(String::isEmpty);
+    return new First(board, routed, plane, String.join("; ", said));
   }
 
   /** What {@link #scan} gives: the board with its vias, and the small pads only a via on the pad itself would join. */
@@ -187,17 +205,19 @@ public final class InPad {
       }
       wants.add(p);
     }
+    Map<Integer, Integer> ring = null;
     if (every != null) {
       wants.clear();
       smalls.removeIf(p -> !every.test(p));
       // (the arrays' balls first, the inner rings before the outer)
-      Map<Integer, Integer> ring = new HashMap<>();
+      ring = new HashMap<>();
       for (Dogbone.Field f : Dogbone.fields(board)) {
         for (int k = 0; k < f.balls().size(); k++) {
           ring.put(f.balls().get(k).padId, f.ring(k));
         }
       }
-      smalls.sort(Comparator.comparingInt((Pad p) -> -ring.getOrDefault(p.padId, 0)));
+      final Map<Integer, Integer> ringF = ring;
+      smalls.sort(Comparator.comparingInt((Pad p) -> -ringF.getOrDefault(p.padId, 0)));
     }
     if (wants.isEmpty() && smalls.isEmpty()) {
       return new Found(new Dogbone.Result(board, List.of(), ""), List.of());
@@ -320,6 +340,26 @@ public final class InPad {
         if (covered || (every == null && (open(board, want, layer, trees.get(layer)) || !pocket(board, want, layer, true, true)))) {
           continue;
         }
+        if (every != null && !ring.containsKey(want.padId) && X.contains("need")) {
+          boolean has = false;
+          for (Pad d : done) {
+            has |= d.netId == net;
+          }
+          if (has) {
+            Board now = board.shallowCopy();
+            now.pads = pads;
+            if (open(now, want, layer) || !pocket(now, want, layer, false, false)) {
+              continue;
+            }
+          }
+        }
+        if (every != null && !ring.containsKey(want.padId) && X.contains("shut")) {
+          Board now = board.shallowCopy();
+          now.pads = pads;
+          if (open(now, want, layer) || !pocket(now, want, layer, false, false)) {
+            continue;
+          }
+        }
         double[] at = null;
         for (double[] q : spots(want, r, every != null)) {
           if (Room.in(inside, Geo.point(q[0], q[1])) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
@@ -376,26 +416,28 @@ public final class InPad {
     return new Found(new Dogbone.Result(out, bones, String.join("; ", lines)), need);
   }
 
-  /** Where on a small pad its via may stand: its middle, and along a pad longer than the via the places it does not stick out of more there. */
-  static List<double[]> spots(Pad pad, double r, boolean along) {
-    List<double[]> out = new ArrayList<>();
+  /** mm: the steps in which a place for a via is looked for on a small pad. */
+  static final double STEP = 0.025;
+
+  /** Where on a small pad its via may stand, its middle first and then ever farther from it: every place with the via's centre on the pad ({@code over}), or its middle alone. */
+  static List<double[]> spots(Pad pad, double r, boolean over) {
     double[] c = pad.centre();
-    out.add(c);
-    if (!along) {
-      return out;
-    }
-    org.locationtech.jts.geom.Coordinate[] q = org.locationtech.jts.algorithm.MinimumDiameter.getMinimumRectangle(pad.shape).getCoordinates();
-    double a = q[0].distance(q[1]);
-    double b = q[1].distance(q[2]);
-    org.locationtech.jts.geom.Coordinate f = a >= b ? q[0] : q[1];
-    org.locationtech.jts.geom.Coordinate t = a >= b ? q[1] : q[2];
-    double len = Math.max(a, b);
-    double most = len / 2.0 - Math.max(r, Math.min(a, b) / 2.0);
-    for (double d = 0.025; d <= most + 1e-9; d += 0.025) {
-      for (int s = -1; s <= 1; s += 2) {
-        out.add(new double[] {c[0] + s * d * (t.x - f.x) / len, c[1] + s * d * (t.y - f.y) / len});
+    List<double[]> out = new ArrayList<>();
+    if (over) {
+      double[] b = Geo.bounds(pad.shape);
+      int nx = (int) Math.floor((b[2] - b[0]) / 2.0 / STEP);
+      int ny = (int) Math.floor((b[3] - b[1]) / 2.0 / STEP);
+      for (int i = -nx; i <= nx; i++) {
+        for (int j = -ny; j <= ny; j++) {
+          double[] q = {c[0] + i * STEP, c[1] + j * STEP};
+          if ((i != 0 || j != 0) && pad.shape.covers(Geo.point(q[0], q[1]))) {
+            out.add(q);
+          }
+        }
       }
+      out.sort(Comparator.comparingDouble((double[] q) -> Math.rint(1e6 * Math.hypot(q[0] - c[0], q[1] - c[1]))).thenComparingDouble(q -> q[0]).thenComparingDouble(q -> q[1]));
     }
+    out.add(0, c);
     return out;
   }
 
@@ -464,6 +506,21 @@ public final class InPad {
       }
     }
     return false;
+  }
+
+  /** TRIAL: {@link #open(Board, Pad, int, org.locationtech.jts.index.strtree.STRtree)} with the router's own copper in the way too. */
+  static boolean open(Board board, Pad pad, int layer) {
+    org.locationtech.jts.index.strtree.STRtree t = new org.locationtech.jts.index.strtree.STRtree();
+    for (Pad q : board.pads) {
+      if (q.on(layer)) {
+        if (q.boneOf >= 0) {
+          q = q.copy();
+          q.boneOf = -1;
+        }
+        t.insert(q.shape.getEnvelopeInternal(), q);
+      }
+    }
+    return open(board, pad, layer, t);
   }
 
   /** Whether {@code pad} lies in the middle of its part: its centre inside the box of the part's other pads. */

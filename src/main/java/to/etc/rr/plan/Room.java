@@ -343,6 +343,28 @@ final class Room {
     return all;
   }
 
+  /** A circle or an oval drawn as a polygon round it: the ends of its middle line and its half width; null for any other shape. */
+  static double[] oval(Geometry shape) {
+    if (!(shape instanceof Polygon p) || p.getNumPoints() < 13 || p.getNumInteriorRing() > 0) {
+      return null;
+    }
+    Coordinate[] q = org.locationtech.jts.algorithm.MinimumDiameter.getMinimumRectangle(p).getCoordinates();
+    double a = q[0].distance(q[1]);
+    double b = q[1].distance(q[2]);
+    double w = Math.min(a, b);
+    double l = Math.max(a, b);
+    double area = w * (l - w) + Math.PI * w * w / 4.0;
+    if (!(Math.abs(p.getArea() - area) < 0.02 * Math.PI * w * w / 4.0)) {
+      return null;
+    }
+    Coordinate f = a >= b ? q[0] : q[1];
+    Coordinate t = a >= b ? q[1] : q[2];
+    Coordinate c = p.getEnvelopeInternal().centre();
+    double ux = (t.x - f.x) / l * (l - w) / 2.0;
+    double uy = (t.y - f.y) / l * (l - w) / 2.0;
+    return new double[] {c.x - ux, c.y - uy, c.x + ux, c.y + uy, w / 2.0};
+  }
+
   /** mm: how much nearer than its rule KiCad lets two items stand. */
   static final double KICAD = 0.0005;
 
@@ -368,15 +390,9 @@ final class Room {
           continue;
         }
         double d = pt.distance(th.shape());
-        if (th.shape() instanceof Polygon p) {
-          double in = Geo.point(c.x, c.y).distance(p.getExteriorRing());
-          double far = 0.0;
-          for (Coordinate q : p.getExteriorRing().getCoordinates()) {
-            far = Math.max(far, q.distance(c));
-          }
-          if (far < in * 1.025) { // (round: its polygon is drawn outside the circle)
-            d = Math.hypot(c.x - at[0], c.y - at[1]) - in;
-          }
+        double[] oval = oval(th.shape());
+        if (oval != null) { // (its polygon is drawn outside its round ends)
+          d = Math.max(d, new org.locationtech.jts.geom.LineSegment(oval[0], oval[1], oval[2], oval[3]).distance(new Coordinate(at[0], at[1])) - oval[4]);
         }
         double asked = local ? fromHere(mine, th, true, net) : Math.max(Math.max(rules.clearance(net), rules.viaClearance(net) + rules.margin), th.asks());
         if (d - r < asked - rules.margin - KICAD) {

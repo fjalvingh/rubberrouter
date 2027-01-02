@@ -562,7 +562,7 @@ public final class Fanout {
         continue;
       }
       double[] onIt = null;
-      if (onPads.equals("true") && InPad.X.contains("plane") && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
+      if ((onPads.equals("only") || (onPads.equals("true") && InPad.X.contains("plane"))) && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
         for (double[] q : InPad.spots(pad, r, true)) {
           Point pt = Geo.point(q[0], q[1]);
           if (onIt == null && Room.in(insideVia, pt) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
@@ -571,8 +571,18 @@ public final class Fanout {
           }
         }
       }
-      if (InPad.X.contains("say")) {
-        System.out.println("X plane pad " + pad.name + (onIt != null ? " via on it" : " no via on it: in=" + Room.in(insideVia, Geo.point(pad.centre()[0], pad.centre()[1])) + " planes=" + mine.size()));
+      if (InPad.X.contains("say") && onPads.equals("only") && onIt == null) {
+        for (double[] q : InPad.spots(pad, r, true)) {
+          Point pt = Geo.point(q[0], q[1]);
+          StringBuilder t = new StringBuilder(String.format(java.util.Locale.ROOT, "X plane %s (%.3f, %.3f) in=%s plane=%s", pad.name, q[0], q[1], Room.in(insideVia, pt), mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt))));
+          for (Room.Thing th : room.refusersAt(q, r, pad.netId)) {
+            t.append(" | " + th.blocker().name() + " " + th.net() + String.format(java.util.Locale.ROOT, " %.4f", th.shape().distance(pt) - r));
+          }
+          System.out.println(t);
+        }
+      }
+      if (onIt == null && onPads.equals("only")) {
+        continue;
       }
       double[] spot = onIt != null ? onIt : spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
       if (spot == null && !sites.isEmpty()) {
@@ -902,7 +912,22 @@ public final class Fanout {
     for (int i = 0; i < board.layers.size(); i++) {
       anchors.add(Exits.anchors(board, i));
     }
-    Result f = fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip);
+    return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip), why);
+  }
+
+  /** TRIAL T127: {@link #before} for the small pads alone that get their via on themselves, or share one that stands beside them. */
+  static Dogbone.Result onPads(Board board) {
+    if (board.pours.isEmpty()) {
+      return new Dogbone.Result(board, List.of(), "");
+    }
+    List<Map<Integer, double[]>> anchors = new ArrayList<>();
+    for (int i = 0; i < board.layers.size(); i++) {
+      anchors.add(Exits.anchors(board, i));
+    }
+    return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of(), null, "only"), null);
+  }
+
+  private static Dogbone.Result put(Board board, Result f, List<Diagnosis.Open> why) {
     if (why != null) {
       why.addAll(f.why());
     }
