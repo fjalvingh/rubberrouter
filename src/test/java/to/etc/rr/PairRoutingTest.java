@@ -1506,6 +1506,21 @@ class PairRoutingTest {
   }
 
   /**
+   * T125: the pairs are laid again for a pad they shut in on a board where another pair is routed as two loose nets too
+   * (phaseloom's /RF and /Q, beside /I that walled U4 in), but not where a pair is missing.
+   */
+  @Test
+  void aPairRoutedAsTwoLooseNetsIsNotAMissingOne() {
+    PairNets.Laid laid = new PairNets.Laid(PairNets.Outcome.LAID, 1);
+    PairNets.Laid none = new PairNets.Laid(PairNets.Outcome.NOT_A_PAIR, -1);
+    PairNets.Laid brief = new PairNets.Laid(PairNets.Outcome.SHORT, -1);
+    PairNets.Laid failed = new PairNets.Laid(PairNets.Outcome.FAILED, 2);
+    assertTrue(PairsFirst.roomToGive(List.of(laid, laid)));
+    assertTrue(PairsFirst.roomToGive(List.of(laid, none, brief)));
+    assertFalse(PairsFirst.roomToGive(List.of(laid, none, failed)));
+  }
+
+  /**
    * T109: where a pair is lost to the place kept round a pad, the pad's connection is laid with the pairs instead: to the
    * nearest pad of its net that is not shut in itself; none for a pad of a plane net.
    */

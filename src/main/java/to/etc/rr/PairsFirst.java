@@ -762,8 +762,24 @@ public final class PairsFirst {
    */
   static boolean LEAVE_WIDE = !"false".equals(System.getProperty("we.pairs.leaveWide")); // (not final: a test sets it)
 
+  /**
+   * T125 (on; {@code -Dwe.pairs.leaveWide.loose=false} off): {@link #LEAVE_WIDE} also on a board where a pair is none to the router or too
+   * short to be one. Such a pair counted as missing, and then no pad but an array's ball was looked at: phaseloom's /I,
+   * laid all round U4, walled in the pins of /Q there, which is routed as two loose nets (2027-01-02).
+   */
+  static boolean WIDE_LOOSE = !"false".equals(System.getProperty("we.pairs.leaveWide.loose")); // (not final: a test sets it)
+
   /** The most rounds {@link #LEAVE_WAYS} lays the pairs again. */
   static final int LEAVE_ROUNDS = 6;
+
+  /**
+   * Whether the pairs may be laid again for a pad of {@link #LEAVE_WIDE}: with a pair missing there is no room to give (such a run
+   * ends after the pairs unless asked to go on). A pair that is none to the router, or too short to be one, is not missing
+   * ({@link #WIDE_LOOSE}): its two nets are routed after the pairs, like any other.
+   */
+  static boolean roomToGive(java.util.Collection<PairNets.Laid> laid) {
+    return laid.stream().allMatch(l -> WIDE_LOOSE ? l.outcome() != PairNets.Outcome.FAILED : l.outcome() == PairNets.Outcome.LAID);
+  }
 
   /**
    * After so many rounds in a row for a pad of {@link #LEAVE_WIDE} that come to nothing it is given up: a second often does it (the
@@ -783,8 +799,7 @@ public final class PairsFirst {
     long t0 = System.nanoTime();
     Options options = args.options != null ? args.options : new Options();
     RoutingResult best = first;
-    // (with a pair missing there is no room to give: such a run ends after the pairs unless asked to go on)
-    boolean wide = first.pairLaid.values().stream().allMatch(l -> l.outcome() == PairNets.Outcome.LAID);
+    boolean wide = roomToGive(first.pairLaid.values());
     List<WaysLeft.Way> shut = shutIn(board, first, options, pairNets, args, wide);
     if (shut.isEmpty()) {
       return new Necked(first, "");
