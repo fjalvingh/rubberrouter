@@ -316,6 +316,21 @@ final class Room {
   }
 
   /**
+   * {@link #clear} for a via that is not of its net's class's size (a ball's, which is the board's smallest): {@code own} is
+   * what this via asks beyond the clearance. Its class's larger ring would hide that its hole asks more.
+   */
+  boolean clearVia(Geometry disc, int net, int layer, double own) {
+    return refuser(disc, net, layer, rules.apart(net, own), true, own, null) == null;
+  }
+
+  /** What a via of {@code net}, {@code r} its radius, asks beyond the clearance: its class's, or the default's where it is of that size. */
+  private double ownOf(int net, double r) {
+    return Math.abs(2.0 * r - rules.viaDiameter(net)) > 1e-9 && Math.abs(2.0 * r - rules.viaDiameter) < 1e-9
+        ? rules.viaClearance
+        : rules.viaClearance(net);
+  }
+
+  /**
    * By how much the foreign copper on {@code layer} stands nearer to {@code shape} than a trace of {@code net} there
    * has to keep from it (the most of them; negative: all of it stands farther). Areas that keep out are not counted.
    */
@@ -327,7 +342,7 @@ final class Room {
       if (th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
         continue;
       }
-      double asked = local ? fromHere(mine, th, false, net) : Math.max(need, th.asks());
+      double asked = local ? fromHere(mine, th, 0.0) : Math.max(need, th.asks());
       most = Math.max(most, asked - shape.distance(th.shape()));
     }
     return most;
@@ -336,7 +351,7 @@ final class Room {
   /** Everything on {@code layer} that {@link #clear} fails by (empty: it is clear), for a diagnosis. */
   List<Thing> refusers(Geometry shape, int net, int layer, double need, boolean drilled) {
     List<Thing> all = new ArrayList<>();
-    refuser(shape, net, layer, need, drilled, all);
+    refuser(shape, net, layer, need, drilled, drilled ? rules.viaClearance(net) : 0.0, all);
     return all;
   }
 
@@ -377,10 +392,13 @@ final class Room {
     Geometry point = Geo.point(at[0], at[1]);
     Geometry disc = Pad.circlePolygon(at[0], at[1], r);
     double drill = rules.viaDrill(net);
-    double need = keepOf(net);
+    double own = ownOf(net, r);
+    double need = rules.apart(net, own);
     for (int layer = 0; layer < nlayers; layer++) {
       Locals.Side mine = local ? Rules.side(net, Locals.VIA, layer, rules.maskOf(disc, layer)) : null;
-      for (Thing th : refusers(disc, net, layer, need, true)) { // (what the stricter test refuses is asked again)
+      List<Thing> near = new ArrayList<>();
+      refuser(disc, net, layer, need, true, own, near);
+      for (Thing th : near) { // (what the stricter test refuses is asked again)
         boolean holes = vias.containsKey(th.shape())
             && mid.distance(th.shape().getEnvelopeInternal().centre()) < (drill + vias.get(th.shape())) / 2.0 + rules.holeToHole - 1e-9;
         if (holes || th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
@@ -391,7 +409,7 @@ final class Room {
         double far = oval == null
             ? point.distance(th.shape())
             : new org.locationtech.jts.geom.LineSegment(oval[0], oval[1], oval[2], oval[3]).distance(mid) - oval[4];
-        double asked = local ? fromHere(mine, th, true, net) : Math.max(need, th.asks());
+        double asked = local ? fromHere(mine, th, own) : Math.max(need, th.asks());
         if (far - r < asked - rules.margin - KICAD) {
           out.add(th);
         }
@@ -402,11 +420,14 @@ final class Room {
 
   /** The first thing on {@code layer} that {@link #clear} fails by, or null: it is clear. */
   Thing refuser(Geometry shape, int net, int layer, double need, boolean drilled) {
-    return refuser(shape, net, layer, need, drilled, null);
+    return refuser(shape, net, layer, need, drilled, drilled ? rules.viaClearance(net) : 0.0, null);
   }
 
-  /** The same; with {@code all} not null every such thing is put into it, and null returned. */
-  private Thing refuser(Geometry shape, int net, int layer, double need, boolean drilled, List<Thing> all) {
+  /**
+   * The same; {@code own}: what the shape asks beyond the clearance, a via by its hole ({@link Rules#viaClearance}), 0 for a
+   * trace; with {@code all} not null every such thing is put into it, and null returned.
+   */
+  private Thing refuser(Geometry shape, int net, int layer, double need, boolean drilled, double own, List<Thing> all) {
     Locals.Side mine =
         local ? Rules.side(net, drilled ? Locals.VIA : Locals.TRACK, layer, rules.maskOf(shape, layer)) : null;
     if (things.get(layer).isEmpty()) {
@@ -445,7 +466,7 @@ final class Room {
           }
           all.add(th);
         }
-      } else if (shape.distance(th.shape()) < (local ? fromHere(mine, th, drilled, net) : Math.max(need, th.asks())) - 1e-9) {
+      } else if (shape.distance(th.shape()) < (local ? fromHere(mine, th, own) : Math.max(need, th.asks())) - 1e-9) {
         if (all == null) {
           return th;
         }
@@ -456,13 +477,12 @@ final class Room {
   }
 
   /**
-   * What new copper ({@code mine}: a via if {@code drilled}, else a trace) keeps from a thing where
-   * local rules hold: the rules' clearance for the two, or what either asks of its own if more.
+   * What new copper ({@code mine}, a via or a trace) keeps from a thing where local rules hold: the
+   * rules' clearance for the two, or what either asks of its own if more ({@code own}: the new copper, 0 for a trace).
    */
-  private double fromHere(Locals.Side mine, Thing th, boolean drilled, int net) {
+  private double fromHere(Locals.Side mine, Thing th, double own) {
     double c = Drc.need(rules, mine, th.side(), th.own());
-    double own = drilled ? rules.viaClearance(net) : 0.0;
-    return drilled && own > 0 ? Math.max(c, own + rules.margin) : c;
+    return own > 0 ? Math.max(c, own + rules.margin) : c;
   }
 
   /**

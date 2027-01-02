@@ -255,7 +255,6 @@ public final class InPad {
         continue;
       }
       double[] from = want.centre();
-      double keep = rules.apart(net, rules.viaClearance);
       double half = (local ? rules.drawnIn(net, layer, rules.maskAt(from[0], from[1], layer)) : rules.drawn(net)) / 2.0;
       final Geometry marginF = margin;
       Geometry[] got = new Geometry[2];
@@ -273,7 +272,7 @@ public final class InPad {
                   return false;
                 }
                 for (int i = 0; i < nlayers; i++) {
-                  if (!room.clear(disc, net, i, keep, true)) {
+                  if (!room.clearVia(disc, net, i, rules.viaClearance)) {
                     return false;
                   }
                 }

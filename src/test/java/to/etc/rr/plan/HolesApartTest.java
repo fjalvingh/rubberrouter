@@ -152,6 +152,37 @@ class HolesApartTest {
   }
 
   /**
+   * A ball's via is the board's smallest, whatever its net's class asks, and keeps from a trace what its own hole asks:
+   * judged by its class's wider ring where local rules hold, a stub stood 0.241 mm from the hole where 0.25 is asked.
+   */
+  @Test
+  void aBallsViaIsJudgedByItsOwnRing() {
+    for (boolean local : new boolean[] {false, true}) {
+      Board board = Board.rectangle(20, 10, new Rules(0.15, 0.13), List.of("F.Cu", "B.Cu"));
+      Rules rules = board.rules;
+      rules.viaDiameter = 0.45;
+      rules.viaDrill = 0.25;
+      rules.holeClearance = 0.25;
+      rules.viaClearance = 0.15;
+      rules.netVia.put(0, new double[] {0.6, 0.3}); // (its ring of 0.15 mm asks 0.1, less than the clearance)
+      if (local) {
+        rules.locals = new to.etc.rr.board.Locals();
+        rules.locals.necks.put(5, 0.1);
+      }
+      assertEquals(local, rules.local());
+      Room room = new Room(board);
+      room.measure();
+      room.addTrack(Room.stroke(List.of(new double[] {5, 5}, new double[] {15, 5}), 0.2), 1, 0);
+      double beside = 5 + 0.2 + 0.225;
+      assertFalse(room.clearVia(Pad.circlePolygon(10, beside + 0.14, 0.225), 0, 0, rules.viaClearance), "0.14 mm, local rules " + local);
+      assertFalse(room.refusersOnPad(new double[] {10, beside + 0.14}, 0.225, 0).isEmpty(), "0.14 mm, on a pad, local rules " + local);
+      assertTrue(room.clearVia(Pad.circlePolygon(10, beside + 0.16, 0.225), 0, 0, rules.viaClearance), "0.16 mm, local rules " + local);
+      assertTrue(room.refusersOnPad(new double[] {10, beside + 0.16}, 0.225, 0).isEmpty(), "0.16 mm, on a pad, local rules " + local);
+      assertTrue(room.clear(Pad.circlePolygon(10, beside + 0.14 + 0.075, 0.3), 0, 0, room.keepOf(0), true), "its class's via, 0.14 mm, local rules " + local);
+    }
+  }
+
+  /**
    * A via that Slide takes back takes back with it one that moved to where its hole is too near the
    * first one's old place, though their copper is not: a via goes back without a test.
    */

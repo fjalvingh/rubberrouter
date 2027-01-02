@@ -435,9 +435,9 @@ public final class Dogbone {
               return null;
             }
             // (what the via asks beyond the clearance: its class's, or the default's if it is that one)
-            double keep = rad == r ? rules.apart(net, rules.viaClearance) : room.keepOf(net);
+            double own = rad == r ? rules.viaClearance : rules.viaClearance(net);
             for (int i = 0; i < nlayers; i++) {
-              if (!room.clear(disc, net, i, keep, true)) {
+              if (!room.clearVia(disc, net, i, own)) {
                 return null;
               }
             }
