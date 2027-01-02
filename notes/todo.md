@@ -382,10 +382,9 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T116. Mutation runs of the tests
 
 - **What:** mutants of the code are made one by one and the suite is run against each; where a mutant survives, no test pins that code (T114's defect stood in such a place). The user, 2027-01-01: "It might be a good plan to run a set of mutation testing runs to validate our tests."
-- **Now:** not begun. **A separate session on the laptop has it** (the user, 2027-01-01); the router session does not work on it. Measured: 81 000 lines of code, 655 tests with 513 s of test time, the median test 0.01 s, eight tests 350 s of it.
-- **Next:** a pilot, said before it what it decides: `geom`, then `board.Rules`, `Locals` and `plan.Planes`; the share killed and the time a mutant. First whether the tool reads class files of Java 25; it goes into `build.gradle` for development only, and nothing of it into `docs/`.
-  Then the user's word on the whole code over a night, and the survivors against the four bench boards that route in 6 to 12 s, to tell "only the bench sees it" from "nothing sees it".
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 10:05; `~/RUNS.md` for the laptop's room (other sessions run there).
+- **Now:** the whole code is run (2027-01-02, `tools/mutation.sh`, the task `mutation`): 47 % of 35 964 mutants killed without the ten slow test classes; 4416 mutants on lines no test reaches. Tests for the via's clearance, `Exact` and `Ripup` are in `main`.
+- **Next:** the user's word on more tests; the code no test reaches (`Relax`, `Cuts`) first.
+- **See:** `20-days-from-2026-12-26.md`, T116's entries of 2027-01-01 and 02; the results in `../rr-t116/runs/mutation/all` (not in git)
 
 ## 4. Lower
 
