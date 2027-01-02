@@ -1316,7 +1316,7 @@ public final class Peephole {
       if (back == 0.0 && dist(from, q) > 1e-6) {
         continue; // (not out to where the via was and on from there)
       }
-      if (clear(r.net, r.layer, r.cap, List.of(from, q), may)) {
+      if (clear(r.net, r.layer, r.cap, List.of(from, q), may) && beforeFits(r, line, s, 0.0, may)) {
         List<double[]> out = s <= 0.0 ? new ArrayList<>(List.of(from)) : new ArrayList<>(Tidy.between(line, 0.0, s));
         out.add(q);
         if (first) {
@@ -1464,6 +1464,50 @@ public final class Peephole {
     said.add(pieces + " straight pieces, " + to.etc.rr.util.Num.fixed(won, 1) + " mm shorter, " + big + " times over 0.5 mm at once");
   }
 
+  /**
+   * T119: whether a segment of {@code r} may end at {@code cut}, a place on it, what is left of it running from
+   * {@code stays}, its other end. The areas with rules of their own are asked segment by segment (as KiCad asks a track),
+   * so a shorter segment may no longer reach into an area its whole reached into, and then keep more than the whole
+   * did: on the mainboard a trace past U1 was left 0.5 um inside the rule that way. The rest is measured where it
+   * is in other areas than the whole; one whose whole did not keep its rules either (the drawing's own slack) may be cut.
+   */
+  private boolean restFits(Run r, double[] stays, double[] cut, double[] end, Set<Run> may) {
+    if (!rules.local() || dist(stays, cut) < 1e-9 || dist(cut, end) < 1e-9) {
+      return true;
+    }
+    double half = rules.widthIn(r.net, r.layer, rules.maskAt((stays[0] + cut[0]) / 2.0, (stays[1] + cut[1]) / 2.0, r.layer)) / 2.0;
+    if (Arrays.equals(rules.locals.ofSegment(stays, cut, half, r.layer), rules.locals.ofSegment(stays, end, half, r.layer))) {
+      return true;
+    }
+    return clear(r.net, r.layer, r.cap, List.of(stays, cut), may) || !clear(r.net, r.layer, r.cap, List.of(stays, end), may);
+  }
+
+  /** {@link #restFits} for {@code line} cut {@code at} mm along it, what is before the cut staying, from {@code from} mm on. */
+  private boolean beforeFits(Run r, List<double[]> line, double at, double from, Set<Run> may) {
+    double s = 0.0;
+    for (int i = 0; rules.local() && i + 1 < line.size() && s < at - 1e-9; i++) {
+      double d = dist(line.get(i), line.get(i + 1));
+      if (at < s + d - 1e-9) {
+        return restFits(r, from > s + 1e-9 ? Teardrop.pointAt(line, from) : line.get(i), Teardrop.pointAt(line, at), line.get(i + 1), may);
+      }
+      s += d;
+    }
+    return true;
+  }
+
+  /** {@link #restFits} for {@code line} cut {@code at} mm along it, what is after the cut staying. */
+  private boolean afterFits(Run r, List<double[]> line, double at, Set<Run> may) {
+    double s = 0.0;
+    for (int i = 0; rules.local() && i + 1 < line.size() && s < at - 1e-9; i++) {
+      double d = dist(line.get(i), line.get(i + 1));
+      if (at < s + d - 1e-9) {
+        return restFits(r, line.get(i + 1), Teardrop.pointAt(line, at), line.get(i), may);
+      }
+      s += d;
+    }
+    return true;
+  }
+
   /** One walk along {@code r}: from each place the longest straight piece that fits and saves length. */
   private int pull(Run r) {
     Set<Run> may = mayOf(r);
@@ -1492,6 +1536,7 @@ public final class Peephole {
     int i = 0;
     int far = 0;
     boolean pulled = false; // (the piece before ends where this one starts)
+    double end = 0.0; // (where the last straight piece ended)
     while (i < at.length - 1) {
       // The farther a piece from here ends, the more it saves. The ends are tried from the farthest
       // (LOOK) down, ever closer together towards here, as far as one still saves; the first that
@@ -1502,11 +1547,12 @@ public final class Peephole {
       }
       int to = -1;
       int not = -1;
-      for (int k = far; k > i + 1; k = i + Math.max(2, Math.min(k - i - 1, (int) ((k - i) / NEARER)))) {
+      boolean from = i == 0 || pulled || beforeFits(r, line, at[i], end, may);
+      for (int k = far; from && k > i + 1; k = i + Math.max(2, Math.min(k - i - 1, (int) ((k - i) / NEARER)))) {
         if (at[k] - at[i] - dist(pt[i], pt[k]) <= LEAST) {
           break;
         }
-        if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[k]), may)) {
+        if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[k]), may) && afterFits(r, line, at[k], may)) {
           to = k;
           break;
         }
@@ -1517,7 +1563,7 @@ public final class Peephole {
       }
       while (to > 0 && not - to > 1) {
         int mid = (to + not) / 2;
-        if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[mid]), may)) {
+        if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[mid]), may) && afterFits(r, line, at[mid], may)) {
           to = mid;
         } else {
           not = mid;
@@ -1530,7 +1576,7 @@ public final class Peephole {
         // it: short of those a small piece stayed at an angle between it and the arc round the obstacle
         for (int step = 1; not < 0 && to + 1 < at.length; step *= 2) {
           int k = Math.min(at.length - 1, to + step);
-          if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[k]), may)) {
+          if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[k]), may) && afterFits(r, line, at[k], may)) {
             to = k;
           } else {
             not = k;
@@ -1538,27 +1584,29 @@ public final class Peephole {
         }
         while (not - to > 1) {
           int mid = (to + not) / 2;
-          if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[mid]), may)) {
+          if (clear(r.net, r.layer, r.cap, List.of(pt[i], pt[mid]), may) && afterFits(r, line, at[mid], may)) {
             to = mid;
           } else {
             not = mid;
           }
         }
         if (not > 0) {
-          double end = touch(r, line, at[to], at[not], pt[i], may);
-          if (end != at[to]) {
-            at[to] = end; // (the walk goes on from there)
-            pt[to] = Teardrop.pointAt(line, end);
+          double last = touch(r, line, at[to], at[not], pt[i], may, x -> afterFits(r, line, x, may));
+          if (last != at[to]) {
+            at[to] = last; // (the walk goes on from there)
+            pt[to] = Teardrop.pointAt(line, last);
           }
         }
         build.set(build.size() - 1, pt[to]);
         if (i > 0 && !pulled) {
-          double start = touch(r, line, at[i], at[i - 1], pt[to], may);
+          double since = end;
+          double start = touch(r, line, at[i], at[i - 1], pt[to], may, x -> beforeFits(r, line, x, since, may));
           if (start != at[i]) {
             build.set(build.size() - 2, Teardrop.pointAt(line, start));
           }
         }
         pulled = true;
+        end = at[to];
         i = to;
       } else {
         build.add(pt[i + 1]);
@@ -1587,13 +1635,14 @@ public final class Peephole {
 
   /**
    * How far along {@code line} from {@code fits} towards {@code not} the end of a straight piece from
-   * {@code other} can go, to {@link #FINE}: it fits at {@code fits} and does not at {@code not}.
+   * {@code other} can go, to {@link #FINE}: it fits at {@code fits} and does not at {@code not}; {@code rest}: whether what
+   * the cut leaves of the line fits too.
    */
-  private double touch(Run r, List<double[]> line, double fits, double not, double[] other, Set<Run> may) {
+  private double touch(Run r, List<double[]> line, double fits, double not, double[] other, Set<Run> may, java.util.function.DoublePredicate rest) {
     while (Math.abs(not - fits) > FINE) {
       double mid = (fits + not) / 2.0;
       double[] q = Teardrop.pointAt(line, mid);
-      if (q != null && clear(r.net, r.layer, r.cap, List.of(q, other), may)) {
+      if (q != null && clear(r.net, r.layer, r.cap, List.of(q, other), may) && rest.test(mid)) {
         fits = mid;
       } else {
         not = mid;
@@ -1729,7 +1778,8 @@ public final class Peephole {
                 break;
               }
               List<double[]> tried = Smooth.arc(a, b, c, d);
-              if (tried != null && tried.size() >= 2 && clear(r.net, r.layer, r.cap, tried, may) && clear(r.net, r.layer, r.cap, inside(tried), may)) {
+              if (tried != null && tried.size() >= 2 && clear(r.net, r.layer, r.cap, tried, may) && clear(r.net, r.layer, r.cap, inside(tried), may)
+                  && restFits(r, fresh.get(fresh.size() - 1), tried.get(0), b, may) && restFits(r, c, tried.get(tried.size() - 1), b, may)) {
                 arc = tried;
                 break;
               }
