@@ -87,6 +87,22 @@ acknowledgement of its author on the front page and in the README, 2026-12-15), 
 toolkits; the repository is to become public, so nothing secret goes into it. Scratch of earlier days:
 `notes/boards.md`.
 
+## Sessions and tokens
+
+Agreed with the user, 2027-01-02, to use fewer tokens at about the same pace.
+
+- **One item of `notes/todo.md` per session.** When it is done: the journal and the kept-current notes updated, a commit if
+  asked for, then say that the session can be cleared (`/clear`). Do not go on to the next item in the same session.
+  A new session starts from `notes/state.md` and its item, so what it needs must stand there.
+- **The user starts the sessions**, and chooses their number, their model and their work; `rr-routing` helps the user decide
+  what goes where, and decides when a branch is merged into `main` and pushed. A session keeps to the work it was given.
+- **Messages between sessions** only when the other is blocked, or its work is no longer valid. Anything else goes in a file;
+  a message is one or two lines with the file's path. No acknowledgements.
+- **Routine work goes to the agent `checker`** (Sonnet, `.claude/agents/checker.md`): `tools/check.sh`, the bench, reading
+  logs, tabulating results. Give it the worktree, the command and the question. Not for a single short command, and
+  the judgement of a result stays with the session.
+- **Output:** long output goes to a file, and only the lines needed are read.
+
 ## Working rules
 
 - **Commits:** commit only when asked. A blank line after the subject; end the message with the attribution lines
