@@ -44,7 +44,7 @@ public final class Switches {
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
           "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.floor", "we.repair.holds", "we.repair.negotiate", "we.repair.replan", "we.repair.tightest", "we.replan.more",
-          "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
+          "we.replan.worth", "we.ringApart", "we.ripup.viaOwners", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
           "we.stopAt", "we.t1.apex", "we.t1.bestRepair", "we.t1.blockers", "we.t1.cap", "we.t1.corridor",
           "we.t1.corridorDebug", "we.t1.corridorEmpty", "we.t1.cutCap", "we.t1.cutRoom", "we.t1.drawDump",
           "we.t1.drawDumpMost", "we.t1.drcRounds", "we.t1.dump", "we.t1.gentle", "we.t1.hist", "we.t1.judge",
