@@ -2396,8 +2396,10 @@ public final class Router {
         boolean narrower = side < width - 1e-9;
         // (ON_MIDDLE: the trace at its full width, ending on the pad's middle, stands too near foreign copper)
         // (not for a net whose width nothing changes, a pair joined into one: the pads of its two nets lie under its joined
-        // end as foreign copper, and measured against them the pair "did not fit" on its own end; voxsense, 2027-01-02)
-        double onMiddle = ON_MIDDLE && !rules.fixedWidth.contains(n) ? rowFits(board, p, rowPins) : Double.POSITIVE_INFINITY;
+        // end as foreign copper, and measured against them the pair "did not fit" on its own end; voxsense, 2027-01-02.
+        // Nor for a port of a pair's end: the two stand at the pair's gap by construction, and where that is the
+        // clearance each "lacked" a few um beside the other)
+        double onMiddle = ON_MIDDLE && !rules.fixedWidth.contains(n) && !p.port ? rowFits(board, p, rowPins) : Double.POSITIVE_INFINITY;
         boolean over = onMiddle < width - 1e-9 && onMiddle >= rules.minWidth - 1e-9;
         if (!narrower && end >= width - 1e-9 && !over) {
           continue;

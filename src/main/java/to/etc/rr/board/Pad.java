@@ -93,6 +93,13 @@ public final class Pad {
    */
   public boolean stubEnd;
 
+  /**
+   * A round the laying of the pairs puts where a lead of a pair meets the pair ({@code plan.PairNets}): no pin of
+   * the board. The two ports of an end stand at the pair's gap by construction, so neither is judged as a pin
+   * its neighbour pinches.
+   */
+  public boolean port;
+
   public Pad(int padId, int netId, Polygon shape) {
     this.padId = padId;
     this.netId = netId;
@@ -123,6 +130,7 @@ public final class Pad {
     p.boneAlways = boneAlways;
     p.boneOf = boneOf;
     p.stubEnd = stubEnd;
+    p.port = port;
     p.facing = facing == null ? null : facing.clone();
     return p;
   }
