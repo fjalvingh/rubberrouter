@@ -53,6 +53,38 @@ class FanoutTest {
   }
 
   /**
+   * A pin in a row whose pins stand apart by exactly the clearance (0.3 mm pins at 0.5 mm under 0.2): a stub as wide
+   * as the pin, in line with it, is nearer to the pins beside it than the 0.201 the routing keeps, and no other stub
+   * leaves the pin. A step narrower it passes, and the pin gets its via ({@link Fanout#STUB_FITS}).
+   */
+  @Test
+  void aPinInARowAtTheClearanceGetsItsViaWithAStubAStepNarrower() {
+    Rules rules = new Rules(0.3, 0.201);
+    rules.margin = 0.001;
+    rules.minWidth = 0.2;
+    Board board = Board.rectangle(30, 20, rules, List.of("F.Cu", "B.Cu"));
+    board.pads.add(Pad.rect(0, 10.0, 10, 0.3, 1.5, 0, 0, "U1-2", Set.of(0)));
+    board.pads.add(Pad.rect(1, 9.5, 10, 0.3, 1.5, 1, 0, "U1-1", Set.of(0)));
+    board.pads.add(Pad.rect(2, 10.5, 10, 0.3, 1.5, 2, 0, "U1-3", Set.of(0)));
+    // (the pins beside it get no trace of their own: what narrows the stub is their pads, not their ends)
+    board.planeNets = new LinkedHashSet<>(Set.of(0));
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(1, 1, 29, 19))));
+
+    Fanout.Result r = fan(board);
+
+    assertTrue(Fanout.STUB_FITS);
+    assertTrue(r.left().isEmpty(), () -> "left " + r.left().size());
+    assertEquals(1, r.vias().size());
+    assertEquals(1, r.traces().size());
+    double[] at = r.vias().get(0).centre();
+    assertEquals(10.0, at[0], 1e-9); // (in line with the pin)
+    assertEquals(0.295, r.traces().get(0).cap(), 1e-9);
+    Geometry stub = Geo.buffer(Geo.line(r.traces().get(0).points()), 0.295 / 2.0);
+    assertTrue(stub.distance(board.pads.get(1).shape) >= 0.201 - 1e-9);
+    assertTrue(stub.distance(board.pads.get(2).shape) >= 0.201 - 1e-9);
+  }
+
+  /**
    * A via of the pad's net that the board has already, standing in the net's plane (a dog-bone
    * under a BGA beside a capacitor's pad): the pad is joined to it, and gets no via of its own on
    * top of it.

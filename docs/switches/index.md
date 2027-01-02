@@ -232,6 +232,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.planes.mainVias` | on | default | [planes](planes/index.md#we-planes-mainvias) |
 | `we.planes.offPads` | off | out | [planes](planes/index.md#we-planes-offpads) |
 | `we.planes.spokeTraces` | on | default | [planes](planes/index.md#we-planes-spoketraces) |
+| `we.planes.stubFits` | on | default | [planes](planes/index.md#we-planes-stubfits) |
 | `we.planes.stubs` | off | candidate | [planes](planes/index.md#we-planes-stubs) |
 | `we.planes.stubs.debug` | off | tool | [planes](planes/index.md#we-planes-stubs-debug) |
 | `we.planes.stubs.first` | off | tool | [planes](planes/index.md#we-planes-stubs-first) |

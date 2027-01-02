@@ -424,7 +424,10 @@ public final class Fanout {
       ofNet.computeIfAbsent(p.netId, k -> new ArrayList<>()).add(p);
     }
     List<double[]> sites = ARRAY_SITES ? arraySites(board) : List.of();
-    for (Pad pad : lonely) {
+    List<Pad> order = new ArrayList<>(lonely);
+    Map<Integer, Double> narrow = new HashMap<>(); // (a pad taken once more: the width its stub is then at most, STUB_FITS)
+    for (int turn = 0; turn < order.size(); turn++) {
+      final Pad pad = order.get(turn);
       int layer0 = 0;
       for (int i = 0; i < nlayers; i++) {
         if (pad.on(i)) {
@@ -443,7 +446,8 @@ public final class Fanout {
               ? anchors.get(layer).get(pad.padId)
               : pad.centre();
       // (a stub wider than its pad carries no more than the pad does, and may not get away from it)
-      final double cap = stubCap(board, pad); // (T121: and no wider than the stub or end on the pad beside it leaves room for)
+      // (T121: and no wider than the stub or end on the pad beside it leaves room for; STUB_FITS: nor than the copper beside the pad)
+      final double cap = narrow.containsKey(pad.padId) ? narrow.get(pad.padId) : stubCap(board, pad);
       double half =
           rules.cappedIn(pad.netId, layer, local ? rules.maskAt(start[0], start[1], layer) : 0L, cap)
               / 2.0;
@@ -565,6 +569,17 @@ public final class Fanout {
       if (spot == null && IN_PAD && new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r) { // (the pad's own width, not its stub's)
         // a large pad with no place beside it (a part's thermal pad, its pins all round it): the via stands in the pad
         spot = inPadSpot(pad, r, legal::test);
+      }
+      if (spot == null && STUB_FITS && !narrow.containsKey(pad.padId) && rules.minWidth > 0.0) {
+        // no place with a stub as wide as its pad: once more with one that keeps the asked distance from the copper
+        // beside the pad, where that copper stands no farther from the pad than a trace has to keep from it
+        double tooNear = room.shortOf(pad.shape, pad.netId, layer, clearance);
+        double fit = Math.floor((Math.min(cap, 2.0 * half) - 2.0 * tooNear) / 0.005 + 1e-9) * 0.005;
+        if (tooNear > 1e-9 && fit < 2.0 * half - 1e-9 && fit >= rules.minWidth - 1e-9) {
+          narrow.put(pad.padId, fit);
+          turn--;
+          continue;
+        }
       }
       if (spot == null && !onPads.equals("false") && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
         // a small pad that the board's own pads shut in (a ball of a fine ball grid): only a via on the pad itself joins
@@ -819,6 +834,17 @@ public final class Fanout {
     }
     return fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of()).wantOnPad();
   }
+
+  /**
+   * On ({@code -Dwe.planes.stubFits=false} off): a pad that finds no place for its via with a stub as wide as itself is
+   * tried once more with the stub narrower, by what the copper beside the pad asks. A pin in a row whose pins stand
+   * apart by exactly the clearance (0.3 mm pins at 0.5 mm under 0.2) has its neighbours no farther off than a trace
+   * has to keep from them, the safety margin counted: a stub as wide as the pin, in line with it, was refused by the
+   * two pins beside it, and the pin got no via wherever there was room for one. A step of 0.005 mm narrower it
+   * passes. Only where the board's least width is known and allows it; a pad that has a place with the full stub
+   * keeps that place.
+   */
+  static final boolean STUB_FITS = !"false".equals(System.getProperty("we.planes.stubFits"));
 
   /**
    * On ({@code -Dwe.planes.joinBeside=false} off): after the routing, a pad left without a via and without a trace to

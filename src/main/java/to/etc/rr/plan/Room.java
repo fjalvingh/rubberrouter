@@ -314,6 +314,24 @@ final class Room {
     return refuser(shape, net, layer, need, drilled) == null;
   }
 
+  /**
+   * By how much the foreign copper on {@code layer} stands nearer to {@code shape} than a trace of {@code net} there
+   * has to keep from it (the most of them; negative: all of it stands farther). Areas that keep out are not counted.
+   */
+  double shortOf(Geometry shape, int net, int layer, double need) {
+    Locals.Side mine = local ? Rules.side(net, Locals.TRACK, layer, rules.maskOf(shape, layer)) : null;
+    double most = Double.NEGATIVE_INFINITY;
+    for (int i : near(shape, widest + need, layer)) {
+      Thing th = things.get(layer).get(i);
+      if (th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
+        continue;
+      }
+      double asked = local ? fromHere(mine, th, false, net) : Math.max(need, th.asks());
+      most = Math.max(most, asked - shape.distance(th.shape()));
+    }
+    return most;
+  }
+
   /** Everything on {@code layer} that {@link #clear} fails by (empty: it is clear), for a diagnosis. */
   List<Thing> refusers(Geometry shape, int net, int layer, double need, boolean drilled) {
     List<Thing> all = new ArrayList<>();
