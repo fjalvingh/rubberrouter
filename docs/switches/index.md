@@ -93,6 +93,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.branches.viaEnd` | on | default | [widths](widths/index.md#we-branches-viaend) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
+| `we.capOwnNet` | on | default | [drawing](drawing/index.md#we-capownnet) |
 | `we.capEmpty` | on | default | [drawing](drawing/index.md#we-capempty) |
 | `we.capPiece` | on | default | [drawing](drawing/index.md#we-mendplaces) |
 | `we.check` | off | tool | [tools](tools/index.md#we-check) |
