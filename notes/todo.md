@@ -7,12 +7,12 @@ What is still to be done, **in the order it will be done**: the first item is ne
 - **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T127**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
-- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: **T123** (copper errors by KiCad: on `t123-names`, its check and the merge asked), **T117, T68's pairs, the gap class**; T119's first part, T121 and T122 are in `main`. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run once a day on what is in `main`, as the guard (chatelet, from 2027-01-03); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
+- **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: **T117's rest, the pairs (T68, T124), the gap class**; T123 is in `main` with low leftovers, T119's first part, T121, T122 and T126 are in `main`. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run once a day on what is in `main`, as the guard (chatelet, from 2027-01-03); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
 - Codes such as C7, E2, L1 are findings of review 3 (`review-3.md`); MF1 to MF8 are those on the mainboard (`mainboard-findings-1.md`), MF9 to MF16 those of the second look (`runs/day25/findings-2/mainboard-findings-2.md`, not in git; `via_in_pad.py` and `planeres.py` are beside it); TF1 to TF6 those on the reviewer's own board (`~/rr-omnibone/day25/review/today-findings-1.md`).
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T123 (on `t123-names`: its check, the merge asked) (the other copper errors by KiCad), T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T125, T126, T60, T124, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T117, T68 and T124 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T125, T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -51,13 +51,6 @@ Each is judged by runs on the old boards and the new.
 - **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
   second place beside J7.
 - **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
-
-### T126. KiCad's own teardrops reach into areas closed to tracks
-
-- **What:** the plugin has KiCad draw the teardrops, which does not look at rule areas: 6 errors on the mainboard (`items_not_allowed`), at the card edge's fingers.
-- **Now:** seen on the mainboard alone; km11g-small, stm32h7-hdmi-sodimm and sunsprouthub get no new error.
-- **Next:** the plugin leaves the teardrops of the pads off that touch an area closed to tracks or to copper, and says how many.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 12:20; `plugin.py`, `teardrops_on`.
 
 ### T125. A pair laid with one trace far longer than the other
 

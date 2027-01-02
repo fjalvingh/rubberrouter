@@ -98,6 +98,10 @@ a net is misled by them. The plugin therefore leaves them out, and lets KiCad dr
 - **As short tracks**: the router's own, in the tracks.
 - **None**.
 
+KiCad draws a teardrop also where it reaches into a rule area closed to tracks, and its own check then calls it an
+item that is not allowed (seen in KiCad 10.0.9). The plugin therefore turns the teardrops off at the pads and vias where that
+would happen, or nearly, such as the fingers of a card edge; the window of notes says at which.
+
 The last two turn KiCad's teardrops off on every pad and via. For the board in another program than KiCad, use
 [the command line](../reference/index.md) or the [window](../window/index.md): there the short tracks are still what
 you get, unless you turn them off.

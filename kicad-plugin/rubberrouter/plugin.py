@@ -6,6 +6,7 @@ The work outside the editor is in `core.py`; here are the two dialogs: the setti
 (`SettingsDialog`), and the routing itself with the router's own report as it runs (`RunDialog`), from
 which the traces are imported into the board; and for the placing `PlaceDialog` and `PlaceRunDialog`.
 """
+import math
 import os
 import subprocess
 import threading
@@ -15,6 +16,7 @@ import wx
 
 from . import core
 from . import notes
+from . import teardrops
 
 
 def _vias(board):
@@ -23,13 +25,101 @@ def _vias(board):
 
 def teardrops_on(board):
     """Turns KiCad's teardrops on for every via, and for every pad unless some pad has them: then the board
-    has a choice of its own, which stays. KiCad draws them with its next command that changes the board."""
+    has a choice of its own, which stays. KiCad draws them with its next command that changes the board.
+    Turned off again are those that would reach into an area closed to tracks (`teardrops.py`: KiCad draws
+    them all the same, and its check objects); gives the pads and vias they were left off."""
     pads = list(board.GetPads())
     if not any(p.GetTeardropsEnabled() for p in pads):
         for p in pads:
             p.SetTeardropsEnabled(True)
     for v in _vias(board):
         v.SetTeardropsEnabled(True)
+    off = teardrops_into_closed(board)
+    for p in off:
+        p.SetTeardropsEnabled(False)
+    return off
+
+
+JOINED = 10000  # nm: two tracks whose ends are this near join, as KiCad takes it for a teardrop
+
+
+def _xy(p):
+    return (p.x, p.y)
+
+
+def _outlines(poly):
+    return [[_xy(o.CPoint(i)) for i in range(o.PointCount())] for o in (poly.Outline(k) for k in range(poly.OutlineCount()))]
+
+
+def teardrops_into_closed(board):
+    """The pads and vias with a teardrop turned on that would reach into an area closed to tracks."""
+    closed = [z for z in list(board.Zones()) + [z for f in board.GetFootprints() for z in f.Zones()] if z.GetIsRuleArea() and z.GetDoNotAllowTracks()]
+    closed = [(z, z.GetBoundingBox(), _outlines(z.Outline())) for z in closed]
+    if not closed:
+        return []
+    tracks = {}  # (the tracks of a net on a layer)
+    for t in board.GetTracks():
+        if t.GetClass() != "PCB_VIA":
+            tracks.setdefault((t.GetNetCode(), t.GetLayer()), []).append(t)
+    off = []
+    for item in list(board.GetPads()) + _vias(board):
+        if item.GetTeardropsEnabled() and any(_reaches(item, layer, tracks.get((item.GetNetCode(), layer), []), closed) for layer in item.GetLayerSet().CuStack()):
+            off.append(item)
+    return off
+
+
+def _reaches(item, layer, tracks, closed):
+    """Whether a teardrop of `item` (a pad or via) at one of `tracks` would reach into an area of `closed`."""
+    if not tracks:
+        return False
+    if item.GetClass() == "PCB_VIA":
+        least = item.GetWidth(layer)
+    else:
+        least = min(item.GetSize(layer).x, item.GetSize(layer).y)
+    length = least * item.GetTeardropBestLengthRatio()
+    width = least * item.GetTeardropBestWidthRatio()
+    if item.GetTeardropMaxLength() > 0:
+        length = min(length, item.GetTeardropMaxLength())
+    if item.GetTeardropMaxWidth() > 0:
+        width = min(width, item.GetTeardropMaxWidth())
+    box = item.GetBoundingBox()
+    box.Inflate(int(length + width))
+    closed = [(z, polys) for z, b, polys in closed if z.IsOnLayer(layer) and b.Intersects(box)]
+    if not closed:
+        return False
+    shape = pcbnew.SHAPE_POLY_SET()
+    item.TransformShapeToPolygon(shape, layer, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_INSIDE)
+    near = [t for t in tracks if t.GetBoundingBox().Intersects(box)]
+    place = item.GetPosition()
+    round_pad = item.GetClass() == "PCB_VIA" or item.GetShape(layer) == pcbnew.PAD_SHAPE_CIRCLE or (item.GetShape(layer) == pcbnew.PAD_SHAPE_OVAL and item.GetSize(layer).x == item.GetSize(layer).y)
+    for t in near:
+        path = _path(t)
+        first, last = shape.Contains(t.GetStart()), shape.Contains(t.GetEnd())
+        if first and last:
+            continue
+        if first or last:
+            ways = [path if first else path[::-1]]
+        elif t.HitTest(place):  # (a track that runs across the pad: a teardrop each way)
+            ways = [[_xy(place), path[0]], [_xy(place), path[-1]]]
+        else:
+            continue
+        for way in ways:
+            more = [_path(u) for u in near if u is not t]
+            more = [m if math.dist(m[0], way[-1]) <= JOINED else m[::-1] for m in more if min(math.dist(m[0], way[-1]), math.dist(m[-1], way[-1])) <= JOINED]
+            more = max(more, key=lambda m: math.dist(m[0], m[-1]), default=[])  # (the longest, as KiCad takes it)
+            for pad in _outlines(shape):
+                drop = teardrops.outline(pad, _xy(place), way, more, t.GetWidth(), length, width, least, round_pad)
+                if drop and any(teardrops.area(teardrops.common(p, drop)) > 1e-6 * pcbnew.FromMM(1) ** 2 for _, polys in closed for p in polys):
+                    return True
+    return False
+
+
+def _path(track):
+    """The points of a track from its start to its end, an arc's by eight pieces."""
+    if track.GetClass() != "PCB_ARC":
+        return [_xy(track.GetStart()), _xy(track.GetEnd())]
+    c, r, a, d = track.GetCenter(), track.GetRadius(), track.GetArcAngleStart().AsRadians(), track.GetAngle().AsRadians()
+    return [_xy(track.GetStart())] + [(c.x + r * math.cos(a + d * i / 8), c.y + r * math.sin(a + d * i / 8)) for i in range(1, 8)] + [_xy(track.GetEnd())]
 
 
 def teardrops_off(board):
@@ -560,7 +650,9 @@ class RubberRouterPlugin(pcbnew.ActionPlugin):
         set_drills(board, ses)
         name_broken_nets(board, ses)
         if s["teardrops"] == "kicad":
-            teardrops_on(board)
+            off = teardrops_on(board)
+            pads = [p for p in off if p.GetClass() == "PAD"]
+            core.note_teardrops_off(routed_notes, ["%s-%s" % (p.GetParentFootprint().GetReference(), p.GetNumber()) for p in pads], len(off) - len(pads))
             wx.CallLater(200, fill_all_zones, parent)  # (KiCad's own command, once this one has ended)
         elif old:
             wx.CallLater(200, fill_all_zones, parent)  # (KiCad's own command takes the old ones away)

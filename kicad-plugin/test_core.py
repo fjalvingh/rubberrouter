@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of the plugin's work outside KiCad's windows (rubberrouter/core.py). Needs no KiCad and no wx.
+"""Tests of the plugin's work outside KiCad's windows (rubberrouter/core.py, teardrops.py). Needs no KiCad and no wx.
 
 usage: python3 kicad-plugin/test_core.py
 """
@@ -12,9 +12,15 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # (core.py by its file: the package's __init__ registers the plugin with KiCad)
-spec = importlib.util.spec_from_file_location("core", os.path.join(HERE, "rubberrouter", "core.py"))
-core = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(core)
+def module(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, "rubberrouter", name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+core = module("core")
+teardrops = module("teardrops")
 
 
 class Commands(unittest.TestCase):
@@ -257,6 +263,53 @@ class Files(unittest.TestCase):
         for text in ("", "[]", '{"notes": 3}'):
             self.assertIsNone(core.keep_notes(self.path("n.json", text), self.path("b.kicad_pcb")))
         self.assertIsNone(core.load_notes(self.path("nowhere.json")))
+
+
+class Teardrops(unittest.TestCase):
+    """The shape a teardrop keeps within (mm), and an area closed to tracks from y = 234 down (T126)."""
+    FINGER = [(160.706, 232.156), (162.738, 232.156), (162.738, 245.364), (160.706, 245.364)]  # (the mainboard's J1-BV1)
+    CLOSED = [(23, 234), (290.5, 234), (290.5, 247), (23, 247)]
+
+    def reach(self, path, more=()):
+        drop = teardrops.outline(self.FINGER, (161.722, 232.918), path, list(more), 0.2, 1.0, 2.0, 2.032, False)
+        return teardrops.area(teardrops.common(self.CLOSED, drop)), drop
+
+    def test_a_slanted_track_near_the_area_reaches_into_it(self):
+        got, drop = self.reach([(161.7834, 233.6434), (163.1114, 232.2606)])
+        self.assertGreater(got, 0.001)
+        for p in ((163.1835, 232.3299), (163.0393, 232.1913), (162.7378, 234.0597)):  # (KiCad's own corners)
+            self.assertLess(teardrops.area(teardrops.hull(drop + [p])) - teardrops.area(drop), 0.002)
+
+    def test_a_track_from_above_does_not(self):
+        self.assertEqual(0, self.reach([(161.722, 233.0), (161.722, 230.0)])[0])
+
+    def test_a_track_wholly_inside_the_pad_has_none(self):
+        self.assertIsNone(teardrops.outline(self.FINGER, (161.722, 232.918), [(161.7, 233), (161.7, 240)], [], 0.2, 1.0, 2.0, 2.032, False))
+
+    def test_a_short_track_goes_on_along_the_next_unless_that_turns_away(self):
+        short = [(161.722, 233.0), (161.722, 232.0)]
+        on = self.reach(short, [(161.722, 232.0), (161.722, 229.0)])[1]
+        self.assertAlmostEqual(231.156, min(y for _, y in on))  # (its whole length of 1 above the pad)
+        back = self.reach(short, [(161.722, 232.0), (164.0, 232.1)])[1]
+        self.assertAlmostEqual(232.0, min(y for _, y in back))
+
+    def test_the_part_of_a_shape_within_another(self):
+        square = teardrops.hull([(0, 0), (2, 0), (2, 2), (0, 2), (1, 1)])
+        self.assertEqual(4, len(square))
+        self.assertAlmostEqual(1, teardrops.area(teardrops.common([(1, 1), (1, 5), (5, 5), (5, 1)], square)))
+        self.assertEqual(0, teardrops.area(teardrops.common([(3, 3), (4, 3), (4, 4)], square)))
+
+    def test_what_was_left_off_is_a_remark(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "n.json")
+            core.save_notes(path, {"notes": []})
+            core.note_teardrops_off(path, [], 0)
+            self.assertEqual([], core.load_notes(path)["notes"])
+            core.note_teardrops_off(path, ["J1-BV1", "J1-BU1"], 1)
+            n = core.load_notes(path)["notes"][0]
+            self.assertEqual(("No teardrops at 2 pads and 1 via beside an area closed to tracks", False), (n["title"], core.to_do(n)))
+            core.note_teardrops_off(os.path.join(d, "none.json"), ["J1-BV1"], 0)
+            self.assertFalse(os.path.exists(os.path.join(d, "none.json")))
 
 
 class Names(unittest.TestCase):
