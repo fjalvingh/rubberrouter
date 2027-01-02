@@ -38,11 +38,11 @@ public final class Check {
 
   /**
    * mm: how far a gap may be under its rule and still pass. KiCad's own: a gap 0.5 um short is none
-   * to it, one 0.6 um short is an error (tried on a board of parallel tracks, kicad-cli 10.0.9, 2026-12-31).
-   * It was 1.1 um, and what lay between the two would have been "OK" here and an error there. (The
-   * 0.05 um over it: a session's figures are whole tenths of a micron.)
+   * to it, one 0.6 um short is an error (tried on a board of parallel tracks, kicad-cli 10.0.9, 2026-12-31), and so is one
+   * 0.52 um short (the mainboard, 2027-01-02). It was 0.55 um, which said "OK" of that one. (The 5 nm over it: the
+   * rounding of the sums.)
    */
-  public static final double TOLERANCE = 0.55e-3;
+  public static final double TOLERANCE = 0.505e-3;
 
   /** What {@link #measure} found. */
   public static final class Measured {

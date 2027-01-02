@@ -99,6 +99,21 @@ class LastCheckTest {
     assertEquals(joined, LastCheck.open(b, clean(b)));
   }
 
+  /** T119: what KiCad objects to (0.52 um short, seen on the mainboard) is no fault forgiven here, nor one of 0.5 um, the writing's 0.1 um counted. */
+  @Test
+  void nothingKicadObjectsToIsForgiven() {
+    Board b = board();
+    for (double by : new double[] {0.00057, 0.0005}) {
+      assertEquals(List.of("trace-trace"), kinds(b, drawn(b, STRAIGHT_A, line(2, 6, 5, 3.4 - by, 20, 3.4 - by, 28, 6), 0)));
+    }
+    assertEquals(List.of(), kinds(b, drawn(b, STRAIGHT_A, line(2, 6, 5, 3.4 - 0.0003, 20, 3.4 - 0.0003, 28, 6), 0)));
+    to.etc.rr.io.Check.Measured m = new to.etc.rr.io.Check.Measured(0.2, 0.3);
+    m.trackToTrack = 0.1995;
+    assertTrue(m.ok());
+    m.trackToTrack = 0.19948;
+    assertFalse(m.ok());
+  }
+
   @Test
   void whatIsBrokenIsFound() {
     Board b = board();
