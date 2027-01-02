@@ -26,6 +26,22 @@ import to.etc.rr.realize.Relax;
  */
 class RouterBgaTest {
   /**
+   * T117 ({@code we.openAgain}): a drawing that breaks no rule and has a connection open gets the rounds of negotiation
+   * a repair would have given it. The repair's rounds take up what is open as well as what broke a rule; a drawing
+   * without a fault never came to them, so the connection stayed open in that pass. Here one pass over the 6 x 6 array,
+   * routed without dog-bone vias, draws cleanly with one connection open, and the rounds lay it.
+   */
+  @Test
+  void aCleanDrawingWithAConnectionOpenGetsTheRepairsRounds() {
+    Board board = to.etc.rr.plan.DogboneTest.bga(6, Set.of());
+    Options plain = new Options();
+    plain.dogbone = false;
+    int before = Router.AGAIN_KEPT.get();
+    RoutingResult result = route(board, plain);
+    assertTrue(Router.AGAIN_KEPT.get() > before, "no pass whose clean drawing had a connection open was given the rounds that lay it");
+  }
+
+  /**
    * A 6 x 6 BGA at depth 3: the four balls of its third ring get dog-bone vias before routing, and
    * their connections are routed from those; the stubs and vias are in the result, and everything
    * keeps its clearances.

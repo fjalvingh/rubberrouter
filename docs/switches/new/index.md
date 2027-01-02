@@ -14,6 +14,12 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2027-01-02
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.openAgain`](../drawing/index.md#we-openagain) | on | default | A drawing that breaks no rule and has connections open gets the rounds of negotiation a repair would have given it. |
+
 ## 2027-01-01
 
 | Switch | Default | Status | What it does |

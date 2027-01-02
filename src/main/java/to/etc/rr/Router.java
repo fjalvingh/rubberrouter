@@ -4523,6 +4523,45 @@ public final class Router {
     if (REDRAW && from != null && !repaired) {
       redraw(ctx, now, first);
     }
+    // T117 (we.openAgain): a drawing that breaks no rule and has connections open gets the rounds a repair would have
+    // given it. The repair's negotiation takes up what is open as well as what broke a rule, and lays some of it; a
+    // drawing without a fault never got there, so a board lost connections by drawing cleanly. Kept only where fewer
+    // are open afterwards, counting what the new drawing would lose for a broken rule; else the routing is as it was.
+    if (OPEN_AGAIN && from == null && opts.ripup && !T9_GENTLE && dropViolators && now.violations().isEmpty() && !ctx.unrouted.isEmpty()
+        && !"0".equals(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds()))) {
+      Context.Snapshot clean = ctx.snapshot();
+      Realized was = now;
+      int openWas = ctx.unrouted.size();
+      ctx.repairViolators = repairKnows(ctx) ? new HashSet<>() : null;
+      ctx.repairOldOpen = openAtDrawn;
+      ctx.repairing = true;
+      try {
+        Ripup.negotiate(ctx, ctx.rounds + Integer.parseInt(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds())));
+      } finally {
+        ctx.repairing = false;
+        ctx.repairViolators = null;
+        ctx.repairOldOpen = null;
+      }
+      if ("try".equals(repLegal(ctx))) {
+        Ripup.tryLegalise(ctx, new HashSet<>());
+      }
+      if (repSettle(ctx)) {
+        Ripup.settle(ctx, Set.of(), true, REPAIR_REPLAN);
+      } else {
+        Ripup.legalise(ctx);
+      }
+      Realized again = realize(ctx);
+      stage(ctx, "again", again);
+      if (dropScore(ctx, again) < openWas) {
+        AGAIN_KEPT.addAndGet(openWas - dropScore(ctx, again));
+        now = again;
+        disturbed = true;
+      } else {
+        ctx.restore(clean);
+        now = was;
+        ctx.stages.add("  again: not kept, " + openWas + " open as drawn");
+      }
+    }
     for (int fix = first; !repaired && fix < drcRounds; fix++) {
       if (now.violations().isEmpty()) {
         break;
@@ -4875,6 +4914,15 @@ public final class Router {
 
   /** T1 experiment: keep the best repair round. */
   static final boolean T1_BEST_REPAIR = Boolean.getBoolean("we.t1.bestRepair");
+
+  /**
+   * T117 ({@code -Dwe.openAgain=false} off): a drawing that breaks no rule and has connections open gets the rounds of
+   * negotiation a repair would have given it, kept where fewer are open afterwards.
+   */
+  static final boolean OPEN_AGAIN = !"false".equals(System.getProperty("we.openAgain"));
+
+  /** For the tests: how many connections the rounds of {@link #OPEN_AGAIN} have laid and kept, over all routings of this program. */
+  static final java.util.concurrent.atomic.AtomicInteger AGAIN_KEPT = new java.util.concurrent.atomic.AtomicInteger();
 
   /**
    * When a repair after the drawing negotiates before it legalises ({@code -Dwe.repair.negotiate}).

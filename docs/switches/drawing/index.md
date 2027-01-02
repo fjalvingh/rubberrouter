@@ -39,7 +39,8 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | <a id="we-t1-cutroom"></a>`we.t1.cutRoom` | off | out | A repair disc only where the corridor has room for it. Worse. |
 | `we.t9.cutOpposite` | off | candidate | A disc the drawing's repair gives a wire is made no larger than leaves room between it and the discs the wire's trace touches on its other side; with no room left it is not given. See below. |
 | <a id="we-t9-cutbeyond-row"></a>`we.t9.cutBeyond` | off | candidate | A repair disc round a corner another trace bends round is made larger past every other trace that bends round the same corner where it would come within their spacing. [Explained below](#we-t9-cutbeyond). |
-| `we.t9.cutCopper` | off | candidate | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper; without it only a via and another trace get one. [Explained below](#we-t9-cutcopper). |
+| `we.t9.cutCopper` | on | default | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper; off, only a via and another trace get one. [Explained below](#we-t9-cutcopper). |
+| `we.openAgain` | on | default | A drawing that breaks no rule and has connections open gets the rounds of negotiation a repair would have given it, kept where fewer are open afterwards. [Explained below](#we-openagain). |
 | `we.exact.early` | on | default | The small shortfalls mended right after each drawing of a layer, before it is judged: see [exact](../exact/index.md). |
 
 The evidence for the disc experiments: `notes/08-drawing.md`, 8.3 to 8.11; the patch
@@ -91,11 +92,24 @@ came 0.017 mm too near the way out kept free for the ball beside it (`we.pairs.l
 switch the first repair round mends it, and both fit. On 2000 small random boards the repair leaves 37 violations
 where it left 53.
 
-On fourteen small boards with fine-pitch parts, each routed with five seeds, it leaves 579 connections open where
-590 were: it mends the trace that leaves a pin at a slant past the corner of the pin beside it (one board complete on
-every seed), and on one board each run ends one connection worse, with another routing after the first mend.
+On fourteen small boards with fine-pitch parts, each routed with five seeds, it mends the trace that leaves a pin at a
+slant past the corner of the pin beside it: one board is complete on every seed. Alone it left 579 connections open
+where 590 were, with eight runs worse; the cause of those was not the disc but what follows below, and with both the
+same runs leave 565 open, twenty of the seventy better and one worse.
 
-!i A trial: not yet judged over the perturbed bench and the large boards, and off until the board it makes worse is understood.
+### <a id="we-openagain"></a>The repair's rounds for a drawing without a fault: `openAgain`
+
+When a drawing breaks a rule, the repair does more than mend it: its rounds of negotiation route again what broke the
+rule, and they take up the connections that were still open as well. Some of those get laid then, since the board
+has settled and a few traces have moved. A drawing that broke no rule never came to those rounds, so its open
+connections stayed open. A board could lose connections by drawing cleanly: on a small watch board the disc for a pad
+above mended the one fault of the drawing, the repair was not needed any more, and two connections that the repair's
+rounds used to lay stayed open.
+
+With `openAgain` a drawing without a fault that has connections open gets the same rounds once. The result is kept
+where fewer connections are open afterwards, counting as open what the new drawing would lose for a broken rule;
+otherwise the routing stays as it was drawn. Alone it changes none of the seventy runs above by KiCad's count; with
+the disc for a pad it turns that switch's eight worse runs into one.
 
 ### <a id="we-t9-cutbeyond"></a>A repair disc past the traces between: `t9.cutBeyond`
 
