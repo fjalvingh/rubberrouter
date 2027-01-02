@@ -483,6 +483,9 @@ public final class Router {
         necked = necked.isEmpty() ? e.said() : e.said().isEmpty() ? necked : necked + "; " + e.said();
       }
     }
+    // TRIAL T127
+    Dogbone.Result onPads = options.vias ? to.etc.rr.plan.InPad.first(board) : new Dogbone.Result(board, List.of(), "");
+    board = onPads.board();
     // the ways out of the area arrays for the balls shut in on their own layer (plan.Breakout)
     Dogbone.Result broken = new Dogbone.Result(board, List.of(), "");
     if (options.breakout) {
@@ -495,6 +498,11 @@ public final class Router {
     if (options.dogbone && options.vias) {
       boned = Dogbone.place(board, options.dogboneDepth);
       board = boned.board();
+    }
+    if (!onPads.bones().isEmpty()) {
+      List<Dogbone.Bone> all = new ArrayList<>(onPads.bones());
+      all.addAll(boned.bones());
+      boned = new Dogbone.Result(board, all, boned.said().isEmpty() ? onPads.said() : onPads.said() + "; " + boned.said());
     }
     // the ways out on the far layer from the dog-bones' vias (plan.Breakout.back)
     Dogbone.Result backed = new Dogbone.Result(board, List.of(), "");

@@ -68,6 +68,28 @@ public final class InPad {
     return scan(board, VIA_IN_PAD.equals("true")).result();
   }
 
+  /** TRIAL T127 ({@code -Dwe.x.onPads=array,balls,all,plane}), with {@link #VIA_IN_PAD} true. */
+  static final Set<String> X = VIA_IN_PAD.equals("true") ? Set.of(System.getProperty("we.x.onPads", "none").split(",")) : Set.of();
+
+  /** TRIAL: the vias on pads before any way out is laid. */
+  public static Dogbone.Result first(Board board) {
+    java.util.function.Predicate<Pad> every = null;
+    if (X.contains("all")) {
+      every = p -> true;
+    } else if (X.contains("array") || X.contains("balls")) {
+      java.util.Set<Integer> ids = new java.util.HashSet<>();
+      for (Dogbone.Field f : Dogbone.fields(board)) {
+        for (int k = 0; k < f.balls().size(); k++) {
+          if (X.contains("balls") || f.ring(k) >= 2) {
+            ids.add(f.balls().get(k).padId);
+          }
+        }
+      }
+      every = p -> ids.contains(p.padId);
+    }
+    return every == null ? new Dogbone.Result(board, List.of(), "") : scan(board, true, every).result();
+  }
+
   /** What {@link #scan} gives: the board with its vias, and the small pads only a via on the pad itself would join. */
   record Found(Dogbone.Result result, List<Pad> small) {}
 
@@ -126,6 +148,10 @@ public final class InPad {
    * ({@link Found#small}: those a via may stand on) unless vias on pads are refused.
    */
   static Found scan(Board board, boolean small) {
+    return scan(board, small, null);
+  }
+
+  private static Found scan(Board board, boolean small, java.util.function.Predicate<Pad> every) {
     Rules rules = board.rules;
     int nlayers = board.layers.size();
     if (!ON || nlayers < 2 || !(rules.viaDiameter > 0)) {
@@ -160,6 +186,18 @@ public final class InPad {
         continue;
       }
       wants.add(p);
+    }
+    if (every != null) {
+      wants.clear();
+      smalls.removeIf(p -> !every.test(p));
+      // (the arrays' balls first, the inner rings before the outer)
+      Map<Integer, Integer> ring = new HashMap<>();
+      for (Dogbone.Field f : Dogbone.fields(board)) {
+        for (int k = 0; k < f.balls().size(); k++) {
+          ring.put(f.balls().get(k).padId, f.ring(k));
+        }
+      }
+      smalls.sort(Comparator.comparingInt((Pad p) -> -ring.getOrDefault(p.padId, 0)));
     }
     if (wants.isEmpty() && smalls.isEmpty()) {
       return new Found(new Dogbone.Result(board, List.of(), ""), List.of());
@@ -279,20 +317,26 @@ public final class InPad {
         for (Pad d : done) {
           covered |= d.netId == net && d.on(layer) && d.shape.intersects(want.shape);
         }
-        if (covered || open(board, want, layer, trees.get(layer)) || !pocket(board, want, layer, true, true)) {
+        if (covered || (every == null && (open(board, want, layer, trees.get(layer)) || !pocket(board, want, layer, true, true)))) {
           continue;
         }
-        double[] at = want.centre();
-        Point pt = Geo.point(at[0], at[1]);
-        Geometry disc = Pad.circlePolygon(at[0], at[1], r);
-        boolean ok = Room.in(inside, pt) && !(marginF != null && disc.intersects(marginF));
-        // (what the via's hole asks, without the margin: the via stands on the pad's own middle, a place of the
-        // board's, as exact as the pads round it; a ball grid at the very pitch of its rules is the case)
-        double keep = Math.max(rules.clearance(net), rules.viaClearance);
-        for (int i = 0; ok && i < nlayers; i++) {
-          ok = room.clear(disc, net, i, keep, true);
+        double[] at = null;
+        for (double[] q : spots(want, r, every != null)) {
+          if (Room.in(inside, Geo.point(q[0], q[1])) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
+              && room.refusersAt(q, r, net).isEmpty()) {
+            at = q;
+            break;
+          }
         }
-        if (!ok) {
+        if (at == null && X.contains("say")) {
+          double[] q = want.centre();
+          StringBuilder t = new StringBuilder("X no via on " + want.name + " in=" + Room.in(inside, Geo.point(q[0], q[1])));
+          for (Room.Thing th : room.refusersAt(q, r, net)) {
+            t.append(" | " + th.blocker().name() + " " + th.net() + String.format(java.util.Locale.ROOT, " %.4f", th.shape().distance(Geo.point(q[0], q[1])) - r));
+          }
+          System.out.println(t);
+        }
+        if (at == null) {
           continue; // (no via may stand on it either: it stays open both ways)
         }
         if (!small) {
@@ -330,6 +374,29 @@ public final class InPad {
           + String.join(", ", saidSmall.subList(0, Math.min(12, n))) + (n > 12 ? " and " + (n - 12) + " more" : ""));
     }
     return new Found(new Dogbone.Result(out, bones, String.join("; ", lines)), need);
+  }
+
+  /** Where on a small pad its via may stand: its middle, and along a pad longer than the via the places it does not stick out of more there. */
+  static List<double[]> spots(Pad pad, double r, boolean along) {
+    List<double[]> out = new ArrayList<>();
+    double[] c = pad.centre();
+    out.add(c);
+    if (!along) {
+      return out;
+    }
+    org.locationtech.jts.geom.Coordinate[] q = org.locationtech.jts.algorithm.MinimumDiameter.getMinimumRectangle(pad.shape).getCoordinates();
+    double a = q[0].distance(q[1]);
+    double b = q[1].distance(q[2]);
+    org.locationtech.jts.geom.Coordinate f = a >= b ? q[0] : q[1];
+    org.locationtech.jts.geom.Coordinate t = a >= b ? q[1] : q[2];
+    double len = Math.max(a, b);
+    double most = len / 2.0 - Math.max(r, Math.min(a, b) / 2.0);
+    for (double d = 0.025; d <= most + 1e-9; d += 0.025) {
+      for (int s = -1; s <= 1; s += 2) {
+        out.add(new double[] {c[0] + s * d * (t.x - f.x) / len, c[1] + s * d * (t.y - f.y) / len});
+      }
+    }
+    return out;
   }
 
   /**

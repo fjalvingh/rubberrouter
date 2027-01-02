@@ -527,7 +527,7 @@ public final class Fanout {
               double[] vc = centres.computeIfAbsent(v, Pad::centre);
               double far = Geo.hypot(x - vc[0], y - vc[1]);
               if (far < r + v.radius + room.mostApart(pad.netId, v.netId)
-                  && far < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - 1e-9) {
+                  && far < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - room.forgive - 1e-9) {
                 return false;
               }
             }
@@ -561,7 +561,20 @@ public final class Fanout {
         room.addTrack(copper, pad.netId, layer, own(pad));
         continue;
       }
-      double[] spot = spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
+      double[] onIt = null;
+      if (onPads.equals("true") && InPad.X.contains("plane") && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
+        for (double[] q : InPad.spots(pad, r, true)) {
+          Point pt = Geo.point(q[0], q[1]);
+          if (onIt == null && Room.in(insideVia, pt) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
+              && mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt)) && room.refusersAt(q, r, pad.netId).isEmpty()) {
+            onIt = q;
+          }
+        }
+      }
+      if (InPad.X.contains("say")) {
+        System.out.println("X plane pad " + pad.name + (onIt != null ? " via on it" : " no via on it: in=" + Room.in(insideVia, Geo.point(pad.centre()[0], pad.centre()[1])) + " planes=" + mine.size()));
+      }
+      double[] spot = onIt != null ? onIt : spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
       if (spot == null && !sites.isEmpty()) {
         // the middle between the balls of an array, where the rays found no place
         spot = siteSpot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers), sites);
@@ -586,7 +599,10 @@ public final class Fanout {
         // it, which is made where that is allowed, and listed where it is not said (InPad.check). Its hole at exactly
         // what the rules ask of it, without the margin: the place is the pad's own middle.
         double[] mid = pad.centre();
-        if (InPad.shut(board, pad, layer) && legalKeep.test(mid[0], mid[1], Math.max(clearance, rules.viaClearance), false)) {
+        room.forgive = rules.margin;
+        boolean stands = InPad.shut(board, pad, layer) && legalKeep.test(mid[0], mid[1], Math.max(clearance, rules.viaClearance), false);
+        room.forgive = 0.0;
+        if (stands) {
           if (onPads.equals("true")) {
             spot = mid;
           } else {
