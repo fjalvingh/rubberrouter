@@ -52,12 +52,12 @@ Each is judged by runs on the old boards and the new.
   second place beside J7.
 - **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
 
-### T125. A pair laid far worse than two loose traces is kept as a pair
+### T125. A pair laid with one trace far longer than the other
 
-- **What:** phaseloom's /I is laid with 34.6 mm beside 14.2, coupled over 19 %, 20 mm over its limit of 0.13; it counts as laid, is locked, and walls in two pins of U4: 5 open on a board that is complete when the pair is routed as two loose nets.
-- **Now:** seen since `t117-ports` (in `main`), which lets the pair reach its pads. (ssla is worse by the same step, but its pair is laid well: nothing of this item.)
-- **Next:** a laying far over the limit, or that couples over a small part only, is not kept where the loose nets do better; the measure to be found on the collection's boards with pairs. Kin of T68 (kawa's pair D) and T60.
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 11:05.
+- **What:** phaseloom's /I is laid with 21.6 mm beside 5.0, where the limit is 0.13 and the designer has 20.6 beside 17.7. Its nets have four pads each, and the pair is laid between two of them.
+- **Now:** the harm it did is mended (in `main`, 2027-01-02): the pairs are laid again for the pins they shut in beside a loose pair too, and no pair is spoilt for it. 1 open for 5.
+- **Next:** how the length of a net with more than two pads is to be counted for a pair (the whole net, or the way between the pair's ends), then whether such a laying is worth keeping. Kin of T68 (kawa's pair D) and T60.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 11:05 and 11:50.
 
 ### T124. A pad with room for a via is called shut in by the pairs
 
