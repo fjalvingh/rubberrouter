@@ -1062,6 +1062,17 @@ class LocalRulesTest {
       }
     }
     assertEquals(1, areas, n.said());
+    // a net whose width nothing changes (a pair joined into one, whose own pads lie under its joined end) gets no such end
+    to.etc.rr.board.Board fixed = design.board.shallowCopy();
+    fixed.rules = design.board.rules.copy();
+    fixed.rules.fixedWidth.add(pin.netId);
+    Router.Necked none = Router.ends(fixed);
+    to.etc.rr.board.Locals lf = none.board().rules.locals;
+    if (lf != null) {
+      for (var e : lf.ends.entrySet()) {
+        assertFalse(lf.areas.get(e.getKey()).shape.intersects(pin.shape), "an end at the pin of a net of fixed width: " + none.said());
+      }
+    }
     RoutingResult result = Router.routeBoard(design.board);
     assertEquals(0, result.unrouted.size(), result.stats.necked);
     assertTrue(result.violations.isEmpty(), result.violations::toString);

@@ -2395,7 +2395,9 @@ public final class Router {
         double end = endWidth(board, p, side);
         boolean narrower = side < width - 1e-9;
         // (ON_MIDDLE: the trace at its full width, ending on the pad's middle, stands too near foreign copper)
-        double onMiddle = ON_MIDDLE ? rowFits(board, p, rowPins) : Double.POSITIVE_INFINITY;
+        // (not for a net whose width nothing changes, a pair joined into one: the pads of its two nets lie under its joined
+        // end as foreign copper, and measured against them the pair "did not fit" on its own end; voxsense, 2027-01-02)
+        double onMiddle = ON_MIDDLE && !rules.fixedWidth.contains(n) ? rowFits(board, p, rowPins) : Double.POSITIVE_INFINITY;
         boolean over = onMiddle < width - 1e-9 && onMiddle >= rules.minWidth - 1e-9;
         if (!narrower && end >= width - 1e-9 && !over) {
           continue;
