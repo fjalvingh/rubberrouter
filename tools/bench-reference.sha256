@@ -1,11 +1,11 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit 5d93f16 (from the whole check's own sessions, runs/check-again: km11g-big, km11g-small and juno-chorus differ, by we.t9.cutCopper and we.openAgain; all three complete as before (396/396, 249/249, 297/297), by KiCad 0, 1 and 0 open as recorded).
+# Recorded at commit cfea760 (from the whole check's own sessions, runs/check-ports: rp2040-devboard differs, by we.ends.onMiddle no longer acting on the ports of a pair's end; 99/106 routed and 7 open by KiCad as before).
 fd4ef55112a12373cea1a02a49e8f2be5f83d2b9d069451dff9535235c8ed8a4  ulx3s.ses
 ec247e81d93c98e305dfcdc80056bee5527a1ed50690068ce4ec168098b3352f  km11g-big.ses
 951f7c7bf032a51089563a73fc37a081292811ae2088120f95e7d6d4bf7721b2  stm32h7-hdmi-sodimm.ses
 3f1ecce02a8fef92ef88f13f4c21eeb25628729732660ecc601f5c637ff5d988  rp2350-pico2-bb48.ses
 9a2f60069b7d0464c08c7bd40654adf9e6d240bfee395d25e51e131d3b555733  km11g-small.ses
-1331ed10f64200a1ac9e2dc20a6a1bfdcf7ed5101bde657b0ed0651cf9fda5ad  rp2040-devboard.ses
+63093bbdbd783ed734b896c49f24c8a747bbeb644f09028355171730d05581c3  rp2040-devboard.ses
 183ad99a4ff555752b7fec2d2cf21ddcf1faca67944250cb2d73b0fec2424281  rp2040-devboard-locked.ses
 73ea5f0d0a284f8af9ffd76fd46b59ed6c832a16295ad43f7348175bb4085050  rp2040-minimal.ses
 90640668a8e6bbe80b6fad2831937c11162acd29f59bbc36d5bf4e8ae9205deb  lily58-pro.ses
