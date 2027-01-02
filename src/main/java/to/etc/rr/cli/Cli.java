@@ -222,7 +222,7 @@ public final class Cli {
     public Integer dogboneDepth;
     public boolean noNarrowing;
     public boolean narrowNets;
-    public boolean noSesTeardrops;
+    public Boolean sesTeardrops; // (null: not said, Ses.teardrops)
     public Double edgeClearance;
     public String kicadPro;
     public Double traceWidth;
@@ -291,7 +291,7 @@ public final class Cli {
           + "          [--no-dogbone] [--no-escape] [--no-breakout]\n"
           + "          [--breakout-back] [--no-ends] [--no-branches] [--pours-as-planes]\n"
           + "          [--dogbone-depth N] [--route-power-layers] [--no-narrowing]\n"
-          + "          [--no-ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
+          + "          [--[no-]ses-teardrops] [--edge-clearance MM] [--kicad-pro FILE]\n"
           + "          [--trace-width MM] [--clearance MM] [--via DIAMETER DRILL]\n"
           + "          [--pair WIDTH GAP] [--pair-names NAMES]\n"
           + "          [--ignore-keepouts] [--dsn-alone] [--margin MM] [--workers N] [--portfolio N]\n"
@@ -361,6 +361,8 @@ public final class Cli {
           + "  --no-ses-teardrops    keep teardrops out of the SES (they are written as short\n"
           + "                        widening traces; leave them out to use the CAD tool's own\n"
           + "                        teardrops instead)\n"
+          + "  --ses-teardrops       write them also on a board with a rule on the angle between\n"
+          + "                        joined tracks (default: left out there, as they break it)\n"
           + "  --edge-clearance MM   copper to board edge clearance (a DSN does not carry it;\n"
           + "                        default: the trace clearance)\n"
           + "  --kicad-pro FILE      KiCad project file to take the edge clearance from\n"
@@ -436,6 +438,7 @@ public final class Cli {
           "--no-narrowing",
           "--narrow-nets",
           "--no-ses-teardrops",
+          "--ses-teardrops",
           "--edge-clearance",
           "--kicad-pro",
           "--trace-width",
@@ -619,7 +622,8 @@ public final class Cli {
         case "--dogbone-depth" -> a.dogboneDepth = intArg(name, one.get());
         case "--no-narrowing" -> a.noNarrowing = true;
         case "--narrow-nets" -> a.narrowNets = true;
-        case "--no-ses-teardrops" -> a.noSesTeardrops = true;
+        case "--no-ses-teardrops" -> a.sesTeardrops = false;
+        case "--ses-teardrops" -> a.sesTeardrops = true;
         case "--ignore-keepouts" -> a.ignoreKeepouts = true;
         case "--dsn-alone" -> a.dsnAlone = true;
         case "--quiet" -> a.quiet = true;
@@ -848,6 +852,10 @@ public final class Cli {
     set.poursAsPlanes = args.poursAsPlanes;
     set.routePowerLayers = args.routePowerLayers;
     SetUp.Wanted want = set.apply(design, out::println);
+    String without = args.noTeardrops ? "" : Ses.teardropsLeftOut(design, args.sesTeardrops);
+    if (!without.isEmpty()) {
+      out.println(without);
+    }
     Options options = new Options();
     options.vias = !args.noVias;
     options.teardrops = !args.noTeardrops;
@@ -1423,7 +1431,7 @@ public final class Cli {
     }
     RoutingResult.Stats stats = result.stats;
     String output = args.output != null ? args.output : rsplitDot(args.dsn) + ".ses";
-    Ses.writeSes(design, result, output, !args.noSesTeardrops);
+    Ses.writeSes(design, result, output, Ses.teardrops(design, args.sesTeardrops));
     List<String> perLayer = new ArrayList<>();
     for (var e : stats.wiresPerLayer.entrySet()) {
       perLayer.add(e.getKey() + ": " + e.getValue());

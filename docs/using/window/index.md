@@ -85,7 +85,8 @@ program can too:
 - bringing the routing back writes the notes on it too, as `rr` does: to the file `--notes` names, else beside
   `board.ses` as `board.notes.json`; `--no-notes` leaves them out;
 - `--no-ses-teardrops` leaves the teardrops out of `board.ses`, `--ses-teardrops` writes them as short tracks, whatever
-  the setting *Write teardrops to the SES* says (which stays as it is);
+  the setting *Write teardrops to the SES* says (which stays as it is). Without either, the setting holds, but a board with a
+  custom rule on the angle between joined tracks (`track_angle`) gets none: as short tracks they break it;
 - closing the window with a routing not yet brought back asks whether to bring it back first, close without,
   or stay.
 

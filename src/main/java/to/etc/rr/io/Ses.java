@@ -246,6 +246,24 @@ public final class Ses {
    */
   public static final boolean ARCS = !"false".equals(System.getProperty("we.ses.arcs"));
 
+  /**
+   * Whether the teardrops go into the session, as fans of short tracks: as {@code asked}, or where nothing was (null) on every
+   * board but one with a rule on the angle between joined tracks ({@link Design#angleRules}), which each fan breaks.
+   */
+  public static boolean teardrops(Design design, Boolean asked) {
+    return asked != null ? asked : design.angleRules.isEmpty();
+  }
+
+  /** What to say at the start where the teardrops are left out for such a rule; "" where they are not. */
+  public static String teardropsLeftOut(Design design, Boolean asked) {
+    if (asked != null || teardrops(design, null)) {
+      return "";
+    }
+    List<String> names = design.angleRules;
+    return "the teardrops are left out of the session: as fans of short tracks they would break custom rule" + (names.size() == 1 ? " '" : "s '")
+        + String.join("', '", names) + "' (track_angle); KiCad can draw its own, --ses-teardrops writes them all the same";
+  }
+
   /** {@link #writeSes(Design, Routed, String, boolean)} with teardrops. */
   public static void writeSes(Design design, Routed result, String path) throws IOException {
     writeSes(design, result, path, true);

@@ -72,6 +72,12 @@ public final class Design {
    */
   public List<String> kicadProblems = new ArrayList<>();
 
+  /**
+   * The custom rules, by name, that ask a least angle between two joined pieces of a track ({@code track_angle}). The fan
+   * of short tracks a teardrop is written as breaks such a rule at every teardrop ({@link Ses#teardrops}).
+   */
+  public List<String> angleRules = new ArrayList<>();
+
   /** Why the {@code .kicad_pcb} beside the DSN could not be read (null: it was, or there is none). */
   public String boardUnread;
 
