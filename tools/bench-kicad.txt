@@ -6,7 +6,7 @@ km11g-small 1 none
 lily58-pro 0 starved_thermal=1
 pic-programmer 0 none
 pico-vga 0 starved_thermal=3
-rp2040-devboard-locked 5 none
+rp2040-devboard-locked 7 none
 rp2040-devboard 7 none
 rp2040-minimal 0 none
 rp2350-pico2-bb48 14 none

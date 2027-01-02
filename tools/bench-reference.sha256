@@ -1,12 +1,12 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit 4cf8f30 (from the whole check's own sessions, runs/check-middle: rp2040-devboard and lily58-pro differ, by we.ends.onMiddle; rp2040-devboard 99/106 as before, by KiCad 7 open as recorded; lily58-pro 319/319 for 317/319, by KiCad 0 open for 2).
+# Recorded at commit bec1a56 (from the whole check's own sessions, runs/check-capown: km11g-big, km11g-small and rp2040-devboard-locked differ, by we.capOwnNet; km11g-big 396/396 and km11g-small 249/249 as before, by KiCad 0 and 1 open as recorded; rp2040-devboard-locked 81/88 for 86/91, by KiCad 7 open for 5 on this one run: nine perturbed runs have 5 to 8 open, median 6).
 fd4ef55112a12373cea1a02a49e8f2be5f83d2b9d069451dff9535235c8ed8a4  ulx3s.ses
-7d3aa954799721ad6693c1b3e08fcf955cf8138c7406ccf54c5cfc0e21b21012  km11g-big.ses
+c004b494fe92e91ac9556287161ea45dd9650b8efcb32325147dee007f620b8d  km11g-big.ses
 951f7c7bf032a51089563a73fc37a081292811ae2088120f95e7d6d4bf7721b2  stm32h7-hdmi-sodimm.ses
 3f1ecce02a8fef92ef88f13f4c21eeb25628729732660ecc601f5c637ff5d988  rp2350-pico2-bb48.ses
-1ce8d2402b5970eafee8904e5b3f083af54a3d2d7c016c7d26e59761acaefe19  km11g-small.ses
+947dd37aec6dfa4297942abd8ae13964cbfe0a49b94201a3892a5935f6240d95  km11g-small.ses
 1331ed10f64200a1ac9e2dc20a6a1bfdcf7ed5101bde657b0ed0651cf9fda5ad  rp2040-devboard.ses
-1c11fbf127004760f5b231d57028d1460313ed229b320ee7c122512a51b8e90e  rp2040-devboard-locked.ses
+183ad99a4ff555752b7fec2d2cf21ddcf1faca67944250cb2d73b0fec2424281  rp2040-devboard-locked.ses
 73ea5f0d0a284f8af9ffd76fd46b59ed6c832a16295ad43f7348175bb4085050  rp2040-minimal.ses
 90640668a8e6bbe80b6fad2831937c11162acd29f59bbc36d5bf4e8ae9205deb  lily58-pro.ses
 16b00a8cffa858f20f91c9a2ff44595d31f51b24cecbd3762dc0b4e696665068  juno-chorus.ses
