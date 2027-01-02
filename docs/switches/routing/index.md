@@ -53,7 +53,7 @@ that a later change can be measured against them again.
 | `we.pairs.leaveWide.loose` | on | default | `pairs.leaveWide` also on a board where another pair is routed as two loose nets; only a pair left out stops it ([see below](#we-pairs-leavewide-loose)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
 | `we.inPadVias` | on | candidate | A pad that no trace can leave on its own layer (the large pad in the middle of a part, its pins all round it) gets a via inside itself before the routing, which stands for the pad. See [below](#we-inpadvias). `plan.InPad`. `=false` to go back. |
-| `we.viaInPad` | not said | candidate | A via on a small pad that no trace can leave and no via fits beside (a ball of a fine ball grid): `true` makes them, `false` leaves such pads open, and with neither the router ends before it routes a board that has such pads and names them: [below](#we-viainpad) |
+| `we.viaInPad` | not said | candidate | A via on a small pad that no trace can leave and no via fits beside (a ball of a fine ball grid): `true` makes them, `false` leaves such pads open, and with neither the router ends before it routes a board that has such pads and names them; `all` gives every small pad one: [below](#we-viainpad) |
 | `we.boneOffMiddle` | on | default | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
 | <a id="we-keptnobone"></a>`we.keptNoBone` | off | out | Taken out on 2026-12-19: worse on two boards of three. It was: a ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) got no way out and no dog-bone, where it otherwise gets them and has them taken out again at the end (on Glasgow 17 second vias under U8). With `pairs.leaveWays` and `boneOffMiddle` on, the mainboard, five seeds, ended with 13.6 connections open in KiCad on average against 11.6 without it, worse on four seeds and better on none; Glasgow, three seeds, with 9.7 against 7.0; ulx3s, five seeds, with 4.6 either way. |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
@@ -304,6 +304,7 @@ is allowed. So the router does not decide it: **the board's owner says it**, wit
 | not given | a board that has such pads is **not routed**: the run ends before anything is routed, names the pads, and asks which it is to be |
 | `true` | each such pad gets a via on its middle before the routing, where a via may stand there; the via stands for the pad in its net's connections, as a dog-bone's via does for its ball |
 | `false` | the board is routed without them, and the connections of these pads stay open, reported as walled in |
+| `all` | every small pad gets a via on itself before the routing, whether a trace can leave it or not: [see below](#we-viainpad-all) |
 
 !w A via on a pad that a pin is soldered to must be **filled and capped** by the board's maker. Ask for it when you
 !w order a board routed with `-Dwe.viaInPad=true`; the report and the notes name every such via.
@@ -356,6 +357,31 @@ A plane net's pad in such a place is treated the same, by the fan-out that gives
 ([planes](../planes/index.md)): left without a via and listed for the stop where nothing is said, given a via on its
 middle with `true`. There the pocket may hold other pads of the net, since each pad of a plane net needs its own way
 to the plane.
+
+### <a id="we-viainpad-all"></a>A via on every small pad: `viaInPad=all`
+
+A maker that fills and caps vias does it for the whole board, so once one via stands on a pad the next costs nothing
+more. On a board so full of parts that no via fits anywhere beside a pad, the pads' own places are the only ones there
+are, and a designer uses them: on the 7 by 3 mm board this was made for, 43 of the designer's 46 vias stand on a pad.
+With `true` the router makes only the vias it cannot do without, lays the other pads' ways out on their own layer, and
+those then shut each other in.
+
+With `all`, before any way out is laid, each pad too small to hold a whole via inside gets one on itself where the
+rules allow it:
+
+- first the balls of the ball grids, the inner rings before the outer; then the pads of the nets with a plane, each via
+  going down to the plane; then the other pads;
+- on the pad's middle, or where that is not free as near to it as can be, the via's centre always on the pad;
+- by the rules themselves, without the small margin the router adds elsewhere, and with round pads measured as the
+  circles they are: the balls of a fine grid stand at exactly the distance the rules ask between two vias.
+
+A via that no trace uses on another layer is left off again when the routing is done.
+
+!v On two boards of one design with a 0.4 mm ball grid, routed whole by its designer with such vias, KiCad counts 10 and 15
+!v connections open for 37 and 53 with `true`, and no error.
+
+!w Use it only for a board that is to be made with filled and capped vias. Where there is room beside the pads it
+!w gains nothing: on two looser boards it left about as much open as `true`.
 
 ## <a id="we-ripup-viaowners"></a>A via gives way with all that pass through it: `ripup.viaOwners`
 
