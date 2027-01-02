@@ -63,16 +63,17 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2027-01-02, morning)
+## Now (2027-01-02, before noon)
 
 Kept short on purpose (the user, 2026-12-10: the tokens). It says where to read and what is under way, nothing more:
 where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Replace this list, do not append.
 
-- **Read `../rr-collection/notes/state.md` first** (branch `collection`: the notes that are current are there, not on `main`, until the user has decided on its merge; its "Read this first" says what runs and how to read it), then the item in its `notes/todo.md`. The journal from 2026-12-26 is
-  `notes/20-days-from-2026-12-26.md` (the entries of 2027-01-02 on `collection`); 2026-12-22 to 25 is `notes/18-review-3.md`.
+- **Read `notes/state.md` first** (its "Where to go on"), then the item in `notes/todo.md`. The journal from 2026-12-26 is
+  `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The plan** (the user, 2027-01-01): **the small boards first.** Fixes are found and judged on the board collection's working set (`~/git/routing/board-collection/_findings/2027-01-01-working-set/`), which routes in seconds; the designer's routing is the measure there (where it does what the router forbids, that board gets a rule that allows the same). The order, cheapest first: T123, T117, the pairs (T68), the gap class; the walled-in class is the session `rr-helper`'s (T107), T116 the session `rr-mutation`'s.
   **The mainboard's five run nightly on what is in `main`**, as the guard (chatelet); no mainboard run for a single change. The benchmark mainboard stays fixed. How a change is judged otherwise: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way** (`../rr-collection/notes/state.md`, "Where to go on"): **the night of 2027-01-01 gathered its work on branch `collection`** (on `origin`, `../rr-collection`; the user, `notes/decisions.md`); nothing has gone into `main` since d85c1c4, and **the user decides on merging `collection` whole or in parts**. The night's five mainboards of it (tag `night-0102-five`): 311 open over the variants and KiCad 20, for `runs/t112-five`'s 274 and 11; that measures `main`'s six merges since T112 (none saw a mainboard) and the night together, so **five mainboards of `main` d85c1c4 run on chatelet since 2027-01-02, 08:47** (`chatelet:rr-main0102/runs/five`, the user's yes for that one set) to part them. `collection` has gone on since (four parts, whole check passed; `we.planes.stubFits` of them moves the mainboard's pairs). Nothing else starts on chatelet until the user says so. The last baseline is `baselines/five-2027-01-01` (331, KiCad 19; without T112).
+- **Under way** (`notes/state.md`, "Where to go on"): `collection`, the night of 2027-01-01 and the morning after, is in `main` since 2027-01-02 (the user). The nightly guard on chatelet (`tools/nightly.sh`, from cron; the hour in `~/RUNS.md`)
+  is the first to measure it on whole mainboards: read `chatelet:rr-nightly/runs/nightly/log.txt` in the morning. Nothing else starts on chatelet until the user says so. The last set of five is `runs/main-five` (305 open, KiCad 19, `main` before that merge).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone. **The limits and their times stand there and nowhere else** (the user, 2027-01-01): not here, not in the notes. `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
