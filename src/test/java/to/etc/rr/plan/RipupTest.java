@@ -188,4 +188,75 @@ class RipupTest {
   void aViaIsWorthTheRoomItTakesOnEveryLayer() {
     assertEquals(2 * (0.6 + 2 * 0.2 + 0.2), Ripup.viaWorth(over()), 1e-9);
   }
+
+  /** Both nets through the upper gap, which has room for one: the capacity not looked at. */
+  private static Context overfull(Board board) {
+    Context ctx = context(board);
+    for (int net = 0; net < 2; net++) {
+      Connection c = of(ctx, net);
+      assertTrue(Paths.place(ctx, c, Paths.find(ctx, c, Paths.how().congestion(false)), Paths.how()));
+    }
+    assertTrue(Ripup.overFull(ctx));
+    return ctx;
+  }
+
+  @Test
+  void tryLegaliseMovesOneTraceOutOfAnOverFullGate() {
+    for (int violator = 0; violator < 2; violator++) {
+      Context ctx = overfull(gaps(11));
+      int w = of(ctx, violator).wireId;
+      double stays = copper(ctx, of(ctx, violator));
+      int[] done = Ripup.tryLegalise(ctx, Set.of(w));
+      assertEquals(1, done[0], "moved");
+      assertTrue(done[2] > 0, "gates over-full at the start");
+      assertTrue(ctx.unrouted.isEmpty());
+      assertEquals(stays, copper(ctx, of(ctx, violator)), 1e-9, "the one not in violation gives way first");
+      assertTrue(copper(ctx, of(ctx, 1 - violator)) > 12, "by the other gap");
+      assertSound(ctx);
+    }
+  }
+
+  /** Only the upper gap: nowhere for either to go. */
+  private static Board oneGap() {
+    Board board = gaps(11);
+    board.addKeepout(List.of(new double[] {14.5, 4}, new double[] {15.5, 4}, new double[] {15.5, 6}, new double[] {14.5, 6}), null);
+    return board;
+  }
+
+  @Test
+  void tryLegaliseLeavesWhatCannotGoElsewhereAsItWas() {
+    Context ctx = overfull(oneGap());
+    double a = copper(ctx, of(ctx, 0));
+    double b = copper(ctx, of(ctx, 1));
+    int[] done = Ripup.tryLegalise(ctx, Set.of());
+    assertEquals(0, done[0]);
+    assertTrue(done[1] >= 2, "each was tried");
+    assertTrue(Ripup.overFull(ctx));
+    assertEquals(a, copper(ctx, of(ctx, 0)), 1e-9);
+    assertEquals(b, copper(ctx, of(ctx, 1)), 1e-9);
+  }
+
+  @Test
+  void legaliseTakesOffWhatIsOverAndPlacesItWhereThereIsRoom() {
+    Context ctx = overfull(gaps(11));
+    Ripup.legalise(ctx);
+    assertTrue(ctx.unrouted.isEmpty());
+    assertSound(ctx);
+    ctx = overfull(oneGap());
+    Ripup.legalise(ctx);
+    assertEquals(1, ctx.unrouted.size());
+    assertSound(ctx);
+  }
+
+  @Test
+  void legaliseTakesOffThePrizedNetLast() {
+    for (int prized = 0; prized < 2; prized++) {
+      Board board = oneGap();
+      board.prized = Set.of(prized);
+      Context ctx = overfull(board);
+      Ripup.legalise(ctx);
+      assertTrue(of(ctx, prized).routed(), "net " + prized);
+      assertFalse(of(ctx, 1 - prized).routed());
+    }
+  }
 }
