@@ -25,7 +25,7 @@ gaps with nothing to spare (to-do item T18, "exact against the rule").
 | <a id="we-grownsites"></a>`we.grownSites` | off | out | With `grownBase`: a via site's vertices carry the board's base width. PCBWorld unchanged, the mainboard's U1 subset worse (121 open per variant against 64). |
 | `we.atRule` | on | default | A passage exactly as wide as the rules ask takes its trace: the map, the capacity, the drawing and the routed vias at the rule itself. See below. `board.Rules`. |
 | <a id="we-atrule-open"></a>`we.atRule.open` | 0.0005 | knob | With `atRule`: by how much (mm) the map's copper is grown less than the rule. |
-| `we.atRule.slack` | 0.0005 | knob | With `atRule`: by how much (mm) a drawn trace may be short of the rule before the router's own check objects. See [below](#we-atrule-slack). |
+| `we.atRule.slack` | 0.0004 | knob | With `atRule`: by how much (mm) a finished trace may be short of the rule before the router's own check objects. See [below](#we-atrule-slack). |
 
 ## <a id="we-cornercut"></a>Corners: `cornerCut`
 
@@ -56,7 +56,7 @@ with 0.127 either side) is then shut: the two grown shapes overlap by twice the 
   capacity (`Sites.keepOff`, `Sites.atRule`);
 - a gate between two pieces of copper more than 0.1 um under the rule is a wall (`PlanarMap.SNAP`, the files'
   resolution);
-- the router's own check accepts a trace at the rule to half a micrometre (`Drc.slack`, [`atRule.slack`](#we-atrule-slack)).
+- the router's own check accepts a finished trace at the rule to 0.4 um (`Drc.slack`, [`atRule.slack`](#we-atrule-slack)).
 
 The clearances themselves, and all copper the router lays itself (vias, ways out, bridges), stay at the rule plus
 the margin. Measured on 2026-12-03: ulx3s 462 to 463 of 463 signals (423 without), PCBWorld 108 of 109 (107),

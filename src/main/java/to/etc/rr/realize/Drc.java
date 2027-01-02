@@ -41,13 +41,20 @@ public final class Drc {
   public static final double MARGIN_SLACK = 0.8;
 
   /**
-   * mm: what a trace may be short of the rule itself with {@code Rules.AT_RULE} ({@code -Dwe.atRule.slack}). A trace
-   * through a passage that is exactly the rule has no room to be anywhere else, and is where it is to a rounding. Half
-   * a micrometre, what KiCad's own check lets pass (0.5 um short passes there, 0.6 is an error; {@code io.Check.TOLERANCE}).
-   * It was the session file's resolution, 0.1 um, until 2027-01-02: beside pins at 45 degrees that stand at exactly the
-   * rule traces end 0.4 to 0.7 um inside it, and lost their connections for what KiCad does not object to.
+   * mm: what a trace of a finished drawing may be short of the rule itself with {@code Rules.AT_RULE} ({@code
+   * -Dwe.atRule.slack}). A trace through a passage that is exactly the rule has no room to be anywhere else, and is where it is
+   * to a rounding. KiCad's own check objects from just over 0.5 um on ({@code io.Check.TOLERANCE}), and the writing
+   * takes up to 0.1, so 0.4 is the most that is safe. Beside pins at 45 degrees that stand at exactly the rule, traces end
+   * a few tenths of a micrometre inside it, and lost their connections for what KiCad does not object to.
    */
-  public static final double AT_RULE_SLACK = Double.parseDouble(System.getProperty("we.atRule.slack", "5e-4"));
+  public static final double AT_RULE_SLACK = Double.parseDouble(System.getProperty("we.atRule.slack", "4e-4"));
+
+  /**
+   * mm: the same while a drawing is being made ({@link #checkDrawing}): the resolution of the session file. The
+   * drawing's rounds mend what the check names; what it is not told it leaves, and the rounds after it end elsewhere, and worse
+   * (hdd-synth, 2027-01-02: a trace 15 um too near a pin it was clear of with the small faults named).
+   */
+  public static final double GRID = 1e-4;
 
   /**
    * How far inside its clearance (the margin in it) a trace may come before {@link #check}
@@ -207,6 +214,13 @@ public final class Drc {
       Board board, Map<Integer, List<double[]>> polylines, Map<Integer, Integer> wireNet, int layer) {
     // (T18, Rules.atRule: a round pad or via measured as its circle, as KiCad measures it)
     return check(board, polylines, wireNet, layer, slack(board.rules), 0.0, null, board.rules.atRule, null);
+  }
+
+  /** {@link #check} for a drawing that is being made: it forgives no more than {@link #GRID} at the rule. */
+  static List<Violation> checkDrawing(
+      Board board, Map<Integer, List<double[]>> polylines, Map<Integer, Integer> wireNet, int layer) {
+    double slack = Math.min(slack(board.rules), board.rules.atRule && board.rules.margin > 0.0 ? board.rules.margin + GRID : Double.POSITIVE_INFINITY);
+    return check(board, polylines, wireNet, layer, slack, 0.0, null, board.rules.atRule, null);
   }
 
   /**

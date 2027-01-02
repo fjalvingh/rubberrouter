@@ -63,16 +63,17 @@ GitHub's (all of it: `~/git/fjalvingh.github.io/sitegenerator/README.md`, "Markd
 On GitHub (the README links into `docs/`) a callout shows as plain `!w` text and a diagram as its source; the
 site is where the documentation is read.
 
-## Now (2027-01-02, morning)
+## Now (2027-01-02, before noon)
 
 Kept short on purpose (the user, 2026-12-10: the tokens). It says where to read and what is under way, nothing more:
 where a thing stands is in `notes/state.md`, what is next in `notes/todo.md`. Replace this list, do not append.
 
-- **Read `../rr-collection/notes/state.md` first** (branch `collection`: the notes that are current are there, not on `main`, until the user has decided on its merge; its "Read this first" says what runs and how to read it), then the item in its `notes/todo.md`. The journal from 2026-12-26 is
-  `notes/20-days-from-2026-12-26.md` (the entries of 2027-01-02 on `collection`); 2026-12-22 to 25 is `notes/18-review-3.md`.
+- **Read `notes/state.md` first** (its "Where to go on"), then the item in `notes/todo.md`. The journal from 2026-12-26 is
+  `notes/20-days-from-2026-12-26.md`; 2026-12-22 to 25 is `notes/18-review-3.md`.
 - **The plan** (the user, 2027-01-01): **the small boards first.** Fixes are found and judged on the board collection's working set (`~/git/routing/board-collection/_findings/2027-01-01-working-set/`), which routes in seconds; the designer's routing is the measure there (where it does what the router forbids, that board gets a rule that allows the same). The order, cheapest first: T123, T117, the pairs (T68), the gap class; the walled-in class is the session `rr-helper`'s (T107), T116 the session `rr-mutation`'s.
   **The mainboard's five run nightly on what is in `main`**, as the guard (chatelet); no mainboard run for a single change. The benchmark mainboard stays fixed. How a change is judged otherwise: the six points of 2026-12-29 (`notes/decisions.md`).
-- **Under way** (`../rr-collection/notes/state.md`, "Where to go on"): **the night of 2027-01-01 gathered its work on branch `collection`** (on `origin`, `../rr-collection`; the user, `notes/decisions.md`); nothing has gone into `main` since d85c1c4, and **the user decides on merging `collection` whole or in parts**. The night's five mainboards of it (tag `night-0102-five`): 311 open over the variants and KiCad 20, for `runs/t112-five`'s 274 and 11; that measures `main`'s six merges since T112 (none saw a mainboard) and the night together, so **five mainboards of `main` d85c1c4 run on chatelet since 2027-01-02, 08:47** (`chatelet:rr-main0102/runs/five`, the user's yes for that one set) to part them. `collection` has gone on since (four parts, whole check passed; `we.planes.stubFits` of them moves the mainboard's pairs). Nothing else starts on chatelet until the user says so. The last baseline is `baselines/five-2027-01-01` (331, KiCad 19; without T112).
+- **Under way** (`notes/state.md`, "Where to go on"): `collection`, the night of 2027-01-01 and the morning after, is in `main` since 2027-01-02 (the user). The nightly guard on chatelet (`tools/nightly.sh`, from cron; the hour in `~/RUNS.md`)
+  is the first to measure it on whole mainboards: read `chatelet:rr-nightly/runs/nightly/log.txt` in the morning. Nothing else starts on chatelet until the user says so. The last set of five is `runs/main-five` (305 open, KiCad 19, `main` before that merge).
 - **Runs and memory:** `~/RUNS.md` lists every session's runs and the memory the user allows on each machine, which is for RubberRouter's
   processes alone. **The limits and their times stand there and nowhere else** (the user, 2027-01-01): not here, not in the notes. `run_board.sh`, `trial.sh` and `bench.sh` start a run when there is room for it (`tools/room.py`, `--list`; `tools/README.md`, "Room"). The machines may be off at night: every long run gets checkpoints,
   and the journal's last entry on the runs has the commands that take them on.
@@ -86,9 +87,30 @@ acknowledgement of its author on the front page and in the README, 2026-12-15), 
 toolkits; the repository is to become public, so nothing secret goes into it. Scratch of earlier days:
 `notes/boards.md`.
 
+## Sessions and tokens
+
+Agreed with the user, 2027-01-02, to use fewer tokens at about the same pace.
+
+- **One item of `notes/todo.md` per session.** When it is done: the journal and the kept-current notes updated and
+  committed, then say that the session can be cleared (`/clear`). Do not go on to the next item in the same session.
+  A new session starts from `notes/state.md` and its item, so what it needs must stand there.
+- **The user starts the sessions**, and chooses their number, their model and their work; `rr-routing` helps the user decide
+  what goes where, and decides when a branch is merged into `main` and pushed. A session keeps to the work it was given.
+- **Messages between sessions** only when the other is blocked, or its work is no longer valid. Anything else goes in a file;
+  a message is one or two lines with the file's path. No acknowledgements.
+- **A merge into `main` takes at most two messages** (the user, 2027-01-02). *Ready*: the working session merges `main` into its
+  branch, runs the whole check, writes the results in its notes, then sends `rr-routing` one line: the branch, the commit, the
+  evidence's path. *Refused*: `rr-routing` answers only when the branch does not go in, with the reason; that it went in
+  is seen in git. `rr-routing` may merge several ready branches together and run the whole check once on the result.
+- **What goes where** is written in `notes/todo.md`, not sent round in messages; the user starts a session with its item.
+- **Routine work goes to the agent `checker`** (Sonnet, `.claude/agents/checker.md`): `tools/check.sh`, the bench, reading
+  logs, tabulating results. Give it the worktree, the command and the question. Not for a single short command, and
+  the judgement of a result stays with the session.
+- **Output:** long output goes to a file, and only the lines needed are read.
+
 ## Working rules
 
-- **Commits:** commit without asking, on a branch or on `main` (notes); **only a merge into `main` is asked for** (the user, 2027-01-01, replacing "commit only when asked"). Pushing this repository is free too (the user, the same day). A blank line after the subject; end the message with the attribution lines
+- **Commits:** commit without asking, on a branch or on `main` (notes); **into `main` only the router session (`rr-routing`) merges**; the others hand it their branches. Without asking: what changes no router code (tests, notes, tools) and a fix of a real bug, each once its checks pass, and the user is told. **Any other change of the router is asked for first** (the user, 2027-01-02, replacing "only a merge into `main` is asked for"). Pushing this repository is free too (the user, the same day). A blank line after the subject; end the message with the attribution lines
   the session gives.
 - **Determinism:** the router stays deterministic, with no cut-offs that depend on timing. A change meant only for
   speed gives byte-identical SES on every bench board. A change of the routing is judged over perturbed runs

@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T125**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T127**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: **T123** (copper errors by KiCad: on `t123-names`, its check and the merge asked), **T117, T68's pairs, the gap class**; T119's first part, T121 and T122 are in `main`. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run nightly on what is in `main`, as the guard (not arranged: nothing starts on chatelet for now); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T123 (on `t123-names`: its check, the merge asked) (the other copper errors by KiCad), T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T124, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T123 (on `t123-names`: its check, the merge asked) (the other copper errors by KiCad), T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T125, T126, T60, T124, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -51,6 +51,20 @@ Each is judged by runs on the old boards and the new.
 - **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
   second place beside J7.
 - **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
+
+### T126. KiCad's own teardrops reach into areas closed to tracks
+
+- **What:** the plugin has KiCad draw the teardrops, which does not look at rule areas: 6 errors on the mainboard (`items_not_allowed`), at the card edge's fingers.
+- **Now:** seen on the mainboard alone; km11g-small, stm32h7-hdmi-sodimm and sunsprouthub get no new error.
+- **Next:** the plugin leaves the teardrops of the pads off that touch an area closed to tracks or to copper, and says how many.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 12:20; `plugin.py`, `teardrops_on`.
+
+### T125. A pair laid with one trace far longer than the other
+
+- **What:** phaseloom's /I is laid with 21.6 mm beside 5.0, where the limit is 0.13 and the designer has 20.6 beside 17.7. Its nets have four pads each, and the pair is laid between two of them.
+- **Now:** the harm it did is mended (in `main`, 2027-01-02): the pairs are laid again for the pins they shut in beside a loose pair too, and no pair is spoilt for it. 1 open for 5.
+- **Next:** how the length of a net with more than two pads is to be counted for a pair (the whole net, or the way between the pair's ends), then whether such a laying is worth keeping. Kin of T68 (kawa's pair D) and T60.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 11:05 and 11:50.
 
 ### T124. A pad with room for a via is called shut in by the pairs
 
@@ -360,7 +374,8 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** on 8 of 60 small boards of the board collection (2027-01-01) the router says pads "sit closer to other copper than the clearance and the narrowest trace allow" and leaves their connections open, where the designer's routing has no DRC error. One has 60 such pads (`techy-robot--…-battery-controller`, 123/186 routed, 14 s): U4's pads are 0.2 mm wide with 0.2 mm between them under rules of 0.2/0.2, so a trace leaves a pad along its axis at exactly the rule.
 - **Now:** the first kind is mended and in `main` (2a7d4a3, by `small-2`; `we.padArcs.sides`, `we.atRule.exits`): a pad was grown 2 to 3 um beyond its copper on its straight sides, and a way out at exactly the rule was held to the margin; it is let out at the rule only for a trace that cannot be narrower (a wider one is necked as before). techy-robot's board: 60 pads out of reach become none, 123 of 186 connections 160, KiCad without a clearance error.
-- **Decided (the user, 2027-01-02): the allowance becomes 0.5 um; to be made on a branch.** The figures: the router's own check forgives 0.1 um inside the rule, KiCad's about 0.5 um. With 0.5 um the fourteen small boards over five seeds go from 590 open to 572, six runs better, none worse, no clearance error by KiCad; at 1 um KiCad objects (0.1991 to 0.1995 mm for 0.2).
+- **The allowance (the user, 2027-01-02: 0.5 um, as KiCad's), made on `t119-allowance`, held back:** KiCad objects at 0.52 um and the writing takes up to 0.1, so 0.4 um is the most that is safe. On today's code no gain over the fourteen small boards (597 open at 0.4 um for 590): esp32 10 fewer, hdd-synth 15 more, the same three connections in every seed. Next: why hdd-synth loses them (the journal, 2027-01-02, 11:15). `Check.TOLERANCE` (0.55) is a hair too wide as well.
+- **A joint at the edge of a rule area (`main`'s mainboards, seed 2, one KiCad error):** a piece of a trace that ends just before U1's area was drawn at its end by the smaller clearance of the area, 0.57 um inside the rule that holds for it, and the router's check let it stand (the journal, 2027-01-02, 10:50).
 - **Next:** (2) The fan-out's stub at a pitch that is exactly the rule (`Fanout.stubOk`, `Room.clear`: kawa, techy-robot, hdd-synth by `rr-helper`): copper laid at the rule itself, or a narrower stub (`rr-helper`'s `we.planes.stubFits`, being judged; and on kawa's U1 `Fanout.besideEnds` of T121 gives no narrower end where the pin beside has a connection: to be read). (3) The other kinds of the class, each its own: an exposed pad the designer joined by a via inside it (tkey, voltera, ice40-catears, troika: **`rr-helper`'s**, as a dog-bone of the pad, after its `we.planes.inPad`), a zone of another net beside the pad taken as solid (aokblast: T115), a fine BGA's inner balls (voxsense), pads in a keepout (chipfoundry: T25). (4) sina-yeganeh's board fails the router's own check on `main`: T121.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "T119 made"; `runs/day0101/t119`; `board-collection/_findings/2027-01-01-small-boards-open/findings.md` (`causes.txt`); `runs/day0101/newboards/techy-*.log`; T88, T18.
 
@@ -368,16 +383,15 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** wrong copper by KiCad that is the reader's doing, kind by kind, each with a test and its board clean by KiCad.
 - **Now:** in `main` (c8c0faa): a net name with a line break, a drawing's round corners (`we.drawnStroke`), a doubled reference, a least width named by `A.Width <`. In `collection`: `we.widthBeside`, `we.customHeld`, `we.viaOffPads` (a rule's `physical_hole_clearance` between a via and pads; not kept where the project ignores the hole clearance), `we.slotBare`, and `--ignore-keepouts` leaves the holes and the copper without a net. Over the collection (`rr-newboards`, 148 boards): copper errors 523 on bfab9e6, 89 on c8c0faa, 67 on 8db694d.
-- **Next:** mp2-esc's 1 is mended (`we.tieHoles`, in `collection` since 2027-01-02, 09:25: a via's hole keeps the hole clearance from all of a net tie's copper; the board's 4 open are its ties' second pads, which the designer leaves by a via on the pad: told to `rr-helper`, T107). What is left: a trace that goes round its own net's via at 0.025 mm (sunsprouthub, by chance of the run), `track_angle` (sunsprouthub 199, a rule the router says it does not keep), perir's 4 (28 minutes a run), icepi-zero's 214 pads outside its outline as read.
+- **Next:** mp2-esc's 1 is mended (`we.tieHoles`, in `collection` since 2027-01-02, 09:25: a via's hole keeps the hole clearance from all of a net tie's copper; the board's 4 open are its ties' second pads, which the designer leaves by a via on the pad: told to `rr-helper`, T107). What is left: a trace that goes round its own net's via at 0.025 mm (sunsprouthub, by chance of the run), `track_angle` (sunsprouthub 48, 24 places, since the teardrops' fans are left out on such a board: tiny pieces of 0.03 mm or less where a trace meets a pad or a via; low), its 30 `track_not_centered_on_via` (not looked at), perir's 4 (28 minutes a run), icepi-zero's 214 pads outside its outline as read.
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "the night, first part", and 2027-01-02, "second part"; `runs/day0101/t123`; `board-collection/_findings/`.
 
 ### T116. Mutation runs of the tests
 
 - **What:** mutants of the code are made one by one and the suite is run against each; where a mutant survives, no test pins that code (T114's defect stood in such a place). The user, 2027-01-01: "It might be a good plan to run a set of mutation testing runs to validate our tests."
-- **Now:** not begun. **A separate session on the laptop has it** (the user, 2027-01-01); the router session does not work on it. Measured: 81 000 lines of code, 655 tests with 513 s of test time, the median test 0.01 s, eight tests 350 s of it.
-- **Next:** a pilot, said before it what it decides: `geom`, then `board.Rules`, `Locals` and `plan.Planes`; the share killed and the time a mutant. First whether the tool reads class files of Java 25; it goes into `build.gradle` for development only, and nothing of it into `docs/`.
-  Then the user's word on the whole code over a night, and the survivors against the four bench boards that route in 6 to 12 s, to tell "only the bench sees it" from "nothing sees it".
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 10:05; `~/RUNS.md` for the laptop's room (other sessions run there).
+- **Now:** the whole code is run (2027-01-02, `tools/mutation.sh`, the task `mutation`): 47 % of 35 964 mutants killed without the ten slow test classes; 4416 mutants on lines no test reaches. Tests for the via's clearance, `Exact` and `Ripup` are in `main`.
+- **Next:** the user's word on more tests; the code no test reaches (`Relax`, `Cuts`) first.
+- **See:** `20-days-from-2026-12-26.md`, T116's entries of 2027-01-01 and 02; the results in `../rr-t116/runs/mutation/all` (not in git)
 
 ## 4. Lower
 

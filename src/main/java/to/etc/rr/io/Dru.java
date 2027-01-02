@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import to.etc.rr.util.Num;
 
 /**
@@ -49,7 +50,13 @@ public final class Dru {
       List<String> unitless,
       List<String> flags) {}
 
-  /** A constraint's values in mm (NaN: not given). */
+  /** The constraint on the angle between two joined pieces of track: in degrees, with or without the unit. */
+  static final String ANGLE = "track_angle";
+
+  /** Constraints whose value is a number of things: it has no unit, and KiCad takes it so. */
+  private static final Set<String> COUNTS = Set.of("min_resolved_spokes", "via_count");
+
+  /** A constraint's values in mm, those of {@link #ANGLE} in degrees (NaN: not given). */
   public record Limits(double min, double opt, double max) {}
 
   /** The rules of a {@code .kicad_dru} text, in file order. */
@@ -108,8 +115,8 @@ public final class Dru {
                       default -> -1;
                     };
                 if (at >= 0) {
-                  double mm = millimetres(Dsn.str(yl.get(1)));
-                  if (Double.isNaN(mm)) {
+                  double mm = kind.equals(ANGLE) ? degrees(Dsn.str(yl.get(1))) : millimetres(Dsn.str(yl.get(1)));
+                  if (Double.isNaN(mm) && !COUNTS.contains(kind)) {
                     unitless.add(kind + " " + yl.get(0) + " " + yl.get(1));
                   }
                   v[at] = mm;
@@ -130,6 +137,16 @@ public final class Dru {
       out.add(new Rule(name, layers, condition, constraints, severity, unitless, flags));
     }
     return out;
+  }
+
+  /** "90" or "90deg" in degrees; NaN for anything else. */
+  private static double degrees(String text) {
+    String t = text.strip();
+    try {
+      return Double.parseDouble(t.endsWith("deg") ? t.substring(0, t.length() - 3).strip() : t);
+    } catch (NumberFormatException e) {
+      return Double.NaN;
+    }
   }
 
   /** A length with its unit in mm; NaN without a unit (KiCad then ignores it) or not a length. */

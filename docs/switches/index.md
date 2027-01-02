@@ -90,7 +90,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.atRule` | on | default | [map](map/index.md#we-atrule) |
 | `we.atRule.exits` | on | default | [pads](pads/index.md#we-atrule-exits) |
 | `we.atRule.open` | 0.0005 | knob | [map](map/index.md#we-atrule-open) |
-| `we.atRule.slack` | 0.0005 | knob | [map](map/index.md#we-atrule-slack) |
+| `we.atRule.slack` | 0.0004 | knob | [map](map/index.md#we-atrule-slack) |
 | `we.branches.viaEnd` | on | default | [widths](widths/index.md#we-branches-viaend) |
 | `we.bridge` | on | default | [pads](pads/index.md#we-bridge) |
 | `we.bridge.merged` | on | default | [pads](pads/index.md#we-bridge-merged) |
@@ -179,7 +179,9 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.neckPitch` | on | default | [routing](routing/index.md#we-pairs-neckpitch) |
 | `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
 | `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
+| `we.pairs.leaveWays.slack` | 10.0 | knob | [routing](routing/index.md#we-pairs-leaveways-slack) |
 | `we.pairs.leaveWide` | on | default | [routing](routing/index.md#we-pairs-leavewide) |
+| `we.pairs.leaveWide.loose` | on | default | [routing](routing/index.md#we-pairs-leavewide-loose) |
 | `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |
 | `we.boneOffMiddle` | on (since 2026-12-19) | default | [routing](routing/index.md#we-boneoffmiddle) |
 | `we.keptNoBone` | off | out | [routing](routing/index.md#we-keptnobone) |

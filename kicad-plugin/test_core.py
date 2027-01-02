@@ -25,7 +25,7 @@ class Commands(unittest.TestCase):
     def test_the_routers_command(self):
         cmd = core.router_command("java", "rr.jar", 4, 6, "-Dwe.tidy=false --seed 3", "b.dsn", "b.ses", "n.json")
         self.assertEqual(
-            ["java", "-Xmx4g", "-Dwe.tidy=false", "-jar", "rr.jar", "b.dsn", "-o", "b.ses", "--workers", "6", "--notes", "n.json", "--seed", "3"], cmd)
+            ["java", "-Xmx4g", "-Dwe.tidy=false", "-jar", "rr.jar", "b.dsn", "-o", "b.ses", "--workers", "6", "--notes", "n.json", "--ses-teardrops", "--seed", "3"], cmd)
 
     def test_the_windows_command_takes_javas_options_only(self):
         cmd = core.window_command("java", "rr.jar", 4, "-Dwe.tidy=false --seed 3", "b.dsn", "b.ses")
@@ -37,6 +37,7 @@ class Commands(unittest.TestCase):
             unseen = core.router_command("java", "rr.jar", 4, 6, "", "b.dsn", "b.ses", None, key)
             self.assertEqual(key == "tracks", "--ses-teardrops" in window)
             self.assertEqual(key != "tracks", "--no-ses-teardrops" in window)
+            self.assertEqual(key == "tracks", "--ses-teardrops" in unseen)
             self.assertEqual(key != "tracks", "--no-ses-teardrops" in unseen)
         self.assertIn(core.DEFAULTS["teardrops"], dict(core.TEARDROPS))
 

@@ -1,6 +1,7 @@
 package to.etc.rr.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -64,6 +65,30 @@ class RuleFidelityTest {
     Design less = read(rule("less", "A.NetName == 'B'", "edge_clearance (min 0mm)"));
     assertEquals(0.3, less.limits.edge(0.3).most(), 1e-9);
     assertEquals(0.3, read(rule("pads", "A.Type == 'Pad'", "edge_clearance (min 2mm)")).limits.edge(0.3).most(), 1e-9);
+  }
+
+  /**
+   * T123: a rule on the angle between joined tracks keeps the teardrops' fans out of the session (sunsprouthub: 199 errors and more by
+   * KiCad for 48), unless they are asked for; not one that is ignored, by itself or by the project.
+   */
+  @Test
+  void aRuleOnTheAngleOfTracksKeepsTheFansOut() throws Exception {
+    Design free = read(rule("w", "", "track_width (min 0.1mm)"));
+    assertTrue(Ses.teardrops(free, null));
+    assertEquals("", Ses.teardropsLeftOut(free, null));
+    for (String angle : List.of("90", "90deg")) {
+      Design d = read(rule("sharp", "A.Type == 'Track'", "track_angle (min " + angle + ")") + rule("both", "", "track_width (min 0.1mm)) (constraint track_angle (min 0)"));
+      assertEquals(List.of("sharp"), d.angleRules);
+      assertFalse(d.kicad.contains("has no unit"), d.kicad);
+      assertFalse(Ses.teardrops(d, null));
+      assertTrue(Ses.teardrops(d, true));
+      assertTrue(Ses.teardropsLeftOut(d, null).contains("custom rule 'sharp' (track_angle)"));
+      assertEquals("", Ses.teardropsLeftOut(d, true));
+      assertEquals("", Ses.teardropsLeftOut(d, false));
+    }
+    assertEquals(List.of(), read("(rule \"sharp\" (severity ignore) (constraint track_angle (min 90)))\n").angleRules);
+    Files.writeString(tmp.resolve("rules.kicad_pro"), "{\"board\": {\"design_settings\": {\"rules\": {}, \"rule_severities\": {\"track_angle\": \"ignore\"}}}}");
+    assertEquals(List.of(), read(rule("sharp", "", "track_angle (min 90)")).angleRules);
   }
 
   /** The holes: a rule for vias is not one for pads, and either way round. */

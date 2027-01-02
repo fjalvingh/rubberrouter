@@ -300,6 +300,9 @@ public final class Kicad {
     /** The project ignores the clearance to holes. */
     public boolean holeIgnored;
 
+    /** The project ignores the angles between joined pieces of track. */
+    public boolean angleIgnored;
+
     /** Rule areas that have a name (several may share one), for the custom rules. */
     public List<Area> areas = new ArrayList<>();
 
@@ -511,6 +514,7 @@ public final class Kicad {
       try {
         out.rules = projectRules(stem + ".kicad_pro");
         out.holeIgnored = SEVERITY && ignored(stem + ".kicad_pro", "hole_clearance");
+        out.angleIgnored = SEVERITY && ignored(stem + ".kicad_pro", Dru.ANGLE);
         out.maskBridgeIgnored = SEVERITY && ignored(stem + ".kicad_pro", "solder_mask_bridge");
       } catch (IOException
           | RuntimeException e) { // (unreadable, or not what a project file holds)
@@ -2421,6 +2425,12 @@ public final class Kicad {
       }
       viaRules = offPads;
       design.kicadProblems.addAll(notTaken(raw, offPads.keySet()));
+      for (Dru.Rule r : raw) {
+        Dru.Limits angle = r.constraints().get(Dru.ANGLE);
+        if (angle != null && angle.min() > 0.0 && !r.severity().equals("ignore") && !kicad.angleIgnored) {
+          design.angleRules.add(r.name());
+        }
+      }
       for (Dru.Rule r : raw) {
         Dru.Limits clearance = r.constraints().get("clearance");
         Dru.Limits width = r.constraints().get("track_width");

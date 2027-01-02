@@ -1238,7 +1238,12 @@ public final class MainWindow {
   public boolean exportSes(String path) {
     Check.Measured m;
     try {
-      Ses.writeSes(routedDesign, result, path, sesTeardrops != null ? sesTeardrops : settings.teardropsInSes);
+      Boolean asked = sesTeardrops != null ? sesTeardrops : settings.teardropsInSes ? null : Boolean.FALSE;
+      Ses.writeSes(routedDesign, result, path, Ses.teardrops(routedDesign, asked));
+      String without = settings.teardrops ? Ses.teardropsLeftOut(routedDesign, asked) : "";
+      if (!without.isEmpty()) {
+        say(without);
+      }
       m = Check.measure(routedDesign, path, want[0], want[1]);
     } catch (IOException | IllegalArgumentException error) {
       say("Could not write " + path + ": " + describe(error));

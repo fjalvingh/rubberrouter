@@ -129,6 +129,43 @@ class PeepholeTest {
     assertClean(b, r);
   }
 
+  /**
+   * T119: a rule area below y 10 with a smaller clearance (0.1 for 0.2). Trace ONE comes down past TWO, 0.35 mm away, in one segment that
+   * reaches into the area, so 0.1 holds for it. Pulled straight from a place on that segment above the area, what is
+   * left of the segment does not reach in, and 0.2 holds for it: the straight piece may only begin where the rest still keeps its rule.
+   */
+  @Test
+  void whatIsLeftOfACutSegmentKeepsTheRuleOfWhereItIs() {
+    Board b = Board.rectangle(30, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+    b.netNames = Map.of(1, "ONE", 2, "TWO", 3, "THREE");
+    to.etc.rr.board.Locals l = new to.etc.rr.board.Locals();
+    long in = 1L << l.area("loose", Geo.box(0, 0, 30, 10), null);
+    l.rules.add(new to.etc.rr.board.Locals.Rule("loose",
+        (locals, x, y) -> (x.in() & y.in() & in) != 0 ? 1 : (x.maybe() & y.maybe() & in) != 0 ? 2 : 0, // (true, unknown, false)
+        null, 0.1, Double.NaN, Double.NaN, Double.NaN));
+    l.prepare(1.0);
+    b.rules.locals = l;
+    b.pads.add(Pad.circle(0, 15.3, 18.5, 0.1, 1, "", FRONT, false));
+    b.pads.add(Pad.circle(1, 25, 8, 0.1, 1, "", FRONT, false));
+    b.pads.add(Pad.circle(2, 14.9, 11.5, 0.1, 2, "", FRONT, false));
+    b.pads.add(Pad.circle(3, 15, 5, 0.1, 2, "", FRONT, false));
+    b.pads.add(Pad.rect(4, 16.801, 14.3, 2.4, 7.0, 3, 0, "", FRONT));
+    Peephole.Trace one = trace(1, 0, 15.3, 18.5, 15.3, 8, 25, 8);
+    Peephole.Trace two = trace(2, 0, 14.9, 11.5, 15, 9.9, 15, 5);
+    assertClean(b, new Peephole.Result(List.of(one, two), List.of(), List.of(), List.of(), List.of()));
+    Peephole.Result r = tidy(b, List.of(), Set.of(), one, two);
+    assertTrue(length(r, 1) < 10.5 + 9.7 - 0.5, "not pulled straight: " + length(r, 1) + " mm");
+    Map<Integer, List<double[]>> lines = new LinkedHashMap<>();
+    Map<Integer, Integer> nets = new LinkedHashMap<>();
+    for (Peephole.Trace t : r.traces()) {
+      nets.put(lines.size(), t.net());
+      lines.put(lines.size(), t.points());
+    }
+    for (Drc.Violation v : Drc.checkExact(b, lines, nets, 0)) {
+      assertTrue(v.required - v.distance < 1e-5, () -> "broken: " + v);
+    }
+  }
+
   @Test
   void anEndThatLeadsNowhereIsLeftOut() {
     Board b = board();

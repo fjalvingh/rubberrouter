@@ -2518,7 +2518,7 @@ public final class Relax {
       if (Exact.EARLY) { // T18: the little the drawing falls short mended before it is judged
         lines = new LinkedHashMap<>(Exact.mend(board, lines, wireNet, pmap.layer, Exact.EARLY_MOST).polylines());
       }
-      List<Drc.Violation> violations = Drc.check(board, lines, wireNet, pmap.layer);
+      List<Drc.Violation> violations = Drc.checkDrawing(board, lines, wireNet, pmap.layer);
       if (WITHDRAW) {
         // A wire whose violations went up since the last round loses the discs the repair gave
         // it, and they are not given again.
@@ -2664,7 +2664,7 @@ public final class Relax {
     }
     if (MEND_PLACES && drawn.size() > 1 && !bestViolations.isEmpty()) {
       Map<Integer, List<double[]>> put = byPlace(board, bestLines, bestViolations, bestRound, drawn, wireNet, pmap.layer);
-      List<Drc.Violation> left = put == null ? null : Drc.check(board, put, wireNet, pmap.layer);
+      List<Drc.Violation> left = put == null ? null : Drc.checkDrawing(board, put, wireNet, pmap.layer);
       if (left != null && left.size() < bestCount) {
         bestLines = put;
         bestViolations = left;
@@ -2672,6 +2672,9 @@ public final class Relax {
     }
     if (WHY && !bestViolations.isEmpty()) {
       why(state, cuts, lastLines, lastViolations, bestRound, rounds, perRound.toString());
+    }
+    if (!bestViolations.isEmpty()) { // (T119: the rounds are told every fault, the routing only those that count)
+      bestViolations = Drc.check(board, bestLines, wireNet, pmap.layer);
     }
     return new Realized(bestLines, bestViolations, wireNet);
   }

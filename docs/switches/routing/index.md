@@ -48,7 +48,9 @@ that a later change can be measured against them again.
 | `we.pairs.cleanup.slack` | 10 | knob | With `pairs.cleanup`: by how many mm a pair may come out worse with less neck and be kept so. A large figure leaves a neck only where the pair cannot be laid without it. |
 | `we.pairs.neckPitch` | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch, so both traces are narrow over the same stretch ([see below](#we-pairs-neckpitch)). |
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
+| `we.pairs.leaveWays.slack` | 10.0 | knob | mm by which the longer net of a pair may come out longer where the pairs are laid again to free a pad; 0: no such limit ([see below](#we-pairs-leaveways-slack)). |
 | `we.pairs.leaveWide` | on | default | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
+| `we.pairs.leaveWide.loose` | on | default | `pairs.leaveWide` also on a board where another pair is routed as two loose nets; only a pair left out stops it ([see below](#we-pairs-leavewide-loose)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
 | `we.inPadVias` | on | candidate | A pad that no trace can leave on its own layer (the large pad in the middle of a part, its pins all round it) gets a via inside itself before the routing, which stands for the pad. See [below](#we-inpadvias). `plan.InPad`. `=false` to go back. |
 | `we.viaInPad` | not said | candidate | A via on a small pad that no trace can leave and no via fits beside (a ball of a fine ball grid): `true` makes them, `false` leaves such pads open, and with neither the router ends before it routes a board that has such pads and names them: [below](#we-viainpad) |
@@ -1252,6 +1254,20 @@ shuts such a pad in is refused as well. Where no pad is shut in, the laying stay
 Each round lays all pairs again, which takes its time. Two rounds in a row that bring nothing are therefore the end of it, and where
 the first laying already left a pair out there are none at all: there is no room to give, and the run ends after the pairs
 anyway unless it is told to go on. `-Dwe.pairs.leaveWide=false` turns it off.
+
+<a id="we-pairs-leavewide-loose"></a>**`pairs.leaveWide.loose` (on since 2027-01-02): a pair routed as two loose nets is not a pair left out.**
+Some pairs of a board cannot be laid as a pair: their pads stand too far apart, or more pads of the same nets are in the way, or the pair
+is too short to need it. Their two nets are routed after the pairs, like any other net. `pairs.leaveWide` took such a pair for
+one that was left out, and then looked at no pad but the balls of a ball grid, on the whole board. On a small radio board one pair was
+laid all round a chip and walled in two of its pins, which belonged to just such a loose pair: five connections stayed open. With this
+switch only a pair that should have been laid and was not stops the rounds. `-Dwe.pairs.leaveWide.loose=false` turns it off.
+
+<a id="we-pairs-leaveways-slack"></a>**`pairs.leaveWays.slack` (10 mm, since 2027-01-02): a pair does not pay for a freed pad with a long way round.**
+When the pairs are laid again to free a pad, each of them may still be laid, and yet be worse. On a small FPGA board the room kept
+round three pads sent one trace of the USB pair 56 mm round where it had taken 17, and eighteen connections stayed open instead of six.
+So a pair now counts as lost to the kept room where the longer of its two traces comes out more than this many millimetres longer than it
+was first laid, or where its two lengths were within the pair's limit and no longer are. The room is then given back, and the milder ways
+of `pairs.leaveWide` are tried; if the pair stays worse, the laying is not taken. 0 turns both conditions off.
 
 <a id="we-boneoffmiddle"></a>**`boneOffMiddle` (on since 2026-12-19): a via a little beside the middle of
 its gap.** A ball deep in a ball grid gets its via in the middle of one of the four gaps round it, where it is as far

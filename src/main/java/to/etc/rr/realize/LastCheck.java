@@ -34,8 +34,12 @@ import to.etc.rr.plan.Planes;
 public final class LastCheck {
   private LastCheck() {}
 
-  /** mm: what may be short of a rule: the session file's resolution, and what a trace is simplified by. */
-  static final double SLACK = 6e-4;
+  /**
+   * mm: what may be short of a rule. KiCad objects from just over 0.5 um on ({@link to.etc.rr.io.Check#TOLERANCE}), and the
+   * writing takes up to 0.1 um more, so 0.4 is the most that is safe (T119; at 0.6 a trace 0.57 um short was let through on
+   * the mainboard, an error there).
+   */
+  static final double SLACK = 4e-4;
 
   /** mm: two faults of the same nets this near each other are one. */
   static final double SAME = 0.5;

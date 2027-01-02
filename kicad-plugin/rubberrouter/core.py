@@ -266,8 +266,7 @@ def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None,
     jvm, prog = split_options(options)
     jvm = pairs_option(stop_at_pairs) + via_in_pad_option(via_in_pad) + jvm
     more = ["--notes", notes] if notes else []
-    if teardrops != "tracks":
-        more.append("--no-ses-teardrops")
+    more.append("--ses-teardrops" if teardrops == "tracks" else "--no-ses-teardrops")
     return [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, dsn, "-o", ses, "--workers", str(int(workers)), *more, *prog]
 
 

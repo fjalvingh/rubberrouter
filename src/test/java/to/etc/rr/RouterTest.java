@@ -1672,12 +1672,12 @@ class RouterTest {
   }
 
   /**
-   * T119 ({@code we.atRule.slack}): at the rule the router's own check lets pass what KiCad's does, a trace up to half a
-   * micrometre short of its clearance, from copper and from another trace, and objects to one 0.6 um short.
+   * T119 ({@code we.atRule.slack}): at the rule the router's own check lets pass what KiCad's surely does, a trace
+   * 0.3 um short of its clearance, from copper and from another trace, and objects to one 0.5 um short.
    */
   @Test
   void theCheckAtTheRuleForgivesWhatKicadForgives() {
-    for (double[] c : new double[][] {{0.0, 1}, {0.0004, 1}, {0.0006, 0}}) {
+    for (double[] c : new double[][] {{0.0, 1}, {0.0003, 1}, {0.0005, 0}}) {
       Rules rules = new Rules(0.2, 0.2);
       rules.addMargin(0.001);
       rules.atRule = true;

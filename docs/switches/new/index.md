@@ -18,7 +18,9 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
-| [`we.atRule.slack`](../map/index.md#we-atrule-slack) | 0.0005 | knob | With `atRule`: how much a drawn trace may be short of the rule before the router's own check objects; what KiCad's check lets pass (0.0001 before). |
+| [`we.atRule.slack`](../map/index.md#we-atrule-slack) | 0.0004 | knob | With `atRule`: how much a finished trace may be short of the rule before the router's own check objects; what KiCad's check surely lets pass (0.0001 before). |
+| [`we.pairs.leaveWide.loose`](../routing/index.md#we-pairs-leavewide-loose) | on | default | The pairs are laid again for a pad they shut in also on a board where another pair is routed as two loose nets. |
+| [`we.pairs.leaveWays.slack`](../routing/index.md#we-pairs-leaveways-slack) | 10.0 | knob | Laying the pairs again to free a pad may not make a pair more than this many mm longer, nor take it out of its length limit. |
 | [`we.tieHoles`](../pads/index.md#we-tieholes) | on | default | The hole of a via keeps the hole clearance from all of a net tie's copper, the part inside its pads too, whatever the via's net. |
 | [`we.planes.stubFits`](../planes/index.md#we-planes-stubfits) | on | default | A plane pad that finds no place for its via with a stub as wide as itself is tried once more with the stub a step narrower, where the pins beside it stand at exactly the clearance. |
 | [`we.ripup.viaOwners`](../routing/index.md#we-ripup-viaowners) | on | default | A via in the way of an open connection gives way with every connection routed through it, not with one of them. |
