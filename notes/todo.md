@@ -24,10 +24,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T127. The fast boards with the most open: ends with no way out at all
 
-- **What:** of the 349 connections open on the 107 small boards that route in under 120 s, 233 are "no way at all": an end shut in, mostly by the board's own pads. Half of the 349 are on five boards their designers routed whole: flashkeeper--fpga 53 and --fpga-notab 37, ttdbv3-fpga-ice40up5k 36, meerya-dev 28, machxo2-kicad-board 20.
-- **Now:** counted from the logs of 557823c; no cause read yet. machxo2 and meerya are routed with wider traces or vias than most of the designer's round the fine parts; the flashkeeper boards with the designer's own sizes.
-- **Next:** the two flashkeeper boards (35 s): the designer's way out of a shut-in pad beside what the router says of it. Tested in the steps of `CLAUDE.md`, "How we work on the router".
-- **See:** journal, 2027-01-02, 14:39; `runs/day0102/t117/tally.py`; `tried.md`, "The connections that come back open" (what was tried on walled-in pads).
+- **What:** half of the 349 connections open on the small boards under 120 s were on five boards their designers routed whole: flashkeeper--fpga 53 and --fpga-notab 37, ttdbv3-fpga-ice40up5k 36, meerya-dev 28, machxo2-kicad-board 20.
+- **Now:** on branch `t127`: `we.viaInPad=all` (a via on every small pad, where the board's owner asks for it) takes the flashkeepers to 15 and 10; a rule with the designer's sizes under U6 takes machxo2 to 1; `--via` mended (the session had the DSN's via size).
+- **Next:** with the merge, in the collection: `-Dwe.viaInPad=all` for the two flashkeepers, machxo2's `.kicad_dru` (`archive/t127`) beside its board. Then meerya: its small vias at IC1 alone (a via on a ball takes the default size, whatever its net's class): 1 open with them on the whole board, which is looser than its designer's. Then `all` on the boards whose designers put many vias on small pads (cp-som-one, qssc, sunsprouthub). ttdbv3 is T119's second part.
+- **See:** journal, 2027-01-02, 15:50; `archive/t127`.
 
 ### T72. The time of a mainboard run, held under its limit
 

@@ -1,0 +1,12 @@
+ulx3s                489/495   525 vias  510.48s  OK           same
+km11g-big            396/396   309 vias  272.17s  OK           same
+stm32h7-hdmi-sodimm  278/278   341 vias   91.62s  OK           same
+rp2350-pico2-bb48    136/152   112 vias  111.02s  OK           same
+km11g-small          249/249   227 vias   92.32s  OK           same
+rp2040-devboard      99/106    73 vias    76.68s  OK           same
+rp2040-devboard-locked 81/88     46 vias    77.38s  OK           same
+rp2040-minimal       79/79     24 vias    14.82s  OK           same
+lily58-pro           319/319   75 vias    46.99s  OK           same
+juno-chorus          297/297   4 vias     18.85s  OK           same
+pico-vga             92/92     64 vias    14.80s  OK           same
+pic-programmer       124/124   0 vias     12.39s  OK           same

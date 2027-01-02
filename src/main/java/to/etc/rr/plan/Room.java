@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.geom.Polygon;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Locals;
 import to.etc.rr.board.Obstacle;
@@ -337,6 +338,66 @@ final class Room {
     List<Thing> all = new ArrayList<>();
     refuser(shape, net, layer, need, drilled, all);
     return all;
+  }
+
+  /** A circle or an oval drawn as a polygon round it: the ends of its middle line and its half width; null for any other shape. */
+  static double[] oval(Geometry shape) {
+    if (!(shape instanceof Polygon p) || p.getNumPoints() < 13 || p.getNumInteriorRing() > 0) {
+      return null;
+    }
+    Coordinate[] q = org.locationtech.jts.algorithm.MinimumDiameter.getMinimumRectangle(p).getCoordinates();
+    double a = q[0].distance(q[1]);
+    double b = q[1].distance(q[2]);
+    double w = Math.min(a, b);
+    double l = Math.max(a, b);
+    double area = w * (l - w) + Math.PI * w * w / 4.0;
+    if (!(Math.abs(p.getArea() - area) < 0.02 * Math.PI * w * w / 4.0)) {
+      return null;
+    }
+    Coordinate f = a >= b ? q[0] : q[1];
+    Coordinate t = a >= b ? q[1] : q[2];
+    Coordinate c = p.getEnvelopeInternal().centre();
+    double ux = (t.x - f.x) / l * (l - w) / 2.0;
+    double uy = (t.y - f.y) / l * (l - w) / 2.0;
+    return new double[] {c.x - ux, c.y - uy, c.x + ux, c.y + uy, w / 2.0};
+  }
+
+  /** mm: how much nearer than its rule KiCad lets two items stand. */
+  static final double KICAD = 0.0005;
+
+  /**
+   * What keeps a via of {@code net}, radius {@code r}, from standing at {@code at} on a pad, by the rules themselves: no
+   * margin, and round copper measured as the circle or the oval it is, not as the polygon drawn round it. The balls of a
+   * fine ball grid stand at the very pitch the rules let their vias have, and the margin or the polygon would let no two
+   * neighbours have one. ({@link #clear}, with both, is for copper that could as well stand a little farther off.)
+   */
+  List<Thing> refusersOnPad(double[] at, double r, int net) {
+    List<Thing> out = new ArrayList<>();
+    Coordinate mid = new Coordinate(at[0], at[1]);
+    Geometry point = Geo.point(at[0], at[1]);
+    Geometry disc = Pad.circlePolygon(at[0], at[1], r);
+    double drill = rules.viaDrill(net);
+    double need = keepOf(net);
+    for (int layer = 0; layer < nlayers; layer++) {
+      Locals.Side mine = local ? Rules.side(net, Locals.VIA, layer, rules.maskOf(disc, layer)) : null;
+      for (Thing th : refusers(disc, net, layer, need, true)) { // (what the stricter test refuses is asked again)
+        boolean holes = vias.containsKey(th.shape())
+            && mid.distance(th.shape().getEnvelopeInternal().centre()) < (drill + vias.get(th.shape())) / 2.0 + rules.holeToHole - 1e-9;
+        if (holes || th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
+          out.add(th);
+          continue;
+        }
+        double[] oval = oval(th.shape());
+        double far = oval == null
+            ? point.distance(th.shape())
+            : new org.locationtech.jts.geom.LineSegment(oval[0], oval[1], oval[2], oval[3]).distance(mid) - oval[4];
+        double asked = local ? fromHere(mine, th, true, net) : Math.max(need, th.asks());
+        if (far - r < asked - rules.margin - KICAD) {
+          out.add(th);
+        }
+      }
+    }
+    return out;
   }
 
   /** The first thing on {@code layer} that {@link #clear} fails by, or null: it is clear. */

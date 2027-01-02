@@ -65,7 +65,45 @@ public final class InPad {
    * changed, and is returned as it is when there is none.
    */
   public static Dogbone.Result place(Board board) {
-    return scan(board, VIA_IN_PAD.equals("true")).result();
+    return scan(board, VIA_IN_PAD.equals("true") || ALL).result();
+  }
+
+  /**
+   * {@code -Dwe.viaInPad=all}: beside what {@code true} does, every small pad gets a via on itself before the ways out
+   * are laid, where one may stand. On a board so full of parts that no via fits beside a pad, the pads' own places are
+   * the only ones there are; the maker fills and caps the vias of the whole board or of none.
+   */
+  static final boolean ALL = VIA_IN_PAD.equals("all");
+
+  /** What {@link #first} gives: the board with its vias on pads, those of the routed nets and those down to the planes. */
+  public record First(Board board, List<Dogbone.Bone> routed, List<Dogbone.Bone> plane, String said) {}
+
+  /**
+   * A via on each small pad ({@link #ALL}): first the balls of the area arrays, the inner rings before the outer (a pad
+   * elsewhere has more places), then the pads of the plane nets, each down to its plane, then the others. The board as
+   * it is where such vias were not asked for.
+   */
+  public static First first(Board board) {
+    return ALL ? onAll(board) : new First(board, List.of(), List.of(), "");
+  }
+
+  /** {@link #first}, asked for. */
+  static First onAll(Board board) {
+    Map<Integer, Integer> ring = new HashMap<>();
+    for (Dogbone.Field f : Dogbone.fields(board)) {
+      for (int k = 0; k < f.balls().size(); k++) {
+        ring.put(f.balls().get(k).padId, f.ring(k));
+      }
+    }
+    Comparator<Pad> inner = Comparator.comparingInt((Pad p) -> -ring.getOrDefault(p.padId, 0));
+    Dogbone.Result balls = scan(board, true, p -> ring.containsKey(p.padId), inner).result();
+    Dogbone.Result planes = Fanout.onPads(balls.board());
+    Dogbone.Result rest = scan(planes.board(), true, p -> !ring.containsKey(p.padId), inner).result();
+    List<Dogbone.Bone> routed = new ArrayList<>(balls.bones());
+    routed.addAll(rest.bones());
+    int n = routed.size() + (int) planes.bones().stream().map(Dogbone.Bone::via).distinct().count();
+    return new First(rest.board(), routed, planes.bones(),
+        n == 0 ? "" : n + (n == 1 ? " via on a pad" : " vias on pads") + " made before the routing, to be filled and capped (-Dwe.viaInPad=all)");
   }
 
   /** What {@link #scan} gives: the board with its vias, and the small pads only a via on the pad itself would join. */
@@ -126,6 +164,14 @@ public final class InPad {
    * ({@link Found#small}: those a via may stand on) unless vias on pads are refused.
    */
   static Found scan(Board board, boolean small) {
+    return scan(board, small, null, null);
+  }
+
+  /**
+   * {@link #scan(Board, boolean)}; {@code every} not null: of the small pads those it names, in the order of {@code
+   * first}, each whether a trace can leave it or not and with its via anywhere on it, and none of the large ones.
+   */
+  private static Found scan(Board board, boolean small, java.util.function.Predicate<Pad> every, Comparator<Pad> first) {
     Rules rules = board.rules;
     int nlayers = board.layers.size();
     if (!ON || nlayers < 2 || !(rules.viaDiameter > 0)) {
@@ -160,6 +206,11 @@ public final class InPad {
         continue;
       }
       wants.add(p);
+    }
+    if (every != null) {
+      wants.clear();
+      smalls.removeIf(p -> !every.test(p));
+      smalls.sort(first);
     }
     if (wants.isEmpty() && smalls.isEmpty()) {
       return new Found(new Dogbone.Result(board, List.of(), ""), List.of());
@@ -279,20 +330,18 @@ public final class InPad {
         for (Pad d : done) {
           covered |= d.netId == net && d.on(layer) && d.shape.intersects(want.shape);
         }
-        if (covered || open(board, want, layer, trees.get(layer)) || !pocket(board, want, layer, true, true)) {
+        if (covered || (every == null && (open(board, want, layer, trees.get(layer)) || !pocket(board, want, layer, true, true)))) {
           continue;
         }
-        double[] at = want.centre();
-        Point pt = Geo.point(at[0], at[1]);
-        Geometry disc = Pad.circlePolygon(at[0], at[1], r);
-        boolean ok = Room.in(inside, pt) && !(marginF != null && disc.intersects(marginF));
-        // (what the via's hole asks, without the margin: the via stands on the pad's own middle, a place of the
-        // board's, as exact as the pads round it; a ball grid at the very pitch of its rules is the case)
-        double keep = Math.max(rules.clearance(net), rules.viaClearance);
-        for (int i = 0; ok && i < nlayers; i++) {
-          ok = room.clear(disc, net, i, keep, true);
+        double[] at = null;
+        for (double[] q : spots(want, every != null)) {
+          if (Room.in(inside, Geo.point(q[0], q[1])) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
+              && room.refusersOnPad(q, r, net).isEmpty()) {
+            at = q;
+            break;
+          }
         }
-        if (!ok) {
+        if (at == null) {
           continue; // (no via may stand on it either: it stays open both ways)
         }
         if (!small) {
@@ -330,6 +379,31 @@ public final class InPad {
           + String.join(", ", saidSmall.subList(0, Math.min(12, n))) + (n > 12 ? " and " + (n - 12) + " more" : ""));
     }
     return new Found(new Dogbone.Result(out, bones, String.join("; ", lines)), need);
+  }
+
+  /** mm: the steps in which a place for a via is looked for on a small pad. */
+  static final double STEP = 0.025;
+
+  /** Where on a small pad its via may stand, its middle first and then ever farther from it: every place with the via's centre on the pad ({@code over}), or its middle alone. */
+  static List<double[]> spots(Pad pad, boolean over) {
+    double[] c = pad.centre();
+    List<double[]> out = new ArrayList<>();
+    if (over) {
+      double[] b = Geo.bounds(pad.shape);
+      int nx = (int) Math.floor((b[2] - b[0]) / 2.0 / STEP);
+      int ny = (int) Math.floor((b[3] - b[1]) / 2.0 / STEP);
+      for (int i = -nx; i <= nx; i++) {
+        for (int j = -ny; j <= ny; j++) {
+          double[] q = {c[0] + i * STEP, c[1] + j * STEP};
+          if ((i != 0 || j != 0) && pad.shape.covers(Geo.point(q[0], q[1]))) {
+            out.add(q);
+          }
+        }
+      }
+      out.sort(Comparator.comparingDouble((double[] q) -> Math.rint(1e6 * Math.hypot(q[0] - c[0], q[1] - c[1]))).thenComparingDouble(q -> q[0]).thenComparingDouble(q -> q[1]));
+    }
+    out.add(0, c);
+    return out;
   }
 
   /**
