@@ -1,5 +1,5 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Merged by hand on branch collection-next from two records: t117-ports cfea760 (rp2040-devboard) and t107-for-collection aec0493 (stm32h7-hdmi-sodimm, rp2350-pico2-bb48); the merged state's whole check says whether they hold together.
+# Two records merged on branch collection-next (d3c1c6c): t117-ports cfea760 (rp2040-devboard) and t107-for-collection aec0493 (stm32h7-hdmi-sodimm, rp2350-pico2-bb48); the merged state's whole check (runs/check, 2027-01-02 09:25) has all twelve the same.
 fd4ef55112a12373cea1a02a49e8f2be5f83d2b9d069451dff9535235c8ed8a4  ulx3s.ses
 ec247e81d93c98e305dfcdc80056bee5527a1ed50690068ce4ec168098b3352f  km11g-big.ses
 b828269bdcb106da94c62a5707af55a9eef5e903ac5ea1b1a3b2d665ded8b4c1  stm32h7-hdmi-sodimm.ses
