@@ -187,14 +187,23 @@ public final class PairsFirst {
       }
     }
     Copper laid = held(board, first, keptOf, firstArgs.options);
+    Map<Integer, Integer> freed = new TreeMap<>();
     if (firstArgs.options.pairsBranchesLeft) {
-      int left = Copper.of(first, keptOf).wires().size() - laid.wires().size();
-      necked += "; " + left + " traces of branches left to the rest";
+      Copper all = Copper.of(first, keptOf);
+      int left = all.wires().size() - laid.wires().size();
+      necked += "; " + left + (left == 1 ? " trace" : " traces") + " of branches left to the rest";
+      for (int net : keptOf) {
+        // (against all its copper: a pair swapped at a connector ends on the other net's pad, and joins none of its own there)
+        int joins = leftToJoin(withCopper(board, laid), net) - leftToJoin(withCopper(board, all), net);
+        if (joins > 0) {
+          freed.put(net, joins);
+        }
+      }
     }
     Stage1 one =
         new Stage1(
             laid, first.pairLaid, first.pairs, first.stats.paired, necked, why, crossed(board, others, laid, price), firstSeconds,
-            List.copyOf(a.dropped), null);
+            List.copyOf(a.dropped), null, freed);
     boolean ends = (!why.isEmpty() && stop) || ONLY; // (the run ends after the pairs: nothing to go on from)
     if (!ends && a.checkpoints != null && a.checkpoints.dir != null) {
       Checkpoint.writePairs(a.checkpoints, one.plain());
@@ -211,7 +220,8 @@ public final class PairsFirst {
    * <p>{@code failed}: by pair, why it was not laid ({@link #failedNote}). {@code seconds}: what
    * laying them took. {@code dropped}: the run's list of what was left out, as it stood then.
    * {@code viaShapes}: only in the plain form ({@link #plain}), the vias' shapes as the points of
-   * their rings (the outline first), where the vias themselves have none.
+   * their rings (the outline first), where the vias themselves have none. {@code freed}: by net of a laid pair, how many
+   * joins of its pads are left to the rest ({@link #BRANCHES}); null in a checkpoint from before there were any.
    */
   record Stage1(
       Copper copper,
@@ -223,7 +233,13 @@ public final class PairsFirst {
       String crossed,
       double seconds,
       List<String> dropped,
-      List<List<List<double[]>>> viaShapes) {
+      List<List<List<double[]>>> viaShapes,
+      Map<Integer, Integer> freed) {
+
+    /** How many joins of net {@code net}'s pads were left to the rest. */
+    int left(int net) {
+      return freed == null ? 0 : freed.getOrDefault(net, 0);
+    }
 
     /** As plain data, to be kept: the copper without its routing, a via's shape as its points. */
     Stage1 plain() {
@@ -237,7 +253,7 @@ public final class PairsFirst {
         vias.add(q);
       }
       return new Stage1(
-          new Copper(null, c.wires(), vias, c.traces()), pairLaid, pairs, paired, necked, failed, crossed, seconds, dropped, shapes);
+          new Copper(null, c.wires(), vias, c.traces()), pairLaid, pairs, paired, necked, failed, crossed, seconds, dropped, shapes, freed);
     }
 
     /** {@link #plain} as read back: the vias with their shapes again. */
@@ -250,7 +266,7 @@ public final class PairsFirst {
         vias.add(q);
       }
       return new Stage1(
-          new Copper(null, copper.wires(), vias, copper.traces()), pairLaid, pairs, paired, necked, failed, crossed, seconds, dropped, null);
+          new Copper(null, copper.wires(), vias, copper.traces()), pairLaid, pairs, paired, necked, failed, crossed, seconds, dropped, null, freed);
     }
 
     /** The points of a polygon's rings as they stand, each ring closed: the outline, then the holes. */
@@ -396,7 +412,7 @@ public final class PairsFirst {
       Pairs.Report one = firstReport.get(r.pair().name());
       PairNets.Laid l = was.pairLaid().get(r.pair().name());
       if (one != null && l != null && l.outcome() == PairNets.Outcome.LAID) {
-        int left = BRANCHES.equals("true") ? 0 : leftToJoin(rest, r.pair().p()) + leftToJoin(rest, r.pair().n());
+        int left = was.left(r.pair().p()) + was.left(r.pair().n());
         reports.add(
             left == 0
                 ? one.withHow(one.how() + ", laid alone first and kept")
@@ -417,7 +433,7 @@ public final class PairsFirst {
     int counted = 0;
     for (Pair p : laid) {
       for (int net : new int[] {p.p(), p.n()}) {
-        counted += Math.max(0, padNames.getOrDefault(net, List.of()).size() - 1) - (BRANCHES.equals("true") ? 0 : leftToJoin(rest, net));
+        counted += Math.max(0, padNames.getOrDefault(net, List.of()).size() - 1) - was.left(net);
       }
     }
     out.stats.connections += counted;
@@ -1882,13 +1898,13 @@ public final class PairsFirst {
   }
 
   /**
-   * T68, a trial ({@code -Dwe.pairs.branches}: {@code true}, the default, {@code false}, or {@code shut}, only where the branches are
-   * what shuts pads in, {@link #branchesShut}). With {@code false}, of a laid pair's two nets only the pair itself is kept, with the
+   * T68 ({@code -Dwe.pairs.branches}: {@code shut}, the default since 2027-01-02, only where the branches are what shuts pads in,
+   * {@link #branchesShut}; {@code false}, always; {@code true}, never, as before). With {@code false}, of a laid pair's two nets only the pair itself is kept, with the
    * shortest way from each port to a pad. The other joins of its pads at a port (a USB-C socket's second row, a protection
    * part's four pins) are plain traces of one net, laid in stage 1 before any other net has a trace there: kept, they shut in
    * the pads they go round (kawa: F1-1 and U3-5). Left out they are routed in stage 2 with the rest.
    */
-  static String BRANCHES = System.getProperty("we.pairs.branches", "true"); // (not final: a test sets it)
+  static String BRANCHES = System.getProperty("we.pairs.branches", "shut"); // (not final: a test sets it)
 
   static {
     if (!Set.of("true", "false", "shut").contains(BRANCHES)) {
@@ -1915,6 +1931,14 @@ public final class PairsFirst {
   private static Copper held(Board board, RoutingResult r, Set<Integer> nets, Options options) {
     Copper all = Copper.of(r, nets);
     return options.pairsBranchesLeft ? withoutBranches(board, r, all) : all;
+  }
+
+  /** {@code board} with {@code copper} on it. */
+  private static Board withCopper(Board board, Copper copper) {
+    Board with = board.shallowCopy();
+    with.obstacles = new ArrayList<>(board.obstacles);
+    with.obstacles.addAll(copper.obstacles(board.rules));
+    return with;
   }
 
   /** How many joins of net {@code net} the copper on {@code board} leaves to be made. */

@@ -47,7 +47,7 @@ that a later change can be measured against them again.
 | `we.pairs.cleanup` | on | default | With `pairs.neckNeeded`: once the pairs are laid, each pair that was given a neck is laid once more by itself without it, the others standing; kept if it is laid so and is no worse ([see below](#we-pairs-cleanup)). |
 | `we.pairs.cleanup.slack` | 10 | knob | With `pairs.cleanup`: by how many mm a pair may come out worse with less neck and be kept so. A large figure leaves a neck only where the pair cannot be laid without it. |
 | `we.pairs.neckPitch` | on | default | A pair's trace is narrow in a neck's area only where the pair has its narrow pitch, so both traces are narrow over the same stretch ([see below](#we-pairs-neckpitch)). |
-| `we.pairs.branches` | on | candidate | With `pairs.alone`: the traces that join a pair's further pads at an end stay as they were laid with the pair; `=false`: they are routed with the rest of the board; `=shut`: only where the laid pairs shut a pad in and none is without them ([see below](#we-pairs-branches)). |
+| `we.pairs.branches` | `shut` | default | With `pairs.alone`: the traces that join a pair's further pads at an end stay as they were laid with the pair, but are routed with the rest of the board where the laid pairs shut a pad in and none is without them; `=true`: they always stay; `=false`: they never do ([see below](#we-pairs-branches)). |
 | `we.pairs.leaveWays` | on | default | With `pairs.alone`: a ball of another net that the laid pairs shut in has the place of its way out kept free, and the pairs are laid again round it ([see below](#we-pairs-leaveways)). |
 | `we.pairs.leaveWays.slack` | 10.0 | knob | mm by which the longer net of a pair may come out longer where the pairs are laid again to free a pad; 0: no such limit ([see below](#we-pairs-leaveways-slack)). |
 | `we.pairs.leaveWide` | on | default | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
@@ -1289,17 +1289,18 @@ one that was left out, and then looked at no pad but the balls of a ball grid, o
 laid all round a chip and walled in two of its pins, which belonged to just such a loose pair: five connections stayed open. With this
 switch only a pair that should have been laid and was not stops the rounds. `-Dwe.pairs.leaveWide.loose=false` turns it off.
 
-<a id="we-pairs-branches"></a>**`pairs.branches` (on; `=false` and `=shut` are trials, since 2027-01-02): the branches of a pair's end are left to the rest.**
+<a id="we-pairs-branches"></a>**`pairs.branches` (`shut` since 2027-01-02): the branches of a pair's end are left to the rest where they shut a pad in.**
 A net of a pair can have more than two pads: a USB-C socket has each signal on two pins, and a protection part beside it has four
 pins on the two nets. The pair runs to one place at that end, and plain traces of one net each join the other pads to it. These
 branches are laid together with the pairs, when no other net has a trace on the board yet, and stay as they were laid. So they take the
 shortest way for themselves, round the pads of other nets if need be. On a small keyboard one branch went all round a fuse and a
 protection chip, and another round the chip's other side: the fuse's pad and the chip's supply pin had no way out any more.
 
-With `-Dwe.pairs.branches=false` only the pair itself stays as laid, with the shortest way from its end to one pad of each net. The
-other joins are routed with the rest of the board, where they compete for the room like any other trace. The router's look for
-pads the pairs shut in (`pairs.leaveWide`) then counts only the copper that stays. `-Dwe.pairs.branches=shut` does so only on a board where the
-laid pairs shut a pad in and none is shut in without the branches: where they harm nothing, or are not the whole cause, they stay.
+So where the laid pairs shut a pad in, and none would be shut in without the branches, only the pair itself stays as laid, with the
+shortest way from its end to one pad of each net. The other joins are routed with the rest of the board, where they compete for the room
+like any other trace. On the small keyboard two connections are open instead of four, and another small
+board comes out complete. Where the branches shut nothing in, or are not the whole cause, they stay: freed on every board
+(`-Dwe.pairs.branches=false`) they cost connections on boards where they had done no harm. `-Dwe.pairs.branches=true` keeps them always.
 
 !w The branches can become longer so, since nothing but the usual price of a trace keeps them short. A branch can also stay open, as any
 !w connection can; the pair's line in the log then says so. Its lengths are those of all that is drawn in the end.
