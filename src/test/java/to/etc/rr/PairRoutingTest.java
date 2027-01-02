@@ -1521,6 +1521,19 @@ class PairRoutingTest {
   }
 
   /**
+   * T125: a laying of the pairs that frees a pad is not taken where a pair pays for it with a long way round (ssla's USB pair,
+   * 17 mm to 56) or with its tuning; a pair that was over its limit before may stay so.
+   */
+  @Test
+  void aPairIsNotSpoiltToFreeAPad() {
+    assertTrue(PairsFirst.worse(17.1, false, 55.8, true));
+    assertTrue(PairsFirst.worse(17.1, true, 55.8, true));
+    assertTrue(PairsFirst.worse(17.1, false, 24.3, true));
+    assertFalse(PairsFirst.worse(17.1, false, 24.3, false));
+    assertFalse(PairsFirst.worse(34.6, true, 21.6, true));
+  }
+
+  /**
    * T109: where a pair is lost to the place kept round a pad, the pad's connection is laid with the pairs instead: to the
    * nearest pad of its net that is not shut in itself; none for a pad of a plane net.
    */

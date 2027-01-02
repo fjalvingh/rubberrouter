@@ -178,6 +178,7 @@ change of the routing is judged over perturbed runs and several seeds of the lar
 | `we.pairs.neckPitch` | on | default | [routing](routing/index.md#we-pairs-neckpitch) |
 | `we.pairs.takeBack` | off | candidate | [routing](routing/index.md#we-pairs-takeback) |
 | `we.pairs.leaveWays` | on (since 2026-12-19) | default | [routing](routing/index.md#we-pairs-leaveways) |
+| `we.pairs.leaveWays.slack` | 10.0 | knob | [routing](routing/index.md#we-pairs-leaveways-slack) |
 | `we.pairs.leaveWide` | on | default | [routing](routing/index.md#we-pairs-leavewide) |
 | `we.pairs.leaveWide.loose` | on | default | [routing](routing/index.md#we-pairs-leavewide-loose) |
 | `we.pairs.leavePads` | off | out | [routing](routing/index.md#we-pairs-leavepads) |

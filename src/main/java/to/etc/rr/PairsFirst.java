@@ -773,6 +773,13 @@ public final class PairsFirst {
   static final int LEAVE_ROUNDS = 6;
 
   /**
+   * T125: mm by which the longer net of a pair may come out longer in a round of {@link #LEAVE_WAYS} than it was first laid; more,
+   * or a pair whose two lengths were within its limit and are not any more, counts as a pair lost to the places kept, which are then given back. As {@link #CLEAN_SLACK}, by the user's reasoning there. ssla's
+   * USB pair went from 17 mm to 56 for the place round three pads, and 18 connections were open for 6 (2027-01-02). 0: off.
+   */
+  static double LEAVE_SLACK = Double.parseDouble(System.getProperty("we.pairs.leaveWays.slack", "10.0")); // (not final: a test sets it)
+
+  /**
    * Whether the pairs may be laid again for a pad of {@link #LEAVE_WIDE}: with a pair missing there is no room to give (such a run
    * ends after the pairs unless asked to go on). A pair that is none to the router, or too short to be one, is not missing
    * ({@link #WIDE_LOOSE}): its two nets are routed after the pairs, like any other.
@@ -824,11 +831,12 @@ public final class PairsFirst {
       Set<String> turned = new java.util.TreeSet<>(alone.pairTurns);
       for (Pair p : board.pairs) {
         PairNets.Laid l = last.pairLaid.get(p.name());
-        if (!laid.contains(p.name()) || l == null || l.outcome() == PairNets.Outcome.LAID) {
+        boolean spoilt = worseThan(first, last, p);
+        if (!laid.contains(p.name()) || l == null || (l.outcome() == PairNets.Outcome.LAID && !spoilt)) {
           continue;
         }
         String ball = inWay(board, p, l, last, kept);
-        boolean round = ball != null && kept.get(ball).pad() >= 0; // (the place round a pad: there is a milder way to ask)
+        boolean round = spoilt || (ball != null && kept.get(ball).pad() >= 0); // (the place round a pad: there is a milder way to ask)
         if (!round && options.pairsTurnNeeded && turned.add(p.name())) {
           more = true;
         } else {
@@ -860,9 +868,16 @@ public final class PairsFirst {
       Set<String> has = laidPairs(last);
       Set<String> lost = new java.util.TreeSet<>(laid);
       lost.removeAll(has);
+      Set<String> far = new java.util.TreeSet<>();
+      for (Pair p : board.pairs) {
+        if (laid.contains(p.name()) && worseThan(first, last, p)) {
+          far.add(p.name());
+        }
+      }
       rounds.add(has.size() + " laid" + (lost.isEmpty() ? "" : " (not " + String.join(", ", lost) + ")")
+          + (far.isEmpty() ? "" : " (worse than before: " + String.join(", ", far) + ")")
           + (joined.isEmpty() ? "" : " with the connection" + (joined.size() == 1 ? "" : "s") + " of " + padNames(board, joined.keySet())) + ", " + names(now) + " shut in");
-      if (has.containsAll(laid) && now.size() < shut.size()) {
+      if (has.containsAll(laid) && far.isEmpty() && now.size() < shut.size()) {
         best = last;
         bestPads = alone.pads;
         shut = now;
@@ -1447,6 +1462,32 @@ public final class PairsFirst {
       nets.add(p.n());
     }
     return nets;
+  }
+
+  /** Whether {@code p}, laid in both, came out {@link #worse} in {@code now} than in {@code was}. */
+  private static boolean worseThan(RoutingResult was, RoutingResult now, Pair p) {
+    return LEAVE_SLACK > 0.0 && laid(was, p) && laid(now, p) && worse(longerNet(was, p), overLimit(was, p), longerNet(now, p), overLimit(now, p));
+  }
+
+  /** Whether a pair is worse than it was: more than {@link #LEAVE_SLACK} longer, or its nets' lengths no longer within its limit. */
+  static boolean worse(double was, boolean overWas, double now, boolean overNow) {
+    return now > was + LEAVE_SLACK || (overNow && !overWas);
+  }
+
+  private static boolean overLimit(RoutingResult r, Pair p) {
+    return r.pairs.stream().anyMatch(q -> q.pair().name().equals(p.name()) && q.over());
+  }
+
+  /** The length of the traces of the longer of the two nets: one may go round while the other goes straight. */
+  static double longerNet(RoutingResult r, Pair p) {
+    double[] sum = new double[2];
+    for (var e : r.polylines.entrySet()) {
+      int net = r.wireNet.get(e.getKey());
+      if (net == p.p() || net == p.n()) {
+        sum[net == p.p() ? 0 : 1] += Geo.line(e.getValue()).getLength();
+      }
+    }
+    return Math.max(sum[0], sum[1]);
   }
 
   /** The straight way between the ends of a pair: between the two pads of its P net farthest apart. */
