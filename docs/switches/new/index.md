@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.planes.stubFits`](../planes/index.md#we-planes-stubfits) | on | default | A plane pad that finds no place for its via with a stub as wide as itself is tried once more with the stub a step narrower, where the pins beside it stand at exactly the clearance. |
 | [`we.openAgain`](../drawing/index.md#we-openagain) | on | default | A drawing that breaks no rule and has connections open gets the rounds of negotiation a repair would have given it. |
 
 ## 2027-01-01
