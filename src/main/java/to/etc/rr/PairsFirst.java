@@ -1882,8 +1882,8 @@ public final class PairsFirst {
   }
 
   /**
-   * T68, a trial ({@code -Dwe.pairs.branches}: {@code true}, the default, {@code false}, or {@code shut}, only where that frees a pad the
-   * laid pairs shut in, {@link #branchesShut}). With {@code false}, of a laid pair's two nets only the pair itself is kept, with the
+   * T68, a trial ({@code -Dwe.pairs.branches}: {@code true}, the default, {@code false}, or {@code shut}, only where the branches are
+   * what shuts pads in, {@link #branchesShut}). With {@code false}, of a laid pair's two nets only the pair itself is kept, with the
    * shortest way from each port to a pad. The other joins of its pads at a port (a USB-C socket's second row, a protection
    * part's four pins) are plain traces of one net, laid in stage 1 before any other net has a trace there: kept, they shut in
    * the pads they go round (kawa: F1-1 and U3-5). Left out they are routed in stage 2 with the rest.
@@ -1896,17 +1896,19 @@ public final class PairsFirst {
     }
   }
 
-  /** Whether fewer pads are shut in by the laid pairs of {@code r} without the branches of their ends than with them. */
+  /**
+   * Whether the laid pairs of {@code r} shut a pad in, and none without the branches of their ends: then the branches are the cause. Where a pad
+   * stays shut in all the same they stay too: hdd-synth's freed one of five pads, and a freed branch found no way itself (1 open became 6).
+   */
   private static boolean branchesShut(Board board, RoutingResult r, Router.Args args, Set<Integer> pairNets) {
     Options with = args.options.copy();
     with.pairsBranchesLeft = false;
-    int shut = shutInAll(board, r, with, pairNets, args).size();
-    if (shut == 0) {
+    if (shutInAll(board, r, with, pairNets, args).isEmpty()) {
       return false;
     }
     Options without = with.copy();
     without.pairsBranchesLeft = true;
-    return shutInAll(board, r, without, pairNets, args).size() < shut;
+    return shutInAll(board, r, without, pairNets, args).isEmpty();
   }
 
   /** The copper of {@code nets} in {@code r} that the rest of the run is routed round. */

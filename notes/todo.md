@@ -24,10 +24,10 @@ Each is judged by runs on the old boards and the new.
 
 ### T127. The fast boards with the most open: ends with no way out at all
 
-- **What:** of the 349 connections open on the 107 small boards that route in under 120 s, 233 are "no way at all": an end shut in, mostly by the board's own pads. Half of the 349 are on five boards their designers routed whole: flashkeeper--fpga 53 and --fpga-notab 37, ttdbv3-fpga-ice40up5k 36, meerya-dev 28, machxo2-kicad-board 20.
-- **Now:** counted from the logs of 557823c; no cause read yet. machxo2 and meerya are routed with wider traces or vias than most of the designer's round the fine parts; the flashkeeper boards with the designer's own sizes.
-- **Next:** the two flashkeeper boards (35 s): the designer's way out of a shut-in pad beside what the router says of it. Judged by one run of the board itself; then the boards under 60 s once (82 boards, some minutes); no seeds and no set of 149 for it.
-- **See:** journal, 2027-01-02, 14:50; `runs/day0102/t117/tally.py`; `tried.md`, "The connections that come back open" (what was tried on walled-in pads).
+- **What:** half of the 349 connections open on the small boards under 120 s were on five boards their designers routed whole: flashkeeper--fpga 53 and --fpga-notab 37, ttdbv3-fpga-ice40up5k 36, meerya-dev 28, machxo2-kicad-board 20.
+- **Now:** in `main` (2027-01-02): `we.viaInPad=all` (a via on every small pad, where the board's owner asks for it) takes the flashkeepers to 15 and 10; a rule with the designer's sizes under U6 takes machxo2 to 1; `--via` mended (the session had the DSN's via size).
+- **Next:** in the collection: `-Dwe.viaInPad=all` for the two flashkeepers, machxo2's `.kicad_dru` (`archive/t127`) beside its board. Then meerya: its small vias at IC1 alone (a via on a ball takes the default size, whatever its net's class): 1 open with them on the whole board, which is looser than its designer's. Then `all` on the boards whose designers put many vias on small pads (cp-som-one, qssc, sunsprouthub). ttdbv3 is T119's second part.
+- **See:** journal, 2027-01-02, 15:50; `archive/t127`.
 
 ### T72. The time of a mainboard run, held under its limit
 
@@ -96,7 +96,7 @@ Each is judged by runs on the old boards and the new.
 - **What:** connections taken off for a broken rule: a third of what the mainboard's baseline leaves open (112 of 331), and 53 connections on 19 of the collection's boards on c8c0faa.
 - **Now:** judged on fourteen small boards over five seeds (`runs/day0101/t117/seeds`): 641 open becomes 590. In `collection`: **`we.ends.rowFits`** (a pin of a row of its net's pins gets an end where the full width does not fit on it), **`we.ends.onMiddle`** (a pin at an angle was judged by its box), **`we.ends.rowBeside`** (two rows of two nets side by side share the room between their pins), and the message names the copper the trace was too near. Also in `collection`: **`we.capOwnNet`** (the mainboard's kind A: `Relax.corridorCap` held a push at a gate the way does not cross whose only trace is of its own net). **`we.t9.cutCopper` is on, with `we.openAgain`** (a drawing without a fault gets the repair's rounds for what is open: the missing rounds were why the disc for a pad lost): 590 becomes 565, 20 runs better and 1 worse.
 - **Next:** rests behind T127 (the user, 2027-01-02: the larger numbers first): 33 connections on 15 of the 149 boards are left. Found and not mended: a via that shuts the pin beside its own, a trace's end on a side of its pad a via has shut, the repair's rounds that make more faults than they mend. Two trials did not mend their boards (`archive/t117/vias-trials-on-275fb54.patch`); pins at exactly the rule belong to T119.
-- **See also:** journal, 2027-01-02, 14:50.
+- **See also:** journal, 2027-01-02, 14:39.
 - **See:** journal, 2027-01-02, "the night, second part" and "third part", "fifth part" and "sixth part"; `runs/day0101/t117` (`seeds/result.csv`, the looks, `cutsay5.patch`).
 
 ### T115. A zone's edge that gives way to another net's trace

@@ -483,6 +483,9 @@ public final class Router {
         necked = necked.isEmpty() ? e.said() : e.said().isEmpty() ? necked : necked + "; " + e.said();
       }
     }
+    // where the board's owner asked for it, a via on every small pad (plan.InPad.first)
+    to.etc.rr.plan.InPad.First onPads = options.vias ? to.etc.rr.plan.InPad.first(board) : new to.etc.rr.plan.InPad.First(board, List.of(), List.of(), "");
+    board = onPads.board();
     // the ways out of the area arrays for the balls shut in on their own layer (plan.Breakout)
     Dogbone.Result broken = new Dogbone.Result(board, List.of(), "");
     if (options.breakout) {
@@ -495,6 +498,11 @@ public final class Router {
     if (options.dogbone && options.vias) {
       boned = Dogbone.place(board, options.dogboneDepth);
       board = boned.board();
+    }
+    if (!onPads.routed().isEmpty()) {
+      List<Dogbone.Bone> all = new ArrayList<>(onPads.routed());
+      all.addAll(boned.bones());
+      boned = new Dogbone.Result(board, all, boned.said().isEmpty() ? onPads.said() : onPads.said() + "; " + boned.said());
     }
     // the ways out on the far layer from the dog-bones' vias (plan.Breakout.back)
     Dogbone.Result backed = new Dogbone.Result(board, List.of(), "");
@@ -539,6 +547,11 @@ public final class Router {
           toHave.add(bone.ball());
         }
       }
+    }
+    if (!onPads.plane().isEmpty()) {
+      List<Dogbone.Bone> all = new ArrayList<>(onPads.plane());
+      all.addAll(planedFirst.bones());
+      planedFirst = new Dogbone.Result(board, all, planedFirst.said());
     }
     // the plane pads that got none: a trace each to a via of its net that stands in the plane
     List<Context.NetPair> branches = List.of();
