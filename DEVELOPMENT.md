@@ -26,6 +26,9 @@ KiCad files, routed and bare, and compares what the routing adds and what is ope
 takes some fifteen seconds. `BenchBoardsTest` holds every
 bench board to its KiCad files and its project's rules.
 
+**For the coming time (the user, 2027-01-02) a change is tested on the small fast boards, in the four steps of `CLAUDE.md`, "How we
+work on the router"**, and what follows is for when several seeds or the mainboard are called for.
+
 **A change of the routing** is judged on results, over a spread, never on one
 run. How a pass ends depends strongly on small differences early on: on
 a small surface-mount board that was in the bench until 2026-12-22 a change of 4 % in the via price moved the
