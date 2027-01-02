@@ -1428,6 +1428,8 @@ public final class PairNets {
         double[] nc = {spot[0] - f[0] * behind - l[0] * s * half, spot[1] - f[1] * behind - l[1] * s * half};
         Pad pp = Pad.circle(-1, pc[0], pc[1], width / 2.0, -1, p.name + "'", on, false);
         Pad np = Pad.circle(-1, nc[0], nc[1], width / 2.0, -1, n.name + "'", on, false);
+        pp.port = true;
+        np.port = true;
         double[] anchor = {spot[0] + f[0] * start, spot[1] + f[1] * start};
         // (the other end must lie ahead, past the room the wide trace takes to start: else no pair
         // can be laid between them)
@@ -1683,6 +1685,8 @@ public final class PairNets {
             double[] nc = {spot[0] - f[0] * behind - l[0] * s * half, spot[1] - f[1] * behind - l[1] * s * half};
             Pad pp = Pad.circle(-1, pc[0], pc[1], width / 2.0, -1, p.name + "'", on, false);
             Pad np = Pad.circle(-1, nc[0], nc[1], width / 2.0, -1, n.name + "'", on, false);
+            pp.port = true;
+            np.port = true;
             double[] anchor = {spot[0] + f[0] * start, spot[1] + f[1] * start};
             if ((there[0] - anchor[0]) * f[0] + (there[1] - anchor[1]) * f[1] < 2.0 * half + width) {
               continue;
@@ -1745,6 +1749,8 @@ public final class PairNets {
     double[] nv = two.n().via();
     Pad pp = Pad.circle(-1, pv[0], pv[1], two.viaD() / 2.0, -1, p.name + "'", null, false);
     Pad np = Pad.circle(-1, nv[0], nv[1], two.viaD() / 2.0, -1, n.name + "'", null, false);
+    pp.port = true;
+    np.port = true;
     End e = new End(pp, np, -1, spot, f, anchor, 0.0, 0.0, rect, two.p().below(), two.n().below(), false, width, true, two);
     Pad r = new Pad(-1, -1, rect, p.name + "/" + n.name, on);
     r.anchor = anchor;
@@ -2925,7 +2931,7 @@ public final class PairNets {
               }
             }
             // (the wide via stood clear of the areas that forbid vias; set apart, each reaches further)
-            for (Geometry k : j.given().viaKeepouts) {
+            for (Geometry k : j.given().noViaAreas()) {
               if (bad == null && k.distance(Geo.point(v.centre()[0], v.centre()[1])) < v.radius - 1e-3) {
                 bad = "its vias, set apart where it turns, come into an area that forbids vias";
               }

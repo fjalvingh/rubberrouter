@@ -3083,8 +3083,9 @@ public final class Relax {
         return r; // (whatever side is there, and at whatever slant, it leaves the trace all it asks)
       }
       if (empty > spill && pmap.edgeKind[e] == PlanarMap.GATE && !crossed.contains(e)
-          && other >= 0 && state.gateOrder.get(e).size() == 0) {
-        // a gate no wire crosses: the triangle beyond is free for the trace to bulge into
+          && other >= 0 && (state.gateOrder.get(e).size() == 0 || (CAP_OWN_NET && onlyOwn(state, e, w)))) {
+        // a gate no wire crosses (or only wires of the trace's own net, which it may lie on): the triangle beyond is
+        // free for the trace to bulge into
         spill++;
         t = other;
         s = best;
@@ -3131,6 +3132,30 @@ public final class Relax {
       return cap;
     }
     return r;
+  }
+
+  /**
+   * T117 ({@code -Dwe.capOwnNet=false} goes back): a gate the trace's way does not cross, crossed only by traces of its
+   * own net, holds a push no more than an empty one. The trace kept half a pitch from such a gate as from one with
+   * foreign traces on it, though it may lie on its own net's copper: a trace that runs from a via of its net along the
+   * gate another branch of the net leaves that via through stood 0.16 mm too near a foreign via beside it, was refused
+   * the disc that moves it off in every round, and the connection was taken off.
+   */
+  static final boolean CAP_OWN_NET = !"false".equals(System.getProperty("we.capOwnNet"));
+
+  /** Whether every wire that crosses gate {@code e} is of the net of wire {@code w} (and one does). */
+  private static boolean onlyOwn(TopoState state, int e, int w) {
+    to.etc.rr.util.IntList on = state.gateOrder.get(e);
+    int net = state.netOf(w);
+    if (net < 0 || on.size() == 0) {
+      return false;
+    }
+    for (int q = 0; q < on.size(); q++) {
+      if (state.netOf(on.get(q)) != net) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -3270,13 +3295,13 @@ public final class Relax {
   public static final boolean CUT_OPPOSITE = Boolean.getBoolean("we.t9.cutOpposite");
 
   /**
-   * T9 trial ({@code -Dwe.t9.cutCopper}, off): the repair also gives a trace a disc where it comes
+   * T9 and T117 ({@code -Dwe.t9.cutCopper=false} off; on since 2027-01-02, with {@code we.openAgain}): the repair also gives a trace a disc where it comes
    * too near a pad or other fixed copper, at the copper's point nearest to it. Without it the repair
    * answers only a spacing between two traces and a via too near: a trace bending round a corner of
    * copper that is in none of its own triangles (ulx3s's FPDI_D0 round the way out of U1-A17, 0.017
    * mm short with free board beyond, 2026-12-17) was never mended, and its connection taken off.
    */
-  public static final boolean CUT_COPPER = Boolean.getBoolean("we.t9.cutCopper");
+  public static final boolean CUT_COPPER = !"false".equals(System.getProperty("we.t9.cutCopper"));
 
   /**
    * T9 experiment ({@code -Dwe.t9.cutBeyond}): a disc the repair gives wire a round a corner that b

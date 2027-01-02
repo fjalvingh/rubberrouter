@@ -1399,3 +1399,11 @@ Seen beside it: km11g-small's J1-AC2, now T100.
 - **Done (2027-01-01, in `main` 6d59c9c):** all three mended, with tests: the overlays take the areas of a mixed collection, the intersection test falls back to the robust one, and a layer with no room is said as the input's doing with `--ignore-keepouts` named. The two boards routed with it: see the journal.
 - **The whole check:** 670 tests, the bench the reference's bytes, KiCad as recorded. glasgow gets `--ignore-keepouts` in the collection's `router-args.json` (`rr-newboards`).
 - **See:** `20-days-from-2026-12-26.md`, 2027-01-01, "three crashes"; `board-collection/_findings/2027-01-01-three-crashes`; `runs/day0101/crash2`.
+
+### T120. A track a hair too near an arc of the board's edge (done 2027-01-01, on `collection`)
+
+`we.edgeArcs` (on): a round cut-out or notch of the edge is the board file's circle or arc itself, not the DSN's
+straight pieces, which lie in the cut. garden36's 22 tracks at 0.498 to 0.4991 for 0.5 and ap3000's 3 are gone; of the
+bench boards stm32h7-hdmi-sodimm routes differently (complete by KiCad, was 1 open). Journal: 2027-01-01, "the night,
+first part". On `collection` 5413aef, waiting for the user's word on `main`.
+

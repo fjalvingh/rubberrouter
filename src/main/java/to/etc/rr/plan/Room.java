@@ -136,7 +136,20 @@ final class Room {
   static Geometry viaCentres(Board board, double r, double edge) {
     Geometry inside = Geo.buffer(board.outline, -(edge + r));
     Geometry none = board.noVias(r);
-    return none == null ? inside : Geo.difference(inside, none);
+    Geometry out = none == null ? inside : Geo.difference(inside, none);
+    // (asked point by point, thousands of times: with hundreds of pads that keep vias off, the plain test walks
+    // every one of them each time; {@link #in} asks the index kept here)
+    if (out instanceof org.locationtech.jts.geom.Polygonal && !out.isEmpty()) {
+      out.setUserData(new org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator(out));
+    }
+    return out;
+  }
+
+  /** Whether {@code pt} lies inside {@code centres} (of {@link #viaCentres}), not on its edge: what {@code contains} says of a point. */
+  static boolean in(Geometry centres, org.locationtech.jts.geom.Point pt) {
+    return centres.getUserData() instanceof org.locationtech.jts.algorithm.locate.IndexedPointInAreaLocator index
+        ? index.locate(pt.getCoordinate()) == org.locationtech.jts.geom.Location.INTERIOR
+        : centres.contains(pt);
   }
 
   /** What a via of {@code net} keeps from foreign copper. */
@@ -299,6 +312,24 @@ final class Room {
    */
   boolean clear(Geometry shape, int net, int layer, double need, boolean drilled) {
     return refuser(shape, net, layer, need, drilled) == null;
+  }
+
+  /**
+   * By how much the foreign copper on {@code layer} stands nearer to {@code shape} than a trace of {@code net} there
+   * has to keep from it (the most of them; negative: all of it stands farther). Areas that keep out are not counted.
+   */
+  double shortOf(Geometry shape, int net, int layer, double need) {
+    Locals.Side mine = local ? Rules.side(net, Locals.TRACK, layer, rules.maskOf(shape, layer)) : null;
+    double most = Double.NEGATIVE_INFINITY;
+    for (int i : near(shape, widest + need, layer)) {
+      Thing th = things.get(layer).get(i);
+      if (th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
+        continue;
+      }
+      double asked = local ? fromHere(mine, th, false, net) : Math.max(need, th.asks());
+      most = Math.max(most, asked - shape.distance(th.shape()));
+    }
+    return most;
   }
 
   /** Everything on {@code layer} that {@link #clear} fails by (empty: it is clear), for a diagnosis. */

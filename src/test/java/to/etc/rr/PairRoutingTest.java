@@ -1163,6 +1163,38 @@ class PairRoutingTest {
   }
 
   /**
+   * T117 ({@code we.ends.onMiddle}): the two ports of a pair's end, rounds of the trace's width at the pair's gap, are
+   * marked as ports, and the lead that ends on one gets no end area there: they are no pins their neighbour pinches
+   * (the gap here is the clearance; without this each lead got an end of 0.195 mm for its 0.2).
+   */
+  @Test
+  void thePortsOfAPairsEndGetNoEndArea() {
+    Board board = pairBoard(false, false);
+    board.pads.add(Pad.rect(6, 21, 6.5, 0.6, 0.4, 0, 0.0, "D1-1", Set.of(0)));
+    board.pads.add(Pad.rect(7, 21, 13.5, 0.6, 0.4, 1, 0.0, "D2-1", Set.of(0)));
+    board.rules.minWidth = 0.1; // (a trace may be narrower than the pair's: else no end is narrower than it)
+    PairNets.Joined j = PairNets.join(board);
+    List<Pad> ports = new ArrayList<>();
+    for (Pad p : j.board().pads) {
+      if (p.port) {
+        ports.add(p);
+      }
+    }
+    assertTrue(ports.size() >= 2, "ports marked: " + ports.size());
+    Router.Necked n = Router.ends(j.board());
+    to.etc.rr.board.Locals l = n.board().rules.locals;
+    if (l != null) {
+      for (var e : l.ends.entrySet()) {
+        for (Pad p : ports) {
+          assertFalse(
+              e.getValue().nets().contains(p.netId) && l.areas.get(e.getKey()).shape.intersects(p.shape),
+              "an end of " + e.getValue().width() + " mm for the lead at the port " + p.name + ": " + n.said());
+        }
+      }
+    }
+  }
+
+  /**
    * Each net of the pair has a third pad, a protection diode's (x = 21, 3 mm off the pair's line, P's
    * below and N's above): the end at x = 25 has more pads of its nets than the two side by side. The
    * pair starts at a port there: the pair is laid, each diode joined to its net, every connection

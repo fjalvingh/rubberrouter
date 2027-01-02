@@ -53,6 +53,38 @@ class FanoutTest {
   }
 
   /**
+   * A pin in a row whose pins stand apart by exactly the clearance (0.3 mm pins at 0.5 mm under 0.2): a stub as wide
+   * as the pin, in line with it, is nearer to the pins beside it than the 0.201 the routing keeps, and no other stub
+   * leaves the pin. A step narrower it passes, and the pin gets its via ({@link Fanout#STUB_FITS}).
+   */
+  @Test
+  void aPinInARowAtTheClearanceGetsItsViaWithAStubAStepNarrower() {
+    Rules rules = new Rules(0.3, 0.201);
+    rules.margin = 0.001;
+    rules.minWidth = 0.2;
+    Board board = Board.rectangle(30, 20, rules, List.of("F.Cu", "B.Cu"));
+    board.pads.add(Pad.rect(0, 10.0, 10, 0.3, 1.5, 0, 0, "U1-2", Set.of(0)));
+    board.pads.add(Pad.rect(1, 9.5, 10, 0.3, 1.5, 1, 0, "U1-1", Set.of(0)));
+    board.pads.add(Pad.rect(2, 10.5, 10, 0.3, 1.5, 2, 0, "U1-3", Set.of(0)));
+    // (the pins beside it get no trace of their own: what narrows the stub is their pads, not their ends)
+    board.planeNets = new LinkedHashSet<>(Set.of(0));
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(1, 1, 29, 19))));
+
+    Fanout.Result r = fan(board);
+
+    assertTrue(Fanout.STUB_FITS);
+    assertTrue(r.left().isEmpty(), () -> "left " + r.left().size());
+    assertEquals(1, r.vias().size());
+    assertEquals(1, r.traces().size());
+    double[] at = r.vias().get(0).centre();
+    assertEquals(10.0, at[0], 1e-9); // (in line with the pin)
+    assertEquals(0.295, r.traces().get(0).cap(), 1e-9);
+    Geometry stub = Geo.buffer(Geo.line(r.traces().get(0).points()), 0.295 / 2.0);
+    assertTrue(stub.distance(board.pads.get(1).shape) >= 0.201 - 1e-9);
+    assertTrue(stub.distance(board.pads.get(2).shape) >= 0.201 - 1e-9);
+  }
+
+  /**
    * A via of the pad's net that the board has already, standing in the net's plane (a dog-bone
    * under a BGA beside a capacitor's pad): the pad is joined to it, and gets no via of its own on
    * top of it.
@@ -391,5 +423,117 @@ class FanoutTest {
     Fanout.Result r = fan(framedPad(1.5));
     assertTrue(r.vias().isEmpty());
     assertEquals(1, r.left().size());
+  }
+
+  /**
+   * A small plane pad that the board's own pads shut in is one that only a via on the pad itself joins: not said
+   * whether such are made, it is left and listed; made, the via stands on its middle; refused, it is left.
+   */
+  @Test
+  void aSmallPadShutInGetsAViaOnItselfOnlyWhereSuchAreMade() {
+    Board board = framedPad(0.6);
+    Fanout.Result unsaid = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "");
+    assertTrue(unsaid.vias().isEmpty());
+    assertEquals(1, unsaid.left().size());
+    assertEquals(1, unsaid.wantOnPad().size());
+    assertEquals(0, unsaid.wantOnPad().get(0).padId);
+    Fanout.Result made = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "true");
+    assertTrue(made.left().isEmpty());
+    assertTrue(made.wantOnPad().isEmpty());
+    assertEquals(1, made.vias().size());
+    assertEquals(0.0, apart(made.vias().get(0).centre(), new double[] {15, 10}), 1e-9);
+    Fanout.Result refused = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "false");
+    assertTrue(refused.vias().isEmpty());
+    assertEquals(1, refused.left().size());
+    assertTrue(refused.wantOnPad().isEmpty());
+  }
+
+  /** A small pad with no place for a via beside it but a way out for a trace is not such a pad: left, and not listed. */
+  @Test
+  void aSmallPadWithAWayOutIsNotListedForAViaOnItself() {
+    Board board = framedPad(0.6);
+    board.pads.remove(4); // (the frame's right side: open)
+    board.pads.add(Pad.rect(4, 15 + 0.6 / 2.0 + 0.3 + 0.4, 12.0, 0.8, 1.0, 4, 0, "", Set.of(0)));
+    Fanout.Result r = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), "");
+    assertTrue(r.wantOnPad().isEmpty());
+  }
+
+  /**
+   * Two pins of one plane net side by side on the front (0.3 x 1.0 mm at 0.5 mm pitch) between pins of other nets,
+   * copper of other nets above and below the row, with a slot above the right one only; the plane is on the back.
+   */
+  static Board twoPins() {
+    Board board = Board.rectangle(30, 20, new Rules(0.2, 0.15), List.of("F.Cu", "B.Cu"));
+    board.pads.add(Pad.rect(0, 15.0, 10, 0.3, 1.0, 0, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(1, 15.5, 10, 0.3, 1.0, 0, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(2, 14.5, 10, 0.3, 1.0, 1, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(3, 16.0, 10, 0.3, 1.0, 2, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(4, 14.0875, 11.15, 2.175, 0.8, 3, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(5, 16.9125, 11.15, 2.175, 0.8, 4, 0, "", Set.of(0)));
+    board.pads.add(Pad.rect(6, 15.5, 8.85, 5.0, 0.8, 5, 0, "", Set.of(0)));
+    board.planeNets = new LinkedHashSet<>(Set.of(0));
+    board.pours = new ArrayList<>(List.of(new Pour(0, 1, Geo.box(1, 1, 29, 19))));
+    return board;
+  }
+
+  /**
+   * A pin with no place for a via, beside a pin of its net that has one: a straight stub from pin to pin joins it to
+   * that via, though its own turn came first and the straight way to the via itself is shut.
+   */
+  @Test
+  void aPadLeftIsJoinedToThePadOfItsNetBesideIt() {
+    Fanout.Result r = Fanout.fanout(twoPins(), Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), Set.of());
+    assertEquals(1, r.vias().size());
+    assertTrue(r.left().isEmpty(), () -> "left: " + r.left().size());
+    assertTrue(r.why().isEmpty());
+    assertEquals(2, r.traces().size());
+    Fanout.Trace own = r.traces().get(0);
+    Fanout.Trace joined = r.traces().get(1);
+    assertEquals(1, own.pad());
+    assertEquals(0, joined.pad());
+    assertEquals(r.vias().get(0).padId, joined.via());
+    double[] end = joined.points().get(joined.points().size() - 1);
+    assertEquals(15.5, end[0], 1e-9);
+    assertEquals(10.0, end[1], 1e-9);
+  }
+
+  /** The same pin with no pin of its net beside it is left, as it was: the board gives it no place. */
+  @Test
+  void aPadLeftWithNoPadBesideItStaysLeft() {
+    Board board = twoPins();
+    board.pads.remove(1);
+    Fanout.Result r = Fanout.fanout(board, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), Set.of());
+    assertTrue(r.vias().isEmpty());
+    assertEquals(1, r.left().size());
+    assertEquals(1, r.why().size());
+  }
+
+  /** Before the routing the pin is left, stub or no: it gets a trace to its plane if one can be laid, and the join is for after. */
+  @Test
+  void beforeTheRoutingAPadLeftIsNotJoinedToThePadBesideIt() {
+    Fanout.Result r = fan(twoPins());
+    assertEquals(1, r.vias().size());
+    assertEquals(1, r.left().size());
+    assertEquals(0, r.left().get(0).padId);
+    assertEquals(1, r.traces().size());
+  }
+
+  /**
+   * A pin whose trace to its plane could not be laid gets the join alone: joined where the pin beside it has its via,
+   * and not among the pads left where it has none (its open connection says so).
+   */
+  @Test
+  void aPadWhoseTraceCouldNotBeLaidGetsTheJoinAlone() {
+    Fanout.Result r = Fanout.fanout(twoPins(), Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), Set.of(0));
+    assertEquals(1, r.vias().size());
+    assertTrue(r.left().isEmpty());
+    assertEquals(2, r.traces().size());
+    assertEquals(0, r.traces().get(1).pad());
+    Board alone = twoPins();
+    alone.pads.remove(1);
+    Fanout.Result none = Fanout.fanout(alone, Map.of(), Map.of(), Map.of(), List.of(), null, Set.of(), Set.of(0));
+    assertTrue(none.vias().isEmpty());
+    assertTrue(none.traces().isEmpty());
+    assertTrue(none.left().isEmpty());
   }
 }

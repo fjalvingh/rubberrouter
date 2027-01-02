@@ -154,6 +154,12 @@ public final class Kicad {
     /** The hole as a shape, if it has one. */
     public Geometry hole;
 
+    /**
+     * A slot with plating, of a pad without a net, that reaches past the pad's copper ({@link #SLOT_BARE}): the hole
+     * is kept clear of on every layer, as one without plating is.
+     */
+    public boolean slotBare;
+
     /** A custom pad's copper, as placed and as placed mirrored (see {@link #apply}). */
     public List<Polygon> outlines = List.of();
 
@@ -189,6 +195,25 @@ public final class Kicad {
    * it, its nets let touch it).
    */
   public static final boolean TIE_DECLARED = !"false".equals(System.getProperty("we.tieDeclared"));
+
+  /**
+   * T123, on ({@code -Dwe.tieHoles=false} off): the hole of a via keeps the board's hole clearance from the copper of a
+   * net tie, whatever the via's net. To KiCad that copper has no net, so the hole of a via of a tied net is held to it
+   * as any other is, while the via's copper may touch it. The router cuts the tie's pads out of its copper, and where
+   * a tie reaches into a large pad of one of its nets (a sense line tied to the pad of a shunt) a via of that net inside
+   * the pad stood against copper the router no longer had: mp2-esc, a ground via 0.2 mm from the tie where 0.25 is asked.
+   * Not where the project has the hole clearance ignored (the board's hole clearance is 0 then).
+   */
+  static final boolean TIE_HOLES = !"false".equals(System.getProperty("we.tieHoles"));
+
+  /** The narrowest ring of the board's vias, the default's and every class's. */
+  private static double narrowestRing(Rules rules) {
+    double ring = (rules.viaDiameter - rules.viaDrill) / 2.0;
+    for (double[] v : rules.netVia.values()) {
+      ring = Math.min(ring, (v[0] - v[1]) / 2.0);
+    }
+    return ring;
+  }
 
   public record Copper(Geometry shape, String layer, String what, boolean tie) {
     public Copper(Geometry shape, String layer, String what) {
@@ -253,6 +278,12 @@ public final class Kicad {
 
     /** Drawings on the Margin layer (lines, as drawn). */
     public List<Geometry> margin = new ArrayList<>();
+
+    /** The circles of the board's edge (Edge.Cuts): each {x, y of the centre, radius}. */
+    public List<double[]> edgeCircles = new ArrayList<>();
+
+    /** The arcs of the board's edge (Edge.Cuts): each {start x, y, mid x, y, end x, y}. */
+    public List<double[]> edgeArcs = new ArrayList<>();
 
     /** Solder mask left open on purpose. */
     public List<Opening> openings = new ArrayList<>();
@@ -1127,6 +1158,27 @@ public final class Kicad {
                     Math.min(w, h) / 2.0 * AROUND,
                     ARC_STEPS / 4)
                 : Geo.buffer(Geo.point(0, 0), w / 2.0 * AROUND, ARC_STEPS / 4);
+        if (SLOT_BARE && oval && Math.abs(w - h) > 1e-9 && size.size() == 2 && netless(item)) {
+          // (the pad's copper about the hole, both before they are turned)
+          List<Double> off = numbers(child(drill, "offset"), 2);
+          double[] c = {at(off, 0), at(off, 1)};
+          double cw = size.get(0);
+          double ch = size.get(1);
+          Object shape = item.size() > 3 ? item.get(3) : "rect";
+          Geometry copper =
+              "custom".equals(shape)
+                  ? null
+                  : "circle".equals(shape) || ("oval".equals(shape) && Math.abs(cw - ch) < 1e-9)
+                      ? Geo.buffer(Geo.point(c[0], c[1]), cw / 2.0)
+                      : "oval".equals(shape)
+                          ? Geo.buffer(
+                              cw >= ch
+                                  ? Geo.line(new double[] {c[0] - (cw - ch) / 2.0, c[1]}, new double[] {c[0] + (cw - ch) / 2.0, c[1]})
+                                  : Geo.line(new double[] {c[0], c[1] - (ch - cw) / 2.0}, new double[] {c[0], c[1] + (ch - cw) / 2.0}),
+                              Math.min(cw, ch) / 2.0)
+                          : Geo.box(c[0] - cw / 2.0, c[1] - ch / 2.0, c[0] + cw / 2.0, c[1] + ch / 2.0);
+          pad.slotBare = copper != null && !Geo.buffer(copper, 0.01).contains(hole);
+        }
         // (the pad's angle in the file includes its part's)
         pad.hole = Geo.translate(Geo.affinityRotate(hole, turn), hxy[0], hxy[1]);
       }
@@ -1250,6 +1302,20 @@ public final class Kicad {
       }
       if (MASKED.containsKey(l)) {
         bared.add(MASKED.get(l));
+      }
+    }
+    if (names.contains("Edge.Cuts") && kind.endsWith("circle")) {
+      double[] c = pt(child(item, "center"), place);
+      double[] e = pt(child(item, "end"), place);
+      if (c != null && e != null) {
+        out.edgeCircles.add(new double[] {c[0], c[1], Geo.hypot(c[0] - e[0], c[1] - e[1])});
+      }
+    } else if (names.contains("Edge.Cuts") && kind.endsWith("arc")) {
+      double[] s = pt(child(item, "start"), place);
+      double[] m = pt(child(item, "mid"), place);
+      double[] e = pt(child(item, "end"), place);
+      if (s != null && m != null && e != null) {
+        out.edgeArcs.add(new double[] {s[0], s[1], m[0], m[1], e[0], e[1]});
       }
     }
     if (names.contains("Margin")) {
@@ -1579,6 +1645,100 @@ public final class Kicad {
   }
 
   /**
+   * T123, on ({@code -Dwe.customHeld=false} off): a custom pad whose DSN shape falls short of its copper takes the
+   * board file's own shape. KiCad's export writes a custom pad as the hull of its copper with each round corner as two
+   * straight pieces, which lie up to 8 % of the corner's radius inside the true arc (3.8 um for a drawn line of 0.1
+   * mm); a trace that rounds the corner at its clearance was that much too near (0.1972 mm for 0.2, by the board's own
+   * check). Before, only a pad whose copper is clearly less than its hull (a bent one) took its own shape.
+   */
+  static final boolean CUSTOM_HELD = !"false".equals(System.getProperty("we.customHeld"));
+
+  /** Whether {@code copper} reaches more than half a micrometre outside {@code read}. */
+  private static boolean short_(Geometry read, Geometry copper) {
+    for (org.locationtech.jts.geom.Coordinate c : copper.getCoordinates()) {
+      if (read.distance(Geo.point(c.x, c.y)) > 0.0005) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * T120, on ({@code -Dwe.edgeArcs=false} off): the board's edge where it is round. A DSN has a circle or an arc of
+   * the edge as straight pieces between points on it. Where the curve bends into the board (a round cut-out, a notch)
+   * those pieces lie in the cut, off the board, and the board as read reached past its true edge by the sag of each
+   * piece: a trace at the edge clearance from the pieces was that much too near the edge (0.198 mm where 0.2 is
+   * asked at a cut-out of 3 mm radius, by the board's own check). The board file has the circle and the arc
+   * themselves: what lies between the straight pieces and the true curve is taken off the board. A curve that bends
+   * outward (a rounded corner) has its pieces inside the board and is left as it is.
+   */
+  static final boolean EDGE_ARCS = !"false".equals(System.getProperty("we.edgeArcs"));
+
+  /** {@code outline} without what the edge's circles and arcs of {@code kicad} cut from it ({@link #EDGE_ARCS}). */
+  static Polygon trueEdge(Polygon outline, KicadBoard kicad) {
+    if (!EDGE_ARCS || kicad == null || (kicad.edgeCircles.isEmpty() && kicad.edgeArcs.isEmpty())) {
+      return outline;
+    }
+    Geometry out = outline;
+    for (double[] c : kicad.edgeCircles) {
+      // (a cut-out: its middle is off the board; a round board's own edge has it on the board)
+      if (c[2] > 1e-6 && !outline.contains(Geo.point(c[0], c[1]))) {
+        out = Geo.difference(out, around(c[0], c[1], c[2], 0.0, 2.0 * Math.PI, true));
+      }
+    }
+    for (double[] a : kicad.edgeArcs) {
+      double d = 2.0 * (a[0] * (a[3] - a[5]) + a[2] * (a[5] - a[1]) + a[4] * (a[1] - a[3]));
+      if (Math.abs(d) < 1e-12) {
+        continue;
+      }
+      double sa = a[0] * a[0] + a[1] * a[1];
+      double sb = a[2] * a[2] + a[3] * a[3];
+      double sc = a[4] * a[4] + a[5] * a[5];
+      double ux = (sa * (a[3] - a[5]) + sb * (a[5] - a[1]) + sc * (a[1] - a[3])) / d;
+      double uy = (sa * (a[4] - a[2]) + sb * (a[0] - a[4]) + sc * (a[2] - a[0])) / d;
+      double r = Geo.hypot(a[0] - ux, a[1] - uy);
+      double t0 = Math.atan2(a[1] - uy, a[0] - ux);
+      double span = Num.floorMod(Math.atan2(a[5] - uy, a[4] - ux) - t0, 2.0 * Math.PI);
+      if (Num.floorMod(Math.atan2(a[3] - uy, a[2] - ux) - t0, 2.0 * Math.PI) > span) { // (mid is the other way round)
+        span -= 2.0 * Math.PI;
+      }
+      // (a notch: just inside the arc is off the board; a rounded corner has the board there)
+      if (r > 1e-6 && !outline.contains(Geo.point(ux + 0.9 * (a[2] - ux), uy + 0.9 * (a[3] - uy)))) {
+        out = Geo.difference(out, around(ux, uy, r, t0, span, false));
+      }
+    }
+    Polygon best = null;
+    for (int i = 0; i < out.getNumGeometries(); i++) {
+      if (out.getGeometryN(i) instanceof Polygon p && (best == null || p.getArea() > best.getArea())) {
+        best = p;
+      }
+    }
+    return best == null ? outline : best;
+  }
+
+  /**
+   * The part of a circle from angle {@code t0} over {@code span}, as a polygon drawn round it (its sides touch the
+   * circle): all of the circle, or what lies between the arc and its chord.
+   */
+  private static Geometry around(double x, double y, double r, double t0, double span, boolean whole) {
+    int n = Math.max(2, (int) Math.ceil(Math.abs(span) / (Math.PI / 32.0)));
+    double step = span / n;
+    double reach = r / Math.cos(step / 2.0);
+    List<double[]> pts = new ArrayList<>();
+    if (!whole) {
+      pts.add(new double[] {x + r * Math.cos(t0), y + r * Math.sin(t0)});
+    }
+    for (int i = 0; i < n; i++) {
+      double t = t0 + (i + 0.5) * step;
+      pts.add(new double[] {x + reach * Math.cos(t), y + reach * Math.sin(t)});
+    }
+    if (!whole) {
+      pts.add(new double[] {x + r * Math.cos(t0 + span), y + r * Math.sin(t0 + span)});
+    }
+    return Geo.buffer(Geo.polygon(pts), 0);
+  }
+
+  /**
    * T123: the key of a design pad among the parts whose references are {@code refs}. Two parts of one reference (two
    * fiducials both called Fid6, logos, mounting holes) are written to the DSN as REF and REF_1 (REF_2, ...): a name
    * the board does not have, by which the second part found nothing of its own there (its clearance, its mask
@@ -1732,6 +1892,9 @@ public final class Kicad {
           pad.shape = bestOutline;
           pad.anchor = new double[] {bestPad.x, bestPad.y};
           shaped++;
+        } else if (bestOutline != null && CUSTOM_HELD && short_(pad.shape, bestOutline)) {
+          pad.shape = bestOutline; // (its copper is its hull: traces join it where they did, at its middle)
+          shaped++;
         }
       }
     }
@@ -1828,7 +1991,7 @@ public final class Kicad {
         }
       }
       Set<Integer> bare = new TreeSet<>(every);
-      if (kp.plated) {
+      if (kp.plated && !kp.slotBare) {
         bare.removeAll(has);
       }
       if (!bare.isEmpty()) {
@@ -1892,6 +2055,15 @@ public final class Kicad {
         nets.add(p.netId);
       }
       boolean tie = nets.size() > 1 && (cu.tie() || !TIE_DECLARED);
+      if (tie && TIE_HOLES && board.rules.holeClearance > 0.0) {
+        // (the whole of it, the part inside its pads too: grown so that a via whose copper stays out has its hole
+        // the hole clearance off, as for the pads a rule keeps vias off)
+        double grow = board.rules.holeClearance - narrowestRing(board.rules);
+        Geometry off = Math.abs(grow) < 1e-9 ? shape : Geo.buffer(shape, grow);
+        if (!off.isEmpty()) {
+          board.viaOffPads.add(off);
+        }
+      }
       if (tie) {
         List<Geometry> ts = new ArrayList<>();
         for (Pad p : touched) {
@@ -2221,6 +2393,7 @@ public final class Kicad {
     Locals l = named(design, kicad, on);
     l.courtyards.putAll(kicad.courtyards);
     List<String> used = new ArrayList<>();
+    Map<Dru.Rule, Locals.Cond> viaRules = Map.of();
     if (kicad.dru != null) {
       List<Dru.Rule> raw;
       try {
@@ -2229,7 +2402,25 @@ public final class Kicad {
         design.kicadProblems.add("the custom rules could not be read, and none is used: " + e.getMessage());
         raw = List.of();
       }
-      design.kicadProblems.addAll(notTaken(raw));
+      // (T123: a distance between a via's hole and a pad whatever their nets: the pads it holds for keep vias off)
+      Map<Dru.Rule, Locals.Cond> offPads = new LinkedHashMap<>();
+      for (Dru.Rule r : raw) {
+        Dru.Limits hole = r.constraints().get(HOLE_PHYSICAL);
+        if (VIA_OFF_PADS && hole != null && hole.min() > 0.0 && !r.severity().equals("ignore") && kicad.holeIgnored) {
+          // (the board's own check does not look at holes at all: what it lets pass, the router does not forbid itself)
+          l.notes.add("rule '" + r.name() + "' (" + HOLE_PHYSICAL + ") is not kept: the project sets the hole clearance to be ignored");
+        } else if (VIA_OFF_PADS && hole != null && hole.min() > 0.0 && !r.severity().equals("ignore")) {
+          try {
+            offPads.put(r, compile(Dru.parseCondition(r.condition()), l, kicad, on, board));
+          } catch (to.etc.rr.board.BadInput e) {
+            throw e;
+          } catch (IllegalArgumentException e) {
+            // (not understood: named with the rules the router does not keep to)
+          }
+        }
+      }
+      viaRules = offPads;
+      design.kicadProblems.addAll(notTaken(raw, offPads.keySet()));
       for (Dru.Rule r : raw) {
         Dru.Limits clearance = r.constraints().get("clearance");
         Dru.Limits width = r.constraints().get("track_width");
@@ -2245,6 +2436,7 @@ public final class Kicad {
         }
         Locals.Cond cond;
         String unknown;
+        Dru.Expr parsed;
         try {
           Dru.Expr e = Dru.parseCondition(r.condition());
           // (T123: "narrower than this is an error" is a least width of that; not beside a clearance, which the
@@ -2256,6 +2448,7 @@ public final class Kicad {
           }
           unknown = Dru.unknown(e);
           cond = compile(e, l, kicad, on, board);
+          parsed = e;
         } catch (to.etc.rr.board.BadInput e) { // (too many areas: not one rule left out, the board refused)
           throw e;
         } catch (IllegalArgumentException e) {
@@ -2273,6 +2466,7 @@ public final class Kicad {
         if (Double.isNaN(c) && !rule.width()) {
           continue;
         }
+        beside(r.name(), rule, parsed, layers, rules, l, kicad, on, board);
         l.rules.add(rule);
         used.add(r.name());
         if (!unknown.isEmpty()) {
@@ -2291,6 +2485,15 @@ public final class Kicad {
     rules.locals = l;
     List<String> out = new ArrayList<>();
     out.addAll(shut);
+    for (var h : viaRules.entrySet()) {
+      int n = viasOffPads(design, l, h.getKey(), h.getValue());
+      if (n > 0) {
+        out.add("vias kept " + Num.g(h.getKey().constraints().get(HOLE_PHYSICAL).min()) + " mm with their holes from " + n
+            + " pads, those of their own net too (custom rule '" + h.getKey().name() + "')");
+      } else {
+        design.kicadProblems.add("custom rule '" + h.getKey().name() + "' (" + HOLE_PHYSICAL + ") holds for no via and pad of this board as the router reads it");
+      }
+    }
     if (!used.isEmpty()) {
       out.add(used.size() + " custom rules for clearances and track widths (" + String.join(", ", used) + ")");
     }
@@ -2298,6 +2501,76 @@ public final class Kicad {
       out.add(n);
     }
     return String.join(", ", out);
+  }
+
+  /**
+   * T123, on ({@code -Dwe.slotBare=false} off): a slot with plating that is longer than its pad's copper, on a pad
+   * without a net (a switch's mounting slot drawn as a plated pad smaller than its hole), is kept clear of as a hole
+   * is. A pad's hole was kept clear of through its pad, by what the ring lacks of the hole clearance, which goes by
+   * the slot's smaller side: a track passed the slot's ends at 0.05 mm where 0.2 is asked.
+   */
+  static final boolean SLOT_BARE = !"false".equals(System.getProperty("we.slotBare"));
+
+  /** Whether a pad of the board file has no net. */
+  private static boolean netless(List<Object> item) {
+    List<Object> net = child(item, "net");
+    if (net == null || net.size() < 2) {
+      return true;
+    }
+    String last = Dsn.str(net.get(net.size() - 1));
+    return last.isEmpty() || (net.size() == 2 && last.equals("0"));
+  }
+
+  /** The constraint of a distance between a hole and other copper whatever the nets. */
+  static final String HOLE_PHYSICAL = "physical_hole_clearance";
+
+  /**
+   * T123, on ({@code -Dwe.viaOffPads=false} off): a custom rule that asks a distance between a via's hole and a pad
+   * whatever their nets ({@code physical_hole_clearance}, "no via in or against a surface-mount pad") is kept. The
+   * router's own distances are between copper of different nets, so a via of a pad's own net stood on the pad or
+   * against it (a pad's via to its plane, a via inside a large pad), and the board's own check called each an error.
+   * Not where the project sets the hole clearance to be ignored ({@link #SEVERITY}): KiCad reports this rule under that
+   * check, so the board's own check lets every such via pass, and a ball grid could not be left by vias between its
+   * balls if the router kept it.
+   */
+  static final boolean VIA_OFF_PADS = !"false".equals(System.getProperty("we.viaOffPads"));
+
+  /**
+   * The pads rule {@code r} keeps vias off, added to {@link Board#viaOffPads}; returns how many. A pad counts where the
+   * rule's condition may hold for a via of a net no rule names and the pad, on a layer of the pad; of the pad's kind the
+   * condition names ({@code Pad_Type == 'SMD'}: not those with a hole). Each is grown by the distance less the
+   * narrowest ring of the board's vias, so that a via whose copper stays out of it has its hole the distance off.
+   */
+  private static int viasOffPads(Design design, Locals l, Dru.Rule r, Locals.Cond cond) {
+    Board board = design.board;
+    Rules rules = board.rules;
+    double grow = r.constraints().get(HOLE_PHYSICAL).min() - narrowestRing(rules);
+    boolean smd = r.condition().matches("(?s).*Pad_Type\\s*==\\s*'SMD'.*");
+    boolean holed = r.condition().matches("(?s).*Pad_Type\\s*==\\s*'Through-hole'.*");
+    int n = 0;
+    for (Pad pad : board.pads) {
+      boolean through = pad.drill > 0.0 || (pad.layers == null ? board.layers.size() : pad.layers.size()) > 1;
+      if (pad.isVia || (smd && through) || (holed && !through)) {
+        continue;
+      }
+      boolean holds = false;
+      for (int layer = 0; layer < board.layers.size() && !holds; layer++) {
+        if (pad.layers != null && !pad.layers.contains(layer)) {
+          continue;
+        }
+        Locals.Side via = new Locals.Side(Locals.NEUTRAL, Locals.VIA, layer, 0L, 0L, -1L);
+        Locals.Side it = Rules.side(pad.netId, Locals.PAD, layer, rules.maskOf(pad.shape, layer));
+        holds = cond.eval(l, via, it) != 0 || cond.eval(l, it, via) != 0;
+      }
+      if (holds) {
+        Geometry g = Math.abs(grow) < 1e-9 ? pad.shape : Geo.buffer(pad.shape, grow);
+        if (!g.isEmpty()) {
+          board.viaOffPads.add(g);
+          n++;
+        }
+      }
+    }
+    return n;
   }
 
   /**
@@ -2437,7 +2710,7 @@ public final class Kicad {
    * What the rules ask that the router does not keep to, a line for each kind of constraint with the
    * rules that have it. (A rule set to be ignored asks nothing.)
    */
-  static List<String> notTaken(List<Dru.Rule> rules) {
+  static List<String> notTaken(List<Dru.Rule> rules, Set<Dru.Rule> viaRules) {
     Map<String, List<String>> by = new LinkedHashMap<>();
     for (Dru.Rule r : rules) {
       if (r.severity().equals("ignore")) {
@@ -2445,7 +2718,8 @@ public final class Kicad {
       }
       for (String kind : r.constraints().keySet()) {
         boolean pair = kind.equals("skew") && r.flags().contains(WITHIN) || kind.equals(Dru.DISALLOW) && tracksOnly(r);
-        if (!TAKEN.contains(kind) && !Limits.KINDS.contains(kind) && !NOT_ROUTING.contains(kind) && !pair) {
+        boolean vias = kind.equals(HOLE_PHYSICAL) && viaRules.contains(r);
+        if (!TAKEN.contains(kind) && !Limits.KINDS.contains(kind) && !NOT_ROUTING.contains(kind) && !pair && !vias) {
           by.computeIfAbsent(kind, k -> new ArrayList<>()).add("'" + r.name() + "'");
         }
       }
@@ -2779,6 +3053,56 @@ public final class Kicad {
   }
 
   /** The condition as the rules evaluate it, its areas named on the board. */
+  /**
+   * T123, on ({@code -Dwe.widthBeside=false} off): the most a rule lets a track be wide in an area holds beside the
+   * area too, as far as a track's copper reaches. KiCad counts a track as in an area ({@code intersectsCourtyard},
+   * {@code insideArea}) when its copper touches it; the router gives a trace the width of the areas its centre line
+   * is in. A trace wider than the rule's most that runs beside the area, or comes up to it, then has copper in the
+   * area at its own width: 1 mm where 0.4 is the most, 26 times on one board by KiCad.
+   */
+  static final boolean WIDTH_BESIDE = !"false".equals(System.getProperty("we.widthBeside"));
+
+  /**
+   * Adds, before {@code rule} (so that it yields to it), the rule that holds its most width in its areas grown by
+   * half the widest trace of the board: nearer than that a wider trace's copper is in the area. Nothing for a rule
+   * without a most width, one no net is wider than, one whose condition names no area, or one with a "not" in it
+   * (grown, its area would then say the opposite).
+   */
+  private static void beside(
+      String name, Locals.Rule rule, Dru.Expr e, Set<Integer> layers, Rules rules, Locals l, KicadBoard kicad,
+      java.util.function.Function<String, Integer> on, Board board) {
+    if (!WIDTH_BESIDE || Double.isNaN(rule.maxWidth())) {
+      return;
+    }
+    double widest = rules.traceWidth;
+    for (double w : rules.netWidth.values()) {
+      widest = Math.max(widest, w);
+    }
+    if (widest <= rule.maxWidth() + 1e-9 || hasNot(e)) {
+      return;
+    }
+    int before = l.areas.size();
+    l.grow = widest / 2.0 + 2.0 * YARD_WITHIN;
+    Locals.Cond grown;
+    try {
+      grown = compile(e, l, kicad, on, board);
+    } finally {
+      l.grow = 0.0;
+    }
+    if (l.areas.size() > before) {
+      l.rules.add(new Locals.Rule(name + " (beside)", grown, layers, Double.NaN, Double.NaN, Double.NaN, rule.maxWidth()));
+    }
+  }
+
+  private static boolean hasNot(Dru.Expr e) {
+    return switch (e) {
+      case Dru.Not n -> true;
+      case Dru.And a -> hasNot(a.left()) || hasNot(a.right());
+      case Dru.Or o -> hasNot(o.left()) || hasNot(o.right());
+      default -> false;
+    };
+  }
+
   static Locals.Cond compile(
       Dru.Expr e, Locals l, KicadBoard kicad, java.util.function.Function<String, Integer> on, Board board) {
     switch (e) {
@@ -2887,7 +3211,10 @@ public final class Kicad {
                   layers.add(i);
                 }
               }
-              mask |= 1L << l.area(arg, AREA_EDGE && what.equals("area") ? within(area.shape(), AREA_WITHIN) : area.shape(), all ? null : layers);
+              mask |=
+                  1L << (l.grow > 0.0
+                      ? l.area(arg + " (beside)", Geo.buffer(area.shape(), l.grow), all ? null : layers)
+                      : l.area(arg, AREA_EDGE && what.equals("area") ? within(area.shape(), AREA_WITHIN) : area.shape(), all ? null : layers));
             }
           }
           if (mask == 0) {
@@ -2898,7 +3225,11 @@ public final class Kicad {
           for (int side = 0; side < 2; side++) {
             boolean wanted = what.equals("courtyard") || what.equals(side == 0 ? "front" : "back");
             if (wanted && yard != null && yard[side] != null) {
-              mask |= 1L << l.area("courtyard of " + arg + (side == 0 ? " (front)" : " (back)"), AREA_EDGE ? within(yard[side], YARD_WITHIN) : yard[side], null);
+              String yardName = "courtyard of " + arg + (side == 0 ? " (front)" : " (back)");
+              mask |=
+                  1L << (l.grow > 0.0
+                      ? l.area(yardName + " (beside)", Geo.buffer(yard[side], l.grow), null)
+                      : l.area(yardName, AREA_EDGE ? within(yard[side], YARD_WITHIN) : yard[side], null));
             }
           }
           if (mask == 0) {

@@ -25,6 +25,8 @@ plane in 21 to 27 pieces. These switches count the pieces as KiCad does, and joi
 | <a id="we-planes-mainvias"></a>`we.planes.mainVias` | on | default | When the board is finished, a main path that goes into a plane or changes layer gets as many vias as its width asks ([below](#more-vias-where-a-main-path-enters-a-plane-planesmainvias)). |
 | `we.planes.arraySites` | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. Under an array a via fits only there. See [below](#we-planes-arraysites). `Fanout.siteSpot`. `=false` to go back. |
 | `we.planes.inPad` | on | candidate | A pad of a plane net several times a via across that has no place for its via beside it gets the via inside itself: a part's thermal pad, with its pins all round it. See [below](#we-planes-inpad). `Fanout.inPadSpot`. `=false` to go back. |
+| `we.planes.stubFits` | on | default | A plane pad that finds no place for its via with a stub as wide as itself is tried once more with the stub a step narrower ([see below](#we-planes-stubfits)). |
+| `we.planes.joinBeside` | on | candidate | After the routing, a pad of a plane net that is still not joined to its plane (left without a via, or its trace to the plane could not be laid) is joined by a straight stub to a pad of its net within 1 mm that has its via or that its plane reaches. See [below](#we-planes-joinbeside). `Fanout.fanout`. `=false` to go back. |
 | `we.planes.offPads` | off | out | A pad's via down to its plane goes to the nearest place clear of every other pad of its net, and onto such a pad only where there is no other place. On the mainboard 3 to 6 connections more stay open for 4 or 5 vias fewer on a pad. See [below](#we-planes-offpads). |
 | `we.planes.spokeTraces` | on | default | After the routing, a pad that its zone's fill will join by fewer spokes than KiCad asks gets short traces of its net from its middle into the fill, which KiCad counts as spokes. Nothing of the routing moves. On ulx3s, five runs, KiCad's starved thermals 206 to 51; on Glasgow, three runs, 279 to 152. The default since 2026-12-22 (`=false` turns it off). See [below](#we-planes-spoketraces). `SpokeTraces`, `Planes.starved`. |
 | `we.pours.join` | off | candidate | A zone that a neighbour's pads only stick into, or that holds one pad of its net, is that net's copper: a trace may end anywhere on it. See below. `plan.Pours`. |
@@ -209,6 +211,54 @@ as before: a pad with a place beside it keeps that place, and a small pad never 
 !i the switch five of the 18 leave fewer connections open, none more, and the other thirteen route exactly as before;
 !i three of the five are then complete by KiCad's count. On those boards the designers had put six to nine vias in
 !i the same pad.
+
+## <a id="we-planes-joinbeside"></a>Two pins of a plane net side by side: `planes.joinBeside` (a candidate, on)
+
+A part often has two or three pins of one supply net side by side, and a ball grid has supply balls next to each
+other. Among pads that close there is seldom room for a via a pad: one gets a via, and for its neighbour there is no
+place left. The neighbour then gets a trace to its plane, to a via or pad of the net elsewhere. Where that trace
+cannot be laid either, the pad stayed open, reported as walled in, with a joined pad of its own net right beside it.
+
+With this switch such a pad is joined the way a designer joins it: by a straight stub from pad to pad. This is done
+after the routing, when it is known which pads are still open: a pad left without a via, or one whose trace to its
+plane could not be laid, looks for a pad of its net on its layer within 1 mm that has a via of its own or that its
+plane reaches, and for a via of its net that close. The nearest to which a straight stub keeps every clearance among
+all that is routed is taken. This is repeated until no pad is joined any more, so a third pad in a row is joined by
+way of the second. A pad that is itself joined by a trace is no pad to join to: its trace may end at the very pad
+that asks.
+
+The routing is the same with and without the switch, but for these stubs.
+
+!v On 79 small boards collected from public designs the stubs close four connections on two boards by KiCad's count
+!v (25 open to 22 on one, 27 to 26 on the other) and KiCad finds no error at them. No bench board gets a stub.
+
+Done before the routing, it was worse: the stub is then copper in the way of the pad's neighbourhood, and on one
+board it cost two thirds of a connection a run over nine perturbed runs.
+
+## <a id="we-planes-stubfits"></a>A stub a step narrower than its pin: `planes.stubFits` (the default)
+
+**The problem.** A pad of a plane net gets a via beside it and a short straight stub to it, as wide as the net's
+trace but no wider than the pad. On a part whose pins are as wide as that trace and stand apart by exactly the
+clearance (0.3 mm pins at 0.5 mm under a clearance of 0.2 mm), the stub in line with the pin is then exactly as
+near to the two pins beside it as the pin itself: 0.200 mm. The routing keeps a safety margin of 0.001 mm on every
+clearance, so that stub was refused, every other stub crosses a neighbour, and the pin got no via at all, with room
+for one on every side. It was then left to a trace to another pad of its net, which takes room and is not always
+found.
+
+**What it does.** A pad that finds no place with the full stub is tried once more with the stub narrower by twice
+what the copper beside the pad stands too near, rounded down to 0.005 mm: 0.295 mm for the pins above. Only where
+the board's least track width is known and allows it. A pad that has a place with the full stub keeps it.
+
+**What it did.** On the 79 small boards of the test collection six pins on three boards get their via by it. Over
+nine perturbed runs of each of the three: one the same in every run; one with 2 connections more open in 7 of 9
+(its ground pin, open before, is joined, and the via, in line with the pin in a row at 0.4 mm, stands in the way
+out of the pins beside it: three signal connections there are lost); and on the third the differential pair,
+given up before, is laid as a pair and shuts in pads beside it (2 more open in 9 of 9).
+
+!w A via in line with its pin, in a row whose pitch is finer than the via, stands in the straight way out of the
+!w pins on both sides. This switch does not mend that; it only no longer hides it behind a pin without a via.
+
+`-Dwe.planes.stubFits=false` is the earlier way.
 
 ## <a id="we-planes-offpads"></a>A plane via kept off the pad's neighbours: `planes.offPads` (a trial, off)
 

@@ -182,6 +182,30 @@ class PlanesTest {
   }
 
   /**
+   * A net with a small pour and a pad far from it, which no plane reaches and which gets no via: the join of the
+   * plane net reaches it with a trace. It is joined, and is not among the plane pads left; without the join it is.
+   */
+  @Test
+  void aPadFarFromASmallPourThatAJoinReachesIsNotLeft() {
+    for (boolean join : new boolean[] {false, true}) {
+      Board b = Board.rectangle(40, 20, new Rules(0.2, 0.2), List.of("F.Cu", "B.Cu"));
+      b.netNames = Map.of(PLANE, "PLANE");
+      b.pads.add(Pad.rect(0, 5, 10, 1, 1, PLANE, 0, "A", Set.of(0)));
+      b.pads.add(Pad.rect(1, 35, 10, 1, 1, PLANE, 0, "B", Set.of(0)));
+      b.pours = new ArrayList<>(List.of(new Pour(PLANE, 0, Geo.box(3, 8, 7, 12))));
+      b.planeNets = new LinkedHashSet<>(Set.of(PLANE));
+      Options options = new Options();
+      options.planeJoin = join;
+      options.branches = false; // (the pad gets no trace of its own to the plane: the join is what reaches it)
+      options.sortPours = false; // (the pour is a plane as it stands)
+      to.etc.rr.RoutingResult r = to.etc.rr.Router.routeBoard(b, to.etc.rr.Router.args().options(options));
+      assertEquals(join ? 1 : 2, r.planes.get(0).groups(), "join " + join);
+      assertEquals(join ? List.of() : List.of(1), r.stats.planeLeft, "join " + join);
+      assertEquals(join ? 0 : 1, r.why.stream().filter(o -> o.planePad()).count(), "join " + join + ": " + r.why);
+    }
+  }
+
+  /**
    * A pad joined through a thermal relief is joined by its spokes only: with a trace of another
    * net across the end of each, the pad is cut off although the fill comes up to it between them;
    * joined solid, it is not.

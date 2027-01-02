@@ -17,6 +17,7 @@ that a later change can be measured against them again.
 |---|---|---|---|
 | <a id="we-neg-stall"></a>`we.neg.stall` | 8 | default | The main negotiation stops after this many rounds without a better state. 40, with `t1.cap=1000`: PocketBeagle settled a quarter fewer open, the mainboard no gain and 2.5 to 4 times slower. `plan.Ripup`. |
 | <a id="we-neg-longfirst"></a>`we.neg.longFirst` | off | out | The main negotiation reroutes the longer connections first. PocketBeagle 172 open over three seeds against 153. |
+| `we.ripup.viaOwners` | on | default | A via in the way of an open connection gives way with every connection routed through it; before, with one of them, and the via stayed ([see below](#we-ripup-viaowners)). |
 | `we.holesApart` | on | default | A via's hole keeps the hole-to-hole distance from the holes of other nets' vias, where their rings are so narrow that the copper's clearance does not ([see below](#we-holesapart)). |
 | `we.holesMoved` | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does ([see below](#we-holesmoved)). |
 | `we.ownClearance` | on | default | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
@@ -50,6 +51,7 @@ that a later change can be measured against them again.
 | `we.pairs.leaveWide` | on | default | With `pairs.leaveWays`: a pad of any part that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again ([see below](#we-pairs-leavewide)). |
 | <a id="we-pairs-leavepads"></a>`we.pairs.leavePads` | off | out | Taken out on 2026-12-19: no gain on the whole board. It was: with `pairs.leaveWays`, also a pad of a part that is no ball grid (a pin in a row before a large pad) had a place for a via kept free, when the laid pairs left it none. On Glasgow's pairs laid first the three pins it was made for had their places again; the whole board, three seeds, ended with 13.0 connections open in KiCad on average against 10.3 with `pairs.leaveWays` alone. |
 | `we.inPadVias` | on | candidate | A pad that no trace can leave on its own layer (the large pad in the middle of a part, its pins all round it) gets a via inside itself before the routing, which stands for the pad. See [below](#we-inpadvias). `plan.InPad`. `=false` to go back. |
+| `we.viaInPad` | not said | candidate | A via on a small pad that no trace can leave and no via fits beside (a ball of a fine ball grid): `true` makes them, `false` leaves such pads open, and with neither the router ends before it routes a board that has such pads and names them: [below](#we-viainpad) |
 | `we.boneOffMiddle` | on | default | A ball of a ball grid that gets no dog-bone, the middle of each gap round it being taken, gets one beside a middle ([see below](#we-boneoffmiddle)). |
 | <a id="we-keptnobone"></a>`we.keptNoBone` | off | out | Taken out on 2026-12-19: worse on two boards of three. It was: a ball of an area array whose net is joined already by kept copper (a pair laid first, a locked trace) got no way out and no dog-bone, where it otherwise gets them and has them taken out again at the end (on Glasgow 17 second vias under U8). With `pairs.leaveWays` and `boneOffMiddle` on, the mainboard, five seeds, ended with 13.6 connections open in KiCad on average against 11.6 without it, worse on four seeds and better on none; Glasgow, three seeds, with 9.7 against 7.0; ulx3s, five seeds, with 4.6 either way. |
 | <a id="we-pairs-fan"></a>`we.pairs.fan` | on | knob | With `pairs`: an end whose pads are not side by side with a clear way out is fanned in (see below); off, such a pair is left out. |
@@ -285,6 +287,96 @@ The log names each: `a via inside U1-49 (no trace can leave it between the part'
 !i plane. Each left one to three connections open at that pad; with the switch all four are complete, by the router's
 !i count and by KiCad's. On each the designer had put a via in the same pad. None of the twelve bench boards has such
 !i a pad, so they route as before.
+
+
+## <a id="we-viainpad"></a>A via on a small pad: `viaInPad` (a candidate, not said)
+
+A ball grid of 0.4 or 0.5 mm pitch leaves no room between its balls for a trace with its clearances, and none for a
+via beside a ball. A ball in the middle of such a grid can then be joined in one way only: by a via on the ball's own
+pad. A designer does this where the board's maker fills and caps such vias, so that the solder of the ball does not
+run off into the hole. That costs more and not every maker does it, and nothing in the board's files says whether it
+is allowed. So the router does not decide it: **the board's owner says it**, with this switch.
+
+| `-Dwe.viaInPad=` | What the router does |
+|---|---|
+| not given | a board that has such pads is **not routed**: the run ends before anything is routed, names the pads, and asks which it is to be |
+| `true` | each such pad gets a via on its middle before the routing, where a via may stand there; the via stands for the pad in its net's connections, as a dog-bone's via does for its ball |
+| `false` | the board is routed without them, and the connections of these pads stay open, reported as walled in |
+
+!w A via on a pad that a pin is soldered to must be **filled and capped** by the board's maker. Ask for it when you
+!w order a board routed with `-Dwe.viaInPad=true`; the report and the notes name every such via.
+
+The run ends at once, and not with the pads reported open after an hour of routing, because nothing the routing does
+can change it: such a pad is shut in by the pads round it, which do not move. The message is the run's whole output,
+and the exit status is 6:
+
+```
+rr: error: 2 pads of this board can be joined only by a via on the pad itself: no trace can leave them between
+the pads round them, and no via fits beside them (U1: 2 (U1-B2, U1-D3)). A via on a pad that a pin is soldered to
+must be filled and capped by the board's maker. Say which it is to be: -Dwe.viaInPad=true makes these vias;
+-Dwe.viaInPad=false routes the board without them, and the connections of these pads stay open. (Or change the
+board: a narrower trace or a smaller clearance for these nets in its rules may let a trace through.)
+```
+
+The third way is often the right one. Whether a trace can leave a pad is judged by the rules of the pad's own net: a
+supply ball whose net class asks 0.2 mm of trace and 0.2 mm of clearance is shut in between balls that a signal's
+finer class gets through. Give such a net the finer class, or a rule area under the part, and the pad needs no via.
+
+!v Of 95 boards (the twelve bench boards, four large ones and 79 small ones collected from public designs) three
+!v have such pads: two of one design with a 0.4 mm ball grid, and one whose supply balls are of a class too wide to
+!v pass between the balls. Routed with the vias, KiCad counts 53, 37 and 18 connections open on them for 58, 39 and
+!v 20 without, and no error either way. The other 92 boards are routed as without the switch.
+
+In the KiCad plugin the choice is the setting **Vias on pads**
+([the plugin](../../using/kicad-plugin/index.md#when-the-board-needs-vias-on-pads)).
+
+A pad counts where all of this holds:
+
+- it is a pad on one layer, too small for [`inPadVias`](#we-inpadvias) (the whole via does not fit inside it, or it
+  is neither large nor in the middle of its part), and no dog-bone, way out or place for a plane via was found for
+  it;
+- no trace can leave it: the part of its layer that the narrowest trace of its net reaches from the pad (the width
+  the router ends a trace with at a pad that small, down to the board's least width), past the pads of other nets
+  with their clearance, ends within 3 mm of the pad, and holds no other pad of its net;
+- it is the **board's own pads** that shut it in. A pad shut in by what the router placed itself (a neighbour's
+  dog-bone via, a way out of the array) does not count: that is the router's to do better, not the board owner's
+  to pay for;
+- a via on its middle is legal: on the board, clear of the copper and the holes of other nets on every layer. Its
+  hole may stand at exactly the distance the rules ask from the pads round it, without the router's margin: the
+  place is the pad's own middle, as exact as the pads are, and a ball grid at the very pitch its rules allow is the
+  case this is for.
+
+A pad where the last does not hold is not counted and gets no via: it stays open with or without the switch. With
+`true` the log names the vias: `2 vias on pads that no trace can leave, to be filled and capped (-Dwe.viaInPad):
+U1-B2, U1-D3`, and each is in the notes as a via that stands on a pad.
+
+A plane net's pad in such a place is treated the same, by the fan-out that gives the plane pads their vias
+([planes](../planes/index.md)): left without a via and listed for the stop where nothing is said, given a via on its
+middle with `true`. There the pocket may hold other pads of the net, since each pad of a plane net needs its own way
+to the plane.
+
+## <a id="we-ripup-viaowners"></a>A via gives way with all that pass through it: `ripup.viaOwners`
+
+**The problem.** When the settle finds no room for an open connection, its rescue takes out what stands in the
+way, lays the connection, and puts the rest back where it then fits. A via in the way cannot be moved by itself: it
+goes when the connection routed through it is taken out. A net with several connections often passes two or three
+of them through one via (a signal that branches at the via, a supply that feeds three pins from it). The rescue
+held one connection for each via, whichever came last in its list. It took that one out, the via stayed for the
+others, the place was as full as before, and the try failed for a reason that was not the board's.
+
+**What it does.** Every connection through the via is taken out with it. The same holds where the rescue looks at
+what stands beside a via that did not fit.
+
+**What it did.** Of the 79 small boards of the test collection, a via carries more than one connection at such a
+moment on 27, and the result changes on 6. Over nine perturbed runs of each of those six: one board better in 7 of
+9 (3 open connections to 2), three the same in every run, one level (251 open over the nine runs against 252).
+On the sixth the differential pair, which was given up before and routed as two loose nets, is now laid as a
+pair; it shuts in three pads beside it, and four connections more stay open for that.
+
+!i A net's connections through one via are lifted together, so a rescue moves more at once than before and stops
+!i sooner at its limit of twelve connections moved.
+
+`-Dwe.ripup.viaOwners=false` is the earlier way.
 
 ## <a id="we-gateonce"></a>A way that crosses a gap once: `gateOnce`
 
@@ -1243,6 +1335,7 @@ connections open together, and KiCad counts 8.2 open in the variant the run keep
 |---|---|---|---|
 | <a id="we-unvia-limit"></a>`we.unvia.limit` | `1:4` | default | `SWEEPS:MOST`: the settle's pass that takes vias out goes over the connections at most SWEEPS times and tries only where at most MOST wires are in the way. `3:12` is the pass as it was before 2026-12-28. |
 | <a id="we-x-viakeeps"></a>`we.x.viaKeeps` | off | candidate | A point is offered for a via only if the wires round a corner of its triangle still fit when that corner is itself a via. |
+| <a id="we-viaoffpads"></a>`we.viaOffPads` | on | default | A custom rule that asks a distance between a via's hole and a pad whatever their nets (`physical_hole_clearance`: "no via in or against a surface-mount pad") is kept: the pads it holds for keep every via off, a via of their own net too. The router's own distances are between copper of different nets, so a pad's via to its plane stood against the pad, and the board's own check called each an error (40 on one board with such a rule). Not where the project sets its hole clearance check to be ignored: the board's own check then lets every such via pass, and the router does not forbid itself what the designer allowed (a ball grid with such a rule cannot be left by vias between its balls; the log says the rule is not kept). Off: the rule is named as not kept to. `io.Kicad`, `Board.viaOffPads`. |
 | <a id="we-viaroom"></a>`we.viaRoom` | on | default | A point is offered for a via only if the gates from it to its triangle's corners will hold the wires there, reckoned as the commit reckons them. In the place of `x.viaKeeps`. |
 
 - **`unvia.limit`**: the settle tries, connection by connection, a way with fewer vias, lifting the wires that

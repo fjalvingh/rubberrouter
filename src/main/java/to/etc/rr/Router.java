@@ -318,6 +318,8 @@ public final class Router {
    * Session} for the event types).
    */
   public static RoutingResult routeBoard(Board board, Args a) {
+    // pads only a via on the pad itself can join, and no word on whether such vias are made: the run ends here
+    to.etc.rr.plan.InPad.check(board, a.options != null ? a.options : new Options());
     a.dropped.clear();
     RoutingResult routed = routeAll(board, a);
     RoutingResult r = to.etc.rr.realize.LastCheck.oneRun(() -> finished(board, a, routed));
@@ -354,7 +356,46 @@ public final class Router {
     if (PourEnds.ON && !r.stopped) {
       r = PourEnds.apply(board, r);
     }
+    dropJoined(board, r);
     return r;
+  }
+
+  /**
+   * Takes out of the plane pads left without a via ({@code Stats.planeLeft}, and their lines in {@code why}) those the
+   * routing has joined all the same: a pad in one group, by the count of the plane nets ({@link
+   * to.etc.rr.plan.Planes#count}), with a pad of its net that is not left, which its plane reaches or which has its
+   * via. A net with one small pour and pads all over the board is a plane net whose pads far from the pour have "no
+   * copper of the plane within reach"; the joins of the plane net ({@link #joinPlanes}) reach them with traces. They
+   * stayed in the list, so a board said "9 pads of a plane net are not reached by its plane ... (join them in KiCad)"
+   * beside a count of the same net with one pad cut off, which is what was open. What is said changes, the copper does
+   * not; without the count ({@code -Dwe.planes.count=false}, a run stopped) the list stays as the fan-out left it.
+   */
+  static void dropJoined(Board given, RoutingResult r) {
+    if (r.stats.planeLeft.isEmpty() || r.planes == null || r.planes.isEmpty()) {
+      return;
+    }
+    Set<Integer> left = new HashSet<>(r.stats.planeLeft);
+    Set<Integer> joined = new HashSet<>();
+    for (to.etc.rr.plan.Planes.Count c : r.planes) {
+      Set<Integer> held = new HashSet<>(); // (the groups with a pad that is in its plane)
+      for (Pad p : given.pads) {
+        Integer g = p.netId == c.net() && !p.isVia && !left.contains(p.padId) ? c.groupOf().get(p.padId) : null;
+        if (g != null) {
+          held.add(g);
+        }
+      }
+      for (int id : left) {
+        Integer g = c.groupOf().get(id);
+        if (g != null && held.contains(g)) {
+          joined.add(id);
+        }
+      }
+    }
+    if (joined.isEmpty()) {
+      return;
+    }
+    r.stats.planeLeft = r.stats.planeLeft.stream().filter(id -> !joined.contains(id)).toList();
+    r.why = r.why.stream().filter(o -> !(o.planePad() && joined.contains(o.src()))).toList();
   }
 
   private static RoutingResult routeAll(Board board, Args a) {
@@ -1042,10 +1083,13 @@ public final class Router {
       Set<Integer> joined = new HashSet<>(to.etc.rr.plan.PlaneStubs.served(ctx)); // (T10's trial: they have their via)
       List<String> names = new ArrayList<>();
       Map<String, List<Integer>> branchPads = new java.util.TreeMap<>(); // (net -> its pads joined so)
+      Set<Integer> beside = new HashSet<>(); // (the pads whose branch could not be laid: joined to the pad beside them, if that can be)
       for (Context.NetPair np : branches) {
         joined.add(np.a());
+        beside.add(np.a());
         for (Connection c : ctx.conns.values()) {
           if (c.parent == null && c.netId == np.net() && c.src == np.a() && c.dst == np.b() && c.routed()) {
+            beside.remove(np.a());
             for (Pad p : work.pads) {
               if (p.padId == np.a()) {
                 names.add(p.name);
@@ -1079,7 +1123,8 @@ public final class Router {
                             + (ids.size() == 1 ? "it is" : "each is")
                             + " joined to the plane by a trace to a via or pad of the net elsewhere")));
       }
-      Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined);
+      joined.removeAll(beside);
+      Fanout.Result f = Fanout.fanout(work, lines, wireNet, wireLayer, shapes, anchors, joined, beside);
       planed = f.vias();
       // (a bridge lies on two pads of the board, and is joined as they are: if they are not, they are told of themselves)
       unplaned = f.left().stream().filter(p -> !bridgePads.contains(p.padId)).toList();
@@ -1786,6 +1831,89 @@ public final class Router {
   static final double ENDS = 1.25;
 
   /**
+   * T117 ({@code -Dwe.ends.rowFits=false} goes back): a pin of a {@link #rows row} of its net's pins keeps the trace's
+   * full width only where a trace that wide, ending on the pin's own middle, keeps its clearance from the foreign copper
+   * beside the row. The trace ends on one pin, not on the middle of the row: at the row's last pin half of it stands
+   * out towards the next pin of the part, which is another net's (two +3V3 pins of 0.25 mm at 0.5 mm, a 0.5 mm trace:
+   * 0.129 mm from the pin beside them where 0.15 is asked, the connection taken off for it on every run; the designer
+   * made those ends 0.3 mm). Such a pin gets an end area as wide as fits there ({@link #rowFits}).
+   */
+  static final boolean ROW_FITS = !"false".equals(System.getProperty("we.ends.rowFits"));
+
+  /**
+   * T117 ({@code -Dwe.ends.onMiddle=false} goes back): a pad gets an end area also where its box is as wide as the
+   * trace but a trace that wide, ending on the pad's middle, does not keep its clearance from the foreign copper
+   * beside it ({@link #rowFits}); the end is as wide as fits there. {@link #ends} judges a pad by the narrower side of
+   * its box, which for a pad that stands at an angle is not the pad's width: a pin 0.25 mm wide of a chip at 45 degrees
+   * has a box 0.7 mm square, a 0.6 mm supply trace counted as narrower than the pad, and it ended on the pin at its
+   * full width, 0.39 mm from the pin beside it where 0.5 is asked. For a pad that stands upright the two measures
+   * agree, and nothing changes.
+   */
+  static final boolean ON_MIDDLE = !"false".equals(System.getProperty("we.ends.onMiddle"));
+
+  /**
+   * T117 ({@code -Dwe.ends.rowBeside=false} goes back): what fits on a pin's middle ({@link #rowFits}) is also what the
+   * end on the pin beside it leaves, where that pin is one of a row of its own net's pins. Such a pin's end may be wider
+   * than the pin, so the room beside it is not what its copper leaves: two rows of two nets side by side (0.25 mm pins
+   * at 0.5 mm, 0.4 mm traces that keep 0.2) each got an end of 0.345 mm, which clears the other's pin and stands
+   * 0.155 mm from the other's end; one of the two connections was taken off for it on every run. The two ends share
+   * what is between the pins' middles.
+   */
+  static final boolean ROW_BESIDE = !"false".equals(System.getProperty("we.ends.rowBeside"));
+
+  /** {@link #rowFits(Board, Pad, Set)} by the copper beside the pad alone. */
+  static double rowFits(Board board, Pad pad) {
+    return rowFits(board, pad, null);
+  }
+
+  /**
+   * How wide a trace of a pad's net can be that ends on the pad's middle, by the foreign pads and other copper beside
+   * the pad: twice what the nearest of them leaves between the middle and the trace's clearance from it, a step of
+   * 5 um under what fits exactly (as {@link #endWidth}); infinite where nothing stands near. Of the pads in
+   * {@code rowPins} (those of a row of their own net's pins, whose end may be wider than the pad; null: none) also
+   * what an end as wide on that pad's middle leaves ({@link #ROW_BESIDE}).
+   */
+  static double rowFits(Board board, Pad pad, Set<Integer> rowPins) {
+    Rules rules = board.rules;
+    double[] at = pad.centre();
+    org.locationtech.jts.geom.Point middle = Geo.point(at[0], at[1]);
+    double far = rules.width(pad.netId) / 2.0 + rules.widestAny() + rules.margin;
+    double least = Double.POSITIVE_INFINITY;
+    for (int layer = 0; layer < board.layers.size(); layer++) {
+      if (!pad.on(layer) || !board.traces(layer)) {
+        continue;
+      }
+      Locals.Side trace = Rules.track(pad.netId, layer, rules.maskAt(at[0], at[1], layer));
+      for (Pad q : board.padsOn(layer)) {
+        if (q == pad || (q.netId >= 0 && q.netId == pad.netId)) {
+          continue;
+        }
+        double d = q.shape.getEnvelopeInternal().distance(middle.getEnvelopeInternal());
+        if (d > far) {
+          continue;
+        }
+        Locals.Side side = Rules.side(q.netId, q.isVia ? Locals.VIA : Locals.PAD, layer, rules.maskOf(q.shape, layer));
+        least = Math.min(least, 2.0 * (q.shape.distance(middle) - Drc.need(rules, trace, side, q.clearance)));
+        if (ROW_BESIDE && rowPins != null && rowPins.contains(q.padId) && !q.isVia && q.netId >= 0) {
+          // (an end as wide on that pin's middle: the two keep the traces' clearance between them)
+          double[] c = q.centre();
+          Locals.Side other = Rules.track(q.netId, layer, rules.maskAt(c[0], c[1], layer));
+          double across = new org.locationtech.jts.algorithm.MinimumDiameter(q.shape).getLength();
+          least = Math.min(least, q.shape.distance(middle) + across / 2.0 - Drc.need(rules, trace, other, 0.0));
+        }
+      }
+      for (to.etc.rr.board.Obstacle o : board.obstaclesOn(layer)) {
+        if ((o.netId >= 0 && o.netId == pad.netId) || o.shape.getEnvelopeInternal().distance(middle.getEnvelopeInternal()) > far) {
+          continue;
+        }
+        Locals.Side side = Rules.side(o.netId, Locals.OTHER, layer, rules.maskOf(o.shape, layer));
+        least = Math.min(least, 2.0 * (o.shape.distance(middle) - Drc.need(rules, trace, side, o.clearance)));
+      }
+    }
+    return Double.isInfinite(least) ? least : Math.floor(least / 0.005 + 1e-9) * 0.005 - 0.005;
+  }
+
+  /**
    * The rows of a net's pins: pads of one part, of the net, on the same layers, each nearer to the
    * next than the net's trace is wide, with no other net's pad in the hull of the two (a power
    * transistor's drain pins 5 to 8). A trace ending there lies across the row as across one pad,
@@ -2232,6 +2360,18 @@ public final class Router {
     int done = 0;
     List<EndNarrowed> said = new ArrayList<>();
     Set<Integer> mine = new java.util.TreeSet<>(); // (the areas made here: only these take another net)
+    // (per net its rows of pins; and the pins whose end may so be wider than the pin: ROW_BESIDE)
+    Map<Integer, Map<Integer, Double>> rowsOf = new HashMap<>();
+    Set<Integer> rowPins = new java.util.HashSet<>();
+    for (int n : wide) {
+      Map<Integer, Double> rows = rows(board, nets.get(n), byId, rules.width(n));
+      rowsOf.put(n, rows);
+      for (var r : rows.entrySet()) {
+        if (rules.width(n) < ENDS * r.getValue()) {
+          rowPins.add(r.getKey());
+        }
+      }
+    }
     for (int n : wide) {
       double width = rules.width(n);
       // per set of layers: the pads of the net narrower than its trace, and the narrowest
@@ -2240,7 +2380,7 @@ public final class Router {
       Map<Set<Integer>, List<Boolean>> squeezed = new LinkedHashMap<>(); // (per zone: its pad pinched)
       Map<Set<Integer>, List<Integer>> padOf = new LinkedHashMap<>(); // (per zone: its pad)
       double near = width + 2.0 * (rules.widestAny() + rules.margin);
-      Map<Integer, Double> rowSide = rows(board, nets.get(n), byId, width);
+      Map<Integer, Double> rowSide = rowsOf.get(n);
       for (int id : nets.get(n)) {
         Pad p = byId.get(id);
         if (p == null || p.isVia || p.boneOf >= 0 || skip.contains(id) || (only != null && !only.contains(id))) {
@@ -2254,17 +2394,31 @@ public final class Router {
         // a pad narrower than the trace, or one its neighbours leave less than the trace's width of
         double end = endWidth(board, p, side);
         boolean narrower = side < width - 1e-9;
-        if (!narrower && end >= width - 1e-9) {
+        // (ON_MIDDLE: the trace at its full width, ending on the pad's middle, stands too near foreign copper)
+        // (not for a net whose width nothing changes, a pair joined into one: the pads of its two nets lie under its joined
+        // end as foreign copper, and measured against them the pair "did not fit" on its own end; voxsense, 2027-01-02.
+        // Nor for a port of a pair's end: the two stand at the pair's gap by construction, and where that is the
+        // clearance each "lacked" a few um beside the other)
+        double onMiddle = ON_MIDDLE && !rules.fixedWidth.contains(n) && !p.port ? rowFits(board, p, rowPins) : Double.POSITIVE_INFINITY;
+        boolean over = onMiddle < width - 1e-9 && onMiddle >= rules.minWidth - 1e-9;
+        if (!narrower && end >= width - 1e-9 && !over) {
           continue;
         }
         Double row = rowSide.get(id);
         if (row != null && width < ENDS * row && !(pinched(board, p) > 1e-9)) {
-          continue; // (a pin of a row of its net's pins, which the trace may lie across as on one pad)
+          double fits = ROW_FITS ? rowFits(board, p, rowPins) : Double.POSITIVE_INFINITY;
+          if (fits >= width - 1e-9) {
+            continue; // (a pin of a row of its net's pins, which the trace may lie across as on one pad)
+          }
+          // (the trace ends on this pin's middle, not on the row's: as wide as the copper beside the row lets it be there)
+          end = Math.max(end, fits);
+        } else if (over) {
+          end = Math.min(end, onMiddle);
         }
         Set<Integer> on = p.layers == null ? Set.of() : Set.copyOf(p.layers);
         zones.computeIfAbsent(on, k -> new ArrayList<>()).add(endZone(board, p, width));
         ends.computeIfAbsent(on, k -> new ArrayList<>()).add(end);
-        squeezed.computeIfAbsent(on, k -> new ArrayList<>()).add(squeezed(board, p, side, width));
+        squeezed.computeIfAbsent(on, k -> new ArrayList<>()).add(squeezed(board, p, side, width) || over);
         padOf.computeIfAbsent(on, k -> new ArrayList<>()).add(id);
       }
       for (var e : zones.entrySet()) {
@@ -2829,7 +2983,9 @@ public final class Router {
       for (Dogbone.Bone b : bones) {
         if (b.net() == ctx.conns.get(wires.get(0)).netId) {
           parent.put(root.apply(b.ball()), root.apply(b.via()));
-          parent.put(root.apply(b.stub()), root.apply(b.via()));
+          if (b.stub() >= 0) { // (a via on its pad has none)
+            parent.put(root.apply(b.stub()), root.apply(b.via()));
+          }
         }
       }
       List<Integer> sorted = new ArrayList<>(wires);
@@ -4371,6 +4527,45 @@ public final class Router {
     if (REDRAW && from != null && !repaired) {
       redraw(ctx, now, first);
     }
+    // T117 (we.openAgain): a drawing that breaks no rule and has connections open gets the rounds a repair would have
+    // given it. The repair's negotiation takes up what is open as well as what broke a rule, and lays some of it; a
+    // drawing without a fault never got there, so a board lost connections by drawing cleanly. Kept only where fewer
+    // are open afterwards, counting what the new drawing would lose for a broken rule; else the routing is as it was.
+    if (OPEN_AGAIN && from == null && opts.ripup && !T9_GENTLE && dropViolators && now.violations().isEmpty() && !ctx.unrouted.isEmpty()
+        && !"0".equals(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds()))) {
+      Context.Snapshot clean = ctx.snapshot();
+      Realized was = now;
+      int openWas = ctx.unrouted.size();
+      ctx.repairViolators = repairKnows(ctx) ? new HashSet<>() : null;
+      ctx.repairOldOpen = openAtDrawn;
+      ctx.repairing = true;
+      try {
+        Ripup.negotiate(ctx, ctx.rounds + Integer.parseInt(ctx.exp.getOrDefault("negRounds", ctx.options.repairRounds())));
+      } finally {
+        ctx.repairing = false;
+        ctx.repairViolators = null;
+        ctx.repairOldOpen = null;
+      }
+      if ("try".equals(repLegal(ctx))) {
+        Ripup.tryLegalise(ctx, new HashSet<>());
+      }
+      if (repSettle(ctx)) {
+        Ripup.settle(ctx, Set.of(), true, REPAIR_REPLAN);
+      } else {
+        Ripup.legalise(ctx);
+      }
+      Realized again = realize(ctx);
+      stage(ctx, "again", again);
+      if (dropScore(ctx, again) < openWas) {
+        AGAIN_KEPT.addAndGet(openWas - dropScore(ctx, again));
+        now = again;
+        disturbed = true;
+      } else {
+        ctx.restore(clean);
+        now = was;
+        ctx.stages.add("  again: not kept, " + openWas + " open as drawn");
+      }
+    }
     for (int fix = first; !repaired && fix < drcRounds; fix++) {
       if (now.violations().isEmpty()) {
         break;
@@ -4725,6 +4920,15 @@ public final class Router {
   static final boolean T1_BEST_REPAIR = Boolean.getBoolean("we.t1.bestRepair");
 
   /**
+   * T117 ({@code -Dwe.openAgain=false} off): a drawing that breaks no rule and has connections open gets the rounds of
+   * negotiation a repair would have given it, kept where fewer are open afterwards.
+   */
+  static final boolean OPEN_AGAIN = !"false".equals(System.getProperty("we.openAgain"));
+
+  /** For the tests: how many connections the rounds of {@link #OPEN_AGAIN} have laid and kept, over all routings of this program. */
+  static final java.util.concurrent.atomic.AtomicInteger AGAIN_KEPT = new java.util.concurrent.atomic.AtomicInteger();
+
+  /**
    * When a repair after the drawing negotiates before it legalises ({@code -Dwe.repair.negotiate}).
    * {@code adapt} (the default): every repair until one of the variant's negotiations goes back to
    * where it began, and after that only a repair that begins with at most two connections open.
@@ -4926,7 +5130,10 @@ public final class Router {
       Connection c = ctx.conns.get(v.wires[i]);
       wires[i] = c == null ? v.wires[i] : c.whole();
     }
-    return new Drc.Violation(v.kind, wires, v.distance, v.required, v.at, v.layer);
+    Drc.Violation out = new Drc.Violation(v.kind, wires, v.distance, v.required, v.at, v.layer);
+    out.pad = v.pad; // (the diagnosis names it)
+    out.obstacle = v.obstacle;
+    return out;
   }
 
   /** What one layer's realisation gives: the wires straightened, and the geometry. */

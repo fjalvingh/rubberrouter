@@ -22,8 +22,9 @@ public final class Switches {
   public static final Set<String> NAMES =
       Set.of(
           "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.exits", "we.atRule.open", "we.boneOffMiddle", "we.branches.viaEnd", "we.bridge",
-          "we.bridge.merged", "we.capEmpty", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
-          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.cutWiden", "we.edgeAnchor", "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
+          "we.bridge.merged", "we.capEmpty", "we.capOwnNet", "we.openAgain", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
+          "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.customHeld", "we.cutWiden", "we.edgeAnchor", "we.edgeArcs", "we.ends.onMiddle", "we.ends.rowBeside", "we.ends.rowFits",
+          "we.ends.shared", "we.ends.toNeck", "we.endsAlways",
           "we.drawnStroke", "we.endsBeside", "we.endsLeast", "we.exact", "we.exact.chain", "we.exact.debug", "we.exact.early",
           "we.exact.earlyMost", "we.exact.live", "we.exact.local", "we.exact.most", "we.exitEdge",
           "we.gateOnce", "we.giveBack.drawn", "we.giveBack.rest", "we.grownBase", "we.grownSites", "we.holesApart",
@@ -39,11 +40,11 @@ public final class Switches {
           "we.pairs.swap", "we.pairs.takeBack", "we.pairs.trimVia", "we.pairs.tune", "we.pairs.tune.high",
           "we.pairs.tune.low", "we.pairs.tune.round", "we.pairs.turn", "we.pairs.turnNeeded", "we.pairs.turnSide",
           "we.pairs.viaAhead", "we.pairs.viaEnd", "we.pairs.wayOn", "we.pairs.wrap", "we.peephole.say", "we.placeLog",
-          "we.planes.arraySites", "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.inPad", "we.planes.join", "we.planes.joinNear", "we.planes.keptOut",
+          "we.planes.arraySites", "we.planes.stubFits", "we.planes.count", "we.planes.dear", "we.planes.debug", "we.planes.inPad", "we.planes.join", "we.planes.joinBeside", "we.planes.joinNear", "we.planes.keptOut",
           "we.planes.joinRescue", "we.planes.joinRounds", "we.planes.mainVias", "we.planes.offPads", "we.planes.spokeTraces", "we.pours.join", "we.pours.overlap",
           "we.planes.stubs", "we.planes.stubs.debug", "we.planes.stubs.first", "we.planes.stubs.near",
           "we.planes.stubs.reach", "we.planes.stubs.rounds", "we.planes.stubs.tries", "we.repair.floor", "we.repair.holds", "we.repair.negotiate", "we.repair.replan", "we.repair.tightest", "we.replan.more",
-          "we.replan.worth", "we.ringApart", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
+          "we.replan.worth", "we.ringApart", "we.ripup.viaOwners", "we.roundPads", "we.ses.arcs", "we.severity", "we.stageTimes",
           "we.stopAt", "we.t1.apex", "we.t1.bestRepair", "we.t1.blockers", "we.t1.cap", "we.t1.corridor",
           "we.t1.corridorDebug", "we.t1.corridorEmpty", "we.t1.cutCap", "we.t1.cutRoom", "we.t1.drawDump",
           "we.t1.drawDumpMost", "we.t1.drcRounds", "we.t1.dump", "we.t1.gentle", "we.t1.hist", "we.t1.judge",
@@ -54,8 +55,8 @@ public final class Switches {
           "we.t9.cutCopper", "we.t9.cutOpposite", "we.t9.discs", "we.t9.guardOnward", "we.t9.newOpen",
           "we.t9.ownVias", "we.t9.redraw", "we.t9.redraw.net", "we.t9.redraw.out", "we.t9.repBlk",
           "we.t9.repLegal", "we.t9.repOld", "we.t9.repOrder", "we.t9.repRip", "we.t9.repSettle",
-          "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.unvia.limit",
-          "we.viaPitches", "we.viaPoints.exact", "we.viaRoom", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.x.catchUp", "we.x.hist", "we.x.hold",
+          "we.t9.replay", "we.t9.settleLegal", "we.tidy", "we.tidy.pass", "we.tieDeclared", "we.tieHoles", "we.unvia.limit",
+          "we.slotBare", "we.viaInPad", "we.viaOffPads", "we.viaPitches", "we.viaPoints.exact", "we.viaRoom", "we.viaWideEnd", "we.widen", "we.wideNarrow", "we.widthBeside", "we.x.catchUp", "we.x.hist", "we.x.hold",
           "we.x.paths", "we.x.restore", "we.x.viaApart", "we.x.viaKeeps");
 
   /** Those that were taken out: still in the documentation, read by nothing. */

@@ -242,7 +242,7 @@ final class Risers {
         return false;
       }
     }
-    for (Geometry k : board.viaKeepouts) {
+    for (Geometry k : board.noViaAreas()) {
       if (k.distance(Geo.point(v[0], v[1])) < viaD / 2.0 + rules.margin) {
         return false;
       }

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Point;
+import org.locationtech.jts.geom.Polygon;
 import to.etc.rr.bench.Generators;
 import to.etc.rr.board.Board;
 import to.etc.rr.board.Obstacle;
@@ -959,6 +960,41 @@ class IoTest {
   }
 
   /**
+   * T123: a switch's mounting slot drawn as a plated pad smaller than its hole, without a net. The slot is kept clear
+   * of along all its length, on every layer; a slot inside its pad's copper, and one of a pad with a net, are left
+   * to the pad.
+   */
+  @Test
+  void aPlatedSlotLongerThanItsPadIsKeptClearOfAsAHole() throws Exception {
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "SW" (layer "F.Cu") (at 10 3)
+            (property "Reference" "SW1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "" thru_hole oval (at 0 0 90) (size 1 1) (drill oval 2.2 1.6) (layers "*.Cu" "*.Mask"))
+            (pad "" thru_hole oval (at 5 0) (size 3 2.4) (drill oval 2.2 1.6) (layers "*.Cu" "*.Mask"))
+            (pad "1" thru_hole oval (at -5 0) (size 1 1) (drill oval 2.2 1.6) (layers "*.Cu" "*.Mask") (net 1 "A")))
+        )
+        """;
+    Design design = withBoard("slot", pcb);
+    List<Obstacle> at = new ArrayList<>();
+    for (Obstacle o : design.board.obstacles) {
+      if (o.copper && o.shape.distance(Geo.point(10, -3)) < 1e-9) {
+        at.add(o);
+      }
+    }
+    assertEquals(1, at.size(), design.kicad);
+    assertNull(at.get(0).layers); // (every layer)
+    // (turned by 90 degrees: the slot's ends are 1.1 mm above and below its middle, 0.8 to the sides)
+    assertTrue(at.get(0).shape.covers(Geo.point(10, -3 + 1.09)) && at.get(0).shape.covers(Geo.point(10, -3 - 1.09)));
+    assertFalse(at.get(0).shape.covers(Geo.point(10 + 0.85, -3)));
+    for (double x : new double[] {15, 5}) { // (inside its copper; a pad with a net)
+      assertTrue(design.board.obstacles.stream().noneMatch(o -> o.copper && o.shape.distance(Geo.point(x, -3)) < 1e-9), "at " + x);
+    }
+  }
+
+  /**
    * A hole is drawn as a polygon round its circle, not inside it: inside, a 3.4 mm switch hole came
    * 0.03 mm short, and traces passed it at 0.21 mm against a hole clearance of 0.25.
    */
@@ -1059,6 +1095,136 @@ class IoTest {
             // (0.952 x 0.8 + 2 x 0.2) x (1.8 x 0.8 + 2 x 0.2) = 1.1616 x 1.84)
             "-1 [0] 0.0 true 2.137344 5"),
         obstacles(design.board));
+  }
+
+  /**
+   * T123: a custom pad whose copper is its hull (a drawn rectangle with a line width: round corners). KiCad's export
+   * writes each round corner as two straight pieces, inside the true arc; the pad takes the board file's shape, which
+   * holds all of its copper.
+   */
+  @Test
+  void aCustomPadWithRoundCornersHoldsAllOfItsCopper() throws Exception {
+    Geometry drawn = Geo.polygon(List.of(new double[] {-0.35, -0.05}, new double[] {0.35, -0.05}, new double[] {0.35, 0.05}, new double[] {-0.35, 0.05}));
+    List<String> hullPts = new ArrayList<>();
+    for (Coordinate c : drawn.buffer(0.05, 2).getCoordinates()) { // (two pieces a quarter, as the export writes)
+      hullPts.add(Num.roundToLong(c.x * 1000) + " " + Num.roundToLong(c.y * 1000));
+    }
+    String dsn =
+        """
+        (pcb corner.dsn
+          (parser (string_quote ") (space_in_quoted_tokens on) (host_cad "KiCad's Pcbnew"))
+          (resolution um 10)
+          (unit um)
+          (structure
+            (layer F.Cu (type signal) (property (index 0)))
+            (layer B.Cu (type signal) (property (index 1)))
+            (boundary (path pcb 0  0 0  20000 0  20000 -10000  0 -10000  0 0))
+            (via "Via[0-1]_600:300_um")
+            (rule (width 200) (clearance 200))
+          )
+          (placement
+            (component J (place J1 8000 -3000 front 0))
+            (component TP (place TP1 16000 -3000 front 0))
+          )
+          (library
+            (image J (pin Cust[T]Pad 1 0 0))
+            (image TP (pin Round[T]Pad_600_um 1 0 0))
+            (padstack Cust[T]Pad (shape (polygon F.Cu 0  HULL)) (attach off))
+            (padstack Round[T]Pad_600_um (shape (circle F.Cu 600)) (attach off))
+          )
+          (network
+            (net A (pins J1-1 TP1-1))
+          )
+          (wiring)
+        )
+        """
+            .replace("HULL", String.join(" ", hullPts));
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "J" (layer "F.Cu") (at 8 3)
+            (property "Reference" "J1" (at 0 0 0) (layer "F.SilkS"))
+            (pad "1" smd custom (at 0 0) (size 0.1 0.1) (layers "F.Cu") (net 1 "A")
+              (options (clearance outline) (anchor circle))
+              (primitives (gr_poly (pts (xy -0.35 -0.05) (xy 0.35 -0.05) (xy 0.35 0.05) (xy -0.35 0.05)) (width 0.1) (fill yes)))))
+        )
+        """;
+    Path folder = Files.createDirectories(tmp.resolve("corner"));
+    Files.writeString(folder.resolve("corner.dsn"), dsn, StandardCharsets.UTF_8);
+    Geometry truth = org.locationtech.jts.geom.util.AffineTransformation.translationInstance(8, -3).transform(drawn.buffer(0.05, 256));
+    Pad hulled = byName(Dsn.readDsn(folder.resolve("corner.dsn").toString()).board).get("J1-1");
+    assertTrue(truth.difference(hulled.shape).getArea() > 1e-6, "the DSN's shape alone falls short of the copper");
+    Files.writeString(folder.resolve("corner.kicad_pcb"), pcb, StandardCharsets.UTF_8);
+    Design design = Dsn.readDsn(folder.resolve("corner.dsn").toString());
+    Pad real = byName(design.board).get("J1-1");
+    assertTrue(real.shape.buffer(1e-5).contains(truth), "all of its copper");
+    assertEquals(0.8, real.shape.getEnvelopeInternal().getWidth(), 1e-9); // (and its straight sides where they are)
+    assertEquals(0.2, real.shape.getEnvelopeInternal().getHeight(), 1e-9);
+    assertTrue(design.kicad.contains("the shapes of 1 custom pads"), design.kicad);
+  }
+
+  /**
+   * T120: a round cut-out and a round notch in the board's edge. The DSN has them as straight pieces between points
+   * on the curve, which lie in the cut: the board as read reaches past its true edge. With the board file beside it
+   * the circle and the arc themselves bound the board; a rounded corner, whose pieces lie inside the board, stays.
+   */
+  @Test
+  void aRoundCutInTheEdgeIsTheCircleItself() throws Exception {
+    StringBuilder notch = new StringBuilder();
+    for (int k = 0; k <= 8; k++) { // (centre 4, 0, radius 1, from 3, 0 down round to 5, 0)
+      double t = Math.PI + k * Math.PI / 8.0;
+      notch.append(Num.roundToLong((4 + Math.cos(t)) * 10000) / 10.0).append(' ').append(Num.roundToLong(Math.sin(t) * 10000) / 10.0).append("  ");
+    }
+    StringBuilder corner = new StringBuilder();
+    for (int k = 0; k <= 4; k++) { // (centre 19, -9, radius 1, from 20, -9 round to 19, -10)
+      double t = -k * Math.PI / 8.0;
+      corner.append(Num.roundToLong((19 + Math.cos(t)) * 10000) / 10.0).append(' ').append(Num.roundToLong((-9 + Math.sin(t)) * 10000) / 10.0).append("  ");
+    }
+    StringBuilder hole = new StringBuilder();
+    for (int k = 0; k <= 16; k++) { // (centre 10, -5, radius 1.5)
+      double t = k * Math.PI / 8.0;
+      hole.append(Num.roundToLong((10 + 1.5 * Math.cos(t)) * 10000) / 10.0).append(' ').append(Num.roundToLong((-5 + 1.5 * Math.sin(t)) * 10000) / 10.0).append("  ");
+    }
+    String dsn =
+        KICAD_STYLE.replace("(pcb demo.dsn", "(pcb round.dsn")
+            .replace("(boundary (path pcb 0  0 0  20000 0  20000 -10000  0 -10000  0 0))", "(boundary (path pcb 0  0 0  " + notch + " 20000 0  " + corner + " 0 -10000  0 0))")
+            .replace("(keepout \"\" (rect F.Cu 9000 -6000 11000 -4000))", "(keepout \"\" (polygon signal 0  " + hole + "))");
+    assertTrue(dsn.contains("polygon signal") && dsn.contains("-10000  0 0))") && !dsn.contains("20000 -10000"), dsn);
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (gr_arc (start 3 0) (mid 4 1) (end 5 0) (layer "Edge.Cuts"))
+          (gr_arc (start 20 9) (mid 19.7071068 9.7071068) (end 19 10) (layer "Edge.Cuts"))
+          (gr_circle (center 10 5) (end 11.5 5) (layer "Edge.Cuts"))
+        )
+        """;
+    Path folder = Files.createDirectories(tmp.resolve("round"));
+    Files.writeString(folder.resolve("round.dsn"), dsn, StandardCharsets.UTF_8);
+    Polygon alone = Dsn.readDsn(folder.resolve("round.dsn").toString()).board.outline;
+    Files.writeString(folder.resolve("round.kicad_pcb"), pcb, StandardCharsets.UTF_8);
+    Polygon real = Dsn.readDsn(folder.resolve("round.dsn").toString()).board.outline;
+    int shortAlone = 0;
+    for (int k = 0; k < 360; k++) {
+      double t = Math.toRadians(k + 0.5);
+      Point inHole = Geo.point(10 + (1.5 - 1e-6) * Math.cos(t), -5 + (1.5 - 1e-6) * Math.sin(t));
+      assertFalse(real.contains(inHole), "the board reaches into the round cut-out at " + k);
+      shortAlone += alone.contains(inHole) ? 1 : 0;
+      if (k >= 180) { // (the notch's half)
+        Point inNotch = Geo.point(4 + (1 - 1e-6) * Math.cos(t), (1 - 1e-6) * Math.sin(t));
+        assertFalse(real.contains(inNotch), "the board reaches into the notch at " + k);
+        shortAlone += alone.contains(inNotch) ? 1 : 0;
+      }
+    }
+    assertTrue(shortAlone > 300, "the DSN alone has the board past its true edge: " + shortAlone);
+    // (the cut-out: pi 1.5^2 less its 16 pieces' polygon, 0.18; the notch: half of pi less its 8 pieces', 0.04)
+    assertEquals(0.23, alone.getArea() - real.getArea(), 0.02, "only the slivers are taken off");
+    // the rounded corner is as the DSN has it: the middle of one of its straight pieces is on the board's edge
+    double t = -Math.PI / 16.0;
+    Point onPiece = Geo.point(19 + Math.cos(Math.PI / 16.0) * Math.cos(t), -9 + Math.cos(Math.PI / 16.0) * Math.sin(t));
+    assertTrue(real.getBoundary().distance(onPiece) < 1e-4);
+    assertEquals(1, real.getNumInteriorRing());
   }
 
   /**
@@ -1244,6 +1410,55 @@ class IoTest {
         StandardCharsets.UTF_8);
     Check.Measured m = Check.measure(design, ses);
     assertTrue(m.ok(), m::toString);
+  }
+
+  /**
+   * T123: to KiCad a net tie's copper has no net, so the hole of every via keeps the hole clearance from it, a via of a
+   * tied net too, and from the part of it that lies inside its pads (which the router cuts out of the copper it keeps
+   * traces off). The whole of it is an area vias stay out of, grown so that the hole is the hole clearance off.
+   */
+  @Test
+  void theHoleOfAViaKeepsTheHoleClearanceFromAllOfANetTie() throws Exception {
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (footprint "R_0805" (layer "F.Cu") (at 5 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (net_tie_pad_groups "1, 2")
+            (fp_poly (pts (xy -0.9 -0.1) (xy 0.9 -0.1) (xy 0.9 0.1) (xy -0.9 0.1)) (stroke (width 0)) (fill yes) (layer "F.Cu")))
+          (footprint "Jumper_NC" (layer "F.Cu") (at 9 5)
+            (property "Reference" "JP1" (at 0 0 0) (layer "F.SilkS"))
+            (fp_poly (pts (xy -0.4 -0.5) (xy 0.4 -0.5) (xy 0.4 0.5) (xy -0.4 0.5)) (stroke (width 0.1)) (fill yes) (layer "F.Cu")))
+        )
+        """;
+    Files.writeString(
+        tmp.resolve("tiehole.kicad_pro"),
+        "{\"board\": {\"design_settings\": {\"rules\": {\"min_hole_clearance\": 0.25}}}}",
+        StandardCharsets.UTF_8);
+    Design design = withBoard("tiehole", pcb);
+    Board board = design.board;
+    assertEquals(0.25, board.rules.holeClearance, 1e-9);
+    assertEquals(1, board.viaOffPads.size(), design.kicad); // (the tie's; the jumper's bridge is no tie)
+    double grow = 0.25 - (board.rules.viaDiameter - board.rules.viaDrill) / 2.0;
+    org.locationtech.jts.geom.Envelope e = board.viaOffPads.get(0).getEnvelopeInternal();
+    assertEquals(1.8 + 2 * grow, e.getWidth(), 1e-6);
+    assertEquals(0.2 + 2 * grow, e.getHeight(), 1e-6);
+    assertEquals(5.0, e.centre().x, 1e-9);
+    assertEquals(-5.0, e.centre().y, 1e-9);
+    // (the part inside the tie's pads is in it, though cut out of the copper)
+    boolean inPad = false;
+    for (Pad p : board.pads) {
+      if (p.name.startsWith("R1-")) {
+        Geometry in = Geo.intersection(p.shape, Geo.polygon(List.of(new double[] {4.1, -5.1}, new double[] {5.9, -5.1}, new double[] {5.9, -4.9}, new double[] {4.1, -4.9})));
+        assertTrue(in.getArea() > 1e-6, p.name);
+        assertTrue(board.viaOffPads.get(0).buffer(1e-9).contains(in), p.name);
+        inPad = true;
+      }
+    }
+    assertTrue(inPad);
+    // (a via's copper that stays out of the area has its hole the hole clearance from the tie)
+    assertEquals(board.noViaAreas().size(), board.viaKeepouts.size() + 1);
   }
 
   /**
@@ -1830,6 +2045,21 @@ class IoTest {
     assertEquals(
         List.of("edge", "edge"),
         board.pads.stream().map(p -> to.etc.rr.cli.Cli.whyBuried(board, p)).toList());
+  }
+
+  /**
+   * A keepout that only touches a pad covers none of it and is not why no trace reaches the pad: a connector's area
+   * between its two pad rows, drawn to where the pads begin (the DF12 connectors of a board of the collection, whose
+   * 36 pads at a pitch of exactly the rule were said to be inside a keepout).
+   */
+  @Test
+  void aPadThatAKeepoutOnlyTouchesIsNotSaidToBeInIt() {
+    Board board = Board.rectangle(20, 10, new Rules(0.2, 0.2), null);
+    board.pads.add(Pad.rect(0, 10, 6.8, 0.3, 1.6, 0, 0.0, "J1-2", null)); // from y = 6.0 up
+    board.obstacles.add(new Obstacle(Geo.box(5, 4, 15, 6), -1, null)); // up to y = 6.0
+    assertEquals("crowded", to.etc.rr.cli.Cli.whyBuried(board, board.pads.get(0)));
+    board.obstacles.set(0, new Obstacle(Geo.box(5, 4, 15, 6.1), -1, null)); // over 0.1 mm of the pad
+    assertEquals("keepout", to.etc.rr.cli.Cli.whyBuried(board, board.pads.get(0)));
   }
 
   /**

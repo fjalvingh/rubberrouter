@@ -14,10 +14,28 @@ first commit that reads the switch (`git log -S`); this Java version began on 20
 
 A new switch gets its line here, under its day, as well as its row and explanation on its group's page.
 
+## 2027-01-02
+
+| Switch | Default | Status | What it does |
+|---|---|---|---|
+| [`we.tieHoles`](../pads/index.md#we-tieholes) | on | default | The hole of a via keeps the hole clearance from all of a net tie's copper, the part inside its pads too, whatever the via's net. |
+| [`we.planes.stubFits`](../planes/index.md#we-planes-stubfits) | on | default | A plane pad that finds no place for its via with a stub as wide as itself is tried once more with the stub a step narrower, where the pins beside it stand at exactly the clearance. |
+| [`we.ripup.viaOwners`](../routing/index.md#we-ripup-viaowners) | on | default | A via in the way of an open connection gives way with every connection routed through it, not with one of them. |
+| [`we.openAgain`](../drawing/index.md#we-openagain) | on | default | A drawing that breaks no rule and has connections open gets the rounds of negotiation a repair would have given it. |
+
 ## 2027-01-01
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.ends.onMiddle`](../widths/index.md#we-ends-onmiddle) | on | default | A pad whose box is as wide as the trace (a pin at an angle) gets a narrow end where the full-width trace on its middle would stand too near the copper beside it. |
+| [`we.capOwnNet`](../drawing/index.md#we-capownnet) | on | default | The repair's push goes on past a gate that only traces of the trace's own net cross. |
+| [`we.ends.rowBeside`](../widths/index.md#we-ends-rowbeside) | on | default | Two rows of two nets side by side: each pin at the seam gets an end that leaves room for the other's. |
+| [`we.ends.rowFits`](../widths/index.md#we-ends-rowfits) | on | default | A pin in a row of its own net's pins gets a narrow end where the full-width trace, ending on that pin's middle, would stand too near the foreign pin beside the row. |
+| [`we.slotBare`](../pads/index.md#we-slotbare) | on | default | A plated slot longer than its pad's copper, on a pad without a net, is kept clear of as a hole is, along all its length. |
+| [`we.viaOffPads`](../routing/index.md#we-viaoffpads) | on | default | A custom rule's distance between a via's hole and a pad whatever their nets (`physical_hole_clearance`) is kept: those pads keep every via off. |
+| [`we.edgeArcs`](../pads/index.md#we-edgearcs) | on | default | A round cut-out or notch of the board's edge is the circle or arc of the board file itself, not the DSN's straight pieces, which lie in the cut. |
+| [`we.customHeld`](../pads/index.md#we-customheld) | on | default | A custom pad whose DSN shape falls short of its copper (round corners written as two straight pieces) takes the board file's own shape. |
+| [`we.widthBeside`](../widths/index.md#we-widthbeside) | on | default | The most width a custom rule allows in an area or courtyard holds beside it as far as a track's copper reaches, as KiCad counts it. |
 | [`we.drawnStroke`](../pads/index.md#we-drawnstroke) | on | default | The copper of a drawing's line on a copper layer is held whole: straight sides exactly, round corners as a polygon drawn round the true circle (they lay inside it as a buffer, and a trace rounding one came 0.9 um too near). |
 | [`we.branches.viaEnd`](../widths/index.md#we-branches-viaend) | on | default | The area in which a plane pad's trace to a via of its net stays narrow reaches over the foreign pads beside that via, as the area at a pad does. |
 | [`we.padArcs.sides`](../pads/index.md#we-padarcs-sides) | on | default | With `padArcs`: a pad is grown where the file's polygon falls short of an arc and nowhere else; its straight sides, and an oval the reader rounds itself, stay as they are. |
@@ -30,7 +48,9 @@ A new switch gets its line here, under its day, as well as its row and explanati
 | [`we.planes.keptOut`](../planes/index.md#we-planes-keptout) | on | default | A rule area that keeps zone fills out is left empty in every count of a plane's pieces, so that a plane cut at such an area is not called joined. |
 | [`we.pairs.leaveWide`](../routing/index.md#we-pairs-leavewide) | on | default | With `we.pairs.leaveWays`: a pad that the laid pairs leave too little room for a trace of its own width keeps that much room round it, and the pairs are laid again. |
 | [`we.inPadVias`](../routing/index.md#we-inpadvias) | on | candidate | A pad that no trace can leave on its own layer (the large pad in the middle of a part, on a net routed by traces) gets a via inside itself before the routing. |
+| [`we.viaInPad`](../routing/index.md#we-viainpad) | not said | candidate | A via on a small pad that no trace can leave and no via fits beside (a ball of a fine ball grid) is the board owner's choice: `true` makes them, `false` leaves the pads open, and with neither the router ends before it routes and names the pads. |
 | [`we.planes.inPad`](../planes/index.md#we-planes-inpad) | on | candidate | A large pad of a plane net with no place for its via beside it (a part's thermal pad, its pins all round it) gets the via inside itself. |
+| [`we.planes.joinBeside`](../planes/index.md#we-planes-joinbeside) | on | candidate | After the routing, a plane pad still not joined to its plane is joined by a straight stub to a pad of its net right beside it that has its via or its plane. |
 | [`we.planes.arraySites`](../planes/index.md#we-planes-arraysites) | on | default | The middles between the balls of an area array are places for a plane pad's via too: one is taken where the rays from the pad find no place. |
 
 ## 2026-12-31

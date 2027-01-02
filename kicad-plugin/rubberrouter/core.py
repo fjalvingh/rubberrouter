@@ -41,8 +41,14 @@ DEFAULTS = {
     "teardrops": "kicad",  # one of TEARDROPS
     "fill_zones": True,  # fill the zones after the traces are in
     "stop_at_pairs": True,  # end after the differential pairs where one cannot be laid (-Dwe.pairs.stop)
+    "via_in_pad": "ask",  # one of VIA_IN_PAD: a via on a small pad that no trace can leave (-Dwe.viaInPad)
     "window": True,  # route in the router's own window, to watch it (the user, 2026-12-15: the default)
 }
+
+# A via on a pad that a pin is soldered to (a ball of a fine ball grid that no trace can leave): the board's maker
+# has to fill and cap it, so it is the owner's choice. "ask": the router ends before it routes and names the pads.
+VIA_IN_PAD = (("ask", "Stop and say so, where the board needs them"), ("true", "Make them (filled and capped vias)"), ("false", "Never: such pads stay open"))
+VIA_IN_PAD_LABEL = "Vias on pads"
 
 # Whose teardrops, as the dialog names them. A session file has tracks and vias only, so the router's own
 # teardrops come in as fans of short tracks, which mislead what counts tracks or adds up their lengths.
@@ -68,6 +74,8 @@ def load_settings():
         s.update({k: v for k, v in got.items() if k in DEFAULTS})
         if s["teardrops"] not in dict(TEARDROPS):
             s["teardrops"] = DEFAULTS["teardrops"]
+        if s["via_in_pad"] not in dict(VIA_IN_PAD):
+            s["via_in_pad"] = DEFAULTS["via_in_pad"]
     except (OSError, ValueError):
         pass
     return s
@@ -181,6 +189,26 @@ def pairs_option(stop_at_pairs):
     return [] if stop_at_pairs else ["-Dwe.pairs.stop=false"]
 
 
+def via_in_pad_option(choice):
+    """The switch for a via on a small pad that no trace can leave; none where the router is to stop and say so."""
+    return ["-Dwe.viaInPad=" + choice] if choice in ("true", "false") else []
+
+
+def refused_text(log_text):
+    """Why the router took no board (exit status 6), in its own words from its log, with the plugin's setting named
+    where the router names its switch; "" if the log has no such line."""
+    said = ""
+    for line in (log_text or "").splitlines():
+        if line.startswith("rr: error: "):
+            said = line[len("rr: error: "):].strip()
+    if "-Dwe.viaInPad" in said:
+        cut = said.find(" Say which it is to be:")
+        said = (said[:cut] if cut > 0 else said) + (
+            ' Press RubberRouter again and set "%s": "%s" or "%s". Or change the board: a narrower trace or a smaller'
+            " clearance for these nets in its rules may let a trace through." % (VIA_IN_PAD_LABEL, VIA_IN_PAD[1][1], VIA_IN_PAD[2][1]))
+    return said
+
+
 # The label of the plugin's tick box; the router's window names it too (MainWindow.offerToBringBack).
 STOP_LABEL = "Stop when a differential pair cannot be laid"
 
@@ -234,9 +262,9 @@ def stopped_text(data):
     )
 
 
-def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None, teardrops="tracks", stop_at_pairs=True):
+def router_command(java, jar, memory_gb, workers, options, dsn, ses, notes=None, teardrops="tracks", stop_at_pairs=True, via_in_pad="ask"):
     jvm, prog = split_options(options)
-    jvm = pairs_option(stop_at_pairs) + jvm
+    jvm = pairs_option(stop_at_pairs) + via_in_pad_option(via_in_pad) + jvm
     more = ["--notes", notes] if notes else []
     if teardrops != "tracks":
         more.append("--no-ses-teardrops")
@@ -488,11 +516,11 @@ def report_text(data):
     return "\n".join(out)
 
 
-def window_command(java, jar, memory_gb, options, dsn, ses, notes=None, teardrops="tracks", stop_at_pairs=True):
+def window_command(java, jar, memory_gb, options, dsn, ses, notes=None, teardrops="tracks", stop_at_pairs=True, via_in_pad="ask"):
     """The router's window opened on the DSN, bringing the routing back to `ses` (and its notes to
     `notes`); the program options are the window's own settings, so only those for Java are passed."""
     jvm, _ = split_options(options)
-    jvm = pairs_option(stop_at_pairs) + jvm
+    jvm = pairs_option(stop_at_pairs) + via_in_pad_option(via_in_pad) + jvm
     cmd = [java, "-Xmx%dg" % int(memory_gb), *jvm, "-jar", jar, "--app", dsn, "--ses", ses]
     if notes:
         cmd += ["--notes", notes]
@@ -518,8 +546,11 @@ STATUS = {
 WITH_RESULT = (0, 1, 3, 4, 5)
 
 
-def verdict(rc, ses_written, notes):
-    """The router's verdict for the plugin's window: its own words from its notes file where it stopped after the pairs."""
+def verdict(rc, ses_written, notes, log_text=""):
+    """The router's verdict for the plugin's window: its own words from its notes file where it stopped after the
+    pairs, and from its log where it took no board."""
+    if rc == 6 and refused_text(log_text):
+        return "Router: " + refused_text(log_text) + " Nothing was changed on the board."
     try:
         with open(notes, encoding="utf-8") as f:
             s = json.load(f).get("summary", {})

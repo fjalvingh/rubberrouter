@@ -39,7 +39,8 @@ open. This is where to-do item T9 ("the drawing") works, and where most of the s
 | <a id="we-t1-cutroom"></a>`we.t1.cutRoom` | off | out | A repair disc only where the corridor has room for it. Worse. |
 | `we.t9.cutOpposite` | off | candidate | A disc the drawing's repair gives a wire is made no larger than leaves room between it and the discs the wire's trace touches on its other side; with no room left it is not given. See below. |
 | <a id="we-t9-cutbeyond-row"></a>`we.t9.cutBeyond` | off | candidate | A repair disc round a corner another trace bends round is made larger past every other trace that bends round the same corner where it would come within their spacing. [Explained below](#we-t9-cutbeyond). |
-| `we.t9.cutCopper` | off | candidate | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper; without it only a via and another trace get one. [Explained below](#we-t9-cutcopper). |
+| `we.t9.cutCopper` | on | default | The drawing's repair also gives a disc to a trace too near a pad or other fixed copper; off, only a via and another trace get one. [Explained below](#we-t9-cutcopper). |
+| `we.openAgain` | on | default | A drawing that breaks no rule and has connections open gets the rounds of negotiation a repair would have given it, kept where fewer are open afterwards. [Explained below](#we-openagain). |
 | `we.exact.early` | on | default | The small shortfalls mended right after each drawing of a layer, before it is judged: see [exact](../exact/index.md). |
 
 The evidence for the disc experiments: `notes/08-drawing.md`, 8.3 to 8.11; the patch
@@ -91,7 +92,24 @@ came 0.017 mm too near the way out kept free for the ball beside it (`we.pairs.l
 switch the first repair round mends it, and both fit. On 2000 small random boards the repair leaves 37 violations
 where it left 53.
 
-!i A trial: not yet judged over the perturbed bench and the large boards.
+On fourteen small boards with fine-pitch parts, each routed with five seeds, it mends the trace that leaves a pin at a
+slant past the corner of the pin beside it: one board is complete on every seed. Alone it left 579 connections open
+where 590 were, with eight runs worse; the cause of those was not the disc but what follows below, and with both the
+same runs leave 565 open, twenty of the seventy better and one worse.
+
+### <a id="we-openagain"></a>The repair's rounds for a drawing without a fault: `openAgain`
+
+When a drawing breaks a rule, the repair does more than mend it: its rounds of negotiation route again what broke the
+rule, and they take up the connections that were still open as well. Some of those get laid then, since the board
+has settled and a few traces have moved. A drawing that broke no rule never came to those rounds, so its open
+connections stayed open. A board could lose connections by drawing cleanly: on a small watch board the disc for a pad
+above mended the one fault of the drawing, the repair was not needed any more, and two connections that the repair's
+rounds used to lay stayed open.
+
+With `openAgain` a drawing without a fault that has connections open gets the same rounds once. The result is kept
+where fewer connections are open afterwards, counting as open what the new drawing would lose for a broken rule;
+otherwise the routing stays as it was drawn. Alone it changes none of the seventy runs above by KiCad's count; with
+the disc for a pad it turns that switch's eight worse runs into one.
 
 ### <a id="we-t9-cutbeyond"></a>A repair disc past the traces between: `t9.cutBeyond`
 
@@ -287,6 +305,7 @@ warning more: a second sliver of copper in a zone's fill on the bottom layer.
 | `we.keepParted` | on | default | Where two traces part, each keeps its distance from the point where the other reaches its pad just beyond ([below](#we-keepparted)). |
 | `we.capPiece` | on | default | How far a mend may move a trace towards the side of its corridor is reckoned to that side itself, from corner to corner, not to the endless line it lies on ([below](#we-mendplaces)). |
 | `we.mendPlaces` | on | default | What the drawing's repair rounds mended is kept place by place, not by the best round of the whole layer ([below](#we-mendplaces)). |
+| <a id="we-capownnet"></a>`we.capOwnNet` | on | default | A gate beside the trace's way that only traces of its own net cross holds a push no more than an empty one ([below](#we-capempty)). Off: the trace kept half a pitch from it, as from a foreign trace. |
 | `we.capEmpty` | on | default | A trace pushed away from something may go on until something real is in its way, not only past three empty gates ([below](#we-capempty)). |
 | `we.cutLine` | on | default | Of two traces too near each other, where neither bends round anything that pushes the other, one is pushed away from the other's line itself ([below](#we-cutline)). |
 | `we.cutWiden` | on | default | A trace beside one that an area holds narrow (a wide net's end on a small pad) keeps its distance from the point where that one takes its whole width again. ([below](#we-cutwiden)). |
@@ -493,6 +512,12 @@ via, with free board beside it, in every drawing of every repair round.
 
 With `capEmpty` the push goes on through such triangles until a wire, copper or the board's edge is in the way, or the
 trace has all the distance it asks.
+
+A gate that only traces of the trace's own net cross is as good as empty for this: copper of one net may lie on
+itself. With `capOwnNet` the push goes on past such a gate too. Where two branches of a net leave one via, the one ran
+along the gate the other leaves through, 0.16 mm too near a foreign via on its other side; the disc that would move it
+off was refused in every round, and the connection was taken off (a ball grid board of the collection, on every
+seed). Its test is `ContextTest.aGateOnlyTheTracesOwnNetCrossesDoesNotHoldAPush`.
 
 !v The default since 2026-12-30, with the three below it; `=false` gives each as it was. [What they did](#we-repair-holds).
 

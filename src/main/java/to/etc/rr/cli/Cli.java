@@ -49,6 +49,9 @@ public final class Cli {
             + " part: a custom rule in the board's .kicad_dru for an area round it can allow less)");
   }
 
+  /** The least area (mm2) of a pad that a keepout covers for the pad to be said to lie in it: less is a touch. */
+  private static final double TOUCH = 1e-6;
+
   /**
    * Why no trace reaches {@code pad}: a key of {@link #WHY_BURIED}. Only the part of the pad
    * outside the keepouts of its layers counts for the edge: a trace ends where the copper is free
@@ -72,7 +75,9 @@ public final class Cli {
     }
     List<Obstacle> keepouts = new ArrayList<>();
     for (Obstacle o : board.obstacles) {
-      if (o.netId < 0 && !o.copper && o.shape.intersects(pad.shape)) {
+      // (one that only touches the pad's edge covers none of it: a connector's area between its pad rows, drawn to
+      // where the pads begin, is not why no trace reaches them)
+      if (o.netId < 0 && !o.copper && o.shape.intersects(pad.shape) && Geo.intersection(o.shape, pad.shape).getArea() > TOUCH) {
         boolean on = false;
         for (int layer : layers) {
           on |= o.on(layer);
@@ -182,6 +187,9 @@ public final class Cli {
       names.add(pads.get(p).name);
     }
     names.sort(null);
+    if (names.size() == 1) {
+      return "1 pad of a plane net is not reached by its plane and has no room beside it for a via: " + names.get(0) + " (join it in KiCad)";
+    }
     return names.size()
         + " pads of a plane net are not reached by its plane and have no room beside them for a"
         + " via: "
