@@ -176,6 +176,26 @@ class SetUpTest {
     assertEquals("", String.join("\n", d));
   }
 
+  /** A via of another size than the DSN's is written as that size: KiCad draws what the padstack's name says, 0.6 mm vias where 0.25 mm ones were routed. */
+  @Test
+  void aViaSizeGivenIsTheSessionsToo() throws Exception {
+    to.etc.rr.io.Design design = to.etc.rr.io.Dsn.readDsn("boards/stm32h7-hdmi-sodimm.dsn");
+    String was = design.viaPadstack;
+    double d = design.board.rules.viaDiameter;
+    double drill = design.board.rules.viaDrill;
+    SetUp same = new SetUp();
+    same.viaDiameter = d;
+    same.viaDrill = drill;
+    same.apply(design, m -> {});
+    assertEquals(was, design.viaPadstack, "the same size: the DSN's own padstack");
+    SetUp s = new SetUp();
+    s.viaDiameter = 0.25;
+    s.viaDrill = 0.15;
+    s.apply(design, m -> {});
+    assertEquals("Via[0-" + (design.board.layers.size() - 1) + "]_250:150_um", design.viaPadstack);
+    assertEquals(List.of(), design.viaShapes);
+  }
+
   @Test
   void theOptionsAreGivenAlike() throws Exception {
     Path dsn = Path.of("boards/ulx3s.dsn"); // (it has pairs)
