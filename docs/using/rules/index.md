@@ -19,7 +19,7 @@ From the `.kicad_pcb` and `.kicad_pro`:
 - **local clearances** of pads and parts;
 - **text and drawings on copper**;
 - the **true shape of custom pads** (a DSN has only the hull of their outline);
-- solder-mask openings wider than the clearance;
+- solder-mask openings that reach further round their pad than the clearance;
 - the board's **minimum clearance and track width**, and the **copper-to-edge clearance** (no DSN carries it);
 - **which of two overlapping zones has the copper**, the holes drawn in a zone, and each zone's clearance, least
   width and thermal relief; the pads that are **not to be joined by their zone**, which get a trace or a via;
@@ -45,7 +45,7 @@ the board's minimum clearance.
 | `diff_pair_gap`, `skew` within pairs | for the [differential pairs](../pairs/index.md) |
 
 A condition may name rule areas, courtyards, net classes, net names, layers, the kind of copper, the pads of a
-part (`memberOfFootprint`) and the nets of a pair (`inDiffPair`, `isCoupledDiffPair`).
+part (`memberOfFootprint`, by its reference or by its library name, `Library:Foot*`) and the nets of a pair (`inDiffPair`, `isCoupledDiffPair`).
 
 **A condition the router cannot tell** (`A.Width > 0.5mm`, `fromTo`, two properties compared) counts as one that
 may hold: the clearance is kept wherever the rest of the condition allows it, where it is the larger. So the

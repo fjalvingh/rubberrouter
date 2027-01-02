@@ -306,6 +306,9 @@ public final class Kicad {
     /** Rule areas that have a name (several may share one), for the custom rules. */
     public List<Area> areas = new ArrayList<>();
 
+    /** The library names of the parts ({@code library:footprint}) by reference, for the custom rules. */
+    public Map<String, Set<String>> libraryNames = new LinkedHashMap<>();
+
     /** Each part's courtyard (reference -> front, back; either null), for the custom rules. */
     public Map<String, Geometry[]> courtyards = new LinkedHashMap<>();
 
@@ -893,6 +896,9 @@ public final class Kicad {
       if (text.size() > 2 && "reference".equals(text.get(1))) {
         ref = Dsn.str(text.get(2));
       }
+    }
+    if (item.size() > 1 && item.get(1) instanceof String library) {
+      out.libraryNames.computeIfAbsent(ref, k -> new LinkedHashSet<>()).add(library);
     }
     double own = localClearance(item);
     Double mask = maskMargin(item);
@@ -3063,10 +3069,10 @@ public final class Kicad {
   }
 
   /**
-   * The pads of the parts called {@code pattern}, as areas of the rules, one for each set of layers
-   * they are on: the bits. (What is asked of them is asked of pads only.)
+   * The pads of the parts called {@code pattern} (a reference, or as KiCad has it a library name where there is a colon in
+   * it: {@code Library:Foot*}), as areas of the rules, one for each set of layers they are on: the bits. (What is asked of them is asked of pads only.)
    */
-  private static long padsOf(String pattern, Locals l, Board board) {
+  private static long padsOf(String pattern, Locals l, Board board, KicadBoard kicad) {
     Map<Set<Integer>, List<Geometry>> by = new LinkedHashMap<>();
     Set<String> refs = new HashSet<>(); // (the references but for those with _N: REF_1 is then the second REF)
     for (Pad p : board.pads) {
@@ -3077,7 +3083,10 @@ public final class Kicad {
       }
     }
     for (Pad p : board.pads) {
-      if (Dru.matches(pattern, keyOf(p.name).ref()) || Dru.matches(pattern, keyOf(p.name, refs).ref())) {
+      String ref = keyOf(p.name, refs).ref();
+      if (Dru.matches(pattern, keyOf(p.name).ref())
+          || Dru.matches(pattern, ref)
+          || (pattern.contains(":") && kicad.libraryNames.getOrDefault(ref, Set.of()).stream().anyMatch(n -> Dru.matches(pattern, n)))) {
         by.computeIfAbsent(p.layers == null ? Set.of() : p.layers, k -> new ArrayList<>()).add(p.shape);
       }
     }
@@ -3226,7 +3235,7 @@ public final class Kicad {
           };
         }
         if (what.equals("member")) {
-          long pads = padsOf(arg, l, board);
+          long pads = padsOf(arg, l, board, kicad);
           return (lx, a, b) -> {
             Locals.Side s = first ? a : b;
             if (s.kind() != Locals.PAD) {
