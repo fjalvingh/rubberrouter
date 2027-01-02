@@ -77,10 +77,13 @@ public final class InPad {
   /** TRIAL: the vias on pads before any way out is laid. */
   public static First first(Board board) {
     java.util.Set<Integer> balls = new java.util.HashSet<>();
+    java.util.Set<Integer> outer = new java.util.HashSet<>();
     for (Dogbone.Field f : Dogbone.fields(board)) {
       for (int k = 0; k < f.balls().size(); k++) {
-        if (!X.contains("array") || f.ring(k) >= 2) {
+        if (!(X.contains("array") || X.contains("outer")) || f.ring(k) >= 2) {
           balls.add(f.balls().get(k).padId);
+        } else {
+          outer.add(f.balls().get(k).padId);
         }
       }
     }
@@ -99,10 +102,20 @@ public final class InPad {
       plane.addAll(r.bones());
     }
     if (X.contains("all")) {
-      Dogbone.Result r = scan(board, true, p -> !balls.contains(p.padId)).result();
+      Dogbone.Result r = scan(board, true, p -> !balls.contains(p.padId) && !(X.contains("outer") && outer.contains(p.padId))).result();
       board = r.board();
       routed.addAll(r.bones());
       said.add(r.said());
+      if (X.contains("outer") && !X.contains("bare")) { // the outer balls of the nets that have no via yet
+        java.util.Set<Integer> has = new java.util.HashSet<>();
+        for (Dogbone.Bone b : routed) {
+          has.add(b.net());
+        }
+        r = scan(board, true, p -> outer.contains(p.padId) && !has.contains(p.netId)).result();
+        board = r.board();
+        routed.addAll(r.bones());
+        said.add(r.said());
+      }
     }
     said.removeIf(String::isEmpty);
     return new First(board, routed, plane, String.join("; ", said));
@@ -363,7 +376,7 @@ public final class InPad {
         double[] at = null;
         for (double[] q : spots(want, r, every != null)) {
           if (Room.in(inside, Geo.point(q[0], q[1])) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
-              && room.refusersAt(q, r, net).isEmpty()) {
+              && room.refusersOnPad(q, r, net).isEmpty()) {
             at = q;
             break;
           }
@@ -371,7 +384,7 @@ public final class InPad {
         if (at == null && X.contains("say")) {
           double[] q = want.centre();
           StringBuilder t = new StringBuilder("X no via on " + want.name + " in=" + Room.in(inside, Geo.point(q[0], q[1])));
-          for (Room.Thing th : room.refusersAt(q, r, net)) {
+          for (Room.Thing th : room.refusersOnPad(q, r, net)) {
             t.append(" | " + th.blocker().name() + " " + th.net() + String.format(java.util.Locale.ROOT, " %.4f", th.shape().distance(Geo.point(q[0], q[1])) - r));
           }
           System.out.println(t);

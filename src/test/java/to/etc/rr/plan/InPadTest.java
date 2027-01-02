@@ -130,4 +130,75 @@ class InPadTest {
     assertFalse(InPad.pocket(board, board.pads.get(0), 0));
     assertTrue(InPad.place(board).bones().isEmpty());
   }
+
+  /** Rules of a fine ball grid, 0.4 mm pitch: a via of 0.25/0.15 mm whose hole keeps 0.2 mm from copper, so its ring 0.15 mm. */
+  static Rules fine() {
+    Rules r = new Rules(0.076, 0.076);
+    r.viaDiameter = 0.25;
+    r.viaDrill = 0.15;
+    r.viaClearance = 0.15;
+    r.holeToHole = 0.2;
+    r.margin = 0.002;
+    return r;
+  }
+
+  /** The balls of a grid at the very pitch of its rules: a via on each of two neighbours, which the margin would refuse. */
+  @Test
+  void viasStandOnTwoNeighbouringBallsAtExactlyTheRule() {
+    Board board = Board.rectangle(10, 10, fine(), List.of("F.Cu", "B.Cu"));
+    board.pads.add(Pad.circle(0, 5.0, 5.0, 0.125, 0, "A1", Set.of(0), false));
+    board.pads.add(Pad.circle(1, 5.4, 5.0, 0.125, 1, "A2", Set.of(0), false));
+    Room room = new Room(board);
+    room.measure();
+    assertTrue(room.refusersOnPad(new double[] {5.0, 5.0}, 0.125, 0).isEmpty());
+    Pad via = Pad.circle(2, 5.0, 5.0, 0.125, 0, "via2", null, true);
+    via.clearance = board.rules.viaClearance(via);
+    room.addVia(via);
+    assertFalse(room.clear(Pad.circlePolygon(5.4, 5.0, 0.125), 1, 1, board.rules.viaClearance, true), "the margin refuses it");
+    assertTrue(room.refusersOnPad(new double[] {5.4, 5.0}, 0.125, 1).isEmpty());
+    assertFalse(room.refusersOnPad(new double[] {5.399, 5.0}, 0.125, 1).isEmpty(), "1 um nearer than the rule");
+  }
+
+  /** An oval pad at an angle is measured as the oval, neither as the polygon round it nor nearer than it is. */
+  @Test
+  void anOvalAtAnAngleIsMeasuredAsItIs() {
+    Board board = Board.rectangle(10, 10, fine(), List.of("F.Cu", "B.Cu"));
+    double a = Math.toRadians(35);
+    org.locationtech.jts.geom.Geometry line =
+        to.etc.rr.geom.Geo.line(new double[] {5 - 0.15 * Math.cos(a), 5 - 0.15 * Math.sin(a)}, new double[] {5 + 0.15 * Math.cos(a), 5 + 0.15 * Math.sin(a)});
+    Pad pad = new Pad(0, 0, to.etc.rr.geom.Geo.polygons(to.etc.rr.geom.Geo.buffer(line, 0.125)).get(0), "TP1-1", Set.of(1));
+    board.pads.add(pad);
+    double[] oval = Room.oval(pad.shape);
+    org.junit.jupiter.api.Assertions.assertNotNull(oval);
+    assertEquals(0.125, oval[4], 2e-4);
+    assertEquals(0.3, Math.hypot(oval[2] - oval[0], oval[3] - oval[1]), 5e-4);
+    Room room = new Room(board);
+    room.measure();
+    for (int k = 0; k < 24; k++) { // (round its end, and just inside what the rule asks)
+      double t = a - Math.PI / 2 + Math.PI * k / 23;
+      for (int s = -1; s <= 1; s += 2) {
+        double d = 0.125 + 0.15 + 0.125 + s * 0.0015;
+        double[] at = {5 + 0.15 * Math.cos(a) + d * Math.cos(t), 5 + 0.15 * Math.sin(a) + d * Math.sin(t)};
+        assertEquals(s > 0, room.refusersOnPad(at, 0.125, 1).isEmpty(), "at " + k + ", " + s);
+      }
+    }
+    assertEquals(null, Room.oval(Pad.rect(1, 0, 0, 0.5, 0.25, 0, 0, "R1-1", Set.of(0)).shape));
+  }
+
+  /** The places on a pad for a via: its middle first, then ever farther from it, each with the via's centre on the pad. */
+  @Test
+  void thePlacesOnAPadStartAtItsMiddle() {
+    Pad pad = Pad.rect(1, 3, 4, 0.5, 0.25, 0, 0, "C1-1", Set.of(0));
+    List<double[]> at = InPad.spots(pad, 0.125, true);
+    assertEquals(3.0, at.get(0)[0], 1e-9);
+    assertEquals(4.0, at.get(0)[1], 1e-9);
+    double was = 0.0;
+    for (double[] q : at) {
+      double d = Math.hypot(q[0] - 3.0, q[1] - 4.0);
+      assertTrue(d > was - 2e-6);
+      was = d;
+      assertTrue(pad.shape.covers(to.etc.rr.geom.Geo.point(q[0], q[1])));
+    }
+    assertEquals(1, InPad.spots(pad, 0.125, false).size());
+  }
 }

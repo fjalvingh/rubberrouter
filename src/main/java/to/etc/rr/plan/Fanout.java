@@ -452,9 +452,6 @@ public final class Fanout {
           rules.cappedIn(pad.netId, layer, local ? rules.maskAt(start[0], start[1], layer) : 0L, cap)
               / 2.0;
 
-      interface XyKeep {
-        boolean test(double x, double y, double keep, boolean stubbed);
-      }
       interface Xy {
         boolean test(double x, double y);
       }
@@ -500,9 +497,8 @@ public final class Fanout {
       }
 
       List<PourFill> mine = pours.getOrDefault(pad.netId, List.of());
-      // ({@code keepHere}: what the via keeps from foreign copper; {@code stubbed}: its stub from the pad must be legal too)
-      XyKeep legalKeep =
-          (x, y, keepHere, stubbed) -> {
+      Xy legal =
+          (x, y) -> {
             // (inside a plane on a layer the pad has no copper on: a via into its own layer's plane
             // joins nothing)
             Point pt = Geo.point(x, y);
@@ -527,18 +523,26 @@ public final class Fanout {
               double[] vc = centres.computeIfAbsent(v, Pad::centre);
               double far = Geo.hypot(x - vc[0], y - vc[1]);
               if (far < r + v.radius + room.mostApart(pad.netId, v.netId)
-                  && far < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - room.forgive - 1e-9) {
+                  && far < r + v.radius + room.viaApart(pad.netId, disc, v.netId, v.shape) - 1e-9) {
                 return false;
               }
             }
             for (int i = 0; i < nlayers; i++) {
-              if (!room.clear(disc, pad.netId, i, keepHere, true)) {
+              if (!room.clear(disc, pad.netId, i, keep, true)) {
                 return false;
               }
             }
-            return !stubbed || stubOk.test(x, y);
+            return stubOk.test(x, y);
           };
-      Xy legal = (x, y) -> legalKeep.test(x, y, keep, true);
+      // (a via on the pad itself: in a plane of its net on another layer, its place judged by the rules alone)
+      Xy onPad =
+          (x, y) -> {
+            Point pt = Geo.point(x, y);
+            return Room.in(insideVia, pt)
+                && mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt))
+                && !(marginF != null && Pad.circlePolygon(x, y, r).intersects(marginF))
+                && room.refusersOnPad(new double[] {x, y}, r, pad.netId).isEmpty();
+          };
 
       // A plane of its net on its own layer that stops short of it: a short trace into the plane,
       // no via.
@@ -564,10 +568,9 @@ public final class Fanout {
       double[] onIt = null;
       if ((onPads.equals("only") || (onPads.equals("true") && InPad.X.contains("plane"))) && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
         for (double[] q : InPad.spots(pad, r, true)) {
-          Point pt = Geo.point(q[0], q[1]);
-          if (onIt == null && Room.in(insideVia, pt) && !(marginF != null && Pad.circlePolygon(q[0], q[1], r).intersects(marginF))
-              && mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt)) && room.refusersAt(q, r, pad.netId).isEmpty()) {
+          if (onPad.test(q[0], q[1])) {
             onIt = q;
+            break;
           }
         }
       }
@@ -575,7 +578,7 @@ public final class Fanout {
         for (double[] q : InPad.spots(pad, r, true)) {
           Point pt = Geo.point(q[0], q[1]);
           StringBuilder t = new StringBuilder(String.format(java.util.Locale.ROOT, "X plane %s (%.3f, %.3f) in=%s plane=%s", pad.name, q[0], q[1], Room.in(insideVia, pt), mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt))));
-          for (Room.Thing th : room.refusersAt(q, r, pad.netId)) {
+          for (Room.Thing th : room.refusersOnPad(q, r, pad.netId)) {
             t.append(" | " + th.blocker().name() + " " + th.net() + String.format(java.util.Locale.ROOT, " %.4f", th.shape().distance(pt) - r));
           }
           System.out.println(t);
@@ -609,10 +612,7 @@ public final class Fanout {
         // it, which is made where that is allowed, and listed where it is not said (InPad.check). Its hole at exactly
         // what the rules ask of it, without the margin: the place is the pad's own middle.
         double[] mid = pad.centre();
-        room.forgive = rules.margin;
-        boolean stands = InPad.shut(board, pad, layer) && legalKeep.test(mid[0], mid[1], Math.max(clearance, rules.viaClearance), false);
-        room.forgive = 0.0;
-        if (stands) {
+        if (InPad.shut(board, pad, layer) && onPad.test(mid[0], mid[1])) {
           if (onPads.equals("true")) {
             spot = mid;
           } else {

@@ -71,9 +71,6 @@ final class Room {
   /** mm: the largest clearance of any class or rule ({@link #mostApart}). */
   private final double widestRule;
 
-  /** mm: what a new via may stand nearer to another via than {@link #clear} and {@link #viaApart} ask: the margin, for a via on a pad's own middle. */
-  double forgive;
-
   /** mm: the most anything asks (what a test looks round a shape for). */
   double widest;
 
@@ -369,33 +366,33 @@ final class Room {
   static final double KICAD = 0.0005;
 
   /**
-   * What keeps a via of {@code net} (radius {@code r}) from standing at {@code at}, by the rules themselves: round copper
-   * measured as the circle it is, and no margin. For a via on a pad's own copper, a place of the board's own.
+   * What keeps a via of {@code net}, radius {@code r}, from standing at {@code at} on a pad, by the rules themselves: no
+   * margin, and round copper measured as the circle or the oval it is, not as the polygon drawn round it. The balls of a
+   * fine ball grid stand at the very pitch the rules let their vias have, and the margin or the polygon would let no two
+   * neighbours have one. ({@link #clear}, with both, is for copper that could as well stand a little farther off.)
    */
-  List<Thing> refusersAt(double[] at, double r, int net) {
+  List<Thing> refusersOnPad(double[] at, double r, int net) {
     List<Thing> out = new ArrayList<>();
+    Coordinate mid = new Coordinate(at[0], at[1]);
+    Geometry point = Geo.point(at[0], at[1]);
     Geometry disc = Pad.circlePolygon(at[0], at[1], r);
-    Geometry pt = Geo.point(at[0], at[1]);
-    double was = rules.viaDrill(net);
+    double drill = rules.viaDrill(net);
+    double need = keepOf(net);
     for (int layer = 0; layer < nlayers; layer++) {
       Locals.Side mine = local ? Rules.side(net, Locals.VIA, layer, rules.maskOf(disc, layer)) : null;
-      for (Thing th : refusers(disc, net, layer, Math.max(rules.clearance(net), rules.viaClearance(net) + rules.margin), true)) {
-        Coordinate c = th.shape().getEnvelopeInternal().centre();
-        if (vias.containsKey(th.shape()) && Math.hypot(c.x - at[0], c.y - at[1]) < (was + vias.get(th.shape())) / 2.0 + rules.holeToHole - 1e-9) {
+      for (Thing th : refusers(disc, net, layer, need, true)) { // (what the stricter test refuses is asked again)
+        boolean holes = vias.containsKey(th.shape())
+            && mid.distance(th.shape().getEnvelopeInternal().centre()) < (drill + vias.get(th.shape())) / 2.0 + rules.holeToHole - 1e-9;
+        if (holes || th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
           out.add(th);
           continue;
         }
-        if (th.net() == net || th.net() == KEEPOUT || th.net() == TRACES_OUT) {
-          out.add(th);
-          continue;
-        }
-        double d = pt.distance(th.shape());
         double[] oval = oval(th.shape());
-        if (oval != null) { // (its polygon is drawn outside its round ends)
-          d = Math.max(d, new org.locationtech.jts.geom.LineSegment(oval[0], oval[1], oval[2], oval[3]).distance(new Coordinate(at[0], at[1])) - oval[4]);
-        }
-        double asked = local ? fromHere(mine, th, true, net) : Math.max(Math.max(rules.clearance(net), rules.viaClearance(net) + rules.margin), th.asks());
-        if (d - r < asked - rules.margin - KICAD) {
+        double far = oval == null
+            ? point.distance(th.shape())
+            : new org.locationtech.jts.geom.LineSegment(oval[0], oval[1], oval[2], oval[3]).distance(mid) - oval[4];
+        double asked = local ? fromHere(mine, th, true, net) : Math.max(need, th.asks());
+        if (far - r < asked - rules.margin - KICAD) {
           out.add(th);
         }
       }
@@ -448,7 +445,7 @@ final class Room {
           }
           all.add(th);
         }
-      } else if (shape.distance(th.shape()) < (local ? fromHere(mine, th, drilled, net) : Math.max(need, th.asks())) - (drilled && forgive > 0 && vias.containsKey(th.shape()) ? forgive : 0.0) - 1e-9) {
+      } else if (shape.distance(th.shape()) < (local ? fromHere(mine, th, drilled, net) : Math.max(need, th.asks())) - 1e-9) {
         if (all == null) {
           return th;
         }
