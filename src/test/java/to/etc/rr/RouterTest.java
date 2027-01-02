@@ -1672,6 +1672,30 @@ class RouterTest {
   }
 
   /**
+   * T119 ({@code we.atRule.slack}): at the rule the router's own check lets pass what KiCad's does, a trace up to half a
+   * micrometre short of its clearance, from copper and from another trace, and objects to one 0.6 um short.
+   */
+  @Test
+  void theCheckAtTheRuleForgivesWhatKicadForgives() {
+    for (double[] c : new double[][] {{0.0, 1}, {0.0004, 1}, {0.0006, 0}}) {
+      Rules rules = new Rules(0.2, 0.2);
+      rules.addMargin(0.001);
+      rules.atRule = true;
+      Board board = Board.rectangle(30, 20, rules, null);
+      board.pads.add(Pad.rect(0, 15, 5, 10.0, 1.0, 1)); // (its upper edge at 5.5)
+      double y = 5.5 + 0.2 + 0.1 - c[0];
+      Map<Integer, List<double[]>> lines = new java.util.HashMap<>();
+      lines.put(7, List.of(new double[] {12, y}, new double[] {18, y}));
+      var besidePad = to.etc.rr.realize.Drc.check(board, lines, Map.of(7, 0), 0);
+      assertEquals(c[1] == 1, besidePad.isEmpty(), () -> c[0] + " short of a pad: " + besidePad);
+      lines.put(7, List.of(new double[] {12, 10}, new double[] {18, 10}));
+      lines.put(8, List.of(new double[] {12, 10.4 - c[0]}, new double[] {18, 10.4 - c[0]}));
+      var besideTrace = to.etc.rr.realize.Drc.check(board, lines, Map.of(7, 0, 8, 2), 0);
+      assertEquals(c[1] == 1, besideTrace.isEmpty(), () -> c[0] + " short of a trace: " + besideTrace);
+    }
+  }
+
+  /**
    * T18 ({@code Rules.atRule}): a round pad or via is kept off, and checked, as its circle. The
    * polygon drawn round a 1 mm circle has its corners 20 um outside it; a trace that passes one of
    * those corners at the rule from the circle breaks no rule, and the check that measures the

@@ -311,7 +311,7 @@ public final class PlanarMap {
 
   /**
    * mm: what a gate may be short of the rule and still count as at it: the resolution a board is
-   * read at and a session written at (0.1 um; {@code Drc.GRID} is the same for a drawn trace). A
+   * read at and a session written at (0.1 um; a drawn trace has {@code Drc.AT_RULE_SLACK}). A
    * passage laid out exactly at the rule is that much short as often as not (ulx3s: four gaps on
    * B.Cu 0.1 um short), and the map's own vertices are snapped to a nanometre.
    */

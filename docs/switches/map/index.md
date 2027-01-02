@@ -25,6 +25,7 @@ gaps with nothing to spare (to-do item T18, "exact against the rule").
 | <a id="we-grownsites"></a>`we.grownSites` | off | out | With `grownBase`: a via site's vertices carry the board's base width. PCBWorld unchanged, the mainboard's U1 subset worse (121 open per variant against 64). |
 | `we.atRule` | on | default | A passage exactly as wide as the rules ask takes its trace: the map, the capacity, the drawing and the routed vias at the rule itself. See below. `board.Rules`. |
 | <a id="we-atrule-open"></a>`we.atRule.open` | 0.0005 | knob | With `atRule`: by how much (mm) the map's copper is grown less than the rule. |
+| `we.atRule.slack` | 0.0005 | knob | With `atRule`: by how much (mm) a drawn trace may be short of the rule before the router's own check objects. See [below](#we-atrule-slack). |
 
 ## <a id="we-cornercut"></a>Corners: `cornerCut`
 
@@ -55,7 +56,7 @@ with 0.127 either side) is then shut: the two grown shapes overlap by twice the 
   capacity (`Sites.keepOff`, `Sites.atRule`);
 - a gate between two pieces of copper more than 0.1 um under the rule is a wall (`PlanarMap.SNAP`, the files'
   resolution);
-- the router's own check accepts a trace at the rule to 0.1 um (`Drc.slack`).
+- the router's own check accepts a trace at the rule to half a micrometre (`Drc.slack`, [`atRule.slack`](#we-atrule-slack)).
 
 The clearances themselves, and all copper the router lays itself (vias, ways out, bridges), stay at the rule plus
 the margin. Measured on 2026-12-03: ulx3s 462 to 463 of 463 signals (423 without), PCBWorld 108 of 109 (107),
@@ -65,6 +66,19 @@ km11g-big (4.8 open a variant against 4.4) and the mainboard (33.0 against 31.5,
 noise, the mainboard's variants a little more spread (its best and its worst variant both with `atRule`); the
 bench's ulx3s copy, which has no planes and never completes, 0.4 more open of 136. **On by default since
 2026-12-05**; `-Dwe.atRule=false` is the way back.
+
+### <a id="we-atrule-slack"></a>How exact "at the rule" is: `atRule.slack`
+
+Where the pins of a part stand apart by exactly the rule, a trace to one of them has a single line to lie on. Pins at
+45 degrees are not on the grid the files are written in, and the trace ends a few tenths of a micrometre beside that
+line: 0.4 to 0.7 um inside the clearance. The router's own check let 0.1 um pass, the resolution of the session file,
+and took the connection off. KiCad's check lets half a micrometre pass (a gap 0.5 um short is no error, one 0.6 um
+short is), and that is the check that counts: since 2027-01-02 the router's lets the same pass. Nothing aims at it:
+a trace is still drawn at the rule and the margin wherever there is room.
+
+On fourteen small boards over five seeds 590 connections open became 572, six runs better and none worse, nearly all
+of it on one board with a processor at 45 degrees, and KiCad has no clearance error in any of the seventy runs. At
+1 um it has: six on one board ("actual 0.1991 mm" for 0.2). `-Dwe.atRule.slack=0.0001` is the way back.
 
 ## <a id="we-grownbase"></a>Where the base width changes: `grownBase`
 

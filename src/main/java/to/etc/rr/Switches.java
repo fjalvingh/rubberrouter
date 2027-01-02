@@ -21,7 +21,7 @@ public final class Switches {
   /** Every switch the code reads. */
   public static final Set<String> NAMES =
       Set.of(
-          "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.exits", "we.atRule.open", "we.boneOffMiddle", "we.branches.viaEnd", "we.bridge",
+          "we.areaEdge", "we.arrayMarks", "we.asDrawn", "we.atRule", "we.atRule.exits", "we.atRule.open", "we.atRule.slack", "we.boneOffMiddle", "we.branches.viaEnd", "we.bridge",
           "we.bridge.merged", "we.capEmpty", "we.capOwnNet", "we.openAgain", "we.capPiece", "we.check", "we.check.local", "we.check.locate", "we.check.viaRoom", "we.check.vias",
           "we.cornerCut", "we.cutBones", "we.cutBones.whole", "we.cutLine", "we.customHeld", "we.cutWiden", "we.edgeAnchor", "we.edgeArcs", "we.ends.onMiddle", "we.ends.rowBeside", "we.ends.rowFits",
           "we.ends.shared", "we.ends.toNeck", "we.endsAlways",

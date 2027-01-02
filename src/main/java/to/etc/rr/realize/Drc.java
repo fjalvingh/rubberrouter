@@ -41,20 +41,22 @@ public final class Drc {
   public static final double MARGIN_SLACK = 0.8;
 
   /**
-   * mm: what a trace may be short of the rule itself with {@code Rules.AT_RULE}: the resolution of
-   * the session file. A trace through a passage that is exactly the rule has no room to be
-   * anywhere else, and is where it is to a rounding.
+   * mm: what a trace may be short of the rule itself with {@code Rules.AT_RULE} ({@code -Dwe.atRule.slack}). A trace
+   * through a passage that is exactly the rule has no room to be anywhere else, and is where it is to a rounding. Half
+   * a micrometre, what KiCad's own check lets pass (0.5 um short passes there, 0.6 is an error; {@code io.Check.TOLERANCE}).
+   * It was the session file's resolution, 0.1 um, until 2027-01-02: beside pins at 45 degrees that stand at exactly the
+   * rule traces end 0.4 to 0.7 um inside it, and lost their connections for what KiCad does not object to.
    */
-  public static final double GRID = 1e-4;
+  public static final double AT_RULE_SLACK = Double.parseDouble(System.getProperty("we.atRule.slack", "5e-4"));
 
   /**
    * How far inside its clearance (the margin in it) a trace may come before {@link #check}
-   * objects. With {@code Rules.AT_RULE} the whole margin and {@link #GRID}: the drawing gives the
+   * objects. With {@code Rules.AT_RULE} the whole margin and {@link #AT_RULE_SLACK}: the drawing gives the
    * margin up where a gate has no room for it, and what counts is the rule.
    */
   public static double slack(Rules rules) {
     if (rules.atRule && rules.margin > 0.0) {
-      return rules.margin + GRID;
+      return rules.margin + AT_RULE_SLACK;
     }
     return Math.max(TOL, rules.margin * MARGIN_SLACK);
   }
