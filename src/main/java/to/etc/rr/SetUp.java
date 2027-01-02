@@ -10,9 +10,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import org.locationtech.jts.geom.Geometry;
 import to.etc.rr.board.Obstacle;
 import to.etc.rr.board.Pair;
 import to.etc.rr.board.Rules;
+import to.etc.rr.geom.Geo;
 import to.etc.rr.io.Check;
 import to.etc.rr.io.Design;
 import to.etc.rr.io.Kicad;
@@ -102,6 +104,7 @@ public final class SetUp {
     }
     double wasDiameter = rules.viaDiameter;
     double wasDrill = rules.viaDrill;
+    double wasRing = Kicad.narrowestRing(rules);
     if (viaDiameter != 0.0) {
       rules.viaDiameter = viaDiameter;
     }
@@ -113,6 +116,7 @@ public final class SetUp {
       design.viaShapes = new ArrayList<>();
       design.viaPadstack =
           "Via[0-" + (design.board.layers.size() - 1) + "]_" + Num.roundToLong(rules.viaDiameter * 1000) + ":" + Num.roundToLong(rules.viaDrill * 1000) + "_um";
+      viaHoles(design, wasRing, say);
     }
     String loose = pairsByName(design);
     if (pairWidth != 0.0 || pairGap != 0.0) {
@@ -313,6 +317,32 @@ public final class SetUp {
     rules.addMargin(margin);
     rules.edgeClearance = wantEdge + margin;
     return new Wanted(wantClearance, wantEdge);
+  }
+
+  /**
+   * What the vias' holes ask, for the size given: the project's hole clearance was reckoned for the ring of the DSN's via
+   * ({@code io.Kicad}), and a narrower ring leaves the copper beside a via nearer to its hole. {@code wasRing}: the
+   * narrowest ring there was.
+   */
+  private static void viaHoles(Design design, double wasRing, Consumer<String> say) {
+    Rules rules = design.board.rules;
+    if (rules.holeClearance > 0.0) {
+      rules.viaClearance = Math.max(0.0, rules.holeClearance - (rules.viaDiameter - rules.viaDrill) / 2.0);
+      if (rules.viaClearance > 1e-9) {
+        say.accept("the hole clearance, " + Num.g(rules.holeClearance) + " mm, kept from the vias of the size given");
+      }
+    }
+    double grow = wasRing - Kicad.narrowestRing(rules);
+    if (Math.abs(grow) > 1e-9) { // (round net ties and the pads a rule keeps vias off, grown by the hole's clearance less the ring)
+      List<Geometry> off = new ArrayList<>();
+      for (Geometry g : design.board.viaOffPads) {
+        Geometry grown = Geo.buffer(g, grow);
+        if (!grown.isEmpty()) {
+          off.add(grown);
+        }
+      }
+      design.board.viaOffPads = off;
+    }
   }
 
   /**

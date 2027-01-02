@@ -196,6 +196,25 @@ class SetUpTest {
     assertEquals(List.of(), design.viaShapes);
   }
 
+  /** The hole clearance is reckoned anew for the ring of the via given: for the DSN's via's, tracks came 19 um too near the holes of smaller vias. */
+  @Test
+  void theHoleClearanceIsKeptFromAViaSizeGiven() throws Exception {
+    Path dsn = Path.of("boards/stm32h7-hdmi-sodimm.dsn"); // (0.6/0.3 vias, 0.25 mm from hole to copper)
+    for (double[] c : new double[][] {{0.45, 0.25, 0.15, 0.05}, {0.9, 0.3, 0.0, -0.15}}) { // via, drill, what it asks beyond its ring, what the areas grow
+      Design design = Dsn.readDsn(dsn.toString());
+      assertEquals(0.25, design.board.rules.holeClearance, 1e-9);
+      assertEquals(0.1, design.board.rules.viaClearance, 1e-9);
+      design.board.rules.netVia.clear();
+      design.board.viaOffPads = new ArrayList<>(List.of(to.etc.rr.geom.Geo.box(0.0, 0.0, 1.0, 1.0)));
+      SetUp s = new SetUp();
+      s.viaDiameter = c[0];
+      s.viaDrill = c[1];
+      s.apply(design, m -> {});
+      assertEquals(c[2], design.board.rules.viaClearance, 1e-9);
+      assertEquals(1.0 + 2.0 * c[3], design.board.viaOffPads.get(0).getEnvelopeInternal().getWidth(), 1e-6);
+    }
+  }
+
   @Test
   void theOptionsAreGivenAlike() throws Exception {
     Path dsn = Path.of("boards/ulx3s.dsn"); // (it has pairs)

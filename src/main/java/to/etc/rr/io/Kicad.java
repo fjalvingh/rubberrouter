@@ -207,7 +207,7 @@ public final class Kicad {
   static final boolean TIE_HOLES = !"false".equals(System.getProperty("we.tieHoles"));
 
   /** The narrowest ring of the board's vias, the default's and every class's. */
-  private static double narrowestRing(Rules rules) {
+  public static double narrowestRing(Rules rules) {
     double ring = (rules.viaDiameter - rules.viaDrill) / 2.0;
     for (double[] v : rules.netVia.values()) {
       ring = Math.min(ring, (v[0] - v[1]) / 2.0);
