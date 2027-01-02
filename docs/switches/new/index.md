@@ -18,6 +18,7 @@ A new switch gets its line here, under its day, as well as its row and explanati
 
 | Switch | Default | Status | What it does |
 |---|---|---|---|
+| [`we.tieHoles`](../pads/index.md#we-tieholes) | on | default | The hole of a via keeps the hole clearance from all of a net tie's copper, the part inside its pads too, whatever the via's net. |
 | [`we.openAgain`](../drawing/index.md#we-openagain) | on | default | A drawing that breaks no rule and has connections open gets the rounds of negotiation a repair would have given it. |
 
 ## 2027-01-01
