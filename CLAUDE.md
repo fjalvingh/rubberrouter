@@ -110,6 +110,8 @@ Agreed with the user, 2027-01-02, to use fewer tokens at about the same pace.
 
 ## Working rules
 
+- **Work from an up-to-date `main`** (the user, 2027-01-02): "always work from an up-to-date main, unless the work is clearly related to some regression which needs
+  an earlier branch/version." So `git fetch` and `git merge --ff-only origin/main` before reading the notes or making a worktree.
 - **Commits:** commit without asking, on a branch or on `main` (notes); **into `main` only the router session (`rr-routing`) merges**; the others hand it their branches. Without asking: what changes no router code (tests, notes, tools) and a fix of a real bug, each once its checks pass, and the user is told. **Any other change of the router is asked for first** (the user, 2027-01-02, replacing "only a merge into `main` is asked for"). Pushing this repository is free too (the user, the same day). A blank line after the subject; end the message with the attribution lines
   the session gives.
 - **Determinism:** the router stays deterministic, with no cut-offs that depend on timing. A change meant only for
