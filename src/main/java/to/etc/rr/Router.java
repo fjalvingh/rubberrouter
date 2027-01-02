@@ -483,7 +483,7 @@ public final class Router {
         necked = necked.isEmpty() ? e.said() : e.said().isEmpty() ? necked : necked + "; " + e.said();
       }
     }
-    // TRIAL T127
+    // where the board's owner asked for it, a via on every small pad (plan.InPad.first)
     to.etc.rr.plan.InPad.First onPads = options.vias ? to.etc.rr.plan.InPad.first(board) : new to.etc.rr.plan.InPad.First(board, List.of(), List.of(), "");
     board = onPads.board();
     // the ways out of the area arrays for the balls shut in on their own layer (plan.Breakout)

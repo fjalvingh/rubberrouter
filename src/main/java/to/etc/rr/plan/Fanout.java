@@ -288,7 +288,7 @@ public final class Fanout {
     return fanout(board, lines, wireNet, wireLayer, shapes, anchors, joined, beside, InPad.VIA_IN_PAD);
   }
 
-  /** The same; {@code onPads}: whether a via is made on a small pad that the board's own pads shut in ({@link InPad#VIA_IN_PAD}: "true", "false", or "" for not said). */
+  /** The same; {@code onPads}: whether a via is made on a small pad that the board's own pads shut in ({@link InPad#VIA_IN_PAD}: "true", "all", "false", or "" for not said); "only": {@link #onPads(Board)}. */
   static Result fanout(
       Board board,
       Map<Integer, List<double[]>> lines,
@@ -565,27 +565,20 @@ public final class Fanout {
         room.addTrack(copper, pad.netId, layer, own(pad));
         continue;
       }
+      // (only the small pads that take a via on themselves are asked about: InPad.onAll)
       double[] onIt = null;
-      if ((onPads.equals("only") || (onPads.equals("true") && InPad.X.contains("plane"))) && !(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
-        for (double[] q : InPad.spots(pad, r, true)) {
-          if (onPad.test(q[0], q[1])) {
-            onIt = q;
-            break;
+      if (onPads.equals("only")) {
+        if (!(new MinimumDiameter(pad.shape).getLength() > IN_PAD_WIDE * r)) {
+          for (double[] q : InPad.spots(pad, true)) {
+            if (onPad.test(q[0], q[1])) {
+              onIt = q;
+              break;
+            }
           }
         }
-      }
-      if (InPad.X.contains("say") && onPads.equals("only") && onIt == null) {
-        for (double[] q : InPad.spots(pad, r, true)) {
-          Point pt = Geo.point(q[0], q[1]);
-          StringBuilder t = new StringBuilder(String.format(java.util.Locale.ROOT, "X plane %s (%.3f, %.3f) in=%s plane=%s", pad.name, q[0], q[1], Room.in(insideVia, pt), mine.stream().anyMatch(pf -> !pad.on(pf.at()) && pf.inner().contains(pt))));
-          for (Room.Thing th : room.refusersOnPad(q, r, pad.netId)) {
-            t.append(" | " + th.blocker().name() + " " + th.net() + String.format(java.util.Locale.ROOT, " %.4f", th.shape().distance(pt) - r));
-          }
-          System.out.println(t);
+        if (onIt == null) {
+          continue;
         }
-      }
-      if (onIt == null && onPads.equals("only")) {
-        continue;
       }
       double[] spot = onIt != null ? onIt : spot(pad, r, legal::test, others(ofNet.getOrDefault(pad.netId, List.of()), pad, r, nlayers));
       if (spot == null && !sites.isEmpty()) {
@@ -613,7 +606,7 @@ public final class Fanout {
         // what the rules ask of it, without the margin: the place is the pad's own middle.
         double[] mid = pad.centre();
         if (InPad.shut(board, pad, layer) && onPad.test(mid[0], mid[1])) {
-          if (onPads.equals("true")) {
+          if (onPads.equals("true") || onPads.equals("all")) {
             spot = mid;
           } else {
             wantOnPad.add(pad);
@@ -915,7 +908,10 @@ public final class Fanout {
     return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, skip), why);
   }
 
-  /** TRIAL T127: {@link #before} for the small pads alone that get their via on themselves, or share one that stands beside them. */
+  /**
+   * {@link #before} for the small pads alone that have a place for their via on themselves, or a via of their net close
+   * beside them to share ({@link InPad#onAll}); the others are left to {@link #before}.
+   */
   static Dogbone.Result onPads(Board board) {
     if (board.pours.isEmpty()) {
       return new Dogbone.Result(board, List.of(), "");
@@ -927,6 +923,7 @@ public final class Fanout {
     return put(board, fanout(board, Map.of(), Map.of(), Map.of(), pairExits(board), anchors, Set.of(), null, "only"), null);
   }
 
+  /** The board with what {@code f} made put on it as dog-bones are ({@link #before(Board)}). */
   private static Dogbone.Result put(Board board, Result f, List<Diagnosis.Open> why) {
     if (why != null) {
       why.addAll(f.why());

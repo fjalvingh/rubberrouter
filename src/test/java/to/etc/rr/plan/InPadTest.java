@@ -189,7 +189,7 @@ class InPadTest {
   @Test
   void thePlacesOnAPadStartAtItsMiddle() {
     Pad pad = Pad.rect(1, 3, 4, 0.5, 0.25, 0, 0, "C1-1", Set.of(0));
-    List<double[]> at = InPad.spots(pad, 0.125, true);
+    List<double[]> at = InPad.spots(pad, true);
     assertEquals(3.0, at.get(0)[0], 1e-9);
     assertEquals(4.0, at.get(0)[1], 1e-9);
     double was = 0.0;
@@ -199,6 +199,35 @@ class InPadTest {
       was = d;
       assertTrue(pad.shape.covers(to.etc.rr.geom.Geo.point(q[0], q[1])));
     }
-    assertEquals(1, InPad.spots(pad, 0.125, false).size());
+    assertEquals(1, InPad.spots(pad, false).size());
+  }
+
+  /** {@code we.viaInPad=all}: every small pad gets a via on itself, neighbours too, beside its middle where its middle is taken from the other side. */
+  @Test
+  void everySmallPadGetsAViaWhereAskedFor() {
+    Board board = Board.rectangle(10, 10, fine(), List.of("F.Cu", "B.Cu"));
+    board.pads.add(Pad.circle(0, 5.0, 5.0, 0.125, 0, "A1", Set.of(0), false));
+    board.pads.add(Pad.circle(1, 5.4, 5.0, 0.125, 1, "A2", Set.of(0), false));
+    board.pads.add(Pad.rect(2, 8.0, 5.0, 0.3, 0.6, 2, 0, "C1-1", Set.of(0)));
+    board.pads.add(Pad.rect(3, 8.0, 4.6, 0.3, 0.3, 3, 0, "TP1-1", Set.of(1))); // (under C1's lower half)
+    for (int net = 0; net < 4; net++) { // (each net goes somewhere)
+      board.pads.add(Pad.rect(10 + net, 2.0, 1.0 + 2 * net, 1.0, 1.0, net, 0, "J1-" + net, Set.of(0)));
+    }
+    assertSame(board, InPad.first(board).board(), "not asked for");
+    InPad.First f = InPad.onAll(board);
+    assertTrue(f.plane().isEmpty());
+    for (int id = 0; id < 3; id++) {
+      Pad pad = f.board().pad(id);
+      assertTrue(pad.boned >= 0, pad.name);
+      double[] at = f.board().pad(pad.boned).centre();
+      assertTrue(pad.shape.covers(to.etc.rr.geom.Geo.point(at[0], at[1])), pad.name);
+      if (id < 2) {
+        assertEquals(5.0 + 0.4 * id, at[0], 1e-9);
+      } else {
+        assertTrue(at[1] > 5.0, "off the middle, away from the pad under it");
+      }
+    }
+    assertEquals(-1, board.pad(0).boned, "the input is not changed");
+    assertTrue(f.said().contains("-Dwe.viaInPad=all"), f.said());
   }
 }
