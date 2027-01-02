@@ -1,9 +1,9 @@
 # The bench's reference: sha256 of each board's session, by tools/bench.sh --record.
-# Recorded at commit cfea760 (from the whole check's own sessions, runs/check-ports: rp2040-devboard differs, by we.ends.onMiddle no longer acting on the ports of a pair's end; 99/106 routed and 7 open by KiCad as before).
+# Merged by hand on branch collection-next from two records: t117-ports cfea760 (rp2040-devboard) and t107-for-collection aec0493 (stm32h7-hdmi-sodimm, rp2350-pico2-bb48); the merged state's whole check says whether they hold together.
 fd4ef55112a12373cea1a02a49e8f2be5f83d2b9d069451dff9535235c8ed8a4  ulx3s.ses
 ec247e81d93c98e305dfcdc80056bee5527a1ed50690068ce4ec168098b3352f  km11g-big.ses
-951f7c7bf032a51089563a73fc37a081292811ae2088120f95e7d6d4bf7721b2  stm32h7-hdmi-sodimm.ses
-3f1ecce02a8fef92ef88f13f4c21eeb25628729732660ecc601f5c637ff5d988  rp2350-pico2-bb48.ses
+b828269bdcb106da94c62a5707af55a9eef5e903ac5ea1b1a3b2d665ded8b4c1  stm32h7-hdmi-sodimm.ses
+ef808a33b8d48e09fb7d01d9847ef6a9d532216419dd383d546d30bb68f35ed4  rp2350-pico2-bb48.ses
 9a2f60069b7d0464c08c7bd40654adf9e6d240bfee395d25e51e131d3b555733  km11g-small.ses
 63093bbdbd783ed734b896c49f24c8a747bbeb644f09028355171730d05581c3  rp2040-devboard.ses
 183ad99a4ff555752b7fec2d2cf21ddcf1faca67944250cb2d73b0fec2424281  rp2040-devboard-locked.ses

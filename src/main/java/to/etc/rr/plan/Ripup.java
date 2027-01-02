@@ -378,19 +378,13 @@ public final class Ripup {
           }
         }
         squeezing.keySet().retainAll(now);
-        Map<Integer, Integer> owner = null;
+        Map<Integer, Set<Integer>> owner = null;
         for (int pad : new TreeSet<>(now)) {
           if (squeezing.merge(pad, 1, Integer::sum) >= SQUEEZE) {
             if (owner == null) {
-              owner = new HashMap<>();
-              for (Connection c : ctx.conns.values()) {
-                for (int sp : c.sites) {
-                  owner.put(sp, c.whole());
-                }
-              }
+              owner = owners(ctx);
             }
-            Integer x = owner.get(pad);
-            if (x != null) {
+            for (int x : owner.getOrDefault(pad, Set.of())) {
               rip.add(x);
               squeezedRips++;
             }
@@ -1330,7 +1324,7 @@ public final class Ripup {
    * no wire on it can give way; the via's connection can.
    */
   private static Set<Integer> viasAtEnds(Context ctx, Connection conn, Plan way) {
-    Map<Integer, Integer> owner = null; // via pad -> the connection routed through it
+    Map<Integer, Set<Integer>> owner = null; // via pad -> the connections routed through it
     Set<Integer> out = new TreeSet<>();
     for (Route r : way.routes) {
       Layer l = ctx.layers.get(r.layer);
@@ -1344,17 +1338,32 @@ public final class Ripup {
             continue;
           }
           if (owner == null) {
-            owner = new HashMap<>();
-            for (Connection c : ctx.conns.values()) {
-              for (int pad : c.sites) {
-                owner.put(pad, c.whole());
-              }
-            }
+            owner = owners(ctx);
           }
-          Integer x = owner.get(s.pad);
-          if (x != null) {
-            out.add(x);
-          }
+          out.addAll(owner.getOrDefault(s.pad, Set.of()));
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * On ({@code -Dwe.ripup.viaOwners=false}: the earlier way): a via gives way with every connection routed through
+   * it. A net with several connections may pass two or three of them through one via. Where a via was in the way,
+   * the rip-up lifted one of them (whichever the list of connections had last), the via stayed for the others, and
+   * the try for its place could not succeed.
+   */
+  static final boolean VIA_OWNERS = !"false".equals(System.getProperty("we.ripup.viaOwners"));
+
+  /** Via pad -> the connections routed through it ({@link #VIA_OWNERS}; without it the last one alone). */
+  static Map<Integer, Set<Integer>> owners(Context ctx) {
+    Map<Integer, Set<Integer>> out = new HashMap<>();
+    for (Connection c : ctx.conns.values()) {
+      for (int pad : c.sites) {
+        if (VIA_OWNERS) {
+          out.computeIfAbsent(pad, k -> new TreeSet<>()).add(c.whole());
+        } else {
+          out.put(pad, Set.of(c.whole()));
         }
       }
     }
@@ -1366,12 +1375,7 @@ public final class Ripup {
    * wires on the gate that had no room, and the owners of the vias at the corners of the place.
    */
   private static Set<Integer> besideVia(Context ctx, List<Context.Refusal> said) {
-    Map<Integer, Integer> owner = new HashMap<>(); // via pad -> the connection routed through it
-    for (Connection c : ctx.conns.values()) {
-      for (int pad : c.sites) {
-        owner.put(pad, c.whole());
-      }
-    }
+    Map<Integer, Set<Integer>> owner = owners(ctx); // via pad -> the connections routed through it
     Set<Integer> out = new TreeSet<>();
     for (Context.Refusal r : said) {
       for (int x : r.wires()) {
@@ -1393,8 +1397,8 @@ public final class Ripup {
       }
       for (int[] c : corners) {
         Site s = ctx.layers.get(c[0]).pmap.siteOfVertex.get(c[1]);
-        if (s != null && s.net >= 0 && owner.containsKey(s.pad)) {
-          out.add(owner.get(s.pad));
+        if (s != null && s.net >= 0) {
+          out.addAll(owner.getOrDefault(s.pad, Set.of()));
         }
       }
     }

@@ -17,6 +17,7 @@ that a later change can be measured against them again.
 |---|---|---|---|
 | <a id="we-neg-stall"></a>`we.neg.stall` | 8 | default | The main negotiation stops after this many rounds without a better state. 40, with `t1.cap=1000`: PocketBeagle settled a quarter fewer open, the mainboard no gain and 2.5 to 4 times slower. `plan.Ripup`. |
 | <a id="we-neg-longfirst"></a>`we.neg.longFirst` | off | out | The main negotiation reroutes the longer connections first. PocketBeagle 172 open over three seeds against 153. |
+| `we.ripup.viaOwners` | on | default | A via in the way of an open connection gives way with every connection routed through it; before, with one of them, and the via stayed ([see below](#we-ripup-viaowners)). |
 | `we.holesApart` | on | default | A via's hole keeps the hole-to-hole distance from the holes of other nets' vias, where their rings are so narrow that the copper's clearance does not ([see below](#we-holesapart)). |
 | `we.holesMoved` | on | default | A routed via that is moved keeps its hole from the other routed vias' holes as a new via does ([see below](#we-holesmoved)). |
 | `we.ownClearance` | on | default | Where a net's via may stand goes by the net's own clearance, and the distance to the board's edge by what the project asks, not by the largest clearance of any net class ([see below](#we-ownclearance)). |
@@ -353,6 +354,29 @@ A plane net's pad in such a place is treated the same, by the fan-out that gives
 ([planes](../planes/index.md)): left without a via and listed for the stop where nothing is said, given a via on its
 middle with `true`. There the pocket may hold other pads of the net, since each pad of a plane net needs its own way
 to the plane.
+
+## <a id="we-ripup-viaowners"></a>A via gives way with all that pass through it: `ripup.viaOwners`
+
+**The problem.** When the settle finds no room for an open connection, its rescue takes out what stands in the
+way, lays the connection, and puts the rest back where it then fits. A via in the way cannot be moved by itself: it
+goes when the connection routed through it is taken out. A net with several connections often passes two or three
+of them through one via (a signal that branches at the via, a supply that feeds three pins from it). The rescue
+held one connection for each via, whichever came last in its list. It took that one out, the via stayed for the
+others, the place was as full as before, and the try failed for a reason that was not the board's.
+
+**What it does.** Every connection through the via is taken out with it. The same holds where the rescue looks at
+what stands beside a via that did not fit.
+
+**What it did.** Of the 79 small boards of the test collection, a via carries more than one connection at such a
+moment on 27, and the result changes on 6. Over nine perturbed runs of each of those six: one board better in 7 of
+9 (3 open connections to 2), three the same in every run, one level (251 open over the nine runs against 252).
+On the sixth the differential pair, which was given up before and routed as two loose nets, is now laid as a
+pair; it shuts in three pads beside it, and four connections more stay open for that.
+
+!i A net's connections through one via are lifted together, so a rescue moves more at once than before and stops
+!i sooner at its limit of twelve connections moved.
+
+`-Dwe.ripup.viaOwners=false` is the earlier way.
 
 ## <a id="we-gateonce"></a>A way that crosses a gap once: `gateOnce`
 
