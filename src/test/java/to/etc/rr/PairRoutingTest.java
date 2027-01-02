@@ -1234,6 +1234,87 @@ class PairRoutingTest {
   }
 
   /**
+   * T68 ({@code we.pairs.branches=false}): the board of {@link #aPairWithMorePadsStartsAtAPort}. The pair laid first is kept
+   * with one way from its port to a pad a net; the other pad of each net at that end is joined with the rest of the board.
+   * Every connection is counted once and routed, and every clearance kept. With the switch on nothing is left to the rest.
+   */
+  @Test
+  void theBranchesOfAPairsEndAreRoutedWithTheRest() {
+    Board board = pairBoard(false, false);
+    board.pads.add(Pad.rect(6, 21, 6.5, 0.6, 0.4, 0, 0.0, "D1-1", Set.of(0)));
+    board.pads.add(Pad.rect(7, 21, 13.5, 0.6, 0.4, 1, 0.0, "D2-1", Set.of(0)));
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsAlone = true;
+    String was = PairsFirst.BRANCHES;
+    try {
+      for (String as : List.of("true", "shut")) { // (no pad is shut in here)
+        PairsFirst.BRANCHES = as;
+        RoutingResult kept = RouterTest.route(board, o);
+        assertFalse(kept.stats.paired.contains("branches"), kept.stats.paired);
+      }
+      PairsFirst.BRANCHES = "false";
+      RoutingResult r = RouterTest.route(board, o);
+      assertTrue(r.stats.paired.matches(".*; [1-9][0-9]* traces of branches left to the rest.*"), r.stats.paired);
+      assertTrue(r.pairsFailed.isEmpty(), () -> String.join("; ", r.pairsFailed));
+      assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted + " " + r.why);
+      assertEquals(5, r.stats.connections); // (two each of the pair's nets, and S)
+      assertEquals(5, r.stats.routed);
+      assertApart(board, r);
+      // the report's lengths are those of all that is drawn, the branches with it
+      Pairs.Report rep = r.pairs.get(0);
+      assertTrue(rep.routed(), rep.how());
+      assertTrue(rep.how().endsWith("2 branches routed with the rest"), rep.how());
+      for (Pairs.Half h : List.of(rep.p(), rep.n())) {
+        double drawn = 0.0;
+        for (var e : r.polylines.entrySet()) {
+          if (r.wireNet.get(e.getKey()) == h.net()) {
+            drawn += Geo.line(e.getValue()).getLength();
+          }
+        }
+        assertEquals(drawn, h.length(), 1.0, "net " + h.net()); // (KiCad's measure: straight inside a pad)
+      }
+    } finally {
+      PairsFirst.BRANCHES = was;
+    }
+  }
+
+  /**
+   * T68 ({@code we.pairs.branches=shut}, the default): a pad in a pocket whose one way out is closed by the branch to D1-1. The
+   * branch is left to the rest, and the pad gets its trace; with {@code true} the branch stays and the pad is open.
+   */
+  @Test
+  void aBranchThatShutsAPadInIsLeftToTheRest() {
+    Board board = pairBoard(false, false);
+    board.netNames.put(3, "X");
+    board.pads.add(Pad.rect(6, 21, 6.5, 0.6, 0.4, 0, 0.0, "D1-1", Set.of(0)));
+    board.pads.add(Pad.rect(7, 21, 13.5, 0.6, 0.4, 1, 0.0, "D2-1", Set.of(0)));
+    board.pads.add(Pad.rect(8, 24, 7.3, 0.6, 0.4, 3, 0.0, "X1-1", Set.of(0)));
+    board.pads.add(Pad.rect(9, 12, 6, 0.6, 0.4, 3, 0.0, "X2-1", Set.of(0)));
+    // (the pocket: a wall under it from D1-1 and one right of it up to U1-1, and no room for a via)
+    board.addKeepout(RouterTest.pts(new double[] {21, 5.9}, new double[] {26, 5.9}, new double[] {26, 6.2}, new double[] {21, 6.2}), Set.of(0));
+    board.addKeepout(RouterTest.pts(new double[] {25.6, 6.2}, new double[] {26, 6.2}, new double[] {26, 10}, new double[] {25.6, 10}), Set.of(0));
+    board.addKeepout(RouterTest.pts(new double[] {21.5, 6}, new double[] {26, 6}, new double[] {26, 9.2}, new double[] {21.5, 9.2}), Set.of(1));
+    Options o = new Options();
+    o.pairs = true;
+    o.pairsAlone = true;
+    assertEquals("shut", PairsFirst.BRANCHES, "the default");
+    String was = PairsFirst.BRANCHES;
+    try {
+      RoutingResult r = RouterTest.route(board, o);
+      PairsFirst.BRANCHES = "true";
+      RoutingResult k = RouterTest.route(board, o);
+      assertTrue(r.stats.paired.matches(".*; [1-9][0-9]* traces? of branches left to the rest.*"), r.stats.paired);
+      assertTrue(r.unrouted.isEmpty(), () -> "open " + r.unrouted + " " + r.why);
+      assertApart(board, r);
+      assertFalse(k.stats.paired.contains("branches"), k.stats.paired);
+      assertFalse(k.unrouted.isEmpty(), "the branch shuts X1-1 in");
+    } finally {
+      PairsFirst.BRANCHES = was;
+    }
+  }
+
+  /**
    * T68 ({@code we.pairs.leadsWide}): the pair of {@link #aPairWithMorePadsStartsAtAPort} with a rule area over its port
    * end that lets its nets be 0.1 mm wide. Nothing is in the way there: the pair is given no neck, and its leads are as
    * wide as it is. Without the switch they are 0.1 mm wide all the same. With a wall across the leads whose two slits

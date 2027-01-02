@@ -1,0 +1,12 @@
+juno-chorus                0 open, added by the routing: none  as recorded
+km11g-big                  0 open, added by the routing: none  as recorded
+km11g-small                1 open, added by the routing: none  as recorded
+lily58-pro                 0 open, added by the routing: starved_thermal=1  as recorded  (not counted, KiCad stops listing at 199: solder_mask_bridge)
+pic-programmer             0 open, added by the routing: none  as recorded
+pico-vga                   0 open, added by the routing: starved_thermal=3  as recorded
+rp2040-devboard-locked     7 open, added by the routing: none  as recorded
+rp2040-devboard            7 open, added by the routing: none  as recorded
+rp2040-minimal             0 open, added by the routing: none  as recorded
+rp2350-pico2-bb48         17 open, added by the routing: none  as recorded
+stm32h7-hdmi-sodimm        0 open, added by the routing: none  as recorded
+ulx3s                      6 open, added by the routing: starved_thermal=4  as recorded  (not counted, KiCad stops listing at 199: solder_mask_bridge)
