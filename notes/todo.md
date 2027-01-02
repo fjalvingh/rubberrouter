@@ -378,9 +378,9 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 ### T116. Mutation runs of the tests
 
 - **What:** mutants of the code are made one by one and the suite is run against each; where a mutant survives, no test pins that code (T114's defect stood in such a place). The user, 2027-01-01: "It might be a good plan to run a set of mutation testing runs to validate our tests."
-- **Now:** the pilot is done (2027-01-01, session `rr-mutation` on the laptop, branch `t116-mutation`, the task `mutation` in `build.gradle`): `geom` 70 % killed, `Rules` 81, `Locals` 66, `Planes` 57, without the ten slow test classes.
-- **Next:** the user's word on the whole code over a night (5 to 18 h); then the survivors against the slow classes and the four bench boards that route in 6 to 12 s, to tell "only those see it" from "nothing sees it".
-- **See:** `20-days-from-2026-12-26.md`, 2027-01-01, 10:45, 12:57 and 13:10
+- **Now:** the whole code is run (2027-01-02, session `rr-mutation` on the laptop, branch `t116-mutation`, `tools/mutation.sh`): 47 % of 35 964 mutants killed without the ten slow test classes; 4416 mutants on lines no test reaches. Tests for the via's clearance on branch `t116-tests`.
+- **Next:** the user's choice of where tests are written first.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 09:15; the results in `../rr-t116/runs/mutation/all` (not in git)
 
 ## 4. Lower
 
