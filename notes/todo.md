@@ -383,7 +383,7 @@ Left over from finished items (T28, T29, T44), gathered here on 2026-12-23.
 
 - **What:** mutants of the code are made one by one and the suite is run against each; where a mutant survives, no test pins that code (T114's defect stood in such a place). The user, 2027-01-01: "It might be a good plan to run a set of mutation testing runs to validate our tests."
 - **Now:** the whole code is run (2027-01-02, `tools/mutation.sh`, the task `mutation`): 47 % of 35 964 mutants killed without the ten slow test classes; 4416 mutants on lines no test reaches. Tests for the via's clearance, `Exact` and `Ripup` are in `main`.
-- **Next:** the user's word on more tests; the code no test reaches (`Relax`, `Cuts`) first.
+- **Next:** the readers (`io/Kicad`, `io/Dsn`): a rule misread is seen by no check of the router's own (the user, 2027-01-02). Rerun first (`../rr-t116r`); after them `LastCheck`.
 - **See:** `20-days-from-2026-12-26.md`, T116's entries of 2027-01-01 and 02; the results in `../rr-t116/runs/mutation/all` (not in git)
 
 ## 4. Lower
