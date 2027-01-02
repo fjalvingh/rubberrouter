@@ -1,10 +1,11 @@
 #!/bin/bash
 # usage: nightly.sh DIR     (from cron on chatelet; by hand the same command takes an unfinished set on)
-# The mainboard's guard (the user, 2027-01-01 and 2027-01-02): five whole mainboards, seeds 0 to 4, of what is in `main`.
+# The mainboard's guard (the user, 2027-01-01 and 2027-01-02): five whole mainboards, seeds 0 to 4, of what is in `main`,
+# once a day late in the morning (the name is from when it ran at night; the hour: ~/RUNS.md).
 #   DIR: a checkout that belongs to this script alone: it is put on origin's `main`, detached, at every set. The sets are
 #   in DIR/runs/nightly:
 #     DATE-COMMIT/   one set: main.jar, mb-s0 to mb-s4 (tools/run_board.sh), log.txt, compare.txt, END when it is done
-#     log.txt        a line for every night, also for one with nothing to do
+#     log.txt        a line for every day, also for one with nothing to do
 #     last           the commit of the last set that is whole: no set starts while the router, its build and the board are
 #                    the same as there
 #     current        the set begun last: without its END, and with the code unchanged, it is gone on with from its checkpoints
@@ -12,7 +13,7 @@
 #   environment, for a trial on a small board: BOARD, SEEDS, X, WORKERS, HEAT, URL (where `main` is fetched from), REF
 { # (read whole before it starts: the checkout changes under it)
 T=$(dirname "$(readlink -f "$0")") # (cron runs a copy in DIR/runs/nightly, compare_sets.py beside it)
-[ $# -eq 1 ] && cd "$1" || { sed -n 2,14p "$0"; exit 2; }
+[ $# -eq 1 ] && cd "$1" || { sed -n 2,13p "$0"; exit 2; }
 JDK=$(ls -d "$HOME"/.gradle/jdks/eclipse_adoptium-25-*.2 2> /dev/null | tail -1) # (cron has no java of its own on its PATH)
 export JAVA=${JAVA:-$JDK/bin/java} JAVA_HOME=${JAVA_HOME:-$JDK}
 BOARD=${BOARD:-omnibone-mainboard} SEEDS=${SEEDS:-0 1 2 3 4} REF=${REF:-main}
