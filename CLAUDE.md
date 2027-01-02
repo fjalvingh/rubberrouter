@@ -42,7 +42,7 @@ part you need, not all of it.
 sigeto from `~/git/fjalvingh.github.io`, whose `site/content/software/rubberrouter/include.txt` fetches `docs/`
 from this repository's `main` on GitHub. **The site is built only when its own repository gets a push** (GitHub
 Actions, "Build and publish site"), not when this one does. **Publishing the documentation is allowed** (the user, 2027-01-01; before that the user did it): commit the `docs/` change, check it with `tools/docs-check.sh`, push `main`, then start the site's last build again:
-`gh run list -R fjalvingh/fjalvingh.github.io -L 1` for its id and `gh run rerun ID -R fjalvingh/fjalvingh.github.io` (it fetches `docs/` anew; no commit is needed in the site's repository, whose workflow starts on a push only). The site's repository may be pushed too, but holds the user's own work: change nothing there that this documentation does not need.
+`gh run list -R fjalvingh/fjalvingh.github.io -L 1` for its id and `gh run rerun ID -R fjalvingh/fjalvingh.github.io` (it fetches `docs/` anew; no commit is needed in the site's repository, whose workflow starts on a push only). **Only start the build: do not wait for it or look at the site afterwards** (the user, 2027-01-02, who checks it regularly). The site's repository may be pushed too, but holds the user's own work: change nothing there that this documentation does not need.
 
 `docs/` has one directory with an `index.md` a page, the pictures beside it, menu order by front matter (`menu:
 sort:` from 10 by 10), and links that stay inside `docs/`. Only how the router is used and how it works goes there.
