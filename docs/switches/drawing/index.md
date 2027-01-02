@@ -91,7 +91,11 @@ came 0.017 mm too near the way out kept free for the ball beside it (`we.pairs.l
 switch the first repair round mends it, and both fit. On 2000 small random boards the repair leaves 37 violations
 where it left 53.
 
-!i A trial: not yet judged over the perturbed bench and the large boards.
+On fourteen small boards with fine-pitch parts, each routed with five seeds, it leaves 579 connections open where
+590 were: it mends the trace that leaves a pin at a slant past the corner of the pin beside it (one board complete on
+every seed), and on one board each run ends one connection worse, with another routing after the first mend.
+
+!i A trial: not yet judged over the perturbed bench and the large boards, and off until the board it makes worse is understood.
 
 ### <a id="we-t9-cutbeyond"></a>A repair disc past the traces between: `t9.cutBeyond`
 
