@@ -4,7 +4,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 2026-12-22 (review 3's order); to change the order, move the item.
 
 - **Finished items** are in [`done.md`](done.md), with the long working notes of the open ones ("Earlier notes").
-- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T124**.
+- **An item keeps its number** for good, wherever it stands. A new one takes the next free number: **T125**.
 - **An item is short**: *What* it is, *Now* (where it stands), *Next* (the next step), *See* (the evidence).
   Measurements go in the journal, not here. When it is done, move it to `done.md`.
 - **The order from 2027-01-01, 17:10 (the user): the small boards first**, by the board collection's working set (`board-collection/_findings/2027-01-01-working-set/findings.md`), cheapest first: **T123** (copper errors by KiCad: on `t123-names`, its check and the merge asked), **T117, T68's pairs, the gap class**; T119's first part, T121 and T122 are in `main`. The walled-in class and the exposed pads are `rr-helper`'s (T107). The mainboard's five run nightly on what is in `main`, as the guard (not arranged: nothing starts on chatelet for now); no mainboard run for a single change. T18 is parked. Done on 2027-01-01: T92, T103, T106, T108, T109, T110, T112, T114, T118; before them T51 and T52 (2026-12-31), T93, T95 and T97 (2026-12-30).
@@ -12,7 +12,7 @@ What is still to be done, **in the order it will be done**: the first item is ne
 
 | Group | Items, in order |
 |---|---|
-| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T123 (on `t123-names`: its check, the merge asked) (the other copper errors by KiCad), T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
+| [1. In order](#1-in-order) | **The small boards (the user, 2027-01-01): T123 (on `t123-names`: its check, the merge asked) (the other copper errors by KiCad), T117, T68 (the pairs on the small boards), the gap class; T107 (the session `rr-helper`: the walled-in class)**; then T60, T124, T69, T115, T53, T54, T55, T56, T57, T58; **T72** rests until a baseline goes over a time limit |
 | [2. After those, or in between](#2-after-those-or-in-between) | T7 (under way with the user), T9, T26, T45 |
 | [3. No place set yet](#3-no-place-set-yet) | T80, T81, T82 (from the reviewer's second findings, 2026-12-25), T83, T2, T5, T6, T11, T20, T21, T24, T25, T74, T75, T76, T79, T35, T61, T62, T86 (the comparison's finding, 2026-12-26), T88 (the comparison's, 2026-12-26), T89 (the pictures left), T90 (the search loop in Rust, measured: the user, 2026-12-27), T91 (the finder's order dependence: the performance session's finding, 2026-12-27), T100 (a ground pin cut off from the fill, 2026-12-29), T101 (T93's mend in the whole search, with `rr-helper`, 2026-12-30), T116 (mutation runs of the tests: a separate session on the laptop, the user, 2027-01-01) |
 | [4. Lower](#4-lower) | T39, T41, T36, T19, then T3, T12, T15, T34 |
@@ -45,12 +45,19 @@ Each is judged by runs on the old boards and the new.
 - **What:** the pairs, laid first and locked, take room the other connections need. `pairs.leaveWays` looks at the balls of grids only.
 - **Now:** counted anew (2026-12-30): cm5io has KiCad 12, 14, 14 open with the pairs and 2, 2, 2 without. No single pair is the cause: the three USB3 pairs together cost the most. With T68's four switches each seed has a laying of its own, all of 19 pairs, and **6, 7 and 19 open: which laying is drawn decides**, and the count of lines crossed does not tell the good from the bad.
   Tried and lost: a place kept free for each shut-in pin (`pairs.leavePads`, `tried.md`); a pair crossed by many lines laid again by itself (`archive/t60/makeWay.patch`).
-- **Also, the mainboard (2027-01-02):** with `we.planes.stubFits` (`rr-helper`, in `collection`, not in `main`) the pairs are laid another way and two pads (U1601-6, C1602-2) stay shut in after the ways are kept free, none without it; found with `-Dwe.pairs.only` in ten minutes a jar, not measured on a whole run. Which new plane via stands in the way is the first thing to look at.
+- **The mainboard with `we.planes.stubFits` (2027-01-02), looked into:** no fault of the switch. The pairs are laid another way by chance (the via that turns it is far from every pair), and the two pads named shut in (U1601-6, C1602-2) have room for a via beside them: T124.
 - **Next:** T103 is in `main` (cm5io lays 29 pairs of 32 with it and gains little by KiCad): what the pairs shut in there is to be counted anew. Several layings, the best kept (T64), is parked (2026-12-31).
 - **Odds:** not known. Judge it on other boards too: cm5io is of the set never tuned on.
 - **Also (the comparison session, 2026-12-26, one run each):** cm5io has 43 open with the pairs and 3 without them (`we.pairs=false`). Two pairs laid first take the lane inside the module's connector that six others need, a
   second place beside J7.
 - **See:** `18-review-3.md` 2026-12-23 01:00, 01:47 and "T60 counted"; `~/git/routing/rr-1/runs/freerouting/cm5io-report/report.md` (not in git).
+
+### T124. A pad with room for a via is called shut in by the pairs
+
+- **What:** the check for pads the pairs shut in (T109, `we.pairs.leaveWide`, `Context.reached`) counts what a trace reaches on one layer and knows no via. A pad in a pocket large enough for a via is named, the pairs are laid again for it, and the clean-up refuses layings that have one (`pinsShut`).
+- **Now:** found on the mainboard (U1601-6, C1602-2); nothing changed.
+- **Next:** a pocket in which a via of the net fits counts as a way out. It moves the pairs' laying, so it is judged like any change of the routing; cm5io, where the rounds cost most, is the board to begin with.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 10:35; `runs/day0102/stubs`.
 
 ### T69. A pour on a trace layer as a target
 
