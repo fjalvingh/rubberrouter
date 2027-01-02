@@ -87,6 +87,27 @@ acknowledgement of its author on the front page and in the README, 2026-12-15), 
 toolkits; the repository is to become public, so nothing secret goes into it. Scratch of earlier days:
 `notes/boards.md`.
 
+## Sessions and tokens
+
+Agreed with the user, 2027-01-02, to use fewer tokens at about the same pace.
+
+- **One item of `notes/todo.md` per session.** When it is done: the journal and the kept-current notes updated and
+  committed, then say that the session can be cleared (`/clear`). Do not go on to the next item in the same session.
+  A new session starts from `notes/state.md` and its item, so what it needs must stand there.
+- **The user starts the sessions**, and chooses their number, their model and their work; `rr-routing` helps the user decide
+  what goes where, and decides when a branch is merged into `main` and pushed. A session keeps to the work it was given.
+- **Messages between sessions** only when the other is blocked, or its work is no longer valid. Anything else goes in a file;
+  a message is one or two lines with the file's path. No acknowledgements.
+- **A merge into `main` takes at most two messages** (the user, 2027-01-02). *Ready*: the working session merges `main` into its
+  branch, runs the whole check, writes the results in its notes, then sends `rr-routing` one line: the branch, the commit, the
+  evidence's path. *Refused*: `rr-routing` answers only when the branch does not go in, with the reason; that it went in
+  is seen in git. `rr-routing` may merge several ready branches together and run the whole check once on the result.
+- **What goes where** is written in `notes/todo.md`, not sent round in messages; the user starts a session with its item.
+- **Routine work goes to the agent `checker`** (Sonnet, `.claude/agents/checker.md`): `tools/check.sh`, the bench, reading
+  logs, tabulating results. Give it the worktree, the command and the question. Not for a single short command, and
+  the judgement of a result stays with the session.
+- **Output:** long output goes to a file, and only the lines needed are read.
+
 ## Working rules
 
 - **Commits:** commit without asking, on a branch or on `main` (notes); **into `main` only the router session (`rr-routing`) merges**; the others hand it their branches. Without asking: what changes no router code (tests, notes, tools) and a fix of a real bug, each once its checks pass, and the user is told. **Any other change of the router is asked for first** (the user, 2027-01-02, replacing "only a merge into `main` is asked for"). Pushing this repository is free too (the user, the same day). A blank line after the subject; end the message with the attribution lines
