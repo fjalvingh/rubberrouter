@@ -932,6 +932,11 @@ class IoTest {
   }
 
   /** A DSN beside a KiCad board of the same name, which the reader takes in. */
+  private Design withBoard(String name, String pcb, String dru) throws Exception {
+    Files.writeString(tmp.resolve(name + ".kicad_dru"), dru, StandardCharsets.UTF_8);
+    return withBoard(name, pcb);
+  }
+
   private Design withBoard(String name, String pcb) throws Exception {
     String dsn = KICAD_STYLE.replace("(pcb demo.dsn", "(pcb " + name + ".dsn");
     Files.writeString(tmp.resolve(name + ".dsn"), dsn, StandardCharsets.UTF_8);
@@ -1326,6 +1331,34 @@ class IoTest {
         design.kicad);
     assertEquals(
         List.of("-1 [0] 0.0 false 4.0 5", "-1 [0] 0.0 false 2.0 5"), obstacles(design.board));
+  }
+
+  /**
+   * T119: an opening drawn over a pad and a little larger than it asks no more than the pad's clearance does (the DF12
+   * connectors of ttdbv3: 0.055 mm larger, and a trace straight out of the pin beside it was 5 um too near); one that
+   * reaches further than the clearance, or further than a custom rule lets copper come, keeps traces out as before.
+   */
+  @Test
+  void anOpeningDrawnCloseRoundAPadAsksNoMoreThanThePad() throws Exception {
+    String pcb =
+        """
+        (kicad_pcb (version 20240108) (generator "pcbnew")
+          (layers (0 "F.Cu" signal) (31 "B.Cu" signal))
+          (setup (pad_to_mask_clearance 0))
+          (footprint "R_0805" (layer "F.Cu") (at 5 5)
+            (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS"))
+            (fp_rect (start -%1$s -0.7) (end -0.35 0.7) (stroke (width 0)) (fill yes) (layer "F.Mask"))
+            (pad "1" smd rect (at -0.9 0) (size 1 1.3) (layers "F.Cu"))
+            (pad "2" smd rect (at 0.9 0) (size 1 1.3) (layers "F.Cu")))
+        )
+        """;
+    List<String> own = List.of("-1 [0] 0.0 false 4.0 5"); // (the DSN's keepout)
+    // (the pad reaches 0.05 and 0.3 less to the left than the opening)
+    assertEquals(own, obstacles(withBoard("close", pcb.formatted("1.45")).board));
+    assertEquals(2, obstacles(withBoard("far", pcb.formatted("1.7")).board).size());
+    String dru = "(version 1)\n(rule \"near\" (constraint clearance (min %s)))\n";
+    assertEquals(own, obstacles(withBoard("near1", pcb.formatted("1.45"), dru.formatted("0.1mm")).board));
+    assertEquals(2, obstacles(withBoard("near2", pcb.formatted("1.45"), dru.formatted("0.03mm")).board).size());
   }
 
   /**

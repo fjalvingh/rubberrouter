@@ -2095,6 +2095,7 @@ public final class Kicad {
     // another net there would be bared beside what is there (KiCad's "solder mask bridge").
     // Copper of the one net it already bares may.
     int opened = 0;
+    double leastAsked = kicad.openings.isEmpty() ? 0.0 : leastRuled(kicad);
     for (Opening op : kicad.openings) {
       Geometry shape = op.shape();
       Integer i = on.apply(op.layer());
@@ -2105,10 +2106,14 @@ public final class Kicad {
         shape = Geo.buffer(shape, kicad.mask);
       }
       Set<Integer> nets = new LinkedHashSet<>();
+      List<Geometry> held = new ArrayList<>(); // (where the pads in it keep copper of other nets out themselves)
       if (tree != null) {
         for (int j : tree.intersects(shape)) {
-          if (pads.get(j).layers == null || pads.get(j).layers.contains(i)) {
-            nets.add(pads.get(j).netId);
+          Pad p = pads.get(j);
+          if (p.layers == null || p.layers.contains(i)) {
+            nets.add(p.netId);
+            double c = Math.min(leastAsked, rules.clearance(p.netId) - rules.margin);
+            held.add(Geo.buffer(p.shape, p.override > 0 ? Math.min(c, p.override) : c));
           }
         }
       }
@@ -2116,6 +2121,12 @@ public final class Kicad {
         continue;
       }
       int net = !nets.isEmpty() ? nets.iterator().next() : -1;
+      // T119: an opening drawn over a pad and a little larger than it asks nothing more than the pad does: a trace has to
+      // stay out of the opening, not the clearance away from it. Taken as copper of the pad's net it shut the pins
+      // beside it in, in a row at 0.5 mm (110 pads of two connectors, each with an opening 0.055 mm larger).
+      if (net >= 0 && Geo.union(held).covers(shape)) {
+        continue;
+      }
       Dsn.addObstacle(board, shape, net, Set.of(i), 0.0, net >= 0);
       opened++;
     }
@@ -2214,6 +2225,24 @@ public final class Kicad {
               + (asked.varies() ? " (" + by + " would let it be less for a part of the board)" : ", by " + by));
     }
     return asked.most();
+  }
+
+  /** The smallest clearance a custom rule gives, wherever it holds (rules that cannot be read give none); infinite without one. */
+  private static double leastRuled(KicadBoard kicad) {
+    double least = Double.POSITIVE_INFINITY;
+    if (kicad.dru != null) {
+      try {
+        for (Dru.Rule r : Dru.parse(kicad.dru)) {
+          Dru.Limits c = r.constraints().get("clearance");
+          if (c != null && !Double.isNaN(c.min())) {
+            least = Math.min(least, c.min());
+          }
+        }
+      } catch (RuntimeException e) {
+        // (said where the rules are applied)
+      }
+    }
+    return Math.max(0.0, least);
   }
 
   /** The nets' vias at least as large as the custom rules ask ({@link Limits#via}), in place of the board's minimums. */
