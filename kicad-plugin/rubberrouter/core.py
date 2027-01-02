@@ -438,6 +438,26 @@ def keep_notes(routed_notes, board_file):
     return path
 
 
+def note_teardrops_off(routed_notes, pads, vias):
+    """Adds to the router's notes that the plugin left off the teardrops of `pads` (by name, REF-PIN) and of
+    `vias` vias, which would have reached into an area closed to tracks."""
+    data = load_notes(routed_notes)
+    if data is None or not (pads or vias):
+        return
+    what = " and ".join("%d %s%s" % (n, one, "" if n == 1 else "s") for n, one in ((len(pads), "pad"), (vias, "via")) if n)
+    data["notes"].append({
+        "id": "plugin:teardropsOff",
+        "kind": "remark",
+        "severity": "info",
+        "net": "",
+        "pads": pads,
+        "title": "No teardrops at %s beside an area closed to tracks" % what,
+        "text": "KiCad's teardrops are turned off at %s: they would reach, or nearly, into a rule area closed to tracks. KiCad draws a teardrop "
+        "there all the same, and its design rule check then calls it an item that is not allowed." % what,
+    })
+    save_notes(routed_notes, data)
+
+
 def split_pad(name, has_part):
     """A pad's name as the DSN gives it, REF-PIN, as (ref, pin): the first split whose ref is a part on
     the board (`has_part(ref)`), since a pin's name may hold a '-' too; None if none is."""

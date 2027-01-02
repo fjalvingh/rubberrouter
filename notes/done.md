@@ -53,6 +53,7 @@ current. The evidence is in the journal. A finished item is added to the table a
 | T102 | 2026-12-31 | The notes show where a failed pair's trouble is: a note a pair with its place, what to do and a picture, in the plugin and on a page beside the session |
 | T104 | 2026-12-31 | The progress bar stood at 100 % while the routing went on: it knows the pairs' stage, a second heat and a second routing now |
 | T105 | 2026-12-31 | The user's review of the plugin on cm5io: a run stopped by its pairs says so and what can be done; no notes on the pairs' helper nets and on planes that are whole; the pictures of the pairs not laid drawn anew; what is only to know needs no tick |
+| [T126](#t126-kicads-own-teardrops-reach-into-areas-closed-to-tracks-done-2027-01-02) | 2027-01-02 | KiCad's own teardrops that reach into areas closed to tracks: a fault of KiCad, gone round in the plugin |
 
 ### T1
 
@@ -1407,3 +1408,10 @@ straight pieces, which lie in the cut. garden36's 22 tracks at 0.498 to 0.4991 f
 bench boards stm32h7-hdmi-sodimm routes differently (complete by KiCad, was 1 open). Journal: 2027-01-01, "the night,
 first part". On `collection` 5413aef, waiting for the user's word on `main`.
 
+### T126. KiCad's own teardrops reach into areas closed to tracks (done 2027-01-02)
+
+- **What:** the plugin has KiCad draw the teardrops, which does not look at rule areas: 6 errors on the mainboard (`items_not_allowed`), at the card edge's fingers.
+- **It is a fault of KiCad, not of the router:** its check takes a teardrop as a track, its drawing of them never asks whether a track may be there (10.0.9, and the development version of 2027-01-02). **Not reported, on purpose** (the user: only together with a solution; `decisions.md`). Near it in KiCad's list: #13264 (the same for areas closed to copper fill, mended in 7.0) and #12171.
+- **Done:** the plugin turns the teardrops off at the pads and vias where one would reach in (`teardrops.py`, `teardrops_on`), and a remark in the window of notes names them. When KiCad minds the areas itself, both can go.
+- **Left:** an area that a custom rule (`disallow track`) closes is not looked at, nor are the teardrops between two tracks, which the plugin does not turn on.
+- **See:** `20-days-from-2026-12-26.md`, 2027-01-02, 13:30; `runs/day0102/t126`.
