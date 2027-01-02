@@ -147,10 +147,23 @@ class RuleFidelityTest {
     }
   }
 
-  /** {@code memberOfFootprint} holds for the pads of the parts named, not for a trace beside them. */
+  /**
+   * {@code memberOfFootprint} holds for the pads of the parts named, not for a trace beside them. T119: a part may be
+   * named by its library name, with the library (measured with KiCad 10.0.9: without it the rule holds for nothing).
+   */
   @Test
   void thePadsOfAPart() throws Exception {
-    Design d = read(rule("j1", "A.memberOfFootprint('J1')", "clearance (min 0.5mm)"));
+    thePadsOfJ1("J1");
+    thePadsOfJ1("fixture:J1");
+    thePadsOfJ1("FIX*:?1");
+    Design none = read(rule("j1", "A.memberOfFootprint('other:J1')", "clearance (min 0.5mm)"));
+    for (var pad : none.board.pads) {
+      assertEquals(0.2, none.board.rules.pair(Rules.side(pad.netId, Locals.PAD, 0, none.board.rules.maskOf(pad.shape, 0)), side(none, pad.netId == 0 ? "B" : "A", Locals.TRACK)), 1e-9, pad.name);
+    }
+  }
+
+  private void thePadsOfJ1(String named) throws Exception {
+    Design d = read(rule("j1", "A.memberOfFootprint('" + named + "')", "clearance (min 0.5mm)"));
     Rules r = d.board.rules;
     for (var pad : d.board.pads) {
       long[] in = r.maskOf(pad.shape, 0);
